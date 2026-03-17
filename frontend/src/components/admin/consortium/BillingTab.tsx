@@ -90,11 +90,11 @@ function BillingTab({
   if (!selectedConsortium) {
     return (
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
-        <DollarSign className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-        <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+        <DollarSign className="w-16 h-16 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+        <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream mb-2">
           Select a consortium
         </h3>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">
           Go to the Consortiums tab and select a consortium to view billing.
         </p>
       </div>
@@ -104,7 +104,7 @@ function BillingTab({
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -113,16 +113,16 @@ function BillingTab({
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             Billing & Cost Sharing
           </h2>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             {selectedConsortium.name} financial management
           </p>
         </div>
         <button
           onClick={() => setShowGenerateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors"
         >
           <Plus className="w-5 h-5" />
           Generate Billing
@@ -133,25 +133,25 @@ function BillingTab({
       {financialSummary && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Total Billed</p>
-            <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">Total Billed</p>
+            <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
               ${parseFloat(financialSummary.total_billed || '0').toLocaleString()}
             </p>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Total Paid</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">Total Paid</p>
             <p className="text-2xl font-bold text-green-600 dark:text-green-400">
               ${parseFloat(financialSummary.total_paid || '0').toLocaleString()}
             </p>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Outstanding</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">Outstanding</p>
             <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
               ${parseFloat(financialSummary.total_outstanding || '0').toLocaleString()}
             </p>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Disputed</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">Disputed</p>
             <p className="text-2xl font-bold text-red-600 dark:text-red-400">
               ${parseFloat(financialSummary.total_disputed || '0').toLocaleString()}
             </p>
@@ -162,11 +162,11 @@ function BillingTab({
       {/* Billing Records Table */}
       {billingRecords.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
-          <DollarSign className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <DollarSign className="w-16 h-16 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+          <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream mb-2">
             No billing records
           </h3>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             Generate billing to create records for consortium activities.
           </p>
         </div>
@@ -175,20 +175,20 @@ function BillingTab({
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="bg-lsc-cream/50 dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <tr className="bg-brand-cream/50 dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Period
                   </th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Type
                   </th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Amount
                   </th>
-                  <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Status
                   </th>
-                  <th className="px-6 py-4 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="px-6 py-4 text-right text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Actions
                   </th>
                 </tr>
@@ -197,16 +197,16 @@ function BillingTab({
                 {billingRecords.map((record) => (
                   <tr
                     key={record.id}
-                    className="border-b border-earth-200 dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors"
+                    className="border-b border-earth-200 dark:border-earth-700 hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors"
                   >
-                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream">
                       {new Date(record.billing_period_start).toLocaleDateString()} -{' '}
                       {new Date(record.billing_period_end).toLocaleDateString()}
                     </td>
-                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream">
                       {record.item_type.replace('_', ' ')}
                     </td>
-                    <td className="px-6 py-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-6 py-4 text-sm font-medium text-brand-dark dark:text-brand-cream">
                       ${parseFloat(record.total_amount).toFixed(2)}
                     </td>
                     <td className="px-6 py-4">
@@ -241,38 +241,38 @@ function BillingTab({
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="flex items-center justify-between p-6 border-b border-earth-200 dark:border-earth-700">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 Generate Billing
               </h2>
               <button
                 onClick={() => setShowGenerateModal(false)}
-                className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-full"
+                className="p-1 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-full"
               >
-                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
               </button>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Period Start *
                 </label>
                 <input
                   type="date"
                   value={generateDates.start}
                   onChange={(e) => setGenerateDates({ ...generateDates, start: e.target.value })}
-                  className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Period End *
                 </label>
                 <input
                   type="date"
                   value={generateDates.end}
                   onChange={(e) => setGenerateDates({ ...generateDates, end: e.target.value })}
-                  className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   required
                 />
               </div>
@@ -280,14 +280,14 @@ function BillingTab({
                 <button
                   onClick={() => setShowGenerateModal(false)}
                   disabled={isGenerating}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl font-medium disabled:opacity-50"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-xl font-medium disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleGenerateBilling}
                   disabled={isGenerating || !generateDates.start || !generateDates.end}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
                 >
                   {isGenerating ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

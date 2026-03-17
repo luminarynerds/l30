@@ -1,5 +1,5 @@
 """
-Equipment Lending API routes for Bébé Memorial Library.
+Equipment Lending API routes.
 
 Handles equipment CRUD, checkout/return, agreements, maintenance, and reservations.
 """

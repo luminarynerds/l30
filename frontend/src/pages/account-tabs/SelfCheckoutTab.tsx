@@ -29,16 +29,16 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Self-Checkout</h2>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+      <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-6">Self-Checkout</h2>
+      <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
         Scan or enter an item barcode to check it out to your account.
       </p>
 
       {/* Barcode Input Section */}
       <div className="bg-cream dark:bg-earth-800 rounded-xl p-6 mb-6">
         <div className="flex items-center gap-3 mb-4">
-          <ScanBarcode className="w-6 h-6 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">Scan Item</h3>
+          <ScanBarcode className="w-6 h-6 text-brand-accent" />
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream text-lg">Scan Item</h3>
         </div>
         <form
           onSubmit={async (e) => {
@@ -63,13 +63,13 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
             value={barcodeInput}
             onChange={(e) => setBarcodeInput(e.target.value)}
             placeholder={t('selfCheckoutTab.enterOrScanItemBarcode')}
-            className="flex-1 px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-lg"
+            className="flex-1 px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent font-mono text-lg"
             autoFocus
           />
           <button
             type="submit"
             disabled={isLookingUp || !barcodeInput.trim()}
-            className="px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+            className="px-6 py-3 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 transition-colors disabled:opacity-50 flex items-center gap-2"
           >
             {isLookingUp ? (
               <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -96,23 +96,23 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
 
       {/* Scanned Item Preview */}
       {scannedItem && (
-        <div className="bg-white dark:bg-earth-700 border-2 border-lsc-orange/30 rounded-xl p-6 mb-6">
+        <div className="bg-white dark:bg-earth-700 border-2 border-brand-accent/30 rounded-xl p-6 mb-6">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-20 bg-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0">
-              <BookOpen className="w-8 h-8 text-lsc-orange" />
+            <div className="w-16 h-20 bg-cream dark:bg-brand-surface rounded-lg flex items-center justify-center flex-shrink-0">
+              <BookOpen className="w-8 h-8 text-brand-accent" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-xl">{scannedItem.title}</h3>
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream text-xl">{scannedItem.title}</h3>
               {scannedItem.author && (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">by {scannedItem.author}</p>
+                <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">by {scannedItem.author}</p>
               )}
               <div className="flex flex-wrap items-center gap-3 mt-3">
-                <span className="inline-flex items-center gap-1 px-3 py-1 bg-cream dark:bg-lsc-dark text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
+                <span className="inline-flex items-center gap-1 px-3 py-1 bg-cream dark:bg-brand-dark text-brand-dark/70 dark:text-brand-cream/80 rounded-full text-sm">
                   <Book className="w-4 h-4" />
                   {scannedItem.item_type}
                 </span>
                 {scannedItem.location && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-cream dark:bg-lsc-dark text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 bg-cream dark:bg-brand-dark text-brand-dark/70 dark:text-brand-cream/80 rounded-full text-sm">
                     <MapPin className="w-4 h-4" />
                     {scannedItem.location}
                   </span>
@@ -123,7 +123,7 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
                     : scannedItem.status === 'checked_out'
                     ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
                     : scannedItem.status === 'on_hold'
-                    ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+                    ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
                     : 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'
                 }`}>
                   {scannedItem.status === 'available' && <CheckCircle className="w-4 h-4" />}
@@ -133,13 +133,13 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
                 </span>
               </div>
               {scannedItem.isbn && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">ISBN: {scannedItem.isbn}</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-2">ISBN: {scannedItem.isbn}</p>
               )}
             </div>
           </div>
 
           {/* Checkout Actions */}
-          <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-500">
+          <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-500">
             {scannedItem.status === 'available' ? (
               <div className="flex items-center justify-between">
                 <p className="text-green-700 dark:text-green-300 font-medium">
@@ -184,10 +184,10 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
               </div>
             ) : scannedItem.status === 'on_hold' ? (
               <div className="p-4 bg-earth-50 dark:bg-earth-800/20 rounded-xl">
-                <p className="text-earth-800 dark:text-lsc-orange-light/80 font-medium">
+                <p className="text-earth-800 dark:text-brand-accent-light/80 font-medium">
                   This item is on hold for another patron.
                 </p>
-                <p className="text-lsc-orange dark:text-lsc-orange-light text-sm mt-1">
+                <p className="text-brand-accent dark:text-brand-accent-light text-sm mt-1">
                   Please return this item to the circulation desk so the hold can be fulfilled.
                 </p>
               </div>
@@ -210,7 +210,7 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
                 setScannedItem(null)
                 setBarcodeInput('')
               }}
-              className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream text-sm"
+              className="text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream text-sm"
             >
               Cancel and scan a different item
             </button>
@@ -221,7 +221,7 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
       {/* Recent Self-Checkouts */}
       {recentSelfCheckouts.length > 0 && (
         <div className="mt-8">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg mb-4 flex items-center gap-2">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream text-lg mb-4 flex items-center gap-2">
             <CheckCircle className="w-5 h-5 text-green-600" />
             Just Checked Out
           </h3>
@@ -249,8 +249,8 @@ export default function SelfCheckoutTab({ token, onCheckoutComplete }: SelfCheck
 
       {/* Help Section */}
       <div className="mt-8 p-4 bg-cream dark:bg-earth-800 rounded-xl">
-        <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Need Help?</h4>
-        <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
+        <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-2">Need Help?</h4>
+        <ul className="text-sm text-brand-dark/70 dark:text-brand-cream/80 space-y-1">
           <li>- The barcode is usually found on the back of the item or inside the front cover</li>
           <li>- Make sure the barcode scanner is connected and working</li>
           <li>- If you encounter any issues, please visit the circulation desk for assistance</li>

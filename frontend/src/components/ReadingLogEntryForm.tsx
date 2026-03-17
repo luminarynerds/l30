@@ -84,12 +84,12 @@ export default function ReadingLogEntryForm({
 
   if (success) {
     return (
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 text-center space-y-4">
-        <CheckCircle className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto" aria-hidden="true" />
-        <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700 text-center space-y-4">
+        <CheckCircle className="w-16 h-16 text-brand-accent dark:text-brand-accent-light mx-auto" aria-hidden="true" />
+        <h3 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
           Reading logged!
         </h3>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           Great job! You've added {successData?.minutes_read}
           {successData?.minutes_read ? ' minutes' : ''}
           {successData?.books_read && successData?.minutes_read ? ', ' : ''}
@@ -98,9 +98,9 @@ export default function ReadingLogEntryForm({
           {successData?.pages_read ? `${successData.pages_read} pages` : ''} to {program.name}.
         </p>
 
-        <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-4 rounded-lg space-y-2">
-          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">What's next?</p>
-          <ul className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1 list-disc list-inside">
+        <div className="bg-brand-cream dark:bg-brand-surface/30 p-4 rounded-lg space-y-2">
+          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">What's next?</p>
+          <ul className="text-xs text-brand-dark/70 dark:text-brand-cream/80 space-y-1 list-disc list-inside">
             <li>{t('components.readingLogEntryForm.yourProgressHasBeenUpdated')}</li>
             <li>{t('components.readingLogEntryForm.keepLoggingToReachYour')}</li>
             <li>{t('components.readingLogEntryForm.youMayEarnBadgesAs')}</li>
@@ -138,13 +138,13 @@ export default function ReadingLogEntryForm({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 space-y-6">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700 space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+        <h2 className="text-xl font-serif font-semibold text-brand-dark dark:text-brand-cream mb-1">
           Log Your Reading
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
           for {program.name}
         </p>
       </div>
@@ -152,14 +152,14 @@ export default function ReadingLogEntryForm({
       {/* Progress indicator */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Your Progress</span>
-          <span className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Your Progress</span>
+          <span className="text-sm text-brand-accent dark:text-brand-accent-light font-medium">
             {registration.progress_percentage?.toFixed(1) || '0'}%
           </span>
         </div>
-        <div className="w-full bg-lsc-cream dark:bg-lsc-brown/30 rounded-full h-3 overflow-hidden">
+        <div className="w-full bg-brand-cream dark:bg-brand-surface/30 rounded-full h-3 overflow-hidden">
           <div
-            className="bg-lsc-orange h-full transition-all duration-300 rounded-full"
+            className="bg-brand-accent h-full transition-all duration-300 rounded-full"
             style={{ width: `${Math.min(registration.progress_percentage || 0, 100)}%` }}
             role="progressbar"
             aria-valuenow={Math.min(registration.progress_percentage || 0, 100)}
@@ -169,7 +169,7 @@ export default function ReadingLogEntryForm({
           />
         </div>
         {registration.goal_target && (
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
             {registration.total_minutes} / {registration.goal_target} {program.reading_goal_type}
           </p>
         )}
@@ -177,7 +177,7 @@ export default function ReadingLogEntryForm({
 
       {/* Mode selector */}
       <div className="space-y-3">
-        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('components.readingLogEntryForm.howMuchDidYouRead')}</label>
+        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream">{t('components.readingLogEntryForm.howMuchDidYouRead')}</label>
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary"
             onClick={() => {
@@ -209,9 +209,9 @@ export default function ReadingLogEntryForm({
       {mode === 'quick' && (
         <form onSubmit={handleQuickEntry} className="space-y-4">
           <div>
-            <label htmlFor="quick_minutes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="quick_minutes" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               <div>Minutes Read *</div>
-              <div className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              <div className="text-xs font-normal text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                 How many minutes did you read today?
               </div>
             </label>
@@ -224,10 +224,10 @@ export default function ReadingLogEntryForm({
                 min="1"
                 max="1440"
                 required
-                className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="flex-1 px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 placeholder="30"
               />
-              <div className="flex items-center px-4 py-3 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+              <div className="flex items-center px-4 py-3 bg-brand-cream dark:bg-brand-surface rounded-xl text-sm font-medium text-brand-dark dark:text-brand-cream/80">
                 min
               </div>
             </div>
@@ -255,7 +255,7 @@ export default function ReadingLogEntryForm({
             <button
               type="submit"
               disabled={mutation.isPending || !minutesRead}
-              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
+              className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
             >
               {mutation.isPending ? (
                 <>
@@ -276,7 +276,7 @@ export default function ReadingLogEntryForm({
           {/* Reading amounts grid */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label htmlFor="det_minutes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+              <label htmlFor="det_minutes" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                 <Clock className="w-4 h-4 inline mr-1" aria-hidden="true" />
                 Minutes
               </label>
@@ -287,13 +287,13 @@ export default function ReadingLogEntryForm({
                 onChange={(e) => setMinutesRead(e.target.value)}
                 min="0"
                 max="1440"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent text-sm"
                 placeholder="0"
               />
             </div>
 
             <div>
-              <label htmlFor="det_books" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+              <label htmlFor="det_books" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                 <BookOpen className="w-4 h-4 inline mr-1" aria-hidden="true" />
                 Books
               </label>
@@ -304,13 +304,13 @@ export default function ReadingLogEntryForm({
                 onChange={(e) => setBooksRead(e.target.value)}
                 min="0"
                 max="100"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent text-sm"
                 placeholder="0"
               />
             </div>
 
             <div>
-              <label htmlFor="det_pages" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+              <label htmlFor="det_pages" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                 <Award className="w-4 h-4 inline mr-1" aria-hidden="true" />
                 Pages
               </label>
@@ -321,18 +321,18 @@ export default function ReadingLogEntryForm({
                 onChange={(e) => setPagesRead(e.target.value)}
                 min="0"
                 max="10000"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent text-sm"
                 placeholder="0"
               />
             </div>
           </div>
 
           {/* Book details */}
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 p-4 rounded-lg space-y-3">
-            <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Book Details (optional)</h4>
+          <div className="bg-brand-cream dark:bg-brand-surface/20 p-4 rounded-lg space-y-3">
+            <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream">Book Details (optional)</h4>
 
             <div>
-              <label htmlFor="title" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <label htmlFor="title" className="block text-xs font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                 Book Title
               </label>
               <input
@@ -340,13 +340,13 @@ export default function ReadingLogEntryForm({
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent text-sm"
                 placeholder="e.g., The Great Gatsby"
               />
             </div>
 
             <div>
-              <label htmlFor="author" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <label htmlFor="author" className="block text-xs font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                 Author
               </label>
               <input
@@ -354,20 +354,20 @@ export default function ReadingLogEntryForm({
                 id="author"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent text-sm"
                 placeholder="e.g., F. Scott Fitzgerald"
               />
             </div>
 
             <div>
-              <label htmlFor="rating" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <label htmlFor="rating" className="block text-xs font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                 Rating (1-5 stars)
               </label>
               <select
                 id="rating"
                 value={rating}
                 onChange={(e) => setRating(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent text-sm"
               >
                 <option value="">No rating</option>
                 <option value="1">1 star - Not my thing</option>
@@ -379,14 +379,14 @@ export default function ReadingLogEntryForm({
             </div>
 
             <div>
-              <label htmlFor="notes" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <label htmlFor="notes" className="block text-xs font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                 Notes
               </label>
               <textarea
                 id="notes"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm resize-none"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent text-sm resize-none"
                 placeholder={t('components.readingLogEntryForm.whatDidYouThinkAny')}
                 rows={2}
               />
@@ -415,7 +415,7 @@ export default function ReadingLogEntryForm({
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
+              className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
             >
               {mutation.isPending ? (
                 <>

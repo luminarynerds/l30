@@ -75,8 +75,8 @@ export default function CheckoutTrendsChart({
   }) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 shadow-lg">
-          <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+        <div className="bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg p-3 shadow-lg">
+          <p className="font-medium text-brand-dark dark:text-brand-cream mb-2">
             {label ? formatDate(label) : ""}
           </p>
           {payload.map((entry, index) => (
@@ -85,12 +85,12 @@ export default function CheckoutTrendsChart({
                 className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: entry.color }}
               />
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{entry.name}:</span>
-              <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{entry.value}</span>
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">{entry.name}:</span>
+              <span className="font-semibold text-brand-dark dark:text-brand-cream">{entry.value}</span>
             </div>
           ))}
           {onDataPointClick && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 italic">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-2 italic">
               Click for details
             </p>
           )}
@@ -113,7 +113,7 @@ export default function CheckoutTrendsChart({
   if (data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center h-[300px] text-lsc-dark/70 dark:text-lsc-cream/70"
+        className="flex items-center justify-center h-[300px] text-brand-dark/70 dark:text-brand-cream/70"
         role="img"
         aria-label={t('components.charts.checkoutTrendsChart.noCheckoutTrendsDataAvailable')}
       >

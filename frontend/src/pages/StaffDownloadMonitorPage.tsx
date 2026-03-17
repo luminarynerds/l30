@@ -28,7 +28,7 @@ function StatCard({ label, value, icon: Icon }: { label: string; value: string |
       <div className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
         <Icon className="h-4 w-4" /> {label}
       </div>
-      <div className="text-2xl font-bold text-lsc-header dark:text-earth-50 mt-1">{value}</div>
+      <div className="text-2xl font-bold text-brand-dark dark:text-earth-50 mt-1">{value}</div>
     </div>
   )
 }
@@ -231,7 +231,7 @@ function WatermarkTraceTab() {
         onDrop={onDrop}
         className={`border-2 border-dashed rounded-lg p-10 text-center transition-colors ${
           dragOver
-            ? 'border-lsc-orange bg-orange-50 dark:bg-orange-900/10'
+            ? 'border-brand-accent bg-orange-50 dark:bg-orange-900/10'
             : 'border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-800'
         }`}
       >
@@ -239,7 +239,7 @@ function WatermarkTraceTab() {
         <p className="text-sm text-earth-600 dark:text-earth-300 mb-2">
           {t('monitoring.dropFile', 'Drag & drop a file here, or click to browse')}
         </p>
-        <label className="inline-block cursor-pointer text-sm px-4 py-2 rounded bg-lsc-orange text-white hover:bg-orange-600">
+        <label className="inline-block cursor-pointer text-sm px-4 py-2 rounded bg-brand-accent text-white hover:bg-orange-600">
           {t('monitoring.browseFiles', 'Browse Files')}
           <input type="file" className="hidden" onChange={(e) => { if (e.target.files?.[0]) handleFile(e.target.files[0]) }} />
         </label>
@@ -378,7 +378,7 @@ function AccessibilityTab() {
                 <button
                   onClick={() => recheckMutation.mutate()}
                   disabled={recheckMutation.isPending}
-                  className="text-xs px-3 py-1.5 rounded bg-lsc-orange text-white hover:bg-orange-600 disabled:opacity-50"
+                  className="text-xs px-3 py-1.5 rounded bg-brand-accent text-white hover:bg-orange-600 disabled:opacity-50"
                 >
                   {recheckMutation.isPending ? t('monitoring.rechecking', 'Rechecking...') : t('monitoring.recheck', 'Recheck')}
                 </button>
@@ -479,7 +479,7 @@ export default function StaffDownloadMonitorPage() {
   return (
     <StaffLayout>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-earth-50 flex items-center gap-2">
           <Download className="h-6 w-6" /> {t('monitoring.title', 'Download Monitor')}
         </h1>
 
@@ -491,7 +491,7 @@ export default function StaffDownloadMonitorPage() {
               onClick={() => setActiveTab(key)}
               className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium transition-colors ${
                 activeTab === key
-                  ? 'text-lsc-orange border-b-2 border-lsc-orange'
+                  ? 'text-brand-accent border-b-2 border-brand-accent'
                   : 'text-earth-500 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200'
               }`}
             >

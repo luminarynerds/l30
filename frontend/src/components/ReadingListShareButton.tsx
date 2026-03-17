@@ -184,7 +184,7 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
             <div className="flex items-center justify-between px-6 py-4 border-b border-earth-200 dark:border-earth-700">
               <h2
                 id="share-dialog-title"
-                className="text-lg font-bold text-earth-700 dark:text-lsc-cream"
+                className="text-lg font-bold text-earth-700 dark:text-brand-cream"
               >
                 Share Reading List: {listName}
               </h2>
@@ -290,16 +290,16 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
 
                   {/* Info alert */}
                   <div className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
-                    <Info size={18} className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                    <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
+                    <Info size={18} className="text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="text-sm text-earth-800 dark:text-brand-accent-light/80">
                       Anyone with this link can view your public reading list and its contents. They do not need to log in.
                     </p>
                   </div>
                 </div>
               ) : (
                 <div className="flex items-start gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
-                  <Info size={18} className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-                  <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
+                  <Info size={18} className="text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="text-sm text-earth-800 dark:text-brand-accent-light/80">
                     Click "Generate Share Link" to create a public, shareable link for this reading list.
                   </p>
                 </div>
@@ -320,7 +320,7 @@ export const ReadingListShareButton: React.FC<ReadingListShareButtonProps> = ({
                   type="button"
                   onClick={generateShareToken}
                   disabled={loading || isDisabled}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg text-white bg-lsc-orange hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 focus-ring transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg text-white bg-brand-accent hover:bg-brand-accent/90 dark:bg-brand-accent-light dark:text-earth-900 dark:hover:bg-brand-accent-light/90 focus-ring transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? (
                     <>

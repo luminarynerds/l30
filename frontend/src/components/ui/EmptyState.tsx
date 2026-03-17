@@ -1,7 +1,7 @@
 /**
  * EmptyState Component
  *
- * A reusable component for displaying empty states with the Little Schitt Creek brand voice.
+ * A reusable component for displaying empty states with the library's brand voice.
  * This component follows the brand guidelines: warm, helpful, encouraging, and action-oriented.
  *
  * Brand Voice Principles:
@@ -129,7 +129,7 @@ export function EmptyState({
   // Variant styles
   const iconColor = variant === 'subtle'
     ? 'text-earth-300 dark:text-earth-300'
-    : 'text-lsc-orange/30 dark:text-lsc-orange/20'
+    : 'text-brand-accent/30 dark:text-brand-accent/20'
 
   return (
     <div
@@ -158,7 +158,7 @@ export function EmptyState({
       {/* Title */}
       <h3 className={clsx(
         config.title,
-        'font-medium text-lsc-dark dark:text-lsc-cream mb-2'
+        'font-medium text-brand-dark dark:text-brand-cream mb-2'
       )}>
         {title}
       </h3>
@@ -166,7 +166,7 @@ export function EmptyState({
       {/* Description */}
       <p className={clsx(
         config.description,
-        'text-lsc-dark/70 dark:text-lsc-cream/80 max-w-md mx-auto'
+        'text-brand-dark/70 dark:text-brand-cream/80 max-w-md mx-auto'
       )}>
         {description}
       </p>
@@ -174,7 +174,7 @@ export function EmptyState({
       {/* Help Text (Optional) */}
       {helpText && (
         <p className={clsx(
-          'text-sm text-lsc-dark/60 dark:text-lsc-cream/70 max-w-md mx-auto mt-2'
+          'text-sm text-brand-dark/60 dark:text-brand-cream/70 max-w-md mx-auto mt-2'
         )}>
           {helpText}
         </p>
@@ -192,10 +192,10 @@ export function EmptyState({
                   className={clsx(
                     config.button,
                     'inline-flex items-center justify-center gap-2 min-h-[44px]',
-                    'bg-lsc-orange hover:bg-lsc-orange/90 text-white',
+                    'bg-brand-accent hover:bg-brand-accent/90 text-white',
                     'rounded-xl font-semibold shadow-sm hover:shadow-md',
-                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
-                    'dark:focus:ring-offset-lsc-dark',
+                    'transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2',
+                    'dark:focus:ring-offset-brand-dark',
                     'touch-manipulation'
                   )}
                 >
@@ -207,10 +207,10 @@ export function EmptyState({
                   className={clsx(
                     config.button,
                     'inline-flex items-center justify-center gap-2 min-h-[44px]',
-                    'bg-lsc-orange hover:bg-lsc-orange/90 text-white',
+                    'bg-brand-accent hover:bg-brand-accent/90 text-white',
                     'rounded-xl font-semibold shadow-sm hover:shadow-md',
-                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
-                    'dark:focus:ring-offset-lsc-dark',
+                    'transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2',
+                    'dark:focus:ring-offset-brand-dark',
                     'touch-manipulation'
                   )}
                 >
@@ -229,12 +229,12 @@ export function EmptyState({
                   className={clsx(
                     config.button,
                     'inline-flex items-center justify-center gap-2 min-h-[44px]',
-                    'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90',
-                    'text-lsc-dark dark:text-lsc-cream/80',
-                    'border-2 border-lsc-border dark:border-lsc-brown',
+                    'bg-brand-cream hover:bg-brand-border dark:bg-brand-surface dark:hover:bg-brand-surface/90',
+                    'text-brand-dark dark:text-brand-cream/80',
+                    'border-2 border-brand-border dark:border-brand-surface',
                     'rounded-xl font-medium shadow-sm hover:shadow',
-                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
-                    'dark:focus:ring-offset-lsc-dark',
+                    'transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2',
+                    'dark:focus:ring-offset-brand-dark',
                     'touch-manipulation'
                   )}
                 >
@@ -246,12 +246,12 @@ export function EmptyState({
                   className={clsx(
                     config.button,
                     'inline-flex items-center justify-center gap-2 min-h-[44px]',
-                    'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90',
-                    'text-lsc-dark dark:text-lsc-cream/80',
-                    'border-2 border-lsc-border dark:border-lsc-brown',
+                    'bg-brand-cream hover:bg-brand-border dark:bg-brand-surface dark:hover:bg-brand-surface/90',
+                    'text-brand-dark dark:text-brand-cream/80',
+                    'border-2 border-brand-border dark:border-brand-surface',
                     'rounded-xl font-medium shadow-sm hover:shadow',
-                    'transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
-                    'dark:focus:ring-offset-lsc-dark',
+                    'transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2',
+                    'dark:focus:ring-offset-brand-dark',
                     'touch-manipulation'
                   )}
                 >
@@ -272,7 +272,7 @@ export function EmptyState({
  */
 export function EmptyStateCard(props: EmptyStateProps): React.ReactElement {
   return (
-    <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-cream/50 dark:bg-earth-800/50 rounded-xl border border-brand-border dark:border-earth-700">
       <EmptyState {...props} />
     </div>
   )
@@ -291,24 +291,24 @@ export function EmptyStateInline({
 }: Pick<EmptyStateProps, 'icon' | 'title' | 'description' | 'primaryAction' | 'className'>): React.ReactElement {
   return (
     <div className={clsx('flex items-center gap-4 p-4', className)} role="status" aria-live="polite">
-      <Icon className="w-8 h-8 text-lsc-orange/30 dark:text-lsc-orange/20 flex-shrink-0" aria-hidden="true" />
+      <Icon className="w-8 h-8 text-brand-accent/30 dark:text-brand-accent/20 flex-shrink-0" aria-hidden="true" />
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{description}</p>
+        <p className="font-medium text-brand-dark dark:text-brand-cream">{title}</p>
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{description}</p>
       </div>
       {primaryAction && (
         <>
           {primaryAction.href ? (
             <a
               href={primaryAction.href}
-              className="px-4 py-2 min-h-[44px] bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation flex-shrink-0"
+              className="px-4 py-2 min-h-[44px] bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent touch-manipulation flex-shrink-0"
             >
               {primaryAction.label}
             </a>
           ) : (
             <button
               onClick={primaryAction.onClick}
-              className="px-4 py-2 min-h-[44px] bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation flex-shrink-0"
+              className="px-4 py-2 min-h-[44px] bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium text-sm shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent touch-manipulation flex-shrink-0"
             >
               {primaryAction.label}
             </button>

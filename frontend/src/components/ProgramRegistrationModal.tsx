@@ -84,20 +84,20 @@ export default function ProgramRegistrationModal({
       <div className={largePrintMode ? 'text-lg' : undefined}>
           {success ? (
             <div className="text-center py-6">
-              <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <CheckCircle aria-hidden="true" className="w-16 h-16 text-brand-accent dark:text-brand-accent-light mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 You're all set!
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                 You've successfully joined <strong>{program.name}</strong>. Start logging your reading to track your
                 progress!
               </p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                 Thank you for joining! We're here to support you every step of the way.
               </p>
               <button
                 onClick={onClose}
-                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+                className="px-6 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl transition-colors"
               >
                 Done
               </button>
@@ -105,16 +105,16 @@ export default function ProgramRegistrationModal({
           ) : (
             <>
               {/* Program info */}
-              <div className="mb-4 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
-                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <div className="mb-4 p-3 bg-brand-cream dark:bg-brand-surface/30 rounded-xl">
+                <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-1">
                   {program.name}
                 </h3>
                 {program.description && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-2">
                     {program.description}
                   </p>
                 )}
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
+                <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70 space-y-1">
                   {program.target_age_min && program.target_age_max && (
                     <p>Age: {program.target_age_min}–{program.target_age_max} years</p>
                   )}
@@ -130,10 +130,10 @@ export default function ProgramRegistrationModal({
                 <div>
                   <label
                     htmlFor="goal_target"
-                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2"
+                    className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2"
                   >
                     <div>Personal Goal (optional)</div>
-                    <div className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                    <div className="text-xs font-normal text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                       Set your own goal or leave blank to use the program default
                     </div>
                   </label>
@@ -144,39 +144,39 @@ export default function ProgramRegistrationModal({
                       name="goal_target"
                       value={goalTarget}
                       onChange={(e) => setGoalTarget(e.target.value)}
-                      className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="flex-1 px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                       placeholder={program.reading_goal_value?.toString() || '100'}
                       min="1"
                     />
-                    <div className="flex items-center px-3 py-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+                    <div className="flex items-center px-3 py-2 bg-brand-cream dark:bg-brand-surface rounded-xl text-sm font-medium text-brand-dark dark:text-brand-cream/80">
                       {program.reading_goal_type || 'units'}
                     </div>
                   </div>
                 </div>
 
-                <div className="p-4 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800/60 space-y-3">
+                <div className="p-4 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-800/60 space-y-3">
                   <div>
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('components.programRegistration.seniorSupportOptionsOptional')}</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.programRegistration.personalizedOptionsToSupportYour')}</p>
+                    <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">{t('components.programRegistration.seniorSupportOptionsOptional')}</p>
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">{t('components.programRegistration.personalizedOptionsToSupportYour')}</p>
                   </div>
 
-                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                  <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream/80">
                     <input type="checkbox" checked={largePrintMode} onChange={(e) => setLargePrintMode(e.target.checked)} />
                     Large print interface option
                   </label>
 
-                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                  <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream/80">
                     <input type="checkbox" checked={phoneRegistrationRequested} onChange={(e) => setPhoneRegistrationRequested(e.target.checked)} />
                     Phone registration for programs
                   </label>
 
                   <div>
-                    <label htmlFor="transportation_notes" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Transportation coordination notes</label>
+                    <label htmlFor="transportation_notes" className="block text-xs font-medium text-brand-dark dark:text-brand-cream/80 mb-1">Transportation coordination notes</label>
                     <textarea
                       id="transportation_notes"
                       value={transportationNotes}
                       onChange={(e) => setTransportationNotes(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                       rows={2}
                       placeholder={t('components.programRegistration.preferredPickupWindowsDriverNotes')}
                     />
@@ -184,28 +184,28 @@ export default function ProgramRegistrationModal({
 
                   <div className="grid sm:grid-cols-2 gap-2">
                     <div>
-                      <label htmlFor="caregiver_name" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Caregiver name</label>
+                      <label htmlFor="caregiver_name" className="block text-xs font-medium text-brand-dark dark:text-brand-cream/80 mb-1">Caregiver name</label>
                       <input
                         id="caregiver_name"
                         value={caregiverName}
                         onChange={(e) => setCaregiverName(e.target.value)}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                         placeholder="Caregiver contact management"
                       />
                     </div>
                     <div>
-                      <label htmlFor="caregiver_phone" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Caregiver phone</label>
+                      <label htmlFor="caregiver_phone" className="block text-xs font-medium text-brand-dark dark:text-brand-cream/80 mb-1">Caregiver phone</label>
                       <input
                         id="caregiver_phone"
                         value={caregiverPhone}
                         onChange={(e) => setCaregiverPhone(e.target.value)}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                         placeholder="(555) 867-5309"
                       />
                     </div>
                   </div>
 
-                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                  <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream/80">
                     <input type="checkbox" checked={homeDeliverySupportNeeded} onChange={(e) => setHomeDeliverySupportNeeded(e.target.checked)} />
                     Home delivery service integration
                   </label>
@@ -214,46 +214,46 @@ export default function ProgramRegistrationModal({
                     <textarea
                       value={homeDeliveryNotes}
                       onChange={(e) => setHomeDeliveryNotes(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                       rows={2}
                       placeholder={t('components.programRegistration.deliveryOrPorchDropOff')}
                     />
                   )}
 
-                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                  <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream/80">
                     <input type="checkbox" checked={memoryCareTracking} onChange={(e) => setMemoryCareTracking(e.target.checked)} />
                     Memory care program tracking
                   </label>
 
-                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                  <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream/80">
                     <input type="checkbox" checked={techHelpRequested} onChange={(e) => setTechHelpRequested(e.target.checked)} />
                     Tech help for seniors scheduling
                   </label>
 
                   <div>
-                    <label htmlFor="senior_center_partner" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">{t('components.programRegistration.seniorCenterPartnershipTools')}</label>
+                    <label htmlFor="senior_center_partner" className="block text-xs font-medium text-brand-dark dark:text-brand-cream/80 mb-1">{t('components.programRegistration.seniorCenterPartnershipTools')}</label>
                     <input
                       id="senior_center_partner"
                       value={seniorCenterPartner}
                       onChange={(e) => setSeniorCenterPartner(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                       placeholder={t('components.programRegistration.partnerSiteOrCoordinator')}
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="accessibility_needs" className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Accessibility needs tracking</label>
+                    <label htmlFor="accessibility_needs" className="block text-xs font-medium text-brand-dark dark:text-brand-cream/80 mb-1">Accessibility needs tracking</label>
                     <textarea
                       id="accessibility_needs"
                       value={accessibilityNeeds}
                       onChange={(e) => setAccessibilityNeeds(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                       rows={2}
                       placeholder={t('components.programRegistration.hearingVisionMobilityOrCommunication')}
                     />
                   </div>
 
-                  <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream/80">
+                  <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream/80">
                     <input type="checkbox" checked={wellnessCheckIns} onChange={(e) => setWellnessCheckIns(e.target.checked)} />
                     Wellness check-in programs
                   </label>
@@ -265,7 +265,7 @@ export default function ProgramRegistrationModal({
                   </div>
                 )}
 
-                <div className="bg-lsc-cream dark:bg-lsc-brown/30 p-3 rounded-xl text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="bg-brand-cream dark:bg-brand-surface/30 p-3 rounded-xl text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <p className="mb-2 font-medium">What happens next:</p>
                   <ul className="space-y-1 text-xs list-disc list-inside">
                     <li>{t('components.programRegistration.youLlJoinTheProgram')}</li>
@@ -279,14 +279,14 @@ export default function ProgramRegistrationModal({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                    className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={mutation.isPending}
-                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                   >
                     {mutation.isPending ? (
                       <>

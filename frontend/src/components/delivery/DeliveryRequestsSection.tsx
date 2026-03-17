@@ -30,7 +30,7 @@ const STATUS_ICONS = {
   declined: <XCircle className="w-5 h-5 text-rose" />,
   in_delivery: <Truck className="w-5 h-5 text-blue" />,
   completed: <CheckCircle className="w-5 h-5 text-green" />,
-  cancelled: <XCircle className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />,
+  cancelled: <XCircle className="w-5 h-5 text-brand-dark/50 dark:text-brand-cream/70" />,
 }
 
 const STATUS_LABELS = {
@@ -96,7 +96,7 @@ export const DeliveryRequestsSection: React.FC<
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
       </div>
     )
   }
@@ -117,10 +117,10 @@ export const DeliveryRequestsSection: React.FC<
     return (
       <div className="text-center py-12">
         <Package className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">
           No delivery requests yet
         </p>
-        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+        <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70 mt-1">
           Request items from the catalog to have them delivered to your home
         </p>
       </div>
@@ -139,11 +139,11 @@ export const DeliveryRequestsSection: React.FC<
               <div className="flex items-start gap-3">
                 <div>{STATUS_ICONS[request.status]}</div>
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     {request.item_title || 'Unknown Item'}
                   </h3>
                   {request.item_author && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                       by {request.item_author}
                     </p>
                   )}
@@ -152,12 +152,12 @@ export const DeliveryRequestsSection: React.FC<
                     <span className="inline-block px-2 py-1 text-xs font-medium rounded bg-sage/20 text-sage">
                       {STATUS_LABELS[request.status]}
                     </span>
-                    <span className="inline-block px-2 py-1 text-xs font-medium rounded bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream capitalize">
+                    <span className="inline-block px-2 py-1 text-xs font-medium rounded bg-brand-dark/10 dark:bg-earth-700 text-brand-dark dark:text-brand-cream capitalize">
                       {request.frequency === 'on_demand' ? 'On-demand' : request.frequency}
                     </span>
                   </div>
 
-                  <div className="mt-3 space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="mt-3 space-y-1 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     <p>
                       Requested:{' '}
                       {new Date(request.created_at).toLocaleDateString()}

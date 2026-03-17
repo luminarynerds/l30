@@ -2,7 +2,7 @@
 """
 LSC Library Test Data Seeder
 
-Simple script to populate test data for Little Schitt Creek Library:
+Simple script to populate test data for L30 Library:
 - Test patron accounts
 - Sample checkouts (to test circulation)
 - Sample holds (to test hold queue)
@@ -45,7 +45,7 @@ class LSCDataSeeder:
         patrons_created = 0
         for i in range(count):
             # Create user account
-            email = f"patron{i+1}@littleschitt.com"
+            email = f"patron{i+1}@example.com"
 
             # Check if exists
             existing = self.db.query(User).filter(User.email == email).first()
@@ -70,7 +70,7 @@ class LSCDataSeeder:
                 library_card_number=f"LSC{100000 + i}",
                 phone=fake.phone_number()[:20],
                 address=fake.street_address()[:200],
-                city="Little Schitt Creek",
+                city="Test City",
                 province="NOS",
                 postal_code=fake.postcode()[:10],
                 date_of_birth=fake.date_of_birth(minimum_age=18, maximum_age=80),
@@ -203,9 +203,9 @@ class LSCDataSeeder:
                 checkout.item.status = "available"
         self.db.query(Checkout).delete()
 
-        # Clear test patrons (those with @littleschitt.com email)
+        # Clear test patrons (those with @example.com email)
         test_users = self.db.query(User).filter(
-            User.email.like('%@littleschitt.com')
+            User.email.like('%@example.com')
         ).all()
 
         for user in test_users:

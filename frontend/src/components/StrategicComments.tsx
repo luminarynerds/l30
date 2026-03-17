@@ -187,24 +187,24 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
     return (
       <div
         key={comment.id}
-        className={`${isReply ? "ml-8 pl-4 border-l-2 border-lsc-border dark:border-earth-700" : ""}`}
+        className={`${isReply ? "ml-8 pl-4 border-l-2 border-brand-border dark:border-earth-700" : ""}`}
       >
         <div className="py-3">
           {/* Comment Header */}
           <div className="flex items-start gap-3">
-            <div className="w-8 h-8 bg-lsc-cream dark:bg-lsc-brown rounded-full flex items-center justify-center shrink-0">
-              <UserIcon className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <div className="w-8 h-8 bg-brand-cream dark:bg-brand-surface rounded-full flex items-center justify-center shrink-0">
+              <UserIcon className="h-4 w-4 text-brand-dark/70 dark:text-brand-cream/80" />
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">
+                <span className="font-medium text-brand-dark dark:text-brand-cream text-sm">
                   {comment.user_name}
                 </span>
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                   {formatRelativeTime(comment.created_at, language)}
                 </span>
                 {comment.updated_at !== comment.created_at && (
-                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 italic">
+                  <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70 italic">
                     (edited)
                   </span>
                 )}
@@ -217,14 +217,14 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                     value={editContent}
                     onChange={(e) => setEditContent(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-brand-accent"
                     placeholder="Edit your comment..."
                   />
                   <div className="flex gap-2 mt-2">
                     <button
                       onClick={() => handleUpdateComment(comment.id)}
                       disabled={submitting || !editContent.trim()}
-                      className="px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                      className="px-3 py-1.5 bg-brand-accent text-white rounded-lg text-sm hover:bg-brand-accent/90 disabled:opacity-50 transition-colors"
                     >
                       Save
                     </button>
@@ -233,14 +233,14 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                         setEditingComment(null);
                         setEditContent("");
                       }}
-                      className="px-3 py-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg text-sm transition-colors"
+                      className="px-3 py-1.5 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg text-sm transition-colors"
                     >
                       Cancel
                     </button>
                   </div>
                 </div>
               ) : (
-                <p className="mt-1 text-sm text-lsc-dark/80 dark:text-lsc-cream/90 whitespace-pre-wrap break-words">
+                <p className="mt-1 text-sm text-brand-dark/80 dark:text-brand-cream/90 whitespace-pre-wrap break-words">
                   {comment.content}
                 </p>
               )}
@@ -251,7 +251,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                   {canComment && !isReply && (
                     <button
                       onClick={() => startReply(comment.id)}
-                      className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                      className="flex items-center gap-1 text-xs text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent transition-colors"
                     >
                       <Reply className="h-3.5 w-3.5" />
                       Reply
@@ -261,7 +261,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                     <>
                       <button
                         onClick={() => startEdit(comment)}
-                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                        className="flex items-center gap-1 text-xs text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent transition-colors"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
                         Edit
@@ -273,7 +273,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                             content: comment.content.substring(0, 50) + (comment.content.length > 50 ? "..." : ""),
                           })
                         }
-                        className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                        className="flex items-center gap-1 text-xs text-brand-dark/70 dark:text-brand-cream/70 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete
@@ -283,7 +283,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                   {hasReplies && !isReply && (
                     <button
                       onClick={() => toggleReplies(comment.id)}
-                      className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors ml-auto"
+                      className="flex items-center gap-1 text-xs text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors ml-auto"
                     >
                       {isExpanded ? (
                         <>
@@ -310,7 +310,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
                 rows={2}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm resize-none focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 placeholder="Write a reply..."
                 autoFocus
               />
@@ -318,7 +318,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                 <button
                   onClick={() => handleSubmitReply(comment.id)}
                   disabled={submitting || !replyContent.trim()}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 bg-brand-accent text-white rounded-lg text-sm hover:bg-brand-accent/90 disabled:opacity-50 transition-colors"
                 >
                   <Send className="h-3.5 w-3.5" />
                   Reply
@@ -328,7 +328,7 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
                     setReplyingTo(null);
                     setReplyContent("");
                   }}
-                  className="flex items-center gap-1 px-3 py-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg text-sm transition-colors"
+                  className="flex items-center gap-1 px-3 py-1.5 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg text-sm transition-colors"
                 >
                   <X className="h-3.5 w-3.5" />
                   Cancel
@@ -351,17 +351,17 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80">
           <MessageCircle className="h-5 w-5" />
           <span className="font-medium">Comments</span>
         </div>
         <div className="motion-safe:animate-pulse space-y-3">
           {[1, 2].map((i) => (
             <div key={i} className="flex gap-3">
-              <div className="w-8 h-8 bg-lsc-cream dark:bg-lsc-brown rounded-full" />
+              <div className="w-8 h-8 bg-brand-cream dark:bg-brand-surface rounded-full" />
               <div className="flex-1 space-y-2">
-                <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded w-1/4" />
-                <div className="h-12 bg-lsc-cream dark:bg-lsc-brown rounded" />
+                <div className="h-4 bg-brand-cream dark:bg-brand-surface rounded w-1/4" />
+                <div className="h-12 bg-brand-cream dark:bg-brand-surface rounded" />
               </div>
             </div>
           ))}
@@ -373,8 +373,8 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream">
-        <MessageCircle className="h-5 w-5 text-lsc-orange" />
+      <div className="flex items-center gap-2 text-brand-dark dark:text-brand-cream">
+        <MessageCircle className="h-5 w-5 text-brand-accent" />
         <span className="font-medium">
           Comments {comments.length > 0 && `(${comments.length})`}
         </span>
@@ -383,20 +383,20 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
       {/* Comments List */}
       {topLevelComments.length === 0 ? (
         <div className="py-8 text-center">
-          <MessageCircle className="h-10 w-10 text-lsc-border dark:text-earth-300 mx-auto mb-2" />
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <MessageCircle className="h-10 w-10 text-brand-border dark:text-earth-300 mx-auto mb-2" />
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             No comments yet. {canComment && "Be the first to start the discussion!"}
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-lsc-border dark:divide-earth-700">
+        <div className="divide-y divide-brand-border dark:divide-earth-700">
           {topLevelComments.map((comment) => renderComment(comment))}
         </div>
       )}
 
       {/* New Comment Form */}
       {canComment && (
-        <form onSubmit={handleSubmitComment} className="pt-4 border-t border-lsc-border dark:border-earth-700">
+        <form onSubmit={handleSubmitComment} className="pt-4 border-t border-brand-border dark:border-earth-700">
           <label htmlFor="new-comment" className="sr-only">
             Add a comment
           </label>
@@ -405,14 +405,14 @@ export default function StrategicComments({ goalId, canComment }: StrategicComme
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             rows={3}
-            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream resize-none focus:outline-none focus:ring-2 focus:ring-brand-accent"
             placeholder="Add a comment..."
           />
           <div className="flex justify-end mt-2">
             <button
               type="submit"
               disabled={submitting || !newComment.trim()}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 disabled:opacity-50 transition-colors"
             >
               <Send className="h-4 w-4" />
               {submitting ? "Posting..." : "Post Comment"}
@@ -443,7 +443,7 @@ export function CommentCountBadge({ count }: { count: number }) {
   if (count === 0) return null;
 
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-xs">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-brand-cream dark:bg-brand-dark/30 text-brand-dark/70 dark:text-brand-cream/80 rounded-full text-xs">
       <MessageCircle className="h-3 w-3" />
       {count}
     </span>

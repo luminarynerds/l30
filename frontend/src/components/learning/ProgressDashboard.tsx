@@ -75,7 +75,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
               <p className="text-xs text-earth-600 dark:text-earth-300">Completed</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{progress.in_progress_lessons}</p>
+              <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">{progress.in_progress_lessons}</p>
               <p className="text-xs text-earth-600 dark:text-earth-300">In Progress</p>
             </div>
             <div className="text-center">
@@ -141,7 +141,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
             </div>
             <div className="flex justify-between">
               <span className="text-earth-600 dark:text-earth-300">Status</span>
-              <span className={`font-semibold ${allCompleted ? 'text-green-600' : 'text-lsc-orange dark:text-lsc-orange-light'}`}>
+              <span className={`font-semibold ${allCompleted ? 'text-green-600' : 'text-brand-accent dark:text-brand-accent-light'}`}>
                 {allCompleted ? 'Completed' : 'In Progress'}
               </span>
             </div>

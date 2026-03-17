@@ -13,12 +13,14 @@ from io import BytesIO
 from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.config import get_settings
 from ..models.indie_author import (
     IndieAuthor, AuthorPayoutHistory, RoyaltyTransaction,
     RoyaltyTransactionStatus
 )
 
 logger = logging.getLogger(__name__)
+settings = get_settings()
 
 
 class TaxReportingService:
@@ -138,7 +140,7 @@ class TaxReportingService:
 
             # Filer (Library) Information
             "filer": {
-                "name": "Bébé Memorial Library",
+                "name": settings.library_full_name,
                 "ein": "LIBRARY-EIN",  # Library's EIN
                 "address": "LIBRARY ADDRESS"
             },

@@ -63,11 +63,11 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   // Check authorization
   if (!user) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+      <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Authentication Required</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
+          <AlertCircle className="w-16 h-16 text-brand-dark/70 dark:text-brand-cream/80 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Authentication Required</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">{t('teacherReadingDashboard.pleaseLogInToAccess')}</p>
         </div>
       </div>
     )
@@ -143,12 +143,12 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
 
   if (dashboardLoading || programsLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+      <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-20">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <div className="inline-block">
-            <div className="w-12 h-12 border-4 border-lsc-dark/20 border-t-lsc-dark dark:border-lsc-cream/20 dark:border-t-lsc-cream rounded-full motion-safe:animate-spin"></div>
+            <div className="w-12 h-12 border-4 border-brand-dark/20 border-t-brand-dark dark:border-brand-cream/20 dark:border-t-brand-cream rounded-full motion-safe:animate-spin"></div>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-4">Loading dashboard...</p>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-4">Loading dashboard...</p>
         </div>
       </div>
     )
@@ -185,9 +185,9 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
   })
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark">
+    <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark">
       {/* Header */}
-      <div className="bg-white dark:bg-earth-950 border-b border-lsc-dark/10 dark:border-lsc-cream/10 sticky top-0 z-40">
+      <div className="bg-white dark:bg-earth-950 border-b border-brand-dark/10 dark:border-brand-cream/10 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -195,10 +195,10 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                 <BookOpen className="w-8 h-8 text-education-primary" />
               </div>
               <div>
-                <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                   Reading Program Dashboard
                 </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm">
                   {dashboardData?.school_name || 'School Reading Programs'}
                 </p>
               </div>
@@ -246,10 +246,10 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
         {/* Main Content Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Reading Programs Section */}
-          <div className="lg:col-span-2 bg-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm">
-            <div className="p-6 border-b border-lsc-dark/5 dark:border-lsc-cream/5">
+          <div className="lg:col-span-2 bg-white dark:bg-earth-900 rounded-lg border border-brand-dark/10 dark:border-brand-cream/10 shadow-sm">
+            <div className="p-6 border-b border-brand-dark/5 dark:border-brand-cream/5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-2">
                   <Calendar className="w-5 h-5 text-education-primary" />
                   Reading Programs
                 </h2>
@@ -268,7 +268,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                     className={`px-3 py-1 text-sm rounded-full transition-colors ${
                       selectedFilter === filter
                         ? 'bg-education-primary text-white'
-                        : 'bg-lsc-dark/5 dark:bg-lsc-cream/5 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-dark/10 dark:hover:bg-lsc-cream/10'
+                        : 'bg-brand-dark/5 dark:bg-brand-cream/5 text-brand-dark dark:text-brand-cream hover:bg-brand-dark/10 dark:hover:bg-brand-cream/10'
                     }`}
                   >
                     {filter.charAt(0).toUpperCase() + filter.slice(1)}
@@ -277,9 +277,9 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
               </div>
             </div>
 
-            <div className="divide-y divide-lsc-dark/5 dark:divide-lsc-cream/5">
+            <div className="divide-y divide-brand-dark/5 dark:divide-brand-cream/5">
               {filteredPrograms.length === 0 ? (
-                <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="p-6 text-center text-brand-dark/70 dark:text-brand-cream/80">
                   <p>{t('teacherReadingDashboard.noReadingProgramsFoundCreate')}</p>
                 </div>
               ) : (
@@ -293,14 +293,14 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
           {/* Sidebar - Badges & Quick Stats */}
           <div className="space-y-6">
             {/* School Badges */}
-            <div className="bg-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm p-6">
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <div className="bg-white dark:bg-earth-900 rounded-lg border border-brand-dark/10 dark:border-brand-cream/10 shadow-sm p-6">
+              <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
                 <Award className="w-5 h-5 text-amber-500 dark:text-amber-400" />
                 School Badges
               </h3>
               <div className="space-y-3">
                 {badges.length === 0 ? (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     No badges created yet. Create custom badges for your students!
                   </p>
                 ) : (
@@ -309,10 +309,10 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
                       key={badge.id}
                       className="p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-700/30 rounded-lg"
                     >
-                      <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">
+                      <p className="font-semibold text-sm text-brand-dark dark:text-brand-cream">
                         {badge.badge_name}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                         {badge.threshold_value} {badge.threshold_type}
                       </p>
                     </div>
@@ -326,7 +326,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
 
             {/* Reading Progress Summary */}
             <div className="bg-gradient-to-br from-education-primary/10 to-education-secondary/10 dark:from-education-primary/20 dark:to-education-secondary/20 rounded-lg border border-education-primary/20 dark:border-education-primary/30 p-6">
-              <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+              <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream mb-3">
                 Class Progress
               </h3>
               <div className="space-y-3">
@@ -351,17 +351,17 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
         </div>
 
         {/* Reading Lists Section */}
-        <div className="bg-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 shadow-sm">
-          <div className="p-6 border-b border-lsc-dark/5 dark:border-lsc-cream/5">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <div className="bg-white dark:bg-earth-900 rounded-lg border border-brand-dark/10 dark:border-brand-cream/10 shadow-sm">
+          <div className="p-6 border-b border-brand-dark/5 dark:border-brand-cream/5">
+            <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream">
               Shared Reading Lists
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
               Curated reading lists from librarians aligned with your curriculum
             </p>
           </div>
           <div className="p-6">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               No shared reading lists yet. Coordinate with your librarian to create curriculum-aligned collections.
             </p>
             <button className="flex items-center gap-2 px-4 py-2 bg-education-primary text-white rounded-lg hover:bg-education-primary/90 transition-colors">
@@ -389,13 +389,13 @@ function MetricCard({
   trend: string
 }): React.ReactElement {
   return (
-    <div className="bg-white dark:bg-earth-900 rounded-lg border border-lsc-dark/10 dark:border-lsc-cream/10 p-4 shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-white dark:bg-earth-900 rounded-lg border border-brand-dark/10 dark:border-brand-cream/10 p-4 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-2">
-        <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm font-medium">{label}</span>
+        <span className="text-brand-dark/70 dark:text-brand-cream/70 text-sm font-medium">{label}</span>
         <div className="text-education-primary">{icon}</div>
       </div>
-      <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">{value}</div>
-      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{trend}</p>
+      <div className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-1">{value}</div>
+      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">{trend}</p>
     </div>
   )
 }
@@ -406,9 +406,9 @@ function ProgramCard({ program }: { program: ReadingProgram }): React.ReactEleme
   const endDate = new Date(program.end_date)
 
   return (
-    <div className="p-4 hover:bg-lsc-dark/5 dark:hover:bg-lsc-cream/5 transition-colors">
+    <div className="p-4 hover:bg-brand-dark/5 dark:hover:bg-brand-cream/5 transition-colors">
       <div className="flex items-start justify-between mb-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{program.name}</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{program.name}</h3>
         <span
           className={`px-2 py-1 text-xs rounded-full font-medium ${
             isActive
@@ -419,22 +419,22 @@ function ProgramCard({ program }: { program: ReadingProgram }): React.ReactEleme
           {isActive ? 'Active' : 'Completed'}
         </span>
       </div>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-2">
         {program.description || 'No description'}
       </p>
       <div className="flex flex-wrap gap-2 mb-3">
         {program.grade_levels.length > 0 && (
-          <span className="text-xs px-2 py-1 bg-lsc-dark/10 dark:bg-lsc-cream/10 text-lsc-dark dark:text-lsc-cream rounded">
+          <span className="text-xs px-2 py-1 bg-brand-dark/10 dark:bg-brand-cream/10 text-brand-dark dark:text-brand-cream rounded">
             Grades: {program.grade_levels.join(', ')}
           </span>
         )}
         {program.curriculum_alignment && (
-          <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80 rounded">
+          <span className="text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light/80 rounded">
             {program.curriculum_alignment}
           </span>
         )}
       </div>
-      <div className="flex items-center justify-between text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+      <div className="flex items-center justify-between text-xs text-brand-dark/60 dark:text-brand-cream/70">
         <span>
           {startDate.toLocaleDateString()} - {endDate.toLocaleDateString()}
         </span>
@@ -460,10 +460,10 @@ function ProgressBar({
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
-        <span className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">{percentage.toFixed(0)}%</span>
+        <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">{label}</span>
+        <span className="text-xs font-semibold text-brand-dark dark:text-brand-cream">{percentage.toFixed(0)}%</span>
       </div>
-      <div className="w-full h-2 bg-lsc-dark/10 dark:bg-lsc-cream/10 rounded-full overflow-hidden">
+      <div className="w-full h-2 bg-brand-dark/10 dark:bg-brand-cream/10 rounded-full overflow-hidden">
         <div
           className={`h-full ${color} transition-all duration-300`}
           style={{ width: `${Math.min(percentage, 100)}%` }}

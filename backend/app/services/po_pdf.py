@@ -13,7 +13,10 @@ from reportlab.lib.units import inch
 from reportlab.platypus import (Paragraph, SimpleDocTemplate, Spacer, Table,
                                 TableStyle)
 
+from ..core.config import get_settings
 from ..models.acquisition import PurchaseOrder
+
+settings = get_settings()
 
 
 def generate_barcode() -> str:
@@ -63,10 +66,10 @@ def generate_po_pdf(po: PurchaseOrder) -> bytes:
 
     # Header Information Table
     header_data = [
-        ["Bébé Memorial Library", "", "PO Number:", po.po_number],
+        [settings.library_full_name, "", "PO Number:", po.po_number],
         ["123 Library Lane", "", "Date:", datetime.now().strftime("%B %d, %Y")],
         ["Library 2030, NS", "", "Status:", po.status.value.replace("_", " ").title()],
-        ["Phone: (555) 123-4567", "", "Fund:", po.fund.name if po.fund else "N/A"],
+        [f"Phone: {settings.library_phone}", "", "Fund:", po.fund.name if po.fund else "N/A"],
     ]
 
     header_table = Table(
@@ -207,7 +210,7 @@ def generate_po_pdf(po: PurchaseOrder) -> bytes:
 
     footer_text = Paragraph(
         f"Generated on {datetime.now().strftime('%B %d, %Y at %I:%M %p')}<br/>"
-        "Bébé Memorial Library - Acquisitions Department",
+        f"{settings.library_full_name} - Acquisitions Department",
         footer_style,
     )
     elements.append(Spacer(1, 0.3 * inch))

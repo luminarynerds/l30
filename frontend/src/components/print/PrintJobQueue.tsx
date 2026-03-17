@@ -188,7 +188,7 @@ function JobCard({ job, isSelected, onSelect }: JobCardProps) {
       onClick={() => onSelect?.(job.id)}
       className={`w-full text-left p-3 rounded-lg border-2 transition-all ${
         isSelected
-          ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20'
+          ? 'border-brand-accent/50 bg-earth-50 dark:bg-earth-800/20'
           : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-earth-300 dark:hover:border-earth-500'
       }`}
     >

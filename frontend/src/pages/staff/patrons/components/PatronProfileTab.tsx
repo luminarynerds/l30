@@ -180,15 +180,15 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
   return (
     <div className="space-y-6">
       {/* Profile Information */}
-      <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
+      <div className="bg-brand-cream dark:bg-brand-surface/50 rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif text-lg font-semibold text-brand-dark dark:text-brand-cream">
             Profile Information
           </h3>
           {!isEditing ? (
             <button
               onClick={startEditing}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-brand-accent hover:bg-brand-accent/10 rounded-lg transition-colors"
             >
               <Pencil className="w-4 h-4" />
               Edit
@@ -198,7 +198,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <button
                 onClick={cancelEditing}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-dark/5 rounded-lg transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-brand-dark/60 dark:text-brand-cream/60 hover:bg-brand-dark/5 rounded-lg transition-colors"
               >
                 <X className="w-4 h-4" />
                 Cancel
@@ -206,7 +206,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-lsc-green rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-brand-foundation rounded-lg hover:bg-brand-foundation/90 disabled:opacity-50 transition-colors"
               >
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 Save
@@ -219,58 +219,58 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">First Name</label>
+                <label className="block text-xs font-medium text-brand-dark/60 dark:text-brand-cream/60 mb-1">First Name</label>
                 <input
                   type="text"
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   maxLength={100}
-                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent/50"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Last Name</label>
+                <label className="block text-xs font-medium text-brand-dark/60 dark:text-brand-cream/60 mb-1">Last Name</label>
                 <input
                   type="text"
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   maxLength={100}
-                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                  className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent/50"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Email</label>
+              <label className="block text-xs font-medium text-brand-dark/60 dark:text-brand-cream/60 mb-1">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent/50"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Phone</label>
+              <label className="block text-xs font-medium text-brand-dark/60 dark:text-brand-cream/60 mb-1">Phone</label>
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 maxLength={50}
-                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent/50"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Address</label>
+              <label className="block text-xs font-medium text-brand-dark/60 dark:text-brand-cream/60 mb-1">Address</label>
               <textarea
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 maxLength={500}
                 rows={2}
-                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 resize-none"
+                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent/50 resize-none"
               />
             </div>
           </div>
         ) : (
-          <div className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="space-y-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
             <p>
               <span className="font-medium">Name:</span> {patron.first_name} {patron.last_name}
             </p>
@@ -297,17 +297,17 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       </div>
 
       {/* Reading Minutes (Read-for-Fines) */}
-      <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
+      <div className="bg-brand-cream dark:bg-brand-surface/50 rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-lsc-orange" />
+          <h3 className="font-serif text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+            <BookOpen className="w-5 h-5 text-brand-accent" />
             Reading Minutes
           </h3>
           {!readingMinutes && (
             <button
               onClick={loadReadingMinutes}
               disabled={isLoadingMinutes}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+              className="text-sm text-brand-accent hover:text-brand-accent/80 font-medium"
             >
               {isLoadingMinutes ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Load'}
             </button>
@@ -318,15 +318,15 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
               <div className="text-center p-3 bg-white/50 dark:bg-earth-800/50 rounded-lg">
-                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Owed</div>
-                <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{readingMinutes.minutes_owed}</div>
+                <div className="text-xs text-brand-dark/50 dark:text-brand-cream/50">Owed</div>
+                <div className="text-lg font-bold text-brand-dark dark:text-brand-cream">{readingMinutes.minutes_owed}</div>
               </div>
               <div className="text-center p-3 bg-white/50 dark:bg-earth-800/50 rounded-lg">
-                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Logged</div>
+                <div className="text-xs text-brand-dark/50 dark:text-brand-cream/50">Logged</div>
                 <div className="text-lg font-bold text-green-600">{readingMinutes.minutes_logged}</div>
               </div>
               <div className="text-center p-3 bg-white/50 dark:bg-earth-800/50 rounded-lg">
-                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Remaining</div>
+                <div className="text-xs text-brand-dark/50 dark:text-brand-cream/50">Remaining</div>
                 <div className={`text-lg font-bold ${readingMinutes.is_clear ? 'text-green-600' : 'text-amber-600'}`}>
                   {readingMinutes.minutes_remaining}
                 </div>
@@ -336,20 +336,20 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
             <div className="flex gap-2">
               <button
                 onClick={() => { setShowAddMinutes(!showAddMinutes); setShowLogMinutes(false) }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-lsc-orange border border-lsc-orange/30 rounded-lg hover:bg-lsc-orange/5"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-brand-accent border border-brand-accent/30 rounded-lg hover:bg-brand-accent/5"
               >
                 <Plus className="w-3 h-3" /> Add Minutes Owed
               </button>
               <button
                 onClick={() => { setShowLogMinutes(!showLogMinutes); setShowAddMinutes(false) }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-lsc-green border border-lsc-green/30 rounded-lg hover:bg-lsc-green/5"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-brand-foundation border border-brand-foundation/30 rounded-lg hover:bg-brand-foundation/5"
               >
                 <Clock className="w-3 h-3" /> Log Reading Time
               </button>
             </div>
 
             {showAddMinutes && (
-              <div className="p-3 bg-lsc-orange/5 border border-lsc-orange/20 rounded-lg space-y-2">
+              <div className="p-3 bg-brand-accent/5 border border-brand-accent/20 rounded-lg space-y-2">
                 <input
                   type="number"
                   placeholder="Minutes (1-500)"
@@ -369,7 +369,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 <button
                   onClick={handleAddMinutesOwed}
                   disabled={isSubmittingMinutes || !addMinutesValue || !addMinutesReason}
-                  className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-3 py-1.5 text-xs font-medium text-white bg-brand-accent rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
                 >
                   {isSubmittingMinutes ? <Loader2 className="w-3 h-3 inline animate-spin mr-1" /> : null}
                   Add
@@ -378,7 +378,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
             )}
 
             {showLogMinutes && (
-              <div className="p-3 bg-lsc-green/5 border border-lsc-green/20 rounded-lg space-y-2">
+              <div className="p-3 bg-brand-foundation/5 border border-brand-foundation/20 rounded-lg space-y-2">
                 <input
                   type="number"
                   placeholder="Minutes read (1-120)"
@@ -398,7 +398,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 <button
                   onClick={handleLogMinutes}
                   disabled={isSubmittingMinutes || !logMinutesValue}
-                  className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-green rounded-lg hover:bg-lsc-green/90 disabled:opacity-50"
+                  className="px-3 py-1.5 text-xs font-medium text-white bg-brand-foundation rounded-lg hover:bg-brand-foundation/90 disabled:opacity-50"
                 >
                   {isSubmittingMinutes ? <Loader2 className="w-3 h-3 inline animate-spin mr-1" /> : null}
                   Log Reading
@@ -407,7 +407,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
             )}
           </div>
         ) : (
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+          <p className="text-sm text-brand-dark/50 dark:text-brand-cream/50">
             Click "Load" to view reading minutes for this patron.
           </p>
         )}
@@ -416,14 +416,14 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       {/* Family / Linked Accounts */}
       {isLoadingFamily ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
         </div>
       ) : familyData && familyData.linked_accounts?.length > 0 ? (
-        <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
-          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Linked Accounts</h4>
+        <div className="bg-brand-cream dark:bg-brand-surface/50 rounded-xl p-6">
+          <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-3">Linked Accounts</h4>
           <div className="space-y-2">
             {familyData.linked_accounts.map((account: any) => (
-              <div key={account.id} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div key={account.id} className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 {account.first_name} {account.last_name} ({account.relationship})
               </div>
             ))}

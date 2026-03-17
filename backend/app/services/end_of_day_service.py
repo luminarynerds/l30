@@ -1,5 +1,5 @@
 """
-End-of-Day Automation Service for Bébé Memorial Library.
+End-of-Day Automation Service.
 
 Manages all end-of-day closing automation including:
 - Generating closing checklists

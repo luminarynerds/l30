@@ -95,7 +95,7 @@ export function FormatTabs({
         <div
           role="tablist"
           aria-label="Available formats"
-          className="flex gap-1 border-b border-lsc-border dark:border-earth-700 mb-4 overflow-x-auto"
+          className="flex gap-1 border-b border-brand-border dark:border-earth-700 mb-4 overflow-x-auto"
         >
           {formats.map((format, idx) => (
             <button
@@ -111,8 +111,8 @@ export function FormatTabs({
               className={clsx(
                 'px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors -mb-px',
                 activeTab === idx
-                  ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                  : 'border-transparent text-lsc-dark/80 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600'
+                  ? 'border-brand-accent text-brand-accent dark:text-brand-accent-light'
+                  : 'border-transparent text-brand-dark/80 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream hover:border-brand-border dark:hover:border-earth-600'
               )}
             >
               {format.label}
@@ -137,7 +137,7 @@ export function FormatTabs({
             {badge.label}
           </span>
           {activeFormat.is_large_print && (
-            <span className="text-sm px-3 py-1 bg-earth-50 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded-full font-medium">
+            <span className="text-sm px-3 py-1 bg-earth-50 text-brand-accent dark:bg-earth-800 dark:text-brand-accent-light/80 rounded-full font-medium">
               Large Print
             </span>
           )}
@@ -145,7 +145,7 @@ export function FormatTabs({
 
         {/* Location info */}
         {activeFormat.location && isPhysical && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1.5">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 flex items-center gap-1.5">
             <MapPin className="w-4 h-4" aria-hidden="true" />
             {activeFormat.location}
           </p>
@@ -183,7 +183,7 @@ export function FormatTabs({
         )}
 
         {!isLoggedIn && isCurrentItem && (
-          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+          <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">
             Sign in to place a hold or join the waitlist.
           </p>
         )}

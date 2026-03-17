@@ -55,32 +55,32 @@ function ScheduleCallForm({ authorId, onDone }: { authorId: number; onDone: () =
   })
 
   return (
-    <div className="space-y-3 mt-3 p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+    <div className="space-y-3 mt-3 p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">Date & Time</label>
+          <label className="block text-xs font-medium text-brand-dark dark:text-brand-cream mb-1">Date & Time</label>
           <input
             type="datetime-local"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
+            className="w-full px-3 py-1.5 rounded border border-brand-border dark:border-earth-600 bg-brand-white dark:bg-earth-800 text-sm text-brand-dark dark:text-brand-cream"
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">Meeting Link</label>
+          <label className="block text-xs font-medium text-brand-dark dark:text-brand-cream mb-1">Meeting Link</label>
           <input
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://meet.google.com/..."
-            className="w-full px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
+            className="w-full px-3 py-1.5 rounded border border-brand-border dark:border-earth-600 bg-brand-white dark:bg-earth-800 text-sm text-brand-dark dark:text-brand-cream"
           />
         </div>
       </div>
       <button
         onClick={() => mut.mutate()}
         disabled={!date || !url || mut.isPending}
-        className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+        className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-accent text-white text-sm rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
       >
         {mut.isPending ? <Loader2 className="w-3 h-3 animate-spin" /> : <Calendar className="w-3 h-3" />}
         Schedule Call
@@ -107,15 +107,15 @@ function CallNotesForm({ authorId, onDone }: { authorId: number; onDone: () => v
   })
 
   return (
-    <div className="space-y-3 mt-3 p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+    <div className="space-y-3 mt-3 p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
       <div>
-        <label className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">Call Notes</label>
+        <label className="block text-xs font-medium text-brand-dark dark:text-brand-cream mb-1">Call Notes</label>
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={3}
           placeholder="How did the call go? Impressions, notes for the record..."
-          className="w-full px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream resize-y"
+          className="w-full px-3 py-1.5 rounded border border-brand-border dark:border-earth-600 bg-brand-white dark:bg-earth-800 text-sm text-brand-dark dark:text-brand-cream resize-y"
         />
       </div>
       <div className="flex gap-2">
@@ -166,10 +166,10 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
   })
 
   return (
-    <div className="mt-3 p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg space-y-4">
+    <div className="mt-3 p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg space-y-4">
       {/* Checklist */}
       <div>
-        <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Publish-Readiness Checklist</h4>
+        <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Publish-Readiness Checklist</h4>
         <div className="space-y-2">
           {CHECKLIST_KEYS.map((key) => (
             <label key={key} className="flex items-center gap-3 cursor-pointer">
@@ -177,9 +177,9 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
                 type="checkbox"
                 checked={checklist[key]}
                 onChange={(e) => setChecklist((prev) => ({ ...prev, [key]: e.target.checked }))}
-                className="w-4 h-4 rounded border-lsc-border text-green-600 focus:ring-green-500"
+                className="w-4 h-4 rounded border-brand-border text-green-600 focus:ring-green-500"
               />
-              <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+              <span className="text-sm text-brand-dark/80 dark:text-brand-cream/80">
                 {CHECKLIST_LABELS[key]}
               </span>
             </label>
@@ -189,15 +189,15 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
 
       {/* Notes */}
       <div>
-        <label className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-          Notes for Author <span className="text-lsc-dark/40 dark:text-lsc-cream/40">(shown on deferral)</span>
+        <label className="block text-xs font-medium text-brand-dark dark:text-brand-cream mb-1">
+          Notes for Author <span className="text-brand-dark/40 dark:text-brand-cream/40">(shown on deferral)</span>
         </label>
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
           placeholder="Any specific guidance for the author..."
-          className="w-full px-3 py-1.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream resize-y"
+          className="w-full px-3 py-1.5 rounded border border-brand-border dark:border-earth-600 bg-brand-white dark:bg-earth-800 text-sm text-brand-dark dark:text-brand-cream resize-y"
         />
       </div>
 
@@ -236,7 +236,7 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
             <select
               value={rejType}
               onChange={(e) => setRejType(e.target.value as typeof rejType)}
-              className="px-2 py-2 rounded border border-red-300 dark:border-red-700 bg-lsc-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="px-2 py-2 rounded border border-red-300 dark:border-red-700 bg-brand-white dark:bg-earth-800 text-sm text-brand-dark dark:text-brand-cream"
             >
               <option value="suspected_fraud">Suspected Fraud</option>
               <option value="content_violation">Content Violation</option>
@@ -288,48 +288,48 @@ function ApplicationCard({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
       {/* Collapsed header */}
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between p-4 text-left hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors"
+        className="w-full flex items-center justify-between p-4 text-left hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors"
       >
         <div className="flex items-center gap-3 min-w-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-medium text-lsc-dark dark:text-lsc-cream">{app.pen_name}</span>
-              <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">({app.patron_name})</span>
+              <span className="font-medium text-brand-dark dark:text-brand-cream">{app.pen_name}</span>
+              <span className="text-xs text-brand-dark/50 dark:text-brand-cream/50">({app.patron_name})</span>
               <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${badge.color}`}>
                 {badge.label}
               </span>
             </div>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">
+            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-0.5">
               {app.manuscript_title || 'Untitled'} &middot; {app.days_waiting}d waiting
             </p>
           </div>
         </div>
-        {isExpanded ? <ChevronUp className="w-4 h-4 text-lsc-dark/40" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/40" />}
+        {isExpanded ? <ChevronUp className="w-4 h-4 text-brand-dark/40" /> : <ChevronDown className="w-4 h-4 text-brand-dark/40" />}
       </button>
 
       {/* Expanded content */}
       {isExpanded && (
-        <div className="px-4 pb-4 space-y-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="px-4 pb-4 space-y-4 border-t border-brand-border dark:border-earth-700">
           {/* Author Statement */}
           <div className="mt-4">
-            <h4 className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide mb-1">Author Statement</h4>
-            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap">{app.author_statement}</p>
+            <h4 className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/60 uppercase tracking-wide mb-1">Author Statement</h4>
+            <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 whitespace-pre-wrap">{app.author_statement}</p>
           </div>
 
           {/* Manuscript Info */}
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 space-x-3">
+            <div className="text-xs text-brand-dark/60 dark:text-brand-cream/60 space-x-3">
               {app.manuscript_format && <span>Format: {app.manuscript_format.toUpperCase()}</span>}
               {app.manuscript_page_count && <span>{app.manuscript_page_count} pages</span>}
               {app.manuscript_word_count && <span>{app.manuscript_word_count.toLocaleString()} words</span>}
             </div>
             <button
               onClick={handleDownload}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm rounded-lg hover:bg-lsc-cream/80 dark:hover:bg-earth-600"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream text-sm rounded-lg hover:bg-brand-cream/80 dark:hover:bg-earth-600"
             >
               <Download className="w-3 h-3" />
               Download Manuscript
@@ -352,7 +352,7 @@ function ApplicationCard({
           {app.application_status === 'call_scheduled' && (
             <>
               {app.review_call_scheduled_at && (
-                <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   <Calendar className="w-4 h-4" />
                   Scheduled: {new Date(app.review_call_scheduled_at).toLocaleString()}
                 </div>
@@ -395,12 +395,12 @@ export default function StaffAuthorApplicationsPage(): React.ReactElement {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Users className="w-6 h-6 text-lsc-orange" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <Users className="w-6 h-6 text-brand-accent" />
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             Author Applications
           </h1>
           {queue && queue.total > 0 && (
-            <span className="px-2 py-0.5 bg-lsc-orange/10 text-lsc-orange text-sm font-medium rounded-full">
+            <span className="px-2 py-0.5 bg-brand-accent/10 text-brand-accent text-sm font-medium rounded-full">
               {queue.total}
             </span>
           )}
@@ -410,7 +410,7 @@ export default function StaffAuthorApplicationsPage(): React.ReactElement {
       {/* Loading */}
       {queueQuery.isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="w-6 h-6 animate-spin text-brand-dark/50 dark:text-brand-cream/50" />
         </div>
       )}
 
@@ -426,7 +426,7 @@ export default function StaffAuthorApplicationsPage(): React.ReactElement {
       {queue && queue.items.length === 0 && (
         <div className="text-center py-16">
           <CheckCircle className="w-12 h-12 mx-auto mb-3 text-green-400" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No applications to review right now.</p>
+          <p className="text-brand-dark/60 dark:text-brand-cream/60">No applications to review right now.</p>
         </div>
       )}
 
@@ -451,17 +451,17 @@ export default function StaffAuthorApplicationsPage(): React.ReactElement {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="px-3 py-1 text-sm rounded border border-lsc-border dark:border-earth-600 disabled:opacity-50"
+            className="px-3 py-1 text-sm rounded border border-brand-border dark:border-earth-600 disabled:opacity-50"
           >
             Previous
           </button>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <span className="text-sm text-brand-dark/60 dark:text-brand-cream/60">
             Page {page}
           </span>
           <button
             onClick={() => setPage((p) => p + 1)}
             disabled={queue.items.length < 20}
-            className="px-3 py-1 text-sm rounded border border-lsc-border dark:border-earth-600 disabled:opacity-50"
+            className="px-3 py-1 text-sm rounded border border-brand-border dark:border-earth-600 disabled:opacity-50"
           >
             Next
           </button>

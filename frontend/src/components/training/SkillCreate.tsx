@@ -119,7 +119,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
 
         {/* Skill Name */}
         <div>
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
+          <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream/70">
             Skill Name *
           </label>
           <input
@@ -130,10 +130,10 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             onBlur={() => handleFieldBlur('name')}
             placeholder="e.g., Reference Interview Techniques"
-            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
+            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-brand-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400 ${
               touched.name && errors.name
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
-                : 'border-lsc-border bg-white dark:border-earth-700 dark:bg-lsc-brown'
+                : 'border-brand-border bg-white dark:border-earth-700 dark:bg-brand-surface'
             }`}
             aria-invalid={touched.name && !!errors.name}
             aria-describedby={touched.name && errors.name ? 'name-error' : undefined}
@@ -147,7 +147,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
 
         {/* Description */}
         <div>
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
+          <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream/70">
             Description
           </label>
           <textarea
@@ -157,13 +157,13 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             placeholder={t('components.training.skillCreate.describeWhatThisSkillEncompasses')}
             rows={4}
-            className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+            className="mt-2 w-full rounded-xl border border-brand-border bg-white px-4 py-2.5 text-brand-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-brand-surface dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400"
           />
         </div>
 
         {/* Category */}
         <div>
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
+          <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream/70">
             Category *
           </label>
           <input
@@ -174,10 +174,10 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
             }
             onBlur={() => handleFieldBlur('category')}
             placeholder="e.g., Circulation, Reference, Technical Services"
-            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 ${
+            className={`mt-2 w-full rounded-xl border px-4 py-2.5 text-brand-dark placeholder-earth-500 dark:placeholder-earth-500 dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400 ${
               touched.category && errors.category
                 ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
-                : 'border-lsc-border bg-white dark:border-earth-700 dark:bg-lsc-brown'
+                : 'border-brand-border bg-white dark:border-earth-700 dark:bg-brand-surface'
             }`}
             aria-invalid={touched.category && !!errors.category}
             aria-describedby={touched.category && errors.category ? 'category-error' : undefined}
@@ -191,7 +191,7 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
 
         {/* Proficiency Levels */}
         <div>
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
+          <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream/70">
             Proficiency Levels *
           </label>
           <div className="mt-3 space-y-2">
@@ -202,8 +202,8 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
                   touched.proficiency_levels && errors.proficiency_levels
                     ? 'border-red-300 bg-red-50 dark:border-red-700 dark:bg-red-950'
                     : formData.proficiency_levels.includes(level)
-                    ? 'border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-dark/20'
-                    : 'border-lsc-border hover:bg-lsc-cream dark:border-earth-700 dark:hover:bg-lsc-brown'
+                    ? 'border-brand-border bg-brand-cream dark:border-earth-700 dark:bg-brand-dark/20'
+                    : 'border-brand-border hover:bg-brand-cream dark:border-earth-700 dark:hover:bg-brand-surface'
                 }`}
               >
                 <input
@@ -213,9 +213,9 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
                     handleProficiencyChange(level);
                     handleFieldBlur('proficiency_levels');
                   }}
-                  className="h-4 w-4 rounded border-lsc-border dark:border-earth-500 text-lsc-orange focus:ring-lsc-orange"
+                  className="h-4 w-4 rounded border-brand-border dark:border-earth-500 text-brand-accent focus:ring-brand-accent"
                 />
-                <span className="capitalize text-lsc-dark dark:text-lsc-cream font-medium">
+                <span className="capitalize text-brand-dark dark:text-brand-cream font-medium">
                   {level}
                 </span>
               </label>
@@ -229,18 +229,18 @@ export const SkillCreate: React.FC<Props> = ({ isOpen, onClose, onSuccess, onSho
         </div>
 
         {/* Actions */}
-        <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-xl border border-lsc-border px-4 py-2.5 font-medium text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/70 dark:hover:bg-lsc-brown transition-colors"
+            className="flex-1 rounded-xl border border-brand-border px-4 py-2.5 font-medium text-brand-dark hover:bg-brand-cream dark:border-earth-700 dark:text-brand-cream/70 dark:hover:bg-brand-surface transition-colors"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange disabled:opacity-50 dark:bg-lsc-orange-light dark:hover:bg-lsc-orange transition-colors"
+            className="flex-1 rounded-xl bg-brand-accent px-4 py-2.5 font-medium text-white hover:bg-brand-accent disabled:opacity-50 dark:bg-brand-accent-light dark:hover:bg-brand-accent transition-colors"
           >
             {loading ? 'Creating...' : 'Create Skill'}
           </button>

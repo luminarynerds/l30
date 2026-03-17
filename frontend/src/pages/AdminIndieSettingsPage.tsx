@@ -74,7 +74,7 @@ export default function AdminIndieSettingsPage() {
     <StaffLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-earth-50 flex items-center gap-2">
             <Settings className="h-6 w-6" /> Indie Platform Settings
           </h1>
         </div>
@@ -86,7 +86,7 @@ export default function AdminIndieSettingsPage() {
               <div className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
                 <s.icon className="h-4 w-4" /> {s.label}
               </div>
-              <div className="text-2xl font-bold text-lsc-header dark:text-earth-50 mt-1">{s.value}</div>
+              <div className="text-2xl font-bold text-brand-dark dark:text-earth-50 mt-1">{s.value}</div>
             </div>
           ))}
         </div>
@@ -95,7 +95,7 @@ export default function AdminIndieSettingsPage() {
           <div className="text-center py-12 text-earth-500">Loading settings...</div>
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6 space-y-6">
-            <h2 className="text-lg font-semibold text-lsc-header dark:text-earth-50">Platform Configuration</h2>
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">Platform Configuration</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -156,7 +156,7 @@ export default function AdminIndieSettingsPage() {
                   type="checkbox"
                   checked={form.auto_approve_verified}
                   onChange={(e) => setForm({ ...form, auto_approve_verified: e.target.checked })}
-                  className="h-4 w-4 rounded border-earth-300 text-lsc-blue"
+                  className="h-4 w-4 rounded border-earth-300 text-brand-accent"
                 />
                 <label className="text-sm text-earth-700 dark:text-earth-300">{t('admin.adminIndieSettings.autoApproveVerifiedAuthorSubmissions')}</label>
               </div>
@@ -166,7 +166,7 @@ export default function AdminIndieSettingsPage() {
                   type="checkbox"
                   checked={form.require_isbn}
                   onChange={(e) => setForm({ ...form, require_isbn: e.target.checked })}
-                  className="h-4 w-4 rounded border-earth-300 text-lsc-blue"
+                  className="h-4 w-4 rounded border-earth-300 text-brand-accent"
                 />
                 <label className="text-sm text-earth-700 dark:text-earth-300">{t('admin.adminIndieSettings.requireIsbnForSubmissions')}</label>
               </div>
@@ -176,7 +176,7 @@ export default function AdminIndieSettingsPage() {
               <button
                 onClick={handleSave}
                 disabled={updateMutation.isPending}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-blue text-white rounded-md hover:bg-lsc-blue/90 disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-md hover:bg-brand-accent/90 disabled:opacity-50"
               >
                 <Save className="h-4 w-4" />
                 {updateMutation.isPending ? 'Saving...' : 'Save Settings'}

@@ -266,7 +266,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-earth-900 dark:text-white flex items-center gap-3">
-          <Sparkles className="h-8 w-8 text-lsc-orange" />
+          <Sparkles className="h-8 w-8 text-brand-accent" />
           Recommendations Management
         </h1>
         <p className="mt-2 text-earth-600 dark:text-earth-300">
@@ -283,7 +283,7 @@ export default function AdminRecommendationsPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? 'border-lsc-orange text-lsc-orange'
+                  ? 'border-brand-accent text-brand-accent'
                   : 'border-transparent text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200'
               }`}
             >
@@ -376,7 +376,7 @@ function SettingsTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="h-8 w-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -430,7 +430,7 @@ function SettingsTab({
               <button
                 onClick={() => onSettingChange('enabled', !settings.enabled)}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  settings.enabled ? 'bg-lsc-orange' : 'bg-earth-300 dark:bg-earth-600'
+                  settings.enabled ? 'bg-brand-accent' : 'bg-earth-300 dark:bg-earth-600'
                 }`}
               >
                 <span
@@ -518,7 +518,7 @@ function SettingsTab({
                   id="include-indie"
                   checked={settings.include_indie_books}
                   onChange={(e) => onSettingChange('include_indie_books', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-brand-accent border-earth-300 dark:border-earth-500 rounded focus:ring-brand-accent"
                 />
                 <label htmlFor="include-indie" className="text-earth-900 dark:text-white">
                   Include Indie Author books in recommendations
@@ -530,7 +530,7 @@ function SettingsTab({
                   id="include-events"
                   checked={settings.include_events}
                   onChange={(e) => onSettingChange('include_events', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-brand-accent border-earth-300 dark:border-earth-500 rounded focus:ring-brand-accent"
                 />
                 <label htmlFor="include-events" className="text-earth-900 dark:text-white">
                   Include related events in recommendations
@@ -542,7 +542,7 @@ function SettingsTab({
                   id="personalization"
                   checked={settings.personalization_enabled}
                   onChange={(e) => onSettingChange('personalization_enabled', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-brand-accent border-earth-300 dark:border-earth-500 rounded focus:ring-brand-accent"
                 />
                 <label htmlFor="personalization" className="text-earth-900 dark:text-white">
                   Enable personalization based on user history
@@ -554,7 +554,7 @@ function SettingsTab({
                   id="exclude-mature"
                   checked={settings.exclude_mature_content}
                   onChange={(e) => onSettingChange('exclude_mature_content', e.target.checked)}
-                  className="h-4 w-4 text-lsc-orange border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                  className="h-4 w-4 text-brand-accent border-earth-300 dark:border-earth-500 rounded focus:ring-brand-accent"
                 />
                 <label htmlFor="exclude-mature" className="text-earth-900 dark:text-white">
                   Exclude mature content by default
@@ -711,7 +711,7 @@ function SettingsTab({
                 <button
                   onClick={onRebuildIndex}
                   disabled={isRebuildingIndex}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
                 >
                   {isRebuildingIndex ? (
                     <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -737,7 +737,7 @@ function SettingsTab({
         <button
           onClick={onSave}
           disabled={isSaving || !hasUnsavedChanges}
-          className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
+          className="px-6 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white font-medium rounded-lg flex items-center gap-2 disabled:opacity-50"
         >
           {isSaving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
           Save Settings
@@ -797,7 +797,7 @@ function AlgorithmsTab({
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="h-8 w-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -885,7 +885,7 @@ function AlgorithmsTab({
                 <button
                   onClick={() => onSave(algorithm)}
                   disabled={isSaving}
-                  className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white font-medium rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {isSaving ? (
                     <Loader2 className="h-4 w-4 motion-safe:animate-spin" />
@@ -915,7 +915,7 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="h-8 w-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -967,7 +967,7 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
       {stats.algorithm_performance.length > 0 && (
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
           <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-lsc-orange" />
+            <TrendingUp className="h-5 w-5 text-brand-accent" />
             Algorithm Performance
           </h3>
           <div className="overflow-x-auto">
@@ -1016,7 +1016,7 @@ function StatisticsTab({ stats, isLoading, hasError }: StatisticsTabProps): Reac
       {stats.most_recommended_items.length > 0 && (
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-6">
           <h3 className="text-lg font-semibold text-earth-900 dark:text-white mb-4 flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-lsc-orange" />
+            <BookOpen className="h-5 w-5 text-brand-accent" />
             Most Recommended Items
           </h3>
           <div className="space-y-3">
@@ -1070,8 +1070,8 @@ interface StatCardProps {
 
 function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.ReactElement {
   const colorClasses = {
-    orange: 'bg-orange-50 dark:bg-orange-900/20 text-lsc-orange',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
+    orange: 'bg-orange-50 dark:bg-orange-900/20 text-brand-accent',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-brand-accent dark:text-brand-accent-light',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
   }

@@ -146,7 +146,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -169,17 +169,17 @@ export default function MakerspaceReportsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Makerspace Reports
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">
                 Analytics and statistics for makerspace operations
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={fetchData}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw aria-hidden="true" className="w-4 h-4" />
                 Refresh
@@ -188,18 +188,18 @@ export default function MakerspaceReportsPage(): React.ReactElement {
           </div>
 
           {/* Filters Panel */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700">
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="w-full flex items-center justify-between p-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors rounded-xl"
+              className="w-full flex items-center justify-between p-4 hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors rounded-xl"
             >
               <div className="flex items-center gap-2">
-                <Filter className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                <Filter className="w-5 h-5 text-brand-accent" aria-hidden="true" />
+                <span className="font-medium text-brand-dark dark:text-brand-cream">
                   Filters
                 </span>
                 {getActiveFilterCount() > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-medium bg-lsc-orange text-white rounded-full">
+                  <span className="px-2 py-0.5 text-xs font-medium bg-brand-accent text-white rounded-full">
                     {getActiveFilterCount()}
                   </span>
                 )}
@@ -207,47 +207,47 @@ export default function MakerspaceReportsPage(): React.ReactElement {
             </button>
 
             {showFilters && (
-              <div className="p-4 border-t border-lsc-border dark:border-earth-700 space-y-4">
+              <div className="p-4 border-t border-brand-border dark:border-earth-700 space-y-4">
                 <div className="grid md:grid-cols-3 gap-4">
                   {/* Start Date */}
                   <div>
-                    <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                      <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                    <label className="flex items-center gap-2 text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
+                      <Calendar className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                       Start Date
                     </label>
                     <input
                       type="date"
                       value={filters.startDate}
                       onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     />
                   </div>
 
                   {/* End Date */}
                   <div>
-                    <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                      <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                    <label className="flex items-center gap-2 text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
+                      <Calendar className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                       End Date
                     </label>
                     <input
                       type="date"
                       value={filters.endDate}
                       onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     />
                   </div>
 
                   {/* Resource Type Filter */}
                   <div>
-                    <label htmlFor="resource-type-filter" className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                      <Tag className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                    <label htmlFor="resource-type-filter" className="flex items-center gap-2 text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
+                      <Tag className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                       Resource Type
                     </label>
                     <select
                       id="resource-type-filter"
                       value={filters.resourceType}
                       onChange={(e) => setFilters({ ...filters, resourceType: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     >
                       <option value="">All Types</option>
                       {RESOURCE_TYPES.map((type) => (
@@ -263,13 +263,13 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                 <div className="flex items-center gap-2 pt-2">
                   <button
                     onClick={handleApplyFilters}
-                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium"
+                    className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors font-medium"
                   >
                     Apply Filters
                   </button>
                   <button
                     onClick={handleResetFilters}
-                    className="px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                    className="px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
                   >
                     Reset
                   </button>
@@ -282,14 +282,14 @@ export default function MakerspaceReportsPage(): React.ReactElement {
           {getActiveFilterCount() > 0 && (
             <div className="flex flex-wrap gap-2">
               {appliedFilters.resourceType && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent/10 dark:bg-brand-accent-light/20 text-brand-dark dark:text-brand-cream rounded-full text-sm">
                   <Tag className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
                     Type: {RESOURCE_TYPES.find((t) => t.value === appliedFilters.resourceType)?.label}
                   </span>
                   <button
                     onClick={() => removeFilter("resourceType")}
-                    className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
+                    className="hover:bg-brand-accent/20 dark:hover:bg-brand-accent/30 rounded-full p-0.5"
                     aria-label={t('makerspaceReports.removeResourceTypeFilter')}
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -301,41 +301,41 @@ export default function MakerspaceReportsPage(): React.ReactElement {
 
           {/* Summary Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-                  <DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+                  <DollarSign aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Revenue</p>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Revenue</p>
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {revenueData ? formatMoney(revenueData.total_revenue) : "$0.00"}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
-                  <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <div className="w-10 h-10 bg-brand-cream dark:bg-brand-dark/30 rounded-xl flex items-center justify-center">
+                  <Clock aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Hours</p>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Hours</p>
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {utilizationData.reduce((sum, item) => sum + item.total_hours, 0).toFixed(1)}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
                   <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Incidents</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Incidents</p>
                   <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                     {incidentData?.total_incidents || 0}
                   </p>
@@ -343,14 +343,14 @@ export default function MakerspaceReportsPage(): React.ReactElement {
               </div>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-                  <Activity aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <div className="w-10 h-10 bg-brand-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
+                  <Activity aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Avg Utilization</p>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Avg Utilization</p>
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {utilizationData.length > 0
                       ? formatPercent(utilizationData.reduce((sum, item) => sum + item.utilization_rate, 0) / utilizationData.length)
                       : "0%"}
@@ -363,10 +363,10 @@ export default function MakerspaceReportsPage(): React.ReactElement {
           {/* Revenue Breakdown Charts */}
           <div className="grid md:grid-cols-2 gap-6">
             {/* Revenue by Source */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <PieChart aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                  <PieChart aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                   Revenue by Source
                 </h2>
               </div>
@@ -405,10 +405,10 @@ export default function MakerspaceReportsPage(): React.ReactElement {
             </div>
 
             {/* Incident Severity Breakdown */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                   Incidents by Severity
                 </h2>
               </div>
@@ -438,15 +438,15 @@ export default function MakerspaceReportsPage(): React.ReactElement {
           </div>
 
           {/* Utilization Chart */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                <TrendingUp aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                 Resource Utilization
               </h2>
               <button
                 onClick={() => exportToCSV(utilizationData as unknown as Record<string, unknown>[], "resource-utilization.csv")}
-                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                className="text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent flex items-center gap-1"
                 aria-label={t('makerspaceReports.exportUtilizationDataToCsv')}
               >
                 <Download aria-hidden="true" className="w-4 h-4" />
@@ -489,15 +489,15 @@ export default function MakerspaceReportsPage(): React.ReactElement {
           {/* Popular Equipment & Incident Trends */}
           <div className="grid md:grid-cols-2 gap-6">
             {/* Popular Equipment */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <Wrench className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                  <Wrench className="w-5 h-5 text-brand-accent" />
                   Most Popular Equipment
                 </h2>
                 <button
                   onClick={() => exportToCSV(popularEquipment, "popular-equipment.csv")}
-                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent flex items-center gap-1"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
@@ -507,44 +507,44 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                 <div className="space-y-3">
                   {popularEquipment.slice(0, 5).map((item, idx) => (
                     <div key={item.equipment_id} className="flex items-center gap-3">
-                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-cream/70">
+                      <span className="w-6 h-6 bg-brand-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-brand-accent dark:text-brand-cream/70">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.equipment_name}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream truncate">{item.equipment_name}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 truncate">
                           {item.checkout_count} checkouts • {item.total_hours.toFixed(1)} hours
                         </p>
                       </div>
-                      <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+                      <span className="text-sm font-medium text-brand-accent dark:text-brand-accent-light">
                         Score: {item.popularity_score.toFixed(1)}
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('makerspaceReports.noEquipmentDataAvailable')}</p>
+                <p className="text-brand-dark/70 dark:text-brand-cream/70 text-center py-8">{t('makerspaceReports.noEquipmentDataAvailable')}</p>
               )}
             </div>
 
             {/* Recent Incidents */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <BarChart3 aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                  <BarChart3 aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                   Recent Incidents
                 </h2>
               </div>
               {incidentData && incidentData.recent_incidents.length > 0 ? (
                 <div className="space-y-3">
                   {incidentData.recent_incidents.slice(0, 5).map((incident) => (
-                    <div key={incident.incident_id} className="p-3 bg-lsc-cream dark:bg-earth-900 rounded-lg">
+                    <div key={incident.incident_id} className="p-3 bg-brand-cream dark:bg-earth-900 rounded-lg">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">
                             {incident.description}
                           </p>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                             {formatDate(incident.date)}
                           </p>
                         </div>
@@ -560,7 +560,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <div className="h-[250px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="h-[250px] flex items-center justify-center text-brand-dark/70 dark:text-brand-cream/70">
                   No recent incidents
                 </div>
               )}
@@ -569,15 +569,15 @@ export default function MakerspaceReportsPage(): React.ReactElement {
 
           {/* Monthly Revenue Trend */}
           {revenueData && revenueData.monthly_trend.length > 0 && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                  <TrendingUp aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                   Monthly Revenue Trend
                 </h2>
                 <button
                   onClick={() => exportToCSV(revenueData.monthly_trend as unknown as Record<string, unknown>[], "monthly-revenue.csv")}
-                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent flex items-center gap-1"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export

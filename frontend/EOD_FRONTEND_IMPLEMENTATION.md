@@ -8,7 +8,7 @@
 
 ## Overview
 
-A complete, production-ready frontend UI for the End-of-Day (EOD) Management feature in the Little Schitt Creek Library system. Enables library staff to complete daily closing procedures in ~5 minutes instead of 20 through guided workflows, automation, and real-time progress tracking.
+A complete, production-ready frontend UI for the End-of-Day (EOD) Management feature in the your library system. Enables library staff to complete daily closing procedures in ~5 minutes instead of 20 through guided workflows, automation, and real-time progress tracking.
 
 ---
 

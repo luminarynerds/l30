@@ -1,10 +1,10 @@
-# Little Schitt Creek Regional Library - Database Seeding System
+# your library - Database Seeding System
 
 A production-ready, idempotent database seeding system for initializing the LSC library management platform with realistic bootstrap data.
 
 ## Overview
 
-The seeding system provides a comprehensive solution for populating the database with initial data required for the Little Schitt Creek Regional Library system to function. It's designed to be:
+The seeding system provides a comprehensive solution for populating the database with initial data required for the your library system to function. It's designed to be:
 
 - **Production-Ready**: Robust error handling, logging, and atomicity
 - **Idempotent**: Safe to run multiple times without duplication
@@ -46,7 +46,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 ## What Gets Created
 
 ### Library System
-- **Name**: Little Schitt Creek Regional Library
+- **Name**: your library
 - **Code**: LSCRL
 - **Location**: Schitt Creek, ON, Canada
 - **Regions**: 3 geographic regions
@@ -302,7 +302,7 @@ Comprehensive logging at multiple levels:
 
 Output example:
 ```
-INFO: Creating library system 'Little Schitt Creek Regional Library'
+INFO: Creating library system 'your library'
 INFO: Creating system-wide settings
 INFO: Creating region: Main City
 INFO: Creating branch: Main Branch Library
@@ -471,7 +471,7 @@ To add new seeding functionality:
 
 ## License
 
-Part of the Little Schitt Creek Regional Library system.
+Part of the your library system.
 
 ## Version History
 

@@ -74,10 +74,10 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Sign In Required
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           Sign in to edit your author profile.
         </p>
         <Button onClick={() => navigate('/login')}>Sign In</Button>
@@ -88,7 +88,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -97,10 +97,10 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Profile Not Found
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           {error ? 'Error loading profile' : 'You need to register as an author first.'}
         </p>
         <Button onClick={() => navigate('/indie/dashboard')}>
@@ -180,16 +180,16 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
       <div className="flex items-center gap-4">
         <button
           onClick={() => navigate('/indie/dashboard')}
-          className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-800 rounded-lg transition-colors"
+          className="p-2 hover:bg-brand-cream dark:hover:bg-earth-800 rounded-lg transition-colors"
           aria-label="Back to dashboard"
         >
-          <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <ArrowLeft className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </button>
         <div>
-          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Edit Your Profile
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             Help readers get to know you better
           </p>
         </div>
@@ -211,10 +211,10 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 space-y-6">
+      <form onSubmit={handleSubmit} className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 space-y-6">
         {/* Pen Name */}
         <div>
-          <label htmlFor="pen_name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="pen_name" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Pen Name *
           </label>
           <input
@@ -226,24 +226,24 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             placeholder="Your author name"
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
-              'bg-lsc-white dark:bg-earth-700',
-              'text-lsc-dark dark:text-lsc-cream',
+              'bg-brand-white dark:bg-earth-700',
+              'text-brand-dark dark:text-brand-cream',
               errors.pen_name
                 ? 'border-red-500 dark:border-red-600'
-                : 'border-lsc-border dark:border-earth-600 focus:border-lsc-orange'
+                : 'border-brand-border dark:border-earth-600 focus:border-brand-accent'
             )}
           />
           {errors.pen_name && (
             <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.pen_name}</p>
           )}
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1">
             How you'll be credited in the library
           </p>
         </div>
 
         {/* Bio */}
         <div>
-          <label htmlFor="bio" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="bio" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Bio
           </label>
           <textarea
@@ -256,15 +256,15 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             rows={5}
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors resize-none',
-              'bg-lsc-white dark:bg-earth-700',
-              'text-lsc-dark dark:text-lsc-cream',
+              'bg-brand-white dark:bg-earth-700',
+              'text-brand-dark dark:text-brand-cream',
               errors.bio
                 ? 'border-red-500 dark:border-red-600'
-                : 'border-lsc-border dark:border-earth-600 focus:border-lsc-orange'
+                : 'border-brand-border dark:border-earth-600 focus:border-brand-accent'
             )}
           />
           <div className="flex items-center justify-between mt-1">
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">
               {formData.bio.length}/1000 characters
             </p>
             {errors.bio && (
@@ -275,7 +275,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
 
         {/* Profile Image URL */}
         <div>
-          <label htmlFor="profile_image_url" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="profile_image_url" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Profile Image URL
           </label>
           <input
@@ -287,19 +287,19 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             placeholder="https://example.com/your-photo.jpg"
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
-              'bg-lsc-white dark:bg-earth-700',
-              'text-lsc-dark dark:text-lsc-cream',
-              'border-lsc-border dark:border-earth-600 focus:border-lsc-orange'
+              'bg-brand-white dark:bg-earth-700',
+              'text-brand-dark dark:text-brand-cream',
+              'border-brand-border dark:border-earth-600 focus:border-brand-accent'
             )}
           />
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1">
             Direct link to your author photo (JPG, PNG, etc.)
           </p>
         </div>
 
         {/* Website */}
         <div>
-          <label htmlFor="website_url" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+          <label htmlFor="website_url" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
             <Globe className="w-4 h-4" />
             Website
           </label>
@@ -312,11 +312,11 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             placeholder="https://yourwebsite.com"
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
-              'bg-lsc-white dark:bg-earth-700',
-              'text-lsc-dark dark:text-lsc-cream',
+              'bg-brand-white dark:bg-earth-700',
+              'text-brand-dark dark:text-brand-cream',
               errors.website_url
                 ? 'border-red-500 dark:border-red-600'
-                : 'border-lsc-border dark:border-earth-600 focus:border-lsc-orange'
+                : 'border-brand-border dark:border-earth-600 focus:border-brand-accent'
             )}
           />
           {errors.website_url && (
@@ -326,7 +326,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
 
         {/* Goodreads */}
         <div>
-          <label htmlFor="goodreads_url" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+          <label htmlFor="goodreads_url" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
             <BookMarked className="w-4 h-4" />
             Goodreads Profile
           </label>
@@ -339,11 +339,11 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             placeholder="https://goodreads.com/author/show/..."
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
-              'bg-lsc-white dark:bg-earth-700',
-              'text-lsc-dark dark:text-lsc-cream',
+              'bg-brand-white dark:bg-earth-700',
+              'text-brand-dark dark:text-brand-cream',
               errors.goodreads_url
                 ? 'border-red-500 dark:border-red-600'
-                : 'border-lsc-border dark:border-earth-600 focus:border-lsc-orange'
+                : 'border-brand-border dark:border-earth-600 focus:border-brand-accent'
             )}
           />
           {errors.goodreads_url && (
@@ -353,7 +353,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
 
         {/* Amazon */}
         <div>
-          <label htmlFor="amazon_author_url" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="amazon_author_url" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Amazon Author Page
           </label>
           <input
@@ -365,11 +365,11 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
             placeholder="https://amazon.com/author/..."
             className={clsx(
               'w-full px-4 py-2 rounded-lg border-2 transition-colors',
-              'bg-lsc-white dark:bg-earth-700',
-              'text-lsc-dark dark:text-lsc-cream',
+              'bg-brand-white dark:bg-earth-700',
+              'text-brand-dark dark:text-brand-cream',
               errors.amazon_author_url
                 ? 'border-red-500 dark:border-red-600'
-                : 'border-lsc-border dark:border-earth-600 focus:border-lsc-orange'
+                : 'border-brand-border dark:border-earth-600 focus:border-brand-accent'
             )}
           />
           {errors.amazon_author_url && (
@@ -378,7 +378,7 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex items-center gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
           <Button
             type="submit"
             isLoading={updateMutation.isPending}

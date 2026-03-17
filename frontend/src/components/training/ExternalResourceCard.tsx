@@ -19,7 +19,7 @@ interface ExternalResourceProps {
 
 const DIFFICULTY_COLORS = {
   beginner: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-  intermediate: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  intermediate: 'bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light',
   advanced: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
 };
 
@@ -164,8 +164,8 @@ export default function ExternalResourceCard({
           onClick={handleClick}
           className={`w-full py-2 px-3 rounded-lg font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
             isHovered
-              ? 'bg-lsc-orange text-white dark:bg-earth-500'
-              : 'bg-earth-50 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/20 dark:text-lsc-orange-light'
+              ? 'bg-brand-accent text-white dark:bg-earth-500'
+              : 'bg-earth-50 text-brand-accent dark:text-brand-accent-light dark:bg-earth-800/20 dark:text-brand-accent-light'
           }`}
         >
           <ExternalLink className="w-4 h-4" />

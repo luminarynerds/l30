@@ -272,7 +272,7 @@ export function PatronSessionDetailsCard({
               )}
 
               {impact.interested_in_future_sessions && (
-                <Badge className="w-full justify-center bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light">
+                <Badge className="w-full justify-center bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light">
                   Interested in Future Sessions
                 </Badge>
               )}

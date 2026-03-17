@@ -1,8 +1,8 @@
-#  LSC Deployment Guide for Claude Agents
+# L30 Deployment Guide
 
 ## Quick Deploy Commands
 
-### Option 1: Production Deployment (When user says "deploy my changes")
+### Production Deployment
 ```bash
 cd /opt/l30
 git pull origin main
@@ -10,7 +10,7 @@ docker compose build --no-cache --pull
 docker compose up -d
 ```
 
-### Option 2: Development Mode (For testing/debugging)
+### Development Mode
 ```bash
 cd /opt/l30
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
@@ -28,7 +28,6 @@ git pull origin main
 
 ### 2. Rebuild Without Cache
 ```bash
-# Rebuild containers
 docker compose build --no-cache --pull
 docker compose up -d
 ```
@@ -38,20 +37,20 @@ docker compose up -d
 # Check containers
 docker compose ps
 
-# Test site
-curl -I https://littleschitt.com
+# Test health endpoint
+curl -f http://localhost:8000/health
 
 # Check logs if issues
 docker compose logs -f --tail=50
 ```
 
-##  Docker Caching Prevention
+## Docker Caching Prevention
 
-**IMPORTANT**: Docker caches aggressively. User changes won't appear unless you:
+**IMPORTANT**: Docker caches aggressively. Changes won't appear unless you:
 
 1. **Use `--no-cache` flag**: `docker compose build --no-cache`
 2. **Or use dev mode**: Files are mounted, no rebuild needed
-3. **Clear browser cache**: Tell user to press Ctrl+Shift+R
+3. **Clear browser cache**: Ctrl+Shift+R
 
 ## File Locations
 
@@ -59,7 +58,7 @@ docker compose logs -f --tail=50
 - **Backend code**: `/opt/l30/backend/app/`
 - **Nginx config**: `/opt/l30/nginx/nginx.prod.conf`
 - **Docker config**: `/opt/l30/docker-compose.yml`
-- **Env variables**: `/opt/l30/.env.prod`
+- **Env variables**: `/opt/l30/.env`
 
 ## Common Tasks
 
@@ -80,12 +79,12 @@ docker compose restart nginx
 ### Check Container Health
 ```bash
 docker compose ps
-docker inspect lsc-frontend --format='{{.State.Health.Status}}'
+docker inspect l30-frontend --format='{{.State.Health.Status}}'
 ```
 
 ### Database Backup
 ```bash
-docker exec lsc-database pg_dump -U lsc lsc_library > backup.sql
+docker exec l30-database pg_dump -U l30 l30_library > backup.sql
 ```
 
 ## Development vs Production
@@ -128,11 +127,7 @@ docker compose up -d  # Restart
 
 ## Security Reminders
 
--  Ports bound to 127.0.0.1 only
--  SSL through system nginx
--  Environment variables in .env.prod
--  Never expose Docker ports to 0.0.0.0
--  Always check: `docker port lsc-nginx`
-
----
-*For general server info, see: /root/CLAUDE_AGENT_README.md*
+- Ports bound to 127.0.0.1 only
+- SSL through system nginx
+- Environment variables in `.env`
+- Never expose Docker ports to 0.0.0.0

@@ -152,7 +152,7 @@ export default function PatronQuickActionsMenu({
           e.stopPropagation()
           setIsOpen(!isOpen)
         }}
-        className="p-1.5 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+        className="p-1.5 rounded-lg text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors"
         aria-label={`Actions for ${patron.first_name} ${patron.last_name}`}
         aria-expanded={isOpen}
         aria-haspopup="menu"
@@ -165,18 +165,18 @@ export default function PatronQuickActionsMenu({
           ref={menuContentRef}
           role="menu"
           aria-label="Patron actions"
-          className="absolute right-0 top-full mt-1 w-52 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-1 z-50"
+          className="absolute right-0 top-full mt-1 w-52 bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg border border-brand-border dark:border-earth-700 py-1 z-50"
         >
           {/* View Profile */}
           <button
             role="menuitem"
             tabIndex={-1}
             onClick={handleViewProfile}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors focus-visible:outline-none focus-visible:bg-brand-accent/10"
           >
-            <User className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+            <User className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
             <span>View Profile</span>
-            <ExternalLink className="w-3 h-3 ml-auto text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
+            <ExternalLink className="w-3 h-3 ml-auto text-brand-dark/40 dark:text-brand-cream/70" aria-hidden="true" />
           </button>
 
           {/* Quick Checkout */}
@@ -185,9 +185,9 @@ export default function PatronQuickActionsMenu({
             tabIndex={-1}
             onClick={handleQuickCheckout}
             disabled={!patron.is_active}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:bg-brand-accent/10"
           >
-            <ShoppingCart className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <ShoppingCart className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             <span>Quick Checkout</span>
             {!patron.is_active && (
               <span className="ml-auto text-xs text-red-500 dark:text-red-400">Blocked</span>
@@ -199,7 +199,7 @@ export default function PatronQuickActionsMenu({
             role="menuitem"
             tabIndex={-1}
             onClick={handleBlockToggle}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors focus-visible:outline-none focus-visible:bg-brand-accent/10"
           >
             {patron.is_active ? (
               <>
@@ -215,16 +215,16 @@ export default function PatronQuickActionsMenu({
           </button>
 
           {/* Divider */}
-          <div className="my-1 border-t border-lsc-border dark:border-earth-700" role="separator" />
+          <div className="my-1 border-t border-brand-border dark:border-earth-700" role="separator" />
 
           {/* Send Notification */}
           <button
             role="menuitem"
             tabIndex={-1}
             onClick={handleSendNotification}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors focus-visible:outline-none focus-visible:bg-brand-accent/10"
           >
-            <Bell className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+            <Bell className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
             <span>Send Notification</span>
           </button>
 
@@ -234,21 +234,21 @@ export default function PatronQuickActionsMenu({
             tabIndex={-1}
             onClick={handleCopyLibraryCard}
             disabled={!patron.library_card}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:bg-brand-accent/10"
           >
-            <Copy className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+            <Copy className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
             <span>Copy Library Card</span>
           </button>
 
           {/* Divider */}
-          <div className="my-1 border-t border-lsc-border dark:border-earth-700" role="separator" />
+          <div className="my-1 border-t border-brand-border dark:border-earth-700" role="separator" />
 
           {/* Pin/Unpin */}
           <button
             role="menuitem"
             tabIndex={-1}
             onClick={handleTogglePin}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+            className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors focus-visible:outline-none focus-visible:bg-brand-accent/10"
           >
             {isPinned ? (
               <>

@@ -27,15 +27,15 @@ export function DamagedItemsTab({
   return (
     <div className="space-y-4">
       {/* Filters */}
-      <div className="flex flex-wrap gap-4 items-center bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+      <div className="flex flex-wrap gap-4 items-center bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filters:</span>
+          <Filter className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Filters:</span>
         </div>
         <select
           value={damagedStatusFilter}
           onChange={(e) => setDamagedStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
         >
           <option value="">All Statuses</option>
           <option value="reported">Reported</option>
@@ -47,16 +47,16 @@ export function DamagedItemsTab({
       </div>
 
       {/* Damaged Items Table */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
         {damagedLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : damagedItemsData?.items && damagedItemsData.items.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <thead className="bg-brand-cream/50 dark:bg-earth-700/50">
+                <tr className="text-left text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <th className="px-4 py-3 font-medium">Item</th>
                   <th className="px-4 py-3 font-medium">Patron</th>
                   <th className="px-4 py-3 font-medium">Severity</th>
@@ -67,15 +67,15 @@ export function DamagedItemsTab({
                   <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {damagedItemsData.items.map((item) => (
-                  <tr key={item.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
+                  <tr key={item.id} className="hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
+                      <div className="font-medium text-brand-dark dark:text-brand-cream truncate max-w-xs">
                         {item.item_title || `Item #${item.item_copy_id}`}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {item.patron_name || "-"}
                     </td>
                     <td className="px-4 py-3">
@@ -88,13 +88,13 @@ export function DamagedItemsTab({
                         {formatStatus(item.status)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {item.damage_types?.join(", ") || "-"}
                     </td>
-                    <td className="px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-4 py-3 text-sm font-medium text-brand-dark dark:text-brand-cream">
                       {formatCurrency(item.estimated_repair_cost)}
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {formatDate(item.reported_at)}
                     </td>
                     <td className="px-4 py-3">
@@ -116,14 +116,14 @@ export function DamagedItemsTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/80">
             <AlertTriangle className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{t('components.staffLostDamaged.damagedItemsTab.noDamagedItemsFound')}</p>
           </div>
         )}
       </div>
       {damagedItemsData && (
-        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
           Showing {damagedItemsData.items.length} of {damagedItemsData.total} items
         </div>
       )}

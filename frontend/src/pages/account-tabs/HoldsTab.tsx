@@ -22,11 +22,11 @@ export default function HoldsTab({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Holds</h2>
+        <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">My Holds</h2>
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
@@ -35,7 +35,7 @@ export default function HoldsTab({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
         </div>
       ) : holds.length === 0 ? (
         <EmptyState
@@ -54,7 +54,7 @@ export default function HoldsTab({
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-start gap-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream text-lg">{hold.item_title}</h3>
                     <span className={`px-3 py-1 text-xs rounded-full font-medium ${
                       hold.status === 'ready' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300' :
                       hold.status === 'pending' ? 'bg-amber/20 text-amber' :
@@ -64,9 +64,9 @@ export default function HoldsTab({
                     </span>
                   </div>
                   {hold.item_author && (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">by {hold.item_author}</p>
+                    <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mt-1">by {hold.item_author}</p>
                   )}
-                  <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-4 mt-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     <div className="flex items-center gap-1">
                       <Calendar className="w-4 h-4" />
                       <span>Placed: {formatDate(hold.created_at)}</span>

@@ -9,6 +9,7 @@ import {
 import api from '@/lib/api-client'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
+import { libraryConfig } from '@/config/library'
 
 const GENRE_LABELS: Record<string, string> = {
   fiction: 'Fiction',
@@ -67,26 +68,26 @@ export default function CompletePage(): React.ReactElement {
   const displayGenres = genres.slice(0, 4).map((g) => GENRE_LABELS[g] || g)
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
         {/* Success header */}
         <div className="text-center space-y-4">
           <div className="mx-auto w-16 h-16 rounded-full bg-sage-100 dark:bg-sage-900 flex items-center justify-center">
             <PartyPopper className="w-8 h-8 text-sage-600 dark:text-sage-400" aria-hidden="true" />
           </div>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl md:text-3xl font-bold text-brand-dark dark:text-brand-cream">
             You&apos;re all set{user?.first_name ? `, ${user.first_name}` : ''}!
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             Your library experience is personalized and ready to go.
           </p>
         </div>
 
         {/* Digital library card preview */}
-        <div className="bg-gradient-to-br from-lsc-brown to-lsc-dark rounded-2xl p-6 text-white shadow-lg">
+        <div className="bg-gradient-to-br from-brand-surface to-brand-dark rounded-2xl p-6 text-white shadow-lg">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs text-white/60 uppercase tracking-wider">Little Schitt Creek</p>
+              <p className="text-xs text-white/60 uppercase tracking-wider">{libraryConfig.city}</p>
               <p className="text-xl font-serif font-bold mt-1">
                 {user?.first_name} {user?.last_name}
               </p>
@@ -109,12 +110,12 @@ export default function CompletePage(): React.ReactElement {
 
         {/* Personalized recommendations based on genres */}
         {displayGenres.length > 0 && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-5">
+            <h2 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-brand-accent" aria-hidden="true" />
               Recommended for you
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
               Based on your interest in {displayGenres.join(', ')}:
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -122,10 +123,10 @@ export default function CompletePage(): React.ReactElement {
                 <Link
                   key={genre}
                   to={`/catalog?genre=${encodeURIComponent(genre)}`}
-                  className="flex items-center gap-2 p-2.5 rounded-lg bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/10 transition-colors"
+                  className="flex items-center gap-2 p-2.5 rounded-lg bg-brand-cream dark:bg-brand-surface hover:bg-brand-accent/10 dark:hover:bg-brand-accent/10 transition-colors"
                 >
-                  <BookOpen className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  <BookOpen className="w-4 h-4 text-brand-accent" aria-hidden="true" />
+                  <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                     Browse {genre}
                   </span>
                 </Link>
@@ -135,8 +136,8 @@ export default function CompletePage(): React.ReactElement {
         )}
 
         {/* Things to try checklist */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-5">
+          <h2 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-3">
             Things to try
           </h2>
           <div className="space-y-2">
@@ -144,15 +145,15 @@ export default function CompletePage(): React.ReactElement {
               <Link
                 key={item.id}
                 to={item.route}
-                className="flex items-center gap-3 p-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors group"
+                className="flex items-center gap-3 p-3 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors group"
               >
-                <div className="w-8 h-8 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center group-hover:bg-lsc-orange/10">
-                  <item.icon className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <div className="w-8 h-8 rounded-full bg-brand-cream dark:bg-brand-surface flex items-center justify-center group-hover:bg-brand-accent/10">
+                  <item.icon className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                 </div>
-                <span className="flex-1 text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                <span className="flex-1 text-sm font-medium text-brand-dark dark:text-brand-cream group-hover:text-brand-accent transition-colors">
                   {item.label}
                 </span>
-                <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange transition-colors" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 text-brand-dark/30 dark:text-brand-cream/30 group-hover:text-brand-accent transition-colors" aria-hidden="true" />
               </Link>
             ))}
           </div>
@@ -160,20 +161,20 @@ export default function CompletePage(): React.ReactElement {
 
         {/* Reading goal */}
         {status?.reading_goal && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-            <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+          <div className="bg-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-5">
+            <h2 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-sage-600" aria-hidden="true" />
               Reading Goal
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               {status.reading_goal === 'casual' && 'Casual reader - 1-2 books per month'}
               {status.reading_goal === 'regular' && 'Regular reader - 3-4 books per month'}
               {status.reading_goal === 'avid' && 'Avid reader - 5+ books per month'}
             </p>
-            <div className="mt-3 w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full">
-              <div className="h-2 bg-lsc-orange rounded-full w-0" />
+            <div className="mt-3 w-full h-2 bg-brand-cream dark:bg-brand-surface rounded-full">
+              <div className="h-2 bg-brand-accent rounded-full w-0" />
             </div>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1">
               0 of {status.reading_goal === 'casual' ? '2' : status.reading_goal === 'regular' ? '4' : '5'} this month
             </p>
           </div>
@@ -183,7 +184,7 @@ export default function CompletePage(): React.ReactElement {
         <div className="text-center pt-4">
           <button
             onClick={() => navigate('/')}
-            className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold py-3 px-8 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+            className="inline-flex items-center gap-2 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold py-3 px-8 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-brand-dark"
           >
             Go to homepage
             <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -192,11 +193,11 @@ export default function CompletePage(): React.ReactElement {
 
         {/* Progress dots */}
         <div className="flex items-center justify-center gap-2" aria-label="Step 5 of 5 - Complete">
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />
+          <div className="w-2 h-2 rounded-full bg-brand-accent/40" />
+          <div className="w-2 h-2 rounded-full bg-brand-accent/40" />
+          <div className="w-2 h-2 rounded-full bg-brand-accent/40" />
+          <div className="w-2 h-2 rounded-full bg-brand-accent/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-brand-accent" />
         </div>
       </div>
     </div>

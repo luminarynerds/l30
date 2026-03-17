@@ -50,23 +50,23 @@ export default function CampaignForm({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-xl font-serif font-semibold text-brand-dark dark:text-brand-cream">
           {campaign ? 'Edit Campaign' : 'Create Campaign'}
         </h2>
         <button
           onClick={onCancel}
-          className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+          className="p-2 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors"
         >
-          <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <X className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Campaign Name *
             </label>
             <input
@@ -74,13 +74,13 @@ export default function CampaignForm({
               required
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               placeholder="January Newsletter"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Campaign Type *
             </label>
             <select
@@ -92,7 +92,7 @@ export default function CampaignForm({
                   campaign_type: e.target.value as MarketingCampaign['campaign_type'],
                 }))
               }
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             >
               <option value="newsletter">Newsletter</option>
               <option value="promotion">Promotion</option>
@@ -104,20 +104,20 @@ export default function CampaignForm({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Description
           </label>
           <input
             type="text"
             value={formData.description}
             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             placeholder={t('campaignForm.briefDescriptionOfThisCampaign')}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Email Subject *
           </label>
           <input
@@ -125,13 +125,13 @@ export default function CampaignForm({
             required
             value={formData.subject}
             onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             placeholder={t('campaignForm.whatSNewAtYour')}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Email Content *
           </label>
           <textarea
@@ -139,16 +139,16 @@ export default function CampaignForm({
             rows={8}
             value={formData.content}
             onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
             placeholder={t('campaignForm.enterEmailContentHtmlSupported')}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Target Interests
           </label>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-3">
             Select which interest categories to target. Leave empty to send to all subscribers.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -159,8 +159,8 @@ export default function CampaignForm({
                 onClick={() => toggleInterest(interest.id)}
                 className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
                   formData.target_interests?.includes(interest.id)
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-accent/20'
                 }`}
               >
                 {interest.name}
@@ -170,16 +170,16 @@ export default function CampaignForm({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Schedule Send Time
           </label>
           <input
             type="datetime-local"
             value={formData.scheduled_at}
             onChange={(e) => setFormData((prev) => ({ ...prev, scheduled_at: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-1">
             Leave empty to save as draft
           </p>
         </div>
@@ -189,14 +189,14 @@ export default function CampaignForm({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+            className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isLoading}
-            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+            className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>

@@ -182,7 +182,7 @@ describe('AccountTabsOverflow', () => {
       )
 
       const overviewTab = screen.getByRole('tab', { name: /overview/i })
-      expect(overviewTab).toHaveClass('bg-lsc-orange')
+      expect(overviewTab).toHaveClass('bg-brand-accent')
       expect(overviewTab).toHaveAttribute('aria-selected', 'true')
 
       // Rerender with different active tab

@@ -142,12 +142,12 @@ const MiniCalendar = React.memo(function MiniCalendar({
         onKeyDown={(e) => handleKeyDown(e, day)}
         className={clsx(
           'w-7 h-7 text-xs rounded-full flex items-center justify-center relative transition-colors',
-          'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1',
+          'focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-1',
           isSelected
-            ? 'bg-lsc-orange text-white font-semibold'
+            ? 'bg-brand-accent text-white font-semibold'
             : isToday
-              ? 'bg-lsc-cream dark:bg-lsc-brown ring-1 ring-lsc-orange text-lsc-orange dark:text-lsc-orange-light font-semibold'
-              : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'
+              ? 'bg-brand-cream dark:bg-brand-surface ring-1 ring-brand-accent text-brand-accent dark:text-brand-accent-light font-semibold'
+              : 'hover:bg-brand-cream dark:hover:bg-brand-surface text-brand-dark dark:text-brand-cream'
         )}
         aria-label={`${date.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}${hasEvents ? ', has events' : ''}`}
         aria-pressed={isSelected || undefined}
@@ -156,7 +156,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
         {day}
         {hasEvents && !isSelected && (
           <span
-            className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-lsc-orange dark:bg-lsc-orange-light"
+            className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-brand-accent dark:bg-brand-accent-light"
             aria-hidden="true"
           />
         )}
@@ -168,7 +168,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
 
   return (
     <div
-      className="bg-white dark:bg-earth-800 rounded-xl p-3 shadow-sm border border-lsc-border dark:border-earth-700"
+      className="bg-white dark:bg-earth-800 rounded-xl p-3 shadow-sm border border-brand-border dark:border-earth-700"
       role="application"
       aria-label={t('components.eventCalendarView.miniCalendarForDateNavigation')}
     >
@@ -176,20 +176,20 @@ const MiniCalendar = React.memo(function MiniCalendar({
       <div className="flex items-center justify-between mb-2">
         <button
           onClick={handlePrevMonth}
-          className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="p-1 rounded hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
           aria-label="Previous month"
         >
-          <ChevronLeft className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />
+          <ChevronLeft className="w-4 h-4 text-brand-dark dark:text-brand-cream" />
         </button>
-        <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+        <span className="text-sm font-semibold text-brand-dark dark:text-brand-cream">
           {monthName}
         </span>
         <button
           onClick={handleNextMonth}
-          className="p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="p-1 rounded hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
           aria-label="Next month"
         >
-          <ChevronRight className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />
+          <ChevronRight className="w-4 h-4 text-brand-dark dark:text-brand-cream" />
         </button>
       </div>
 
@@ -198,7 +198,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
         {DAYS_OF_WEEK_SHORT.map((day, i) => (
           <div
             key={day + i}
-            className="w-7 h-6 flex items-center justify-center text-[10px] font-medium text-lsc-dark/70 dark:text-lsc-cream/70"
+            className="w-7 h-6 flex items-center justify-center text-[10px] font-medium text-brand-dark/70 dark:text-brand-cream/70"
             aria-hidden="true"
           >
             {day}
@@ -218,7 +218,7 @@ const MiniCalendar = React.memo(function MiniCalendar({
           onMonthChange(now)
           onDateSelect(now)
         }}
-        className="mt-2 w-full text-xs text-center text-lsc-orange dark:text-lsc-orange-light hover:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded py-1"
+        className="mt-2 w-full text-xs text-center text-brand-accent dark:text-brand-accent-light hover:underline focus:outline-none focus:ring-2 focus:ring-brand-accent rounded py-1"
       >
         Today
       </button>
@@ -283,14 +283,14 @@ const CalendarExportMenu = React.memo(function CalendarExportMenu({
   return (
     <div
       ref={menuRef}
-      className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-2 z-20 min-w-[200px]"
+      className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-brand-border dark:border-earth-700 p-2 z-20 min-w-[200px]"
       role="menu"
       aria-label="Calendar export options"
       onKeyDown={handleKeyDown}
     >
       <button
         onClick={handleExportAll}
-        className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+        className="w-full text-left px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-brand-accent/10"
         role="menuitem"
         tabIndex={-1}
       >
@@ -299,15 +299,15 @@ const CalendarExportMenu = React.memo(function CalendarExportMenu({
       </button>
       <button
         onClick={handleCopySubscriptionUrl}
-        className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+        className="w-full text-left px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-brand-accent/10"
         role="menuitem"
         tabIndex={-1}
       >
         <ExternalLink className="w-4 h-4" aria-hidden="true" />
         Copy subscription URL
       </button>
-      <div className="border-t border-lsc-border dark:border-earth-700 my-1" role="separator" />
-      <p className="px-3 py-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="border-t border-brand-border dark:border-earth-700 my-1" role="separator" />
+      <p className="px-3 py-1 text-xs text-brand-dark/70 dark:text-brand-cream/70">
         Subscribe in Google Calendar or Outlook to stay updated
       </p>
     </div>
@@ -332,13 +332,13 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
     return (
       <button
         onClick={onClick}
-        className="w-full text-left p-1.5 rounded text-xs bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange border border-earth-300 dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+        className="w-full text-left p-1.5 rounded text-xs bg-brand-cream dark:bg-brand-dark hover:bg-brand-border dark:hover:bg-brand-accent border border-earth-300 dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
         aria-label={`View event: ${event.title} at ${time}`}
       >
-        <div className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+        <div className="font-semibold text-brand-dark dark:text-brand-cream truncate">
           {event.title}
         </div>
-        <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
+        <div className="text-brand-dark/70 dark:text-brand-cream/80 flex items-center gap-1">
           <Clock className="w-3 h-3" aria-hidden="true" />
           {time}
         </div>
@@ -349,18 +349,18 @@ const EventCard = React.memo(function EventCard({ event, onClick, compact = fals
   return (
     <button
       onClick={onClick}
-      className="w-full text-left p-2 rounded-lg bg-lsc-cream dark:bg-lsc-dark hover:bg-lsc-border dark:hover:bg-lsc-orange/80 border border-lsc-border dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+      className="w-full text-left p-2 rounded-lg bg-brand-cream dark:bg-brand-dark hover:bg-brand-border dark:hover:bg-brand-accent/80 border border-brand-border dark:border-earth-500 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
       aria-label={`View event: ${event.title} at ${time}`}
     >
-      <div className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+      <div className="font-semibold text-sm text-brand-dark dark:text-brand-cream truncate">
         {event.title}
       </div>
-      <div className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1 text-xs mt-1">
+      <div className="text-brand-dark/70 dark:text-brand-cream/80 flex items-center gap-1 text-xs mt-1">
         <Clock className="w-3 h-3" aria-hidden="true" />
         {time}
       </div>
       {event.location && (
-        <div className="text-lsc-dark/70 dark:text-lsc-cream/70 text-xs truncate mt-0.5">
+        <div className="text-brand-dark/70 dark:text-brand-cream/70 text-xs truncate mt-0.5">
           {event.location}
         </div>
       )}
@@ -427,21 +427,21 @@ const MonthView = React.memo(function MonthView({
       selectedDate.getMonth() === month && selectedDate.getFullYear() === year
 
     const cellClass = clsx(
-      'p-1.5 sm:p-2 min-h-[80px] sm:min-h-[100px] border border-lsc-border dark:border-earth-700 transition-colors cursor-pointer',
+      'p-1.5 sm:p-2 min-h-[80px] sm:min-h-[100px] border border-brand-border dark:border-earth-700 transition-colors cursor-pointer',
       isSelected
-        ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 ring-2 ring-lsc-orange'
+        ? 'bg-brand-accent/10 dark:bg-brand-accent/20 ring-2 ring-brand-accent'
         : isToday
-          ? 'bg-lsc-cream dark:bg-lsc-dark/20 ring-2 ring-lsc-orange dark:ring-lsc-orange'
+          ? 'bg-brand-cream dark:bg-brand-dark/20 ring-2 ring-brand-accent dark:ring-brand-accent'
           : hasEvents
-            ? 'bg-lsc-cream dark:bg-lsc-brown/10 hover:bg-lsc-border dark:hover:bg-lsc-brown/20'
-            : 'bg-white dark:bg-earth-800 hover:bg-lsc-cream dark:hover:bg-lsc-brown/10'
+            ? 'bg-brand-cream dark:bg-brand-surface/10 hover:bg-brand-border dark:hover:bg-brand-surface/20'
+            : 'bg-white dark:bg-earth-800 hover:bg-brand-cream dark:hover:bg-brand-surface/10'
     )
 
     const dayClass = clsx(
       'text-sm font-semibold mb-1',
       isToday
-        ? 'text-lsc-orange dark:text-lsc-orange-light'
-        : 'text-lsc-dark dark:text-lsc-cream/80'
+        ? 'text-brand-accent dark:text-brand-accent-light'
+        : 'text-brand-dark dark:text-brand-cream/80'
     )
 
     calendarDays.push(
@@ -471,7 +471,7 @@ const MonthView = React.memo(function MonthView({
             />
           ))}
           {dayEvents.length > 3 && (
-            <div className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+            <div className="text-xs text-brand-accent dark:text-brand-accent-light font-medium">
               +{dayEvents.length - 3} more
             </div>
           )}
@@ -497,7 +497,7 @@ const MonthView = React.memo(function MonthView({
       {/* Mobile: list view grouped by date */}
       <div className="block sm:hidden">
         {mobileDays.length === 0 ? (
-          <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
+          <div className="text-center py-8 text-brand-dark/60 dark:text-brand-cream/70 text-sm">
             No events this month
           </div>
         ) : (
@@ -514,18 +514,18 @@ const MonthView = React.memo(function MonthView({
                     className={clsx(
                       'w-full text-left px-3 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 transition-colors',
                       isSelected
-                        ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light'
+                        ? 'bg-brand-accent/10 dark:bg-brand-accent/20 text-brand-accent dark:text-brand-accent-light'
                         : isToday
-                          ? 'bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/10'
+                          ? 'bg-brand-cream dark:bg-brand-dark/20 text-brand-accent dark:text-brand-accent-light'
+                          : 'text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/10'
                     )}
                   >
                     <span className={clsx(
                       'inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold',
                       isSelected
-                        ? 'bg-lsc-orange text-white'
+                        ? 'bg-brand-accent text-white'
                         : isToday
-                          ? 'ring-2 ring-lsc-orange'
+                          ? 'ring-2 ring-brand-accent'
                           : ''
                     )}>
                       {day}
@@ -533,7 +533,7 @@ const MonthView = React.memo(function MonthView({
                     <span>
                       {date.toLocaleDateString(locale, { weekday: 'long', month: 'short', day: 'numeric' })}
                     </span>
-                    <span className="ml-auto text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <span className="ml-auto text-xs text-brand-dark/60 dark:text-brand-cream/70">
                       {dayEvents.length} event{dayEvents.length !== 1 ? 's' : ''}
                     </span>
                   </button>
@@ -561,7 +561,7 @@ const MonthView = React.memo(function MonthView({
           {DAYS_OF_WEEK.map((day) => (
             <div
               key={day}
-              className="p-2 text-center text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/80"
+              className="p-2 text-center text-sm font-semibold text-brand-dark/70 dark:text-brand-cream/80"
               role="columnheader"
             >
               {day}
@@ -571,7 +571,7 @@ const MonthView = React.memo(function MonthView({
 
         {/* Calendar grid */}
         <div
-          className="grid grid-cols-7 gap-0 border-t border-l border-lsc-border dark:border-earth-700"
+          className="grid grid-cols-7 gap-0 border-t border-l border-brand-border dark:border-earth-700"
           role="grid"
           aria-label="Month calendar grid"
         >
@@ -653,18 +653,18 @@ const WeekView = React.memo(function WeekView({
                 className={clsx(
                   'flex items-center gap-2 px-3 py-2 rounded-lg font-semibold text-sm',
                   isSelected
-                    ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'bg-brand-accent/10 dark:bg-brand-accent/20 text-brand-accent dark:text-brand-accent-light'
                     : isToday
-                      ? 'bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-orange dark:text-lsc-orange-light'
-                      : 'text-lsc-dark dark:text-lsc-cream'
+                      ? 'bg-brand-cream dark:bg-brand-dark/20 text-brand-accent dark:text-brand-accent-light'
+                      : 'text-brand-dark dark:text-brand-cream'
                 )}
               >
                 <span className={clsx(
                   'inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold',
                   isSelected
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-brand-accent text-white'
                     : isToday
-                      ? 'ring-2 ring-lsc-orange'
+                      ? 'ring-2 ring-brand-accent'
                       : ''
                 )}>
                   {day.getDate()}
@@ -672,7 +672,7 @@ const WeekView = React.memo(function WeekView({
                 <span>{day.toLocaleDateString(locale, { weekday: 'long', month: 'short', day: 'numeric' })}</span>
               </div>
               {dayEvents.length === 0 ? (
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center py-3">
+                <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 text-center py-3">
                   No events
                 </div>
               ) : (
@@ -706,9 +706,9 @@ const WeekView = React.memo(function WeekView({
                 className={clsx(
                   'text-center p-2 rounded-lg transition-colors',
                   isSelected
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-brand-accent text-white'
                     : isToday
-                      ? 'bg-lsc-cream dark:bg-lsc-brown ring-1 ring-lsc-orange'
+                      ? 'bg-brand-cream dark:bg-brand-surface ring-1 ring-brand-accent'
                       : ''
                 )}
                 role="columnheader"
@@ -718,7 +718,7 @@ const WeekView = React.memo(function WeekView({
                     'text-xs font-medium',
                     isSelected
                       ? 'text-white/80'
-                      : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                      : 'text-brand-dark/70 dark:text-brand-cream/70'
                   )}
                 >
                   {day.toLocaleDateString(locale, { weekday: 'short' })}
@@ -729,8 +729,8 @@ const WeekView = React.memo(function WeekView({
                     isSelected
                       ? 'text-white'
                       : isToday
-                        ? 'text-lsc-orange dark:text-lsc-orange-light'
-                        : 'text-lsc-dark dark:text-lsc-cream'
+                        ? 'text-brand-accent dark:text-brand-accent-light'
+                        : 'text-brand-dark dark:text-brand-cream'
                   )}
                 >
                   {day.getDate()}
@@ -753,12 +753,12 @@ const WeekView = React.memo(function WeekView({
             return (
               <div
                 key={key}
-                className="min-h-[200px] bg-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-2 space-y-2"
+                className="min-h-[200px] bg-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-2 space-y-2"
                 role="gridcell"
                 aria-label={`${day.toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric' })}, ${dayEvents.length} events`}
               >
                 {dayEvents.length === 0 ? (
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center py-4">
+                  <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 text-center py-4">
                     No events
                   </div>
                 ) : (
@@ -882,7 +882,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
       <div className="flex-1 bg-white dark:bg-earth-800 rounded-xl shadow-sm p-4 sm:p-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-4 sm:mb-6 flex-wrap gap-2">
-          <h2 className="text-xl sm:text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             {getHeaderTitle()}
           </h2>
           <div className="flex items-center gap-1 sm:gap-2">
@@ -890,7 +890,7 @@ const EventCalendarView = React.memo(function EventCalendarView({
             <div className="relative">
               <button
                 onClick={() => setShowExportMenu(!showExportMenu)}
-                className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="p-1.5 sm:p-2 rounded-lg text-brand-dark dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 aria-label="Export calendar"
                 aria-expanded={showExportMenu}
                 aria-haspopup="menu"
@@ -911,21 +911,21 @@ const EventCalendarView = React.memo(function EventCalendarView({
 
             <button
               onClick={goToToday}
-              className="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-dark/20 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
             >
               Today
             </button>
             <button
               onClick={goToPrevious}
               aria-label={viewMode === 'month' ? 'Previous month' : 'Previous week'}
-              className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1.5 sm:p-2 rounded-lg text-brand-dark dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
             >
               <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
             <button
               onClick={goToNext}
               aria-label={viewMode === 'month' ? 'Next month' : 'Next week'}
-              className="p-1.5 sm:p-2 rounded-lg text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1.5 sm:p-2 rounded-lg text-brand-dark dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
             >
               <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -953,17 +953,17 @@ const EventCalendarView = React.memo(function EventCalendarView({
         )}
 
         {/* Legend */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="mt-4 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-brand-dark/70 dark:text-brand-cream/80">
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-lsc-cream dark:bg-lsc-dark/20 ring-2 ring-lsc-orange dark:ring-lsc-orange rounded" />
+            <div className="w-4 h-4 bg-brand-cream dark:bg-brand-dark/20 ring-2 ring-brand-accent dark:ring-brand-accent rounded" />
             <span>Today</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-lsc-cream dark:bg-lsc-brown/10 border border-lsc-border dark:border-earth-700 rounded" />
+            <div className="w-4 h-4 bg-brand-cream dark:bg-brand-surface/10 border border-brand-border dark:border-earth-700 rounded" />
             <span>Has events</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-4 h-4 bg-lsc-orange/10 dark:bg-lsc-orange/20 ring-2 ring-lsc-orange rounded" />
+            <div className="w-4 h-4 bg-brand-accent/10 dark:bg-brand-accent/20 ring-2 ring-brand-accent rounded" />
             <span>Selected</span>
           </div>
         </div>

@@ -178,7 +178,7 @@ export function UnifiedAccessibilityProvider({
     try {
       // Check for legacy settings if migration is enabled
       if (enableLegacyMigration && detectLegacySettingsInStorage()) {
-        const legacySettings = localStorage.getItem('lsc-neurodivergent-settings');
+        const legacySettings = localStorage.getItem('l30-neurodivergent-settings');
         if (legacySettings) {
           try {
             const parsed = JSON.parse(legacySettings) as NeurodivergentSettings;

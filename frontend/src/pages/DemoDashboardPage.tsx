@@ -8,6 +8,7 @@ import {
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { getDemoFeatures, toggleDemoFeature } from '@/api/demo-api'
 import type { DemoFeatures } from '@/api/demo-api'
+import { libraryConfig } from '@/config/library'
 
 // ── Toggle Switch ────────────────────────────────────────────────
 
@@ -22,7 +23,7 @@ function ToggleSwitch({ enabled, onChange, disabled }: {
       aria-checked={enabled}
       onClick={onChange}
       disabled={disabled}
-      className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 ${
+      className={`relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors duration-200 focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-earth-800 ${
         enabled ? 'bg-[#C88080]' : 'bg-earth-300 dark:bg-earth-600'
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
@@ -227,12 +228,12 @@ export default function DemoDashboardPage(): React.ReactElement {
         <div className="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm">
             <Clock className="w-4 h-4 text-[#C88080]" aria-hidden="true" />
-            <span className="text-lsc-dark dark:text-lsc-cream">
+            <span className="text-brand-dark dark:text-brand-cream">
               Demo — <strong>{daysRemaining} days remaining</strong>
             </span>
           </div>
           <a
-            href="mailto:howdy@littleschitt.com?subject=L30 Demo Inquiry"
+            href={`mailto:${libraryConfig.email}?subject=L30 Demo Inquiry`}
             className="flex items-center gap-1.5 text-sm text-[#C88080] hover:text-[#B87070] transition-colors font-medium min-h-[44px] px-2"
           >
             <Mail className="w-4 h-4" aria-hidden="true" />
@@ -243,7 +244,7 @@ export default function DemoDashboardPage(): React.ReactElement {
 
       {/* Welcome */}
       <div className="max-w-5xl mx-auto px-4 pt-8 pb-6">
-        <h1 className="font-serif text-3xl text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="font-serif text-3xl text-brand-dark dark:text-brand-cream mb-2">
           Welcome to {libraryName}
         </h1>
         <p className="text-earth-500 dark:text-earth-400">
@@ -288,7 +289,7 @@ export default function DemoDashboardPage(): React.ReactElement {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                       {tier.name}
                     </h2>
                     {tier.locked && (
@@ -322,7 +323,7 @@ export default function DemoDashboardPage(): React.ReactElement {
 
                   <button
                     onClick={() => toggleExpanded(tier.id)}
-                    className="p-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors focus:ring-2 focus:ring-lsc-orange min-h-[44px] min-w-[44px] flex items-center justify-center"
+                    className="p-2 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors focus:ring-2 focus:ring-brand-accent min-h-[44px] min-w-[44px] flex items-center justify-center"
                     aria-expanded={expanded}
                     aria-label={`${expanded ? 'Collapse' : 'Expand'} ${tier.name}`}
                   >
@@ -371,7 +372,7 @@ export default function DemoDashboardPage(): React.ReactElement {
                             </Link>
                           ) : (
                             <p className={`text-sm font-medium transition-colors duration-200 ${
-                              fEnabled ? 'text-lsc-dark dark:text-lsc-cream' : 'text-earth-400'
+                              fEnabled ? 'text-brand-dark dark:text-brand-cream' : 'text-earth-400'
                             }`}>
                               {feature.name}
                             </p>
@@ -402,7 +403,7 @@ export default function DemoDashboardPage(): React.ReactElement {
       <div className="fixed bottom-0 left-0 right-0 bg-white dark:bg-earth-800 border-t border-earth-200 dark:border-earth-700 z-40">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
               {activeCount === totalCount
                 ? 'All features active — this is your library.'
                 : `${activeCount} of ${totalCount} features active`}
@@ -410,8 +411,8 @@ export default function DemoDashboardPage(): React.ReactElement {
           </div>
           {activeCount === totalCount ? (
             <a
-              href="mailto:howdy@littleschitt.com?subject=L30 Demo — Ready to Talk"
-              className="inline-flex items-center gap-2 bg-[#C88080] hover:bg-[#B87070] text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
+              href={`mailto:${libraryConfig.email}?subject=L30 Demo — Ready to Talk`}
+              className="inline-flex items-center gap-2 bg-[#C88080] hover:bg-[#B87070] text-white text-sm font-semibold px-5 py-2 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 min-h-[44px]"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
               Let's talk

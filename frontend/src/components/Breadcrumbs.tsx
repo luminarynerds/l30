@@ -29,13 +29,13 @@ export default function Breadcrumbs(): React.ReactElement | null {
           <li key={crumb.path} className="flex items-center gap-2">
             {index > 0 && (
               <ChevronRight
-                className="w-4 h-4 text-lsc-dark/25 dark:text-lsc-cream/25"
+                className="w-4 h-4 text-brand-dark/25 dark:text-brand-cream/25"
                 aria-hidden="true"
               />
             )}
             {crumb.isCurrentPage ? (
               <span
-                className="text-lsc-dark dark:text-lsc-cream font-semibold"
+                className="text-brand-dark dark:text-brand-cream font-semibold"
                 aria-current="page"
               >
                 {crumb.label}
@@ -43,7 +43,7 @@ export default function Breadcrumbs(): React.ReactElement | null {
             ) : (
               <Link
                 to={crumb.path}
-                className="text-lsc-orange dark:text-lsc-orange-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
+                className="text-brand-accent dark:text-brand-accent-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded"
               >
                 {crumb.label}
               </Link>
@@ -54,7 +54,7 @@ export default function Breadcrumbs(): React.ReactElement | null {
       {parentCrumb && (
         <Link
           to={parentCrumb.path}
-          className="inline-flex items-center gap-1.5 mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded"
+          className="inline-flex items-center gap-1.5 mt-1 text-xs text-brand-dark/50 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded"
         >
           <ArrowLeft aria-hidden="true" className="w-3 h-3" />
           Back to {parentCrumb.label}

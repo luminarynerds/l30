@@ -256,7 +256,7 @@ export default function MinutesSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -266,10 +266,10 @@ export default function MinutesSection({
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-1">
             Meeting Minutes
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {minutes.length} minutes on file
           </p>
         </div>
@@ -280,7 +280,7 @@ export default function MinutesSection({
               setEditingMinutes(null)
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Minutes
@@ -296,8 +296,8 @@ export default function MinutesSection({
             onClick={() => setFilterStatus(status)}
             className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
               filterStatus === status
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600'
             }`}
           >
             {status.replace('_', ' ')}
@@ -317,8 +317,8 @@ export default function MinutesSection({
       <div className="space-y-4">
         {filteredMinutes.length === 0 ? (
           <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-            <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <FileText className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               {filterStatus !== 'ALL'
                 ? `No ${filterStatus.toLowerCase()} minutes`
                 : 'No meeting minutes'}
@@ -333,7 +333,7 @@ export default function MinutesSection({
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                       Meeting #{minutesItem.meeting_id} Minutes
                     </h3>
                     <span
@@ -344,24 +344,24 @@ export default function MinutesSection({
                   </div>
 
                   {minutesItem.meeting_title && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
                       Meeting: {minutesItem.meeting_title}
                     </p>
                   )}
 
                   {minutesItem.notes && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 line-clamp-2">
                       {minutesItem.notes}
                     </p>
                   )}
 
                   {minutesItem.members_present && minutesItem.members_present.length > 0 && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-2">
                       {minutesItem.members_present.length} members present
                     </p>
                   )}
 
-                  <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
+                  <div className="flex items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-3">
                     <div className="flex items-center gap-1">
                       <Clock className="w-4 h-4" />
                       {new Date(minutesItem.created_at).toLocaleDateString()}
@@ -377,7 +377,7 @@ export default function MinutesSection({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setSelectedMinutes(minutesItem)}
-                    className="px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors flex items-center gap-2"
+                    className="px-3 py-1 text-sm bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors flex items-center gap-2"
                   >
                     <Eye className="w-4 h-4" />
                     View
@@ -406,7 +406,7 @@ export default function MinutesSection({
                         className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                         aria-label="Edit minutes"
                       >
-                        <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                        <Edit2 className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                       </button>
                       <button
                         onClick={() =>
@@ -456,21 +456,21 @@ export default function MinutesSection({
       {approveConfirm && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
-            <h3 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h3 className="text-xl font-bold text-brand-dark dark:text-brand-cream mb-4">
               Approve Minutes?
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-4">
               Approve the minutes for "{approveConfirm.title}"? Approved minutes cannot be edited.
             </p>
             <div className="mb-4">
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Vote Result
               </label>
               <input
                 type="text"
                 value={voteResult}
                 onChange={(e) => setVoteResult(e.target.value)}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 placeholder="e.g., Approved 5-0"
               />
             </div>
@@ -481,7 +481,7 @@ export default function MinutesSection({
                   setVoteResult('Approved unanimously')
                 }}
                 disabled={submitting}
-                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>

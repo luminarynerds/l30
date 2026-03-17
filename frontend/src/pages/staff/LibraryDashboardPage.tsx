@@ -132,7 +132,7 @@ const LibraryDashboardPage: React.FC = () => {
             {/* Refresh button */}
             <button
               onClick={handleManualRefresh}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
               aria-label="Refresh dashboard"
             >
               <RefreshCw className="h-4 w-4" />

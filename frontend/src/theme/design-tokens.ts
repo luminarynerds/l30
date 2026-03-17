@@ -4,7 +4,7 @@
  * Strict token definitions for the Clean Heritage design system.
  * All pages and components MUST use tokens from this scale.
  *
- * Enforced by: eslint-plugin-lsc-design-tokens
+ * Enforced by: eslint-plugin-l30-design-tokens
  *
  * ─── COLOR SCALE ───────────────────────────────────────────────
  *
@@ -70,13 +70,13 @@ export const ALLOWED_COLOR_FAMILIES = [
   'cream',
   'amber',
   'forest',
-  'lsc-cream',
-  'lsc-dark',
-  'lsc-brown',
-  'lsc-orange',
-  'lsc-orange-light',
-  'lsc-white',
-  'lsc-border',
+  'brand-cream',
+  'brand-dark',
+  'brand-surface',
+  'brand-accent',
+  'brand-accent-light',
+  'brand-white',
+  'brand-border',
   'kids',
   'teen',
   'staff',

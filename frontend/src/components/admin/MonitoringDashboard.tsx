@@ -259,28 +259,28 @@ export const MonitoringDashboard: React.FC = () => {
     <div className="space-y-4">
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm">
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Total Alerts</p>
-          <p className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">{privacySummary.total}</p>
+          <p className="text-2xl font-semibold text-brand-dark dark:text-brand-cream">{privacySummary.total}</p>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: SEVERITY_BG_COLORS.critical }}>
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: SEVERITY_BG_COLORS.critical }}>
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Critical</p>
           <p className="text-2xl font-semibold" style={{ color: SEVERITY_COLORS.critical }}>{privacySummary.critical}</p>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: SEVERITY_BG_COLORS.high }}>
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: SEVERITY_BG_COLORS.high }}>
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">High</p>
           <p className="text-2xl font-semibold" style={{ color: SEVERITY_COLORS.high }}>{privacySummary.high}</p>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: SEVERITY_BG_COLORS.medium }}>
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm" style={{ backgroundColor: SEVERITY_BG_COLORS.medium }}>
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Medium</p>
           <p className="text-2xl font-semibold" style={{ color: SEVERITY_COLORS.medium }}>{privacySummary.medium}</p>
         </div>
       </div>
 
       {/* Alerts Table */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
-        <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Recent Privacy Alerts</h3>
+      <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 shadow-soft-sm">
+        <div className="px-4 py-3 border-b border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Recent Privacy Alerts</h3>
         </div>
         <div className="p-4">
           {privacyAlerts.length === 0 ? (
@@ -292,7 +292,7 @@ export const MonitoringDashboard: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
                 <thead>
-                  <tr className="border-b border-lsc-border dark:border-earth-700">
+                  <tr className="border-b border-brand-border dark:border-earth-700">
                     <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">Severity</th>
                     <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">User ID</th>
                     <th className="px-3 py-2 font-semibold text-earth-600 dark:text-earth-400">Type</th>
@@ -305,15 +305,15 @@ export const MonitoringDashboard: React.FC = () => {
                 </thead>
                 <tbody>
                   {privacyAlerts.map((alert) => (
-                    <tr key={alert.id} className="border-b border-lsc-border dark:border-earth-700 last:border-b-0">
+                    <tr key={alert.id} className="border-b border-brand-border dark:border-earth-700 last:border-b-0">
                       <td className="px-3 py-2">
                         <AlertSeverityBadge severity={alert.severity} />
                       </td>
-                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">{alert.user_id}</td>
-                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">{alert.alert_type}</td>
-                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">{alert.change_count}</td>
-                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">{alert.resource_type}</td>
-                      <td className="px-3 py-2 text-lsc-dark dark:text-lsc-cream">
+                      <td className="px-3 py-2 text-brand-dark dark:text-brand-cream">{alert.user_id}</td>
+                      <td className="px-3 py-2 text-brand-dark dark:text-brand-cream">{alert.alert_type}</td>
+                      <td className="px-3 py-2 text-brand-dark dark:text-brand-cream">{alert.change_count}</td>
+                      <td className="px-3 py-2 text-brand-dark dark:text-brand-cream">{alert.resource_type}</td>
+                      <td className="px-3 py-2 text-brand-dark dark:text-brand-cream">
                         {new Date(alert.detected_at).toLocaleString()}
                       </td>
                       <td className="px-3 py-2">
@@ -329,7 +329,7 @@ export const MonitoringDashboard: React.FC = () => {
                       </td>
                       <td className="px-3 py-2">
                         <button
-                          className="px-3 py-1 text-xs font-medium rounded border border-lsc-orange text-lsc-orange hover:bg-lsc-orange hover:text-white dark:border-lsc-orange-light dark:text-lsc-orange-light dark:hover:bg-lsc-orange-light dark:hover:text-earth-900 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-lsc-orange"
+                          className="px-3 py-1 text-xs font-medium rounded border border-brand-accent text-brand-accent hover:bg-brand-accent hover:text-white dark:border-brand-accent-light dark:text-brand-accent-light dark:hover:bg-brand-accent-light dark:hover:text-earth-900 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-brand-accent"
                           onClick={() => {
                             setSelectedAlert(alert);
                             setAcknowledgeDialog(true);
@@ -354,19 +354,19 @@ export const MonitoringDashboard: React.FC = () => {
     <div className="space-y-4">
       {/* Queue Status Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm bg-amber-400/10">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm bg-amber-400/10">
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Pending Reviews</p>
           <p className="text-2xl font-semibold text-amber-400">{moderationStatus.pending}</p>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm bg-sage-400/10">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm bg-sage-400/10">
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Approved</p>
           <p className="text-2xl font-semibold text-sage-400">{moderationStatus.approved}</p>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm bg-forest-500/10">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm bg-forest-500/10">
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Rejected</p>
           <p className="text-2xl font-semibold text-forest-500">{moderationStatus.rejected}</p>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm bg-forest-600/10">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm bg-forest-600/10">
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Avg Turnaround (hrs)</p>
           <p className="text-2xl font-semibold text-forest-600">{moderationStatus.average_turnaround_hours.toFixed(1)}</p>
         </div>
@@ -384,9 +384,9 @@ export const MonitoringDashboard: React.FC = () => {
       )}
 
       {/* Queue Distribution Chart */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
-        <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Queue Distribution</h3>
+      <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 shadow-soft-sm">
+        <div className="px-4 py-3 border-b border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Queue Distribution</h3>
         </div>
         <div className="p-4">
           <ResponsiveContainer width="100%" height={300}>
@@ -415,22 +415,22 @@ export const MonitoringDashboard: React.FC = () => {
 
       {/* Active Alerts */}
       {moderationStatus.alerts.length > 0 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
-          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Active Moderation Alerts</h3>
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 shadow-soft-sm">
+          <div className="px-4 py-3 border-b border-brand-border dark:border-earth-700">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Active Moderation Alerts</h3>
           </div>
           <div className="p-4 space-y-2">
             {moderationStatus.alerts.map((alert) => (
               <div
                 key={alert.id}
-                className="p-3 rounded-lg border border-lsc-border dark:border-earth-700"
+                className="p-3 rounded-lg border border-brand-border dark:border-earth-700"
                 style={{ backgroundColor: SEVERITY_BG_COLORS[alert.severity] }}
               >
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
                       <AlertSeverityBadge severity={alert.severity} />
-                      <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{alert.alert_type}</span>
+                      <span className="text-sm font-semibold text-brand-dark dark:text-brand-cream">{alert.alert_type}</span>
                     </div>
                     <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">
                       {alert.description}
@@ -449,7 +449,7 @@ export const MonitoringDashboard: React.FC = () => {
     <div className="space-y-4">
       {/* Health Status Card */}
       {systemHealth && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm p-4">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 shadow-soft-sm p-4">
           <div className="flex items-center gap-4">
             <div
               className="w-[60px] h-[60px] rounded-full flex items-center justify-center text-white flex-shrink-0"
@@ -460,7 +460,7 @@ export const MonitoringDashboard: React.FC = () => {
               {systemHealth.status === 'unhealthy' && <XCircle className="w-7 h-7" />}
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 System Status: {systemHealth.status.toUpperCase()}
               </h3>
               <p className="text-sm text-earth-600 dark:text-earth-400">
@@ -473,28 +473,28 @@ export const MonitoringDashboard: React.FC = () => {
 
       {/* Metrics Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm">
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Share Events (1hr)</p>
-          <p className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <p className="text-2xl font-semibold text-brand-dark dark:text-brand-cream">
             {systemHealth?.share_events_last_hour || 0}
           </p>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm">
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Share Events (24hr)</p>
-          <p className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <p className="text-2xl font-semibold text-brand-dark dark:text-brand-cream">
             {systemHealth?.share_events_last_24h || 0}
           </p>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm">
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">DB Connections</p>
-          <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+          <p className="text-sm text-brand-dark dark:text-brand-cream">
             Active: {systemHealth?.db_connection_active || 0}
           </p>
-          <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+          <p className="text-sm text-brand-dark dark:text-brand-cream">
             Idle: {systemHealth?.db_connection_idle || 0}
           </p>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 shadow-soft-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-4 shadow-soft-sm">
           <p className="text-sm text-earth-600 dark:text-earth-400 mb-1">Error Rate</p>
           <p className="text-2xl font-semibold text-red-400">
             {systemHealth?.error_rate_percent.toFixed(2)}%
@@ -504,9 +504,9 @@ export const MonitoringDashboard: React.FC = () => {
 
       {/* Performance Metrics Chart */}
       {systemHealth && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
-          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('components.admin.monitoringDashboard.apiResponseTimePercentiles')}</h3>
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 shadow-soft-sm">
+          <div className="px-4 py-3 border-b border-brand-border dark:border-earth-700">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">{t('components.admin.monitoringDashboard.apiResponseTimePercentiles')}</h3>
           </div>
           <div className="p-4">
             <ResponsiveContainer width="100%" height={300}>
@@ -536,9 +536,9 @@ export const MonitoringDashboard: React.FC = () => {
 
       {/* Trend Chart */}
       {healthTrend.length > 0 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
-          <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">24-Hour Health Trend</h3>
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 shadow-soft-sm">
+          <div className="px-4 py-3 border-b border-brand-border dark:border-earth-700">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">24-Hour Health Trend</h3>
           </div>
           <div className="p-4">
             <ResponsiveContainer width="100%" height={300}>
@@ -577,7 +577,7 @@ export const MonitoringDashboard: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto py-8 flex justify-center">
-        <div className="w-8 h-8 border-4 border-lsc-border dark:border-earth-600 border-t-lsc-orange dark:border-t-lsc-orange-light rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-brand-border dark:border-earth-600 border-t-brand-accent dark:border-t-brand-accent-light rounded-full animate-spin" />
       </div>
     );
   }
@@ -586,17 +586,17 @@ export const MonitoringDashboard: React.FC = () => {
     <div className="max-w-6xl mx-auto py-8 px-4">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Monitoring Dashboard</h1>
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">Monitoring Dashboard</h1>
         <div className="flex items-center gap-2">
           <button
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-earth-800 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-brand-border dark:border-earth-600 text-brand-dark dark:text-brand-cream bg-brand-white dark:bg-earth-800 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={fetchData}
             disabled={refreshing}
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
             {refreshing ? 'Refreshing...' : 'Refresh'}
           </button>
-          <button className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-lsc-border dark:border-earth-600 text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-earth-800 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors">
+          <button className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-brand-border dark:border-earth-600 text-brand-dark dark:text-brand-cream bg-brand-white dark:bg-earth-800 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors">
             <Download className="w-4 h-4" />
             Export
           </button>
@@ -604,22 +604,22 @@ export const MonitoringDashboard: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 shadow-soft-sm">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 shadow-soft-sm">
         {/* Tab Buttons */}
-        <div className="flex border-b border-lsc-border dark:border-earth-700">
+        <div className="flex border-b border-brand-border dark:border-earth-700">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               className={`px-5 py-3 text-sm font-medium transition-colors relative ${
                 activeTab === tab.id
-                  ? 'text-lsc-orange dark:text-lsc-orange-light'
-                  : 'text-earth-600 dark:text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700/50'
+                  ? 'text-brand-accent dark:text-brand-accent-light'
+                  : 'text-earth-600 dark:text-earth-400 hover:text-brand-dark dark:hover:text-brand-cream hover:bg-earth-50 dark:hover:bg-earth-700/50'
               }`}
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
               {activeTab === tab.id && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange dark:bg-lsc-orange-light" />
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-accent dark:bg-brand-accent-light" />
               )}
             </button>
           ))}
@@ -642,9 +642,9 @@ export const MonitoringDashboard: React.FC = () => {
             onClick={() => setAcknowledgeDialog(false)}
           />
           {/* Dialog */}
-          <div className="relative z-10 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-soft-xl border border-lsc-border dark:border-earth-700 w-full max-w-md mx-4">
-            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Acknowledge Alert</h2>
+          <div className="relative z-10 bg-brand-white dark:bg-earth-800 rounded-lg shadow-soft-xl border border-brand-border dark:border-earth-700 w-full max-w-md mx-4">
+            <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700">
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Acknowledge Alert</h2>
             </div>
             <div className="px-6 py-4">
               <label htmlFor="acknowledge-notes" className="block text-sm font-medium text-earth-600 dark:text-earth-400 mb-2">
@@ -653,14 +653,14 @@ export const MonitoringDashboard: React.FC = () => {
               <textarea
                 id="acknowledge-notes"
                 autoFocus
-                className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-600 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-transparent transition-all resize-none"
+                className="w-full px-3 py-2 text-sm border border-brand-border dark:border-earth-600 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light focus:border-transparent transition-all resize-none"
                 rows={4}
                 value={acknowledgeNotes}
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setAcknowledgeNotes(e.target.value)}
                 placeholder={t('components.admin.monitoringDashboard.addNotesAboutThisAcknowledgment')}
               />
             </div>
-            <div className="px-6 py-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-2">
+            <div className="px-6 py-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-2">
               <button
                 className="px-4 py-2 text-sm font-medium rounded-lg text-earth-600 dark:text-earth-400 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
                 onClick={() => setAcknowledgeDialog(false)}
@@ -668,7 +668,7 @@ export const MonitoringDashboard: React.FC = () => {
                 Cancel
               </button>
               <button
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 transition-colors"
+                className="px-4 py-2 text-sm font-medium rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 dark:bg-brand-accent-light dark:text-earth-900 dark:hover:bg-brand-accent-light/90 transition-colors"
                 onClick={handleAcknowledge}
               >
                 Acknowledge

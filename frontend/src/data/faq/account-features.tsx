@@ -23,7 +23,7 @@ export const accountFeaturesCategory: FAQCategory = {
             <li>It's saved to your favorites!</li>
           </ol>
           <p className="mt-4 text-sm">
-            View all your favorites in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> dashboard.
+            View all your favorites in your <Link to="/account" className="text-brand-accent hover:underline">Account</Link> dashboard.
           </p>
         </div>
       ),
@@ -42,7 +42,7 @@ export const accountFeaturesCategory: FAQCategory = {
             <li><strong>Track progress</strong> on what you've read</li>
           </ul>
           <p className="mt-4 text-sm">
-            Manage your lists in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link>.
+            Manage your lists in your <Link to="/account" className="text-brand-accent hover:underline">Account</Link>.
           </p>
         </div>
       ),
@@ -52,7 +52,7 @@ export const accountFeaturesCategory: FAQCategory = {
       quickAnswer: 'Get notified when your favorite authors release new books!',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+          <p className="p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
             <strong>Author Following</strong> lets you track your favorite authors and get notified about new releases!
           </p>
           <p className="font-medium mt-4">How it works:</p>
@@ -61,7 +61,7 @@ export const accountFeaturesCategory: FAQCategory = {
             <li>Click <strong>"Follow"</strong></li>
             <li>Get notified when they release new books</li>
           </ol>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
             <strong>Release Radar:</strong> Check your Release Radar to see upcoming books from authors you follow!
           </p>
         </div>
@@ -83,7 +83,7 @@ export const accountFeaturesCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">To update:</p>
           <ol className="list-decimal list-inside space-y-1 ml-2">
-            <li>Go to your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link></li>
+            <li>Go to your <Link to="/account" className="text-brand-accent hover:underline">Account</Link></li>
             <li>Click <strong>Settings</strong></li>
             <li>Select <strong>Notification Preferences</strong></li>
           </ol>
@@ -104,7 +104,7 @@ export const accountFeaturesCategory: FAQCategory = {
             <li><strong>Mobility assistance</strong> - request help retrieving items</li>
           </ul>
           <p className="mt-4 text-sm">
-            Update these anytime in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> settings under the Settings tab.
+            Update these anytime in your <Link to="/account" className="text-brand-accent hover:underline">Account</Link> settings under the Settings tab.
           </p>
         </div>
       ),
@@ -130,7 +130,7 @@ export const accountFeaturesCategory: FAQCategory = {
             <li>Process takes up to 30 days</li>
           </ul>
           <p className="mt-4 text-sm">
-            Contact us at <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a> or visit Account Settings.
+            Contact us at <a href="tel:5558675309" className="text-brand-accent hover:underline">(555) 867-5309</a> or visit Account Settings.
           </p>
         </div>
       ),

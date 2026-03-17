@@ -28,7 +28,7 @@ export function StaffShell({
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -44,11 +44,11 @@ export function StaffShell({
         <section className="flex-1 min-w-0 space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 {title}
               </h1>
               {subtitle && (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-brand-dark/70 dark:text-brand-cream/70">
                   {subtitle}
                 </p>
               )}
@@ -57,7 +57,7 @@ export function StaffShell({
           </div>
           {loading ? (
             <div className="flex items-center justify-center min-h-[400px]">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
             </div>
           ) : (
             children

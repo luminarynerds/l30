@@ -198,8 +198,8 @@ export const PTOCalendarView: React.FC<Props> = ({ requests, userName, isTeamVie
       {requests.length > 0 && (
         <div className="mt-6 grid grid-cols-4 gap-4">
           <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
-            <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">Total Approved</p>
-            <p className="text-lg font-bold text-lsc-orange dark:text-lsc-orange-light">{requests.filter(r => r.status === 'approved').length}</p>
+            <p className="text-xs text-brand-accent dark:text-brand-accent-light font-medium">Total Approved</p>
+            <p className="text-lg font-bold text-brand-accent dark:text-brand-accent-light">{requests.filter(r => r.status === 'approved').length}</p>
           </div>
           <div className="p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
             <p className="text-xs text-purple-600 font-medium">Pending</p>

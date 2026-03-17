@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { Sparkles, CheckCircle, XCircle, BookOpen, Users, Calendar, Search } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '../config/library'
 
 export default function BetaInvitePage() {
   const { t } = useTranslation()
@@ -33,26 +34,26 @@ export default function BetaInvitePage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream to-white dark:from-lsc-dark dark:to-earth-900">
+    <div className="min-h-screen bg-gradient-to-b from-brand-cream to-white dark:from-brand-dark dark:to-earth-900">
       <div className="max-w-2xl mx-auto px-4 py-16">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="w-16 h-16 bg-lsc-orange/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <Sparkles className="w-8 h-8 text-lsc-orange" />
+          <div className="w-16 h-16 bg-brand-accent/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <Sparkles className="w-8 h-8 text-brand-accent" />
           </div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-3">
             You're Invited to the Beta
           </h1>
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70">
-            Little Schitt Creek
+          <p className="text-lg text-brand-dark/70 dark:text-brand-cream/70">
+            {libraryConfig.city}
           </p>
         </div>
 
         {/* Status */}
         {status === 'loading' && (
           <div className="text-center py-8">
-            <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Verifying your invite...</p>
+            <div className="w-8 h-8 border-2 border-brand-accent border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-brand-dark/60 dark:text-brand-cream/60">Verifying your invite...</p>
           </div>
         )}
 
@@ -77,10 +78,10 @@ export default function BetaInvitePage() {
               {features.map((f) => {
                 const Icon = f.icon
                 return (
-                  <div key={f.title} className="p-4 bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                    <Icon className="w-6 h-6 text-lsc-orange mb-2" />
-                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{f.title}</h3>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{f.desc}</p>
+                  <div key={f.title} className="p-4 bg-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
+                    <Icon className="w-6 h-6 text-brand-accent mb-2" />
+                    <h3 className="font-medium text-brand-dark dark:text-brand-cream text-sm">{f.title}</h3>
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1">{f.desc}</p>
                   </div>
                 )
               })}
@@ -90,19 +91,19 @@ export default function BetaInvitePage() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 to={`/register?invite=${code}`}
-                className="flex-1 text-center px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium"
+                className="flex-1 text-center px-6 py-3 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors font-medium"
               >
                 Create Account
               </Link>
               <Link
                 to={`/login?invite=${code}`}
-                className="flex-1 text-center px-6 py-3 border-2 border-lsc-orange text-lsc-orange rounded-lg hover:bg-lsc-orange/5 transition-colors font-medium"
+                className="flex-1 text-center px-6 py-3 border-2 border-brand-accent text-brand-accent rounded-lg hover:bg-brand-accent/5 transition-colors font-medium"
               >
                 Already Have an Account
               </Link>
             </div>
 
-            <p className="text-center text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-6">
+            <p className="text-center text-xs text-brand-dark/40 dark:text-brand-cream/40 mt-6">
               Beta access is limited. By joining, you agree to our{' '}
               <Link to="/terms" className="underline">Terms</Link> and{' '}
               <Link to="/privacy" className="underline">Privacy Policy</Link>.

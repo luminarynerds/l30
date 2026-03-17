@@ -63,7 +63,7 @@ export default function SessionTimeoutWarning({
       aria-describedby="timeout-warning-description"
       aria-modal="true"
     >
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border-2 border-orange-400 dark:border-orange-600 overflow-hidden">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg border-2 border-orange-400 dark:border-orange-600 overflow-hidden">
         {/* Header */}
         <div className="bg-orange-100 dark:bg-orange-900/30 px-4 py-3 flex items-center justify-between border-b border-orange-200 dark:border-orange-800">
           <div className="flex items-center gap-2">
@@ -96,7 +96,7 @@ export default function SessionTimeoutWarning({
           </div>
 
           {/* Message */}
-          <div id="timeout-warning-description" className="space-y-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+          <div id="timeout-warning-description" className="space-y-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
             <p>
               For your security, you'll be automatically signed out if you don't take action.
             </p>
@@ -104,7 +104,7 @@ export default function SessionTimeoutWarning({
               <p className="text-earth-900 dark:text-earth-200 font-medium mb-1">
                 Don't worry - your work is safe
               </p>
-              <p className="text-earth-800 dark:text-lsc-orange-light/80 text-xs">
+              <p className="text-earth-800 dark:text-brand-accent-light/80 text-xs">
                 Any changes you've made have been automatically saved. You can sign back in anytime to continue.
               </p>
             </div>
@@ -114,13 +114,13 @@ export default function SessionTimeoutWarning({
           <div className="mt-5 flex flex-col gap-2">
             <button
               onClick={onExtend}
-              className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange flex items-center justify-center gap-2"
+              className="w-full px-4 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent flex items-center justify-center gap-2"
               autoFocus
             >
               <Clock className="w-5 h-5" aria-hidden="true" />
               Stay Signed In
             </button>
-            <p className="text-xs text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-xs text-center text-brand-dark/70 dark:text-brand-cream/70">
               This will extend your session for another 15 minutes
             </p>
           </div>

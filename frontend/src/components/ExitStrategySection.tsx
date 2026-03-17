@@ -98,9 +98,9 @@ const ExitStrategySection = React.forwardRef<
       <div
         ref={ref}
         className={`
-          border-2 border-lsc-border dark:border-earth-700
+          border-2 border-brand-border dark:border-earth-700
           rounded-xl overflow-hidden
-          bg-lsc-cream/50 dark:bg-lsc-brown/20
+          bg-brand-cream/50 dark:bg-brand-surface/20
           transition-all duration-200
           ${className}
         `}
@@ -115,15 +115,15 @@ const ExitStrategySection = React.forwardRef<
             w-full px-5 sm:px-6 py-4 sm:py-5
             flex items-center gap-3 justify-between
             text-left font-semibold
-            text-lsc-dark dark:text-lsc-cream
-            hover:bg-lsc-cream dark:hover:bg-lsc-brown/40
-            active:bg-lsc-cream/70 dark:active:bg-lsc-brown/60
+            text-brand-dark dark:text-brand-cream
+            hover:bg-brand-cream dark:hover:bg-brand-surface/40
+            active:bg-brand-cream/70 dark:active:bg-brand-surface/60
             transition-colors duration-150
-            focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-inset
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-inset
           `}
         >
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <LogOut className="w-5 h-5 flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light" />
+            <LogOut className="w-5 h-5 flex-shrink-0 text-brand-accent dark:text-brand-accent-light" />
             <span className="truncate">
               How to {service.includes('Free Trial') ? 'end' : 'stop using'}{' '}
               <span className="font-bold">{service}</span>
@@ -133,7 +133,7 @@ const ExitStrategySection = React.forwardRef<
           <ChevronDown
             className={`
               w-5 h-5 flex-shrink-0
-              text-lsc-orange dark:text-lsc-orange-light
+              text-brand-accent dark:text-brand-accent-light
               transition-transform duration-300
               ${isExpanded ? 'rotate-180' : ''}
             `}
@@ -145,25 +145,25 @@ const ExitStrategySection = React.forwardRef<
         {isExpanded && (
           <div
             id={`exit-strategy-content-${sanitizedServiceId}`}
-            className="border-t-2 border-lsc-border dark:border-earth-700 px-5 sm:px-6 py-4 sm:py-5 space-y-5"
+            className="border-t-2 border-brand-border dark:border-earth-700 px-5 sm:px-6 py-4 sm:py-5 space-y-5"
           >
             {/* Steps Section */}
             <div>
-              <h4 className="text-sm font-bold uppercase tracking-wider text-lsc-dark dark:text-lsc-cream mb-3">
+              <h4 className="text-sm font-bold uppercase tracking-wider text-brand-dark dark:text-brand-cream mb-3">
                 Steps to Stop Access
               </h4>
               <ol className="space-y-2">
                 {cancelSteps.map((step, index) => (
                   <li
                     key={index}
-                    className="flex gap-3 text-sm sm:text-base text-lsc-dark dark:text-lsc-cream/90"
+                    className="flex gap-3 text-sm sm:text-base text-brand-dark dark:text-brand-cream/90"
                   >
                     <span
                       className={`
                         inline-flex items-center justify-center
                         w-6 h-6 flex-shrink-0
                         rounded-full
-                        bg-lsc-orange text-white
+                        bg-brand-accent text-white
                         font-bold text-xs
                       `}
                       aria-label={`Step ${index + 1}`}
@@ -177,22 +177,22 @@ const ExitStrategySection = React.forwardRef<
             </div>
 
             {/* Timeline Section */}
-            <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-lsc-dark dark:text-lsc-cream mb-2">
+            <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-brand-dark dark:text-brand-cream mb-2">
                 Timeline
               </h4>
-              <p className="text-sm sm:text-base text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">
+              <p className="text-sm sm:text-base text-brand-dark/80 dark:text-brand-cream/80 leading-relaxed">
                 {timeline}
               </p>
             </div>
 
             {/* Alternative Promo Section (Optional) */}
             {alternativePromo && (
-              <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-lsc-orange dark:text-lsc-orange-light mb-2">
+              <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border-2 border-brand-accent/30 dark:border-brand-accent-light/30">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-brand-accent dark:text-brand-accent-light mb-2">
                   Interested in Alternatives?
                 </h4>
-                <p className="text-sm text-lsc-dark dark:text-lsc-cream mb-3">
+                <p className="text-sm text-brand-dark dark:text-brand-cream mb-3">
                   {alternativePromo.description}
                 </p>
                 <a
@@ -200,9 +200,9 @@ const ExitStrategySection = React.forwardRef<
                   className={`
                     inline-flex items-center gap-2
                     text-sm font-bold
-                    text-lsc-orange dark:text-lsc-orange-light
+                    text-brand-accent dark:text-brand-accent-light
                     hover:gap-3 transition-all duration-200
-                    focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800
+                    focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800
                     rounded px-2 py-1
                   `}
                 >
@@ -213,7 +213,7 @@ const ExitStrategySection = React.forwardRef<
             )}
 
             {/* Legal/Informational note */}
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 border-t border-lsc-border dark:border-earth-700 pt-3">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 border-t border-brand-border dark:border-earth-700 pt-3">
               Need help? Contact the library or visit the service's help center for additional support.
             </p>
           </div>

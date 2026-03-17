@@ -802,7 +802,7 @@ class TestEndOfFiscalYear:
         report = AnnualReport(
             fiscal_year=2025,
             state_code="CA",
-            library_name="Bébé Memorial Public Library",
+            library_name="settings.library_full_name",
             status=ReportStatus.GENERATED,
         )
 

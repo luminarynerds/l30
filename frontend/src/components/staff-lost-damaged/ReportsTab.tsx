@@ -58,101 +58,101 @@ export function ReportsTab({
   return (
     <div className="space-y-6">
       {/* Financial Summary */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
           <DollarSign className="w-5 h-5" /> Financial Summary
         </h3>
         {financialLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : financialSummary ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Charges</p>
-              <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(financialSummary.total_charges)}</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Total Charges</p>
+              <p className="text-xl font-bold text-brand-dark dark:text-brand-cream">{formatCurrency(financialSummary.total_charges)}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Collected</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Total Collected</p>
               <p className="text-xl font-bold text-green-600 dark:text-green-400">{formatCurrency(financialSummary.total_collected)}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Outstanding</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Outstanding</p>
               <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{formatCurrency(financialSummary.total_outstanding)}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Waived</p>
-              <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(financialSummary.total_waived)}</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Waived</p>
+              <p className="text-xl font-bold text-brand-dark dark:text-brand-cream">{formatCurrency(financialSummary.total_waived)}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Credits</p>
-              <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">{formatCurrency(financialSummary.total_credits)}</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Credits</p>
+              <p className="text-xl font-bold text-brand-accent dark:text-brand-accent-light">{formatCurrency(financialSummary.total_credits)}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Collection Rate</p>
-              <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{(financialSummary.collection_rate * 100).toFixed(1)}%</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Collection Rate</p>
+              <p className="text-xl font-bold text-brand-dark dark:text-brand-cream">{(financialSummary.collection_rate * 100).toFixed(1)}%</p>
             </div>
           </div>
         ) : (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.staffLostDamaged.reportsTab.noFinancialDataAvailable')}</p>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('components.staffLostDamaged.reportsTab.noFinancialDataAvailable')}</p>
         )}
       </div>
 
       {/* Inventory Summary */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
           <Package className="w-5 h-5" /> Inventory Summary
         </h3>
         {inventoryLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : inventorySummary ? (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Lost</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Total Lost</p>
               <p className="text-xl font-bold text-red-600 dark:text-red-400">{inventorySummary.total_lost}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Damaged</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Total Damaged</p>
               <p className="text-xl font-bold text-orange-600 dark:text-orange-400">{inventorySummary.total_damaged}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">In Mending</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">In Mending</p>
               <p className="text-xl font-bold text-purple-600 dark:text-purple-400">{inventorySummary.in_mending}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Items Found</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Items Found</p>
               <p className="text-xl font-bold text-green-600 dark:text-green-400">{inventorySummary.items_found}</p>
             </div>
           </div>
         ) : (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('components.staffLostDamaged.reportsTab.noInventoryDataAvailable')}</p>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('components.staffLostDamaged.reportsTab.noInventoryDataAvailable')}</p>
         )}
       </div>
 
       {/* Charges by Type */}
       {chargesByType && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
             <BarChart3 className="w-5 h-5" /> Charges by Type
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Lost Items</p>
-              <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.lost_item_charges)}</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Lost Items</p>
+              <p className="text-xl font-bold text-brand-dark dark:text-brand-cream">{formatCurrency(chargesByType.lost_item_charges)}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Damaged Items</p>
-              <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.damaged_item_charges)}</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Damaged Items</p>
+              <p className="text-xl font-bold text-brand-dark dark:text-brand-cream">{formatCurrency(chargesByType.damaged_item_charges)}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Processing Fees</p>
-              <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{formatCurrency(chargesByType.processing_fees)}</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Processing Fees</p>
+              <p className="text-xl font-bold text-brand-dark dark:text-brand-cream">{formatCurrency(chargesByType.processing_fees)}</p>
             </div>
-            <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total</p>
-              <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">{formatCurrency(chargesByType.total)}</p>
+            <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Total</p>
+              <p className="text-xl font-bold text-brand-accent dark:text-brand-accent-light">{formatCurrency(chargesByType.total)}</p>
             </div>
           </div>
         </div>
@@ -160,14 +160,14 @@ export function ReportsTab({
 
       {/* Patron Risk Report */}
       {patronRiskData && patronRiskData.length > 0 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5" /> High-Risk Patrons
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <thead className="bg-brand-cream/50 dark:bg-earth-700/50">
+                <tr className="text-left text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <th className="px-4 py-2 font-medium">Patron</th>
                   <th className="px-4 py-2 font-medium">Lost</th>
                   <th className="px-4 py-2 font-medium">Damaged</th>
@@ -176,10 +176,10 @@ export function ReportsTab({
                   <th className="px-4 py-2 font-medium">Risk Score</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {patronRiskData.map((patron) => (
                   <tr key={patron.patron_id}>
-                    <td className="px-4 py-2 text-sm text-lsc-dark dark:text-lsc-cream">{patron.patron_name}</td>
+                    <td className="px-4 py-2 text-sm text-brand-dark dark:text-brand-cream">{patron.patron_name}</td>
                     <td className="px-4 py-2 text-sm">{patron.lost_item_count}</td>
                     <td className="px-4 py-2 text-sm">{patron.damaged_item_count}</td>
                     <td className="px-4 py-2 text-sm">{patron.claims_returned_count}</td>

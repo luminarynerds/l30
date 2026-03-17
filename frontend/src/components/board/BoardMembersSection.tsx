@@ -27,7 +27,7 @@ interface BoardMembersSectionProps {
 
 const ROLE_COLORS: Record<BoardMember['role'], string> = {
   CHAIR: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  VICE_CHAIR: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  VICE_CHAIR: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
   SECRETARY: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   TREASURER: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   MEMBER: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
@@ -137,7 +137,7 @@ export default function BoardMembersSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -147,10 +147,10 @@ export default function BoardMembersSection({
       {/* Header and Search */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-1">
             Board Members
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {members.length} members registered
           </p>
         </div>
@@ -161,7 +161,7 @@ export default function BoardMembersSection({
               setEditingMember(null)
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add Member
@@ -171,14 +171,14 @@ export default function BoardMembersSection({
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
         <input
           type="text"
           placeholder={t('components.board.boardMembersSection.searchByNameOrEmail')}
           aria-label={t('components.board.boardMembersSection.searchByNameOrEmail2')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
         />
       </div>
 
@@ -194,33 +194,33 @@ export default function BoardMembersSection({
       <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
         {filteredMembers.length === 0 ? (
           <div className="p-8 text-center">
-            <UserCheck className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <UserCheck className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               {searchQuery ? 'No members found matching your search' : 'No board members yet'}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)]">
             <table className="w-full" aria-label="Board members directory">
-              <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
+              <thead className="bg-brand-cream dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Name
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Role
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Position
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Contact
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Joined
                   </th>
                   {isAdmin && (
-                    <th scope="col" className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th scope="col" className="px-6 py-3 text-right text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Actions
                     </th>
                   )}
@@ -230,14 +230,14 @@ export default function BoardMembersSection({
                 {filteredMembers.map((member) => (
                   <tr
                     key={member.id}
-                    className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                    className="hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors"
                   >
                     <td className="px-6 py-4">
                       <div>
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream">
                           {member.first_name} {member.last_name}
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           {member.department}
                         </p>
                       </div>
@@ -253,24 +253,24 @@ export default function BoardMembersSection({
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream">
                       {member.position || '-'}
                     </td>
                     <td className="px-6 py-4">
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                        <div className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
                           <Mail className="w-4 h-4" />
                           {member.email}
                         </div>
                         {member.phone && (
-                          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             <Phone className="w-4 h-4" />
                             {member.phone}
                           </div>
                         )}
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream">
                       {member.joined_date && !isNaN(new Date(member.joined_date).getTime())
                         ? new Date(member.joined_date).toLocaleDateString()
                         : '—'}
@@ -283,7 +283,7 @@ export default function BoardMembersSection({
                             className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                             aria-label={`Edit member ${member.first_name} ${member.last_name}`}
                           >
-                            <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                            <Edit2 className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                           </button>
                           <button
                             onClick={() =>

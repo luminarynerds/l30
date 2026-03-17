@@ -16,25 +16,25 @@
  */
 export const focusRing = {
   /** Default focus ring - 2px gap + 3px ring (orange) */
-  default: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-lsc-orange-light',
+  default: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-brand-accent dark:focus-visible:ring-brand-accent-light',
 
   /** Inset focus ring - for buttons and interactive elements */
-  inset: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lsc-orange dark:focus-visible:ring-lsc-orange-light',
+  inset: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-accent dark:focus-visible:ring-brand-accent-light',
 
   /** Strong focus ring - 3px thickness for better visibility */
-  strong: 'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-lsc-orange-light',
+  strong: 'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 focus-visible:ring-brand-accent dark:focus-visible:ring-brand-accent-light',
 
   /** Subtle focus ring - for elements with existing borders */
-  subtle: 'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-offset-1 focus-visible:ring-lsc-orange dark:focus-visible:ring-lsc-orange-light',
+  subtle: 'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-offset-1 focus-visible:ring-brand-accent dark:focus-visible:ring-brand-accent-light',
 
   /** Focus ring with white offset - for dark backgrounds */
-  darkBg: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-earth-900 focus-visible:ring-lsc-orange-light',
+  darkBg: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-earth-900 focus-visible:ring-brand-accent-light',
 
   /** Focus ring with transparent offset - for overlays */
-  transparent: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent focus-visible:ring-lsc-orange dark:focus-visible:ring-lsc-orange-light',
+  transparent: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent focus-visible:ring-brand-accent dark:focus-visible:ring-brand-accent-light',
 
   /** No offset focus ring - for compact elements */
-  noOffset: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-lsc-orange-light',
+  noOffset: 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent dark:focus-visible:ring-brand-accent-light',
 }
 
 /**
@@ -48,7 +48,7 @@ export const focusStyles = {
   link: `${focusRing.default} focus-visible:rounded-sm`,
 
   /** Input/textarea focus styles */
-  input: 'focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-transparent',
+  input: 'focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light focus:border-transparent',
 
   /** Checkbox/radio focus styles */
   checkbox: `${focusRing.default} focus-visible:rounded-sm`,
@@ -60,7 +60,7 @@ export const focusStyles = {
   navItem: `${focusRing.inset} focus-visible:z-10`,
 
   /** Dropdown item focus styles */
-  dropdownItem: 'focus-visible:outline-none focus-visible:bg-lsc-orange/10 dark:focus-visible:bg-lsc-orange/20',
+  dropdownItem: 'focus-visible:outline-none focus-visible:bg-brand-accent/10 dark:focus-visible:bg-brand-accent/20',
 
   /** Icon button focus styles */
   iconButton: `${focusRing.default} focus-visible:rounded-full`,
@@ -77,7 +77,7 @@ export function getFocusRingClasses(options: {
   thickness?: number
   color?: string
 }): string {
-  const { offset = 2, thickness = 2, color = 'lsc-orange' } = options
+  const { offset = 2, thickness = 2, color = 'brand-accent' } = options
 
   const classes = [
     'focus-visible:outline-none',
@@ -155,10 +155,10 @@ export const focusUtils = {
  */
 export const focusVisibleClasses = {
   /** Only show focus on keyboard navigation, not mouse clicks */
-  keyboardOnly: 'focus:outline-none focus-visible:outline-2 focus-visible:outline-lsc-orange',
+  keyboardOnly: 'focus:outline-none focus-visible:outline-2 focus-visible:outline-brand-accent',
 
   /** Always show focus indicator */
-  always: 'focus:outline-2 focus:outline-lsc-orange',
+  always: 'focus:outline-2 focus:outline-brand-accent',
 
   /** Never show focus indicator (use carefully!) */
   never: 'focus:outline-none',
@@ -193,4 +193,4 @@ export function generateFocusRingVars(color: string = '#9e5a2d') {
 /**
  * Skip link styles - visible only on focus
  */
-export const skipLinkStyles = 'sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-lsc-orange focus:text-white focus:rounded-xl focus:shadow-lg'
+export const skipLinkStyles = 'sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-brand-accent focus:text-white focus:rounded-xl focus:shadow-lg'

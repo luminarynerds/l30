@@ -37,7 +37,7 @@ interface QuickAccessSection {
 const quickAccessSections: QuickAccessSection[] = [
   {
     title: '3D Printing',
-    icon: <Box aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <Box aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
     links: [
       { name: 'Getting Started Guide', url: '#' },
       { name: 'File Preparation Tips', url: '#' },
@@ -46,7 +46,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Laser Cutting',
-    icon: <Scissors aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <Scissors aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
     links: [
       { name: 'Safety Certification', url: '#' },
       { name: 'Design Templates', url: '#' },
@@ -55,7 +55,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Electronics Lab',
-    icon: <Zap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <Zap aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
     links: [
       { name: 'Arduino Starter Guide', url: '#' },
       { name: 'Soldering Basics', url: '#' },
@@ -64,7 +64,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Media Studio',
-    icon: <Video aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <Video aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
     links: [
       { name: 'Studio Booking', url: '#' },
       { name: 'Equipment List', url: '#' },
@@ -86,19 +86,19 @@ export default function MakerspacePage(): React.ReactElement {
   const { activeTab, setActiveTab, queueData, selectedEvent, setSelectedEvent } = makerspace
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Cpu aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+              <Cpu aria-hidden="true" className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+              <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-earth-50">
                 The Workshop
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                 3D printers, laser cutters, sewing machines, recording studios, and electronics labs. All free. All yours.
               </p>
             </div>
@@ -108,10 +108,10 @@ export default function MakerspacePage(): React.ReactElement {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Quick Access */}
-        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
+        <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light dark:text-brand-cream/70" />
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
               Jump Right In
             </h2>
           </div>
@@ -119,11 +119,11 @@ export default function MakerspacePage(): React.ReactElement {
             {quickAccessSections.map((section) => (
               <div
                 key={section.title}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex items-center gap-2 mb-3">
                   {section.icon}
-                  <h3 className="font-medium text-lsc-dark dark:text-earth-50">{section.title}</h3>
+                  <h3 className="font-medium text-brand-dark dark:text-earth-50">{section.title}</h3>
                 </div>
                 <ul className="space-y-2">
                   {section.links.map((link) => (
@@ -132,7 +132,7 @@ export default function MakerspacePage(): React.ReactElement {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                        className="text-sm text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:hover:text-brand-accent flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -149,9 +149,9 @@ export default function MakerspacePage(): React.ReactElement {
         {queueData && queueData.total_jobs > 0 && (
           <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
             <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Clock className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
               <div>
-                <p className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">
+                <p className="text-sm font-medium text-earth-800 dark:text-brand-accent-light/80">
                   Current Print Queue: {queueData.total_jobs} job{queueData.total_jobs > 1 ? 's' : ''} waiting
                 </p>
               </div>
@@ -160,7 +160,7 @@ export default function MakerspacePage(): React.ReactElement {
         )}
 
         {/* Tabs */}
-        <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
+        <div className="border-b border-brand-border dark:border-earth-700 mb-6">
           <nav className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto">
             {tabs.map((tab) => (
               <button
@@ -168,8 +168,8 @@ export default function MakerspacePage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
-                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    ? 'border-earth-600 text-brand-accent dark:text-brand-accent-light'
+                    : 'border-transparent text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-border'
                 }`}
               >
                 {tab.icon}

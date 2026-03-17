@@ -52,11 +52,11 @@ function SharedResourcesTab({
   if (!selectedConsortium) {
     return (
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
-        <Share2 className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-        <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+        <Share2 className="w-16 h-16 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+        <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream mb-2">
           Select a consortium
         </h3>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">
           Go to the Consortiums tab and select a consortium to manage shared resources.
         </p>
       </div>
@@ -67,17 +67,17 @@ function SharedResourcesTab({
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             Shared Resources & Settings
           </h2>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Configure reciprocal borrowing, ILL, and resource sharing for {selectedConsortium.name}
           </p>
         </div>
         {!isEditing && (
           <button
             onClick={() => setIsEditing(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors"
           >
             <Edit2 className="w-4 h-4" />
             Edit Settings
@@ -90,15 +90,15 @@ function SharedResourcesTab({
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg">
-              <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Search className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
             </div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               Catalog Sharing
             </h3>
           </div>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Shared Catalog
               </span>
               {isEditing ? (
@@ -111,7 +111,7 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:bg-brand-accent"></div>
                 </label>
               ) : (
                 <span
@@ -122,7 +122,7 @@ function SharedResourcesTab({
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Search All Members
               </span>
               {isEditing ? (
@@ -139,7 +139,7 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:bg-brand-accent"></div>
                 </label>
               ) : (
                 <span
@@ -158,13 +158,13 @@ function SharedResourcesTab({
             <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
               <Share2 className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               Reciprocal Borrowing
             </h3>
           </div>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Enable Reciprocal Borrowing
               </span>
               {isEditing ? (
@@ -181,7 +181,7 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:bg-brand-accent"></div>
                 </label>
               ) : (
                 <span
@@ -192,7 +192,7 @@ function SharedResourcesTab({
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Checkout Limit
               </span>
               {isEditing ? (
@@ -205,17 +205,17 @@ function SharedResourcesTab({
                       reciprocal_checkout_limit: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-right"
                   min={0}
                 />
               ) : (
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   {settings?.reciprocal_checkout_limit ?? 5}
                 </span>
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Hold Limit</span>
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Hold Limit</span>
               {isEditing ? (
                 <input
                   type="number"
@@ -226,11 +226,11 @@ function SharedResourcesTab({
                       reciprocal_hold_limit: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-right"
                   min={0}
                 />
               ) : (
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   {settings?.reciprocal_hold_limit ?? 3}
                 </span>
               )}
@@ -244,13 +244,13 @@ function SharedResourcesTab({
             <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
               <RefreshCw className="w-5 h-5 text-purple-600 dark:text-purple-400" />
             </div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               Interlibrary Loan (ILL)
             </h3>
           </div>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Enable ILL</span>
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Enable ILL</span>
               {isEditing ? (
                 <label className="relative inline-flex items-center cursor-pointer">
                   <input
@@ -259,7 +259,7 @@ function SharedResourcesTab({
                     onChange={(e) => setFormData({ ...formData, enable_ill: e.target.checked })}
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:bg-brand-accent"></div>
                 </label>
               ) : (
                 <span
@@ -270,7 +270,7 @@ function SharedResourcesTab({
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Request Limit</span>
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Request Limit</span>
               {isEditing ? (
                 <input
                   type="number"
@@ -281,17 +281,17 @@ function SharedResourcesTab({
                       ill_request_limit: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-right"
                   min={0}
                 />
               ) : (
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   {settings?.ill_request_limit ?? 10}
                 </span>
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Loan Period (days)
               </span>
               {isEditing ? (
@@ -304,11 +304,11 @@ function SharedResourcesTab({
                       ill_loan_period_days: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-right"
                   min={1}
                 />
               ) : (
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   {settings?.ill_loan_period_days ?? 21}
                 </span>
               )}
@@ -322,11 +322,11 @@ function SharedResourcesTab({
             <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
               <Settings className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             </div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Transit Settings</h3>
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Transit Settings</h3>
           </div>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Consortium Transit
               </span>
               {isEditing ? (
@@ -343,7 +343,7 @@ function SharedResourcesTab({
                     }
                     className="sr-only peer"
                   />
-                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                  <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:bg-brand-accent"></div>
                 </label>
               ) : (
                 <span
@@ -354,7 +354,7 @@ function SharedResourcesTab({
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Transit Time (days)
               </span>
               {isEditing ? (
@@ -369,11 +369,11 @@ function SharedResourcesTab({
                       default_transit_time_days: parseInt(e.target.value),
                     })
                   }
-                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-right"
+                  className="w-20 px-2 py-1 rounded border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-right"
                   min={1}
                 />
               ) : (
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   {settings?.default_transit_time_days ?? 3}
                 </span>
               )}
@@ -390,14 +390,14 @@ function SharedResourcesTab({
               setFormData(settings || {})
             }}
             disabled={isSubmitting}
-            className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl font-medium disabled:opacity-50"
+            className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-xl font-medium disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
             disabled={isSubmitting}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
+            className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

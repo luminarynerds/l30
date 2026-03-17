@@ -1,4 +1,4 @@
-# L30 - Little Schitt Creek Library System
+# L30 — Library Management Platform
 
 ## Stack
 - **Backend**: Python 3.11+ / FastAPI / SQLAlchemy / asyncpg / pgvector
@@ -19,10 +19,16 @@
 - Config: backend/app/core/config.py (pydantic-settings, env vars)
 - Auth: JWT-based (backend/app/api/v1/auth.py)
 
+## Tenant Configuration
+- All library-specific values (name, email, phone, domain) are in env vars
+- Backend: `config.py` fields `library_full_name`, `library_code`, `library_email`, etc.
+- Frontend: `VITE_LIBRARY_*` env vars, accessed via `src/config/library.ts`
+- Theme colors: `brand-*` tokens in `tailwind.config.js`
+
 ## Deployment
 - Server: ssh stacks -> /opt/l30
 - Deploy: docker compose -f docker-compose.prod.yml up -d --build
-- Domain: librarians.cloud
+- Domain: configured via LIBRARY_DOMAIN env var
 
 ## Conventions
 - Error handling: Sentry (not console.error/warn) in frontend

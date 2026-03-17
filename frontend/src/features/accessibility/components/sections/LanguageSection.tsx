@@ -87,9 +87,9 @@ export default function LanguageSection({
               tabIndex={isSelected ? 0 : -1}
               onClick={() => onLanguageChange(lang)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-orange/50 ${
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-accent/50 ${
                 isSelected
-                  ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20'
+                  ? 'border-brand-accent/50 bg-earth-50 dark:bg-earth-800/20'
                   : 'border-earth-300 dark:border-dark-border hover:border-earth-300'
               }`}
             >

@@ -106,7 +106,7 @@ function BibframeTooltip({ term, definition }: { term: string; definition: strin
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light focus:outline-none focus:ring-1 focus:ring-lsc-orange rounded"
+        className="text-brand-dark/50 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light focus:outline-none focus:ring-1 focus:ring-brand-accent rounded"
         aria-label={`What is a ${term}?`}
         aria-expanded={open}
       >
@@ -115,7 +115,7 @@ function BibframeTooltip({ term, definition }: { term: string; definition: strin
       {open && (
         <span
           role="tooltip"
-          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 rounded-lg bg-lsc-dark dark:bg-earth-700 text-lsc-cream text-xs p-3 shadow-lg z-50 leading-relaxed"
+          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 rounded-lg bg-brand-dark dark:bg-earth-700 text-brand-cream text-xs p-3 shadow-lg z-50 leading-relaxed"
         >
           {definition}
         </span>
@@ -140,7 +140,7 @@ function CirculationBadge({ status }: { status: string | null }): React.ReactEle
     },
     on_hold: {
       label: 'On Hold',
-      className: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/40 dark:text-lsc-orange-light',
+      className: 'bg-earth-100 text-brand-accent dark:bg-earth-800/40 dark:text-brand-accent-light',
       icon: <Clock className="w-3 h-3" aria-hidden="true" />,
     },
     lost: {
@@ -153,7 +153,7 @@ function CirculationBadge({ status }: { status: string | null }): React.ReactEle
   const raw = (status ?? 'unknown').toLowerCase()
   const c = cfg[raw] ?? {
     label: status ?? 'Unknown',
-    className: 'bg-lsc-cream text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream',
+    className: 'bg-brand-cream text-brand-dark dark:bg-earth-700 dark:text-brand-cream',
     icon: <Info className="w-3 h-3" aria-hidden="true" />,
   }
 
@@ -169,10 +169,10 @@ function CirculationBadge({ status }: { status: string | null }): React.ReactEle
 
 function ItemRow({ item }: { item: BibframeItemRecord }): React.ReactElement {
   return (
-    <tr className="border-t border-lsc-border/40 dark:border-earth-700/40 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/20 transition-colors">
-      <td className="py-2 px-3 text-sm font-mono text-lsc-dark dark:text-lsc-cream">{item.barcode ?? '—'}</td>
-      <td className="py-2 px-3 text-sm text-lsc-dark dark:text-lsc-cream">{item.call_number ?? '—'}</td>
-      <td className="py-2 px-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{item.library_branch ?? '—'}</td>
+    <tr className="border-t border-brand-border/40 dark:border-earth-700/40 hover:bg-brand-cream/30 dark:hover:bg-earth-700/20 transition-colors">
+      <td className="py-2 px-3 text-sm font-mono text-brand-dark dark:text-brand-cream">{item.barcode ?? '—'}</td>
+      <td className="py-2 px-3 text-sm text-brand-dark dark:text-brand-cream">{item.call_number ?? '—'}</td>
+      <td className="py-2 px-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">{item.library_branch ?? '—'}</td>
       <td className="py-2 px-3">
         <CirculationBadge status={item.circulation_status} />
       </td>
@@ -195,26 +195,26 @@ function InstancePanel({ instance, index }: InstancePanelProps): React.ReactElem
   ).length
 
   return (
-    <div className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
+    <div className="border border-brand-border dark:border-earth-700 rounded-lg overflow-hidden">
       {/* Instance Header */}
       <button
         type="button"
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-start justify-between gap-3 px-4 py-3 bg-lsc-cream/60 dark:bg-earth-800/60 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-left"
+        className="w-full flex items-start justify-between gap-3 px-4 py-3 bg-brand-cream/60 dark:bg-earth-800/60 hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors text-left"
         aria-expanded={expanded}
       >
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+            <span className="text-sm font-semibold text-brand-dark dark:text-brand-cream truncate">
               {instance.title ?? `Edition ${index + 1}`}
             </span>
             {instance.instance_type && (
-              <span className="text-xs px-2 py-0.5 rounded bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light">
+              <span className="text-xs px-2 py-0.5 rounded bg-brand-accent/10 text-brand-accent dark:text-brand-accent-light">
                 {instance.instance_type}
               </span>
             )}
           </div>
-          <div className="flex items-center gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 flex-wrap">
+          <div className="flex items-center gap-4 text-xs text-brand-dark/60 dark:text-brand-cream/70 flex-wrap">
             {instance.publisher && (
               <span>{instance.publisher}</span>
             )}
@@ -238,30 +238,30 @@ function InstancePanel({ instance, index }: InstancePanelProps): React.ReactElem
               'text-xs px-2 py-0.5 rounded-full font-medium',
               availableCount > 0
                 ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
-                : 'bg-lsc-cream text-lsc-dark/70 dark:bg-earth-700 dark:text-lsc-cream/70'
+                : 'bg-brand-cream text-brand-dark/70 dark:bg-earth-700 dark:text-brand-cream/70'
             )}>
               {availableCount}/{instance.items.length} available
             </span>
           )}
           {expanded
-            ? <ChevronUp className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
-            : <ChevronDown className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
+            ? <ChevronUp className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" aria-hidden="true" />
+            : <ChevronDown className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" aria-hidden="true" />
           }
         </div>
       </button>
 
       {/* Item Table */}
       {expanded && (
-        <div className="bg-lsc-white dark:bg-earth-800">
+        <div className="bg-brand-white dark:bg-earth-800">
           {instance.items.length === 0 ? (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 px-4 py-3 italic">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 px-4 py-3 italic">
               No physical copies recorded for this edition.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm" aria-label={`Copies of ${instance.title ?? 'this edition'}`}>
                 <thead>
-                  <tr className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide border-b border-lsc-border dark:border-earth-700">
+                  <tr className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide border-b border-brand-border dark:border-earth-700">
                     <th className="py-2 px-3 text-left">Barcode</th>
                     <th className="py-2 px-3 text-left">Call Number</th>
                     <th className="py-2 px-3 text-left">Branch</th>
@@ -313,17 +313,17 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
       />
 
       {/* Slide-in panel */}
-      <div className="relative z-10 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-900 shadow-2xl overflow-y-auto">
+      <div className="relative z-10 h-full w-full max-w-2xl bg-brand-white dark:bg-earth-900 shadow-2xl overflow-y-auto">
         {/* Panel header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 bg-lsc-white dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 bg-brand-white dark:bg-earth-900 border-b border-brand-border dark:border-earth-700">
+          <div className="flex items-center gap-2 text-brand-accent dark:text-brand-accent-light">
             <Layers className="w-5 h-5" aria-hidden="true" />
             <span className="font-semibold text-sm uppercase tracking-wide">BIBFRAME Work Detail</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-800 text-brand-dark dark:text-brand-cream"
             aria-label="Close panel"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -333,7 +333,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
         {/* Loading */}
         {isLoading && (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-label="Loading work details" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" aria-label="Loading work details" />
           </div>
         )}
 
@@ -341,7 +341,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
         {error && (
           <div className="px-5 py-10 text-center space-y-3">
             <AlertTriangle className="w-10 h-10 mx-auto text-amber-500" aria-hidden="true" />
-            <p className="text-lsc-dark/80 dark:text-lsc-cream/80">Could not load work details. Please try again.</p>
+            <p className="text-brand-dark/80 dark:text-brand-cream/80">Could not load work details. Please try again.</p>
           </div>
         )}
 
@@ -351,7 +351,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
             {/* ── WORK LEVEL ── */}
             <section aria-labelledby="work-heading">
               <div className="flex items-center gap-2 mb-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-accent text-white text-xs font-semibold uppercase tracking-wide">
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                   <BibframeTooltip
                     term="Work"
@@ -360,17 +360,17 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
                 </span>
               </div>
 
-              <h2 id="work-heading" className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-snug">
+              <h2 id="work-heading" className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream leading-snug">
                 {work.title}
                 {work.subtitle && (
-                  <span className="block text-lg font-normal text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                  <span className="block text-lg font-normal text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                     {work.subtitle}
                   </span>
                 )}
               </h2>
 
               {work.summary && (
-                <p className="mt-4 text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed text-sm">
+                <p className="mt-4 text-brand-dark/80 dark:text-brand-cream/80 leading-relaxed text-sm">
                   {work.summary}
                 </p>
               )}
@@ -379,55 +379,55 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
               <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {work.genre_form && (
                   <div className="flex items-start gap-2">
-                    <Tag className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Tag className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Genre / Form</dt>
-                      <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.genre_form}</dd>
+                      <dt className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide">Genre / Form</dt>
+                      <dd className="text-sm text-brand-dark dark:text-brand-cream">{work.genre_form}</dd>
                     </div>
                   </div>
                 )}
                 {work.language && (
                   <div className="flex items-start gap-2">
-                    <Globe className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Globe className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Language</dt>
-                      <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.language}</dd>
+                      <dt className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide">Language</dt>
+                      <dd className="text-sm text-brand-dark dark:text-brand-cream">{work.language}</dd>
                     </div>
                   </div>
                 )}
                 {work.origin_date && (
                   <div className="flex items-start gap-2">
-                    <Clock className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Clock className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Origin Date</dt>
-                      <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.origin_date}</dd>
+                      <dt className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide">Origin Date</dt>
+                      <dd className="text-sm text-brand-dark dark:text-brand-cream">{work.origin_date}</dd>
                     </div>
                   </div>
                 )}
                 {work.dewey_classification && (
                   <div className="flex items-start gap-2">
-                    <Hash className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Hash className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Dewey Classification</dt>
-                      <dd className="text-sm font-mono text-lsc-dark dark:text-lsc-cream">{work.dewey_classification}</dd>
+                      <dt className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide">Dewey Classification</dt>
+                      <dd className="text-sm font-mono text-brand-dark dark:text-brand-cream">{work.dewey_classification}</dd>
                     </div>
                   </div>
                 )}
                 {work.lc_classification && (
                   <div className="flex items-start gap-2">
-                    <Hash className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <Hash className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">LC Classification</dt>
-                      <dd className="text-sm font-mono text-lsc-dark dark:text-lsc-cream">{work.lc_classification}</dd>
+                      <dt className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide">LC Classification</dt>
+                      <dd className="text-sm font-mono text-brand-dark dark:text-brand-cream">{work.lc_classification}</dd>
                     </div>
                   </div>
                 )}
                 {work.series_title && (
                   <div className="flex items-start gap-2 sm:col-span-2">
-                    <BookOpen className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
+                    <BookOpen className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
-                      <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Series</dt>
-                      <dd className="text-sm text-lsc-dark dark:text-lsc-cream">
+                      <dt className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide">Series</dt>
+                      <dd className="text-sm text-brand-dark dark:text-brand-cream">
                         {work.series_title}
                         {work.series_number && ` (vol. ${work.series_number})`}
                       </dd>
@@ -440,21 +440,21 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
             {/* ── INSTANCE LEVEL ── */}
             <section aria-labelledby="instances-heading">
               <div className="flex items-center gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-accent text-white text-xs font-semibold uppercase tracking-wide">
                   <Package className="w-3.5 h-3.5" aria-hidden="true" />
                   <BibframeTooltip
                     term="Instances"
                     definition="An Instance is a specific published edition or format of a Work — for example, the 2019 paperback edition or the audiobook version. One Work can have many Instances."
                   />
                 </span>
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                   {work.instances.length} edition{work.instances.length !== 1 ? 's' : ''}
                 </span>
               </div>
               <h3 id="instances-heading" className="sr-only">Editions and Formats</h3>
 
               {work.instances.length === 0 ? (
-                <div className="rounded-lg border border-lsc-border dark:border-earth-700 px-5 py-6 text-center text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
+                <div className="rounded-lg border border-brand-border dark:border-earth-700 px-5 py-6 text-center text-brand-dark/60 dark:text-brand-cream/70 text-sm">
                   No editions recorded for this work yet.
                 </div>
               ) : (
@@ -467,7 +467,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
             </section>
 
             {/* Caching indicator */}
-            <div className="flex items-center gap-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 border-t border-lsc-border dark:border-earth-700 pt-4">
+            <div className="flex items-center gap-2 text-xs text-brand-dark/50 dark:text-brand-cream/70 border-t border-brand-border dark:border-earth-700 pt-4">
               <Database className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
               <span>
                 Metadata sourced from BIBFRAME catalog. Results are cached for up to 1 hour to ensure fast loading.
@@ -490,7 +490,7 @@ interface WorkCardProps {
 function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
   return (
     <article
-      className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-sm p-5 hover:shadow-md transition-all duration-200 cursor-pointer focus-within:ring-2 focus-within:ring-lsc-orange border border-transparent hover:border-lsc-orange/20 dark:hover:border-lsc-orange/20"
+      className="bg-brand-white dark:bg-earth-800 rounded-lg shadow-sm p-5 hover:shadow-md transition-all duration-200 cursor-pointer focus-within:ring-2 focus-within:ring-brand-accent border border-transparent hover:border-brand-accent/20 dark:hover:border-brand-accent/20"
       onClick={() => onClick(work.id)}
     >
       <button
@@ -501,11 +501,11 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
+            <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream leading-snug">
               {work.title}
             </h3>
             {work.subtitle && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 truncate">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-0.5 truncate">
                 {work.subtitle}
               </p>
             )}
@@ -514,7 +514,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
           <div className="flex items-center gap-1.5 flex-shrink-0">
             {typeof work.instance_count === 'number' && (
               <span
-                className="text-xs px-2 py-0.5 rounded-full bg-earth-50 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light font-medium"
+                className="text-xs px-2 py-0.5 rounded-full bg-earth-50 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light font-medium"
                 title={`${work.instance_count} edition(s) / format(s)`}
               >
                 {work.instance_count} ed.
@@ -526,7 +526,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
                   'text-xs px-2 py-0.5 rounded-full font-medium',
                   work.item_count > 0
                     ? 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                    : 'bg-lsc-cream text-lsc-dark/60 dark:bg-earth-700 dark:text-lsc-cream/70'
+                    : 'bg-brand-cream text-brand-dark/60 dark:bg-earth-700 dark:text-brand-cream/70'
                 )}
                 title={`${work.item_count} physical/digital cop${work.item_count === 1 ? 'y' : 'ies'}`}
               >
@@ -537,7 +537,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
         </div>
 
         {/* Work metadata row */}
-        <div className="mt-3 flex items-center gap-3 flex-wrap text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+        <div className="mt-3 flex items-center gap-3 flex-wrap text-xs text-brand-dark/60 dark:text-brand-cream/70">
           {work.genre_form && (
             <span className="inline-flex items-center gap-1">
               <Tag className="w-3 h-3" aria-hidden="true" />
@@ -565,7 +565,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
         </div>
 
         {work.summary && (
-          <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2 leading-relaxed">
+          <p className="mt-3 text-sm text-brand-dark/70 dark:text-brand-cream/70 line-clamp-2 leading-relaxed">
             {work.summary}
           </p>
         )}
@@ -716,7 +716,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
         <div className="flex items-center gap-3">
           <Link
             to="/catalog"
-            className="inline-flex items-center gap-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Standard Catalog
@@ -725,17 +725,17 @@ export default function BibframeCatalogPage(): React.ReactElement {
 
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-              <Layers className="w-7 h-7 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+            <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
+              <Layers className="w-7 h-7 text-brand-accent flex-shrink-0" aria-hidden="true" />
               BIBFRAME Catalog
             </h1>
-            <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70 text-sm leading-relaxed max-w-2xl">
+            <p className="mt-2 text-brand-dark/70 dark:text-brand-cream/70 text-sm leading-relaxed max-w-2xl">
               Browse the catalog using the{' '}
               <a
                 href="https://www.loc.gov/bibframe/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-lsc-orange hover:underline"
+                className="text-brand-accent hover:underline"
               >
                 BIBFRAME
               </a>{' '}
@@ -746,7 +746,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
           </div>
 
           {/* Cache indicator */}
-          <div className="flex items-center gap-1.5 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-earth-800 rounded-lg px-3 py-2 flex-shrink-0">
+          <div className="flex items-center gap-1.5 text-xs text-brand-dark/50 dark:text-brand-cream/70 bg-brand-cream dark:bg-earth-800 rounded-lg px-3 py-2 flex-shrink-0">
             <Database className="w-3.5 h-3.5" aria-hidden="true" />
             Results cached up to 1 hr
           </div>
@@ -754,16 +754,16 @@ export default function BibframeCatalogPage(): React.ReactElement {
 
         {/* BIBFRAME hierarchy legend */}
         <div className="flex items-center gap-3 flex-wrap pt-1">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-accent text-white text-xs font-semibold">
             <Layers className="w-3 h-3" aria-hidden="true" />
             Work — abstract content
           </span>
-          <span className="text-lsc-dark/40 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-lsc-orange text-white text-xs font-semibold">
+          <span className="text-brand-dark/40 dark:text-brand-cream/70 text-sm" aria-hidden="true">→</span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-accent text-white text-xs font-semibold">
             <Package className="w-3 h-3" aria-hidden="true" />
             Instance — edition / format
           </span>
-          <span className="text-lsc-dark/40 dark:text-lsc-cream/70 text-sm" aria-hidden="true">→</span>
+          <span className="text-brand-dark/40 dark:text-brand-cream/70 text-sm" aria-hidden="true">→</span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-600 text-white text-xs font-semibold">
             <BookOpen className="w-3 h-3" aria-hidden="true" />
             Item — physical / digital copy
@@ -776,7 +776,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/50 dark:text-brand-cream/70"
               aria-hidden="true"
             />
             <input
@@ -787,13 +787,13 @@ export default function BibframeCatalogPage(): React.ReactElement {
               maxLength={500}
               placeholder="Search titles, subjects… Press / to focus"
               aria-label="Search BIBFRAME catalog"
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
             {query && (
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-brand-dark/50 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -803,7 +803,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isLoading}
-            className="px-5 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold shadow-sm disabled:opacity-50 transition-colors"
+            className="px-5 py-3 rounded-xl bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold shadow-sm disabled:opacity-50 transition-colors"
           >
             {isLoading ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" aria-label="Searching" /> : 'Search'}
           </button>
@@ -815,14 +815,14 @@ export default function BibframeCatalogPage(): React.ReactElement {
             className={clsx(
               'px-4 py-3 rounded-xl border-2 font-medium flex items-center gap-2 transition-colors',
               showFilters
-                ? 'bg-lsc-orange text-white border-lsc-orange'
-                : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
+                ? 'bg-brand-accent text-white border-brand-accent'
+                : 'border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-800'
             )}
           >
             <Filter className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Filters</span>
             {hasFilters && (
-              <span className="bg-white dark:bg-earth-800 text-lsc-orange text-xs px-1.5 py-0.5 rounded-full font-bold">
+              <span className="bg-white dark:bg-earth-800 text-brand-accent text-xs px-1.5 py-0.5 rounded-full font-bold">
                 {Object.values(filters).filter(Boolean).length}
               </span>
             )}
@@ -836,17 +836,17 @@ export default function BibframeCatalogPage(): React.ReactElement {
           id="bibframe-filter-panel"
           role="region"
           aria-label="BIBFRAME search filters"
-          className="bg-lsc-cream/60 dark:bg-earth-800/60 rounded-xl border border-lsc-orange/20 dark:border-lsc-orange/10 p-5 space-y-4"
+          className="bg-brand-cream/60 dark:bg-earth-800/60 rounded-xl border border-brand-accent/20 dark:border-brand-accent/10 p-5 space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream text-sm">
               BIBFRAME Filters
             </h2>
             {hasFilters && (
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="text-xs text-lsc-orange hover:underline flex items-center gap-1"
+                className="text-xs text-brand-accent hover:underline flex items-center gap-1"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
                 Clear all filters
@@ -857,7 +857,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* Title */}
             <div>
-              <label htmlFor="bf-filter-title" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1.5">
+              <label htmlFor="bf-filter-title" className="block text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1.5">
                 Title contains
               </label>
               <input
@@ -867,13 +867,13 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 onChange={(e) => handleFilterChange('title', e.target.value)}
                 maxLength={200}
                 placeholder="Filter by title"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
             </div>
 
             {/* Author */}
             <div>
-              <label htmlFor="bf-filter-author" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1.5">
+              <label htmlFor="bf-filter-author" className="block text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1.5">
                 Author / Creator
               </label>
               <input
@@ -883,13 +883,13 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 onChange={(e) => handleFilterChange('author', e.target.value)}
                 maxLength={200}
                 placeholder="Filter by author"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
             </div>
 
             {/* Subject */}
             <div>
-              <label htmlFor="bf-filter-subject" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1.5">
+              <label htmlFor="bf-filter-subject" className="block text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1.5">
                 Subject
               </label>
               <input
@@ -899,13 +899,13 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 onChange={(e) => handleFilterChange('subject', e.target.value)}
                 maxLength={200}
                 placeholder="Filter by subject"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
             </div>
 
             {/* Genre */}
             <div>
-              <label htmlFor="bf-filter-genre" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1.5">
+              <label htmlFor="bf-filter-genre" className="block text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1.5">
                 Genre / Form
               </label>
               <input
@@ -915,20 +915,20 @@ export default function BibframeCatalogPage(): React.ReactElement {
                 onChange={(e) => handleFilterChange('genre', e.target.value)}
                 maxLength={200}
                 placeholder="e.g. Fiction, Biography"
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
             </div>
 
             {/* Language */}
             <div>
-              <label htmlFor="bf-filter-language" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1.5">
+              <label htmlFor="bf-filter-language" className="block text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1.5">
                 Language
               </label>
               <select
                 id="bf-filter-language"
                 value={filters.language}
                 onChange={(e) => handleFilterChange('language', e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
                 <option value="">Any Language</option>
                 {LANGUAGE_OPTIONS.map((l) => (
@@ -939,7 +939,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
 
             {/* Year Range */}
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1.5">
+              <label className="block text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1.5">
                 Publication Year Range
               </label>
               <div className="flex items-center gap-2">
@@ -956,9 +956,9 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   max={CURRENT_YEAR + 5}
                   placeholder="From"
                   aria-label="Year from"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
-                <span className="text-lsc-dark/50 dark:text-lsc-cream/70 text-xs flex-shrink-0">—</span>
+                <span className="text-brand-dark/50 dark:text-brand-cream/70 text-xs flex-shrink-0">—</span>
                 <input
                   type="number"
                   value={filters.year_max}
@@ -972,7 +972,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   max={CURRENT_YEAR + 5}
                   placeholder="To"
                   aria-label="Year to"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
               {filters.year_min && filters.year_max && Number(filters.year_min) > Number(filters.year_max) && (
@@ -985,7 +985,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
           </div>
 
           {/* Info note for staff */}
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 flex items-center gap-1.5 pt-1">
+          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 flex items-center gap-1.5 pt-1">
             <Info className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             Author and subject filters search within BIBFRAME Work metadata fields. For precise authority-controlled searches, use the Linked Data or SPARQL tools.
           </p>
@@ -994,22 +994,22 @@ export default function BibframeCatalogPage(): React.ReactElement {
 
       {/* ── Sort + Results Count ── */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
           {isLoading ? (
             'Loading…'
           ) : (
             <>
-              <span className="font-medium text-lsc-dark dark:text-lsc-cream">{totalItems.toLocaleString()}</span>
+              <span className="font-medium text-brand-dark dark:text-brand-cream">{totalItems.toLocaleString()}</span>
               {' '}Work{totalItems !== 1 ? 's' : ''} found
               {(isFetching && !isLoading) && (
-                <span className="ml-2 text-lsc-orange text-xs">(refreshing…)</span>
+                <span className="ml-2 text-brand-accent text-xs">(refreshing…)</span>
               )}
             </>
           )}
         </p>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="bf-sort" className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
+          <label htmlFor="bf-sort" className="text-sm text-brand-dark/60 dark:text-brand-cream/70 flex items-center gap-1">
             <ArrowUpDown className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">Sort by</span>
           </label>
@@ -1017,7 +1017,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             id="bf-sort"
             value={sortValue}
             onChange={(e) => handleSortChange(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -1034,7 +1034,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="h-28 rounded-lg bg-lsc-cream dark:bg-earth-800 motion-safe:animate-pulse"
+                className="h-28 rounded-lg bg-brand-cream dark:bg-earth-800 motion-safe:animate-pulse"
                 aria-hidden="true"
               />
             ))}
@@ -1045,16 +1045,16 @@ export default function BibframeCatalogPage(): React.ReactElement {
         {error && !isLoading && (
           <div className="text-center py-12 space-y-3" role="alert">
             <AlertTriangle className="w-12 h-12 mx-auto text-amber-500" aria-hidden="true" />
-            <p className="text-lsc-dark/80 dark:text-lsc-cream/80 font-medium">
+            <p className="text-brand-dark/80 dark:text-brand-cream/80 font-medium">
               Unable to load BIBFRAME catalog
             </p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
               The catalog service may be temporarily unavailable. Please try again shortly.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm"
+              className="mt-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm"
             >
               Retry
             </button>
@@ -1064,11 +1064,11 @@ export default function BibframeCatalogPage(): React.ReactElement {
         {/* Empty state */}
         {!isLoading && !error && data && data.items.length === 0 && (
           <div className="text-center py-16 space-y-4">
-            <BookOpen className="w-16 h-16 mx-auto text-lsc-dark/20 dark:text-lsc-cream/20" aria-hidden="true" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-lg font-medium">
+            <BookOpen className="w-16 h-16 mx-auto text-brand-dark/20 dark:text-brand-cream/20" aria-hidden="true" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/70 text-lg font-medium">
               No Works found
             </p>
-            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 max-w-sm mx-auto">
+            <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70 max-w-sm mx-auto">
               {hasSearch || hasFilters
                 ? 'Try adjusting your search terms or clearing some filters.'
                 : 'The BIBFRAME catalog is empty. Records can be imported from MARC or cataloged directly.'}
@@ -1079,7 +1079,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={handleClearSearch}
-                    className="px-4 py-2 rounded-lg border border-lsc-orange/30 text-lsc-orange text-sm hover:bg-lsc-orange/10"
+                    className="px-4 py-2 rounded-lg border border-brand-accent/30 text-brand-accent text-sm hover:bg-brand-accent/10"
                   >
                     Clear search
                   </button>
@@ -1088,7 +1088,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={handleClearFilters}
-                    className="px-4 py-2 rounded-lg border border-lsc-orange/30 text-lsc-orange text-sm hover:bg-lsc-orange/10"
+                    className="px-4 py-2 rounded-lg border border-brand-accent/30 text-brand-accent text-sm hover:bg-brand-accent/10"
                   >
                     Clear filters
                   </button>
@@ -1119,18 +1119,18 @@ export default function BibframeCatalogPage(): React.ReactElement {
             type="button"
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             disabled={currentPage === 1}
-            className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream disabled:opacity-40 disabled:cursor-not-allowed hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm"
+            className="px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream disabled:opacity-40 disabled:cursor-not-allowed hover:bg-brand-cream dark:hover:bg-earth-800 text-sm"
           >
             Previous
           </button>
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 px-3">
+          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70 px-3">
             Page {currentPage} of {totalPages}
           </span>
           <button
             type="button"
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             disabled={currentPage === totalPages}
-            className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream disabled:opacity-40 disabled:cursor-not-allowed hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm"
+            className="px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream disabled:opacity-40 disabled:cursor-not-allowed hover:bg-brand-cream dark:hover:bg-earth-800 text-sm"
           >
             Next
           </button>

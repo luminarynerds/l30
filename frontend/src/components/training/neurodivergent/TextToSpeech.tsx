@@ -65,7 +65,7 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
     return (
       <button
         onClick={() => onToggle?.(true)}
-        className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-cream/90 dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream rounded-xl transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-sm bg-brand-cream dark:bg-brand-surface hover:bg-brand-cream/90 dark:hover:bg-brand-surface/90 text-brand-dark dark:text-brand-cream rounded-xl transition-colors"
         aria-label="Enable text-to-speech"
       >
         <VolumeX aria-hidden="true" className="w-4 h-4" />
@@ -78,7 +78,7 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
     <div className="flex items-center gap-2">
       <button
         onClick={isPlaying ? (isPaused ? resume : pause) : speak}
-        className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors"
+        className="flex items-center gap-2 px-3 py-2 text-sm bg-brand-accent text-white rounded-xl hover:bg-brand-accent transition-colors"
         aria-label={isPlaying ? (isPaused ? 'Resume' : 'Pause') : 'Play'}
       >
         {isPlaying ? (
@@ -93,14 +93,14 @@ export function TextToSpeech({ text, enabled, onToggle }: TextToSpeechProps) {
       </button>
 
       {isPlaying && (
-        <button onClick={stop} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl transition-colors" aria-label="Stop">
+        <button onClick={stop} className="p-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream rounded-xl transition-colors" aria-label="Stop">
           <RotateCcw aria-hidden="true" className="w-4 h-4" />
         </button>
       )}
 
       <button
         onClick={() => { stop(); onToggle?.(false); }}
-        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-xl transition-colors"
+        className="p-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream rounded-xl transition-colors"
         aria-label="Disable text-to-speech"
       >
         <VolumeX aria-hidden="true" className="w-4 h-4" />

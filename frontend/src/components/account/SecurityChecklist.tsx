@@ -50,14 +50,14 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <div className="flex items-center gap-3 mb-4">
-        <div className="p-2 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20">
-          <Shield className="w-5 h-5 text-lsc-orange" />
+        <div className="p-2 rounded-full bg-brand-accent/10 dark:bg-brand-accent/20">
+          <Shield className="w-5 h-5 text-brand-accent" />
         </div>
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
             {t('accountSecurity.checklist.title')}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             {t('accountSecurity.checklist.subtitle')}
           </p>
         </div>
@@ -67,7 +67,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
         {items.map((item) => (
           <div
             key={item.section}
-            className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-lsc-brown"
+            className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-brand-surface"
           >
             <div className="flex items-center gap-3">
               {item.done ? (
@@ -77,7 +77,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
               ) : (
                 <div className="w-5 h-5 rounded-full border-2 border-sage/30 dark:border-earth-500" />
               )}
-              <span className={`text-sm ${item.done ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-lsc-dark dark:text-lsc-cream font-medium'}`}>
+              <span className={`text-sm ${item.done ? 'text-brand-dark/70 dark:text-brand-cream/70' : 'text-brand-dark dark:text-brand-cream font-medium'}`}>
                 {item.label}
               </span>
             </div>
@@ -85,7 +85,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
               <button
                 type="button"
                 onClick={() => onScrollTo(item.section)}
-                className="flex items-center gap-1 text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                className="flex items-center gap-1 text-xs text-brand-accent hover:text-brand-accent/80 font-medium"
               >
                 {item.action}
                 <ChevronRight className="w-3 h-3" />

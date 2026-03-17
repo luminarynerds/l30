@@ -1,5 +1,5 @@
 """
-Bootstrap seed script for Bébé Memorial Library System.
+Bootstrap seed script for the library system.
 
 This script creates the initial library system structure with:
 - Main library system entry
@@ -29,6 +29,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import AsyncSessionLocal
+from app.core.config import get_settings
 from app.models.multi_branch import (
     LibrarySystem,
     SystemSettings,
@@ -49,10 +50,12 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+settings = get_settings()
+
 
 class LibrarySystemBootstrap:
     """
-    Bootstrap the Bébé Memorial Library system with initial data.
+    Bootstrap the library system with initial data.
 
     This class handles the creation of:
     - Library system record
@@ -96,18 +99,18 @@ class LibrarySystemBootstrap:
             LibrarySystem instance or None if already exists
         """
         if await self.system_exists():
-            logger.info("Library system 'Bébé Memorial Library' already exists")
+            logger.info("Library system '%s' already exists", settings.library_full_name)
             result = await self.session.execute(
                 select(LibrarySystem).where(LibrarySystem.code == "L30")
             )
             return result.scalar_one()
 
-        logger.info("Creating library system 'Bébé Memorial Library'")
+        logger.info("Creating library system '%s'", settings.library_full_name)
 
         system = LibrarySystem(
             code="L30",
-            name="Bébé Memorial Library",
-            legal_name="Bébé Memorial Library System, Inc.",
+            name=settings.library_full_name,
+            legal_name=f"{settings.library_full_name} System, Inc.",
             website="https://www.library2030.org",
             email="info@library2030.org",
             phone="(555) 123-4567",
@@ -524,7 +527,7 @@ class LibrarySystemBootstrap:
         """
         try:
             logger.info("=" * 60)
-            logger.info("Bébé Memorial Library - Bootstrap Seeding")
+            logger.info("%s - Bootstrap Seeding", settings.library_full_name)
             logger.info("=" * 60)
 
             if self.dry_run:
@@ -585,7 +588,7 @@ async def bootstrap(dry_run: bool = False, verbose: bool = False) -> bool:
 async def main():
     """Entry point when run as a script."""
     parser = ArgumentParser(
-        description="Bootstrap the Bébé Memorial Library system"
+        description=f"Bootstrap the {settings.library_full_name} system"
     )
     parser.add_argument(
         "--dry-run",

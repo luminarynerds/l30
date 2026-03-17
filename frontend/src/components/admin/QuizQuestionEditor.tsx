@@ -185,17 +185,17 @@ export default function QuizQuestionEditor({
       {/* Header with info */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+          <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream">
             Quiz Questions
           </h3>
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             ({questions.length} {questions.length === 1 ? 'question' : 'questions'})
           </span>
         </div>
         <button
           type="button"
           onClick={addQuestion}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 min-h-[44px]"
           aria-label={t('components.admin.quizQuestionEditor.addNewQuizQuestion')}
         >
           <Plus aria-hidden="true" className="w-4 h-4" />
@@ -210,12 +210,12 @@ export default function QuizQuestionEditor({
       >
         <HelpCircle
           aria-hidden="true"
-          className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5"
+          className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5"
         />
-        <div className="text-earth-800 dark:text-lsc-orange-light/80">
+        <div className="text-earth-800 dark:text-brand-accent-light/80">
           <strong>Passing threshold:</strong> {passingThreshold}%
           <br />
-          <span className="text-lsc-orange dark:text-lsc-orange-light">
+          <span className="text-brand-accent dark:text-brand-accent-light">
             Learners need to answer at least{' '}
             {Math.ceil((passingThreshold / 100) * questions.length)} of{' '}
             {questions.length} questions correctly to pass.
@@ -225,18 +225,18 @@ export default function QuizQuestionEditor({
 
       {/* Questions list */}
       {questions.length === 0 ? (
-        <div className="text-center py-12 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
+        <div className="text-center py-12 bg-brand-cream dark:bg-brand-surface rounded-xl">
           <HelpCircle
             aria-hidden="true"
-            className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3"
+            className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-3"
           />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-4">
             No quiz questions yet
           </p>
           <button
             type="button"
             onClick={addQuestion}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 min-h-[44px]"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 min-h-[44px]"
           >
             <Plus aria-hidden="true" className="w-4 h-4" />
             Add First Question
@@ -255,27 +255,27 @@ export default function QuizQuestionEditor({
                 className={`border-2 rounded-xl overflow-hidden transition-colors ${
                   hasErrors
                     ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10'
-                    : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
+                    : 'border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800'
                 }`}
               >
                 {/* Question header - always visible */}
                 <button
                   type="button"
                   onClick={() => setExpandedQuestion(isExpanded ? null : qIndex)}
-                  className="w-full flex items-center gap-3 p-4 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 min-h-[56px]"
+                  className="w-full flex items-center gap-3 p-4 hover:bg-brand-cream dark:hover:bg-brand-surface/50 min-h-[56px]"
                   aria-expanded={isExpanded}
                   aria-controls={`question-${qIndex}-content`}
                 >
                   <GripVertical
                     aria-hidden="true"
-                    className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30"
+                    className="w-4 h-4 text-brand-dark/30 dark:text-brand-cream/30"
                   />
-                  <span className="w-8 h-8 rounded-full bg-lsc-orange/10 flex items-center justify-center text-sm font-medium text-lsc-orange flex-shrink-0">
+                  <span className="w-8 h-8 rounded-full bg-brand-accent/10 flex items-center justify-center text-sm font-medium text-brand-accent flex-shrink-0">
                     {qIndex + 1}
                   </span>
-                  <span className="flex-1 text-left text-lsc-dark dark:text-lsc-cream truncate">
+                  <span className="flex-1 text-left text-brand-dark dark:text-brand-cream truncate">
                     {question.question_text || (
-                      <span className="italic text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="italic text-brand-dark/70 dark:text-brand-cream/70">
                         Untitled question
                       </span>
                     )}
@@ -286,7 +286,7 @@ export default function QuizQuestionEditor({
                       className="w-5 h-5 text-red-500 flex-shrink-0"
                     />
                   )}
-                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0">
+                  <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70 flex-shrink-0">
                     {question.options.length} options
                   </span>
                 </button>
@@ -295,7 +295,7 @@ export default function QuizQuestionEditor({
                 {isExpanded && (
                   <div
                     id={`question-${qIndex}-content`}
-                    className="border-t border-lsc-border dark:border-earth-700 p-4 space-y-4"
+                    className="border-t border-brand-border dark:border-earth-700 p-4 space-y-4"
                   >
                     {/* Error messages */}
                     {hasErrors && (
@@ -363,13 +363,13 @@ export default function QuizQuestionEditor({
                     {/* Answer options */}
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                        <label className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                           Answer Options
                           <span className="text-red-500 ml-1" aria-hidden="true">
                             *
                           </span>
                         </label>
-                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                           Click the circle to mark correct answer
                         </span>
                       </div>
@@ -381,7 +381,7 @@ export default function QuizQuestionEditor({
                             className={`flex items-center gap-3 p-3 rounded-lg border-2 transition-colors ${
                               option.is_correct
                                 ? 'border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20'
-                                : 'border-lsc-border dark:border-earth-700 bg-lsc-cream dark:bg-lsc-brown'
+                                : 'border-brand-border dark:border-earth-700 bg-brand-cream dark:bg-brand-surface'
                             }`}
                           >
                             {/* Correct answer selector */}
@@ -391,7 +391,7 @@ export default function QuizQuestionEditor({
                               className={`w-8 h-8 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 ${
                                 option.is_correct
                                   ? 'border-green-500 bg-green-500 text-white focus:ring-green-500'
-                                  : 'border-lsc-dark/30 dark:border-lsc-cream/30 hover:border-lsc-orange focus:ring-lsc-orange'
+                                  : 'border-brand-dark/30 dark:border-brand-cream/30 hover:border-brand-accent focus:ring-brand-accent'
                               }`}
                               aria-label={`Mark option ${oIndex + 1} as ${
                                 option.is_correct ? 'incorrect' : 'correct'
@@ -404,7 +404,7 @@ export default function QuizQuestionEditor({
                             </button>
 
                             {/* Option letter */}
-                            <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 w-6 flex-shrink-0">
+                            <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 w-6 flex-shrink-0">
                               {String.fromCharCode(65 + oIndex)}.
                             </span>
 
@@ -442,7 +442,7 @@ export default function QuizQuestionEditor({
                         <button
                           type="button"
                           onClick={() => addOption(qIndex)}
-                          className="mt-2 inline-flex items-center gap-2 px-3 py-2 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg min-h-[44px]"
+                          className="mt-2 inline-flex items-center gap-2 px-3 py-2 text-sm text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg min-h-[44px]"
                         >
                           <Plus aria-hidden="true" className="w-4 h-4" />
                           Add Option
@@ -469,13 +469,13 @@ export default function QuizQuestionEditor({
                     </AccessibleFormField>
 
                     {/* Actions */}
-                    <div className="flex items-center justify-between pt-4 border-t border-lsc-border dark:border-earth-700">
+                    <div className="flex items-center justify-between pt-4 border-t border-brand-border dark:border-earth-700">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => moveQuestion(qIndex, 'up')}
                           disabled={qIndex === 0}
-                          className="px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+                          className="px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
                           aria-label="Move question up"
                         >
                           Move Up
@@ -484,7 +484,7 @@ export default function QuizQuestionEditor({
                           type="button"
                           onClick={() => moveQuestion(qIndex, 'down')}
                           disabled={qIndex === questions.length - 1}
-                          className="px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
+                          className="px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px]"
                           aria-label="Move question down"
                         >
                           Move Down

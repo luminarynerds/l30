@@ -2,7 +2,7 @@
 
 ## Overview
 
-A comprehensive multilingual support system has been implemented for the Little Schitt Creek Regional Library application, with a focus on Spanish (Espa√ol) as the priority secondary language.
+A comprehensive multilingual support system has been implemented for the your library application, with a focus on Spanish (Espa√ol) as the priority secondary language.
 
 ## Implementation Complete
 

@@ -26,6 +26,7 @@
 
 import { AlertCircle, AlertTriangle, Info, RefreshCw, X, ExternalLink } from 'lucide-react'
 import { ReactNode, useState } from 'react'
+import { libraryConfig } from '@/config/library'
 
 export interface ErrorAlertProps {
   /** Main error title */
@@ -77,7 +78,7 @@ export function ErrorAlert({
   onAction,
   actionText = 'Go back',
   showSupport = false,
-  supportLink = 'mailto:howdy@littleschitt.com',
+  supportLink = `mailto:${libraryConfig.email}`,
   errorCode,
   dismissible = false,
   onDismiss,
@@ -113,12 +114,12 @@ export function ErrorAlert({
     },
     info: {
       container: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700',
-      icon: 'text-lsc-orange dark:text-lsc-orange-light',
+      icon: 'text-brand-accent dark:text-brand-accent-light',
       title: 'text-earth-900 dark:text-earth-200',
-      message: 'text-earth-800 dark:text-lsc-orange-light/80',
-      code: 'text-lsc-orange dark:text-lsc-orange-light/70 dark:text-lsc-orange-light/70',
-      button: 'bg-lsc-orange hover:bg-lsc-orange/90 text-white',
-      buttonOutline: 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-orange hover:text-white dark:border-earth-400 dark:text-lsc-orange-light dark:hover:bg-earth-400 dark:hover:text-white',
+      message: 'text-earth-800 dark:text-brand-accent-light/80',
+      code: 'text-brand-accent dark:text-brand-accent-light/70 dark:text-brand-accent-light/70',
+      button: 'bg-brand-accent hover:bg-brand-accent/90 text-white',
+      buttonOutline: 'border-brand-accent text-brand-accent dark:text-brand-accent-light hover:bg-brand-accent hover:text-white dark:border-earth-400 dark:text-brand-accent-light dark:hover:bg-earth-400 dark:hover:text-white',
     },
   }
 
@@ -230,7 +231,7 @@ export function ErrorAlertCompact({
   const variantStyles = {
     error: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200',
     warning: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200',
-    info: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-earth-800 dark:text-lsc-orange-light/80',
+    info: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-earth-800 dark:text-brand-accent-light/80',
   }
 
   return (

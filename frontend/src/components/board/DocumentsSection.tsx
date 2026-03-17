@@ -214,7 +214,7 @@ export default function DocumentsSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -224,10 +224,10 @@ export default function DocumentsSection({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-1">
             Board Documents
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {documents.length} documents on file
           </p>
         </div>
@@ -235,7 +235,7 @@ export default function DocumentsSection({
         {canCreate && (
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Add Document
@@ -246,27 +246,27 @@ export default function DocumentsSection({
       {/* Search and Filters */}
       <div className="space-y-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
           <input
             type="text"
             placeholder="Search documents..."
             aria-label="Search documents"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
           />
         </div>
 
         <div className="flex flex-wrap gap-2">
           <div>
-            <label htmlFor="documents-type-filter" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mr-2">
+            <label htmlFor="documents-type-filter" className="text-sm font-medium text-brand-dark dark:text-brand-cream mr-2">
               Type:
             </label>
             <select
               id="documents-type-filter"
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="px-3 py-1 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-sm"
+              className="px-3 py-1 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream text-sm"
             >
               <option value="All">All Types</option>
               {DOCUMENT_TYPES.map((type) => (
@@ -289,8 +289,8 @@ export default function DocumentsSection({
                 onClick={() => setStatusFilter(option.value)}
                 className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
                   statusFilter === option.value
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600'
                 }`}
               >
                 {option.label}
@@ -312,29 +312,29 @@ export default function DocumentsSection({
       <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
         {filteredDocuments.length === 0 ? (
           <div className="p-8 text-center">
-            <Archive className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <Archive className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               {searchQuery ? 'No documents found' : 'No documents match the selected filters'}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-300px)]">
             <table className="w-full" aria-label="Board documents">
-              <thead className="bg-lsc-cream dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
+              <thead className="bg-brand-cream dark:bg-earth-700/50 border-b border-earth-200 dark:border-earth-700">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Document
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Type
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Size
                   </th>
-                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Status
                   </th>
-                  <th scope="col" className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th scope="col" className="px-6 py-3 text-right text-sm font-semibold text-brand-dark dark:text-brand-cream">
                     Actions
                   </th>
                 </tr>
@@ -343,32 +343,32 @@ export default function DocumentsSection({
                 {filteredDocuments.map((doc) => (
                   <tr
                     key={doc.id}
-                    className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                    className="hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors"
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <FileIcon className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+                        <FileIcon className="w-5 h-5 text-brand-accent flex-shrink-0" />
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             {doc.title}
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             {doc.filename}
                           </p>
                           {doc.description && (
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                               {doc.description}
                             </p>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
-                      <span className="px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-medium">
+                    <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream">
+                      <span className="px-2 py-1 bg-brand-cream dark:bg-earth-700 rounded text-xs font-medium">
                         {DOCUMENT_TYPE_LABELS[doc.document_type] || doc.document_type}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream">
                       {formatFileSize(doc.file_size_bytes)}
                     </td>
                     <td className="px-6 py-4 text-sm">
@@ -399,7 +399,7 @@ export default function DocumentsSection({
                           className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                           aria-label={`Download ${doc.title}`}
                         >
-                          <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                          <Download className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                         </button>
                         {isAdmin && doc.status === 'draft' && (
                           <button
@@ -551,19 +551,19 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Add Document</h2>
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">Add Document</h2>
           <button
             onClick={onCancel}
             disabled={loading}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
           >
-            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
+            <X className="w-6 h-6 text-brand-dark dark:text-brand-cream" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Document Type *
             </label>
             <select
@@ -571,7 +571,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               value={formData.document_type}
               onChange={handleChange}
               disabled={loading}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
             >
               {DOCUMENT_TYPES.map((type) => (
                 <option key={type} value={type}>
@@ -582,7 +582,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Title *
             </label>
             <input
@@ -593,14 +593,14 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               disabled={loading}
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.title ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
-              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
+              } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream`}
               placeholder="Document title"
             />
             {errors.title && <p className="text-sm text-red-600 mt-1">{errors.title}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Description
             </label>
             <textarea
@@ -609,13 +609,13 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               onChange={handleChange}
               disabled={loading}
               rows={3}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               placeholder={t('components.board.documentsSection.briefDescriptionOfTheDocument')}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Filename *
             </label>
             <input
@@ -626,14 +626,14 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               disabled={loading}
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.filename ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
-              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
+              } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream`}
               placeholder="document.pdf"
             />
             {errors.filename && <p className="text-sm text-red-600 mt-1">{errors.filename}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               File Path / URL *
             </label>
             <input
@@ -644,7 +644,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               disabled={loading}
               className={`w-full px-4 py-2 rounded-lg border ${
                 errors.file_path ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
-              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
+              } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream`}
               placeholder="/documents/board/2026/document.pdf or https://..."
             />
             {errors.file_path && <p className="text-sm text-red-600 mt-1">{errors.file_path}</p>}
@@ -652,7 +652,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 MIME Type
               </label>
               <input
@@ -661,12 +661,12 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
                 value={formData.mime_type}
                 onChange={handleChange}
                 disabled={loading}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 placeholder="application/pdf"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 File Size (bytes)
               </label>
               <input
@@ -675,7 +675,7 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
                 value={formData.file_size_bytes || ''}
                 onChange={(e) => setFormData(prev => ({ ...prev, file_size_bytes: e.target.value ? parseInt(e.target.value) : undefined }))}
                 disabled={loading}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 placeholder="1024000"
               />
             </div>
@@ -689,9 +689,9 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               checked={formData.is_public}
               onChange={handleChange}
               disabled={loading}
-              className="w-4 h-4 text-lsc-orange rounded focus:ring-lsc-orange"
+              className="w-4 h-4 text-brand-accent rounded focus:ring-brand-accent"
             />
-            <label htmlFor="is_public" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <label htmlFor="is_public" className="text-sm font-medium text-brand-dark dark:text-brand-cream">
               Make document public when published
             </label>
           </div>
@@ -701,14 +701,14 @@ function DocumentForm({ onSubmit, onCancel, loading = false }: DocumentFormProps
               type="button"
               onClick={onCancel}
               disabled={loading}
-              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
             >
               {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Add Document

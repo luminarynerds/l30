@@ -206,7 +206,7 @@ export default function HomePage(): React.ReactElement {
                 {announcement.priority === 'urgent' || announcement.priority === 'high' ? (
                   <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
                 ) : (
-                  <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+                  <Info className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0" aria-hidden="true" />
                 )}
                 <div className="min-w-0 flex-1">
                   <span className="text-sm font-semibold text-earth-900 dark:text-earth-50">
@@ -223,7 +223,7 @@ export default function HomePage(): React.ReactElement {
                   className="flex-shrink-0 p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 motion-safe:transition-colors"
                   aria-label={`Dismiss ${announcement.title}`}
                 >
-                  <X className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" aria-hidden="true" />
+                  <X className="w-4 h-4 text-brand-dark/60 dark:text-brand-cream/60" aria-hidden="true" />
                 </button>
               </Link>
             ))}
@@ -233,14 +233,14 @@ export default function HomePage(): React.ReactElement {
 
       {/* Personalized welcome + account quick actions for logged-in patrons */}
       {isAuthenticated && user?.onboarding_completed_at && (
-        <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-4 md:p-6 border border-lsc-orange/20 dark:border-lsc-orange/10">
+        <section className="bg-brand-cream/50 dark:bg-brand-surface/20 rounded-xl p-4 md:p-6 border border-brand-accent/20 dark:border-brand-accent/10">
           <div className="flex items-baseline justify-between mb-4">
-            <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif font-bold text-base md:text-lg text-brand-dark dark:text-brand-cream">
               {t('home.welcome.greeting', { name: user.first_name })}
             </h2>
             <Link
               to="/account/preferences"
-              className="text-xs text-sage-800 dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
+              className="text-xs text-sage-800 dark:text-brand-accent-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded px-2 py-1"
             >
               {t('home.welcome.customize')} →
             </Link>
@@ -251,10 +251,10 @@ export default function HomePage(): React.ReactElement {
             {/* My Holds */}
             <Link
               to="/account?tab=holds"
-              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-brand-accent dark:hover:border-brand-accent motion-safe:transition-all"
             >
-              <ClipboardList className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              <ClipboardList className="w-4 h-4 text-sage-700 dark:text-brand-accent flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 {t('home.welcome.myHolds')}
               </span>
             </Link>
@@ -262,10 +262,10 @@ export default function HomePage(): React.ReactElement {
             {/* Renew Items */}
             <Link
               to="/account?tab=checkouts"
-              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-brand-accent dark:hover:border-brand-accent motion-safe:transition-all"
             >
-              <RefreshCw className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              <RefreshCw className="w-4 h-4 text-sage-700 dark:text-brand-accent flex-shrink-0" aria-hidden="true" />
+              <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 {t('home.welcome.renewItems')}
               </span>
             </Link>
@@ -275,10 +275,10 @@ export default function HomePage(): React.ReactElement {
               <Link
                 key={genre}
                 to={`/catalog?genre=${encodeURIComponent(genre)}`}
-                className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+                className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-brand-accent dark:hover:border-brand-accent motion-safe:transition-all"
               >
-                <BookOpen className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                <BookOpen className="w-4 h-4 text-sage-700 dark:text-brand-accent flex-shrink-0" aria-hidden="true" />
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">
                   {GENRE_LABELS[genre] || genre}
                 </span>
               </Link>
@@ -306,7 +306,7 @@ export default function HomePage(): React.ReactElement {
       {/* Intent-based service discovery */}
       <section>
         <div className="mb-6 md:mb-10">
-          <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl md:text-3xl text-brand-dark dark:text-brand-cream">
             {t('home.quickLinks.title')}
           </h2>
           <p className="text-sm md:text-base text-earth-600 dark:text-earth-400 mt-2">
@@ -317,13 +317,13 @@ export default function HomePage(): React.ReactElement {
         {/* Get Your Card — standalone CTA */}
         <Link
           to="/card-application"
-          className="flex items-center justify-between gap-4 p-4 md:p-6 mb-8 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark dark:text-lsc-cream transition-all duration-300 shadow-glow-rose group"
+          className="flex items-center justify-between gap-4 p-4 md:p-6 mb-8 rounded-2xl bg-brand-accent/90 hover:bg-brand-accent text-brand-dark dark:text-brand-cream transition-all duration-300 shadow-glow-rose group"
         >
           <div className="flex items-center gap-4">
             <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
             <div>
               <span className="font-serif text-lg md:text-xl">{t('home.quickLinks.libraryCard.title')}</span>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-0.5">{t('home.quickLinks.libraryCard.description')}</p>
+              <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mt-0.5">{t('home.quickLinks.libraryCard.description')}</p>
             </div>
           </div>
           <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />
@@ -341,10 +341,10 @@ export default function HomePage(): React.ReactElement {
                   <Link
                     key={item.titleKey}
                     to={item.link}
-                    className="card-lift group flex flex-col p-5 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 transition-all duration-300"
+                    className="card-lift group flex flex-col p-5 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-brand-accent/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 transition-all duration-300"
                   >
-                    <item.icon className="w-5 h-5 text-sage-700 dark:text-lsc-orange mb-3" aria-hidden="true" />
-                    <span className="font-serif text-sm md:text-base text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-orange transition-colors duration-300">
+                    <item.icon className="w-5 h-5 text-sage-700 dark:text-brand-accent mb-3" aria-hidden="true" />
+                    <span className="font-serif text-sm md:text-base text-brand-dark dark:text-brand-cream group-hover:text-sage-600 dark:group-hover:text-brand-accent transition-colors duration-300">
                       {t(item.titleKey)}
                     </span>
                     <span className="text-sm text-earth-600 dark:text-earth-400 mt-1.5 line-clamp-2">
@@ -363,14 +363,14 @@ export default function HomePage(): React.ReactElement {
         {/* Not sure where to start */}
         <Link
           to="/ask-librarian"
-          className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all group"
+          className="flex items-center gap-4 p-5 rounded-xl bg-brand-cream/50 dark:bg-brand-surface/20 border border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent motion-safe:transition-all group"
         >
-          <MessageCircle className="w-6 h-6 text-sage-800 dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+          <MessageCircle className="w-6 h-6 text-sage-800 dark:text-brand-accent-light flex-shrink-0" aria-hidden="true" />
           <div>
-            <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors">
+            <span className="font-serif font-semibold text-brand-dark dark:text-brand-cream group-hover:text-brand-accent motion-safe:transition-colors">
               {t('home.notSure.title')}
             </span>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
               {t('home.notSure.description')}
             </p>
           </div>
@@ -380,17 +380,17 @@ export default function HomePage(): React.ReactElement {
         <div className="flex items-center gap-4 p-5 rounded-xl bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
           <Phone className="w-5 h-5 text-earth-500 dark:text-earth-400 flex-shrink-0" aria-hidden="true" />
           <div className="text-sm">
-            <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
+            <p className="text-brand-dark/80 dark:text-brand-cream/80">
               {t('home.lifeline.text')}
             </p>
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
-              <a href="tel:211" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+              <a href="tel:211" className="text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-accent motion-safe:transition-colors font-medium">
                 211
               </a>
-              <a href="tel:988" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+              <a href="tel:988" className="text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-accent motion-safe:transition-colors font-medium">
                 988 Crisis Line
               </a>
-              <Link to="/community" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+              <Link to="/community" className="text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-accent motion-safe:transition-colors font-medium">
                 {t('home.lifeline.moreHelp')}
               </Link>
             </div>
@@ -399,27 +399,27 @@ export default function HomePage(): React.ReactElement {
       </section>
 
       {/* Library of Things - Compact summary card */}
-      <section ref={thingsRef} className="card-lift bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm scroll-reveal">
+      <section ref={thingsRef} className="card-lift bg-brand-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-brand-accent/30 dark:border-brand-accent/20 shadow-sm scroll-reveal">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-              <Package className="h-6 w-6 text-sage-800 dark:text-lsc-orange-light" aria-hidden="true" />
+            <div className="w-12 h-12 rounded-lg bg-brand-accent/10 dark:bg-brand-accent/10 flex items-center justify-center flex-shrink-0">
+              <Package className="h-6 w-6 text-sage-800 dark:text-brand-accent-light" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="font-serif font-bold text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
+              <h2 className="font-serif font-bold text-lg md:text-xl text-brand-dark dark:text-brand-cream">
                 {t('home.nonBookLending.title')}
               </h2>
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1 max-w-2xl">
+              <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 mt-1 max-w-2xl">
                 {t('home.nonBookLending.description')}
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-2">
                 {t('home.nonBookLending.categories.cakePans')} · {t('home.nonBookLending.categories.tools')} · {t('home.nonBookLending.categories.games')} · {t('home.nonBookLending.categories.instruments')}
               </p>
             </div>
           </div>
           <Link
             to="/catalog?type=non-book"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-sage-800 dark:text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded whitespace-nowrap"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-sage-800 dark:text-brand-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded whitespace-nowrap"
           >
             {t('home.nonBookLending.browseAction')} →
           </Link>
@@ -430,30 +430,30 @@ export default function HomePage(): React.ReactElement {
       <section ref={discoveryRef} className={`grid ${upcomingEvent ? 'md:grid-cols-2' : 'md:grid-cols-1'} gap-6 scroll-reveal`}>
         {/* Upcoming Event - Hero card styling (hidden when no events) */}
         {upcomingEvent && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border-2 border-lsc-orange dark:border-lsc-orange shadow-md hover:shadow-lg motion-safe:transition-all">
-            <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border-2 border-brand-accent dark:border-brand-accent shadow-md hover:shadow-lg motion-safe:transition-all">
+            <h2 className="font-serif font-bold text-base md:text-lg text-brand-dark dark:text-brand-cream mb-4">
               {t('home.featured.comingUp')}
             </h2>
             <div className="flex gap-4">
               <div className="text-center flex-shrink-0">
-                <div className="w-14 h-14 bg-lsc-orange/10 dark:bg-lsc-orange/10 rounded-xl flex flex-col items-center justify-center border border-lsc-orange/30">
-                  <span className="text-xs text-sage-800 dark:text-lsc-orange-light font-medium">
+                <div className="w-14 h-14 bg-brand-accent/10 dark:bg-brand-accent/10 rounded-xl flex flex-col items-center justify-center border border-brand-accent/30">
+                  <span className="text-xs text-sage-800 dark:text-brand-accent-light font-medium">
                     {new Date(upcomingEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
-                  <span className="text-xl font-bold text-sage-800 dark:text-lsc-orange-light">
+                  <span className="text-xl font-bold text-sage-800 dark:text-brand-accent-light">
                     {new Date(upcomingEvent.start_time).getDate()}
                   </span>
                 </div>
               </div>
               <div>
-                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange">
+                <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream group-hover:text-brand-accent">
                   {upcomingEvent.title}
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                   {new Date(upcomingEvent.start_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
                   {upcomingEvent.location && ` · ${upcomingEvent.location}`}
                 </p>
-                <Link to="/events" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-2 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+                <Link to="/events" className="text-sm text-sage-800 dark:text-brand-accent-light hover:text-brand-accent/80 mt-2 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
                   {t('home.featured.seeAllEvents')} →
                 </Link>
               </div>
@@ -462,29 +462,29 @@ export default function HomePage(): React.ReactElement {
         )}
 
         {/* New in Catalog */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-brand-border dark:border-earth-700">
+          <h2 className="font-serif font-bold text-base md:text-lg text-brand-dark dark:text-brand-cream mb-4">
             {t('home.featured.justAdded')}
           </h2>
           <div className="space-y-3">
             {recentItems?.items?.slice(0, 3).map((item) => (
               <Link key={item.id} to={`/catalog/${item.id}`} className="flex items-center gap-3 group">
-                <div className="w-8 h-10 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center border border-lsc-border dark:border-earth-700">
-                  <BookOpen aria-hidden="true" className="w-4 h-4 text-sage-800 dark:text-lsc-orange-light" />
+                <div className="w-8 h-10 bg-brand-cream dark:bg-brand-surface rounded flex items-center justify-center border border-brand-border dark:border-earth-700">
+                  <BookOpen aria-hidden="true" className="w-4 h-4 text-sage-800 dark:text-brand-accent-light" />
                 </div>
                 <div className="min-w-0">
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate group-hover:text-lsc-orange motion-safe:transition-colors">{item.title}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.author || item.artist || item.director || ''}</p>
+                  <p className="font-medium text-brand-dark dark:text-brand-cream text-sm truncate group-hover:text-brand-accent motion-safe:transition-colors">{item.title}</p>
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80">{item.author || item.artist || item.director || ''}</p>
                 </div>
               </Link>
             ))}
             {(!recentItems?.items || recentItems.items.length === 0) && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 {t('home.featured.browseFullCatalog')}
               </p>
             )}
           </div>
-          <Link to="/catalog?is_new=true" className="text-sm text-sage-800 dark:text-lsc-orange-light hover:text-lsc-orange/80 mt-4 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
+          <Link to="/catalog?is_new=true" className="text-sm text-sage-800 dark:text-brand-accent-light hover:text-brand-accent/80 mt-4 inline-flex items-center gap-1 font-medium motion-safe:transition-colors">
             {t('home.featured.browseFullCatalog')} →
           </Link>
         </div>
@@ -495,29 +495,29 @@ export default function HomePage(): React.ReactElement {
         <p className="font-serif text-xl md:text-2xl font-bold text-gradient-warm max-w-2xl mx-auto leading-snug">
           {t('home.closing.statement')}
         </p>
-        <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1 italic">
+        <p className="text-xs text-brand-dark/40 dark:text-brand-cream/40 mt-1 italic">
           — John Ciardi
         </p>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-3 max-w-lg mx-auto">
+        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mt-3 max-w-lg mx-auto">
           {t('home.closing.subtext')}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4 mt-6">
           <Link
             to="/about"
-            className="text-sm text-sage-800 dark:text-lsc-orange-light font-medium hover:underline"
+            className="text-sm text-sage-800 dark:text-brand-accent-light font-medium hover:underline"
           >
             {t('home.about.learnMore')} →
           </Link>
           <Link
             to="/donate"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-orange text-white text-sm font-semibold hover:bg-lsc-dark motion-safe:transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-accent text-white text-sm font-semibold hover:bg-brand-dark motion-safe:transition-colors"
           >
             <Heart className="w-4 h-4" aria-hidden="true" />
             {t('home.support.donateButton')}
           </Link>
           <Link
             to="/board/meetings"
-            className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 font-medium hover:text-lsc-orange motion-safe:transition-colors"
+            className="text-sm text-brand-dark/50 dark:text-brand-cream/50 font-medium hover:text-brand-accent motion-safe:transition-colors"
           >
             {t('home.about.boardMeetings')} →
           </Link>

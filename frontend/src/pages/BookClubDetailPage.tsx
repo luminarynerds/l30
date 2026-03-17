@@ -63,7 +63,7 @@ export default function BookClubDetailPage(): React.ReactElement {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -73,7 +73,7 @@ export default function BookClubDetailPage(): React.ReactElement {
       <div className="space-y-6">
         <Link
           to="/book-clubs"
-          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-accent transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Book Clubs
@@ -94,31 +94,31 @@ export default function BookClubDetailPage(): React.ReactElement {
       {/* Back Link */}
       <Link
         to="/book-clubs"
-        className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors"
+        className="inline-flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-accent transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Book Clubs
       </Link>
 
       {/* Club Header */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
               {club.name}
             </h1>
             {club.description && (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 max-w-2xl">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2 max-w-2xl">
                 {club.description}
               </p>
             )}
             <div className="flex flex-wrap items-center gap-3 mt-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded-full text-sm">
                 <Users className="w-4 h-4" />
                 {club.member_count}{club.max_members ? `/${club.max_members}` : ''} members
               </span>
               {club.meeting_frequency && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded-full text-sm">
                   <Calendar className="w-4 h-4" />
                   {club.meeting_frequency} meetings
                 </span>
@@ -143,7 +143,7 @@ export default function BookClubDetailPage(): React.ReactElement {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 bg-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-lsc-border dark:border-earth-700">
+      <div className="flex gap-2 bg-white dark:bg-earth-800 rounded-xl p-1.5 shadow-sm border border-brand-border dark:border-earth-700">
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -153,8 +153,8 @@ export default function BookClubDetailPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 isActive
-                  ? 'bg-lsc-orange text-white'
-                  : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                  ? 'bg-brand-accent text-white'
+                  : 'text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-earth-700'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -165,12 +165,12 @@ export default function BookClubDetailPage(): React.ReactElement {
       </div>
 
       {/* Tab Content */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
         {activeTab === 'about' && (
           <div className="space-y-6">
             {/* Members */}
             <div>
-              <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-3">
+              <h3 className="font-serif font-bold text-lg text-brand-dark dark:text-brand-cream mb-3">
                 Members ({club.members.length})
               </h3>
               {club.members.length > 0 ? (
@@ -180,16 +180,16 @@ export default function BookClubDetailPage(): React.ReactElement {
                     return (
                       <div
                         key={member.id}
-                        className="flex items-center gap-3 p-3 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50"
+                        className="flex items-center gap-3 p-3 rounded-lg bg-brand-cream/50 dark:bg-earth-700/50"
                       >
-                        <div className="w-9 h-9 rounded-full bg-lsc-orange/20 flex items-center justify-center text-lsc-orange font-bold text-sm">
+                        <div className="w-9 h-9 rounded-full bg-brand-accent/20 flex items-center justify-center text-brand-accent font-bold text-sm">
                           {name.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-sm text-brand-dark dark:text-brand-cream">
                             {name}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 capitalize">
+                          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/60 capitalize">
                             {member.role}
                           </p>
                         </div>
@@ -198,7 +198,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                   No members yet. Be the first to join!
                 </p>
               )}
@@ -244,9 +244,9 @@ export default function BookClubDetailPage(): React.ReactElement {
                 {allMeetings.map((mtg) => (
                   <div
                     key={mtg.id}
-                    className="flex items-start gap-4 p-4 rounded-lg bg-lsc-cream/50 dark:bg-earth-700/50"
+                    className="flex items-start gap-4 p-4 rounded-lg bg-brand-cream/50 dark:bg-earth-700/50"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 flex flex-col items-center justify-center text-lsc-orange shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-brand-accent/10 flex flex-col items-center justify-center text-brand-accent shrink-0">
                       <span className="text-xs font-medium">
                         {new Date(mtg.date).toLocaleDateString('en-US', { month: 'short' })}
                       </span>
@@ -255,11 +255,11 @@ export default function BookClubDetailPage(): React.ReactElement {
                       </span>
                     </div>
                     <div>
-                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <h4 className="font-medium text-brand-dark dark:text-brand-cream">
                         {mtg.title || 'Book Club Meeting'}
                       </h4>
                       <div className="flex flex-wrap items-center gap-3 mt-1">
-                        <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <span className="inline-flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                           <Clock className="w-3.5 h-3.5" />
                           {new Date(mtg.date).toLocaleTimeString('en-US', {
                             hour: 'numeric',
@@ -267,7 +267,7 @@ export default function BookClubDetailPage(): React.ReactElement {
                           })}
                         </span>
                         {mtg.location && (
-                          <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="inline-flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                             <MapPin className="w-3.5 h-3.5" />
                             {mtg.location}
                           </span>

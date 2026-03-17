@@ -198,7 +198,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       case "create":
         return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
       case "update":
-        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
+        return "text-brand-accent dark:text-brand-accent-light bg-earth-100 dark:bg-earth-800/30"
       case "delete":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
@@ -219,7 +219,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -233,10 +233,10 @@ export default function StaffAuditReversalPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Audit Reversal Operations
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Request and manage reversals of audit log changes
               </p>
             </div>
@@ -245,7 +245,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                 if (viewMode === "entries") fetchAuditEntries()
                 else fetchReversalRequests()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -253,15 +253,15 @@ export default function StaffAuditReversalPage(): React.ReactElement {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["entries", "requests"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "entries" && <History className="w-4 h-4" />}
@@ -281,7 +281,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                     setEntityTypeFilter(e.target.value)
                     setPage(1)
                   }}
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 >
                   <option value="">All Entity Types</option>
                   <option value="user">User</option>
@@ -294,18 +294,18 @@ export default function StaffAuditReversalPage(): React.ReactElement {
               </div>
 
               {/* Audit Entries */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 {isLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                   </div>
                 ) : auditEntries.length === 0 ? (
                   <div className="p-8 text-center">
-                    <History className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffAuditReversal.noReversibleAuditEntriesFound')}</p>
+                    <History className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('staffAuditReversal.noReversibleAuditEntriesFound')}</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <div className="divide-y divide-brand-border dark:divide-earth-700">
                     {auditEntries.map((entry) => (
                       <div key={entry.id} className="p-4">
                         <div className="flex items-start justify-between gap-4">
@@ -314,7 +314,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                               <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getActionTypeColor(entry.action_type)}`}>
                                 {entry.action_type}
                               </span>
-                              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                              <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                                 {entry.entity_type} #{entry.entity_id}
                               </span>
                               {entry.is_reversed && (
@@ -323,7 +323,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                            <div className="flex items-center gap-4 text-xs text-brand-dark/50 dark:text-brand-cream/70">
                               <span className="flex items-center gap-1">
                                 <User className="w-3 h-3" />
                                 {entry.user_name}
@@ -341,7 +341,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                                 setSelectedEntry(entry)
                                 setShowReversalModal(true)
                               }}
-                              className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                              className="flex items-center gap-2 px-3 py-1.5 text-sm text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg"
                             >
                               <RotateCcw className="w-4 h-4" />
                               Request Reversal
@@ -355,22 +355,22 @@ export default function StaffAuditReversalPage(): React.ReactElement {
 
                 {/* Pagination */}
                 {totalPages > 1 && (
-                  <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-                    <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center justify-between px-4 py-3 border-t border-brand-border dark:border-earth-700">
+                    <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Page {page} of {totalPages}
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setPage(Math.max(1, page - 1))}
                         disabled={page === 1}
-                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50"
+                        className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface/30 disabled:opacity-50"
                       >
                         <ChevronLeft className="w-5 h-5" />
                       </button>
                       <button
                         onClick={() => setPage(Math.min(totalPages, page + 1))}
                         disabled={page === totalPages}
-                        className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50"
+                        className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface/30 disabled:opacity-50"
                       >
                         <ChevronRight className="w-5 h-5" />
                       </button>
@@ -382,34 +382,34 @@ export default function StaffAuditReversalPage(): React.ReactElement {
           )}
 
           {viewMode === "requests" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               {reversalRequests.length === 0 ? (
                 <div className="p-8 text-center">
                   <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffAuditReversal.noPendingReversalRequests')}</p>
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('staffAuditReversal.noPendingReversalRequests')}</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {reversalRequests.map((request) => (
                     <div key={request.id} className="p-4">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
                             <AlertTriangle className="w-4 h-4 text-amber-500" />
-                            <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="font-medium text-brand-dark dark:text-brand-cream">
                               Reversal Request #{request.id}
                             </span>
                             <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
                               {request.status}
                             </span>
                           </div>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-2">
                             Audit Entry #{request.audit_entry_id}
                           </p>
-                          <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-cream/50 dark:bg-earth-700 p-2 rounded">
+                          <p className="text-sm text-brand-dark dark:text-brand-cream bg-brand-cream/50 dark:bg-earth-700 p-2 rounded">
                             <span className="font-medium">Reason:</span> {request.reason}
                           </p>
-                          <div className="flex items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">
+                          <div className="flex items-center gap-4 text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-2">
                             <span className="flex items-center gap-1">
                               <User className="w-3 h-3" />
                               Requested by: {request.requested_by_name}
@@ -447,9 +447,9 @@ export default function StaffAuditReversalPage(): React.ReactElement {
       {/* Reversal Request Modal */}
       {showReversalModal && selectedEntry && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
                 <Shield className="w-5 h-5" />
                 Request Reversal
               </h3>
@@ -472,7 +472,7 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Reason for Reversal <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -480,20 +480,20 @@ export default function StaffAuditReversalPage(): React.ReactElement {
                   onChange={(e) => setReversalReason(e.target.value)}
                   rows={3}
                   placeholder={t('staffAuditReversal.explainWhyThisChangeNeeds')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => setShowReversalModal(false)}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70"
               >
                 Cancel
               </button>
               <button
                 onClick={handleRequestReversal}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
               >
                 <RotateCcw className="w-4 h-4" />
                 Submit Request

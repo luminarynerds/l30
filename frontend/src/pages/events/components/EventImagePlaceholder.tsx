@@ -22,7 +22,7 @@ const CATEGORY_THEMES: Record<string, CategoryTheme> = {
   'Discussion': { icon: MessageCircle, from: 'from-slate-400', to: 'to-slate-600' },
 }
 
-const DEFAULT_THEME: CategoryTheme = { icon: BookOpen, from: 'from-lsc-orange', to: 'to-amber-600' }
+const DEFAULT_THEME: CategoryTheme = { icon: BookOpen, from: 'from-brand-accent', to: 'to-amber-600' }
 
 export default function EventImagePlaceholder({ category }: { category: string | null }): React.ReactElement {
   const theme = (category && CATEGORY_THEMES[category]) || DEFAULT_THEME

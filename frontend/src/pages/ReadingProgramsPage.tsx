@@ -133,31 +133,31 @@ export default function ReadingProgramsPage(): React.ReactElement {
       {/* User stats (if logged in and has registrations) */}
       {isAuthenticated && userStats.totalPrograms > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalPrograms}</div>
-            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Programs</div>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-3 text-center border border-brand-border dark:border-earth-700">
+            <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">{userStats.totalPrograms}</div>
+            <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Programs</div>
           </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalBooks}</div>
-            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Books Read</div>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-3 text-center border border-brand-border dark:border-earth-700">
+            <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">{userStats.totalBooks}</div>
+            <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Books Read</div>
           </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.totalMinutes}</div>
-            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Minutes</div>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-3 text-center border border-brand-border dark:border-earth-700">
+            <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">{userStats.totalMinutes}</div>
+            <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Minutes</div>
           </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 text-center border border-lsc-border dark:border-earth-700">
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{userStats.avgProgress}%</div>
-            <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Avg Progress</div>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-3 text-center border border-brand-border dark:border-earth-700">
+            <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">{userStats.avgProgress}%</div>
+            <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Avg Progress</div>
           </div>
         </div>
       )}
 
       {/* Info banner - Dismissable for repeat visitors */}
       {!infoBannerDismissed && (
-        <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-lsc-brown rounded-xl p-4 flex gap-3">
-          <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <div className="flex-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-            <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">How it works:</p>
+        <div className="bg-brand-cream dark:bg-brand-surface/30 border border-brand-border dark:border-brand-surface rounded-xl p-4 flex gap-3">
+          <Info className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="flex-1 text-sm text-brand-dark/70 dark:text-brand-cream/80">
+            <p className="font-medium text-brand-dark dark:text-brand-cream mb-1">How it works:</p>
             <ul className="space-y-1 text-xs list-disc list-inside">
               <li>{t('readingPrograms.findAProgramThatMatches')}</li>
               <li>{t('readingPrograms.joinToStartTrackingYour')}</li>
@@ -170,10 +170,10 @@ export default function ReadingProgramsPage(): React.ReactElement {
               setInfoBannerDismissed(true)
               localStorage.setItem('programs-info-dismissed', '1')
             }}
-            className="flex-shrink-0 p-1 hover:bg-lsc-border dark:hover:bg-lsc-brown rounded-full transition-colors self-start"
+            className="flex-shrink-0 p-1 hover:bg-brand-border dark:hover:bg-brand-surface rounded-full transition-colors self-start"
             aria-label="Dismiss info banner"
           >
-            <X className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+            <X className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/50" />
           </button>
         </div>
       )}
@@ -182,8 +182,8 @@ export default function ReadingProgramsPage(): React.ReactElement {
       {featuredProgram && !joinedPrograms.some((p) => p.id === featuredProgram.id) && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <Flame className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <Flame className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
               Featured Program
             </h2>
           </div>
@@ -205,12 +205,12 @@ export default function ReadingProgramsPage(): React.ReactElement {
       <div className="lg:hidden">
         <button
           onClick={() => setShowMobileFilters(true)}
-          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-sm font-medium text-lsc-dark dark:text-lsc-cream"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl text-sm font-medium text-brand-dark dark:text-brand-cream"
         >
           <Filter className="w-4 h-4" aria-hidden="true" />
           Filters & Search
           {(filters.program_type || searchQuery || selectedAgeGroup) && (
-            <span className="ml-1 px-1.5 py-0.5 bg-lsc-orange text-white text-xs rounded-full">
+            <span className="ml-1 px-1.5 py-0.5 bg-brand-accent text-white text-xs rounded-full">
               {[filters.program_type, searchQuery, selectedAgeGroup].filter(Boolean).length}
             </span>
           )}
@@ -221,7 +221,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Sidebar filters - Desktop */}
         <aside className="hidden lg:block lg:col-span-1" aria-label="Program filters">
-          <div className="sticky top-4 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+          <div className="sticky top-4 bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
             <ProgramFilters
               filters={filters}
               onChange={setFilters}
@@ -240,8 +240,8 @@ export default function ReadingProgramsPage(): React.ReactElement {
             {joinedPrograms.length > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <Trophy className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <Trophy className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+                  <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                     Your Programs ({joinedPrograms.length})
                   </h2>
                 </div>
@@ -265,13 +265,13 @@ export default function ReadingProgramsPage(): React.ReactElement {
             <div>
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <BookOpen className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+                  <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                     Available Programs {activePrograms.length > 0 && `(${activePrograms.length})`}
                   </h2>
                 </div>
                 {searchQuery && (
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     Searching for "{searchQuery}"
                   </span>
                 )}
@@ -291,8 +291,8 @@ export default function ReadingProgramsPage(): React.ReactElement {
                     onClick={() => setSelectedAgeGroup(chip.value)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                       selectedAgeGroup === chip.value
-                        ? 'bg-lsc-orange text-white'
-                        : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
+                        ? 'bg-brand-accent text-white'
+                        : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-brand-surface/80'
                     }`}
                   >
                     {chip.label}
@@ -302,7 +302,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
 
               {isLoadingPrograms ? (
                 <div className="space-y-4">
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Loading programs...</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Loading programs...</p>
                   <ProgramCardSkeletonGrid count={4} />
                 </div>
               ) : programsError ? (
@@ -329,7 +329,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                     ))}
                 </div>
               ) : (
-                <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/80">
                   <BookOpen className="w-16 h-16 mx-auto mb-4 opacity-50" aria-hidden="true" />
                   <p className="mb-2">
                     {searchQuery
@@ -342,7 +342,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
                       setSearchQuery('')
                       setSelectedAgeGroup(null)
                     }}
-                    className="mt-4 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 font-medium"
+                    className="mt-4 text-brand-accent dark:text-brand-accent-light hover:text-brand-accent/80 dark:hover:text-brand-accent/80 font-medium"
                   >
                     Reset filters
                   </button>
@@ -361,17 +361,17 @@ export default function ReadingProgramsPage(): React.ReactElement {
             onClick={() => setShowMobileFilters(false)}
             aria-hidden="true"
           />
-          <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-lsc-white dark:bg-earth-800 shadow-lg overflow-y-auto">
-            <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-brand-white dark:bg-earth-800 shadow-lg overflow-y-auto">
+            <div className="sticky top-0 bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 p-4 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 Filters & Search
               </h2>
               <button
                 onClick={() => setShowMobileFilters(false)}
-                className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+                className="p-2 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors"
                 aria-label="Close filters"
               >
-                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
               </button>
             </div>
             <div className="p-4">
@@ -387,7 +387,7 @@ export default function ReadingProgramsPage(): React.ReactElement {
               />
               <button
                 onClick={() => setShowMobileFilters(false)}
-                className="w-full mt-6 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors"
+                className="w-full mt-6 px-4 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-semibold transition-colors"
               >
                 Apply Filters
               </button>

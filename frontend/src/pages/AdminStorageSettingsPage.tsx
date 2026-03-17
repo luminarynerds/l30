@@ -181,7 +181,7 @@ export default function AdminStorageSettingsPage() {
                   type="text"
                   value={config.s3_bucket}
                   onChange={(e) => handleStringChange('s3_bucket', e.target.value)}
-                  placeholder="lsc-library-uploads"
+                  placeholder="l30-library-uploads"
                   className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                 />
               </div>

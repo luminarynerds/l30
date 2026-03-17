@@ -25,11 +25,11 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   // Check authorization
   if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+      <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('admin.adminReadingPrograms.staffOrAdminAccessRequired')}</p>
+          <AlertCircle className="w-16 h-16 text-brand-dark/70 dark:text-brand-cream/80 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Staff-Only Area</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">{t('admin.adminReadingPrograms.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
@@ -112,17 +112,17 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
               Manage Reading Programs
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminReadingPrograms.createEditAndManageLibrary')}</p>
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminReadingPrograms.createEditAndManageLibrary')}</p>
           </div>
           <button
             onClick={() => {
               setEditingProgram(null)
               setShowForm(true)
             }}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors font-medium"
+            className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl flex items-center gap-2 transition-colors font-medium"
           >
             <Plus className="w-5 h-5" />
             Create Program
@@ -132,7 +132,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         {/* Loading state */}
         {isLoading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : error ? (
           <div className="p-4 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-xl flex gap-3">
@@ -141,11 +141,11 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
           </div>
         ) : programs.length === 0 ? (
           <div className="text-center py-12">
-            <BookOpen className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">No programs found</p>
+            <BookOpen className="w-16 h-16 text-brand-dark/70 dark:text-brand-cream/70 mx-auto mb-4" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">No programs found</p>
             <button
               onClick={() => setShowForm(true)}
-              className="text-lsc-orange hover:text-lsc-orange/80 font-medium"
+              className="text-brand-accent hover:text-brand-accent/80 font-medium"
             >
               Create the first program →
             </button>
@@ -155,8 +155,8 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             {/* Active programs */}
             {activePrograms.length > 0 && (
               <div>
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <div className="w-2 h-2 bg-lsc-orange rounded-full" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                  <div className="w-2 h-2 bg-brand-accent rounded-full" />
                   Active Programs ({activePrograms.length})
                 </h2>
                 <ProgramsTable
@@ -173,8 +173,8 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             {/* Inactive programs */}
             {inactivePrograms.length > 0 && (
               <div>
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <div className="w-2 h-2 bg-lsc-dark/30 dark:bg-lsc-cream/30 rounded-full" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                  <div className="w-2 h-2 bg-brand-dark/30 dark:bg-brand-cream/30 rounded-full" />
                   Inactive Programs ({inactivePrograms.length})
                 </h2>
                 <ProgramsTable
@@ -193,16 +193,16 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         {/* Delete confirmation */}
         {deleteConfirm && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
-              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Delete Program?</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
+              <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">Delete Program?</h2>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                 This action cannot be undone. All associated data will be permanently deleted.
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setDeleteConfirm(null)}
                   disabled={deleteMutation.isPending}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -231,7 +231,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           {editingProgram ? 'Edit Program' : 'Create Program'}
         </h1>
         <button
@@ -239,14 +239,14 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             setShowForm(false)
             setEditingProgram(null)
           }}
-          className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+          className="p-2 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors"
           aria-label="Close"
         >
-          <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <X className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </button>
       </div>
 
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
         <AdminProgramForm
           {...(editingProgram && { program: editingProgram })}
           onSubmit={editingProgram ? handleUpdateProgram : handleCreateProgram}
@@ -271,64 +271,64 @@ function ProgramsTable({
   onDelete: (id: number) => void
 }): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl overflow-hidden border border-brand-border dark:border-earth-700">
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-lsc-cream dark:bg-lsc-brown">
+          <thead className="bg-brand-cream dark:bg-brand-surface">
             <tr>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Name</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Dates</th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Goal</th>
-              <th className="px-6 py-3 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              <th className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Name</th>
+              <th className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Dates</th>
+              <th className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Goal</th>
+              <th className="px-6 py-3 text-center text-sm font-semibold text-brand-dark dark:text-brand-cream">
                 <Users className="w-4 h-4 inline" aria-hidden="true" /> Registered
               </th>
-              <th className="px-6 py-3 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              <th className="px-6 py-3 text-center text-sm font-semibold text-brand-dark dark:text-brand-cream">
                 <TrendingUp className="w-4 h-4 inline" aria-hidden="true" /> Activity
               </th>
-              <th className="px-6 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              <th className="px-6 py-3 text-right text-sm font-semibold text-brand-dark dark:text-brand-cream">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+          <tbody className="divide-y divide-brand-border dark:divide-earth-700">
             {programs.map((program) => (
-              <tr key={program.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors">
+              <tr key={program.id} className="hover:bg-brand-cream dark:hover:bg-brand-surface/30 transition-colors">
                 <td className="px-6 py-4">
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{program.name}</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{program.age_group || 'All ages'}</p>
+                    <p className="font-medium text-brand-dark dark:text-brand-cream">{program.name}</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{program.age_group || 'All ages'}</p>
                   </div>
                 </td>
-                <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <td className="px-6 py-4 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   {new Date(program.start_date).toLocaleDateString()} –{' '}
                   {new Date(program.end_date).toLocaleDateString()}
                 </td>
-                <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream">
                   {program.reading_goal_value ? (
                     <>
                       {program.reading_goal_value} {program.reading_goal_type}
                     </>
                   ) : (
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
+                    <span className="text-brand-dark/70 dark:text-brand-cream/70">-</span>
                   )}
                 </td>
-                <td className="px-6 py-4 text-center text-sm text-lsc-dark dark:text-lsc-cream font-medium">
+                <td className="px-6 py-4 text-center text-sm text-brand-dark dark:text-brand-cream font-medium">
                   {program.registration_count}
                 </td>
-                <td className="px-6 py-4 text-center text-sm text-lsc-dark dark:text-lsc-cream">
+                <td className="px-6 py-4 text-center text-sm text-brand-dark dark:text-brand-cream">
                   {program.total_minutes_read + program.total_books_read > 0 ? (
-                    <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    <span className="text-brand-accent dark:text-brand-accent-light font-medium">
                       {program.total_minutes_read} min, {program.total_books_read} books
                     </span>
                   ) : (
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>
+                    <span className="text-brand-dark/70 dark:text-brand-cream/70">-</span>
                   )}
                 </td>
                 <td className="px-6 py-4 text-right">
                   <div className="flex items-center justify-end gap-2">
                     <button
                       onClick={() => onEdit(program)}
-                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg transition-colors"
+                      className="p-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface/50 rounded-lg transition-colors"
                       aria-label={`Edit ${program.name}`}
                     >
                       <Edit2 className="w-4 h-4" />

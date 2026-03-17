@@ -96,7 +96,7 @@ export function FavoriteActionsSettings() {
                 onClick={() => handleToggleFavorite(action)}
                 className={`p-4 rounded-lg border-2 transition-all text-left ${
                   favorited
-                    ? 'border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/30'
+                    ? 'border-brand-accent/50 bg-earth-50 dark:bg-earth-800/30'
                     : 'border-earth-200 dark:border-earth-500 bg-earth-50 dark:bg-earth-700/50 hover:border-earth-300 dark:hover:border-earth-500'
                 }`}
               >
@@ -112,7 +112,7 @@ export function FavoriteActionsSettings() {
                   <div
                     className={`text-xl ${
                       favorited
-                        ? 'text-lsc-orange dark:text-lsc-orange-light'
+                        ? 'text-brand-accent dark:text-brand-accent-light'
                         : 'text-earth-300 dark:text-earth-300'
                     }`}
                   >

@@ -101,15 +101,15 @@ export default function IndieMySubscriptionPage() {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Sign In Required
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           Please sign in to view your subscription.
         </p>
         <Link
           to="/login"
-          className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+          className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
         >
           Sign In
         </Link>
@@ -121,7 +121,7 @@ export default function IndieMySubscriptionPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -130,16 +130,16 @@ export default function IndieMySubscriptionPage() {
   if (isError || !card) {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
-        <CreditCard className="w-16 h-16 mx-auto mb-4 text-lsc-orange/40" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <CreditCard className="w-16 h-16 mx-auto mb-4 text-brand-accent/40" />
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           No Active Subscription
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
           You don't have an active ebook access card yet. Subscribe to start borrowing indie ebooks.
         </p>
         <Link
           to="/indie/vault/subscribe"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 font-medium"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 font-medium"
         >
           <BookOpen className="w-5 h-5" />
           Browse Subscription Plans
@@ -158,7 +158,7 @@ export default function IndieMySubscriptionPage() {
       ? 'bg-red-500'
       : usagePercent >= 70
         ? 'bg-amber-500'
-        : 'bg-lsc-orange'
+        : 'bg-brand-accent'
 
   const daysLeft = Math.max(
     0,
@@ -171,12 +171,12 @@ export default function IndieMySubscriptionPage() {
       <div>
         <Link
           to="/indie"
-          className="text-sm text-lsc-orange hover:underline mb-2 inline-block"
+          className="text-sm text-brand-accent hover:underline mb-2 inline-block"
         >
           &larr; Back to Catalog
         </Link>
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-          <CreditCard className="w-8 h-8 text-lsc-orange" />
+        <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
+          <CreditCard className="w-8 h-8 text-brand-accent" />
           My Subscription
         </h1>
       </div>
@@ -184,7 +184,7 @@ export default function IndieMySubscriptionPage() {
       {/* Card Details */}
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
         {/* Card Header */}
-        <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange/80 px-6 py-4 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-brand-accent to-brand-accent/80 px-6 py-4 flex items-center justify-between">
           <div>
             <p className="text-white/80 text-sm font-medium">Ebook Access Card</p>
             <p className="text-white text-xl font-mono font-bold tracking-wider">
@@ -204,19 +204,19 @@ export default function IndieMySubscriptionPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <div>
               <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Plan</p>
-              <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {tierLabel(card.tier)}
               </p>
             </div>
             <div>
               <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Annual Fee</p>
-              <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 ${card.annual_fee.toFixed(2)}
               </p>
             </div>
             <div>
               <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Total Borrows</p>
-              <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {card.total_borrows}
               </p>
             </div>
@@ -226,13 +226,13 @@ export default function IndieMySubscriptionPage() {
           <div className="grid grid-cols-2 gap-4 border-t border-earth-200 dark:border-earth-700 pt-4">
             <div>
               <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Start Date</p>
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 {formatDate(card.starts_at)}
               </p>
             </div>
             <div>
               <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Expires</p>
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 {formatDate(card.expires_at)}
                 <span className="text-xs text-earth-500 dark:text-earth-400 ml-2">
                   ({daysLeft} day{daysLeft !== 1 ? 's' : ''} left)
@@ -247,7 +247,7 @@ export default function IndieMySubscriptionPage() {
               <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider">
                 Monthly Usage
               </p>
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 {isUnlimited ? (
                   <>{card.borrows_this_month} borrows (unlimited)</>
                 ) : (
@@ -265,7 +265,7 @@ export default function IndieMySubscriptionPage() {
             )}
             {isUnlimited && (
               <div className="w-full h-3 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
-                <div className="h-full rounded-full bg-lsc-orange/30 w-full" />
+                <div className="h-full rounded-full bg-brand-accent/30 w-full" />
               </div>
             )}
           </div>
@@ -315,7 +315,7 @@ export default function IndieMySubscriptionPage() {
             <button
               onClick={() => renewMutation.mutate()}
               disabled={renewMutation.isPending}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
             >
               {renewMutation.isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -328,7 +328,7 @@ export default function IndieMySubscriptionPage() {
 
           <Link
             to="/indie"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border border-earth-300 dark:border-earth-600 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750"
           >
             <BookOpen className="w-4 h-4" />
             Browse Catalog

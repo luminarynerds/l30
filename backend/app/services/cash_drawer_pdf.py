@@ -11,10 +11,12 @@ from reportlab.platypus import (
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 
+from ..core.config import get_settings
 from ..models.cash_drawer import CashDrawerSession, CashTransaction, CashDrawer
 
+settings = get_settings()
 
-LIBRARY_NAME = "Bébé Memorial Library"
+LIBRARY_NAME = settings.library_full_name
 
 COLORS = {
     "header": colors.HexColor("#3D2B1F"),

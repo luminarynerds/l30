@@ -3,7 +3,7 @@
 # =============================================================================
 # WARNING: Do NOT change container_name, ports, or volume names without
 # updating the host nginx config at /etc/nginx/sites-available/l30
-# Host nginx proxies littleschitt.com and librarians.cloud -> 127.0.0.1:8080
+# Host nginx proxies your domain -> 127.0.0.1:8080
 # =============================================================================
 
 services:
@@ -126,7 +126,7 @@ services:
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - SENTRY_DSN=${SENTRY_DSN}
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
-      - FROM_EMAIL=${FROM_EMAIL:-howdy@littleschitt.com}
+      - FROM_EMAIL=${FROM_EMAIL}
       - CORS_ORIGINS=${CORS_ORIGINS}
       - WORKERS=4
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
@@ -221,7 +221,7 @@ services:
     volumes:
       - l30_nginx_cache:/var/cache/nginx
     environment:
-      - DOMAIN=${DOMAIN:-littleschitt.com}
+      - DOMAIN=${DOMAIN}
       - API_BACKEND=http://backend:8000
       - FRONTEND_BACKEND=http://frontend:80
     depends_on:

@@ -99,17 +99,17 @@ export function Modal({
           aria-labelledby={title ? 'modal-title' : undefined}
         >
           {title && (
-            <div className="flex items-center justify-between border-b border-lsc-border dark:border-earth-700 px-6 py-4 sticky top-0 bg-white dark:bg-earth-800 rounded-t-2xl z-10">
+            <div className="flex items-center justify-between border-b border-brand-border dark:border-earth-700 px-6 py-4 sticky top-0 bg-white dark:bg-earth-800 rounded-t-2xl z-10">
               <h2
                 id="modal-title"
-                className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+                className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream"
               >
                 {title}
               </h2>
               {dismissible && (
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="p-2 rounded-full text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   aria-label="Close modal"
                 >
                   <X aria-hidden="true" className="w-5 h-5" />
@@ -121,7 +121,7 @@ export function Modal({
           <div className="p-6">{children}</div>
 
           {footer && (
-            <div className="flex gap-3 p-6 border-t border-lsc-border dark:border-earth-700">
+            <div className="flex gap-3 p-6 border-t border-brand-border dark:border-earth-700">
               {footer}
             </div>
           )}

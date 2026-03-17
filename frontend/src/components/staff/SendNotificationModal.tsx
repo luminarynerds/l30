@@ -146,7 +146,7 @@ export default function SendNotificationModal({
       <form onSubmit={handleSend} className="space-y-4" style={{maxHeight: 'calc(85vh - 200px)', overflowY: 'auto'}}>
               {/* Notification Type */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Notification Type
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -168,8 +168,8 @@ export default function SendNotificationModal({
                         }}
                         className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border text-sm font-medium transition-colors ${
                           notificationType === type
-                            ? 'bg-lsc-orange text-white border-lsc-orange'
-                            : 'bg-lsc-white dark:bg-lsc-brown border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange'
+                            ? 'bg-brand-accent text-white border-brand-accent'
+                            : 'bg-brand-white dark:bg-brand-surface border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:border-brand-accent'
                         } ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
                         <Icon className="w-4 h-4" aria-hidden="true" />
@@ -190,7 +190,7 @@ export default function SendNotificationModal({
               <div className="mb-4">
                 <label
                   htmlFor="notification-template"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Template
                 </label>
@@ -198,7 +198,7 @@ export default function SendNotificationModal({
                   id="notification-template"
                   value={selectedTemplate}
                   onChange={(e) => setSelectedTemplate(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 >
                   {filteredTemplates.map((template) => (
                     <option key={template.id} value={template.id}>
@@ -213,7 +213,7 @@ export default function SendNotificationModal({
                 <div className="mb-4">
                   <label
                     htmlFor="notification-subject"
-                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                    className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                   >
                     Subject
                   </label>
@@ -223,7 +223,7 @@ export default function SendNotificationModal({
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Email subject..."
-                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               )}
@@ -232,7 +232,7 @@ export default function SendNotificationModal({
               <div className="mb-4">
                 <label
                   htmlFor="notification-message"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Message
                 </label>
@@ -242,19 +242,19 @@ export default function SendNotificationModal({
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Enter your message..."
                   rows={4}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
                 />
-                <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="mt-1 text-xs text-brand-dark/70 dark:text-brand-cream/70">
                   {message.length} / 500 characters
                 </p>
               </div>
 
               {/* Recipient Info */}
-              <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl mb-4">
-                <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <div className="p-3 bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl mb-4">
+                <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Recipient
                 </h3>
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
+                <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70 space-y-1">
                   <p>
                     <span className="font-medium">Name:</span> {patron.first_name} {patron.last_name}
                   </p>
@@ -273,7 +273,7 @@ export default function SendNotificationModal({
               <button
                 type="submit"
                 disabled={!message.trim() || isLoading}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <>

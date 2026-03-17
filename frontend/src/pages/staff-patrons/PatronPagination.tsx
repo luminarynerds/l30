@@ -61,9 +61,9 @@ export function PatronPagination({
   const endItem = Math.min(currentPage * perPage, totalItems)
 
   return (
-    <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div className="p-4 border-t border-brand-border dark:border-earth-700 flex flex-col sm:flex-row items-center justify-between gap-3">
       {/* Result count and page size selector */}
-      <div className="flex items-center gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="flex items-center gap-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
         <span>
           Showing {startItem}&ndash;{endItem} of {totalItems}
         </span>
@@ -71,7 +71,7 @@ export function PatronPagination({
           value={perPage}
           onChange={(e) => onPerPageChange(Number(e.target.value) as PageSize)}
           aria-label="Items per page"
-          className="px-2 py-1 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-lsc-orange focus:border-transparent cursor-pointer"
+          className="px-2 py-1 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent cursor-pointer"
         >
           {PAGE_SIZE_OPTIONS.map((size) => (
             <option key={size} value={size}>
@@ -88,7 +88,7 @@ export function PatronPagination({
           <button
             onClick={() => onPageChange(1)}
             disabled={currentPage === 1}
-            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label="First page"
           >
             <ChevronsLeft className="w-4 h-4" aria-hidden="true" />
@@ -98,7 +98,7 @@ export function PatronPagination({
           <button
             onClick={onPrevious}
             disabled={currentPage === 1}
-            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label="Previous page"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -109,7 +109,7 @@ export function PatronPagination({
             typeof page === "string" ? (
               <span
                 key={page}
-                className="px-1.5 py-1 text-sm text-lsc-dark/40 dark:text-lsc-cream/70"
+                className="px-1.5 py-1 text-sm text-brand-dark/40 dark:text-brand-cream/70"
                 aria-hidden="true"
               >
                 &hellip;
@@ -123,8 +123,8 @@ export function PatronPagination({
                 aria-label={`Page ${page}`}
                 className={`min-w-[2rem] px-2 py-1 text-sm rounded-lg font-medium transition-colors ${
                   page === currentPage
-                    ? "bg-lsc-orange text-white cursor-default"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+                    ? "bg-brand-accent text-white cursor-default"
+                    : "text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface/50"
                 }`}
               >
                 {page}
@@ -136,7 +136,7 @@ export function PatronPagination({
           <button
             onClick={onNext}
             disabled={currentPage === totalPages}
-            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label="Next page"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function PatronPagination({
           <button
             onClick={() => onPageChange(totalPages)}
             disabled={currentPage === totalPages}
-            className="p-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             aria-label="Last page"
           >
             <ChevronsRight className="w-4 h-4" aria-hidden="true" />

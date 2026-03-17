@@ -289,7 +289,7 @@ class BanTrackerDigestService:
                 text-align: center;">
               <p style="margin: 0; color: {COLORS['text_light']}; font-size: 12px;
                   line-height: 1.6;">
-                {settings.app_name} &mdash; Bébé Memorial Library<br>
+                {settings.app_name} &mdash; {settings.library_full_name}<br>
                 This digest is sent to library staff with ban tracker access.
               </p>
             </td>

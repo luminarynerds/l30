@@ -35,7 +35,7 @@ export default function RejectPOModal({
   
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
         {/* Header */}
         <div className="bg-red-50 dark:bg-red-900/20 border-b border-red-200 dark:border-red-800 p-6 flex items-center justify-between rounded-t-2xl">
           <div className="flex items-center gap-3">
@@ -61,7 +61,7 @@ export default function RejectPOModal({
         
         {/* Body */}
         <div className="p-6">
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
             Rejection Notes *
           </label>
           <textarea
@@ -69,19 +69,19 @@ export default function RejectPOModal({
             onChange={(e) => setNotes(e.target.value)}
             placeholder={t('components.acquisition.rejectPO.pleaseProvideAReasonFor')}
             rows={4}
-            className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-red-500"
             autoFocus
           />
-          <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
             The staff member will receive an email with these rejection notes.
           </p>
         </div>
         
         {/* Footer */}
-        <div className="bg-lsc-cream dark:bg-lsc-dark/30 p-6 flex items-center justify-end gap-3 rounded-b-2xl">
+        <div className="bg-brand-cream dark:bg-brand-dark/30 p-6 flex items-center justify-end gap-3 rounded-b-2xl">
           <button
             onClick={handleClose}
-            className="px-6 py-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+            className="px-6 py-2 bg-brand-cream hover:bg-brand-border dark:bg-brand-surface dark:hover:bg-earth-600 text-brand-dark dark:text-brand-cream rounded-xl font-medium transition-colors"
           >
             Cancel
           </button>

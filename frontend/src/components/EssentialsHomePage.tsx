@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from '@/i18n'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { libraryConfig } from '@/config/library'
 
 import { Search, BookOpen, Calendar, MessageCircle, User } from 'lucide-react'
 
@@ -60,7 +61,7 @@ export default function EssentialsHomePage() {
       {/* Search-first header area */}
       <div className="border-b border-[#E2E2DE] dark:border-[#333330] bg-white dark:bg-[#1A1A18]">
         <div className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
-          <h1 className="sr-only">Little Schitt Creek</h1>
+          <h1 className="sr-only">{libraryConfig.city}</h1>
           {/* Status line */}
           <div className="flex items-center gap-3 mb-8 font-mono text-sm">
             <span

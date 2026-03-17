@@ -64,14 +64,14 @@ export default function BranchPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl md:text-3xl font-bold text-brand-dark dark:text-brand-cream">
             Which branch is closest to you?
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             Set your home branch for pickup locations and local events.
           </p>
         </div>
@@ -81,11 +81,11 @@ export default function BranchPage(): React.ReactElement {
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-28 bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 motion-safe:animate-pulse" />
+                <div key={i} className="h-28 bg-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 motion-safe:animate-pulse" />
               ))}
             </div>
           ) : branches.length === 0 ? (
-            <div className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70">
+            <div className="text-center py-8 text-brand-dark/60 dark:text-brand-cream/70">
               <Building2 className="w-12 h-12 mx-auto mb-3 opacity-40" />
               <p>{t('branch.noBranchesFoundYouCan')}</p>
             </div>
@@ -98,30 +98,30 @@ export default function BranchPage(): React.ReactElement {
                   onClick={() => setSelectedBranchId(branch.id)}
                   className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
                     selected
-                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      ? 'border-brand-accent bg-brand-accent/5 dark:bg-brand-accent/10'
+                      : 'border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-brand-accent/50'
                   }`}
                   aria-pressed={selected}
                 >
                   <div className="flex items-start gap-3">
                     <div className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                      selected ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-lsc-brown'
+                      selected ? 'bg-brand-accent text-white' : 'bg-brand-cream dark:bg-brand-surface'
                     }`}>
                       {selected
                         ? <Check className="w-5 h-5" aria-hidden="true" />
-                        : <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                        : <MapPin className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                       }
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className={`font-serif font-semibold ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                      <h3 className={`font-serif font-semibold ${selected ? 'text-brand-accent' : 'text-brand-dark dark:text-brand-cream'}`}>
                         {branch.name}
                       </h3>
                       {branch.address_line1 && (
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">
+                        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-0.5">
                           {branch.address_line1}{branch.city ? `, ${branch.city}` : ''}{branch.state ? `, ${branch.state}` : ''} {branch.zip_code || ''}
                         </p>
                       )}
-                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-brand-dark/50 dark:text-brand-cream/70">
                         {branch.phone && (
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3" aria-hidden="true" />
@@ -149,14 +149,14 @@ export default function BranchPage(): React.ReactElement {
 
         {/* Upcoming events placeholder */}
         {selectedBranchId && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
-              <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-              <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream">
+              <Calendar className="w-4 h-4 text-brand-accent" aria-hidden="true" />
+              <h3 className="font-serif font-semibold text-sm text-brand-dark dark:text-brand-cream">
                 Upcoming at this branch
               </h3>
             </div>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
               Check out events and programs at your branch after setup!
             </p>
           </div>
@@ -166,7 +166,7 @@ export default function BranchPage(): React.ReactElement {
         <div className="flex items-center justify-between pt-4">
           <button
             onClick={() => navigate('/onboarding/preferences')}
-            className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+            className="flex items-center gap-1 text-sm text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-accent transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back
@@ -174,14 +174,14 @@ export default function BranchPage(): React.ReactElement {
           <div className="flex items-center gap-3">
             <button
               onClick={handleSkip}
-              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors underline"
+              className="text-sm text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-accent transition-colors underline"
             >
               Skip to homepage
             </button>
             <button
               onClick={handleContinue}
               disabled={!selectedBranchId || saving}
-              className="flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-5 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+              className="flex items-center gap-2 bg-brand-accent hover:bg-brand-accent/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-5 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-brand-dark"
             >
               {saving ? 'Saving...' : 'Continue'}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -191,11 +191,11 @@ export default function BranchPage(): React.ReactElement {
 
         {/* Progress dots */}
         <div className="flex items-center justify-center gap-2" aria-label="Step 3 of 5">
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />
-          <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
-          <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
+          <div className="w-2 h-2 rounded-full bg-brand-accent/40" />
+          <div className="w-2 h-2 rounded-full bg-brand-accent/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-brand-accent" />
+          <div className="w-2 h-2 rounded-full bg-brand-dark/20 dark:bg-brand-cream/20" />
+          <div className="w-2 h-2 rounded-full bg-brand-dark/20 dark:bg-brand-cream/20" />
         </div>
       </div>
     </div>

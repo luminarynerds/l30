@@ -22,7 +22,7 @@ export const digitalCategory: FAQCategory = {
             <li>Visit <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks, no account needed, keep forever</li>
             <li>Browse our <strong>Indie Author</strong> catalog - staff-vetted independent writers</li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Want films and documentaries?</strong> Try <strong>Kanopy</strong> - indie films, docs, and educational content. 10 plays/month.
           </p>
         </div>
@@ -34,38 +34,38 @@ export const digitalCategory: FAQCategory = {
       answer: (
         <div className="space-y-3">
           <div className="grid gap-2 text-sm">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Palace Project</strong> - eBooks and audiobooks (open-source, library-built)
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Kanopy</strong> - Independent films, documentaries, educational content
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Project Gutenberg</strong> - 75,000+ free classic eBooks
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Indie Authors</strong> - Staff-vetted independent writers
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Freegal Music</strong> - Stream and download music (keep downloads forever)
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>LinkedIn Learning</strong> - Professional courses
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Mango Languages</strong> - Learn 70+ languages
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Consumer Reports</strong> - Product reviews
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>PressReader</strong> - 7,000+ newspapers and magazines
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Ancestry Library Edition</strong> - Genealogy (in-library only)
             </div>
           </div>
-          <p className="text-sm mt-3">See the full list on our <Link to="/digital" className="text-lsc-orange hover:underline">Digital Resources page</Link>.</p>
+          <p className="text-sm mt-3">See the full list on our <Link to="/digital" className="text-brand-accent hover:underline">Digital Resources page</Link>.</p>
         </div>
       ),
     },
@@ -117,7 +117,7 @@ export const digitalCategory: FAQCategory = {
             <li>Download EPUB (most e-readers) or Kindle format</li>
             <li>Transfer to your device - it's yours to keep forever</li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Need help?</strong> We offer free one-on-one tutorials!
           </p>
         </div>

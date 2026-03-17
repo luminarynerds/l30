@@ -140,7 +140,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                   onChange={(e) =>
                     setFormData({ ...formData, feedback_type: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                  className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light"
                 >
                   {availableTypes.length > 0 ? (
                     availableTypes.map((t) => (

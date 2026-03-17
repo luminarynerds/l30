@@ -15,6 +15,9 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy import select
 
 from app.models.learning import Course, Module, Lesson
+from app.core.config import get_settings
+
+settings = get_settings()
 
 # Database connection - read from environment variable
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@localhost:5434/lsc_library")
@@ -37,7 +40,7 @@ async def create_staff_training_course():
         # Create the course
         course = Course(
             title="Library Essentials",
-            description="A comprehensive introduction to working at Bébé Memorial Library. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.",
+            description=f"A comprehensive introduction to working at {settings.library_full_name}. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.",
             access_level="staff",
             is_published=True,
             estimated_minutes=90,
@@ -48,10 +51,10 @@ async def create_staff_training_course():
         db.add(course)
         await db.flush()
         
-        # Module 1: Welcome to Bébé Memorial Library
+        # Module 1: Welcome
         module1 = Module(
             course_id=course.id,
-            title="Welcome to Bébé Memorial Library",
+            title=f"Welcome to {settings.library_full_name}",
             description="Learn about our library's mission, values, and commitment to neurodivergent-friendly service.",
             sort_order=1
         )
@@ -64,9 +67,9 @@ async def create_staff_training_course():
             title="Our Library Values",
             lesson_type="article",
             content={
-                "markdown": """# Our Library Values
+                "markdown": f"""# Our Library Values
 
-Welcome to the Bébé Memorial Library team. We are glad you are here.
+Welcome to the {settings.library_full_name} team. We are glad you are here.
 
 ## Our Core Values
 

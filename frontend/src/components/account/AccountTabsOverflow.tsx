@@ -82,11 +82,11 @@ export function AccountTabsOverflow({
                 onKeyDown={(e) => onKeyDown?.(e, index)}
                 className={`
                   flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors
-                  focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+                  focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
                   ${
                     isActive
-                      ? 'bg-lsc-orange text-white'
-                      : 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-sage/20 dark:border-earth-700 hover:bg-sage/10 dark:hover:bg-earth-700'
+                      ? 'bg-brand-accent text-white'
+                      : 'bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream border border-sage/20 dark:border-earth-700 hover:bg-sage/10 dark:hover:bg-earth-700'
                   }
                 `}
               >
@@ -101,7 +101,7 @@ export function AccountTabsOverflow({
                           ? 'bg-white dark:bg-earth-800/20 text-white'
                           : tab.urgent
                             ? 'bg-red-500 text-white'
-                            : 'bg-lsc-orange/20 text-lsc-orange'
+                            : 'bg-brand-accent/20 text-brand-accent'
                       }
                     `}
                     aria-label={`${tab.badge} items`}
@@ -123,7 +123,7 @@ export function AccountTabsOverflow({
           {secondaryTabs.length > 0 && !isSecondaryTabActive && (
             <button
               onClick={() => setShowMoreTabs(!showMoreTabs)}
-              className="flex items-center gap-2 px-4 py-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors rounded-lg hover:bg-sage/10 dark:hover:bg-earth-700 border border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors rounded-lg hover:bg-sage/10 dark:hover:bg-earth-700 border border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800"
             >
               More
               <ChevronRight
@@ -158,11 +158,11 @@ export function AccountTabsOverflow({
                   onKeyDown={(e) => onKeyDown?.(e, tabIndex)}
                   className={`
                     flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors
-                    focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+                    focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
                     ${
                       isActive
-                        ? 'bg-lsc-orange text-white'
-                        : 'bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-sage/20 dark:border-earth-700 hover:bg-sage/10 dark:hover:bg-earth-700'
+                        ? 'bg-brand-accent text-white'
+                        : 'bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream border border-sage/20 dark:border-earth-700 hover:bg-sage/10 dark:hover:bg-earth-700'
                     }
                   `}
                 >
@@ -177,7 +177,7 @@ export function AccountTabsOverflow({
                             ? 'bg-white dark:bg-earth-800/20 text-white'
                             : tab.urgent
                               ? 'bg-red-500 text-white'
-                              : 'bg-lsc-orange/20 text-lsc-orange'
+                              : 'bg-brand-accent/20 text-brand-accent'
                         }
                       `}
                       aria-label={`${tab.badge} items`}
@@ -211,9 +211,9 @@ export function AccountTabsOverflow({
           onClick={() => setShowMoreTabs(!showMoreTabs)}
           className={`
             w-full flex items-center justify-between px-4 py-3 rounded-lg font-medium transition-colors
-            focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+            focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
             bg-white dark:bg-earth-800 border border-sage/20 dark:border-earth-700
-            text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 dark:hover:bg-earth-700
+            text-brand-dark dark:text-brand-cream hover:bg-sage/10 dark:hover:bg-earth-700
           `}
           aria-haspopup="menu"
           aria-expanded={showMoreTabs}
@@ -262,8 +262,8 @@ export function AccountTabsOverflow({
                       flex items-center gap-3 px-4 py-3 transition-colors border-b border-sage/20 dark:border-earth-700 last:border-b-0
                       ${
                         isActive
-                          ? 'bg-lsc-orange text-white'
-                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-sage/10 dark:hover:bg-earth-700'
+                          ? 'bg-brand-accent text-white'
+                          : 'text-brand-dark dark:text-brand-cream hover:bg-sage/10 dark:hover:bg-earth-700'
                       }
                     `}
                   >
@@ -278,7 +278,7 @@ export function AccountTabsOverflow({
                               ? 'bg-white dark:bg-earth-800/20 text-white'
                               : tab.urgent
                                 ? 'bg-red-500 text-white'
-                                : 'bg-lsc-orange/20 text-lsc-orange'
+                                : 'bg-brand-accent/20 text-brand-accent'
                           }
                         `}
                         aria-label={`${tab.badge} items`}

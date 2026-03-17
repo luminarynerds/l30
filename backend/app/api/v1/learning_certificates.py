@@ -78,7 +78,7 @@ async def generate_certificate(
             detail=f"Please complete all lessons first ({completed_lessons}/{total_lessons} done)",
         )
 
-    cert_number = f"LSC-{uuid.uuid4().hex[:8].upper()}"
+    cert_number = f"{settings.library_code}-{uuid.uuid4().hex[:8].upper()}"
     certificate = Certificate(
         user_id=current_user.id, course_id=course_id, certificate_number=cert_number
     )
@@ -257,7 +257,7 @@ async def download_certificate_pdf(
 
     content.append(Paragraph("Certificate of Completion", title_style))
     content.append(Spacer(1, 20))
-    content.append(Paragraph("Bébé Memorial Library", subtitle_style))
+    content.append(Paragraph(settings.library_full_name, subtitle_style))
     content.append(Paragraph("This is to certify that", body_style))
     content.append(Spacer(1, 10))
 
@@ -298,7 +298,7 @@ async def download_certificate_pdf(
 
     content.append(Paragraph("_______________________________", signature_style))
     content.append(Paragraph("Library Director", signature_style))
-    content.append(Paragraph("Bébé Memorial Public Library", signature_style))
+    content.append(Paragraph(settings.library_full_name, signature_style))
 
     content.append(Spacer(1, 60))
     content.append(

@@ -2,7 +2,7 @@
 
 ## Overview
 
-L30 is a full-featured library management system (ILS) built with FastAPI, SQLAlchemy 2.0 (async), and PostgreSQL 16 with pgvector. It serves two domains: **librarians.cloud** and **littleschitt.com**.
+L30 is a full-featured library management system (ILS) built with FastAPI, SQLAlchemy 2.0 (async), and PostgreSQL 16 with pgvector. It serves two domains: **librarians.cloud** and **yourdomain.com**.
 
 ## Stack
 

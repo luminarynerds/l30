@@ -40,7 +40,7 @@ function MatchBadge({ type, score }: { type: string; score: number }) {
       ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
       : score >= 70
         ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
-        : "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
+        : "bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light"
 
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${color}`}>
@@ -63,19 +63,19 @@ function PatronCard({
     <div
       className={`rounded-lg p-4 ${
         highlighted
-          ? "bg-lsc-orange/10 border-2 border-lsc-orange dark:bg-lsc-orange/20"
-          : "bg-lsc-cream dark:bg-lsc-brown/50 border border-earth-200 dark:border-earth-700"
+          ? "bg-brand-accent/10 border-2 border-brand-accent dark:bg-brand-accent/20"
+          : "bg-brand-cream dark:bg-brand-surface/50 border border-earth-200 dark:border-earth-700"
       }`}
     >
-      <p className="text-xs font-semibold uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">
+      <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark/50 dark:text-brand-cream/50 mb-2">
         {label}
       </p>
-      <p className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">{name}</p>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{patron.email}</p>
+      <p className="font-serif font-bold text-brand-dark dark:text-brand-cream">{name}</p>
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">{patron.email}</p>
       {patron.library_card && (
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">Card: {patron.library_card}</p>
+        <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-1">Card: {patron.library_card}</p>
       )}
-      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-1">
         Created: {new Date(patron.created_at).toLocaleDateString()}
       </p>
     </div>
@@ -96,8 +96,8 @@ function DuplicatesList({
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mb-3" />
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('patronMergeDialogs.scanningForDuplicateAccounts')}</p>
+        <Loader2 className="w-8 h-8 animate-spin text-brand-accent mb-3" />
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{t('patronMergeDialogs.scanningForDuplicateAccounts')}</p>
       </div>
     )
   }
@@ -106,8 +106,8 @@ function DuplicatesList({
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <Users className="w-10 h-10 text-green-500 mb-3" />
-        <p className="font-medium text-lsc-dark dark:text-lsc-cream">No duplicates found</p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+        <p className="font-medium text-brand-dark dark:text-brand-cream">No duplicates found</p>
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
           This patron account does not appear to have any duplicate records.
         </p>
       </div>
@@ -116,7 +116,7 @@ function DuplicatesList({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
         Found <strong>{duplicates.length}</strong> potential duplicate{duplicates.length !== 1 ? "s" : ""}. Select one to
         preview the merge.
       </p>
@@ -127,12 +127,12 @@ function DuplicatesList({
             key={dup.id}
             onClick={() => onSelect(dup)}
             disabled={isLoadingMergePreview}
-            className="w-full text-left p-4 rounded-lg border border-earth-200 dark:border-earth-700 bg-lsc-cream dark:bg-lsc-brown/50 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors disabled:opacity-50"
+            className="w-full text-left p-4 rounded-lg border border-earth-200 dark:border-earth-700 bg-brand-cream dark:bg-brand-surface/50 hover:border-brand-accent dark:hover:border-brand-accent transition-colors disabled:opacity-50"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="font-serif font-bold text-brand-dark dark:text-brand-cream">
                     {dup.first_name} {dup.last_name}
                   </p>
                   <MatchBadge type={dup.match_type} score={dup.match_score} />
@@ -142,11 +142,11 @@ function DuplicatesList({
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{dup.email}</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">{dup.email}</p>
                 {dup.phone && (
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">{dup.phone}</p>
+                  <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-0.5">{dup.phone}</p>
                 )}
-                <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="flex items-center gap-3 mt-2 text-xs text-brand-dark/60 dark:text-brand-cream/60">
                   <span>{dup.total_checkouts} checkouts</span>
                   <span>{dup.total_holds} holds</span>
                   <span>${dup.fines_balance.toFixed(2)} fines</span>
@@ -155,9 +155,9 @@ function DuplicatesList({
               </div>
               <div className="flex-shrink-0 mt-1">
                 {isLoadingMergePreview ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-4 h-4 animate-spin text-brand-accent" />
                 ) : (
-                  <ArrowRight className="w-4 h-4 text-lsc-orange" />
+                  <ArrowRight className="w-4 h-4 text-brand-accent" />
                 )}
               </div>
             </div>
@@ -201,7 +201,7 @@ function MergePreviewPanel({
       <button
         onClick={onBack}
         disabled={isMerging}
-        className="text-sm text-lsc-orange hover:underline flex items-center gap-1 disabled:opacity-50"
+        className="text-sm text-brand-accent hover:underline flex items-center gap-1 disabled:opacity-50"
       >
         <ChevronLeft className="w-4 h-4" />
         Back to duplicates
@@ -214,19 +214,19 @@ function MergePreviewPanel({
       </div>
 
       {/* Transfer arrow */}
-      <div className="flex items-center justify-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-        <GitMerge className="w-4 h-4 text-lsc-orange" />
+      <div className="flex items-center justify-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
+        <GitMerge className="w-4 h-4 text-brand-accent" />
         <span>{t('patronMergeDialogs.dataFromSecondaryWillBe')}</span>
       </div>
 
       {/* Merge options */}
-      <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg p-4 space-y-3">
-        <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{t('patronMergeDialogs.selectDataToTransfer')}</p>
+      <div className="bg-brand-cream dark:bg-brand-surface/50 rounded-lg p-4 space-y-3">
+        <p className="text-sm font-semibold text-brand-dark dark:text-brand-cream">{t('patronMergeDialogs.selectDataToTransfer')}</p>
 
         <label className="flex items-center justify-between py-2 border-b border-earth-200 dark:border-earth-700 cursor-pointer">
           <div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Checkouts</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">Checkouts</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">
               {preview.checkouts_to_transfer} active checkout{preview.checkouts_to_transfer !== 1 ? "s" : ""}
             </p>
           </div>
@@ -235,14 +235,14 @@ function MergePreviewPanel({
             checked={mergeOptions.merge_checkouts}
             onChange={() => toggleOption("merge_checkouts")}
             disabled={isMerging || preview.checkouts_to_transfer === 0}
-            className="w-4 h-4 rounded border-earth-300 text-lsc-orange focus:ring-lsc-orange"
+            className="w-4 h-4 rounded border-earth-300 text-brand-accent focus:ring-brand-accent"
           />
         </label>
 
         <label className="flex items-center justify-between py-2 border-b border-earth-200 dark:border-earth-700 cursor-pointer">
           <div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Holds</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">Holds</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">
               {preview.holds_to_transfer} active hold{preview.holds_to_transfer !== 1 ? "s" : ""}
             </p>
           </div>
@@ -251,14 +251,14 @@ function MergePreviewPanel({
             checked={mergeOptions.merge_holds}
             onChange={() => toggleOption("merge_holds")}
             disabled={isMerging || preview.holds_to_transfer === 0}
-            className="w-4 h-4 rounded border-earth-300 text-lsc-orange focus:ring-lsc-orange"
+            className="w-4 h-4 rounded border-earth-300 text-brand-accent focus:ring-brand-accent"
           />
         </label>
 
         <label className="flex items-center justify-between py-2 border-b border-earth-200 dark:border-earth-700 cursor-pointer">
           <div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Fines</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">Fines</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">
               {preview.fines_to_transfer} fine{preview.fines_to_transfer !== 1 ? "s" : ""}
             </p>
           </div>
@@ -267,14 +267,14 @@ function MergePreviewPanel({
             checked={mergeOptions.merge_fines}
             onChange={() => toggleOption("merge_fines")}
             disabled={isMerging || preview.fines_to_transfer === 0}
-            className="w-4 h-4 rounded border-earth-300 text-lsc-orange focus:ring-lsc-orange"
+            className="w-4 h-4 rounded border-earth-300 text-brand-accent focus:ring-brand-accent"
           />
         </label>
 
         <label className="flex items-center justify-between py-2 cursor-pointer">
           <div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Reading History</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">Reading History</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">
               {preview.history_records_to_transfer} history record{preview.history_records_to_transfer !== 1 ? "s" : ""}
             </p>
           </div>
@@ -283,7 +283,7 @@ function MergePreviewPanel({
             checked={mergeOptions.merge_history}
             onChange={() => toggleOption("merge_history")}
             disabled={isMerging || preview.history_records_to_transfer === 0}
-            className="w-4 h-4 rounded border-earth-300 text-lsc-orange focus:ring-lsc-orange"
+            className="w-4 h-4 rounded border-earth-300 text-brand-accent focus:ring-brand-accent"
           />
         </label>
       </div>
@@ -311,9 +311,9 @@ function MergePreviewPanel({
           checked={confirmed}
           onChange={(e) => setConfirmed(e.target.checked)}
           disabled={isMerging}
-          className="w-4 h-4 rounded border-earth-300 text-lsc-orange focus:ring-lsc-orange"
+          className="w-4 h-4 rounded border-earth-300 text-brand-accent focus:ring-brand-accent"
         />
-        <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+        <span className="text-sm text-brand-dark dark:text-brand-cream">
           I confirm this merge and understand it cannot be reversed.
         </span>
       </label>
@@ -323,14 +323,14 @@ function MergePreviewPanel({
         <button
           onClick={onBack}
           disabled={isMerging}
-          className="px-4 py-2 text-sm rounded-lg border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
+          className="px-4 py-2 text-sm rounded-lg border border-earth-300 dark:border-earth-600 text-brand-dark dark:text-brand-cream hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           onClick={onExecute}
           disabled={isMerging || !confirmed}
-          className="px-4 py-2 text-sm rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          className="px-4 py-2 text-sm rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
           {isMerging ? (
             <>
@@ -371,19 +371,19 @@ export function PatronMergeDialogs({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={(e) => { if (e.target === e.currentTarget && !isMerging) onClose() }}>
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <GitMerge className="w-5 h-5 text-lsc-orange" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <GitMerge className="w-5 h-5 text-brand-accent" />
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               {showPreview ? "Merge Preview" : "Merge Patrons"}
             </h2>
           </div>
           <button
             onClick={() => { if (!isMerging) onClose() }}
             disabled={isMerging}
-            className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50"
+            className="text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream disabled:opacity-50"
           >
             <X className="w-5 h-5" />
           </button>

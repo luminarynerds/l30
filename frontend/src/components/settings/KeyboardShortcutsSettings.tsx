@@ -152,7 +152,7 @@ export function KeyboardShortcutsSettings() {
                   setRecordingKey(e.target.value || null);
                   setCapturedKeys([]);
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light"
               >
                 <option value="">Select an action</option>
                 {CUSTOM_SHORTCUT_ACTIONS.map((action) => (
@@ -178,7 +178,7 @@ export function KeyboardShortcutsSettings() {
                 className={`w-full px-4 py-3 rounded-lg font-medium transition-colors ${
                   !recordingKey || capturedKeys.length === 0
                     ? 'bg-earth-200 dark:bg-earth-700 text-earth-600 dark:text-earth-300 cursor-not-allowed'
-                    : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                    : 'bg-brand-accent hover:bg-brand-accent/90 text-white'
                 }`}
               >
                 Save Captured Shortcut
@@ -194,11 +194,11 @@ export function KeyboardShortcutsSettings() {
                     <div className="flex items-center justify-center gap-2">
                       {capturedKeys.map((key, idx) => (
                         <span key={idx}>
-                          <kbd className="px-3 py-2 bg-lsc-orange text-white font-semibold rounded border-2 border-earth-600">
+                          <kbd className="px-3 py-2 bg-brand-accent text-white font-semibold rounded border-2 border-earth-600">
                             {key}
                           </kbd>
                           {idx < capturedKeys.length - 1 && (
-                            <span className="mx-2 text-lsc-orange dark:text-lsc-orange-light">+</span>
+                            <span className="mx-2 text-brand-accent dark:text-brand-accent-light">+</span>
                           )}
                         </span>
                       ))}

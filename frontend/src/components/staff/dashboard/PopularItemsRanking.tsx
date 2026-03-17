@@ -17,7 +17,7 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
 
   const getThemeColor = (theme: string): string => {
     const colors: Record<string, string> = {
-      'Neurodiversity & Inclusion': 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80',
+      'Neurodiversity & Inclusion': 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light/80',
       'Community & Connection': 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200',
       'Creative Expression': 'bg-pink-100 dark:bg-pink-900/30 text-pink-800 dark:text-pink-200',
       'Digital & AI Literacy': 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200',

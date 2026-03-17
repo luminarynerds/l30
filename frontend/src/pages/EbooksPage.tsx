@@ -55,13 +55,13 @@ function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'n
             onError={() => setCoverFailed(true)}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-orange/20 to-purple-500/20">
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-brand-accent/20 to-purple-500/20">
             <BookOpen className="w-10 h-10 text-white/30" />
           </div>
         )}
       </div>
       <div className="p-3">
-        <h3 className="font-medium text-sm text-lsc-dark dark:text-white/90 line-clamp-2 leading-tight">
+        <h3 className="font-medium text-sm text-brand-dark dark:text-white/90 line-clamp-2 leading-tight">
           {ebook.title}
         </h3>
         <p className="text-xs text-earth-500 dark:text-white/50 mt-1 truncate">
@@ -93,16 +93,16 @@ function HorizontalScroll({ children, title, icon: Icon, subtitle, viewAllHref }
     <section className="mb-10">
       <div className="flex items-center justify-between mb-4 px-1">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-lsc-orange/20 to-lsc-orange/5 dark:from-lsc-orange/30 dark:to-lsc-orange/10">
-            <Icon className="w-5 h-5 text-lsc-orange" />
+          <div className="p-2 rounded-xl bg-gradient-to-br from-brand-accent/20 to-brand-accent/5 dark:from-brand-accent/30 dark:to-brand-accent/10">
+            <Icon className="w-5 h-5 text-brand-accent" />
           </div>
           <div>
-            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-white">{title}</h2>
+            <h2 className="font-serif text-xl font-bold text-brand-dark dark:text-white">{title}</h2>
             {subtitle && <p className="text-xs text-earth-400 dark:text-white/40">{subtitle}</p>}
           </div>
         </div>
         {viewAllHref && (
-          <Link to={viewAllHref} className="flex items-center gap-1 text-sm text-lsc-orange hover:underline">
+          <Link to={viewAllHref} className="flex items-center gap-1 text-sm text-brand-accent hover:underline">
             View all <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         )}
@@ -170,7 +170,7 @@ export default function EbooksPage(): React.ReactElement {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Hero Header */}
       <div className="mb-10 text-center">
-        <h1 className="font-serif text-4xl md:text-5xl font-bold text-lsc-dark dark:text-white mb-3">
+        <h1 className="font-serif text-4xl md:text-5xl font-bold text-brand-dark dark:text-white mb-3">
           Digital Library
         </h1>
         <p className="text-earth-500 dark:text-white/50 max-w-lg mx-auto text-lg">
@@ -191,8 +191,8 @@ export default function EbooksPage(): React.ReactElement {
               'w-full pl-12 pr-4 py-3.5 rounded-2xl text-lg',
               'bg-white/80 dark:bg-white/5 backdrop-blur-sm',
               'border border-earth-200 dark:border-white/10',
-              'text-lsc-dark dark:text-white placeholder-earth-400 dark:placeholder-white/30',
-              'focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange outline-none',
+              'text-brand-dark dark:text-white placeholder-earth-400 dark:placeholder-white/30',
+              'focus:ring-2 focus:ring-brand-accent/50 focus:border-brand-accent outline-none',
               'transition-all duration-200'
             )}
           />
@@ -214,7 +214,7 @@ export default function EbooksPage(): React.ReactElement {
               className={clsx(
                 'px-3.5 py-1.5 rounded-full text-sm font-medium transition-all duration-200',
                 sourceType === opt.value
-                  ? 'bg-lsc-orange/20 border border-lsc-orange text-lsc-orange'
+                  ? 'bg-brand-accent/20 border border-brand-accent text-brand-accent'
                   : 'bg-white/5 border border-white/10 text-earth-500 dark:text-white/50 hover:bg-white/10 hover:border-white/20'
               )}
             >
@@ -229,7 +229,7 @@ export default function EbooksPage(): React.ReactElement {
             'px-3 py-1.5 rounded-xl text-sm',
             'bg-white/5 border border-white/10',
             'text-earth-600 dark:text-white/60',
-            'focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange outline-none',
+            'focus:ring-2 focus:ring-brand-accent/50 focus:border-brand-accent outline-none',
             'transition-all duration-200 cursor-pointer'
           )}
         >
@@ -260,11 +260,11 @@ export default function EbooksPage(): React.ReactElement {
       {/* Browse / Search Results */}
       <section>
         <div className="flex items-center gap-3 mb-4 px-1">
-          <div className="p-2 rounded-xl bg-gradient-to-br from-lsc-orange/20 to-lsc-orange/5 dark:from-lsc-orange/30 dark:to-lsc-orange/10">
-            <Sparkles className="w-5 h-5 text-lsc-orange" />
+          <div className="p-2 rounded-xl bg-gradient-to-br from-brand-accent/20 to-brand-accent/5 dark:from-brand-accent/30 dark:to-brand-accent/10">
+            <Sparkles className="w-5 h-5 text-brand-accent" />
           </div>
           <div>
-            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-white">
+            <h2 className="font-serif text-xl font-bold text-brand-dark dark:text-white">
               {debouncedQuery ? `Results for "${debouncedQuery}"` : 'All Ebooks'}
             </h2>
             {catalog && (
@@ -277,7 +277,7 @@ export default function EbooksPage(): React.ReactElement {
 
         {isLoading && (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+            <Loader2 className="w-8 h-8 text-brand-accent animate-spin" />
           </div>
         )}
 
@@ -292,7 +292,7 @@ export default function EbooksPage(): React.ReactElement {
         {catalog && sortedItems.length === 0 && (
           <div className="text-center py-20">
             <BookOpen className="w-12 h-12 text-earth-300 dark:text-white/10 mx-auto mb-4" />
-            <h3 className="font-serif text-lg text-lsc-dark dark:text-white/80 mb-1">No results</h3>
+            <h3 className="font-serif text-lg text-brand-dark dark:text-white/80 mb-1">No results</h3>
             <p className="text-earth-500 dark:text-white/40">{t('ebooks.tryADifferentSearchTerm')}</p>
           </div>
         )}

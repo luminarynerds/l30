@@ -16,9 +16,9 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
 }) => {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
-        <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+        <div className="p-4 border-b border-brand-border dark:border-earth-700">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
             Delete Book Drop
           </h3>
         </div>
@@ -26,19 +26,19 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-lsc-dark dark:text-lsc-cream">
+              <p className="text-brand-dark dark:text-brand-cream">
                 Are you sure you want to delete "{itemName}"?
               </p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                 This will fail if there are active sessions. This action cannot be undone.
               </p>
             </div>
           </div>
         </div>
-        <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+        <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+            className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
           >
             Cancel
           </button>

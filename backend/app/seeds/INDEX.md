@@ -79,7 +79,7 @@ python -m app.seeds.cli bootstrap
 ## Data Structure
 
 The system creates:
-- 1 Library System (Little Schitt Creek Regional Library)
+- 1 Library System (your library)
 - 3 Regions (Main City, Northern Suburbs, Southern Region)
 - 4 Branches across the regions
 - System-wide settings with sensible defaults

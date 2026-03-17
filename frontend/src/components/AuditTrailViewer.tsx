@@ -51,7 +51,7 @@ export function AuditTrailViewer({
       case 'CREATE':
         return <CheckCircle aria-hidden="true" size={16} className="text-green-600" />;
       case 'UPDATE':
-        return <Activity aria-hidden="true" size={16} className="text-lsc-orange dark:text-lsc-orange-light" />;
+        return <Activity aria-hidden="true" size={16} className="text-brand-accent dark:text-brand-accent-light" />;
       case 'DELETE':
         return <Trash2 aria-hidden="true" size={16} className="text-red-600" />;
       case 'RESTORE':
@@ -138,8 +138,8 @@ export function AuditTrailViewer({
 
       {/* Info Banner */}
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex gap-3">
-        <AlertCircle aria-hidden="true" className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" size={20} />
-        <div className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
+        <AlertCircle aria-hidden="true" className="text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" size={20} />
+        <div className="text-sm text-earth-900 dark:text-brand-accent-light/80">
           <p className="font-semibold">📚 Learning from changes</p>
           <p className="text-xs mt-1">
             This audit trail shows what changed and when. It's designed to help
@@ -158,7 +158,7 @@ export function AuditTrailViewer({
               onClick={() => setFilterType(null)}
               className={`px-3 py-1 text-sm rounded-full transition-colors ${
                 filterType === null
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-brand-accent text-white'
                   : 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 hover:bg-earth-300 dark:hover:bg-earth-500'
               }`}
               aria-pressed={filterType === null}
@@ -171,7 +171,7 @@ export function AuditTrailViewer({
                 onClick={() => setFilterType(type)}
                 className={`px-3 py-1 text-sm rounded-full transition-colors ${
                   filterType === type
-                    ? 'bg-lsc-orange text-white'
+                    ? 'bg-brand-accent text-white'
                     : 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 hover:bg-earth-300 dark:hover:bg-earth-500'
                 }`}
                 aria-pressed={filterType === type}
@@ -297,7 +297,7 @@ export function AuditTrailViewer({
                       onClick={() =>
                         onEntityClick(entry.entity_type, entry.entity_id)
                       }
-                      className="w-full mt-2 px-3 py-2 text-xs font-medium text-lsc-orange dark:text-lsc-orange-light bg-earth-50 dark:bg-earth-800/20 hover:bg-earth-100 rounded"
+                      className="w-full mt-2 px-3 py-2 text-xs font-medium text-brand-accent dark:text-brand-accent-light bg-earth-50 dark:bg-earth-800/20 hover:bg-earth-100 rounded"
                     >
                       View {entry.entity_type} Details
                     </button>

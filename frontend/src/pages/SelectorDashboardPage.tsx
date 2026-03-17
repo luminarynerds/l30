@@ -148,8 +148,8 @@ export default function SelectorDashboardPage(): React.ReactElement {
               onClick={() => setActiveTab(id)}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === id
-                  ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-earth-300'
+                  ? 'border-brand-accent text-brand-accent dark:text-brand-accent-light'
+                  : 'border-transparent text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-dark dark:hover:text-brand-cream hover:border-earth-300'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -264,7 +264,7 @@ function RequestsPanel({ token }: { token: string | null }) {
   })
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-brand-accent" /></div>
   }
 
   const items = queue?.items ?? []
@@ -272,7 +272,7 @@ function RequestsPanel({ token }: { token: string | null }) {
   return (
     <div className="space-y-4">
       {items.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-brand-dark/50 dark:text-brand-cream/50">
           <Inbox className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No pending requests</p>
           <p className="text-sm mt-1">{t('selectorDashboard.allPatronPurchaseRequestsHave')}</p>
@@ -282,13 +282,13 @@ function RequestsPanel({ token }: { token: string | null }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50">
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Patron</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Author</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">ISBN</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Submitted</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Status</th>
-                <th className="text-right px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Actions</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Patron</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Title</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Author</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">ISBN</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Submitted</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Status</th>
+                <th className="text-right px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -300,11 +300,11 @@ function RequestsPanel({ token }: { token: string | null }) {
                     key={req.id}
                     className="border-b border-earth-100 dark:border-earth-700/50 hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-all duration-200"
                   >
-                    <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{req.patron_name ?? '—'}</td>
-                    <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{req.title}</td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{req.author ?? '—'}</td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-mono text-xs">{req.isbn ?? '—'}</td>
-                    <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60">{formatDate(req.created_at)}</td>
+                    <td className="px-4 py-3 text-brand-dark dark:text-brand-cream">{req.patron_name ?? '—'}</td>
+                    <td className="px-4 py-3 font-medium text-brand-dark dark:text-brand-cream">{req.title}</td>
+                    <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70">{req.author ?? '—'}</td>
+                    <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70 font-mono text-xs">{req.isbn ?? '—'}</td>
+                    <td className="px-4 py-3 text-brand-dark/60 dark:text-brand-cream/60">{formatDate(req.created_at)}</td>
                     <td className="px-4 py-3">
                       <div className="flex gap-1.5 flex-wrap">
                         {inCatalog && (
@@ -354,7 +354,7 @@ function RequestsPanel({ token }: { token: string | null }) {
           <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
             Previous
           </Button>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center px-3">
+          <span className="text-sm text-brand-dark/60 dark:text-brand-cream/60 flex items-center px-3">
             Page {page} of {Math.ceil(queue.total / queue.per_page)}
           </span>
           <Button size="sm" variant="secondary" disabled={page >= Math.ceil(queue.total / queue.per_page)} onClick={() => setPage(p => p + 1)}>
@@ -381,7 +381,7 @@ function RequestsPanel({ token }: { token: string | null }) {
         <div className="space-y-4">
           {templates && templates.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Quick reasons</label>
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Quick reasons</label>
               <div className="flex flex-wrap gap-2">
                 {templates.map(t => (
                   <button
@@ -389,8 +389,8 @@ function RequestsPanel({ token }: { token: string | null }) {
                     onClick={() => setDeclineReason(t.message)}
                     className={`rounded-full px-3 py-1 text-xs border transition-colors ${
                       declineReason === t.message
-                        ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-orange'
-                        : 'border-earth-300 dark:border-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange'
+                        ? 'border-brand-accent bg-brand-accent/10 text-brand-accent'
+                        : 'border-earth-300 dark:border-earth-600 text-brand-dark/70 dark:text-brand-cream/70 hover:border-brand-accent'
                     }`}
                   >
                     {t.label}
@@ -400,12 +400,12 @@ function RequestsPanel({ token }: { token: string | null }) {
             </div>
           )}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Reason</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Reason</label>
             <textarea
               value={declineReason}
               onChange={e => setDeclineReason(e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               placeholder={t('selectorDashboard.enterTheReasonForDeclining')}
             />
           </div>
@@ -508,17 +508,17 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
     <div className="space-y-6">
       {/* ─── External search ─────────────────────────────────── */}
       <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
-        <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">Search External Catalogs</h3>
+        <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">Search External Catalogs</h3>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder={t('selectorDashboard.searchByTitleAuthorOr')}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
           </div>
           <Button onClick={handleSearch} isLoading={isSearching} leftIcon={<Search className="w-4 h-4" />}>
@@ -532,11 +532,11 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
             {searchResults.map((r, idx) => (
               <div key={idx} className="flex items-center justify-between p-3 rounded-lg bg-earth-50 dark:bg-earth-700/50 border border-earth-200 dark:border-earth-600">
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">{r.title}</p>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <p className="font-medium text-sm text-brand-dark dark:text-brand-cream truncate">{r.title}</p>
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">
                     {r.author ?? 'Unknown'} {r.isbn ? `· ${r.isbn}` : ''} {r.price != null ? `· ${formatCurrency(r.price)}` : ''}
                   </p>
-                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">{r.source}</span>
+                  <span className="text-xs text-brand-dark/40 dark:text-brand-cream/40">{r.source}</span>
                 </div>
                 <Button
                   size="sm"
@@ -553,11 +553,11 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
 
       {/* ─── Intelligence cards ──────────────────────────────── */}
       {!report ? (
-        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-brand-accent" /></div>
       ) : (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Collection Intelligence</h3>
+            <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream">Collection Intelligence</h3>
             <Button
               size="sm"
               variant="secondary"
@@ -578,9 +578,9 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
                   className="w-full flex items-center justify-between px-4 py-3 hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    {expanded ? <ChevronDown className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" /> : <ChevronRight className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />}
-                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{INSIGHT_LABELS[key] ?? key}</span>
-                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-lsc-orange/10 text-lsc-orange">
+                    {expanded ? <ChevronDown className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/50" /> : <ChevronRight className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/50" />}
+                    <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">{INSIGHT_LABELS[key] ?? key}</span>
+                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-brand-accent/10 text-brand-accent">
                       {items.length}
                     </span>
                   </div>
@@ -600,8 +600,8 @@ function IntelligencePanel({ report }: { report: CollectionIntelligenceReport | 
                     {items.map((item, i) => (
                       <div key={i} className="flex items-center justify-between px-4 py-2.5 hover:bg-earth-50 dark:hover:bg-earth-700/20">
                         <div className="min-w-0 flex-1 mr-3">
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{item.author ?? ''} — {item.reason}</p>
+                          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">{item.title}</p>
+                          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 truncate">{item.author ?? ''} — {item.reason}</p>
                         </div>
                         <Button
                           size="sm"
@@ -735,7 +735,7 @@ function SelectionListPanel() {
   const runningTotal = selectedItems.reduce((sum, i) => sum + (getPrice(i) ?? 0), 0)
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-brand-accent" /></div>
   }
 
   return (
@@ -746,7 +746,7 @@ function SelectionListPanel() {
           <select
             value={priorityFilter}
             onChange={e => setPriorityFilter(e.target.value)}
-            className="rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-1.5 text-sm text-lsc-dark dark:text-lsc-cream"
+            className="rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-1.5 text-sm text-brand-dark dark:text-brand-cream"
           >
             <option value="">All priorities</option>
             <option value="high">High</option>
@@ -757,7 +757,7 @@ function SelectionListPanel() {
 
         {selected.size > 0 && (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {selected.size} selected
             </span>
             <Button
@@ -788,7 +788,7 @@ function SelectionListPanel() {
 
       {/* ─── Table ───────────────────────────────────────────── */}
       {items.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-brand-dark/50 dark:text-brand-cream/50">
           <ListChecks className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">{t('selectorDashboard.selectionListIsEmpty')}</p>
           <p className="text-sm mt-1">{t('selectorDashboard.addItemsFromPatronRequests')}</p>
@@ -803,16 +803,16 @@ function SelectionListPanel() {
                     type="checkbox"
                     checked={allSelected}
                     onChange={toggleAll}
-                    className="rounded border-earth-300 dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                    className="rounded border-earth-300 dark:border-earth-600 text-brand-accent focus:ring-brand-accent"
                   />
                 </th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Title</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Author</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">ISBN</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Source</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Priority</th>
-                <th className="text-right px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Price</th>
-                <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Added</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Title</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Author</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">ISBN</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Source</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Priority</th>
+                <th className="text-right px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Price</th>
+                <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">Added</th>
               </tr>
             </thead>
             <tbody>
@@ -822,7 +822,7 @@ function SelectionListPanel() {
                   <tr
                     key={item.id}
                     className={`border-b border-earth-100 dark:border-earth-700/50 transition-colors ${
-                      selected.has(item.id) ? 'bg-lsc-orange/5 dark:bg-lsc-orange/10' : 'hover:bg-earth-50 dark:hover:bg-earth-700/30'
+                      selected.has(item.id) ? 'bg-brand-accent/5 dark:bg-brand-accent/10' : 'hover:bg-earth-50 dark:hover:bg-earth-700/30'
                     }`}
                   >
                     <td className="px-4 py-3">
@@ -830,28 +830,28 @@ function SelectionListPanel() {
                         type="checkbox"
                         checked={selected.has(item.id)}
                         onChange={() => toggleOne(item.id)}
-                        className="rounded border-earth-300 dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                        className="rounded border-earth-300 dark:border-earth-600 text-brand-accent focus:ring-brand-accent"
                       />
                     </td>
-                    <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{item.title}</td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">{item.author ?? '—'}</td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 font-mono text-xs">{item.isbn ?? '—'}</td>
-                    <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60 text-xs">{item.source ?? '—'}</td>
+                    <td className="px-4 py-3 font-medium text-brand-dark dark:text-brand-cream">{item.title}</td>
+                    <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70">{item.author ?? '—'}</td>
+                    <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70 font-mono text-xs">{item.isbn ?? '—'}</td>
+                    <td className="px-4 py-3 text-brand-dark/60 dark:text-brand-cream/60 text-xs">{item.source ?? '—'}</td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                         item.priority === 'high' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
                           : item.priority === 'low' ? 'bg-earth-200 dark:bg-earth-600 text-earth-600 dark:text-earth-300'
-                          : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                          : 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
                       }`}>
                         {item.priority}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-4 py-3 text-right font-mono text-brand-dark dark:text-brand-cream">
                       {price != null ? formatCurrency(price) : (
-                        <span className="text-lsc-dark/30 dark:text-lsc-cream/30">—</span>
+                        <span className="text-brand-dark/30 dark:text-brand-cream/30">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/60 dark:text-lsc-cream/60">{formatDate(item.requested_at)}</td>
+                    <td className="px-4 py-3 text-brand-dark/60 dark:text-brand-cream/60">{formatDate(item.requested_at)}</td>
                   </tr>
                 )
               })}
@@ -863,11 +863,11 @@ function SelectionListPanel() {
       {/* ─── Running total sticky bar ────────────────────────── */}
       {selected.size > 0 && (
         <div className="sticky bottom-4 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 px-4 py-3 flex items-center justify-between shadow-lg">
-          <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+          <span className="text-sm text-brand-dark dark:text-brand-cream">
             <strong>{selected.size}</strong> items selected
           </span>
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-            Est. total: <strong className="text-lsc-orange">{formatCurrency(runningTotal)}</strong>
+          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
+            Est. total: <strong className="text-brand-accent">{formatCurrency(runningTotal)}</strong>
           </span>
         </div>
       )}
@@ -892,15 +892,15 @@ function SelectionListPanel() {
         }
       >
         <div className="space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Creating a PO for {selected.size} item{selected.size > 1 ? 's' : ''} ({formatCurrency(runningTotal)} estimated)
           </p>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Vendor</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Vendor</label>
             <select
               value={convertVendor ?? ''}
               onChange={e => setConvertVendor(Number(e.target.value) || null)}
-              className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-brand-dark dark:text-brand-cream"
             >
               <option value="">Select vendor...</option>
               {(vendorsData?.items ?? []).map(v => (
@@ -909,11 +909,11 @@ function SelectionListPanel() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Fund</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Fund</label>
             <select
               value={convertFund ?? ''}
               onChange={e => setConvertFund(Number(e.target.value) || null)}
-              className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-brand-dark dark:text-brand-cream"
             >
               <option value="">Select fund...</option>
               {(fundsData?.items ?? []).map(f => (
@@ -972,7 +972,7 @@ function OrdersPanel() {
   })
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-lsc-orange" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-brand-accent" /></div>
   }
 
   const allOrders = posData?.items ?? []
@@ -995,7 +995,7 @@ function OrdersPanel() {
       <div className="flex justify-end">
         <button
           onClick={() => setShowCompleted(prev => !prev)}
-          className="flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+          className="flex items-center gap-1.5 text-sm text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-dark dark:hover:text-brand-cream transition-colors"
         >
           {showCompleted ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           {showCompleted ? 'Hide completed' : 'Show completed'}
@@ -1003,7 +1003,7 @@ function OrdersPanel() {
       </div>
 
       {filteredOrders.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/50">
+        <div className="text-center py-12 text-brand-dark/50 dark:text-brand-cream/50">
           <ShoppingCart className="w-12 h-12 mx-auto mb-3 opacity-40" />
           <p className="text-lg font-medium">No purchase orders</p>
           <p className="text-sm mt-1">{t('selectorDashboard.convertSelectionListItemsTo')}</p>
@@ -1014,7 +1014,7 @@ function OrdersPanel() {
           if (groupOrders.length === 0) return null
           return (
             <div key={group.label}>
-              <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">{group.label}</h3>
+              <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-3">{group.label}</h3>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {groupOrders.map(po => (
                   <div
@@ -1023,14 +1023,14 @@ function OrdersPanel() {
                   >
                     <div className="flex items-start justify-between mb-3">
                       <div>
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">{po.po_number}</p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{po.vendor_name ?? 'No vendor'}</p>
+                        <p className="font-medium text-brand-dark dark:text-brand-cream">{po.po_number}</p>
+                        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">{po.vendor_name ?? 'No vendor'}</p>
                       </div>
                       <StatusBadge status={po.status} size="sm" />
                     </div>
                     <div className="flex items-center justify-between text-sm mb-3">
-                      <span className="text-lsc-dark/60 dark:text-lsc-cream/60">{po.total_items} items</span>
-                      <span className="font-medium text-lsc-dark dark:text-lsc-cream">{formatCurrency(po.total_amount)}</span>
+                      <span className="text-brand-dark/60 dark:text-brand-cream/60">{po.total_items} items</span>
+                      <span className="font-medium text-brand-dark dark:text-brand-cream">{formatCurrency(po.total_amount)}</span>
                     </div>
                     <div className="flex gap-2">
                       {po.status === 'draft' && (

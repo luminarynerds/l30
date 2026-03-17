@@ -179,7 +179,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -193,10 +193,10 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 SMS Configuration
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Configure SMS notifications and messaging settings
               </p>
             </div>
@@ -206,7 +206,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                 fetchStats()
                 fetchTemplates()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -214,15 +214,15 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["config", "templates", "stats"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "config" && <Settings className="w-4 h-4" />}
@@ -237,22 +237,22 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
             <>
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : config ? (
                 <div className="space-y-6">
                   {/* Provider Status */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Provider Status
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="flex items-center justify-between p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                      <div className="flex items-center justify-between p-4 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Provider: {config.provider || "Not configured"}
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             From: {config.from_number || "Not set"}
                           </p>
                         </div>
@@ -263,10 +263,10 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                           </span>
                         </div>
                       </div>
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
                         <div className="flex items-center gap-2 mb-2">
-                          <Phone className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Test SMS</span>
+                          <Phone className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">Test SMS</span>
                         </div>
                         <div className="flex gap-2">
                           <input
@@ -274,11 +274,11 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                             value={testNumber}
                             onChange={(e) => setTestNumber(e.target.value)}
                             placeholder="+1234567890"
-                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="flex-1 px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                           <button
                             onClick={handleTestSMS}
-                            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                            className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
                           >
                             <TestTube2 className="w-4 h-4" />
                             Test
@@ -289,17 +289,17 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                   </div>
 
                   {/* Settings */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Settings
                     </h3>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             SMS Enabled
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Enable or disable SMS notifications
                           </p>
                         </div>
@@ -310,16 +310,16 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, provider_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
 
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Opt-In Required
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Require patrons to opt-in before receiving SMS
                           </p>
                         </div>
@@ -330,16 +330,16 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, opt_in_required: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
 
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Marketing Messages
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Allow marketing and promotional messages
                           </p>
                         </div>
@@ -350,66 +350,66 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, allow_marketing: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Rate Limit (per hour)
                           </label>
                           <input
                             type="number"
                             value={config.rate_limit_per_hour}
                             onChange={(e) => setConfig({ ...config, rate_limit_per_hour: parseInt(e.target.value) || 0 })}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Rate Limit (per day)
                           </label>
                           <input
                             type="number"
                             value={config.rate_limit_per_day}
                             onChange={(e) => setConfig({ ...config, rate_limit_per_day: parseInt(e.target.value) || 0 })}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Quiet Hours Start
                           </label>
                           <input
                             type="time"
                             value={config.quiet_hours_start || ""}
                             onChange={(e) => setConfig({ ...config, quiet_hours_start: e.target.value })}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Quiet Hours End
                           </label>
                           <input
                             type="time"
                             value={config.quiet_hours_end || ""}
                             onChange={(e) => setConfig({ ...config, quiet_hours_end: e.target.value })}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700 flex justify-end">
+                    <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700 flex justify-end">
                       <button
                         onClick={handleSaveConfig}
                         disabled={isSaving}
-                        className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
                       >
                         {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
                         Save Configuration
@@ -422,24 +422,24 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
           )}
 
           {viewMode === "templates" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   SMS Templates
                 </h3>
               </div>
               {templates.length === 0 ? (
                 <div className="p-8 text-center">
-                  <MessageSquare className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No templates configured</p>
+                  <MessageSquare className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No templates configured</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {templates.map((template) => (
                     <div key={template.id} className="p-4">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">
                             {template.name}
                           </span>
                           <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
@@ -454,7 +454,7 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                           {template.is_active ? "Active" : "Inactive"}
                         </span>
                       </div>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream/50 dark:bg-earth-700 p-2 rounded">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 bg-brand-cream/50 dark:bg-earth-700 p-2 rounded">
                         {template.content}
                       </p>
                     </div>
@@ -468,26 +468,26 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
             <>
               {stats ? (
                 <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Send className="w-4 h-4" />
                       <span className="text-xs uppercase">Sent Today</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.messages_sent_today}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <BarChart3 className="w-4 h-4" />
                       <span className="text-xs uppercase">This Month</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.messages_sent_this_month}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <CheckCircle className="w-4 h-4" />
                       <span className="text-xs uppercase">Delivery Rate</span>
                     </div>
@@ -495,28 +495,28 @@ export default function AdminSMSSettingsPage(): React.ReactElement {
                       {stats.delivery_rate_percent.toFixed(1)}%
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Bell className="w-4 h-4" />
                       <span className="text-xs uppercase">Opted In</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.opt_in_count}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <AlertTriangle className="w-4 h-4" />
                       <span className="text-xs uppercase">Opted Out</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.opt_out_count}
                     </p>
                   </div>
                 </div>
               ) : (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               )}
             </>

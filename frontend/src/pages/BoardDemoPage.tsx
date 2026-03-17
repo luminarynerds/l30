@@ -14,6 +14,7 @@ import {
   ResponsiveContainer, Cell, AreaChart, Area,
 } from 'recharts'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -55,7 +56,7 @@ const SCENES: DemoScene[] = [
     bgGradient: 'from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30',
     durationMinutes: 2,
     talkingPoints: [
-      'Welcome, board members. Today we\'ll walk through what LSC does for Little Schitt Creek.',
+      `Welcome, board members. Today we'll walk through what LSC does for ${libraryConfig.city}.`,
       'Every feature you\'ll see was built to answer a real need from our patrons and staff.',
       'Let\'s tell the story of how technology serves our community.',
     ],
@@ -65,7 +66,7 @@ const SCENES: DemoScene[] = [
     title: 'Patron Checkout',
     subtitle: 'Smooth, Fast, Delightful',
     icon: Zap,
-    color: 'text-lsc-orange dark:text-lsc-orange-light',
+    color: 'text-brand-accent dark:text-brand-accent-light',
     bgGradient: 'from-blue-50 to-cyan-50 dark:from-blue-950/30 dark:to-cyan-950/30',
     durationMinutes: 4,
     talkingPoints: [
@@ -178,7 +179,7 @@ const SCENES: DemoScene[] = [
       'RFID integration for inventory: scan an entire shelf in 30 seconds.',
       'AI-powered reading recommendations that respect privacy.',
       'Emergency operations mode: the library keeps running even when the internet doesn\'t.',
-      'This system was built for Little Schitt Creek. It knows our community.',
+      `This system was built for ${libraryConfig.city}. It knows our community.`,
     ],
   },
 ]
@@ -223,7 +224,7 @@ function ProgressBar({ current, total }: { current: number; total: number }) {
   return (
     <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-1.5">
       <div
-        className="bg-lsc-orange h-1.5 rounded-full transition-all duration-500"
+        className="bg-brand-accent h-1.5 rounded-full transition-all duration-500"
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -385,7 +386,7 @@ function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => voi
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => onSelect(currentScene)}>
       <div className="bg-white dark:bg-earth-800 rounded-2xl p-6 max-w-3xl w-full max-h-[80vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
-          <Grid3X3 className="w-5 h-5 text-lsc-orange" />
+          <Grid3X3 className="w-5 h-5 text-brand-accent" />
           Scene Overview
         </h2>
         <div className="grid grid-cols-3 gap-3">
@@ -395,7 +396,7 @@ function OverviewGrid({ onSelect, currentScene }: { onSelect: (i: number) => voi
               onClick={() => onSelect(i)}
               className={`rounded-xl p-4 text-left transition-all hover:scale-[1.03] hover:shadow-md border-2 ${
                 i === currentScene
-                  ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950/20'
+                  ? 'border-brand-accent bg-orange-50 dark:bg-orange-950/20'
                   : 'border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/50'
               }`}
             >
@@ -421,7 +422,7 @@ function WelcomeScene() {
     <div className="space-y-8">
       <div className="text-center space-y-4">
         <h2 className="text-4xl font-bold text-earth-900 dark:text-earth-50">
-          Little Schitt Creek System
+          {libraryConfig.city} System
         </h2>
         <p className="text-xl text-earth-600 dark:text-earth-300 max-w-2xl mx-auto">
           A modern library platform built for our community&mdash;by people who understand what a small town library means.
@@ -431,7 +432,7 @@ function WelcomeScene() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
         <StaggeredList staggerMs={120}>
           {[
-            { label: 'Active Patrons', value: 2847, icon: Users, color: 'text-lsc-orange dark:text-lsc-orange-light' },
+            { label: 'Active Patrons', value: 2847, icon: Users, color: 'text-brand-accent dark:text-brand-accent-light' },
             { label: 'Items in Collection', value: 31450, icon: BookOpen, color: 'text-emerald-600' },
             { label: 'Checkouts This Year', value: 48293, icon: TrendingUp, color: 'text-amber-600' },
             { label: 'Programs Run', value: 186, icon: Star, color: 'text-violet-600' },
@@ -449,7 +450,7 @@ function WelcomeScene() {
 
       <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-earth-200 dark:border-earth-700 max-w-2xl mx-auto">
         <div className="flex items-start gap-3">
-          <Clock className="w-5 h-5 text-lsc-orange mt-0.5 shrink-0" />
+          <Clock className="w-5 h-5 text-brand-accent mt-0.5 shrink-0" />
           <div>
             <h3 className="font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.todayAposSAgendaMinutes')}</h3>
             <div className="mt-3 space-y-2">
@@ -496,7 +497,7 @@ function CheckoutScene() {
         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">Live Checkout Simulation</h3>
         <button
           onClick={() => { setAutoPlay(!autoPlay); if (!autoPlay && step >= timeline.length - 1) setStep(0) }}
-          className="flex items-center gap-1.5 text-sm text-earth-600 dark:text-earth-300 hover:text-lsc-orange transition-colors"
+          className="flex items-center gap-1.5 text-sm text-earth-600 dark:text-earth-300 hover:text-brand-accent transition-colors"
         >
           {autoPlay ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
           {autoPlay ? 'Pause' : 'Replay'}
@@ -658,7 +659,7 @@ function DashboardScene() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StaggeredList staggerMs={100}>
           {metrics.map((m) => {
-            const colorMap = { blue: 'bg-earth-100 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' }
+            const colorMap = { blue: 'bg-earth-100 text-brand-accent dark:text-brand-accent-light dark:bg-earth-800/30 dark:text-brand-accent-light', green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400', purple: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400', orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' }
             return (
               <div key={m.label} className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 border border-earth-200 dark:border-earth-700 hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <div className="flex items-center justify-between">
@@ -726,7 +727,7 @@ function DashboardScene() {
       {/* Recharts bar chart */}
       <div className="bg-white dark:bg-earth-800 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
         <h4 className="font-semibold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+          <TrendingUp className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
           Monthly Checkouts Trend
         </h4>
         <ResponsiveContainer width="100%" height={180}>
@@ -1180,7 +1181,7 @@ function WowScene() {
           <p className="text-earth-300 max-w-lg mx-auto">
             A modern, accessible, secure library system that respects patron privacy,
             empowers staff, and demonstrates measurable community value.
-            Built with care for Little Schitt Creek.
+            Built with care for {libraryConfig.city}.
           </p>
         </div>
       </div>
@@ -1332,7 +1333,7 @@ export default function BoardDemoPage(): React.ReactElement {
         <div className="max-w-6xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <BookOpen className="w-5 h-5 text-lsc-orange" />
+              <BookOpen className="w-5 h-5 text-brand-accent" />
               <span className="font-semibold text-earth-900 dark:text-earth-50 text-sm">
                 LSC Board Demo
               </span>
@@ -1395,7 +1396,7 @@ export default function BoardDemoPage(): React.ReactElement {
               onClick={() => setCurrentScene(i)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
                 i === currentScene
-                  ? 'bg-lsc-orange text-white shadow-sm scale-105'
+                  ? 'bg-brand-accent text-white shadow-sm scale-105'
                   : i < currentScene
                   ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 hover:scale-[1.03]'
                   : 'bg-earth-100 dark:bg-earth-700 text-earth-500 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 hover:scale-[1.03]'
@@ -1478,7 +1479,7 @@ export default function BoardDemoPage(): React.ReactElement {
           <button
             onClick={goNext}
             disabled={currentScene === SCENES.length - 1}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-lsc-orange text-white hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-brand-accent text-white hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
             Next
             <ChevronRight className="w-4 h-4" />

@@ -67,7 +67,7 @@ export const welcomeCategory: FAQCategory = {
             <li>Community bulletin board with local services</li>
           </ul>
           <p className="mt-4 text-sm">
-            Visit our <Link to="/community" className="text-lsc-orange hover:underline">Community Resources page</Link> for more information.
+            Visit our <Link to="/community" className="text-brand-accent hover:underline">Community Resources page</Link> for more information.
           </p>
         </div>
       ),
@@ -128,7 +128,7 @@ export const welcomeCategory: FAQCategory = {
             <li>We require a court order to share your information with anyone</li>
           </ul>
           <p className="mt-4 text-sm">
-            Read our full <Link to="/privacy" className="text-lsc-orange hover:underline">Privacy Policy</Link> for details.
+            Read our full <Link to="/privacy" className="text-brand-accent hover:underline">Privacy Policy</Link> for details.
           </p>
         </div>
       ),

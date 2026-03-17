@@ -109,14 +109,14 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
 
     const textColor = {
       green: 'text-green-900 dark:text-green-200',
-      blue: 'text-earth-900 dark:text-lsc-orange-light/80',
+      blue: 'text-earth-900 dark:text-brand-accent-light/80',
       orange: 'text-orange-900 dark:text-orange-200',
       red: 'text-red-900 dark:text-red-200',
     }[color]
 
     const iconColor = {
       green: 'text-green-600',
-      blue: 'text-lsc-orange dark:text-lsc-orange-light',
+      blue: 'text-brand-accent dark:text-brand-accent-light',
       orange: 'text-orange-600',
       red: 'text-red-600',
     }[color]
@@ -306,7 +306,7 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
                           </div>
                           <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
                             <div
-                              className="bg-lsc-orange h-2 rounded-full"
+                              className="bg-brand-accent h-2 rounded-full"
                               style={{
                                 width: `${(stats.hours / maxHours) * 100}%`,
                               }}
@@ -352,8 +352,8 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
 
                 {metrics.avgDuration < 1 && (
                   <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
-                    <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
+                    <AlertCircle className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-earth-900 dark:text-brand-accent-light/80">
                       <strong>Short blocks:</strong> Your average focus block is{' '}
                       {(metrics.avgDuration * 60).toFixed(0)} minutes. Consider scheduling longer
                       blocks (2+ hours) to build better momentum.
@@ -363,8 +363,8 @@ export const FocusTimeAnalyticsDashboard: React.FC = () => {
 
                 {metrics.totalBlocks < 4 && (
                   <div className="flex gap-3 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
-                    <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
-                    <p className="text-sm text-earth-900 dark:text-lsc-orange-light/80">
+                    <AlertCircle className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
+                    <p className="text-sm text-earth-900 dark:text-brand-accent-light/80">
                       <strong>Low volume:</strong> You're scheduling less than 1 block per week.
                       Consider using focus time more regularly for better workflow.
                     </p>

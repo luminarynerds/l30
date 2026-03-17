@@ -67,12 +67,12 @@ const BorrowCard: FC<BorrowCardProps> = ({
 }) => (
   <Card className="overflow-hidden">
     <div
-      className="p-6 cursor-pointer hover:bg-lsc-cream/50 dark:hover:bg-earth-800/50 transition-colors"
+      className="p-6 cursor-pointer hover:bg-brand-cream/50 dark:hover:bg-earth-800/50 transition-colors"
       onClick={() => onTogglePlayer(borrow.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => onTogglePlayer(borrow.id))(); } }}
     >
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-start">
         <div className="sm:col-span-1">
-          <div className="aspect-square rounded-lg overflow-hidden bg-lsc-dark/5 dark:bg-earth-700">
+          <div className="aspect-square rounded-lg overflow-hidden bg-brand-dark/5 dark:bg-earth-700">
             {borrow.audiobook_cover_url ? (
               <img
                 src={borrow.audiobook_cover_url}
@@ -80,8 +80,8 @@ const BorrowCard: FC<BorrowCardProps> = ({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-orange/20 to-lsc-dark/10 dark:from-lsc-orange/10 dark:to-earth-700">
-                <Music className="w-8 h-8 text-lsc-orange/40" />
+              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-brand-accent/20 to-brand-dark/10 dark:from-brand-accent/10 dark:to-earth-700">
+                <Music className="w-8 h-8 text-brand-accent/40" />
               </div>
             )}
           </div>
@@ -89,16 +89,16 @@ const BorrowCard: FC<BorrowCardProps> = ({
 
         <div className="sm:col-span-3 space-y-4">
           <div>
-            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
               {borrow.audiobook_title}
             </h3>
             {borrow.narrator_name && (
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                 Narrated by {borrow.narrator_name}
               </p>
             )}
             {borrow.author_pen_name && (
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                 by {borrow.author_pen_name}
               </p>
             )}
@@ -107,24 +107,24 @@ const BorrowCard: FC<BorrowCardProps> = ({
           <div className="space-y-3">
             <div>
               <div className="flex justify-between items-center mb-2">
-                <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   Progress
                 </span>
-                <span className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream">
+                <span className="text-xs font-semibold text-brand-dark dark:text-brand-cream">
                   {Math.round(borrow.completion_percentage)}%
                 </span>
               </div>
-              <div className="w-full bg-lsc-dark/10 dark:bg-earth-700 h-2 rounded-full overflow-hidden">
+              <div className="w-full bg-brand-dark/10 dark:bg-earth-700 h-2 rounded-full overflow-hidden">
                 <div
-                  className="bg-lsc-orange h-full transition-all duration-300"
+                  className="bg-brand-accent h-full transition-all duration-300"
                   style={{ width: `${borrow.completion_percentage}%` }}
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 pt-2 border-t border-lsc-border dark:border-earth-700">
+            <div className="grid grid-cols-3 gap-4 pt-2 border-t border-brand-border dark:border-earth-700">
               <div>
-                <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   Time Left
                 </div>
                 <div
@@ -133,7 +133,7 @@ const BorrowCard: FC<BorrowCardProps> = ({
                       ? 'text-red-600 dark:text-red-400'
                       : timeUntilDue.days <= 3
                         ? 'text-orange-600 dark:text-orange-400'
-                        : 'text-lsc-dark dark:text-lsc-cream'
+                        : 'text-brand-dark dark:text-brand-cream'
                   }`}
                 >
                   {timeUntilDue.isOverdue
@@ -143,19 +143,19 @@ const BorrowCard: FC<BorrowCardProps> = ({
               </div>
 
               <div>
-                <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   Position
                 </div>
-                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <div className="text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   {formatDuration(borrow.playback_position_seconds)}
                 </div>
               </div>
 
               <div>
-                <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   Downloads
                 </div>
-                <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <div className="text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   {borrow.download_count} / {borrow.max_downloads}
                 </div>
               </div>
@@ -173,7 +173,7 @@ const BorrowCard: FC<BorrowCardProps> = ({
             <a
               href={`/indie/audiobooks/download/${borrow.access_token}`}
               download
-              className="inline-flex items-center justify-center px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors text-sm font-medium text-lsc-dark dark:text-lsc-cream"
+              className="inline-flex items-center justify-center px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-800 transition-colors text-sm font-medium text-brand-dark dark:text-brand-cream"
               title={t('indieAudiobookBorrows.downloadLimitedToPerBorrow')}
             >
               Download
@@ -191,7 +191,7 @@ const BorrowCard: FC<BorrowCardProps> = ({
     </div>
 
     {isExpanded && (
-      <div className="border-t border-lsc-border dark:border-earth-700 p-6 bg-lsc-cream/30 dark:bg-earth-800/50">
+      <div className="border-t border-brand-border dark:border-earth-700 p-6 bg-brand-cream/30 dark:bg-earth-800/50">
         <AudiobookPlayerComponent
           borrowId={borrow.id}
           streamUrl={`${API_BASE}/indie/audiobooks/stream/${borrow.access_token}`}
@@ -222,12 +222,12 @@ const ReturnModal: FC<ReturnModalProps> = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Return Audiobook">
       <div className="space-y-4">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
           Leave a rating and review (optional)
         </p>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Rating
           </label>
           <div className="flex gap-2">
@@ -235,13 +235,13 @@ const ReturnModal: FC<ReturnModalProps> = ({
               <button
                 key={star}
                 onClick={() => onRatingChange(star)}
-                className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-800 rounded transition-colors"
+                className="p-2 hover:bg-brand-cream dark:hover:bg-earth-800 rounded transition-colors"
               >
                 <Star
                   className={`w-6 h-6 ${
                     star <= rating
                       ? 'fill-yellow-500 text-yellow-500'
-                      : 'text-lsc-dark/20 dark:text-lsc-cream/20'
+                      : 'text-brand-dark/20 dark:text-brand-cream/20'
                   }`}
                 />
               </button>
@@ -250,7 +250,7 @@ const ReturnModal: FC<ReturnModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Review
           </label>
           <textarea
@@ -258,14 +258,14 @@ const ReturnModal: FC<ReturnModalProps> = ({
             onChange={(e) => onReviewChange(e.target.value)}
             placeholder={t('indieAudiobookBorrows.shareYourThoughtsAboutThis')}
             maxLength={500}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-24"
+            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent resize-none h-24"
           />
-          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+          <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
             {review.length} / 500
           </div>
         </div>
 
-        <div className="flex gap-2 pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex gap-2 pt-4 border-t border-brand-border dark:border-earth-700">
           <Button
             onClick={onClose}
             variant="secondary"
@@ -341,10 +341,10 @@ export function IndieAudiobookBorrowsPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark flex items-center justify-center">
+      <div className="min-h-screen bg-brand-white dark:bg-brand-dark flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mx-auto mb-4" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Loading your audiobooks...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-brand-accent mx-auto mb-4" />
+          <p className="text-brand-dark/60 dark:text-brand-cream/70">Loading your audiobooks...</p>
         </div>
       </div>
     )
@@ -352,7 +352,7 @@ export function IndieAudiobookBorrowsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
+      <div className="min-h-screen bg-brand-white dark:bg-brand-dark">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 flex gap-4">
             <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
@@ -369,14 +369,14 @@ export function IndieAudiobookBorrowsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-white dark:bg-brand-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="text-4xl font-bold text-brand-dark dark:text-brand-cream mb-2">
             My Audiobooks
           </h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/60 dark:text-brand-cream/70">
             {borrows && borrows.length > 0
               ? `You have ${borrows.length} active audiobook${borrows.length !== 1 ? 's' : ''}`
               : 'No active audiobooks'}

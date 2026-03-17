@@ -125,7 +125,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
       {/* PTO Balance Summary */}
       {userBalance && (
         <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
-          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-2">Your PTO Balance</p>
+          <p className="text-xs text-brand-accent dark:text-brand-accent-light font-medium mb-2">Your PTO Balance</p>
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div>Vacation: <span className="font-bold">{userBalance.vacation || 0}</span> days</div>
             <div>Sick: <span className="font-bold">{userBalance.sick || 0}</span> days</div>

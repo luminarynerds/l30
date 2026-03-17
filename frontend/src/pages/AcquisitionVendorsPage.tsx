@@ -154,14 +154,14 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
-              <Building2 className="w-8 h-8 text-lsc-orange" />
+              <Building2 className="w-8 h-8 text-brand-accent" />
               Vendor Management
             </h1>
             <p className="text-earth-600 dark:text-earth-300 mt-1">{t('acquisitionVendors.manageSupplierRelationshipsAndContacts')}</p>
           </div>
           <button
             onClick={() => { resetForm(); setEditingVendor(null); setShowModal(true) }}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90"
           >
             <Plus className="w-4 h-4" />
             New Vendor
@@ -197,7 +197,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
         {/* Vendors Grid */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -214,7 +214,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                   </div>
                   <div className="flex items-center gap-1.5">
                     {vendorEDIStatus[vendor.id] && (
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light flex items-center gap-1">
                         <Zap className="w-3 h-3" />
                         EDI
                       </span>
@@ -387,7 +387,7 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
                 <button
                   onClick={handleSubmit}
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -430,19 +430,19 @@ export default function AcquisitionVendorsPage(): React.ReactElement {
 
                 <div className="space-y-2">
                   {selectedVendor.email && (
-                    <a href={`mailto:${selectedVendor.email}`} className="flex items-center gap-2 text-lsc-orange hover:underline">
+                    <a href={`mailto:${selectedVendor.email}`} className="flex items-center gap-2 text-brand-accent hover:underline">
                       <Mail className="w-4 h-4" />
                       {selectedVendor.email}
                     </a>
                   )}
                   {selectedVendor.phone && (
-                    <a href={`tel:${selectedVendor.phone}`} className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange hover:underline">
+                    <a href={`tel:${selectedVendor.phone}`} className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-brand-accent hover:underline">
                       <Phone className="w-4 h-4" />
                       {selectedVendor.phone}
                     </a>
                   )}
                   {selectedVendor.website && (
-                    <a href={selectedVendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-lsc-orange hover:underline">
+                    <a href={selectedVendor.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-brand-accent hover:underline">
                       <Globe className="w-4 h-4" />
                       {selectedVendor.website}
                     </a>

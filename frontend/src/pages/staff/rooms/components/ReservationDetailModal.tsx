@@ -33,8 +33,8 @@ export function ReservationDetailModal({
   if (isLoading) {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8">
+          <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
         </div>
       </div>
     )
@@ -44,13 +44,13 @@ export function ReservationDetailModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-lsc-border dark:border-earth-700 flex justify-between items-start">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-brand-border dark:border-earth-700 flex justify-between items-start">
           <div>
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
               Reservation Details
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               #{reservation.id}
             </p>
           </div>
@@ -62,9 +62,9 @@ export function ReservationDetailModal({
         <div className="p-6 space-y-4">
           {/* Room Info */}
           <div className="flex items-start gap-3">
-            <DoorOpen className="w-5 h-5 text-lsc-orange mt-0.5" />
+            <DoorOpen className="w-5 h-5 text-brand-accent mt-0.5" />
             <div>
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+              <p className="font-medium text-brand-dark dark:text-brand-cream">
                 {reservation.room_name || `Room #{reservation.room_id}`}
               </p>
             </div>
@@ -72,12 +72,12 @@ export function ReservationDetailModal({
 
           {/* Time */}
           <div className="flex items-start gap-3">
-            <Clock className="w-5 h-5 text-lsc-orange mt-0.5" />
+            <Clock className="w-5 h-5 text-brand-accent mt-0.5" />
             <div>
-              <p className="text-lsc-dark dark:text-lsc-cream">
+              <p className="text-brand-dark dark:text-brand-cream">
                 {formatDateTime(reservation.start_time, locale)}
               </p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 to {formatDateTime(reservation.end_time, locale)}
               </p>
             </div>
@@ -85,18 +85,18 @@ export function ReservationDetailModal({
 
           {/* Contact */}
           <div className="flex items-start gap-3">
-            <Users className="w-5 h-5 text-lsc-orange mt-0.5" />
+            <Users className="w-5 h-5 text-brand-accent mt-0.5" />
             <div>
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+              <p className="font-medium text-brand-dark dark:text-brand-cream">
                 {reservation.patron_name || reservation.contact_name || "Unknown"}
               </p>
               {reservation.contact_email && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {reservation.contact_email}
                 </p>
               )}
               {reservation.attendee_count && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {reservation.attendee_count} attendees
                 </p>
               )}
@@ -106,10 +106,10 @@ export function ReservationDetailModal({
           {/* Purpose */}
           {reservation.purpose && (
             <div className="flex items-start gap-3">
-              <FileText className="w-5 h-5 text-lsc-orange mt-0.5" />
+              <FileText className="w-5 h-5 text-brand-accent mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Purpose</p>
-                <p className="text-lsc-dark dark:text-lsc-cream">{reservation.purpose}</p>
+                <p className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">Purpose</p>
+                <p className="text-brand-dark dark:text-brand-cream">{reservation.purpose}</p>
               </div>
             </div>
           )}
@@ -127,7 +127,7 @@ export function ReservationDetailModal({
           )}
 
           {/* Actions */}
-          <div className="pt-4 border-t border-lsc-border dark:border-earth-700 flex flex-wrap gap-2">
+          <div className="pt-4 border-t border-brand-border dark:border-earth-700 flex flex-wrap gap-2">
             {reservation.status === "pending" && (
               <>
                 <button
@@ -152,7 +152,7 @@ export function ReservationDetailModal({
                 <button
                   onClick={onCheckIn}
                   disabled={isCheckingIn}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm disabled:opacity-50"
                 >
                   {isCheckingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />} Check In
                 </button>
@@ -179,7 +179,7 @@ export function ReservationDetailModal({
 
             <button
               onClick={onClose}
-              className="ml-auto px-3 py-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-sm"
+              className="ml-auto px-3 py-1.5 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg text-sm"
             >
               Close
             </button>

@@ -38,7 +38,10 @@ from ..models.bibframe import (
     MediaType,
     WorkType,
 )
+from ..core.config import get_settings
 from ..models.catalog import CatalogItem, ItemType
+
+settings = get_settings()
 
 
 class SchemaOrgService:
@@ -56,11 +59,11 @@ class SchemaOrgService:
     LIBRARY_INFO = {
         "@type": "Library",
         "@id": f"{BASE_URL}/#library",
-        "name": "Bébé Memorial Public Library",
+        "name": settings.library_full_name,
         "url": BASE_URL,
         "address": {
             "@type": "PostalAddress",
-            "addressLocality": "Bébé Memorial",
+            "addressLocality": settings.library_city,
             "addressRegion": "State",
             "addressCountry": "US",
         },
@@ -747,7 +750,7 @@ class SchemaOrgService:
             "@context": "https://schema.org",
             "@type": "WebSite",
             "url": self.BASE_URL,
-            "name": "Bébé Memorial Public Library",
+            "name": settings.library_full_name,
             "potentialAction": {
                 "@type": "SearchAction",
                 "target": {
@@ -769,14 +772,14 @@ class SchemaOrgService:
             "@context": "https://schema.org",
             "@type": ["Library", "LocalBusiness"],
             "@id": f"{self.BASE_URL}/#library",
-            "name": "Bébé Memorial Public Library",
+            "name": settings.library_full_name,
             "url": self.BASE_URL,
             "logo": f"{self.BASE_URL}/images/logo.png",
-            "description": "Bébé Memorial Public Library provides free access to books, media, and digital resources for our community.",
+            "description": f"{settings.library_full_name} provides free access to books, media, and digital resources for our community.",
             "address": {
                 "@type": "PostalAddress",
                 "streetAddress": "123 Main Street",
-                "addressLocality": "Bébé Memorial",
+                "addressLocality": settings.library_city,
                 "addressRegion": "State",
                 "postalCode": "12345",
                 "addressCountry": "US",

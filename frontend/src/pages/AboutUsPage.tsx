@@ -31,10 +31,10 @@ export default function AboutUsPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-2">
           {t('aboutUs.pageTitle')}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           {t('aboutUs.pageSubtitle')}
         </p>
       </div>
@@ -42,29 +42,29 @@ export default function AboutUsPage() {
       {/* Cookie of the Week */}
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
-          <Coffee className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <Coffee className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
+          <h2 className="text-2xl font-semibold text-brand-dark dark:text-brand-cream">
             {t('aboutUs.cookieOfWeek')}
           </h2>
         </div>
         {cookieLoading ? (
           <InfoCardSkeleton />
         ) : cookie ? (
-          <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
-            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <div className="bg-brand-cream dark:bg-brand-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
+            <h3 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-2">
               {cookie.flavor}
             </h3>
             {cookie.description && (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{cookie.description}</p>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-3">{cookie.description}</p>
             )}
-            <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/80">
               <span>{t('aboutUs.available')}: {new Date(cookie.next_friday).toLocaleDateString()}</span>
               <span>•</span>
               <span>{t('aboutUs.setBy')}: {cookie.set_by}</span>
               {cookie.is_classic_recipe && (
                 <>
                   <span>•</span>
-                  <span className="text-lsc-orange dark:text-lsc-orange-light font-medium">{t('aboutUs.classicRecipe')}</span>
+                  <span className="text-brand-accent dark:text-brand-accent-light font-medium">{t('aboutUs.classicRecipe')}</span>
                 </>
               )}
             </div>
@@ -73,15 +73,15 @@ export default function AboutUsPage() {
                 href={cookie.recipe_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block mt-4 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange800 dark:hover:text-lsc-orange300 underline text-sm"
+                className="inline-block mt-4 text-brand-accent dark:text-brand-accent-light hover:text-brand-accent800 dark:hover:text-brand-accent300 underline text-sm"
               >
                 {t('aboutUs.viewRecipe')} →
               </a>
             )}
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.noCookieSet')}</p>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('aboutUs.noCookieSet')}</p>
           </div>
         )}
       </section>
@@ -89,15 +89,15 @@ export default function AboutUsPage() {
       {/* Ernie Sighting */}
       <section className="mb-12">
         <div className="flex items-center gap-2 mb-4">
-          <Cat className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <Cat className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
+          <h2 className="text-2xl font-semibold text-brand-dark dark:text-brand-cream">
             {t('aboutUs.latestErnieSighting')}
           </h2>
         </div>
         {ernieLoading ? (
           <ErnieSightingSkeleton />
         ) : ernieSighting ? (
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-6 border border-brand-border dark:border-earth-700">
             <div className="flex flex-col md:flex-row gap-6">
               {ernieSighting.photo_url && (
                 <img
@@ -107,11 +107,11 @@ export default function AboutUsPage() {
                 />
               )}
               <div className="flex-1">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                   {t('aboutUs.spotted')}: {ernieSighting.location}
                 </h3>
-                <p className="text-lsc-dark dark:text-earth-300 mb-3">{ernieSighting.activity}</p>
-                <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark dark:text-earth-300 mb-3">{ernieSighting.activity}</p>
+                <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <span>{t('aboutUs.reportedBy')}: {ernieSighting.reported_by}</span>
                   <span>•</span>
                   <span>{new Date(ernieSighting.spotted_at).toLocaleString()}</span>
@@ -120,8 +120,8 @@ export default function AboutUsPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.noErnieSightings')}</p>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('aboutUs.noErnieSightings')}</p>
           </div>
         )}
       </section>
@@ -129,8 +129,8 @@ export default function AboutUsPage() {
       {/* Staff Bios */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">Meet Our Team</h2>
+          <Users className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
+          <h2 className="text-2xl font-semibold text-brand-dark dark:text-brand-cream">Meet Our Team</h2>
         </div>
         {staffLoading ? (
           <StaffBioSkeletonGrid count={4} />
@@ -139,7 +139,7 @@ export default function AboutUsPage() {
             {staffBios.map((staff) => (
               <div
                 key={staff.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex gap-4">
                   {staff.photo_url ? (
@@ -149,26 +149,26 @@ export default function AboutUsPage() {
                       className="w-20 h-20 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-                      <Users className="w-10 h-10 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                    <div className="w-20 h-20 rounded-full bg-brand-cream dark:bg-brand-surface flex items-center justify-center">
+                      <Users className="w-10 h-10 text-brand-dark/70 dark:text-brand-cream/70" />
                     </div>
                   )}
                   <div className="flex-1">
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                       {staff.staff_name}
                     </h3>
-                    <p className="text-lsc-orange dark:text-lsc-orange-light text-sm mb-2">{staff.role}</p>
+                    <p className="text-brand-accent dark:text-brand-accent-light text-sm mb-2">{staff.role}</p>
                     {staff.years_of_service !== null && (
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                         {staff.years_of_service} years of service
                       </p>
                     )}
                   </div>
                 </div>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-4 text-sm leading-relaxed">{staff.bio}</p>
+                <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-4 text-sm leading-relaxed">{staff.bio}</p>
                 {staff.fun_fact && (
-                  <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 italic flex items-center gap-1">
+                  <div className="mt-3 pt-3 border-t border-brand-border dark:border-earth-700">
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 italic flex items-center gap-1">
                       <Lightbulb className="w-3 h-3 text-yellow-500" aria-hidden="true" />
                       Fun fact: {staff.fun_fact}
                     </p>
@@ -176,8 +176,8 @@ export default function AboutUsPage() {
                 )}
                 {staff.favorite_book && (
                   <div className="mt-2">
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
-                      <BookOpen className="w-3 h-3 text-lsc-orange" aria-hidden="true" />
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 flex items-center gap-1">
+                      <BookOpen className="w-3 h-3 text-brand-accent" aria-hidden="true" />
                       Favorite book: {staff.favorite_book}
                     </p>
                   </div>
@@ -186,8 +186,8 @@ export default function AboutUsPage() {
             ))}
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('aboutUs.noStaffBiosAvailableYet')}</p>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('aboutUs.noStaffBiosAvailableYet')}</p>
           </div>
         )}
       </section>

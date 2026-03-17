@@ -3,6 +3,7 @@
  */
 import { Activity } from 'lucide-react'
 import type { FAQCategory } from './types'
+import { libraryConfig } from '@/config/library'
 
 export const systemStatusCategory: FAQCategory = {
   id: 'system-status',
@@ -15,14 +16,14 @@ export const systemStatusCategory: FAQCategory = {
       quickAnswer: 'Visit our System Status page to see if everything is working or if something is broken.',
       answer: (
         <div className="space-y-3">
-          <p>Check <a href="/status" className="text-lsc-orange hover:underline font-medium">System Status</a> anytime to see if the library system is up and running.</p>
+          <p>Check <a href="/status" className="text-brand-accent hover:underline font-medium">System Status</a> anytime to see if the library system is up and running.</p>
           <p className="mt-3">You'll see:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li><strong>Overall status:</strong> Is everything working?</li>
             <li><strong>Database status:</strong> Can we reach our database?</li>
             <li><strong>Each API:</strong> Which specific services are online/offline</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
             <strong>No login needed.</strong> Anyone can view the status page anytime.
           </p>
         </div>
@@ -51,12 +52,12 @@ export const systemStatusCategory: FAQCategory = {
       answer: (
         <div className="space-y-3">
           <p className="font-medium">Step 1: Check System Status</p>
-          <p>Visit <a href="/status" className="text-lsc-orange hover:underline">System Status</a> first. If a service shows "offline," we're already working on it.</p>
+          <p>Visit <a href="/status" className="text-brand-accent hover:underline">System Status</a> first. If a service shows "offline," we're already working on it.</p>
           <p className="font-medium mt-4">Step 2: If everything shows "operational" but something still seems broken</p>
           <p>Contact us directly:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>Call: <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
-            <li>Email: <a href="mailto:howdy@littleschitt.com" className="text-lsc-orange hover:underline">howdy@littleschitt.com</a></li>
+            <li>Call: <a href="tel:5551234567" className="text-brand-accent hover:underline">(555) 123-4567</a></li>
+            <li>Email: <a href={`mailto:${libraryConfig.email}`} className="text-brand-accent hover:underline">{libraryConfig.email}</a></li>
             <li>Ask staff at the library</li>
           </ul>
           <p className="mt-4 p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200 text-sm">

@@ -24,8 +24,8 @@ const COLUMN_COLORS: Record<string, { bg: string; border: string; badge: string;
   blue: {
     bg: "bg-earth-50 dark:bg-earth-800/10",
     border: "border-earth-200 dark:border-earth-700",
-    badge: "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light",
-    header: "text-lsc-orange dark:text-lsc-orange-light",
+    badge: "bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light",
+    header: "text-brand-accent dark:text-brand-accent-light",
   },
   amber: {
     bg: "bg-amber-50 dark:bg-amber-900/10",
@@ -150,7 +150,7 @@ export default function StaffProcessingQueuePage() {
               {selectedIds.size > 0 && (
                 <button
                   onClick={handleBulkAdvance}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
                 >
                   <ArrowRight className="w-4 h-4" />
                   Advance {selectedIds.size} selected
@@ -237,7 +237,7 @@ export default function StaffProcessingQueuePage() {
                           key={item.copy_id}
                           className={`bg-white dark:bg-earth-800 rounded-lg border transition-all ${
                             isSelected
-                              ? "border-earth-400 dark:border-lsc-orange/50 ring-1 ring-earth-200 dark:ring-earth-700"
+                              ? "border-earth-400 dark:border-brand-accent/50 ring-1 ring-earth-200 dark:ring-earth-700"
                               : "border-earth-200 dark:border-earth-700 hover:border-earth-300 dark:hover:border-earth-600"
                           }`}
                         >
@@ -248,7 +248,7 @@ export default function StaffProcessingQueuePage() {
                                 type="checkbox"
                                 checked={isSelected}
                                 onChange={() => toggleSelect(item.copy_id)}
-                                className="mt-1 rounded border-earth-300 text-lsc-orange dark:text-lsc-orange-light focus:ring-lsc-orange"
+                                className="mt-1 rounded border-earth-300 text-brand-accent dark:text-brand-accent-light focus:ring-brand-accent"
                               />
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium text-earth-900 dark:text-earth-100 truncate">
@@ -310,7 +310,7 @@ export default function StaffProcessingQueuePage() {
                                 className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs font-medium transition-colors ${
                                   isLastColumn
                                     ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50"
-                                    : "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-200 dark:hover:bg-earth-800/50"
+                                    : "bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light hover:bg-earth-200 dark:hover:bg-earth-800/50"
                                 }`}
                               >
                                 {isAdvancing ? (

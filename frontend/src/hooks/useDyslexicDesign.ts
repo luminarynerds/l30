@@ -52,7 +52,7 @@ const DEFAULT_SETTINGS: DyslexicDesignSettings = {
   bgTintColor: 'cream',
 }
 
-const STORAGE_KEY = 'lsc-dyslexic-design'
+const STORAGE_KEY = 'l30-dyslexic-design'
 
 // Background tint colors - soft, research-backed colors that reduce visual stress
 const BG_TINT_COLORS = {

@@ -13,6 +13,7 @@ import {
   Info,
 } from 'lucide-react'
 import api from '../../api/api'
+import { libraryConfig } from '@/config/library'
 import {
   getMeetingCommentPeriods,
   type CommentPeriod,
@@ -118,7 +119,7 @@ export default function PublicCommentsPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="flex items-center justify-center min-h-[400px]">
-          <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+          <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
         </div>
       </div>
     )
@@ -129,7 +130,7 @@ export default function PublicCommentsPage() {
       <div className="container mx-auto py-8 px-4">
         <Link
           to="/board/meetings"
-          className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream mb-4"
+          className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream mb-4"
         >
           <ChevronLeft className="h-4 w-4" /> Back to Meetings
         </Link>
@@ -149,7 +150,7 @@ export default function PublicCommentsPage() {
       <div className="container mx-auto py-8 px-4">
         <Link
           to="/board/meetings"
-          className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream mb-4"
+          className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream mb-4"
         >
           <ChevronLeft className="h-4 w-4" /> Back to Meetings
         </Link>
@@ -185,7 +186,7 @@ export default function PublicCommentsPage() {
     <div className="container mx-auto py-8 px-4">
       <Link
         to="/board/meetings"
-        className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream mb-4"
+        className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream mb-4"
       >
         <ChevronLeft className="h-4 w-4" /> Back to Meetings
       </Link>
@@ -195,23 +196,23 @@ export default function PublicCommentsPage() {
         <div className="lg:col-span-2">
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-3 mb-6">
-              <MessageSquare className="h-6 w-6 text-lsc-orange" />
-              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <MessageSquare className="h-6 w-6 text-brand-accent" />
+              <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 Submit Public Comment
               </h1>
             </div>
 
             {/* Meeting Info */}
-            <div className="bg-lsc-cream/50 dark:bg-earth-900/50 rounded-xl p-4 mb-6">
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <div className="bg-brand-cream/50 dark:bg-earth-900/50 rounded-xl p-4 mb-6">
+              <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 {meeting.title}
               </h2>
-              <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
                   {formatDate(meeting.scheduled_date)}
                 </div>
-                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs">
+                <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded-full text-xs">
                   {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
                 </span>
               </div>
@@ -220,16 +221,16 @@ export default function PublicCommentsPage() {
             {/* Form temporarily disabled */}
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-8 text-center">
               <CheckCircle className="h-16 w-16 text-earth-500 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-earth-800 dark:text-lsc-orange-light/80 mb-2">
+              <h3 className="text-xl font-semibold text-earth-800 dark:text-brand-accent-light/80 mb-2">
                 Thank You for Your Interest
               </h3>
-              <p className="text-lsc-orange dark:text-lsc-orange-light mb-4">
+              <p className="text-brand-accent dark:text-brand-accent-light mb-4">
                 Online public comment submission is temporarily unavailable while we improve our system.
               </p>
-              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
+              <p className="text-brand-accent dark:text-brand-accent-light text-sm">
                 To submit a public comment, please email{' '}
-                <a href="mailto:howdy@littleschitt.com" className="underline hover:no-underline font-medium">
-                  howdy@littleschitt.com
+                <a href={`mailto:${libraryConfig.email}`} className="underline hover:no-underline font-medium">
+                  {libraryConfig.email}
                 </a>{' '}
                 or attend the meeting in person.
               </p>
@@ -243,8 +244,8 @@ export default function PublicCommentsPage() {
           {commentPeriods.length > 0 && (
             <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
               <div className="flex items-center gap-2 mb-4">
-                <Clock className="h-5 w-5 text-lsc-orange" />
-                <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Comment Periods</h2>
+                <Clock className="h-5 w-5 text-brand-accent" />
+                <h2 className="font-semibold text-brand-dark dark:text-brand-cream">Comment Periods</h2>
               </div>
               <div className="space-y-4">
                 {commentPeriods.map((period) => {
@@ -257,10 +258,10 @@ export default function PublicCommentsPage() {
                   return (
                     <div
                       key={period.id}
-                      className="p-3 rounded-lg bg-lsc-cream/50 dark:bg-earth-900/50"
+                      className="p-3 rounded-lg bg-brand-cream/50 dark:bg-earth-900/50"
                     >
                       <div className="flex items-center gap-2 mb-2">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">
+                        <h3 className="font-medium text-brand-dark dark:text-brand-cream text-sm">
                           {period.title}
                         </h3>
                         <span
@@ -275,11 +276,11 @@ export default function PublicCommentsPage() {
                           {isOpen ? 'Open' : isPast ? 'Closed' : 'Upcoming'}
                         </span>
                       </div>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         {formatDateTime(period.opens_at)} - {formatDateTime(period.closes_at)}
                       </p>
                       {period.description && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                           {period.description}
                         </p>
                       )}
@@ -293,10 +294,10 @@ export default function PublicCommentsPage() {
           {/* Guidelines */}
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-center gap-2 mb-4">
-              <Info className="h-5 w-5 text-lsc-orange" />
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Guidelines</h2>
+              <Info className="h-5 w-5 text-brand-accent" />
+              <h2 className="font-semibold text-brand-dark dark:text-brand-cream">Guidelines</h2>
             </div>
-            <ul className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <ul className="space-y-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
               <li className="flex items-start gap-2">
                 <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
                 Comments are reviewed before being shared with the board
@@ -318,29 +319,29 @@ export default function PublicCommentsPage() {
 
           {/* Links */}
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Resources</h2>
             <div className="space-y-2">
               <Link
                 to={`/board/meetings/${meetingId}`}
-                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="block text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
               >
                 View Meeting Details
               </Link>
               <Link
                 to="/board/meetings"
-                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="block text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
               >
                 All Board Meetings
               </Link>
               <Link
                 to="/board/documents"
-                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="block text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
               >
                 Meeting Documents
               </Link>
               <Link
                 to="/board/members"
-                className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="block text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
               >
                 Board Members
               </Link>

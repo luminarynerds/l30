@@ -20,11 +20,11 @@ export default function EventManagementPage(): React.ReactElement {
 
   if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+      <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('eventManagement.staffOrAdminAccessRequired')}</p>
+          <Shield className="w-16 h-16 text-brand-dark/70 dark:text-brand-cream/80 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Staff-Only Area</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">{t('eventManagement.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
@@ -151,25 +151,25 @@ export default function EventManagementPage(): React.ReactElement {
     const end = event.end_time ? new Date(event.end_time) : null
 
     if (end && now > end) {
-      return { label: 'Past', color: 'text-lsc-dark/70 dark:text-lsc-cream/80 bg-lsc-cream dark:bg-earth-800' }
+      return { label: 'Past', color: 'text-brand-dark/70 dark:text-brand-cream/80 bg-brand-cream dark:bg-earth-800' }
     }
     if (now > start && (!end || now <= end)) {
-      return { label: 'Active', color: 'text-lsc-orange dark:text-lsc-orange-light bg-lsc-cream dark:bg-lsc-dark/30' }
+      return { label: 'Active', color: 'text-brand-accent dark:text-brand-accent-light bg-brand-cream dark:bg-brand-dark/30' }
     }
-    return { label: 'Upcoming', color: 'text-lsc-orange dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown/30' }
+    return { label: 'Upcoming', color: 'text-brand-accent dark:text-brand-cream/70 bg-brand-cream dark:bg-brand-surface/30' }
   }
 
   const events = eventsData?.data || []
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+    <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-8">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
               Manage Events
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
               Create, edit, and manage library events
             </p>
           </div>
@@ -178,22 +178,22 @@ export default function EventManagementPage(): React.ReactElement {
               setEditingEvent(null)
               setShowModal(true)
             }}
-            className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-lsc-orange"
+            className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl flex items-center gap-2 transition-colors focus:ring-2 focus:ring-brand-accent"
           >
             <Plus className="w-5 h-5" />
             Create New Event
           </button>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 mb-6">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex gap-2">
               <button
                 onClick={() => setFilterMode('all')}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'all'
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface/90'
                 }`}
               >
                 All Events
@@ -202,8 +202,8 @@ export default function EventManagementPage(): React.ReactElement {
                 onClick={() => setFilterMode('upcoming')}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'upcoming'
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface/90'
                 }`}
               >
                 Upcoming
@@ -212,8 +212,8 @@ export default function EventManagementPage(): React.ReactElement {
                 onClick={() => setFilterMode('past')}
                 className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   filterMode === 'past'
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface/90'
                 }`}
               >
                 Past
@@ -222,14 +222,14 @@ export default function EventManagementPage(): React.ReactElement {
 
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
                 <input
                   type="text"
                   placeholder="Search by title..."
                   aria-label="Search by title"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
             </div>
@@ -238,77 +238,77 @@ export default function EventManagementPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+            <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
           </div>
         ) : events.length === 0 ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 text-center">
-            <Calendar className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 text-center">
+            <Calendar className="w-12 h-12 text-brand-dark/70 dark:text-brand-cream/70 mx-auto mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
               {searchQuery ? 'No events found matching your search' : 'No events found'}
             </p>
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl overflow-hidden">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full" aria-label="Events management">
-                <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                <thead className="bg-brand-cream dark:bg-brand-surface">
                   <tr>
-                    <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th scope="col" className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Title
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Date & Time
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Location
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Category
                     </th>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Status
                     </th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                   {events.map((event) => {
                     const status = getEventStatus(event)
                     return (
                       <tr
                         key={event.id}
-                        className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+                        className="hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors"
                       >
                         <td className="px-4 py-3">
                           <div>
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            <p className="font-medium text-brand-dark dark:text-brand-cream">
                               {event.title}
                             </p>
                             {event.registration_required && (
                               <div className="flex items-center gap-2 mt-1">
-                                <Users className="w-3 h-3 text-lsc-dark/70 dark:text-lsc-cream/80" />
-                                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                                <Users className="w-3 h-3 text-brand-dark/70 dark:text-brand-cream/80" />
+                                <span className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                                   {event.registration_count}{event.max_attendees ? `/${event.max_attendees}` : ''} registered
                                 </span>
                               </div>
                             )}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                           <div className="flex items-center gap-2">
                             <Calendar className="w-4 h-4" />
                             {formatDateTime(event.start_time)}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                           <div className="flex items-center gap-2">
                             <MapPin className="w-4 h-4" />
                             {event.location || 'TBD'}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                           {event.category || '-'}
                         </td>
                         <td className="px-4 py-3">
@@ -322,7 +322,7 @@ export default function EventManagementPage(): React.ReactElement {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => handleEdit(event)}
-                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 rounded-xl transition-colors"
+                              className="p-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface/90 rounded-xl transition-colors"
                               aria-label={`Edit ${event.title}`}
                             >
                               <Edit2 className="w-4 h-4" />
@@ -348,17 +348,17 @@ export default function EventManagementPage(): React.ReactElement {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
-            <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 sticky top-0 bg-lsc-white dark:bg-earth-800 z-10">
-              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
+            <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700 sticky top-0 bg-brand-white dark:bg-earth-800 z-10">
+              <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
                 {editingEvent ? 'Edit Event' : 'Create New Event'}
               </h2>
               <button
                 onClick={handleCloseModal}
-                className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+                className="p-1 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors"
                 aria-label="Close modal"
               >
-                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
               </button>
             </div>
             <div className="p-4">
@@ -389,19 +389,19 @@ export default function EventManagementPage(): React.ReactElement {
 
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
             <div className="p-6">
-              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 Delete Event
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                 Are you sure you want to delete "{showDeleteConfirm.title}"? This action cannot be undone.
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowDeleteConfirm(null)}
                   disabled={deleteMutation.isPending}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>

@@ -100,10 +100,10 @@ function DeadlineCalculator() {
     <div className="space-y-6">
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
         <div className="flex items-start gap-3">
-          <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+          <Info className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-earth-800 dark:text-lsc-orange-light/80 text-sm">How this works</p>
-            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
+            <p className="font-semibold text-earth-800 dark:text-brand-accent-light/80 text-sm">How this works</p>
+            <p className="text-sm text-brand-accent dark:text-brand-accent-light mt-1">
               Select a deadline rule and enter your start date (e.g., the date you were served, the incident date, or the date of a court order).
               The calculator accounts for weekends, court holidays, and jurisdiction-specific rules.
             </p>
@@ -111,13 +111,13 @@ function DeadlineCalculator() {
         </div>
       </div>
 
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-5">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 space-y-5">
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+          <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
             Select Deadline Rule *
           </label>
           {rulesLoading ? (
-            <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
               Loading rules...
             </div>
@@ -125,7 +125,7 @@ function DeadlineCalculator() {
             <select
               value={form.rule_id}
               onChange={e => setForm(f => ({ ...f, rule_id: e.target.value, rule_slug: '' }))}
-              className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
             >
               <option value="">{t('legalCalculators.selectADeadlineType')}</option>
               {rules?.map(rule => (
@@ -144,10 +144,10 @@ function DeadlineCalculator() {
             const selectedRule = rules.find(r => r.id === Number(form.rule_id))
             if (!selectedRule) return null
             return (
-              <div className="bg-lsc-cream dark:bg-earth-900/50 rounded-xl p-4 text-sm">
-                <p className="font-medium text-lsc-dark dark:text-earth-50 mb-2">{selectedRule.name}</p>
-                {selectedRule.description && <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">{selectedRule.description}</p>}
-                <div className="grid grid-cols-2 gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="bg-brand-cream dark:bg-earth-900/50 rounded-xl p-4 text-sm">
+                <p className="font-medium text-brand-dark dark:text-earth-50 mb-2">{selectedRule.name}</p>
+                {selectedRule.description && <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-2">{selectedRule.description}</p>}
+                <div className="grid grid-cols-2 gap-2 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                   <span>Days: {selectedRule.days}</span>
                   <span>Type: {selectedRule.use_business_days ? 'Business days' : 'Calendar days'}</span>
                   {selectedRule.exclude_holidays && <span>Excludes holidays</span>}
@@ -159,19 +159,19 @@ function DeadlineCalculator() {
         )}
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+          <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
             Start Date *
           </label>
           <input
             type="date"
             value={form.start_date}
             onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))}
-            className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+            className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+          <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
             Notes (optional)
           </label>
           <input
@@ -179,7 +179,7 @@ function DeadlineCalculator() {
             value={form.user_notes}
             onChange={e => setForm(f => ({ ...f, user_notes: e.target.value }))}
             placeholder="e.g., Served on Jan 15, Case No. 12345"
-            className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+            className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
           />
         </div>
 
@@ -189,15 +189,15 @@ function DeadlineCalculator() {
               type="checkbox"
               checked={form.enable_reminders}
               onChange={e => setForm(f => ({ ...f, enable_reminders: e.target.checked }))}
-              className="w-4 h-4 accent-lsc-orange"
+              className="w-4 h-4 accent-brand-accent"
             />
-            <span className="text-sm text-lsc-dark dark:text-earth-50">{t('legalCalculators.emailMeRemindersBeforeThe')}</span>
+            <span className="text-sm text-brand-dark dark:text-earth-50">{t('legalCalculators.emailMeRemindersBeforeThe')}</span>
           </label>
         </div>
 
         {form.enable_reminders && (
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
               Email Address
             </label>
             <input
@@ -205,7 +205,7 @@ function DeadlineCalculator() {
               value={form.reminder_email}
               onChange={e => setForm(f => ({ ...f, reminder_email: e.target.value }))}
               placeholder="your@email.com"
-              className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
             />
           </div>
         )}
@@ -213,7 +213,7 @@ function DeadlineCalculator() {
         <button
           onClick={() => calcMutation.mutate()}
           disabled={!form.rule_id || !form.start_date || calcMutation.isPending}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-3 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 font-medium disabled:opacity-50"
         >
           {calcMutation.isPending ? (
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -226,24 +226,24 @@ function DeadlineCalculator() {
 
       {/* Result */}
       {result && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="text-base font-semibold text-lsc-dark dark:text-earth-50 mb-5">Your Deadline</h3>
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+          <h3 className="text-base font-semibold text-brand-dark dark:text-earth-50 mb-5">Your Deadline</h3>
 
           <div className="grid sm:grid-cols-3 gap-4 mb-6">
-            <div className="bg-lsc-cream dark:bg-earth-900/50 rounded-xl p-4 text-center">
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Start Date</p>
-              <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.start_date)}</p>
+            <div className="bg-brand-cream dark:bg-earth-900/50 rounded-xl p-4 text-center">
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 mb-1">Start Date</p>
+              <p className="font-semibold text-brand-dark dark:text-earth-50">{formatDate(result.start_date)}</p>
             </div>
-            <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-4 text-center">
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Deadline</p>
-              <p className="font-semibold text-lsc-dark dark:text-earth-50">{formatDate(result.deadline_date)}</p>
+            <div className="bg-brand-accent/10 dark:bg-brand-accent/20 rounded-xl p-4 text-center">
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 mb-1">Deadline</p>
+              <p className="font-semibold text-brand-dark dark:text-earth-50">{formatDate(result.deadline_date)}</p>
             </div>
             <div className={`rounded-xl p-4 text-center ${result.days_until_deadline < 0 ? 'bg-red-50 dark:bg-red-900/20' : result.days_until_deadline <= 7 ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-green-50 dark:bg-green-900/20'}`}>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Days Until Deadline</p>
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 mb-1">Days Until Deadline</p>
               <p className={`text-2xl font-bold ${getDaysClass(result.days_until_deadline)}`}>
                 {result.days_until_deadline < 0 ? 'PASSED' : result.days_until_deadline}
               </p>
-              {result.days_until_deadline >= 0 && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">days remaining</p>}
+              {result.days_until_deadline >= 0 && <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">days remaining</p>}
             </div>
           </div>
 
@@ -261,10 +261,10 @@ function DeadlineCalculator() {
 
           {result.warning_dates && result.warning_dates.length > 0 && (
             <div>
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Reminder Dates</p>
+              <p className="text-sm font-medium text-brand-dark dark:text-earth-50 mb-2">Reminder Dates</p>
               <div className="space-y-2">
                 {result.warning_dates.map(date => (
-                  <div key={date} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div key={date} className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     <Calendar className="w-4 h-4 text-amber-500" />
                     {formatDate(date)}
                   </div>
@@ -274,8 +274,8 @@ function DeadlineCalculator() {
           )}
 
           {result.user_notes && (
-            <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Notes: {result.user_notes}</p>
+            <div className="mt-4 pt-4 border-t border-brand-border dark:border-earth-700">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Notes: {result.user_notes}</p>
             </div>
           )}
         </div>
@@ -348,9 +348,9 @@ function FeeWaiverCalculator() {
         </div>
       </div>
 
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-5">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 space-y-5">
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+          <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
             Jurisdiction / State *
           </label>
           <input
@@ -358,13 +358,13 @@ function FeeWaiverCalculator() {
             value={form.jurisdiction}
             onChange={e => setForm(f => ({ ...f, jurisdiction: e.target.value }))}
             placeholder="e.g., California, San Francisco County"
-            className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+            className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
           />
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
               Household Size *
             </label>
             <input
@@ -373,30 +373,30 @@ function FeeWaiverCalculator() {
               onChange={e => setForm(f => ({ ...f, household_size: Number(e.target.value) }))}
               min={1}
               max={20}
-              className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
             />
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">{t('legalCalculators.includeYourselfAndDependents')}</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">{t('legalCalculators.includeYourselfAndDependents')}</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
               Annual Household Income *
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/80">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-dark/70 dark:text-brand-cream/80">$</span>
               <input
                 type="number"
                 value={form.annual_income}
                 onChange={e => setForm(f => ({ ...f, annual_income: Number(e.target.value) }))}
                 min={0}
-                className="w-full pl-7 pr-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                className="w-full pl-7 pr-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               />
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">{t('legalCalculators.grossIncomeBeforeTaxes')}</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">{t('legalCalculators.grossIncomeBeforeTaxes')}</p>
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-2">
             Do you receive any of these public benefits?
           </label>
           <div className="grid sm:grid-cols-2 gap-2">
@@ -406,9 +406,9 @@ function FeeWaiverCalculator() {
                   type="checkbox"
                   checked={form.receives_public_benefits.includes(option.value)}
                   onChange={() => toggleBenefit(option.value)}
-                  className="w-4 h-4 accent-lsc-orange"
+                  className="w-4 h-4 accent-brand-accent"
                 />
-                <span className="text-sm text-lsc-dark dark:text-earth-50">{option.label}</span>
+                <span className="text-sm text-brand-dark dark:text-earth-50">{option.label}</span>
               </label>
             ))}
           </div>
@@ -417,7 +417,7 @@ function FeeWaiverCalculator() {
         <button
           onClick={() => checkMutation.mutate()}
           disabled={!form.jurisdiction || checkMutation.isPending}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-3 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 font-medium disabled:opacity-50"
         >
           {checkMutation.isPending ? (
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -430,7 +430,7 @@ function FeeWaiverCalculator() {
 
       {/* Result */}
       {result && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-5">
             {result.is_eligible ? (
               <CheckCircle className="w-7 h-7 text-green-600 dark:text-green-400" />
@@ -438,10 +438,10 @@ function FeeWaiverCalculator() {
               <XCircle className="w-7 h-7 text-red-500 dark:text-red-400" />
             )}
             <div>
-              <h3 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
+              <h3 className="text-base font-semibold text-brand-dark dark:text-earth-50">
                 {result.is_eligible ? 'You May Qualify for a Fee Waiver' : 'You May Not Qualify for a Full Fee Waiver'}
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{result.eligibility_reason}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{result.eligibility_reason}</p>
             </div>
           </div>
 
@@ -455,7 +455,7 @@ function FeeWaiverCalculator() {
 
           {result.partial_waiver_available && (
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-3 mb-4">
-              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-sm text-brand-accent dark:text-brand-accent-light">
                 A partial fee waiver may be available even if you don't qualify for a full waiver.
               </p>
             </div>
@@ -463,11 +463,11 @@ function FeeWaiverCalculator() {
 
           {result.required_documentation && result.required_documentation.length > 0 && (
             <div className="mb-4">
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Required Documentation</p>
+              <p className="text-sm font-medium text-brand-dark dark:text-earth-50 mb-2">Required Documentation</p>
               <ul className="space-y-1">
                 {result.required_documentation.map((doc, idx) => (
-                  <li key={idx} className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                    <ChevronRight className="w-4 h-4 text-lsc-orange flex-shrink-0" />
+                  <li key={idx} className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
+                    <ChevronRight className="w-4 h-4 text-brand-accent flex-shrink-0" />
                     {doc}
                   </li>
                 ))}
@@ -477,11 +477,11 @@ function FeeWaiverCalculator() {
 
           {result.next_steps && result.next_steps.length > 0 && (
             <div>
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Next Steps</p>
+              <p className="text-sm font-medium text-brand-dark dark:text-earth-50 mb-2">Next Steps</p>
               <ul className="space-y-1">
                 {result.next_steps.map((step, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                    <span className="w-5 h-5 bg-lsc-orange text-white rounded-full flex items-center justify-center text-xs flex-shrink-0 mt-0.5">{idx + 1}</span>
+                  <li key={idx} className="flex items-start gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
+                    <span className="w-5 h-5 bg-brand-accent text-white rounded-full flex items-center justify-center text-xs flex-shrink-0 mt-0.5">{idx + 1}</span>
                     {step}
                   </li>
                 ))}
@@ -490,11 +490,11 @@ function FeeWaiverCalculator() {
           )}
 
           {result.form_title && (
-            <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+            <div className="mt-4 pt-4 border-t border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-lsc-orange" />
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  Applicable form: <span className="font-medium text-lsc-dark dark:text-earth-50">{result.form_title}</span>
+                <FileText className="w-4 h-4 text-brand-accent" />
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
+                  Applicable form: <span className="font-medium text-brand-dark dark:text-earth-50">{result.form_title}</span>
                 </span>
               </div>
             </div>
@@ -565,9 +565,9 @@ function ExpungementCalculator() {
         </div>
       </div>
 
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-5">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 space-y-5">
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+          <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
             Jurisdiction / State *
           </label>
           <input
@@ -575,18 +575,18 @@ function ExpungementCalculator() {
             value={form.jurisdiction}
             onChange={e => setForm(f => ({ ...f, jurisdiction: e.target.value }))}
             placeholder="e.g., California, Texas"
-            className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+            className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+          <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
             Offense Category *
           </label>
           <select
             value={form.offense_category}
             onChange={e => setForm(f => ({ ...f, offense_category: e.target.value }))}
-            className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+            className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
           >
             <option value="">Select offense type...</option>
             {offenseCategories.map(cat => (
@@ -596,7 +596,7 @@ function ExpungementCalculator() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+          <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
             Offense Description (optional)
           </label>
           <input
@@ -604,40 +604,40 @@ function ExpungementCalculator() {
             value={form.offense_type}
             onChange={e => setForm(f => ({ ...f, offense_type: e.target.value }))}
             placeholder="e.g., petty theft, drug possession, DUI"
-            className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+            className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
           />
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
               Conviction Date *
             </label>
             <input
               type="date"
               value={form.conviction_date}
               onChange={e => setForm(f => ({ ...f, conviction_date: e.target.value }))}
-              className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
               Sentence Completion Date (if applicable)
             </label>
             <input
               type="date"
               value={form.sentence_completed_date}
               onChange={e => setForm(f => ({ ...f, sentence_completed_date: e.target.value }))}
-              className="w-full px-3 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
             />
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">Include probation completion</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">Include probation completion</p>
           </div>
         </div>
 
         <button
           onClick={() => checkMutation.mutate()}
           disabled={!form.jurisdiction || !form.offense_category || !form.conviction_date || checkMutation.isPending}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-6 py-3 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 font-medium disabled:opacity-50"
         >
           {checkMutation.isPending ? (
             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -650,7 +650,7 @@ function ExpungementCalculator() {
 
       {/* Result */}
       {result && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-5">
             {result.is_eligible ? (
               <CheckCircle className="w-7 h-7 text-green-600 dark:text-green-400" />
@@ -658,10 +658,10 @@ function ExpungementCalculator() {
               <XCircle className="w-7 h-7 text-red-500 dark:text-red-400" />
             )}
             <div>
-              <h3 className="text-base font-semibold text-lsc-dark dark:text-earth-50">
+              <h3 className="text-base font-semibold text-brand-dark dark:text-earth-50">
                 {result.is_eligible ? 'You May Be Eligible for Expungement' : 'You May Not Currently Be Eligible'}
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{result.eligibility_notes}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{result.eligibility_notes}</p>
             </div>
           </div>
 
@@ -675,10 +675,10 @@ function ExpungementCalculator() {
 
           {result.requirements && result.requirements.length > 0 && (
             <div className="mb-4">
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Requirements</p>
+              <p className="text-sm font-medium text-brand-dark dark:text-earth-50 mb-2">Requirements</p>
               <ul className="space-y-1">
                 {result.requirements.map((req, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <li key={idx} className="flex items-start gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
                     {req}
                   </li>
@@ -689,10 +689,10 @@ function ExpungementCalculator() {
 
           {result.exclusions && result.exclusions.length > 0 && (
             <div className="mb-4">
-              <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Potential Exclusions</p>
+              <p className="text-sm font-medium text-brand-dark dark:text-earth-50 mb-2">Potential Exclusions</p>
               <ul className="space-y-1">
                 {result.exclusions.map((excl, idx) => (
-                  <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <li key={idx} className="flex items-start gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     <XCircle className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0 mt-0.5" />
                     {excl}
                   </li>
@@ -702,34 +702,34 @@ function ExpungementCalculator() {
           )}
 
           {(result.estimated_timeline || result.estimated_cost !== null) && (
-            <div className="grid sm:grid-cols-2 gap-4 mb-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+            <div className="grid sm:grid-cols-2 gap-4 mb-4 pt-4 border-t border-brand-border dark:border-earth-700">
               {result.estimated_timeline && (
                 <div>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Estimated Timeline</p>
-                  <p className="text-sm font-medium text-lsc-dark dark:text-earth-50">{result.estimated_timeline}</p>
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mb-1">Estimated Timeline</p>
+                  <p className="text-sm font-medium text-brand-dark dark:text-earth-50">{result.estimated_timeline}</p>
                 </div>
               )}
               {result.estimated_cost !== null && result.estimated_cost !== undefined && (
                 <div>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Estimated Cost</p>
-                  <p className="text-sm font-medium text-lsc-dark dark:text-earth-50">${result.estimated_cost}</p>
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mb-1">Estimated Cost</p>
+                  <p className="text-sm font-medium text-brand-dark dark:text-earth-50">${result.estimated_cost}</p>
                 </div>
               )}
             </div>
           )}
 
           {/* Help Links */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
             <a
               href="/legal"
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 text-sm font-medium"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 text-sm font-medium"
             >
               <Scale className="w-4 h-4" />
               Find Legal Aid
             </a>
             <a
               href="/legal/wizard"
-              className="flex items-center gap-2 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-earth-50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm font-medium"
+              className="flex items-center gap-2 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-earth-50 rounded-xl hover:bg-brand-cream dark:hover:bg-earth-700 text-sm font-medium"
             >
               <FileText className="w-4 h-4" />
               Find Expungement Forms
@@ -762,19 +762,19 @@ export default function LegalCalculatorsPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-4xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Calculator className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+              <Calculator className="w-7 h-7 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-earth-50">
                 Legal Calculators
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mt-1">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm mt-1">
                 Free tools to help you understand deadlines, fees, and eligibility
               </p>
             </div>
@@ -806,17 +806,17 @@ export default function LegalCalculatorsPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`text-left p-4 rounded-xl border-2 transition-all ${
                 activeTab === tab.id
-                  ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                  : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                  ? 'border-brand-accent bg-brand-accent/5 dark:bg-brand-accent/10'
+                  : 'border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 hover:border-brand-accent/50'
               }`}
             >
-              <div className={`mb-2 ${activeTab === tab.id ? 'text-lsc-orange' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+              <div className={`mb-2 ${activeTab === tab.id ? 'text-brand-accent' : 'text-brand-dark/70 dark:text-brand-cream/80'}`}>
                 {tab.icon}
               </div>
-              <p className={`font-semibold text-sm mb-1 ${activeTab === tab.id ? 'text-lsc-orange' : 'text-lsc-dark dark:text-earth-50'}`}>
+              <p className={`font-semibold text-sm mb-1 ${activeTab === tab.id ? 'text-brand-accent' : 'text-brand-dark dark:text-earth-50'}`}>
                 {tab.label}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{tab.description}</p>
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">{tab.description}</p>
             </button>
           ))}
         </div>
@@ -829,8 +829,8 @@ export default function LegalCalculatorsPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap flex-shrink-0 border ${
                 activeTab === tab.id
-                  ? 'bg-lsc-orange text-white border-lsc-orange'
-                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700'
+                  ? 'bg-brand-accent text-white border-brand-accent'
+                  : 'bg-brand-white dark:bg-earth-800 text-brand-dark/70 dark:text-brand-cream/80 border-brand-border dark:border-earth-700'
               }`}
             >
               {tab.icon}
@@ -843,18 +843,18 @@ export default function LegalCalculatorsPage(): React.ReactElement {
         {TAB_CONTENT[activeTab]}
 
         {/* Bottom Links */}
-        <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
-          <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-3">More Legal Resources</p>
+        <div className="mt-8 pt-6 border-t border-brand-border dark:border-earth-700">
+          <p className="text-sm font-medium text-brand-dark dark:text-earth-50 mb-3">More Legal Resources</p>
           <div className="flex flex-wrap gap-3">
-            <a href="/legal" className="flex items-center gap-1.5 text-sm text-lsc-orange hover:underline">
+            <a href="/legal" className="flex items-center gap-1.5 text-sm text-brand-accent hover:underline">
               <Scale className="w-4 h-4" />
               Legal Resource Center
             </a>
-            <a href="/legal/wizard" className="flex items-center gap-1.5 text-sm text-lsc-orange hover:underline">
+            <a href="/legal/wizard" className="flex items-center gap-1.5 text-sm text-brand-accent hover:underline">
               <FileText className="w-4 h-4" />
               Document Wizard
             </a>
-            <a href="/legal?tab=clinics" className="flex items-center gap-1.5 text-sm text-lsc-orange hover:underline">
+            <a href="/legal?tab=clinics" className="flex items-center gap-1.5 text-sm text-brand-accent hover:underline">
               <Calendar className="w-4 h-4" />
               Free Legal Clinics
             </a>

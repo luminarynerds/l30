@@ -66,7 +66,7 @@ export function DeduplicationIndicator({
           <summary
             className={clsx(
               'cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg font-medium text-sm transition-colors',
-              'focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange',
+              'focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent',
               'hover:opacity-80',
               confidenceColor.bg,
               confidenceColor.text

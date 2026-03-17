@@ -15,7 +15,7 @@ interface I18nContextType {
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined)
 
-const STORAGE_KEY = 'lsc-language-preference'
+const STORAGE_KEY = 'l30-language-preference'
 
 /**
  * Get the initial language from localStorage or browser settings

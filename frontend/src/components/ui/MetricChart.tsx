@@ -44,7 +44,7 @@ export function MetricChart({
   return (
     <div className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-earth-200 dark:border-earth-700 ${className}`}>
       <div className="flex items-center gap-2 mb-4">
-        {Icon && <Icon className="w-5 h-5 text-lsc-orange" />}
+        {Icon && <Icon className="w-5 h-5 text-brand-accent" />}
         <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100">{title}</h3>
       </div>
       <ResponsiveContainer width="100%" height={height}>

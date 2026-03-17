@@ -96,22 +96,22 @@ export default function DocumentVersionHistory({
         {/* Header */}
         <div className="border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
-            <History className="w-5 h-5 text-lsc-orange" />
+            <History className="w-5 h-5 text-brand-accent" />
             <div>
-              <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream">
                 Version History
               </h2>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
                 {documentTitle}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
             aria-label="Close version history"
           >
-            <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+            <X className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
           </button>
         </div>
 
@@ -120,7 +120,7 @@ export default function DocumentVersionHistory({
           {canCreate && (
             <button
               onClick={() => setShowNewVersionForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors text-sm"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors text-sm"
             >
               <Plus className="w-4 h-4" />
               Add New Version
@@ -144,12 +144,12 @@ export default function DocumentVersionHistory({
 
           {loading ? (
             <div className="flex items-center justify-center py-10">
-              <Loader2 className="w-6 h-6 text-lsc-orange motion-safe:animate-spin" />
+              <Loader2 className="w-6 h-6 text-brand-accent motion-safe:animate-spin" />
             </div>
           ) : versions.length === 0 ? (
             <div className="text-center py-10">
-              <History className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-3" />
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
+              <History className="w-10 h-10 text-brand-dark/20 dark:text-brand-cream/20 mx-auto mb-3" />
+              <p className="text-brand-dark/60 dark:text-brand-cream/70 text-sm">
                 No versions recorded yet.
               </p>
             </div>
@@ -162,17 +162,17 @@ export default function DocumentVersionHistory({
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <span className="text-sm font-semibold text-brand-dark dark:text-brand-cream">
                         Version {version.version_number}
                       </span>
                       {version.file_type && (
-                        <span className="px-1.5 py-0.5 text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded">
+                        <span className="px-1.5 py-0.5 text-xs bg-brand-cream dark:bg-earth-700 text-brand-dark/70 dark:text-brand-cream/70 rounded">
                           {version.file_type}
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mb-1">
                       {formatDate(version.created_at)}
                       {version.file_size && (
                         <span className="ml-2">&bull; {formatFileSize(version.file_size)}</span>
@@ -180,7 +180,7 @@ export default function DocumentVersionHistory({
                     </p>
 
                     {version.change_notes && (
-                      <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
+                      <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 mt-1">
                         {version.change_notes}
                       </p>
                     )}
@@ -191,7 +191,7 @@ export default function DocumentVersionHistory({
                     className="flex-shrink-0 p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                     aria-label={`Download version ${version.version_number}`}
                   >
-                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                    <Download className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
                   </button>
                 </div>
               ))}
@@ -252,13 +252,13 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
   }
 
   return (
-    <div className="border border-earth-200 dark:border-earth-700 rounded-lg p-4 bg-lsc-cream/30 dark:bg-earth-700/30">
-      <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+    <div className="border border-earth-200 dark:border-earth-700 rounded-lg p-4 bg-brand-cream/30 dark:bg-earth-700/30">
+      <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream mb-3">
         Add New Version
       </h3>
       <form onSubmit={handleSubmit} className="space-y-3">
         <div>
-          <label className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+          <label className="block text-xs font-medium text-brand-dark dark:text-brand-cream mb-1">
             File URL / Path *
           </label>
           <input
@@ -269,7 +269,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
             disabled={loading}
             className={`w-full px-3 py-2 text-sm rounded-lg border ${
               errors.file_url ? 'border-red-500' : 'border-earth-200 dark:border-earth-700'
-            } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream`}
+            } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream`}
             placeholder="/documents/board/2026/document-v2.pdf"
           />
           {errors.file_url && (
@@ -279,7 +279,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-xs font-medium text-brand-dark dark:text-brand-cream mb-1">
               File Type
             </label>
             <input
@@ -288,12 +288,12 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
               value={formData.file_type ?? ''}
               onChange={handleChange}
               disabled={loading}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               placeholder="application/pdf"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-xs font-medium text-brand-dark dark:text-brand-cream mb-1">
               File Size (bytes)
             </label>
             <input
@@ -307,14 +307,14 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
                 }))
               }
               disabled={loading}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               placeholder="1024000"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+          <label className="block text-xs font-medium text-brand-dark dark:text-brand-cream mb-1">
             Change Notes
           </label>
           <textarea
@@ -323,7 +323,7 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
             onChange={handleChange}
             disabled={loading}
             rows={2}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream resize-none"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream resize-none"
             placeholder={t('components.board.documentVersionHistory.describeWhatChangedInThis')}
           />
         </div>
@@ -333,14 +333,14 @@ function NewVersionForm({ onSubmit, onCancel, loading }: NewVersionFormProps): R
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="flex-1 px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
+            className="flex-1 px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
           >
             {loading && <Loader2 className="w-3 h-3 motion-safe:animate-spin" />}
             Save Version

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CRUD Coverage Analyzer for LSC (Little Schitt Creek Library System).
+"""CRUD Coverage Analyzer for L30 Library System.
 
 Parses SQLAlchemy models and FastAPI routers to generate a coverage matrix
 showing which CRUD operations (List, Get, Create, Update, Delete) exist

@@ -380,7 +380,7 @@ export default function ReadingBundleDistributionPage() {
                               dist.status === 'returned'
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                                 : dist.status === 'distributed'
-                                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80'
+                                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-brand-accent-light/80'
                                   : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                             }`}
                           >

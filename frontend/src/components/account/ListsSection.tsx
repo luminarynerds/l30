@@ -135,7 +135,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
         <div className="flex items-center gap-4 mb-6">
           <button
             onClick={handleBackToLists}
-            className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
+            className="flex items-center gap-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
             Back to Lists
@@ -143,13 +143,13 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
         </div>
 
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             {viewingList.name}
           </h2>
           {viewingList.description && (
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{viewingList.description}</p>
+            <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-1">{viewingList.description}</p>
           )}
-          <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="flex items-center gap-4 mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
             <span>{viewingList.item_count} {viewingList.item_count === 1 ? 'item' : 'items'}</span>
             <span>Created: {formatDate(viewingList.created_at)}</span>
           </div>
@@ -158,8 +158,8 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
         {viewingList.items.length === 0 ? (
           <div className="text-center py-12">
             <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{'This list is empty'}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">{'This list is empty'}</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               Browse the catalog to add items to this list
             </p>
           </div>
@@ -172,15 +172,15 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                       {item.catalog_item.title}
                     </h3>
                     {item.catalog_item.author && (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mt-1">
                         by {item.catalog_item.author}
                       </p>
                     )}
-                    <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <div className="flex items-center gap-4 mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {item.catalog_item.item_type && (
                         <span className="capitalize">{item.catalog_item.item_type}</span>
                       )}
@@ -190,7 +190,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                   <div className="flex items-center gap-2 ml-4">
                     <a
                       href={`/catalog/${item.catalog_item_id}`}
-                      className="px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors flex items-center gap-1"
+                      className="px-3 py-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream transition-colors flex items-center gap-1"
                     >
                       <ExternalLink className="w-4 h-4" />
                       View
@@ -243,14 +243,14 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
           My Reading Lists
         </h2>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowCreateForm(true)}
             disabled={showCreateForm || creating}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors disabled:opacity-50"
           >
             <Plus className="w-5 h-5" />
             Create List
@@ -258,7 +258,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
           <button
             onClick={onRefresh}
             disabled={loading}
-            className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-3 py-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
             Refresh
@@ -268,15 +268,15 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
 
       {/* Create List Form */}
       {showCreateForm && (
-        <div className="mb-6 p-6 rounded-xl border-2 border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10">
+        <div className="mb-6 p-6 rounded-xl border-2 border-brand-accent/30 bg-brand-accent/5 dark:bg-brand-accent/10">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream text-lg">
               Create New List
             </h3>
             <button
               onClick={handleCancelCreate}
               disabled={creating}
-              className="text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+              className="text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream transition-colors disabled:opacity-50"
             >
               <X className="w-5 h-5" />
             </button>
@@ -285,7 +285,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
             <div>
               <label
                 htmlFor="list-name"
-                className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1"
               >
                 List Name <span className="text-red-500">*</span>
               </label>
@@ -298,15 +298,15 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 maxLength={200}
                 required
                 disabled={creating}
-                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50"
               />
             </div>
             <div>
               <label
                 htmlFor="list-description"
-                className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1"
               >
-                Description <span className="text-lsc-dark/70 dark:text-lsc-cream/70">(optional)</span>
+                Description <span className="text-brand-dark/70 dark:text-brand-cream/70">(optional)</span>
               </label>
               <textarea
                 id="list-description"
@@ -315,14 +315,14 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 placeholder={'What is this list about?'}
                 rows={2}
                 disabled={creating}
-                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 resize-none"
+                className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50 resize-none"
               />
             </div>
             <div className="flex items-center gap-3">
               <button
                 type="submit"
                 disabled={creating || !newListName.trim()}
-                className="flex items-center gap-2 px-6 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-6 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors disabled:opacity-50"
               >
                 {creating ? (
                   <>
@@ -340,7 +340,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                 type="button"
                 onClick={handleCancelCreate}
                 disabled={creating}
-                className="px-4 py-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -352,19 +352,19 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
       {/* Loading list details overlay */}
       {loadingList && (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
         </div>
       )}
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
         </div>
       ) : lists.length === 0 ? (
         <div className="text-center py-12">
           <List className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{'No reading lists yet'}</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">{'No reading lists yet'}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
             Create your first list to start organizing your reading!
           </p>
         </div>
@@ -379,7 +379,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream text-lg">
                       {list.name}
                     </h3>
                     {list.is_public ? (
@@ -388,16 +388,16 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                         Public
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream text-xs font-medium">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-earth-200 dark:bg-earth-700 text-brand-dark dark:text-brand-cream text-xs font-medium">
                         <Lock className="w-3 h-3" />
                         Private
                       </span>
                     )}
                   </div>
                   {list.description && (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{list.description}</p>
+                    <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mt-1">{list.description}</p>
                   )}
-                  <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-4 mt-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     <div className="flex items-center gap-1">
                       <Book className="w-4 h-4" />
                       <span>
@@ -419,7 +419,7 @@ export const ListsSection: React.FC<ListsSectionProps> = ({
                       }}
                       disabled={togglingPrivacy === list.id}
                       title={list.is_public ? 'Make private' : 'Make public'}
-                      className="px-3 py-2 bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30 dark:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 rounded-xl transition-colors disabled:opacity-50 flex items-center gap-1"
+                      className="px-3 py-2 bg-brand-accent/20 text-brand-accent hover:bg-brand-accent/30 dark:bg-brand-accent/10 dark:hover:bg-brand-accent/20 rounded-xl transition-colors disabled:opacity-50 flex items-center gap-1"
                     >
                       {togglingPrivacy === list.id ? (
                         <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

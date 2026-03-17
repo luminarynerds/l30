@@ -113,7 +113,7 @@ export function AvailabilityCalendar({
                 <div
                   className={`text-center p-2 rounded-lg ${
                     isToday(date)
-                      ? 'bg-earth-100 dark:bg-earth-800/20 border border-lsc-orange/50'
+                      ? 'bg-earth-100 dark:bg-earth-800/20 border border-brand-accent/50'
                       : 'bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700'
                   }`}
                 >
@@ -172,7 +172,7 @@ export function AvailabilityCalendar({
               <span>Fully Booked</span>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-4 h-4 rounded bg-earth-100 dark:bg-earth-800/30 border border-lsc-orange/50" />
+              <div className="w-4 h-4 rounded bg-earth-100 dark:bg-earth-800/30 border border-brand-accent/50" />
               <span>Today</span>
             </div>
           </div>

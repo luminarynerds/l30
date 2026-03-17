@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.gamification import Achievement, UserAchievement
@@ -43,6 +44,7 @@ router = APIRouter(
     tags=["reading"],
     dependencies=[Depends(require_gamification_enabled)],
 )
+settings = get_settings()
 
 
 # Reading badge definitions
@@ -642,7 +644,7 @@ async def verify_reading_report(
         "teacher_name": export.teacher_name,
         "school_name": export.school_name,
         "generated_at": export.created_at.isoformat(),
-        "message": "This reading report was verified by Bébé Memorial Library.",
+        "message": f"This reading report was verified by {settings.library_full_name}.",
     }
 
 

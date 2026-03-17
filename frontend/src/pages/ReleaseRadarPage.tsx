@@ -88,7 +88,7 @@ const getDaysLabel = (days: number | null): string => {
 
 const getAgeIcon = (rating: string) => {
   if (rating === "child") return <Baby aria-hidden="true" className="w-4 h-4 text-green-600" />
-  if (rating === "teen") return <User aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+  if (rating === "teen") return <User aria-hidden="true" className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
   return null
 }
 
@@ -212,16 +212,16 @@ export default function ReleaseRadarPage(): React.ReactElement {
   /* Sub-component: Skeleton Loader for Release Cards */
   const ReleaseSkeleton = () => (
     <div className="relative pl-16 pb-8 animate-pulse">
-      <div className="absolute left-4 w-5 h-5 rounded-full bg-lsc-cream dark:bg-lsc-brown" />
-      <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4 flex gap-4">
-        <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex-shrink-0" />
+      <div className="absolute left-4 w-5 h-5 rounded-full bg-brand-cream dark:bg-brand-surface" />
+      <div className="bg-brand-cream dark:bg-brand-surface/30 rounded-xl p-4 flex gap-4">
+        <div className="w-20 h-28 bg-brand-cream dark:bg-brand-surface rounded-xl flex-shrink-0" />
         <div className="flex-1 space-y-3">
-          <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded w-3/4" />
-          <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded w-1/2" />
-          <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded w-2/3" />
+          <div className="h-4 bg-brand-cream dark:bg-brand-surface rounded w-3/4" />
+          <div className="h-3 bg-brand-cream dark:bg-brand-surface rounded w-1/2" />
+          <div className="h-3 bg-brand-cream dark:bg-brand-surface rounded w-2/3" />
           <div className="flex gap-2 pt-2">
-            <div className="h-5 bg-lsc-cream dark:bg-lsc-brown rounded-full w-20" />
-            <div className="h-5 bg-lsc-cream dark:bg-lsc-brown rounded-full w-24" />
+            <div className="h-5 bg-brand-cream dark:bg-brand-surface rounded-full w-20" />
+            <div className="h-5 bg-brand-cream dark:bg-brand-surface rounded-full w-24" />
           </div>
         </div>
       </div>
@@ -230,16 +230,16 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
   /* Sub-component: Skeleton Loader for Author Cards */
   const AuthorCardSkeleton = () => (
-    <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4 animate-pulse">
+    <div className="bg-brand-cream dark:bg-brand-surface/30 rounded-xl p-4 animate-pulse">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-brown" />
+          <div className="w-12 h-12 rounded-full bg-brand-cream dark:bg-brand-surface" />
           <div className="space-y-2">
-            <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded w-24" />
-            <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded w-20" />
+            <div className="h-4 bg-brand-cream dark:bg-brand-surface rounded w-24" />
+            <div className="h-3 bg-brand-cream dark:bg-brand-surface rounded w-20" />
           </div>
         </div>
-        <div className="w-8 h-8 bg-lsc-cream dark:bg-lsc-brown rounded" />
+        <div className="w-8 h-8 bg-brand-cream dark:bg-brand-surface rounded" />
       </div>
     </div>
   )
@@ -253,8 +253,8 @@ export default function ReleaseRadarPage(): React.ReactElement {
           onClick={() => handleMoodChange(mood)}
           className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
             moodFilter === mood
-              ? "bg-lsc-orange text-white"
-              : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/70 dark:hover:bg-lsc-brown/70"
+              ? "bg-brand-accent text-white"
+              : "bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream/70 dark:hover:bg-brand-surface/70"
           }`}
         >
           {mood === "all" ? "All Moods" : mood === "cozy" ? "Cozy" : mood === "page_turner" ? "Page-Turner" : "Funny"}
@@ -266,11 +266,11 @@ export default function ReleaseRadarPage(): React.ReactElement {
   /* Sub-component: Sort Bar */
   const SortBar = () => (
     <div className="flex flex-wrap gap-2 mb-4 items-center">
-      <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Sort by:</label>
+      <label className="text-sm font-medium text-brand-dark dark:text-brand-cream">Sort by:</label>
       <select
         value={sortBy}
         onChange={(e) => handleSortChange(e.target.value as SortOption)}
-        className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
+        className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm"
       >
         <option value="date_asc">Release Date (Soonest)</option>
         <option value="date_desc">Release Date (Latest)</option>
@@ -282,39 +282,39 @@ export default function ReleaseRadarPage(): React.ReactElement {
   /* Sub-component: Enhanced Release Card */
   const ReleaseCard = ({ item }: { item: ReleaseFeedItem }) => {
     const urgency = item.days_until_release !== null && item.days_until_release <= 7
-    const urgencyColor = urgency ? "bg-red-500 dark:bg-red-600" : "bg-lsc-orange dark:bg-lsc-orange-light"
+    const urgencyColor = urgency ? "bg-red-500 dark:bg-red-600" : "bg-brand-accent dark:bg-brand-accent-light"
 
     return (
       <div className="relative pl-16 pb-8">
-        <div className={`absolute left-4 w-5 h-5 rounded-full border-4 border-white dark:border-lsc-dark ${urgencyColor}`} />
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-md transition-shadow">
+        <div className={`absolute left-4 w-5 h-5 rounded-full border-4 border-white dark:border-brand-dark ${urgencyColor}`} />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 overflow-hidden hover:shadow-md transition-shadow">
           <div className="p-4 flex gap-4">
             {item.book.cover_url ? (
               <img src={item.book.cover_url} alt={`Cover of ${item.book.title}`} className="w-20 h-28 object-cover rounded-xl shadow-sm flex-shrink-0" />
             ) : (
-              <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center flex-shrink-0">
-                <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-dark/70 dark:text-lsc-cream/70" />
+              <div className="w-20 h-28 bg-brand-cream dark:bg-brand-surface rounded-xl flex items-center justify-center flex-shrink-0">
+                <BookOpen aria-hidden="true" className="w-8 h-8 text-brand-dark/70 dark:text-brand-cream/70" />
               </div>
             )}
 
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream leading-tight">{item.book.title}</h3>
-                  {item.book.subtitle && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{item.book.subtitle}</p>}
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{item.author.name}</p>
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream leading-tight">{item.book.title}</h3>
+                  {item.book.subtitle && <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{item.book.subtitle}</p>}
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{item.author.name}</p>
                 </div>
                 {getAgeIcon(item.book.age_rating)}
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{formatDate(item.book.release_date, item.book.is_date_exact)}</span>
+                <span className="text-brand-dark/70 dark:text-brand-cream/80">{formatDate(item.book.release_date, item.book.is_date_exact)}</span>
                 {item.days_until_release !== null && (
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${urgency ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300" : "bg-lsc-cream text-lsc-dark/70 dark:bg-lsc-brown dark:text-lsc-cream/80"}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${urgency ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300" : "bg-brand-cream text-brand-dark/70 dark:bg-brand-surface dark:text-brand-cream/80"}`}>
                     {getDaysLabel(item.days_until_release)}
                   </span>
                 )}
-                {item.book.publisher && <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{item.book.publisher}</span>}
+                {item.book.publisher && <span className="text-brand-dark/70 dark:text-brand-cream/70">{item.book.publisher}</span>}
               </div>
             </div>
           </div>
@@ -325,19 +325,19 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
   /* Sub-component: Enhanced Author Card with Two-Step Unfollow */
   const AuthorCard = ({ follow }: { follow: FollowedAuthor }) => (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md transition-shadow">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-4 hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {follow.author.image_url ? (
             <img src={follow.author.image_url} alt={`Photo of ${follow.author.name}`} className="w-12 h-12 rounded-full object-cover" />
           ) : (
-            <div className="w-12 h-12 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-              <User aria-hidden="true" className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <div className="w-12 h-12 rounded-full bg-brand-cream dark:bg-brand-surface flex items-center justify-center">
+              <User aria-hidden="true" className="w-6 h-6 text-brand-dark/70 dark:text-brand-cream/70" />
             </div>
           )}
           <div>
-            <p className="font-medium text-lsc-dark dark:text-lsc-cream">{follow.author.name}</p>
-            <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="font-medium text-brand-dark dark:text-brand-cream">{follow.author.name}</p>
+            <div className="flex items-center gap-2 text-xs text-brand-dark/70 dark:text-brand-cream/70">
               <span>{follow.author.follower_count} followers</span>
               {follow.notify_on_release && <Bell aria-hidden="true" className="w-3 h-3" />}
             </div>
@@ -345,7 +345,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
         </div>
         <button
           onClick={() => setUnfollowConfirm(unfollowConfirm === follow.author.id ? null : follow.author.id)}
-          className={`p-2 rounded-xl transition-colors ${unfollowConfirm === follow.author.id ? "bg-red-100 dark:bg-red-900/30 text-red-600" : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400"}`}
+          className={`p-2 rounded-xl transition-colors ${unfollowConfirm === follow.author.id ? "bg-red-100 dark:bg-red-900/30 text-red-600" : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-red-600 dark:hover:text-red-400"}`}
           title={unfollowConfirm === follow.author.id ? "Click again to confirm" : "Unfollow"}
         >
           <X aria-hidden="true" className="w-4 h-4" />
@@ -373,26 +373,26 @@ export default function ReleaseRadarPage(): React.ReactElement {
     const isAlreadyFollowing = author.id && followingIds.has(author.id)
 
     return (
-      <div className="p-3 flex items-center justify-between hover:bg-lsc-cream dark:hover:bg-lsc-brown/30">
+      <div className="p-3 flex items-center justify-between hover:bg-brand-cream dark:hover:bg-brand-surface/30">
         <div className="flex items-center gap-3">
           {author.image_url ? (
             <img src={author.image_url} alt={`Photo of ${author.name}`} className="w-10 h-10 rounded-full object-cover" />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
-              <User aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <div className="w-10 h-10 rounded-full bg-brand-cream dark:bg-brand-surface flex items-center justify-center">
+              <User aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
             </div>
           )}
           <div>
-            <p className="font-medium text-lsc-dark dark:text-lsc-cream">{author.name}</p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{author.source === "local" ? `${author.follower_count} followers` : "From Google Books"}</p>
+            <p className="font-medium text-brand-dark dark:text-brand-cream">{author.name}</p>
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">{author.source === "local" ? `${author.follower_count} followers` : "From Google Books"}</p>
           </div>
         </div>
         {isAlreadyFollowing ? (
-          <span className="text-xs font-medium text-lsc-orange">Already following</span>
+          <span className="text-xs font-medium text-brand-accent">Already following</span>
         ) : (
           <button
             onClick={() => handleFollowAuthor(author)}
-            className="px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-xl flex items-center gap-1 transition-colors"
+            className="px-3 py-1.5 bg-brand-accent hover:bg-brand-accent/90 text-white text-sm rounded-xl flex items-center gap-1 transition-colors"
           >
             <Plus aria-hidden="true" className="w-3 h-3" />Follow
           </button>
@@ -404,7 +404,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -412,10 +412,10 @@ export default function ReleaseRadarPage(): React.ReactElement {
   if (!isAuthenticated) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-12 text-center">
-        <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{t('releaseRadar.trackUpcomingBookReleasesFrom')}</p>
-        <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors">
+        <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-brand-accent mb-4" />
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Release Radar</h1>
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">{t('releaseRadar.trackUpcomingBookReleasesFrom')}</p>
+        <a href="/login" className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors">
           Sign in to get started
         </a>
       </div>
@@ -426,37 +426,37 @@ export default function ReleaseRadarPage(): React.ReactElement {
     <div className="max-w-4xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Release Radar</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('releaseRadar.trackUpcomingReleasesFromAuthors')}</p>
+        <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Release Radar</h1>
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('releaseRadar.trackUpcomingReleasesFromAuthors')}</p>
       </div>
 
       {/* Profile Toggle & Tab Navigation */}
       <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
-        <div className="inline-flex rounded-xl bg-lsc-cream dark:bg-lsc-brown p-1">
+        <div className="inline-flex rounded-xl bg-brand-cream dark:bg-brand-surface p-1">
           <button
             onClick={() => setProfileFilter("parent")}
-            className={"px-4 py-2 rounded-xl text-sm font-medium transition-colors " + (profileFilter === "parent" ? "bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm" : "text-lsc-dark/70 dark:text-lsc-cream/80")}
+            className={"px-4 py-2 rounded-xl text-sm font-medium transition-colors " + (profileFilter === "parent" ? "bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream shadow-sm" : "text-brand-dark/70 dark:text-brand-cream/80")}
           >
             <User aria-hidden="true" className="w-4 h-4 inline mr-2" />My Books
           </button>
           <button
             onClick={() => setProfileFilter("child")}
-            className={"px-4 py-2 rounded-xl text-sm font-medium transition-colors " + (profileFilter === "child" ? "bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm" : "text-lsc-dark/70 dark:text-lsc-cream/80")}
+            className={"px-4 py-2 rounded-xl text-sm font-medium transition-colors " + (profileFilter === "child" ? "bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream shadow-sm" : "text-brand-dark/70 dark:text-brand-cream/80")}
           >
             <Baby aria-hidden="true" className="w-4 h-4 inline mr-2" />Kid's Books
           </button>
         </div>
 
-        <div className="inline-flex rounded-xl border border-lsc-border dark:border-earth-700">
+        <div className="inline-flex rounded-xl border border-brand-border dark:border-earth-700">
           <button
             onClick={() => setActiveTab("timeline")}
-            className={"px-4 py-2 text-sm font-medium border-r border-lsc-border dark:border-earth-700 " + (activeTab === "timeline" ? "bg-lsc-orange text-white" : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown")}
+            className={"px-4 py-2 text-sm font-medium border-r border-brand-border dark:border-earth-700 " + (activeTab === "timeline" ? "bg-brand-accent text-white" : "text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface")}
           >
             <Calendar aria-hidden="true" className="w-4 h-4 inline mr-2" />Timeline
           </button>
           <button
             onClick={() => setActiveTab("authors")}
-            className={"px-4 py-2 text-sm font-medium " + (activeTab === "authors" ? "bg-lsc-orange text-white" : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown")}
+            className={"px-4 py-2 text-sm font-medium " + (activeTab === "authors" ? "bg-brand-accent text-white" : "text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface")}
           >
             <Heart aria-hidden="true" className="w-4 h-4 inline mr-2" />Authors
           </button>
@@ -476,7 +476,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
           {isLoading ? (
             <div className="relative">
-              <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-lsc-cream dark:bg-lsc-brown" />
+              <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-brand-cream dark:bg-brand-surface" />
               {Array(PAGE_SIZE)
                 .fill(0)
                 .map((_, i) => (
@@ -484,18 +484,18 @@ export default function ReleaseRadarPage(): React.ReactElement {
                 ))}
             </div>
           ) : releases.length === 0 ? (
-            <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
-              <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-4" />
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No upcoming releases</h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('releaseRadar.followSomeAuthorsToSee')}</p>
-              <button onClick={() => setActiveTab("authors")} className="text-lsc-orange hover:text-lsc-orange-light font-medium">
+            <div className="text-center py-12 bg-brand-cream dark:bg-earth-800 rounded-xl">
+              <BookOpen aria-hidden="true" className="w-12 h-12 mx-auto text-brand-dark/70 dark:text-brand-cream/70 mb-4" />
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">No upcoming releases</h3>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">{t('releaseRadar.followSomeAuthorsToSee')}</p>
+              <button onClick={() => setActiveTab("authors")} className="text-brand-accent hover:text-brand-accent-light font-medium">
                 Browse authors →
               </button>
             </div>
           ) : (
             <>
               <div className="relative">
-                <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-lsc-cream dark:bg-lsc-brown" />
+                <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-brand-cream dark:bg-brand-surface" />
                 {releases.map((item) => (
                   <ReleaseCard key={item.book.id} item={item} />
                 ))}
@@ -503,15 +503,15 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
-                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="flex items-center justify-between mt-8 pt-6 border-t border-brand-border dark:border-earth-700">
+                  <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     Page {page + 1} of {totalPages}
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => setPage(page - 1)}
                       disabled={page === 0}
-                      className="p-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="p-2 rounded-lg border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       aria-label="Previous page"
                     >
                       <ChevronLeft className="w-5 h-5" />
@@ -519,7 +519,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
                     <button
                       onClick={() => setPage(page + 1)}
                       disabled={page >= totalPages - 1}
-                      className="p-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="p-2 rounded-lg border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       aria-label="Next page"
                     >
                       <ChevronRight className="w-5 h-5" />
@@ -533,8 +533,8 @@ export default function ReleaseRadarPage(): React.ReactElement {
       ) : (
         <div className="space-y-6">
           {/* Search */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('releaseRadar.findAuthorsToFollow')}</h3>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-4">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3">{t('releaseRadar.findAuthorsToFollow')}</h3>
             <div className="flex gap-2 flex-wrap">
               <input
                 type="text"
@@ -543,12 +543,12 @@ export default function ReleaseRadarPage(): React.ReactElement {
                 onKeyDown={(e) => e.key === "Enter" && handleSearchAuthors()}
                 placeholder={t('releaseRadar.searchByAuthorName')}
                 aria-label={t('releaseRadar.searchByAuthorName2')}
-                className="flex-1 min-w-[200px] px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="flex-1 min-w-[200px] px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               />
               <button
                 onClick={handleSearchAuthors}
                 disabled={isSearching}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/70 text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
+                className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/70 text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
               >
                 {isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}
                 Search
@@ -557,7 +557,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
             {/* Search Results */}
             {searchResults.length > 0 && (
-              <div className="mt-4 border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border dark:divide-earth-700 max-h-80 overflow-y-auto">
+              <div className="mt-4 border border-brand-border dark:border-earth-700 rounded-xl divide-y divide-brand-border dark:divide-earth-700 max-h-80 overflow-y-auto">
                 {searchResults.map((author) => (
                   <SearchResultRow key={author.name + author.source} author={author} />
                 ))}
@@ -567,7 +567,7 @@ export default function ReleaseRadarPage(): React.ReactElement {
 
           {/* Following List */}
           <div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Authors You Follow ({followedAuthors.length})</h3>
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3">Authors You Follow ({followedAuthors.length})</h3>
             {isLoading ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {Array(4)
@@ -577,9 +577,9 @@ export default function ReleaseRadarPage(): React.ReactElement {
                   ))}
               </div>
             ) : followedAuthors.length === 0 ? (
-              <div className="text-center py-8 bg-lsc-cream dark:bg-earth-800 rounded-xl">
-                <Heart aria-hidden="true" className="w-10 h-10 mx-auto text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('releaseRadar.youHavenTFollowedAny')}</p>
+              <div className="text-center py-8 bg-brand-cream dark:bg-earth-800 rounded-xl">
+                <Heart aria-hidden="true" className="w-10 h-10 mx-auto text-brand-dark/70 dark:text-brand-cream/70 mb-3" />
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('releaseRadar.youHavenTFollowedAny')}</p>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">

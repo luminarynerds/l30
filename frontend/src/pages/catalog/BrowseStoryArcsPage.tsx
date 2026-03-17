@@ -78,27 +78,27 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
   }
 
   return (
-    <div className={clsx('space-y-8 px-4 py-8 bg-lsc-cream dark:bg-lsc-dark min-h-screen')}>
+    <div className={clsx('space-y-8 px-4 py-8 bg-brand-cream dark:bg-brand-dark min-h-screen')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
-        <p className="inline-flex items-center rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
+        <p className="inline-flex items-center rounded-full bg-brand-accent/10 dark:bg-brand-accent/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-brand-cream/80">
           Story arc browser
         </p>
-        <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
+        <h1 className="text-5xl font-serif font-bold text-brand-dark dark:text-brand-cream leading-relaxed">
           Explore Story Arcs
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
           Use this page to find where to start and then open matching items in the catalog.
         </p>
       </div>
 
       {/* Search Bar */}
       <form className="max-w-3xl mx-auto w-full" onSubmit={(e) => e.preventDefault()}>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-2">
           How to use this page: search by arc name, then open matching issues in the main catalog.
         </p>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" aria-hidden="true" />
             <input
               type="text"
               value={searchQuery}
@@ -106,7 +106,7 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
               maxLength={1000}
               placeholder="Search story arcs by name or description..."
               aria-label="Search story arcs"
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
             {searchQuery && (
               <Button variant="secondary" size="sm"
@@ -124,8 +124,8 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
       {/* Results */}
       {filteredArcs.length > 0 ? (
         <div className="max-w-5xl mx-auto">
-          <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-4 mb-6">
-            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 font-medium">
+          <div className="bg-brand-cream/50 dark:bg-brand-dark/30 rounded-lg p-4 mb-6">
+            <p className="text-sm text-brand-dark/80 dark:text-brand-cream/90 font-medium">
               Found {filteredArcs.length} story arc{filteredArcs.length === 1 ? '' : 's'}
             </p>
           </div>
@@ -135,28 +135,28 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
               <Link
                 key={arc.name}
                 to={`/catalog?q=${encodeURIComponent(arc.name)}`}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark flex items-start gap-4"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-brand-dark flex items-start gap-4"
               >
                 {/* Icon */}
-                <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-                  <Zap className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+                <div className="w-12 h-12 rounded-lg bg-brand-accent/10 flex items-center justify-center flex-shrink-0">
+                  <Zap className="w-6 h-6 text-brand-accent" aria-hidden="true" />
                 </div>
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
-                      <h3 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-serif text-2xl font-semibold text-brand-dark dark:text-brand-cream">
                         {arc.name}
                       </h3>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2 line-clamp-2">
                         {arc.description}
                       </p>
                     </div>
 
                     {/* Crossover Badge */}
                     {arc.isCrossover && (
-                      <span className="text-xs px-3 py-1.5 bg-lsc-orange/10 text-lsc-orange rounded-full font-medium whitespace-nowrap flex-shrink-0 flex items-center gap-1">
+                      <span className="text-xs px-3 py-1.5 bg-brand-accent/10 text-brand-accent rounded-full font-medium whitespace-nowrap flex-shrink-0 flex items-center gap-1">
                         <Zap className="w-3 h-3" aria-hidden="true" />
                         Crossover
                       </span>
@@ -164,9 +164,9 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
                   </div>
 
                   {/* Stats */}
-                  <div className="flex items-center gap-4 mt-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-4 mt-4 text-sm text-brand-dark/60 dark:text-brand-cream/70">
                     <span>{arc.seriesCount} {arc.seriesCount === 1 ? 'series' : 'series'}</span>
-                    <span className="text-lsc-border dark:text-earth-300">•</span>
+                    <span className="text-brand-border dark:text-earth-300">•</span>
                     <span>{arc.issueCount} {arc.issueCount === 1 ? 'issue' : 'issues'}</span>
                   </div>
                 </div>
@@ -175,11 +175,11 @@ export default function BrowseStoryArcsPage(): React.ReactElement {
           </div>
         </div>
       ) : (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">No story arcs found</p>
           <p className="text-sm mb-3">Try adjusting your search terms.</p>
-          <Link to="/catalog" className="text-sm font-medium text-lsc-orange hover:underline">
+          <Link to="/catalog" className="text-sm font-medium text-brand-accent hover:underline">
             Browse all comics in catalog
           </Link>
         </div>

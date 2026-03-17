@@ -58,7 +58,7 @@ export function RegistrationFormExample() {
               type="text"
               value={formData.firstName}
               onChange={(e) => setFormData(prev => ({ ...prev, firstName: e.target.value }))}
-              className="w-full px-4 py-2 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-4 py-2 border border-brand-border rounded-lg focus:ring-2 focus:ring-brand-accent"
               placeholder="John"
             />
           </FieldWithHint>
@@ -73,7 +73,7 @@ export function RegistrationFormExample() {
               type="text"
               value={formData.lastName}
               onChange={(e) => setFormData(prev => ({ ...prev, lastName: e.target.value }))}
-              className="w-full px-4 py-2 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-4 py-2 border border-brand-border rounded-lg focus:ring-2 focus:ring-brand-accent"
               placeholder="Doe"
             />
           </FieldWithHint>
@@ -98,7 +98,7 @@ export function RegistrationFormExample() {
               type="email"
               value={formData.email}
               onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-              className="w-full px-4 py-2 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-4 py-2 border border-brand-border rounded-lg focus:ring-2 focus:ring-brand-accent"
               placeholder="john@example.com"
             />
           </FieldWithHint>
@@ -114,7 +114,7 @@ export function RegistrationFormExample() {
               type="tel"
               value={formData.phone}
               onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
-              className="w-full px-4 py-2 border border-lsc-border rounded-lg focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-4 py-2 border border-brand-border rounded-lg focus:ring-2 focus:ring-brand-accent"
               placeholder="(555) 867-5309"
             />
           </FieldWithHint>
@@ -166,7 +166,7 @@ export function AccessibilitySettingsPageExample() {
         Accessibility Settings
       </PlainLanguageHeading>
 
-      <section className="space-y-4 p-6 bg-lsc-cream/20 dark:bg-earth-700/20 rounded-xl">
+      <section className="space-y-4 p-6 bg-brand-cream/20 dark:bg-earth-700/20 rounded-xl">
         <h2 className="text-xl font-semibold">
           <PlainLanguageText>Break Reminders</PlainLanguageText>
         </h2>
@@ -177,7 +177,7 @@ export function AccessibilitySettingsPageExample() {
         />
       </section>
 
-      <section className="space-y-4 p-6 bg-lsc-cream/20 dark:bg-earth-700/20 rounded-xl">
+      <section className="space-y-4 p-6 bg-brand-cream/20 dark:bg-earth-700/20 rounded-xl">
         <h2 className="text-xl font-semibold">
           <PlainLanguageText>Reading Help</PlainLanguageText>
         </h2>

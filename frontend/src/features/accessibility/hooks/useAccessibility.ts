@@ -71,7 +71,7 @@ export function useAccessibility(): AccessibilityContextType &
         };
 
         // Store locally for now - could be sent to analytics service
-        const existing = localStorage.getItem('lsc-accessibility-analytics') || '[]';
+        const existing = localStorage.getItem('l30-accessibility-analytics') || '[]';
         const analyticsData = JSON.parse(existing);
         analyticsData.push(analytics);
 
@@ -80,7 +80,7 @@ export function useAccessibility(): AccessibilityContextType &
           analyticsData.splice(0, analyticsData.length - 100);
         }
 
-        localStorage.setItem('lsc-accessibility-analytics', JSON.stringify(analyticsData));
+        localStorage.setItem('l30-accessibility-analytics', JSON.stringify(analyticsData));
       } catch (error: unknown) {
         // Silently fail analytics - don't break the app
         Sentry.captureMessage('Accessibility analytics tracking failed:', 'warning');

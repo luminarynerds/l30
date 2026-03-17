@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Board Meetings Seeder for Bébé Memorial Library
+Board Meetings Seeder for the library system
 Seeds board meeting data for the public board pages
 """
 import sys

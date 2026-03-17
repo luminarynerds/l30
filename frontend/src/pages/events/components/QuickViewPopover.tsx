@@ -9,7 +9,7 @@ export default function QuickViewPopover({ event, isVisible }: { event: Event; i
   return (
     <div
       role="tooltip"
-      className={`absolute left-full top-0 ml-4 z-50 w-80 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-4 hidden lg:block pointer-events-none transition-opacity duration-150 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+      className={`absolute left-full top-0 ml-4 z-50 w-80 bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg border border-brand-border dark:border-earth-700 p-4 hidden lg:block pointer-events-none transition-opacity duration-150 ${isVisible ? 'opacity-100' : 'opacity-0'}`}
     >
       {/* Event Image in Popover */}
       {event.image_url && (
@@ -22,11 +22,11 @@ export default function QuickViewPopover({ event, isVisible }: { event: Event; i
         </div>
       )}
 
-      <h4 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+      <h4 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">
         {event.title}
       </h4>
 
-      <div className="space-y-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+      <div className="space-y-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/80">
         <p className="flex items-center gap-2">
           <Calendar aria-hidden="true" className="w-4 h-4 flex-shrink-0" />
           {formatFullDate(event.start_time)}
@@ -53,12 +53,12 @@ export default function QuickViewPopover({ event, isVisible }: { event: Event; i
       </div>
 
       {event.description && (
-        <p className="mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-3">
+        <p className="mt-3 text-sm text-brand-dark/70 dark:text-brand-cream/70 line-clamp-3">
           {event.description}
         </p>
       )}
 
-      <p className="mt-3 text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+      <p className="mt-3 text-xs text-brand-accent dark:text-brand-accent-light font-medium">
         {t('events.clickToViewDetails')}
       </p>
     </div>

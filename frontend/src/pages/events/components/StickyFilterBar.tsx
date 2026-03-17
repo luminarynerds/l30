@@ -53,8 +53,8 @@ export default function StickyFilterBar({
   return (
     <div
       className={`sticky top-0 z-40 h-12 flex items-center justify-between px-4
-        bg-lsc-white/95 dark:bg-earth-900/95 backdrop-blur-sm
-        border-b border-lsc-border dark:border-earth-700
+        bg-brand-white/95 dark:bg-earth-900/95 backdrop-blur-sm
+        border-b border-brand-border dark:border-earth-700
         shadow-soft-sm
         ${reduceMotion ? '' : 'transition-opacity duration-200'}`}
       aria-label="Event filters"
@@ -63,7 +63,7 @@ export default function StickyFilterBar({
       <button
         type="button"
         onClick={handleExpand}
-        className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 rounded-md px-1 py-0.5"
+        className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream hover:text-brand-accent dark:hover:text-brand-accent transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-1 rounded-md px-1 py-0.5"
         aria-label={
           activeFilterCount > 0
             ? `Show filters (${activeFilterCount} active)`
@@ -72,13 +72,13 @@ export default function StickyFilterBar({
       >
         <Search className="w-4 h-4" aria-hidden="true" />
         {searchQuery && (
-          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[120px] truncate">
+          <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70 max-w-[120px] truncate">
             {searchQuery}
           </span>
         )}
         {activeFilterCount > 0 && (
           <span
-            className="bg-lsc-orange text-white text-xs px-2 py-0.5 rounded-full font-medium"
+            className="bg-brand-accent text-white text-xs px-2 py-0.5 rounded-full font-medium"
             aria-live="polite"
           >
             {activeFilterCount}
@@ -90,7 +90,7 @@ export default function StickyFilterBar({
         <button
           type="button"
           onClick={handleClear}
-          className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-red-600 dark:hover:text-red-400 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 rounded-md px-1 py-0.5"
+          className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/60 hover:text-red-600 dark:hover:text-red-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-1 rounded-md px-1 py-0.5"
           aria-label="Clear all filters"
         >
           <X className="w-3 h-3" aria-hidden="true" />

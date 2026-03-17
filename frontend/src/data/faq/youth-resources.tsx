@@ -19,12 +19,12 @@ export const youthResourcesCategory: FAQCategory = {
           <p>The <strong>Homework Hub</strong> is our free online collection of educational resources for students of all ages.</p>
           <p className="font-medium mt-4">Subjects covered:</p>
           <div className="grid grid-cols-2 gap-2 text-sm mt-2">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Math (245 resources)</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">English (198 resources)</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Science (187 resources)</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">History (156 resources)</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Languages (132 resources)</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Arts (98 resources)</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Math (245 resources)</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">English (198 resources)</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Science (187 resources)</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">History (156 resources)</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Languages (132 resources)</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Arts (98 resources)</div>
           </div>
           <p className="font-medium mt-4">Resource types:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
@@ -52,7 +52,7 @@ export const youthResourcesCategory: FAQCategory = {
             <li><strong>Cost:</strong> Free with your library card</li>
             <li><strong>How to join:</strong> Sign up through the Homework Hub page</li>
           </ul>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Tip:</strong> Sessions can fill up — sign up early to secure your spot!
           </p>
         </div>
@@ -71,10 +71,10 @@ export const youthResourcesCategory: FAQCategory = {
             <li>Multiple programming languages covered</li>
             <li>Completion badges and certificates</li>
           </ul>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Free:</strong> All youth coding programs are available at no cost with a library card.
           </p>
-          <p className="text-sm mt-3">Ask staff or check the <Link to="/programs" className="text-lsc-orange hover:underline">Programs page</Link> for current availability.</p>
+          <p className="text-sm mt-3">Ask staff or check the <Link to="/programs" className="text-brand-accent hover:underline">Programs page</Link> for current availability.</p>
         </div>
       ),
     },

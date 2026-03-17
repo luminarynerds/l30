@@ -6,6 +6,7 @@ import { useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, XCircle, ArrowRight, RotateCcw, Trophy } from 'lucide-react';
 import clsx from 'clsx';
+import { libraryConfig } from '@/config/library';
 
 const ANSWER_OPTIONS = ['real', 'fake', 'unsure'] as const;
 
@@ -22,9 +23,9 @@ interface Round {
 
 const ROUNDS: Round[] = [
   {
-    topic: 'Little Schitt Creek History',
+    topic: `${libraryConfig.city} History`,
     claims: [
-      { text: 'Little Schitt Creek was founded in 1847 by German immigrants.', isReal: false, explanation: 'AI made this up! There\'s no record of this founding date or origin.' },
+      { text: `${libraryConfig.city} was founded in 1847 by German immigrants.`, isReal: false, explanation: 'AI made this up! There\'s no record of this founding date or origin.' },
       { text: 'The town library was established in 1952.', isReal: true, explanation: 'This is actually true - we have the records!' },
       { text: 'The creek was originally called "Petit Ruisseau" by French trappers.', isReal: false, explanation: 'Sounds fancy, but completely fabricated. AI loves adding "historical" details.' },
       { text: 'The population is under 5,000 residents.', isReal: true, explanation: 'Correct! Small town vibes.' },
@@ -147,24 +148,24 @@ export default function AISaidWhatLab() {
   if (gameComplete) {
     const percentage = Math.round((score.correct / score.total) * 100);
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
-            <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
+            <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-brand-accent mb-4" />
+            <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-2">
               Nice Work!
             </h1>
-            <p className="text-5xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-4">
+            <p className="text-5xl font-bold text-brand-accent dark:text-brand-accent-light mb-4">
               {score.correct} / {score.total}
             </p>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
               {percentage >= 80 ? "You're a hallucination-spotting pro!" :
                percentage >= 60 ? "Pretty good! AI can be tricky." :
                "Don't worry - even experts get fooled. That's the point!"}
             </p>
-            <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6 text-left">
-              <p className="font-medium text-lsc-dark dark:text-earth-300 mb-2">What you learned:</p>
-              <ul className="text-sm text-lsc-orange dark:text-lsc-cream/70 space-y-1">
+            <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-4 mb-6 text-left">
+              <p className="font-medium text-brand-dark dark:text-earth-300 mb-2">What you learned:</p>
+              <ul className="text-sm text-brand-accent dark:text-brand-cream/70 space-y-1">
                 <li>• AI confidently makes up "facts" - always verify important info</li>
                 <li>• Specific details (dates, names) are often fabricated</li>
                 <li>• Even true-sounding claims need checking</li>
@@ -174,14 +175,14 @@ export default function AISaidWhatLab() {
               <button
                 type="button"
                 onClick={handleRestart}
-                className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+                className="flex items-center gap-2 px-6 py-3 bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
               >
                 <RotateCcw aria-hidden="true" className="w-5 h-5" />
                 Play Again
               </button>
               <Link
                 to="/learn/labs"
-                className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+                className="flex items-center gap-2 px-6 py-3 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
               >
                 More Labs
                 <ArrowRight aria-hidden="true" className="w-5 h-5" />
@@ -196,20 +197,20 @@ export default function AISaidWhatLab() {
   const allAnswered = answers.every(a => a !== null);
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <Link
           to="/learn/labs"
-          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange mb-6 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-accent mb-6 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Labs
         </Link>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           {/* Progress */}
-          <div className="bg-gradient-to-r from-lsc-orange to-orange-500 px-6 py-4">
+          <div className="bg-gradient-to-r from-brand-accent to-orange-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="text-xl font-bold">AI Said What?</h1>
               <span className="text-amber-100">
@@ -227,11 +228,11 @@ export default function AISaidWhatLab() {
           <div className="p-6">
             {/* Topic */}
             <div className="text-center mb-6">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">Topic:</p>
-              <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm">Topic:</p>
+              <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {round.topic}
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">
                 AI made some claims. Which are real? Which did it make up?
               </p>
             </div>
@@ -247,10 +248,10 @@ export default function AISaidWhatLab() {
                       ? claim.isReal
                         ? 'border-green-300 dark:border-green-700 bg-green-50 dark:bg-green-900/20'
                         : 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
-                      : 'border-lsc-border dark:border-earth-700 bg-lsc-cream dark:bg-lsc-brown/50'
+                      : 'border-brand-border dark:border-earth-700 bg-brand-cream dark:bg-brand-surface/50'
                   )}
                 >
-                  <p className="text-lsc-dark dark:text-lsc-cream mb-3">"{claim.text}"</p>
+                  <p className="text-brand-dark dark:text-brand-cream mb-3">"{claim.text}"</p>
                   
                   {!revealed ? (
                     <div
@@ -274,12 +275,12 @@ export default function AISaidWhatLab() {
                             onKeyDown={(e) => handleKeyDown(e, i, optionIndex)}
                             className={clsx(
                               'flex-1 py-2 px-3 rounded-xl text-sm font-medium transition-colors',
-                              'focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
+                              'focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2',
                               isSelected
                                 ? option === 'real' ? 'bg-green-500 text-white' :
                                   option === 'fake' ? 'bg-red-500 text-white' :
-                                  'bg-lsc-orange text-white'
-                                : 'bg-white dark:bg-lsc-brown text-lsc-dark/70 dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-orange'
+                                  'bg-brand-accent text-white'
+                                : 'bg-white dark:bg-brand-surface text-brand-dark/70 dark:text-earth-300 hover:bg-brand-cream dark:hover:bg-brand-accent'
                             )}
                           >
                             {label}
@@ -301,7 +302,7 @@ export default function AISaidWhatLab() {
                         )}>
                           {claim.isReal ? 'This is real!' : 'AI made this up!'}
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                           {claim.explanation}
                         </p>
                       </div>
@@ -320,10 +321,10 @@ export default function AISaidWhatLab() {
                   disabled={!allAnswered}
                   aria-disabled={!allAnswered}
                   className={clsx(
-                    'px-8 py-3 rounded-xl font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2',
+                    'px-8 py-3 rounded-xl font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2',
                     allAnswered
-                      ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
-                      : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
+                      ? 'bg-brand-accent text-white hover:bg-brand-accent/90'
+                      : 'bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70 cursor-not-allowed'
                   )}
                 >
                   Reveal Answers
@@ -332,7 +333,7 @@ export default function AISaidWhatLab() {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="flex items-center gap-2 px-8 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2"
+                  className="flex items-center gap-2 px-8 py-3 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2"
                 >
                   {currentRound < ROUNDS.length - 1 ? 'Next Round' : 'See Results'}
                   <ArrowRight aria-hidden="true" className="w-5 h-5" />

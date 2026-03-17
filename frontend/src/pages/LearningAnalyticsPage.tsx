@@ -140,12 +140,12 @@ export default function LearningAnalyticsPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-12 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
-            <BarChart3 className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('learningAnalytics.signInToViewAnalytics')}</h2>
-            <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-8 py-3 rounded-xl font-medium mt-4">Sign In</Link>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg p-12">
+            <BarChart3 className="w-16 h-16 mx-auto text-brand-accent mb-4" />
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">{t('learningAnalytics.signInToViewAnalytics')}</h2>
+            <Link to="/account" className="inline-flex items-center gap-2 bg-brand-accent text-white px-8 py-3 rounded-xl font-medium mt-4">Sign In</Link>
           </div>
         </div>
       </div>
@@ -154,11 +154,11 @@ export default function LearningAnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
         <div className="max-w-6xl mx-auto motion-safe:animate-pulse">
-          <div className="h-8 bg-lsc-white dark:bg-earth-800 rounded w-48 mb-6" />
+          <div className="h-8 bg-brand-white dark:bg-earth-800 rounded w-48 mb-6" />
           <div className="grid md:grid-cols-4 gap-4 mb-8">
-            {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-lsc-white dark:bg-earth-800 rounded-xl" />)}
+            {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-brand-white dark:bg-earth-800 rounded-xl" />)}
           </div>
         </div>
       </div>
@@ -168,19 +168,19 @@ export default function LearningAnalyticsPage() {
   const maxWeeklyLessons = Math.max(...analytics.weeklyProgress.map(d => d.lessons), 1);
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <Link to="/learn" className="inline-flex items-center gap-2 text-lsc-orange hover:underline mb-2">
+            <Link to="/learn" className="inline-flex items-center gap-2 text-brand-accent hover:underline mb-2">
               <ArrowLeft className="w-4 h-4" />
               Back to Learning
             </Link>
-            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               Learning Analytics
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               Track your learning journey and progress
             </p>
           </div>
@@ -188,71 +188,71 @@ export default function LearningAnalyticsPage() {
 
         {/* Overview Stats */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center">
-                <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <BookOpen className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
               </div>
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Courses</span>
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Courses</span>
             </div>
-            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{analytics.totalCourses}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">{analytics.totalCourses}</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               {analytics.completedCourses} completed, {analytics.inProgressCourses} in progress
             </p>
           </div>
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                 <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
               </div>
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Lessons Completed</span>
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Lessons Completed</span>
             </div>
-            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{analytics.completedLessons}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">{analytics.completedLessons}</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               of {analytics.totalLessons} total ({analytics.lessonCompletionRate}%)
             </p>
           </div>
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-lsc-orange/10 flex items-center justify-center">
-                <Clock className="w-5 h-5 text-lsc-orange" />
+              <div className="w-10 h-10 rounded-full bg-brand-accent/10 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-brand-accent" />
               </div>
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Time Invested</span>
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Time Invested</span>
             </div>
-            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
               {Math.floor(analytics.estimatedMinutesCompleted / 60)}h {analytics.estimatedMinutesCompleted % 60}m
             </p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               of ~{Math.floor(analytics.totalMinutes / 60)}h total content
             </p>
           </div>
 
           {/* XP Card - Hidden in pressure-free mode */}
           {!hideGamification ? (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
                   <Zap aria-hidden="true" className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                 </div>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total XP</span>
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total XP</span>
               </div>
-              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{userStats?.total_xp || 0}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">{userStats?.total_xp || 0}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                 Level {userStats?.level || 1}
               </p>
             </div>
           ) : (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
                   <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-600 dark:text-green-400" />
                 </div>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Your Progress</span>
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Your Progress</span>
               </div>
-              <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{analytics.completionRate}%</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">{analytics.completionRate}%</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                 Overall completion
               </p>
             </div>
@@ -263,9 +263,9 @@ export default function LearningAnalyticsPage() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Weekly Activity Chart */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-lsc-orange" />
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+              <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-brand-accent" />
                 This Week's Activity
               </h2>
               <div className="flex items-end justify-between gap-2 h-40">
@@ -273,32 +273,32 @@ export default function LearningAnalyticsPage() {
                   <div key={day.day} className="flex-1 flex flex-col items-center">
                     <div
                       className={`w-full rounded-t-lg transition-all ${
-                        day.lessons > 0 ? 'bg-lsc-orange' : 'bg-lsc-cream dark:bg-lsc-brown'
+                        day.lessons > 0 ? 'bg-brand-accent' : 'bg-brand-cream dark:bg-brand-surface'
                       }`}
                       style={{ height: `${(day.lessons / maxWeeklyLessons) * 100}%`, minHeight: day.lessons > 0 ? '8px' : '4px' }}
                       title={`${day.lessons} lessons, ${day.minutes} minutes`}
                     />
-                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{day.day}</span>
-                    <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">{day.lessons}</span>
+                    <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-2">{day.day}</span>
+                    <span className="text-xs font-medium text-brand-dark dark:text-brand-cream">{day.lessons}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 text-center">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-4 text-center">
                 {analytics.weeklyProgress.reduce((sum, d) => sum + d.lessons, 0)} lessons completed this week
               </p>
             </div>
 
             {/* Learning Journey */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-lsc-orange" />
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+              <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-brand-accent" />
                 Learning Journey
               </h2>
               {enrolledCourses.length === 0 ? (
                 <div className="text-center py-8">
-                  <BookOpen className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('learningAnalytics.noCoursesEnrolledYet')}</p>
-                  <Link to="/learn/catalog" className="text-lsc-orange hover:underline text-sm mt-2 inline-block">
+                  <BookOpen className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-3" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('learningAnalytics.noCoursesEnrolledYet')}</p>
+                  <Link to="/learn/catalog" className="text-brand-accent hover:underline text-sm mt-2 inline-block">
                     Browse courses
                   </Link>
                 </div>
@@ -308,36 +308,36 @@ export default function LearningAnalyticsPage() {
                     <Link
                       key={enrolled.course.id}
                       to={`/learn/course/${enrolled.course.id}`}
-                      className="flex items-center gap-4 p-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors group"
+                      className="flex items-center gap-4 p-3 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors group"
                     >
                       <div className="relative">
                         <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
                           enrolled.enrollment.completed_at
                             ? 'bg-green-100 dark:bg-green-900/30'
-                            : 'bg-lsc-cream dark:bg-lsc-brown'
+                            : 'bg-brand-cream dark:bg-brand-surface'
                         }`}>
                           {enrolled.enrollment.completed_at ? (
                             <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
                           ) : (
-                            <span className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">
+                            <span className="text-sm font-bold text-brand-dark dark:text-brand-cream">
                               {Math.round(enrolled.progress_percentage)}%
                             </span>
                           )}
                         </div>
                         {idx < enrolledCourses.length - 1 && (
-                          <div className="absolute top-full left-1/2 w-0.5 h-4 bg-lsc-border dark:bg-earth-700 -translate-x-1/2" />
+                          <div className="absolute top-full left-1/2 w-0.5 h-4 bg-brand-border dark:bg-earth-700 -translate-x-1/2" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">
+                        <h3 className="font-medium text-brand-dark dark:text-brand-cream truncate group-hover:text-brand-accent">
                           {enrolled.course.title}
                         </h3>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           {enrolled.completed_lessons}/{enrolled.total_lessons} lessons
                           {enrolled.enrollment.completed_at && ' - Completed!'}
                         </p>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange" />
+                      <ChevronRight className="w-5 h-5 text-brand-dark/30 dark:text-brand-cream/30 group-hover:text-brand-accent" />
                     </Link>
                   ))}
                 </div>
@@ -348,9 +348,9 @@ export default function LearningAnalyticsPage() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Completion Rate */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-              <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <Target className="w-5 h-5 text-lsc-orange" />
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+              <h3 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                <Target className="w-5 h-5 text-brand-accent" />
                 Completion Rate
               </h3>
               <div className="relative w-32 h-32 mx-auto mb-4">
@@ -362,7 +362,7 @@ export default function LearningAnalyticsPage() {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="12"
-                    className="text-lsc-cream dark:text-lsc-brown"
+                    className="text-brand-cream dark:text-brand-surface"
                   />
                   <circle
                     cx="64"
@@ -373,33 +373,33 @@ export default function LearningAnalyticsPage() {
                     strokeWidth="12"
                     strokeLinecap="round"
                     strokeDasharray={`${analytics.completionRate * 3.52} 352`}
-                    className="text-lsc-orange transition-all duration-500"
+                    className="text-brand-accent transition-all duration-500"
                   />
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {analytics.completionRate}%
                   </span>
                 </div>
               </div>
-              <p className="text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-center text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Course completion rate
               </p>
             </div>
 
             {/* Difficulty Distribution */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-              <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+              <h3 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
                 Difficulty Mix
               </h3>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-green-600 dark:text-green-400">Beginner</span>
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                     {analytics.difficultyCount.beginner}
                   </span>
                 </div>
-                <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                <div className="h-2 bg-brand-cream dark:bg-brand-surface rounded-full overflow-hidden">
                   <div
                     className="h-full bg-green-500 rounded-full"
                     style={{ width: `${analytics.totalCourses ? (analytics.difficultyCount.beginner / analytics.totalCourses) * 100 : 0}%` }}
@@ -408,11 +408,11 @@ export default function LearningAnalyticsPage() {
 
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-yellow-600 dark:text-yellow-400">Intermediate</span>
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                     {analytics.difficultyCount.intermediate}
                   </span>
                 </div>
-                <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                <div className="h-2 bg-brand-cream dark:bg-brand-surface rounded-full overflow-hidden">
                   <div
                     className="h-full bg-yellow-500 rounded-full"
                     style={{ width: `${analytics.totalCourses ? (analytics.difficultyCount.intermediate / analytics.totalCourses) * 100 : 0}%` }}
@@ -421,11 +421,11 @@ export default function LearningAnalyticsPage() {
 
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-red-600 dark:text-red-400">Advanced</span>
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                     {analytics.difficultyCount.advanced}
                   </span>
                 </div>
-                <div className="h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                <div className="h-2 bg-brand-cream dark:bg-brand-surface rounded-full overflow-hidden">
                   <div
                     className="h-full bg-red-500 rounded-full"
                     style={{ width: `${analytics.totalCourses ? (analytics.difficultyCount.advanced / analytics.totalCourses) * 100 : 0}%` }}
@@ -436,26 +436,26 @@ export default function LearningAnalyticsPage() {
 
             {/* Streaks & Badges - Respects user preferences for pressure-free learning */}
             {userStats && !hideGamification && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-                <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Award aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+                <h3 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                  <Award aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                   Achievements
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                   {!hideStreaks && (
-                    <div className="text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
-                      <p className="text-2xl font-bold text-lsc-orange">{userStats.current_streak}</p>
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Day Streak</p>
+                    <div className="text-center p-3 bg-brand-cream dark:bg-brand-surface rounded-lg">
+                      <p className="text-2xl font-bold text-brand-accent">{userStats.current_streak}</p>
+                      <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Day Streak</p>
                     </div>
                   )}
-                  <div className={`text-center p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg ${hideStreaks ? 'col-span-2' : ''}`}>
-                    <p className="text-2xl font-bold text-lsc-orange">{userStats.badges_earned}</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Badges</p>
+                  <div className={`text-center p-3 bg-brand-cream dark:bg-brand-surface rounded-lg ${hideStreaks ? 'col-span-2' : ''}`}>
+                    <p className="text-2xl font-bold text-brand-accent">{userStats.badges_earned}</p>
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Badges</p>
                   </div>
                 </div>
                 <Link
                   to="/learn/achievements"
-                  className="mt-4 block text-center text-sm text-lsc-orange hover:underline"
+                  className="mt-4 block text-center text-sm text-brand-accent hover:underline"
                 >
                   View all achievements
                 </Link>
@@ -464,17 +464,17 @@ export default function LearningAnalyticsPage() {
 
             {/* Pressure-free alternative - shown when gamification is hidden */}
             {hideGamification && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-                <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Info aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+                <h3 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                  <Info aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                   Your Learning Style
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
                   You're learning at your own pace, without pressure. Great choice for sustainable progress!
                 </p>
                 <Link
                   to="/account"
-                  className="block text-center text-sm text-lsc-orange hover:underline"
+                  className="block text-center text-sm text-brand-accent hover:underline"
                 >
                   Adjust learning preferences
                 </Link>

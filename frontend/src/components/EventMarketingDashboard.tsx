@@ -81,12 +81,12 @@ export const EventMarketingDashboard: React.FC = () => {
       <div className="flex flex-col gap-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-semibold text-brand-dark dark:text-brand-cream">
             Event Marketing Automation
           </h1>
           <a
             href="/staff/admin/events/new?marketing=true"
-            className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange px-4 py-2 text-sm font-medium text-white hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 transition-colors focus-ring"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-accent px-4 py-2 text-sm font-medium text-white hover:bg-brand-accent/90 dark:bg-brand-accent-light dark:text-earth-900 dark:hover:bg-brand-accent-light/90 transition-colors focus-ring"
           >
             <Plus className="w-4 h-4" />
             Create Campaign
@@ -94,15 +94,15 @@ export const EventMarketingDashboard: React.FC = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">
+        <div className="flex gap-1 border-b border-brand-border dark:border-earth-700">
           {tabs.map((tab, idx) => (
             <button
               key={idx}
               onClick={() => setTabValue(idx)}
               className={`px-4 py-2.5 text-sm font-medium transition-colors focus-ring rounded-t-lg ${
                 tabValue === idx
-                  ? 'border-b-2 border-lsc-orange text-lsc-orange dark:border-lsc-orange-light dark:text-lsc-orange-light'
-                  : 'text-earth-600 dark:text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  ? 'border-b-2 border-brand-accent text-brand-accent dark:border-brand-accent-light dark:text-brand-accent-light'
+                  : 'text-earth-600 dark:text-earth-400 hover:text-brand-dark dark:hover:text-brand-cream'
               }`}
             >
               {tab.label}
@@ -153,14 +153,14 @@ const CampaignList: React.FC<CampaignListProps> = ({
   if (loading) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+        <div className="h-full w-1/3 bg-brand-accent dark:bg-brand-accent-light rounded animate-pulse" />
       </div>
     );
   }
 
   if (campaigns.length === 0) {
     return (
-      <div className="flex items-center gap-3 rounded-lg border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20 px-4 py-3 text-sm text-earth-800 dark:text-lsc-orange-light">
+      <div className="flex items-center gap-3 rounded-lg border border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/20 px-4 py-3 text-sm text-earth-800 dark:text-brand-accent-light">
         <AlertCircle className="w-5 h-5 shrink-0" />
         No campaigns found. Create a new campaign to get started.
       </div>
@@ -178,26 +178,26 @@ const CampaignList: React.FC<CampaignListProps> = ({
   };
 
   return (
-    <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 overflow-hidden shadow-soft-sm">
+    <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 overflow-hidden shadow-soft-sm">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-earth-50 dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700">
-              <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Campaign Name</th>
-              <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Event ID</th>
-              <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Channels</th>
-              <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Created</th>
-              <th className="px-4 py-3 text-center font-semibold text-lsc-dark dark:text-lsc-cream">Actions</th>
+            <tr className="bg-earth-50 dark:bg-earth-900 border-b border-brand-border dark:border-earth-700">
+              <th className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Campaign Name</th>
+              <th className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Event ID</th>
+              <th className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Channels</th>
+              <th className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Created</th>
+              <th className="px-4 py-3 text-center font-semibold text-brand-dark dark:text-brand-cream">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+          <tbody className="divide-y divide-brand-border dark:divide-earth-700">
             {campaigns.map((campaign) => (
               <tr
                 key={campaign.id}
                 className="hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors"
               >
                 <td
-                  className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  className="px-4 py-3 font-medium text-brand-dark dark:text-brand-cream cursor-pointer hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors"
                   onClick={() => onSelectCampaign(campaign)}
                 >
                   {campaign.campaign_name}
@@ -221,7 +221,7 @@ const CampaignList: React.FC<CampaignListProps> = ({
                   <button
                     title="View Details"
                     onClick={() => onSelectCampaign(campaign)}
-                    className="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange-light/10 transition-colors focus-ring"
+                    className="inline-flex items-center rounded-md px-3 py-1.5 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:bg-brand-accent/10 dark:hover:bg-brand-accent-light/10 transition-colors focus-ring"
                   >
                     Details
                   </button>
@@ -324,16 +324,16 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
   ];
 
   return (
-    <div className="mt-6 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-6 shadow-soft-sm">
+    <div className="mt-6 rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-6 shadow-soft-sm">
       <div className="flex flex-col gap-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {campaign.campaign_name}
           </h2>
           <button
             onClick={onClose}
-            className="rounded-lg border border-lsc-border dark:border-earth-600 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors focus-ring"
+            className="rounded-lg border border-brand-border dark:border-earth-600 px-4 py-2 text-sm font-medium text-brand-dark dark:text-brand-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors focus-ring"
           >
             Close
           </button>
@@ -343,21 +343,21 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
         <div className="flex flex-wrap gap-3">
           <button
             onClick={handleDistribute}
-            className="inline-flex items-center gap-2 rounded-lg bg-lsc-orange px-4 py-2 text-sm font-medium text-white hover:bg-lsc-orange/90 dark:bg-lsc-orange-light dark:text-earth-900 dark:hover:bg-lsc-orange-light/90 transition-colors focus-ring"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-accent px-4 py-2 text-sm font-medium text-white hover:bg-brand-accent/90 dark:bg-brand-accent-light dark:text-earth-900 dark:hover:bg-brand-accent-light/90 transition-colors focus-ring"
           >
             <Share2 className="w-4 h-4" />
             Distribute Now
           </button>
           <button
             onClick={handleGenerateFlyer}
-            className="inline-flex items-center gap-2 rounded-lg border border-lsc-border dark:border-earth-600 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors focus-ring"
+            className="inline-flex items-center gap-2 rounded-lg border border-brand-border dark:border-earth-600 px-4 py-2 text-sm font-medium text-brand-dark dark:text-brand-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors focus-ring"
           >
             <Printer className="w-4 h-4" />
             Generate Flyer
           </button>
           <button
             onClick={handleGenerateGraphics}
-            className="inline-flex items-center gap-2 rounded-lg border border-lsc-border dark:border-earth-600 px-4 py-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors focus-ring"
+            className="inline-flex items-center gap-2 rounded-lg border border-brand-border dark:border-earth-600 px-4 py-2 text-sm font-medium text-brand-dark dark:text-brand-cream hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors focus-ring"
           >
             <Share2 className="w-4 h-4" />
             Generate Graphics
@@ -365,15 +365,15 @@ const CampaignDetail: React.FC<CampaignDetailProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">
+        <div className="flex gap-1 border-b border-brand-border dark:border-earth-700">
           {detailTabs.map((tab, idx) => (
             <button
               key={idx}
               onClick={() => setTabValue(idx)}
               className={`px-4 py-2.5 text-sm font-medium transition-colors focus-ring rounded-t-lg ${
                 tabValue === idx
-                  ? 'border-b-2 border-lsc-orange text-lsc-orange dark:border-lsc-orange-light dark:text-lsc-orange-light'
-                  : 'text-earth-600 dark:text-earth-400 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  ? 'border-b-2 border-brand-accent text-brand-accent dark:border-brand-accent-light dark:text-brand-accent-light'
+                  : 'text-earth-600 dark:text-earth-400 hover:text-brand-dark dark:hover:text-brand-cream'
               }`}
             >
               {tab.label}
@@ -411,7 +411,7 @@ const DistributionStatus: React.FC<DistributionStatusProps> = ({
   if (loading) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+        <div className="h-full w-1/3 bg-brand-accent dark:bg-brand-accent-light rounded animate-pulse" />
       </div>
     );
   }
@@ -421,12 +421,12 @@ const DistributionStatus: React.FC<DistributionStatusProps> = ({
       {distributions.map((dist) => (
         <div
           key={dist.id}
-          className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm"
+          className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm"
         >
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               {getStatusIcon(dist.status)}
-              <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              <span className="text-sm font-semibold text-brand-dark dark:text-brand-cream">
                 {dist.channel}
               </span>
               <span
@@ -493,7 +493,7 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
   if (loading || !analytics) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+        <div className="h-full w-1/3 bg-brand-accent dark:bg-brand-accent-light rounded animate-pulse" />
       </div>
     );
   }
@@ -502,32 +502,32 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
     <div className="flex flex-col gap-4">
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
-          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {analytics.total_impressions}
           </div>
           <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Total Impressions
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
-          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {analytics.total_clicks}
           </div>
           <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Total Clicks
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
-          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {analytics.total_registrations}
           </div>
           <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Total Registrations
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
-          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {analytics.successful_distributions}/{analytics.total_distributions}
           </div>
           <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
@@ -537,21 +537,21 @@ const CampaignAnalytics: React.FC<CampaignAnalyticsProps> = ({
       </div>
 
       {/* Sources Table */}
-      <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
-        <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+      <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
+        <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream mb-3">
           Registration Sources
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-lsc-border dark:border-earth-700">
-                <th className="px-3 py-2 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Source</th>
-                <th className="px-3 py-2 text-right font-semibold text-lsc-dark dark:text-lsc-cream">Clicks</th>
-                <th className="px-3 py-2 text-right font-semibold text-lsc-dark dark:text-lsc-cream">Conversions</th>
-                <th className="px-3 py-2 text-right font-semibold text-lsc-dark dark:text-lsc-cream">Rate</th>
+              <tr className="border-b border-brand-border dark:border-earth-700">
+                <th className="px-3 py-2 text-left font-semibold text-brand-dark dark:text-brand-cream">Source</th>
+                <th className="px-3 py-2 text-right font-semibold text-brand-dark dark:text-brand-cream">Clicks</th>
+                <th className="px-3 py-2 text-right font-semibold text-brand-dark dark:text-brand-cream">Conversions</th>
+                <th className="px-3 py-2 text-right font-semibold text-brand-dark dark:text-brand-cream">Rate</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+            <tbody className="divide-y divide-brand-border dark:divide-earth-700">
               {analytics.sources.map((source: any, idx: number) => (
                 <tr key={idx} className="hover:bg-earth-50 dark:hover:bg-earth-700/50 transition-colors">
                   <td className="px-3 py-2 text-earth-600 dark:text-earth-400">{source.source}</td>
@@ -598,7 +598,7 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
   if (loading || !summary) {
     return (
       <div className="w-full h-1 bg-earth-200 dark:bg-earth-700 rounded overflow-hidden">
-        <div className="h-full w-1/3 bg-lsc-orange dark:bg-lsc-orange-light rounded animate-pulse" />
+        <div className="h-full w-1/3 bg-brand-accent dark:bg-brand-accent-light rounded animate-pulse" />
       </div>
     );
   }
@@ -607,32 +607,32 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
     <div className="flex flex-col gap-4">
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
-          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {summary.total_responses}
           </div>
           <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Total Responses
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
-          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {summary.average_rating?.toFixed(1) || 'N/A'} / 5
           </div>
           <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Average Rating
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
-          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {summary.would_attend_again_pct || 0}%
           </div>
           <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
             Would Attend Again
           </div>
         </div>
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
-          <div className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 text-center shadow-soft-sm">
+          <div className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {summary.would_recommend_pct || 0}%
           </div>
           <div className="text-xs text-earth-500 dark:text-earth-400 mt-1">
@@ -643,15 +643,15 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
 
       {/* Top Sources */}
       {summary.top_sources?.length > 0 && (
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
-          <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
+          <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream mb-3">
             How They Heard About Event
           </h3>
           <div className="flex flex-wrap gap-2">
             {summary.top_sources.map((source: any, idx: number) => (
               <span
                 key={idx}
-                className="inline-flex items-center rounded-full border border-lsc-border dark:border-earth-600 px-3 py-1 text-xs font-medium text-earth-600 dark:text-earth-400"
+                className="inline-flex items-center rounded-full border border-brand-border dark:border-earth-600 px-3 py-1 text-xs font-medium text-earth-600 dark:text-earth-400"
               >
                 {source.source} ({source.count})
               </span>
@@ -662,11 +662,11 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
 
       {/* Recent Comments */}
       {summary.recent_comments?.length > 0 && (
-        <div className="rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
-          <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+        <div className="rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-4 shadow-soft-sm">
+          <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream mb-3">
             Recent Feedback
           </h3>
-          <div className="flex flex-col divide-y divide-lsc-border dark:divide-earth-700">
+          <div className="flex flex-col divide-y divide-brand-border dark:divide-earth-700">
             {summary.recent_comments.map((comment: any, idx: number) => (
               <div key={idx} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex items-center gap-1 mb-1">
@@ -676,12 +676,12 @@ const FeedbackSummary: React.FC<FeedbackSummaryProps> = ({ campaignId }) => {
                 </div>
                 {comment.what_liked && (
                   <p className="text-xs text-earth-500 dark:text-earth-400">
-                    <strong className="text-lsc-dark dark:text-lsc-cream">Liked:</strong> {comment.what_liked}
+                    <strong className="text-brand-dark dark:text-brand-cream">Liked:</strong> {comment.what_liked}
                   </p>
                 )}
                 {comment.what_improve && (
                   <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">
-                    <strong className="text-lsc-dark dark:text-lsc-cream">Improve:</strong> {comment.what_improve}
+                    <strong className="text-brand-dark dark:text-brand-cream">Improve:</strong> {comment.what_improve}
                   </p>
                 )}
               </div>

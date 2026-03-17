@@ -412,15 +412,15 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     value?: string | null
     icon?: React.ReactNode
   }) => (
-    <div className="py-3 border-b border-lsc-border dark:border-earth-700 last:border-0">
+    <div className="py-3 border-b border-brand-border dark:border-earth-700 last:border-0">
       <div className="flex items-start gap-3">
-        {Icon && <div className="text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">{Icon}</div>}
+        {Icon && <div className="text-brand-dark/50 dark:text-brand-cream/70 mt-1">{Icon}</div>}
         <div className="flex-1">
-          <p className="text-xs uppercase text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
+          <p className="text-xs uppercase text-brand-dark/70 dark:text-brand-cream/70 font-medium">
             {label}
           </p>
-          <p className="text-lsc-dark dark:text-lsc-cream mt-1">
-            {value || <span className="text-lsc-dark/40 dark:text-lsc-cream/70">Not set</span>}
+          <p className="text-brand-dark dark:text-brand-cream mt-1">
+            {value || <span className="text-brand-dark/40 dark:text-brand-cream/70">Not set</span>}
           </p>
         </div>
       </div>
@@ -437,9 +437,9 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
-          <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
+          <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
               <Gavel className="w-5 h-5" />
               {isLegalReview && "Legal Review"}
               {isStatusChange && "Change Status"}
@@ -452,7 +452,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 setWorkflowAction(null)
                 setNoteText("")
               }}
-              className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              className="p-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
             >
               <X className="w-5 h-5" />
             </button>
@@ -461,7 +461,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
             {isLegalReview && (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Legal Review Status
                   </label>
                   <select
@@ -472,7 +472,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                         data: { ...workflowAction!.data, status: e.target.value },
                       })
                     }
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   >
                     <option value="">Select status</option>
                     <option value="pending">Pending Review</option>
@@ -482,7 +482,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Notes
                   </label>
                   <textarea
@@ -490,7 +490,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                     onChange={(e) => setNoteText(e.target.value)}
                     rows={3}
                     placeholder="Legal review notes..."
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
               </>
@@ -498,7 +498,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
             {isStatusChange && (
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   New Status
                 </label>
                 <select
@@ -509,7 +509,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                       data: { ...workflowAction!.data, status: e.target.value },
                     })
                   }
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 >
                   <option value="">Select status</option>
                   <option value="received">Received</option>
@@ -525,7 +525,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
             {isResponse && (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Response Date
                   </label>
                   <input
@@ -537,11 +537,11 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                         data: { ...workflowAction!.data, response_date: e.target.value },
                       })
                     }
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Response Summary
                   </label>
                   <textarea
@@ -549,7 +549,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                     onChange={(e) => setNoteText(e.target.value)}
                     rows={3}
                     placeholder="Summary of response..."
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
               </>
@@ -557,7 +557,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
             {isNotification && (
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Notification Date
                 </label>
                 <input
@@ -569,19 +569,19 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                       data: { ...workflowAction!.data, notification_date: e.target.value },
                     })
                   }
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
             )}
           </div>
-          <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+          <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
             <button
               onClick={() => {
                 setShowWorkflowModal(false)
                 setWorkflowAction(null)
                 setNoteText("")
               }}
-              className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+              className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg"
             >
               Cancel
             </button>
@@ -593,7 +593,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   handleWorkflowAction(workflowAction.action, data)
                 }
               }}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
             >
               <Send className="w-4 h-4" />
               Confirm
@@ -615,7 +615,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       case "rejected":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       default:
-        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
+        return "text-brand-accent dark:text-brand-accent-light bg-earth-100 dark:bg-earth-800/30"
     }
   }
 
@@ -630,7 +630,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -644,10 +644,10 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Law Enforcement Requests
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Manage law enforcement requests for patron data
               </p>
             </div>
@@ -657,14 +657,14 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   fetchRequests()
                   fetchStats()
                 }}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
               </button>
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 New Request
@@ -675,17 +675,17 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
           {/* Stats Grid */}
           {stats && (
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <FileText className="w-4 h-4" />
                   <span className="text-xs uppercase">Total</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                   {stats.total_requests}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <Clock className="w-4 h-4" />
                   <span className="text-xs uppercase">Pending Review</span>
                 </div>
@@ -693,17 +693,17 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   {stats.pending_review}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <Scale className="w-4 h-4" />
                   <span className="text-xs uppercase">In Progress</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                   {stats.in_progress}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <CheckCircle className="w-4 h-4" />
                   <span className="text-xs uppercase">Completed</span>
                 </div>
@@ -711,12 +711,12 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   {stats.completed}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <BarChart3 className="w-4 h-4" />
                   <span className="text-xs uppercase">This Year</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                   {stats.this_year}
                 </p>
               </div>
@@ -732,7 +732,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 setPage(1)
               }}
               aria-label={t('admin.adminLawEnforcement.filterByRequestStatus')}
-              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
             >
               <option value="">All Statuses</option>
               <option value="received">Received</option>
@@ -750,7 +750,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 setPage(1)
               }}
               aria-label={t('admin.adminLawEnforcement.filterByRequestType')}
-              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
             >
               <option value="">All Types</option>
               <option value="subpoena">Subpoena</option>
@@ -767,7 +767,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 setPage(1)
               }}
               aria-label="Filter by year"
-              className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
             >
               {[2024, 2025, 2026].map((year) => (
                 <option key={year} value={year.toString()}>
@@ -778,53 +778,53 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
           </div>
 
           {/* Requests Table */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : requests.length === 0 ? (
               <div className="p-8 text-center">
-                <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                <Shield className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                   No Requests Found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   No law enforcement requests match your criteria.
                 </p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full" aria-label="Law enforcement requests">
-                  <thead className="bg-lsc-cream dark:bg-earth-700">
+                  <thead className="bg-brand-cream dark:bg-earth-700">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                         Tracking #
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                         Agency
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                         Type
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                         Received
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                         Status
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                     {requests.map((request) => (
-                      <tr key={request.id} className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20">
-                        <td className="px-4 py-3 whitespace-nowrap font-medium text-lsc-dark dark:text-lsc-cream">
+                      <tr key={request.id} className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20">
+                        <td className="px-4 py-3 whitespace-nowrap font-medium text-brand-dark dark:text-brand-cream">
                           {request.tracking_number}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-lsc-dark dark:text-lsc-cream">
+                        <td className="px-4 py-3 whitespace-nowrap text-brand-dark dark:text-brand-cream">
                           {request.requesting_agency}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -832,7 +832,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                             {request.request_type}
                           </span>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <td className="px-4 py-3 whitespace-nowrap text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           {formatDate(request.date_received)}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -843,7 +843,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                         <td className="px-4 py-3 whitespace-nowrap">
                           <button
                             onClick={() => openDetailPanel(request)}
-                            className="text-lsc-orange dark:text-lsc-orange-light hover:underline text-sm flex items-center gap-1"
+                            className="text-brand-accent dark:text-brand-accent-light hover:underline text-sm flex items-center gap-1"
                           >
                             <Eye className="w-4 h-4" />
                             View Details
@@ -858,22 +858,22 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="flex items-center justify-between px-4 py-3 border-t border-brand-border dark:border-earth-700">
+                <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   Page {page} of {totalPages}
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setPage(Math.max(1, page - 1))}
                     disabled={page === 1}
-                    className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface/30 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
-                    className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface/30 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -886,20 +886,20 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       {showDetailPanel && selectedRequest && (
         <div className="fixed inset-0 z-50 overflow-hidden" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape') setShowDetailPanel(false) }}>
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowDetailPanel(false)} aria-hidden="true" />
-          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto flex flex-col" role="dialog" aria-modal="true" aria-labelledby="detail-panel-title">
+          <div className="absolute right-0 top-0 h-full w-full max-w-2xl bg-brand-white dark:bg-earth-800 shadow-xl overflow-y-auto flex flex-col" role="dialog" aria-modal="true" aria-labelledby="detail-panel-title">
             {/* Header */}
-            <div className="sticky top-0 border-b border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 p-4 flex items-center justify-between">
+            <div className="sticky top-0 border-b border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 p-4 flex items-center justify-between">
               <div className="flex-1">
-                <h2 id="detail-panel-title" className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <h2 id="detail-panel-title" className="text-xl font-bold text-brand-dark dark:text-brand-cream">
                   {selectedRequest.tracking_number}
                 </h2>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {selectedRequest.requesting_agency}
                 </p>
               </div>
               <button
                 onClick={() => setShowDetailPanel(false)}
-                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 aria-label="Close detail panel"
               >
                 <X className="w-6 h-6" />
@@ -907,13 +907,13 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
             </div>
 
             {/* Tab Navigation */}
-            <div className="flex gap-4 px-4 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/30">
+            <div className="flex gap-4 px-4 border-b border-brand-border dark:border-earth-700 bg-brand-cream/50 dark:bg-earth-700/30">
               <button
                 onClick={() => setDetailTab("overview")}
                 className={`px-4 py-3 font-medium border-b-2 transition-colors ${
                   detailTab === "overview"
-                    ? "border-lsc-orange text-lsc-orange"
-                    : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "border-brand-accent text-brand-accent"
+                    : "border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 <FileText className="w-4 h-4 inline mr-2" />
@@ -923,8 +923,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 onClick={() => setDetailTab("checklist")}
                 className={`px-4 py-3 font-medium border-b-2 transition-colors ${
                   detailTab === "checklist"
-                    ? "border-lsc-orange text-lsc-orange"
-                    : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "border-brand-accent text-brand-accent"
+                    : "border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 <CheckSquare className="w-4 h-4 inline mr-2" />
@@ -934,8 +934,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 onClick={() => setDetailTab("audit")}
                 className={`px-4 py-3 font-medium border-b-2 transition-colors ${
                   detailTab === "audit"
-                    ? "border-lsc-orange text-lsc-orange"
-                    : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "border-brand-accent text-brand-accent"
+                    : "border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 <Activity className="w-4 h-4 inline mr-2" />
@@ -947,14 +947,14 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
             <div className="flex-1 overflow-y-auto p-4 space-y-6">
               {detailLoading ? (
                 <div className="flex items-center justify-center min-h-[300px]">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : detailTab === "overview" ? (
                 // Overview Tab
                 <div className="space-y-6">
                   {/* Workflow Actions */}
-                  <div className="bg-lsc-cream dark:bg-earth-700/30 rounded-xl p-4">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                  <div className="bg-brand-cream dark:bg-earth-700/30 rounded-xl p-4">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
                       <Gavel className="w-5 h-5" />
                       Workflow Actions
                     </h3>
@@ -979,7 +979,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                           })
                           setShowWorkflowModal(true)
                         }}
-                        className="px-3 py-2 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-lg text-sm font-medium hover:bg-earth-200 dark:hover:bg-earth-800/50"
+                        className="px-3 py-2 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded-lg text-sm font-medium hover:bg-earth-200 dark:hover:bg-earth-800/50"
                       >
                         Change Status
                       </button>
@@ -1011,8 +1011,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   </div>
 
                   {/* Request Details */}
-                  <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Request Details</h3>
+                  <div className="bg-brand-white dark:bg-earth-700/30 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Request Details</h3>
                     <div className="space-y-2">
                       <DetailField label="Tracking Number" value={selectedRequest.tracking_number} icon={<FileText className="w-4 h-4" />} />
                       <DetailField label="Agency" value={selectedRequest.requesting_agency} icon={<Shield className="w-4 h-4" />} />
@@ -1026,8 +1026,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   </div>
 
                   {/* Legal Review */}
-                  <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                  <div className="bg-brand-white dark:bg-earth-700/30 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
                       <Gavel className="w-5 h-5" />
                       Legal Review
                     </h3>
@@ -1048,8 +1048,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
                   {/* Response */}
                   {selectedRequest.response_summary && (
-                    <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Response</h3>
+                    <div className="bg-brand-white dark:bg-earth-700/30 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+                      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Response</h3>
                       <div className="space-y-2">
                         {selectedRequest.response_date && (
                           <DetailField label="Response Date" value={formatDate(selectedRequest.response_date)} icon={<Clock className="w-4 h-4" />} />
@@ -1061,8 +1061,8 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
                   {/* Patron Notification */}
                   {selectedRequest.patron_notification_date && (
-                    <div className="bg-lsc-white dark:bg-earth-700/30 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Patron Notification</h3>
+                    <div className="bg-brand-white dark:bg-earth-700/30 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+                      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Patron Notification</h3>
                       <DetailField label="Notification Date" value={formatDate(selectedRequest.patron_notification_date)} icon={<Clock className="w-4 h-4" />} />
                     </div>
                   )}
@@ -1071,23 +1071,23 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 // Checklist Tab
                 <div className="space-y-4">
                   {checklist.length === 0 ? (
-                    <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <div className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/70">
                       <CheckSquare className="w-12 h-12 mx-auto opacity-50 mb-3" />
                       <p>No checklist items</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
                       {checklist.map((item) => (
-                        <div key={item.id} className="flex items-start gap-3 p-3 border border-lsc-border dark:border-earth-700 rounded-lg">
+                        <div key={item.id} className="flex items-start gap-3 p-3 border border-brand-border dark:border-earth-700 rounded-lg">
                           <input
                             type="checkbox"
                             checked={item.completed}
                             onChange={(e) => handleChecklistToggle(item.id, e.target.checked)}
-                            className="mt-1 w-5 h-5 text-lsc-orange rounded"
+                            className="mt-1 w-5 h-5 text-brand-accent rounded"
                           />
                           <div className="flex-1">
                             <div className="flex items-center gap-2">
-                              <p className={`font-medium ${item.completed ? "line-through text-lsc-dark/50 dark:text-lsc-cream/70" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                              <p className={`font-medium ${item.completed ? "line-through text-brand-dark/50 dark:text-brand-cream/70" : "text-brand-dark dark:text-brand-cream"}`}>
                                 {item.name}
                               </p>
                               {item.required && (
@@ -1097,12 +1097,12 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                               )}
                             </div>
                             {item.description && (
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                                 {item.description}
                               </p>
                             )}
                             {item.completed && item.completed_date && (
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+                              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-2">
                                 Completed {formatDate(item.completed_date)}
                                 {item.completed_by && ` by ${item.completed_by}`}
                               </p>
@@ -1114,19 +1114,19 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   )}
 
                   {/* Add Note Section */}
-                  <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Add Note</h4>
+                  <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700">
+                    <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-3">Add Note</h4>
                     <div className="space-y-3">
                       <textarea
                         value={noteText}
                         onChange={(e) => setNoteText(e.target.value)}
                         rows={3}
                         placeholder={t('admin.adminLawEnforcement.addANoteToThis')}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                       />
                       <button
                         onClick={handleAddNote}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
                       >
                         <Send className="w-4 h-4" />
                         Add Note
@@ -1138,34 +1138,34 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 // Audit Log Tab
                 <div className="space-y-4">
                   {auditLog.length === 0 ? (
-                    <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <div className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/70">
                       <Activity className="w-12 h-12 mx-auto opacity-50 mb-3" />
                       <p>{t('admin.adminLawEnforcement.noAuditLogEntries')}</p>
                     </div>
                   ) : (
                     <div className="relative">
                       {/* Timeline */}
-                      <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-lsc-border dark:bg-earth-700" />
+                      <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-brand-border dark:bg-earth-700" />
                       <div className="space-y-6 pl-12">
                         {auditLog.map((entry, idx) => (
                           <div key={entry.id} className="relative">
-                            <div className="absolute -left-8 top-2 w-4 h-4 bg-lsc-orange rounded-full border-4 border-lsc-white dark:border-earth-800" />
-                            <div className="bg-lsc-cream dark:bg-earth-700/30 rounded-lg p-3">
+                            <div className="absolute -left-8 top-2 w-4 h-4 bg-brand-accent rounded-full border-4 border-brand-white dark:border-earth-800" />
+                            <div className="bg-brand-cream dark:bg-earth-700/30 rounded-lg p-3">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1">
-                                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                  <p className="font-medium text-brand-dark dark:text-brand-cream">
                                     {entry.action}
                                   </p>
-                                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                                     {entry.actor} ({entry.actor_role})
                                   </p>
                                   {entry.change_summary && (
-                                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+                                    <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-2">
                                       {entry.change_summary}
                                     </p>
                                   )}
                                 </div>
-                                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 whitespace-nowrap">
+                                <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 whitespace-nowrap">
                                   {new Date(entry.timestamp).toLocaleString("en-US", {
                                     year: "numeric",
                                     month: "short",
@@ -1191,21 +1191,21 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
       {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                 Log New Law Enforcement Request
               </h3>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Requesting Agency <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -1213,29 +1213,29 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   value={newRequest.requesting_agency}
                   onChange={(e) => setNewRequest({ ...newRequest, requesting_agency: e.target.value })}
                   placeholder="e.g., Local Police Department"
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Date Received <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="date"
                     value={newRequest.date_received}
                     onChange={(e) => setNewRequest({ ...newRequest, date_received: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Request Type
                   </label>
                   <select
                     value={newRequest.request_type}
                     onChange={(e) => setNewRequest({ ...newRequest, request_type: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   >
                     <option value="subpoena">Subpoena</option>
                     <option value="warrant">Warrant</option>
@@ -1246,7 +1246,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Data Requested <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -1254,11 +1254,11 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   onChange={(e) => setNewRequest({ ...newRequest, data_requested: e.target.value })}
                   rows={2}
                   placeholder={t('admin.adminLawEnforcement.descriptionOfDataBeingRequested')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Patron Name on Request
                 </label>
                 <input
@@ -1266,35 +1266,35 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   value={newRequest.patron_name_on_request}
                   onChange={(e) => setNewRequest({ ...newRequest, patron_name_on_request: e.target.value })}
                   placeholder={t('admin.adminLawEnforcement.nameAsItAppearsOn')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Officer Name
                   </label>
                   <input
                     type="text"
                     value={newRequest.requesting_officer_name}
                     onChange={(e) => setNewRequest({ ...newRequest, requesting_officer_name: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Badge Number
                   </label>
                   <input
                     type="text"
                     value={newRequest.requesting_officer_badge}
                     onChange={(e) => setNewRequest({ ...newRequest, requesting_officer_badge: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Description
                 </label>
                 <textarea
@@ -1302,20 +1302,20 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                   onChange={(e) => setNewRequest({ ...newRequest, description: e.target.value })}
                   rows={2}
                   placeholder={t('admin.adminLawEnforcement.additionalDescriptionOfTheRequest')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg"
               >
                 Cancel
               </button>
               <button
                 onClick={handleCreateRequest}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
               >
                 <Save className="w-4 h-4" />
                 Create Request

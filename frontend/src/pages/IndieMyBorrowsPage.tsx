@@ -50,23 +50,23 @@ export default function IndieMyBorrowsPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-2">
           <BookOpen className="h-6 w-6" /> My Indie Books
         </h1>
-        <Link to="/indie" className="text-sm text-lsc-blue hover:underline flex items-center gap-1">
+        <Link to="/indie" className="text-sm text-brand-accent hover:underline flex items-center gap-1">
           Browse more <ExternalLink className="h-3 w-3" />
         </Link>
       </div>
 
       {isLoading ? (
         <div className="text-center py-16">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-brand-dark/50 dark:text-brand-cream/50" />
         </div>
       ) : !borrows?.length ? (
         <div className="text-center py-16 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
           <BookOpen className="h-12 w-12 mx-auto text-earth-300 dark:text-earth-600 mb-4" />
           <p className="text-earth-500 dark:text-earth-400 mb-2">{t('indieMyBorrows.noBorrowedIndieBooks')}</p>
-          <Link to="/indie" className="text-lsc-blue hover:underline text-sm">
+          <Link to="/indie" className="text-brand-accent hover:underline text-sm">
             Discover indie books to borrow
           </Link>
         </div>
@@ -94,7 +94,7 @@ export default function IndieMyBorrowsPage() {
                 <div className="flex-1 min-w-0">
                   <Link
                     to={`/indie/book/${b.ebook_id}`}
-                    className="font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-blue truncate block"
+                    className="font-medium text-brand-dark dark:text-brand-cream hover:text-brand-accent truncate block"
                   >
                     {b.ebook_title}
                   </Link>
@@ -121,7 +121,7 @@ export default function IndieMyBorrowsPage() {
                   {b.download_count < b.max_downloads && (
                     <a
                       href={`${API_BASE}/indie/lending/download/${b.access_token}`}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs bg-lsc-blue text-white rounded-lg hover:bg-lsc-blue/90"
+                      className="flex items-center gap-1 px-3 py-1.5 text-xs bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
                     >
                       <Download className="h-3 w-3" /> Download
                     </a>
@@ -172,7 +172,7 @@ export function IndieBorrowsTab() {
   }
 
   if (isLoading) {
-    return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /></div>
+    return <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-brand-dark/70 dark:text-brand-cream/70" /></div>
   }
 
   if (!borrows?.length) {
@@ -180,7 +180,7 @@ export function IndieBorrowsTab() {
       <div className="text-center py-12">
         <BookOpen className="h-10 w-10 mx-auto text-earth-300 dark:text-earth-600 mb-3" />
         <p className="text-earth-500 dark:text-earth-400 mb-2">{t('indieMyBorrows.noBorrowedIndieBooks2')}</p>
-        <Link to="/indie" className="text-lsc-blue hover:underline text-sm">Browse indie catalog</Link>
+        <Link to="/indie" className="text-brand-accent hover:underline text-sm">Browse indie catalog</Link>
       </div>
     )
   }
@@ -188,8 +188,8 @@ export function IndieBorrowsTab() {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Indie Books</h2>
-        <Link to="/indie/my-borrows" className="text-sm text-lsc-blue hover:underline">View all</Link>
+        <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream">Indie Books</h2>
+        <Link to="/indie/my-borrows" className="text-sm text-brand-accent hover:underline">View all</Link>
       </div>
       <div className="space-y-3">
         {borrows.map((b) => {
@@ -205,7 +205,7 @@ export function IndieBorrowsTab() {
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <Link to={`/indie/book/${b.ebook_id}`} className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-blue truncate block">
+                <Link to={`/indie/book/${b.ebook_id}`} className="text-sm font-medium text-brand-dark dark:text-brand-cream hover:text-brand-accent truncate block">
                   {b.ebook_title}
                 </Link>
                 <p className="text-xs text-earth-500">{b.author_pen_name}</p>

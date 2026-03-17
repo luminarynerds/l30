@@ -45,7 +45,7 @@ export function DisplaySettings() {
           onChange={(e) =>
             setDraft({ ...draft, theme: e.target.value as any })
           }
-          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+          className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light"
         >
           <option value="light">Light</option>
           <option value="dark">Dark</option>
@@ -63,7 +63,7 @@ export function DisplaySettings() {
               }
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 draft.font_size === size
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-brand-accent text-white'
                   : 'bg-earth-200 dark:bg-earth-700 text-earth-800 dark:text-earth-200 hover:bg-earth-300 dark:hover:bg-earth-600'
               }`}
             >

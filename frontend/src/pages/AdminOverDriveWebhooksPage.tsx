@@ -352,7 +352,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -366,16 +366,16 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 OverDrive Webhooks
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Manage webhook configuration and monitor incoming events
               </p>
             </div>
             <button
               onClick={loadData}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? "motion-safe:animate-spin" : ""}`} />
               Refresh
@@ -399,11 +399,11 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                     <WifiOff className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                   )}
                   <div>
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <p className="font-semibold text-brand-dark dark:text-brand-cream">
                       Webhook Status:{" "}
                       {health.ok && health.webhook_configured ? "Active" : "Not Configured"}
                     </p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       OverDrive: {health.overdrive_enabled ? "Enabled" : "Disabled"} | Webhook
                       Secret: {health.webhook_configured ? "Configured" : "Not Set"}
                     </p>
@@ -412,7 +412,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                 <button
                   onClick={handleTestWebhook}
                   disabled={isTesting || !config?.enabled}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
                 >
                   {isTesting ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -426,15 +426,15 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
           )}
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["config", "logs", "stats"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "config" && <Settings className="w-4 h-4" />}
@@ -450,18 +450,18 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
             <>
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : config ? (
                 <div className="space-y-6">
                   {/* Webhook Endpoint */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Webhook Endpoint
                     </h3>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                           Endpoint URL (provide this to OverDrive)
                         </label>
                         <div className="flex gap-2">
@@ -469,11 +469,11 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                             type="text"
                             value={config.endpoint_url}
                             readOnly
-                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream/50 dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="flex-1 px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream/50 dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                           <button
                             onClick={() => copyToClipboard(config.endpoint_url)}
-                            className="flex items-center gap-2 px-3 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+                            className="flex items-center gap-2 px-3 py-2 text-brand-accent hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
                           >
                             <Copy className="w-4 h-4" />
                           </button>
@@ -481,22 +481,22 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                             href="https://developer.overdrive.com/apis/webhooks"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="flex items-center gap-2 px-3 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+                            className="flex items-center gap-2 px-3 py-2 text-brand-accent hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
                           >
                             <ExternalLink className="w-4 h-4" />
                           </a>
                         </div>
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1">
                           Configure this URL in your OverDrive developer dashboard
                         </p>
                       </div>
 
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Webhooks Enabled
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Accept incoming webhook notifications from OverDrive
                           </p>
                         </div>
@@ -507,20 +507,20 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
                     </div>
                   </div>
 
                   {/* Security Settings */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Security Settings
                     </h3>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                           Webhook Secret {config.secret_configured && "(configured)"}
                         </label>
                         <input
@@ -532,19 +532,19 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                               ? "Enter new secret to change"
                               : "Enter shared secret from OverDrive"
                           }
-                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                         />
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1">
                           Used to verify webhook signatures (HMAC-SHA256)
                         </p>
                       </div>
 
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Signature Verification
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Require valid HMAC signature on incoming webhooks
                           </p>
                         </div>
@@ -557,19 +557,19 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                             }
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
                     </div>
                   </div>
 
                   {/* Event Types */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Enabled Event Types
                     </h3>
                     {availableEventTypes.length === 0 ? (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         No event types detected yet. Event types will appear automatically as webhook
                         activity is received.
                       </p>
@@ -578,13 +578,13 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                         {availableEventTypes.map((eventType) => (
                           <div
                             key={eventType.id}
-                            className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg"
+                            className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700 rounded-lg"
                           >
                             <div>
-                              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                              <p className="font-medium text-brand-dark dark:text-brand-cream">
                                 {eventType.label}
                               </p>
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                                 {eventType.id}
                               </p>
                             </div>
@@ -595,7 +595,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                                 onChange={() => toggleEventType(eventType.id)}
                                 className="sr-only peer"
                               />
-                              <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                              <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                             </label>
                           </div>
                         ))}
@@ -604,17 +604,17 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                   </div>
 
                   {/* Retry Settings */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Retry Settings
                     </h3>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Automatic Retry
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Retry failed webhook processing
                           </p>
                         </div>
@@ -627,13 +627,13 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                             }
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Max Retry Attempts
                           </label>
                           <input
@@ -648,11 +648,11 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                             min={1}
                             max={10}
                             disabled={!config.retry_enabled}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream disabled:opacity-50"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Retry Delay (seconds)
                           </label>
                           <input
@@ -667,17 +667,17 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                             min={10}
                             max={3600}
                             disabled={!config.retry_enabled}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream disabled:opacity-50"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream disabled:opacity-50"
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700 flex justify-end">
+                    <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700 flex justify-end">
                       <button
                         onClick={handleSaveConfig}
                         disabled={isSaving}
-                        className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
                       >
                         {isSaving ? (
                           <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -697,18 +697,18 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
           {viewMode === "logs" && (
             <div className="space-y-4">
               {/* Filters */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
                 <div className="flex flex-col md:flex-row gap-4">
                   <div className="flex-1">
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search events..."
                         aria-label="Search events"
-                        className="w-full pl-10 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full pl-10 pr-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                       />
                     </div>
                   </div>
@@ -716,7 +716,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                     <select
                       value={eventFilter}
                       onChange={(e) => setEventFilter(e.target.value as typeof eventFilter)}
-                      className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     >
                       <option value="all">All Status</option>
                       <option value="processed">Processed</option>
@@ -726,7 +726,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                     <select
                       value={eventTypeFilter}
                       onChange={(e) => setEventTypeFilter(e.target.value)}
-                      className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     >
                       <option value="">All Types</option>
                       {availableEventTypes.map((type) => (
@@ -740,22 +740,22 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
               </div>
 
               {/* Events List */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     Webhook Events
                   </h3>
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     {filteredEvents.length} events
                   </span>
                 </div>
                 {filteredEvents.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Globe className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminOverDriveWebhooks.noWebhookEventsFound')}</p>
+                    <Globe className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminOverDriveWebhooks.noWebhookEventsFound')}</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <div className="divide-y divide-brand-border dark:divide-earth-700">
                     {filteredEvents.map((event) => (
                       <div key={event.id} className="p-4">
                         <div
@@ -777,7 +777,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                             />
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                                <span className="font-medium text-brand-dark dark:text-brand-cream">
                                   {event.event_type}
                                 </span>
                                 {!event.signature_valid && (
@@ -786,7 +786,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                              <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                                 {formatDate(event.created_at)}
                                 {event.retry_count > 0 && ` | ${event.retry_count} retries`}
                               </p>
@@ -805,21 +805,21 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                               {event.processed ? "Processed" : event.error ? "Failed" : "Pending"}
                             </span>
                             {expandedEventId === event.id ? (
-                              <ChevronUp className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                              <ChevronUp className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
                             ) : (
-                              <ChevronDown className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                              <ChevronDown className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
                             )}
                           </div>
                         </div>
 
                         {expandedEventId === event.id && (
-                          <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 space-y-3">
+                          <div className="mt-3 pt-3 border-t border-brand-border dark:border-earth-700 space-y-3">
                             {event.payload_preview && (
                               <div>
-                                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                                <p className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                                   Payload Preview
                                 </p>
-                                <pre className="text-xs bg-lsc-cream/50 dark:bg-earth-700 p-2 rounded overflow-x-auto text-lsc-dark dark:text-lsc-cream">
+                                <pre className="text-xs bg-brand-cream/50 dark:bg-earth-700 p-2 rounded overflow-x-auto text-brand-dark dark:text-brand-cream">
                                   {event.payload_preview}
                                 </pre>
                               </div>
@@ -835,7 +835,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                               </div>
                             )}
                             {event.processed_at && (
-                              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                              <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                                 Processed at: {formatDate(event.processed_at)}
                               </p>
                             )}
@@ -843,7 +843,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                               {!event.processed && (
                                 <button
                                   onClick={() => handleRetryEvent(event.id)}
-                                  className="flex items-center gap-1 px-2 py-1 text-xs text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded"
+                                  className="flex items-center gap-1 px-2 py-1 text-xs text-brand-accent hover:bg-brand-cream dark:hover:bg-earth-700 rounded"
                                 >
                                   <RotateCcw className="w-3 h-3" />
                                   Retry
@@ -874,17 +874,17 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                 <div className="space-y-6">
                   {/* Summary Stats */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Globe className="w-4 h-4" />
                         <span className="text-xs uppercase">Received (24h)</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {stats.events_received_24h}
                       </p>
                     </div>
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <CheckCircle className="w-4 h-4" />
                         <span className="text-xs uppercase">Processed (24h)</span>
                       </div>
@@ -892,8 +892,8 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                         {stats.events_processed_24h}
                       </p>
                     </div>
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <AlertCircle className="w-4 h-4" />
                         <span className="text-xs uppercase">Failed (24h)</span>
                       </div>
@@ -901,24 +901,24 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                         {stats.events_failed_24h}
                       </p>
                     </div>
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Clock className="w-4 h-4" />
                         <span className="text-xs uppercase">Avg Processing</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {stats.avg_processing_time_ms}ms
                       </p>
                     </div>
                   </div>
 
                   {/* Event Type Breakdown */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Event Type Breakdown (24h)
                     </h3>
                     {Object.keys(stats.event_type_breakdown).length === 0 ? (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70 text-center py-4">
                         No events in the last 24 hours
                       </p>
                     ) : (
@@ -929,16 +929,16 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                           return (
                             <div key={type}>
                               <div className="flex items-center justify-between mb-1">
-                                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                                   {type}
                                 </span>
-                                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                                   {count} ({percentage}%)
                                 </span>
                               </div>
-                              <div className="w-full bg-lsc-cream dark:bg-earth-700 rounded-full h-2">
+                              <div className="w-full bg-brand-cream dark:bg-earth-700 rounded-full h-2">
                                 <div
-                                  className="bg-lsc-orange h-2 rounded-full transition-all"
+                                  className="bg-brand-accent h-2 rounded-full transition-all"
                                   style={{ width: `${percentage}%` }}
                                 />
                               </div>
@@ -950,8 +950,8 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                   </div>
 
                   {/* Success Rate */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Success Rate
                     </h3>
                     <div className="flex items-center gap-6">
@@ -964,7 +964,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                             stroke="currentColor"
                             strokeWidth="8"
                             fill="none"
-                            className="text-lsc-cream dark:text-earth-700"
+                            className="text-brand-cream dark:text-earth-700"
                           />
                           <circle
                             cx="48"
@@ -984,7 +984,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                           />
                         </svg>
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                          <span className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                             {stats.events_received_24h > 0
                               ? ((stats.events_processed_24h / stats.events_received_24h) * 100).toFixed(0)
                               : 0}
@@ -993,11 +993,11 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                         </div>
                       </div>
                       <div>
-                        <p className="text-lsc-dark dark:text-lsc-cream font-medium">
+                        <p className="text-brand-dark dark:text-brand-cream font-medium">
                           {stats.events_processed_24h} of {stats.events_received_24h} events processed
                           successfully
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           {stats.events_failed_24h} failed in the last 24 hours
                         </p>
                       </div>
@@ -1006,7 +1006,7 @@ export default function AdminOverDriveWebhooksPage(): React.ReactElement {
                 </div>
               ) : (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               )}
             </>

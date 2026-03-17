@@ -139,7 +139,7 @@ export function SourceSelector({
       <div className="flex gap-2">
         <button
           onClick={selectAll}
-          className="text-xs px-2 py-1 rounded text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="text-xs px-2 py-1 rounded text-brand-accent dark:text-brand-accent-light hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
           aria-label="Select all sources"
         >
           All
@@ -196,7 +196,7 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
         type="checkbox"
         checked={isSelected}
         onChange={onChange}
-        className="w-4 h-4 mt-0.5 rounded border-earth-300 dark:border-earth-500 text-lsc-orange dark:text-lsc-orange-light focus:ring-2 focus:ring-lsc-orange cursor-pointer"
+        className="w-4 h-4 mt-0.5 rounded border-earth-300 dark:border-earth-500 text-brand-accent dark:text-brand-accent-light focus:ring-2 focus:ring-brand-accent cursor-pointer"
         aria-label={`Include ${source.name} in search`}
         aria-describedby={`source-desc-${source.id}`}
       />
@@ -237,7 +237,7 @@ function SourceCheckbox({ source, isSelected, onChange }: SourceCheckboxProps): 
       </div>
 
       {/* Checkmark */}
-      {isSelected && <Check className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />}
+      {isSelected && <Check className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />}
     </label>
   )
 }

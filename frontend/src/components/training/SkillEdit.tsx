@@ -131,7 +131,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
       {/* Loading state */}
       {initialLoading && (
         <div className="flex items-center justify-center p-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
         </div>
       )}
 
@@ -146,9 +146,9 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
 
           {/* Proficiency Changed Warning */}
           {proficiencyChanged && (
-            <div className="flex gap-3 rounded-xl border border-lsc-border bg-lsc-cream p-4 dark:border-earth-800 dark:bg-lsc-dark/20">
-              <AlertCircle aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light" />
-              <div className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
+            <div className="flex gap-3 rounded-xl border border-brand-border bg-brand-cream p-4 dark:border-earth-800 dark:bg-brand-dark/20">
+              <AlertCircle aria-hidden="true" className="w-5 h-5 flex-shrink-0 text-brand-accent dark:text-brand-accent-light" />
+              <div className="text-sm text-brand-dark dark:text-brand-accent-light/50">
                 <p className="font-medium">Proficiency levels changed</p>
                 <p>{t('components.training.skillEdit.staffWhoAlreadyHaveExpertise')}</p>
               </div>
@@ -157,7 +157,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
 
           {/* Skill Name */}
           <div>
-            <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
+            <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream/70">
               Skill Name *
             </label>
             <input
@@ -167,7 +167,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
                 setFormData((prev) => ({ ...prev, name: e.target.value }))
               }
               placeholder="e.g., Reference Interview Techniques"
-              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-brand-border bg-white px-4 py-2.5 text-brand-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-brand-surface dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400"
             />
             {errors.name && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
@@ -176,7 +176,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
+            <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream/70">
               Description
             </label>
             <textarea
@@ -186,13 +186,13 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
               }
               placeholder={t('components.training.skillEdit.describeWhatThisSkillEncompasses')}
               rows={4}
-              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-brand-border bg-white px-4 py-2.5 text-brand-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-brand-surface dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400"
             />
           </div>
 
           {/* Category */}
           <div>
-            <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
+            <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream/70">
               Category *
             </label>
             <input
@@ -202,7 +202,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
                 setFormData((prev) => ({ ...prev, category: e.target.value }))
               }
               placeholder="e.g., Circulation, Reference, Technical Services"
-              className="mt-2 w-full rounded-xl border border-lsc-border bg-white px-4 py-2.5 text-lsc-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-lsc-brown dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-2 w-full rounded-xl border border-brand-border bg-white px-4 py-2.5 text-brand-dark placeholder-earth-500 dark:placeholder-earth-500 dark:border-earth-700 dark:bg-brand-surface dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400"
             />
             {errors.category && (
               <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.category}</p>
@@ -211,7 +211,7 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
 
           {/* Proficiency Levels */}
           <div>
-            <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream/70">
+            <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream/70">
               Proficiency Levels *
             </label>
             <div className="mt-3 space-y-2">
@@ -220,17 +220,17 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
                   key={level}
                   className={`flex items-center gap-3 rounded-xl border p-4 transition-colors cursor-pointer ${
                     formData.proficiency_levels.includes(level)
-                      ? 'border-lsc-border bg-lsc-cream dark:border-earth-700 dark:bg-lsc-dark/20'
-                      : 'border-lsc-border hover:bg-lsc-cream dark:border-earth-700 dark:hover:bg-lsc-brown'
+                      ? 'border-brand-border bg-brand-cream dark:border-earth-700 dark:bg-brand-dark/20'
+                      : 'border-brand-border hover:bg-brand-cream dark:border-earth-700 dark:hover:bg-brand-surface'
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={formData.proficiency_levels.includes(level)}
                     onChange={() => handleProficiencyChange(level)}
-                    className="h-4 w-4 rounded border-lsc-border dark:border-earth-500 text-lsc-orange focus:ring-lsc-orange"
+                    className="h-4 w-4 rounded border-brand-border dark:border-earth-500 text-brand-accent focus:ring-brand-accent"
                   />
-                  <span className="capitalize text-lsc-dark dark:text-lsc-cream font-medium">
+                  <span className="capitalize text-brand-dark dark:text-brand-cream font-medium">
                     {level}
                   </span>
                 </label>
@@ -242,18 +242,18 @@ export const SkillEdit: React.FC<Props> = ({ isOpen, skill, onClose, onSuccess, 
           </div>
 
           {/* Actions */}
-          <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="flex gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-xl border border-lsc-border px-4 py-2.5 font-medium text-lsc-dark hover:bg-lsc-cream dark:border-earth-700 dark:text-lsc-cream/70 dark:hover:bg-lsc-brown transition-colors"
+              className="flex-1 rounded-xl border border-brand-border px-4 py-2.5 font-medium text-brand-dark hover:bg-brand-cream dark:border-earth-700 dark:text-brand-cream/70 dark:hover:bg-brand-surface transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 rounded-xl bg-lsc-orange px-4 py-2.5 font-medium text-white hover:bg-lsc-orange disabled:opacity-50 dark:bg-lsc-orange-light dark:hover:bg-lsc-orange transition-colors"
+              className="flex-1 rounded-xl bg-brand-accent px-4 py-2.5 font-medium text-white hover:bg-brand-accent disabled:opacity-50 dark:bg-brand-accent-light dark:hover:bg-brand-accent transition-colors"
             >
               {loading ? 'Saving...' : 'Save Changes'}
             </button>

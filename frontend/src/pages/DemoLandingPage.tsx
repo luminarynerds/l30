@@ -93,7 +93,7 @@ export default function DemoLandingPage(): React.ReactElement {
             <span className="text-[#C88080] font-semibold text-lg tracking-wide uppercase">L30</span>
           </div>
 
-          <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-lsc-cream mb-6 motion-safe:animate-hero-fade-up-0">
+          <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-brand-cream mb-6 motion-safe:animate-hero-fade-up-0">
             Your library, running in 60 seconds.
           </h1>
           <p className="text-xl md:text-2xl text-earth-400 max-w-2xl mx-auto mb-12 motion-safe:animate-hero-fade-up-1">
@@ -109,7 +109,7 @@ export default function DemoLandingPage(): React.ReactElement {
                     <CheckCircle className="w-6 h-6 text-green-600" aria-hidden="true" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                       {result.library_name} is ready!
                     </h2>
                     <p className="text-sm text-earth-500">Your 7-day demo has started</p>
@@ -119,12 +119,12 @@ export default function DemoLandingPage(): React.ReactElement {
                 <div className="space-y-3 mb-6">
                   <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-3">
                     <span className="text-xs text-earth-500 uppercase tracking-wide">Login Email</span>
-                    <p className="font-mono text-sm text-lsc-dark dark:text-lsc-cream mt-1">{result.admin_email}</p>
+                    <p className="font-mono text-sm text-brand-dark dark:text-brand-cream mt-1">{result.admin_email}</p>
                   </div>
                   {result.demo_password && (
                     <div className="bg-earth-50 dark:bg-earth-900 rounded-lg p-3">
                       <span className="text-xs text-earth-500 uppercase tracking-wide">Password</span>
-                      <p className="font-mono text-sm text-lsc-dark dark:text-lsc-cream mt-1">{result.demo_password}</p>
+                      <p className="font-mono text-sm text-brand-dark dark:text-brand-cream mt-1">{result.demo_password}</p>
                     </div>
                   )}
                   <p className="text-xs text-earth-400 italic">
@@ -135,14 +135,14 @@ export default function DemoLandingPage(): React.ReactElement {
                 <div className="space-y-3">
                   <button
                     onClick={() => navigate(`/demo/dashboard?token=${result.demo_token}`)}
-                    className="w-full flex items-center justify-center gap-2 bg-[#C88080] hover:bg-[#B87070] text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
+                    className="w-full flex items-center justify-center gap-2 bg-[#C88080] hover:bg-[#B87070] text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 min-h-[44px]"
                   >
                     Feature Dashboard
                     <ArrowRight className="w-5 h-5" aria-hidden="true" />
                   </button>
                   <button
                     onClick={() => navigate('/catalog')}
-                    className="w-full flex items-center justify-center gap-2 bg-white dark:bg-earth-700 hover:bg-earth-50 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold py-3 px-6 rounded-lg border-2 border-earth-200 dark:border-earth-600 transition-colors duration-200 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
+                    className="w-full flex items-center justify-center gap-2 bg-white dark:bg-earth-700 hover:bg-earth-50 dark:hover:bg-earth-600 text-brand-dark dark:text-brand-cream font-semibold py-3 px-6 rounded-lg border-2 border-earth-200 dark:border-earth-600 transition-colors duration-200 focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 min-h-[44px]"
                   >
                     Explore the Library
                     <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -155,7 +155,7 @@ export default function DemoLandingPage(): React.ReactElement {
                 noValidate
                 className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-8 text-left"
               >
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-6">
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-6">
                   Launch your demo
                 </h2>
 
@@ -167,7 +167,7 @@ export default function DemoLandingPage(): React.ReactElement {
 
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="library_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    <label htmlFor="library_name" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                       Library Name
                     </label>
                     <input
@@ -178,7 +178,7 @@ export default function DemoLandingPage(): React.ReactElement {
                       value={form.library_name}
                       onChange={handleChange}
                       aria-invalid={!!fieldErrors.library_name}
-                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-earth-400 ${
+                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent placeholder:text-earth-400 ${
                         fieldErrors.library_name ? 'border-red-400 dark:border-red-600' : 'border-earth-200 dark:border-earth-700'
                       }`}
                     />
@@ -186,7 +186,7 @@ export default function DemoLandingPage(): React.ReactElement {
                   </div>
 
                   <div>
-                    <label htmlFor="admin_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    <label htmlFor="admin_name" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                       Your Name
                     </label>
                     <input
@@ -197,7 +197,7 @@ export default function DemoLandingPage(): React.ReactElement {
                       value={form.admin_name}
                       onChange={handleChange}
                       aria-invalid={!!fieldErrors.admin_name}
-                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-earth-400 ${
+                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent placeholder:text-earth-400 ${
                         fieldErrors.admin_name ? 'border-red-400 dark:border-red-600' : 'border-earth-200 dark:border-earth-700'
                       }`}
                     />
@@ -205,7 +205,7 @@ export default function DemoLandingPage(): React.ReactElement {
                   </div>
 
                   <div>
-                    <label htmlFor="admin_email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    <label htmlFor="admin_email" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                       Email
                     </label>
                     <input
@@ -216,7 +216,7 @@ export default function DemoLandingPage(): React.ReactElement {
                       value={form.admin_email}
                       onChange={handleChange}
                       aria-invalid={!!fieldErrors.admin_email}
-                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent placeholder:text-earth-400 ${
+                      className={`w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent placeholder:text-earth-400 ${
                         fieldErrors.admin_email ? 'border-red-400 dark:border-red-600' : 'border-earth-200 dark:border-earth-700'
                       }`}
                     />
@@ -224,7 +224,7 @@ export default function DemoLandingPage(): React.ReactElement {
                   </div>
 
                   <div>
-                    <label htmlFor="library_size" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    <label htmlFor="library_size" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                       Library Size
                     </label>
                     <select
@@ -232,7 +232,7 @@ export default function DemoLandingPage(): React.ReactElement {
                       name="library_size"
                       value={form.library_size}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream border-earth-200 dark:border-earth-700 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-3 text-base border-2 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream border-earth-200 dark:border-earth-700 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     >
                       <option value="small">Small — under 50k items</option>
                       <option value="medium">Medium — 50k to 200k items</option>
@@ -244,7 +244,7 @@ export default function DemoLandingPage(): React.ReactElement {
                 <button
                   type="submit"
                   disabled={state === 'loading'}
-                  className="w-full flex items-center justify-center gap-2 bg-[#C88080] hover:bg-[#B87070] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 mt-6 focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 min-h-[44px]"
+                  className="w-full flex items-center justify-center gap-2 bg-[#C88080] hover:bg-[#B87070] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 mt-6 focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 min-h-[44px]"
                 >
                   {state === 'loading' ? (
                     <>
@@ -267,7 +267,7 @@ export default function DemoLandingPage(): React.ReactElement {
       {/* Feature Highlights */}
       <section className="py-20 bg-earth-50 dark:bg-[#1E1A24]">
         <div className="max-w-5xl mx-auto px-4">
-          <h2 className="font-serif text-3xl text-center text-lsc-dark dark:text-lsc-cream mb-12">
+          <h2 className="font-serif text-3xl text-center text-brand-dark dark:text-brand-cream mb-12">
             What makes L30 different
           </h2>
 
@@ -276,7 +276,7 @@ export default function DemoLandingPage(): React.ReactElement {
               <div className="w-12 h-12 rounded-lg bg-[#C88080]/10 flex items-center justify-center mb-4">
                 <ToggleLeft className="w-6 h-6 text-[#C88080]" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 Toggle On, Toggle Off
               </h3>
               <p className="text-earth-500 dark:text-earth-400 text-sm leading-relaxed">
@@ -289,7 +289,7 @@ export default function DemoLandingPage(): React.ReactElement {
               <div className="w-12 h-12 rounded-lg bg-[#7BA098]/10 flex items-center justify-center mb-4">
                 <Server className="w-6 h-6 text-[#7BA098]" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 Your Server, Your Data
               </h3>
               <p className="text-earth-500 dark:text-earth-400 text-sm leading-relaxed">
@@ -302,7 +302,7 @@ export default function DemoLandingPage(): React.ReactElement {
               <div className="w-12 h-12 rounded-lg bg-[#C88080]/10 flex items-center justify-center mb-4">
                 <Accessibility className="w-6 h-6 text-[#C88080]" aria-hidden="true" />
               </div>
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 Accessibility First
               </h3>
               <p className="text-earth-500 dark:text-earth-400 text-sm leading-relaxed">

@@ -142,7 +142,7 @@ const ConfirmationDialog = ({
           {isDangerous ? (
             <AlertTriangle size={24} className="text-red-600 flex-shrink-0 mt-1" />
           ) : (
-            <AlertCircle size={24} className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-1" />
+            <AlertCircle size={24} className="text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-1" />
           )}
           <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50">{title}</h2>
         </div>
@@ -159,7 +159,7 @@ const ConfirmationDialog = ({
             className={`px-4 py-2 rounded-lg font-semibold text-white transition ${
               isDangerous
                 ? "bg-red-600 hover:bg-red-700"
-                : "bg-lsc-orange hover:bg-lsc-orange/90"
+                : "bg-brand-accent hover:bg-brand-accent/90"
             }`}
           >
             {confirmText}
@@ -217,7 +217,7 @@ const TaskIcon = ({ taskType }: { taskType: string }) => {
 const StatusBadge = ({ status }: { status: string }) => {
   const styles: Record<string, string> = {
     pending: "bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100",
-    in_progress: "bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light",
+    in_progress: "bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light",
     completed: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
     failed: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300",
     skipped: "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-300",
@@ -604,7 +604,7 @@ export default function EndOfDayPage(): React.ReactElement {
                       <button
                         onClick={() => executeTask(task.id)}
                         disabled={isExecuting}
-                        className="w-full bg-lsc-orange text-white py-2 rounded-lg font-semibold hover:bg-lsc-orange/90 disabled:opacity-50 transition flex items-center justify-center gap-2"
+                        className="w-full bg-brand-accent text-white py-2 rounded-lg font-semibold hover:bg-brand-accent/90 disabled:opacity-50 transition flex items-center justify-center gap-2"
                       >
                         {isExecuting ? <Loader className="motion-safe:animate-spin" size={20} /> : <PlayCircle size={20} />}
                         Execute Task
@@ -612,7 +612,7 @@ export default function EndOfDayPage(): React.ReactElement {
                     )}
 
                     {task.status === "in_progress" && (
-                      <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light">
+                      <div className="flex items-center gap-2 text-brand-accent dark:text-brand-accent-light">
                         <Loader className="motion-safe:animate-spin" size={20} />
                         <span>Executing...</span>
                       </div>

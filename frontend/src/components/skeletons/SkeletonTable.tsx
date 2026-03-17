@@ -35,19 +35,19 @@ export function SkeletonTable({
 
   return (
     <div
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
+      className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
       role="status"
       aria-label={ariaLabel}
     >
       <div className="overflow-x-auto">
         <table className="w-full">
           {showHeader && (
-            <thead className="bg-lsc-cream/30 dark:bg-earth-700/30">
+            <thead className="bg-brand-cream/30 dark:bg-earth-700/30">
               <tr>
                 {Array.from({ length: totalColumns }).map((_, colIndex) => (
                   <th key={colIndex} className="px-6 py-4 text-left">
                     <div
-                      className={`h-4 bg-lsc-cream dark:bg-earth-700 rounded motion-safe:animate-pulse motion-reduce:animate-none ${
+                      className={`h-4 bg-brand-cream dark:bg-earth-700 rounded motion-safe:animate-pulse motion-reduce:animate-none ${
                         colIndex === totalColumns - 1 && showActions
                           ? 'w-16'
                           : colIndex === 0
@@ -64,12 +64,12 @@ export function SkeletonTable({
             {Array.from({ length: rows }).map((_, rowIndex) => (
               <tr
                 key={rowIndex}
-                className="border-t border-lsc-border dark:border-earth-700"
+                className="border-t border-brand-border dark:border-earth-700"
               >
                 {Array.from({ length: totalColumns }).map((_, colIndex) => (
                   <td key={colIndex} className="px-6 py-4">
                     <div
-                      className={`h-4 bg-lsc-cream dark:bg-earth-700 rounded motion-safe:animate-pulse motion-reduce:animate-none ${
+                      className={`h-4 bg-brand-cream dark:bg-earth-700 rounded motion-safe:animate-pulse motion-reduce:animate-none ${
                         colIndex === totalColumns - 1 && showActions
                           ? 'w-20'
                           : colIndex === 0
@@ -111,7 +111,7 @@ export function SkeletonTableCompact({
           {Array.from({ length: columns }).map((_, colIndex) => (
             <div
               key={colIndex}
-              className={`h-4 bg-lsc-cream dark:bg-earth-700 rounded motion-safe:animate-pulse motion-reduce:animate-none ${
+              className={`h-4 bg-brand-cream dark:bg-earth-700 rounded motion-safe:animate-pulse motion-reduce:animate-none ${
                 colIndex === 0 ? 'flex-1' : 'w-24'
               }`}
               style={{

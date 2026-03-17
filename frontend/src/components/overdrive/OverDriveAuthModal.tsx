@@ -106,17 +106,17 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-sage/20">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-lsc-orange/10 rounded-full flex items-center justify-center">
-              <Smartphone className="w-5 h-5 text-lsc-orange" />
+            <div className="w-10 h-10 bg-brand-accent/10 rounded-full flex items-center justify-center">
+              <Smartphone className="w-5 h-5 text-brand-accent" />
             </div>
             <div>
               <h2
                 id="overdrive-auth-title"
-                className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+                className="text-lg font-semibold text-brand-dark dark:text-brand-cream"
               >
                 Connect to Digital Library
               </h2>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Access eBooks & Audiobooks via Libby
               </p>
             </div>
@@ -125,7 +125,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
             ref={closeButtonRef}
             onClick={handleClose}
             disabled={loading}
-            className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg hover:bg-sage/10 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="p-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-lg hover:bg-sage/10 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-accent"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -139,16 +139,16 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
               <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 Connected!
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">
                 You can now borrow eBooks and audiobooks.
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
                 Enter your library card number to connect your account to OverDrive/Libby
                 for borrowing digital content.
               </p>
@@ -166,12 +166,12 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
               <div>
                 <label
                   htmlFor="library-card"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1"
                 >
                   Library Card Number <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
-                  <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
+                  <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" aria-hidden="true" />
                   <input
                     ref={libraryCardInputRef}
                     id="library-card"
@@ -182,7 +182,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                     required
                     disabled={loading}
                     aria-required="true"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -190,7 +190,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
               <div>
                 <label
                   htmlFor="pin"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1"
                 >
                   PIN (if required)
                 </label>
@@ -201,9 +201,9 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                   onChange={(e) => setPin(e.target.value)}
                   placeholder="Enter your PIN"
                   disabled={loading}
-                  className="w-full px-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent disabled:opacity-50"
+                  className="w-full px-4 py-3 rounded-xl border border-sage/30 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400 focus:border-transparent disabled:opacity-50"
                 />
-                <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="mt-1 text-xs text-brand-dark/70 dark:text-brand-cream/70">
                   Some libraries require a PIN. Leave blank if you don't have one.
                 </p>
               </div>
@@ -212,7 +212,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
                 type="submit"
                 disabled={loading || !libraryCard}
                 aria-busy={loading}
-                className="w-full py-3 bg-lsc-orange text-white rounded-xl font-semibold hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full py-3 bg-brand-accent text-white rounded-xl font-semibold hover:bg-brand-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
@@ -231,7 +231,7 @@ export const OverDriveAuthModal: React.FC<OverDriveAuthModalProps> = ({
         {!success && (
           <div className="px-6 pb-6">
             <div className="p-3 bg-sage/10 dark:bg-sage/5 rounded-xl">
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                 <strong>Note:</strong> Your library card connects you to OverDrive, which
                 powers the Libby app. After connecting, you can borrow eBooks and audiobooks
                 directly from our catalog or through the Libby app.

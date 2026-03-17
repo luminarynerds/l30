@@ -60,7 +60,7 @@ const FEEDBACK_TYPE_CONFIG: Record<string, { label: string; icon: React.ElementT
 
 const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; classes: string }> = {
   pending: { label: 'Pending', icon: Clock, classes: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400' },
-  reviewed: { label: 'Reviewed', icon: Eye, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light' },
+  reviewed: { label: 'Reviewed', icon: Eye, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light' },
   resolved: { label: 'Resolved', icon: CheckCircle, classes: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' },
   dismissed: { label: 'Dismissed', icon: XCircle, classes: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-400' },
 };
@@ -154,11 +154,11 @@ export default function AdminCourseFeedbackPage() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <header className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
           <MessageSquare className="w-8 h-8" aria-hidden="true" />
           Course Feedback
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-2">
           Review and manage feedback submitted by patrons on courses and lessons.
         </p>
       </header>
@@ -166,15 +166,15 @@ export default function AdminCourseFeedbackPage() {
       {/* Summary cards */}
       {data && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Feedback</p>
-            <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{data.total}</p>
+          <div className="bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl p-4">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Feedback</p>
+            <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{data.total}</p>
           </div>
-          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
+          <div className="bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl p-4">
             <p className="text-sm text-amber-700 dark:text-amber-400">Pending Review</p>
             <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{pendingCount}</p>
           </div>
-          <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
+          <div className="bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl p-4">
             <p className="text-sm text-red-700 dark:text-red-400">Reported Issues</p>
             <p className="text-2xl font-bold text-red-700 dark:text-red-400">{issueCount}</p>
           </div>
@@ -183,11 +183,11 @@ export default function AdminCourseFeedbackPage() {
 
       {/* Filters */}
       <div className="flex flex-wrap gap-3 mb-6 items-center">
-        <Filter className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" aria-hidden="true" />
+        <Filter className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/50" aria-hidden="true" />
         <select
           value={filterType}
           onChange={(e) => { setFilterType(e.target.value); setPage(1); }}
-          className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="text-sm border border-brand-border dark:border-earth-700 rounded-lg px-3 py-2 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
           aria-label={t('admin.adminCourseFeedback.filterByFeedbackType')}
         >
           <option value="">All Types</option>
@@ -201,7 +201,7 @@ export default function AdminCourseFeedbackPage() {
         <select
           value={filterStatus}
           onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}
-          className="text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="text-sm border border-brand-border dark:border-earth-700 rounded-lg px-3 py-2 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
           aria-label="Filter by status"
         >
           <option value="">All Statuses</option>
@@ -215,16 +215,16 @@ export default function AdminCourseFeedbackPage() {
       {/* Content */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16" role="status" aria-live="polite" aria-busy="true">
-          <Loader2 className="w-10 h-10 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
-          <span className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">Loading feedback...</span>
+          <Loader2 className="w-10 h-10 motion-safe:animate-spin text-brand-accent" aria-hidden="true" />
+          <span className="mt-4 text-brand-dark/70 dark:text-brand-cream/70">Loading feedback...</span>
         </div>
       ) : !data || data.items.length === 0 ? (
-        <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-12 text-center" role="status">
-          <div className="w-16 h-16 bg-lsc-orange/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <MessageSquare className="w-8 h-8 text-lsc-orange" aria-hidden="true" />
+        <div className="bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl p-12 text-center" role="status">
+          <div className="w-16 h-16 bg-brand-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <MessageSquare className="w-8 h-8 text-brand-accent" aria-hidden="true" />
           </div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">No feedback yet</h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mx-auto">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-3">No feedback yet</h2>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 max-w-md mx-auto">
             Feedback submitted by patrons on courses and lessons will appear here.
           </p>
         </div>
@@ -235,7 +235,7 @@ export default function AdminCourseFeedbackPage() {
             {data.items.map((fb) => (
               <div
                 key={fb.id}
-                className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
+                className="bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden"
               >
                 {/* Row summary */}
                 <button
@@ -245,7 +245,7 @@ export default function AdminCourseFeedbackPage() {
                       setAdminNotes(prev => ({ ...prev, [fb.id]: fb.admin_notes || '' }));
                     }
                   }}
-                  className="w-full text-left px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors"
+                  className="w-full text-left px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors"
                   aria-expanded={expandedId === fb.id}
                 >
                   <div className="flex-1 min-w-0">
@@ -253,21 +253,21 @@ export default function AdminCourseFeedbackPage() {
                       <TypeBadge type={fb.feedback_type} />
                       <StatusBadge status={fb.status} />
                     </div>
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">
                       {fb.course_title || `Course #${fb.course_id}`}
                       {fb.lesson_title && (
-                        <span className="text-lsc-dark/50 dark:text-lsc-cream/50"> &rarr; {fb.lesson_title}</span>
+                        <span className="text-brand-dark/50 dark:text-brand-cream/50"> &rarr; {fb.lesson_title}</span>
                       )}
                     </p>
                     {fb.comment && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate mt-1">{fb.comment}</p>
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 truncate mt-1">{fb.comment}</p>
                     )}
                   </div>
                   <div className="flex-shrink-0 text-right">
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                       {fb.user_name || fb.user_email || 'Anonymous'}
                     </p>
-                    <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                    <p className="text-xs text-brand-dark/40 dark:text-brand-cream/40">
                       {new Date(fb.created_at).toLocaleDateString()}
                     </p>
                   </div>
@@ -275,48 +275,48 @@ export default function AdminCourseFeedbackPage() {
 
                 {/* Expanded detail */}
                 {expandedId === fb.id && (
-                  <div className="border-t border-lsc-border dark:border-earth-700 px-5 py-4 bg-lsc-cream/30 dark:bg-earth-700/30">
+                  <div className="border-t border-brand-border dark:border-earth-700 px-5 py-4 bg-brand-cream/30 dark:bg-earth-700/30">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 text-sm">
                       <div>
-                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">Submitted by:</span>{' '}
-                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <span className="font-medium text-brand-dark dark:text-brand-cream">Submitted by:</span>{' '}
+                        <span className="text-brand-dark/70 dark:text-brand-cream/70">
                           {fb.user_name || fb.user_email || 'Anonymous'}
                         </span>
                       </div>
                       <div>
-                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">Date:</span>{' '}
-                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <span className="font-medium text-brand-dark dark:text-brand-cream">Date:</span>{' '}
+                        <span className="text-brand-dark/70 dark:text-brand-cream/70">
                           {new Date(fb.created_at).toLocaleString()}
                         </span>
                       </div>
                       <div>
-                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">Course:</span>{' '}
-                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{fb.course_title || `#${fb.course_id}`}</span>
+                        <span className="font-medium text-brand-dark dark:text-brand-cream">Course:</span>{' '}
+                        <span className="text-brand-dark/70 dark:text-brand-cream/70">{fb.course_title || `#${fb.course_id}`}</span>
                       </div>
                       {fb.lesson_title && (
                         <div>
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Lesson:</span>{' '}
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{fb.lesson_title}</span>
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">Lesson:</span>{' '}
+                          <span className="text-brand-dark/70 dark:text-brand-cream/70">{fb.lesson_title}</span>
                         </div>
                       )}
                       {fb.reviewer_name && (
                         <div>
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Reviewed by:</span>{' '}
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{fb.reviewer_name}</span>
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">Reviewed by:</span>{' '}
+                          <span className="text-brand-dark/70 dark:text-brand-cream/70">{fb.reviewer_name}</span>
                         </div>
                       )}
                       {fb.reviewed_at && (
                         <div>
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Reviewed at:</span>{' '}
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(fb.reviewed_at).toLocaleString()}</span>
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">Reviewed at:</span>{' '}
+                          <span className="text-brand-dark/70 dark:text-brand-cream/70">{new Date(fb.reviewed_at).toLocaleString()}</span>
                         </div>
                       )}
                     </div>
 
                     {fb.comment && (
                       <div className="mb-4">
-                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Comment:</p>
-                        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-lsc-border dark:border-earth-700">
+                        <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Comment:</p>
+                        <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 bg-brand-white dark:bg-earth-800 rounded-lg p-3 border border-brand-border dark:border-earth-700">
                           {fb.comment}
                         </p>
                       </div>
@@ -324,7 +324,7 @@ export default function AdminCourseFeedbackPage() {
 
                     {/* Admin notes */}
                     <div className="mb-4">
-                      <label htmlFor={`notes-${fb.id}`} className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1 block">
+                      <label htmlFor={`notes-${fb.id}`} className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-1 block">
                         Admin Notes:
                       </label>
                       <textarea
@@ -333,7 +333,7 @@ export default function AdminCourseFeedbackPage() {
                         onChange={(e) => setAdminNotes(prev => ({ ...prev, [fb.id]: e.target.value }))}
                         rows={2}
                         maxLength={2000}
-                        className="w-full text-sm border border-lsc-border dark:border-earth-700 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                        className="w-full text-sm border border-brand-border dark:border-earth-700 rounded-lg px-3 py-2 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent resize-none"
                         placeholder={t('admin.adminCourseFeedback.addInternalNotesAboutThis')}
                       />
                     </div>
@@ -344,7 +344,7 @@ export default function AdminCourseFeedbackPage() {
                         <button
                           onClick={() => handleStatusUpdate(fb.id, 'reviewed')}
                           disabled={updating === fb.id}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
                         >
                           <Eye className="w-3.5 h-3.5" /> Mark Reviewed
                         </button>
@@ -386,14 +386,14 @@ export default function AdminCourseFeedbackPage() {
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between mt-6">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Page {page} of {totalPages} ({data.total} total)
               </p>
               <div className="flex gap-2">
                 <button
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page <= 1}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-40 transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-2 text-sm border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-40 transition-colors"
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="w-4 h-4" /> Prev
@@ -401,7 +401,7 @@ export default function AdminCourseFeedbackPage() {
                 <button
                   onClick={() => setPage(p => Math.min(totalPages, p + 1))}
                   disabled={page >= totalPages}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-40 transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-2 text-sm border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-40 transition-colors"
                   aria-label="Next page"
                 >
                   Next <ChevronRight className="w-4 h-4" />

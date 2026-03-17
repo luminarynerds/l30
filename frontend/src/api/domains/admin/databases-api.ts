@@ -528,7 +528,7 @@ export function getStatusColor(status: SubscriptionStatus): string {
     expiring_soon: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
     expired: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
     cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-200',
-    pending: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80',
+    pending: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-brand-accent-light/80',
     trial: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
   }
   return colors[status] || colors.active

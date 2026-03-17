@@ -40,7 +40,7 @@ export default function AdminMigrationWizardPage() {
         return 'bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200'
       case 'running':
       case 'executing':
-        return 'bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80'
+        return 'bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-brand-accent-light/80'
       default:
         return 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
     }
@@ -59,7 +59,7 @@ export default function AdminMigrationWizardPage() {
           </div>
           <button
             onClick={() => (window.location.href = '/onboarding/migration')}
-            className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 flex items-center gap-2"
+            className="bg-brand-accent text-white px-6 py-2 rounded-lg hover:bg-orange-600 flex items-center gap-2"
           >
             <Plus className="w-5 h-5" />
             Start New Migration
@@ -88,7 +88,7 @@ export default function AdminMigrationWizardPage() {
 
           {loading ? (
             <div className="p-6 text-center">
-              <RefreshCw className="w-8 h-8 animate-spin text-lsc-orange mx-auto" />
+              <RefreshCw className="w-8 h-8 animate-spin text-brand-accent mx-auto" />
               <p className="text-gray-600 dark:text-gray-400 mt-2">Loading migration history...</p>
             </div>
           ) : !history || history.items.length === 0 ? (
@@ -169,7 +169,7 @@ export default function AdminMigrationWizardPage() {
         {/* Info Section */}
         <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-600 rounded-lg p-6">
           <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-3">About Data Migrations</h3>
-          <ul className="text-sm text-earth-800 dark:text-lsc-orange-light/80 space-y-2">
+          <ul className="text-sm text-earth-800 dark:text-brand-accent-light/80 space-y-2">
             <li>✓ Supported sources: Sirsi/Symphony, Koha, and generic CSV files</li>
             <li>✓ All migrations are validated before execution with a dry-run preview</li>
             <li>✓ Migrations can be rolled back within 24 hours of completion</li>

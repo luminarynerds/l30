@@ -39,54 +39,54 @@ export function PatronStatisticsDashboard({
 }: PatronStatisticsDashboardProps) {
   const { t } = useTranslation()
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
       {/* Dashboard Header */}
       <button
         onClick={() => onExpandChange(!isDashboardExpanded)}
-        className="w-full flex items-center justify-between p-4 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 transition-colors"
+        className="w-full flex items-center justify-between p-4 hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30 transition-colors"
       >
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg">
-            <TrendingUp className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="p-2 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-lg">
+            <TrendingUp className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           </div>
           <div className="text-left">
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-brand-dark dark:text-brand-cream">
               Patron Statistics Dashboard
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               Overview of patron activity and at-risk alerts
             </p>
           </div>
         </div>
         {isDashboardExpanded ? (
-          <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <ChevronUp className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
         ) : (
-          <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <ChevronDown className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
         )}
       </button>
 
       {isDashboardExpanded && (
-        <div className="border-t border-lsc-border dark:border-earth-700">
+        <div className="border-t border-brand-border dark:border-earth-700">
           {isLoading ? (
             <div className="p-8 flex items-center justify-center">
-              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+              <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
             </div>
           ) : statistics ? (
             <div className="p-4 space-y-6">
               {/* Stats Cards Row */}
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {/* Total Patrons */}
-                <div className="bg-gradient-to-br from-lsc-cream to-white dark:from-earth-700 dark:to-earth-800 rounded-xl p-4">
+                <div className="bg-gradient-to-br from-brand-cream to-white dark:from-earth-700 dark:to-earth-800 rounded-xl p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <Users className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">Total</span>
+                    <Users className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
+                    <span className="text-xs font-medium text-brand-accent dark:text-brand-accent-light">Total</span>
                   </div>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {statistics.total_patrons.toLocaleString()}
                   </p>
                   <div className="mt-2 flex items-center gap-2">
                     {/* Mini bar chart showing active vs blocked */}
-                    <div className="flex-1 h-2 bg-lsc-border dark:bg-earth-600 rounded-full overflow-hidden">
+                    <div className="flex-1 h-2 bg-brand-border dark:bg-earth-600 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-green-500 dark:bg-green-400 rounded-full"
                         style={{
@@ -96,7 +96,7 @@ export function PatronStatisticsDashboard({
                         }}
                       />
                     </div>
-                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                       {statistics.active_patrons} active
                     </span>
                   </div>
@@ -113,10 +113,10 @@ export function PatronStatisticsDashboard({
                     <UserPlus className="w-5 h-5 text-green-500 dark:text-green-400" />
                     <span className="text-xs font-medium text-green-600 dark:text-green-400">New</span>
                   </div>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {statistics.new_this_week}
                   </p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">This week</p>
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">This week</p>
                   <div className="mt-2 flex items-center gap-1">
                     {/* Mini trend indicator */}
                     <div className="flex items-end gap-0.5 h-4">
@@ -128,7 +128,7 @@ export function PatronStatisticsDashboard({
                         />
                       ))}
                     </div>
-                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-2">
+                    <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70 ml-2">
                       {statistics.new_this_month} this month
                     </span>
                   </div>
@@ -140,10 +140,10 @@ export function PatronStatisticsDashboard({
                     <DollarSign className="w-5 h-5 text-amber-500 dark:text-amber-400" />
                     <span className="text-xs font-medium text-amber-600 dark:text-amber-400">Fines</span>
                   </div>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     ${Number(statistics.total_fines_outstanding).toFixed(2)}
                   </p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding balance</p>
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Outstanding balance</p>
                   {/* Visual representation */}
                   <div className="mt-2 flex gap-0.5">
                     {Array.from({ length: 5 }).map((_, i) => (
@@ -152,7 +152,7 @@ export function PatronStatisticsDashboard({
                         className={`h-1.5 flex-1 rounded ${
                           i < Math.min(5, Math.ceil(Number(statistics.total_fines_outstanding) / 50))
                             ? "bg-amber-400 dark:bg-amber-500"
-                            : "bg-lsc-border dark:bg-earth-600"
+                            : "bg-brand-border dark:bg-earth-600"
                         }`}
                       />
                     ))}
@@ -165,10 +165,10 @@ export function PatronStatisticsDashboard({
                     <AlertTriangle className="w-5 h-5 text-red-500 dark:text-red-400" />
                     <span className="text-xs font-medium text-red-600 dark:text-red-400">Overdue</span>
                   </div>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {statistics.total_overdue_items}
                   </p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Items past due</p>
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Items past due</p>
                   {/* Progress ring indicator */}
                   <div className="mt-2 flex items-center gap-2">
                     <svg className="w-6 h-6" viewBox="0 0 24 24">
@@ -179,7 +179,7 @@ export function PatronStatisticsDashboard({
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="2"
-                        className="text-lsc-border dark:text-earth-300"
+                        className="text-brand-border dark:text-earth-300"
                       />
                       <circle
                         cx="12"
@@ -194,7 +194,7 @@ export function PatronStatisticsDashboard({
                         transform="rotate(-90 12 12)"
                       />
                     </svg>
-                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Needs attention</span>
+                    <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Needs attention</span>
                   </div>
                 </div>
 
@@ -204,12 +204,12 @@ export function PatronStatisticsDashboard({
                     <Activity className="w-5 h-5 text-purple-500 dark:text-purple-400" />
                     <span className="text-xs font-medium text-purple-600 dark:text-purple-400">At Risk</span>
                   </div>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {statistics.at_risk_counts.patrons_with_many_overdue +
                       statistics.at_risk_counts.patrons_with_high_fines +
                       statistics.at_risk_counts.inactive_patrons}
                   </p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Patrons need attention</p>
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Patrons need attention</p>
                   <div className="mt-2 flex items-center gap-2 flex-wrap">
                     <span className="text-xs px-1.5 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded">
                       {statistics.at_risk_counts.patrons_with_many_overdue} overdue
@@ -228,14 +228,14 @@ export function PatronStatisticsDashboard({
               {(statistics.at_risk_counts.patrons_with_many_overdue > 0 ||
                 statistics.at_risk_counts.patrons_with_high_fines > 0 ||
                 statistics.at_risk_counts.inactive_patrons > 0) && (
-                <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+                <div className="border-t border-brand-border dark:border-earth-700 pt-4">
+                  <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-500" />
                     At-Risk Patron Alerts
                     {activeAlertFilter !== "none" && (
                       <button
                         onClick={() => onAlertFilterChange("none")}
-                        className="ml-2 text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded hover:bg-lsc-border dark:hover:bg-earth-600"
+                        className="ml-2 text-xs px-2 py-0.5 bg-brand-cream dark:bg-earth-700 text-brand-dark/70 dark:text-brand-cream/70 rounded hover:bg-brand-border dark:hover:bg-earth-600"
                       >
                         Clear filter
                       </button>
@@ -263,7 +263,7 @@ export function PatronStatisticsDashboard({
                       {statistics.patrons_with_many_overdue.length > 0 && (
                         <div className="space-y-1 mt-2">
                           {statistics.patrons_with_many_overdue.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                            <div key={patron.id} className="text-xs text-brand-dark/70 dark:text-brand-cream/70 truncate">
                               {patron.first_name} {patron.last_name} - {patron.overdue_count} items
                             </div>
                           ))}
@@ -274,7 +274,7 @@ export function PatronStatisticsDashboard({
                           )}
                         </div>
                       )}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList')}</p>
+                      <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList')}</p>
                     </button>
 
                     {/* Patrons with High Fines */}
@@ -298,7 +298,7 @@ export function PatronStatisticsDashboard({
                       {statistics.patrons_with_high_fines.length > 0 && (
                         <div className="space-y-1 mt-2">
                           {statistics.patrons_with_high_fines.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                            <div key={patron.id} className="text-xs text-brand-dark/70 dark:text-brand-cream/70 truncate">
                               {patron.first_name} {patron.last_name} - ${Number(patron.fines_balance).toFixed(2)}
                             </div>
                           ))}
@@ -309,7 +309,7 @@ export function PatronStatisticsDashboard({
                           )}
                         </div>
                       )}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList2')}</p>
+                      <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList2')}</p>
                     </button>
 
                     {/* Inactive Patrons */}
@@ -333,7 +333,7 @@ export function PatronStatisticsDashboard({
                       {statistics.inactive_patrons.length > 0 && (
                         <div className="space-y-1 mt-2">
                           {statistics.inactive_patrons.slice(0, 3).map((patron) => (
-                            <div key={patron.id} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                            <div key={patron.id} className="text-xs text-brand-dark/70 dark:text-brand-cream/70 truncate">
                               {patron.first_name} {patron.last_name}
                               {patron.last_activity_date && (
                                 <span className="ml-1 text-earth-500 dark:text-earth-300">
@@ -349,14 +349,14 @@ export function PatronStatisticsDashboard({
                           )}
                         </div>
                       )}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList3')}</p>
+                      <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-2">{t('components.staff.patronStatisticsDashboard.clickToFilterList3')}</p>
                     </button>
                   </div>
                 </div>
               )}
             </div>
           ) : (
-            <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="p-8 text-center text-brand-dark/70 dark:text-brand-cream/70">
               Unable to load statistics
             </div>
           )}

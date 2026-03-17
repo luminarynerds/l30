@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 
 type ViewMode = 'list' | 'grid'
 
-const VIEW_MODE_KEY = 'lsc-catalog-view-mode'
+const VIEW_MODE_KEY = 'l30-catalog-view-mode'
 
 export function useCatalogViewMode(quietMode: boolean) {
   const [viewMode, setViewMode] = useState<ViewMode>(() => {

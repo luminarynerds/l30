@@ -132,10 +132,10 @@ function latencyColor(ms: number | undefined): string {
 function MetricRow({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
     <div className="flex items-center justify-between py-1.5">
-      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
+      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{label}</span>
       <div className="text-right">
-        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{value}</span>
-        {sub && <span className="block text-xs text-lsc-dark/50 dark:text-lsc-cream/70">{sub}</span>}
+        <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">{value}</span>
+        {sub && <span className="block text-xs text-brand-dark/50 dark:text-brand-cream/70">{sub}</span>}
       </div>
     </div>
   );
@@ -153,11 +153,11 @@ function DependencyCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
+    <div className="bg-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Icon className="w-5 h-5 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
+          <Icon className="w-5 h-5 text-brand-accent" />
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{title}</h3>
         </div>
         {statusBadge(check.status)}
       </div>
@@ -273,10 +273,10 @@ export default function AdminSystemHealthPage() {
           {data && (
             <>
               {/* Overall Status Banner */}
-              <div className="flex items-center gap-3 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-3 text-sm text-brand-dark/60 dark:text-brand-cream/70">
                 {statusIcon(data.status)}
                 <span>
-                  Overall: <strong className="text-lsc-dark dark:text-lsc-cream">{data.status}</strong>
+                  Overall: <strong className="text-brand-dark dark:text-brand-cream">{data.status}</strong>
                 </span>
                 {lastRefreshed && (
                   <span className="ml-auto">
@@ -347,7 +347,7 @@ export default function AdminSystemHealthPage() {
                 <DependencyCard title="WebSocket Managers" icon={Radio} check={data.checks.websockets}>
                   {(data.checks.websockets as WebSocketsCheck).patron && (
                     <div className="mt-2">
-                      <p className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">Patron WS</p>
+                      <p className="text-xs font-semibold text-brand-dark/50 dark:text-brand-cream/70 uppercase tracking-wider mb-1">Patron WS</p>
                       <MetricRow
                         label="Active connections"
                         value={String((data.checks.websockets as WebSocketsCheck).patron!.active_connections ?? 0)}
@@ -364,7 +364,7 @@ export default function AdminSystemHealthPage() {
                   )}
                   {(data.checks.websockets as WebSocketsCheck).rfid && (
                     <div className="mt-3">
-                      <p className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">RFID WS</p>
+                      <p className="text-xs font-semibold text-brand-dark/50 dark:text-brand-cream/70 uppercase tracking-wider mb-1">RFID WS</p>
                       <MetricRow
                         label="Active connections"
                         value={String((data.checks.websockets as WebSocketsCheck).rfid!.active_connections ?? 0)}
@@ -385,11 +385,11 @@ export default function AdminSystemHealthPage() {
               {/* Cache Section */}
               {data.checks.cache && (
                 <div>
-                  <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <HardDrive className="w-5 h-5 text-lsc-orange" />
+                  <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                    <HardDrive className="w-5 h-5 text-brand-accent" />
                     Cache Status
                   </h2>
-                  <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
+                  <div className="bg-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl p-5 shadow-sm">
                     <div className="flex items-center gap-2 mb-3">
                       {statusBadge(data.checks.cache.status)}
                     </div>
@@ -405,26 +405,26 @@ export default function AdminSystemHealthPage() {
               {/* Scheduler Jobs Table */}
               {(data.checks.scheduler as SchedulerCheck).jobs && (data.checks.scheduler as SchedulerCheck).jobs!.length > 0 && (
                 <div>
-                  <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <Clock className="w-5 h-5 text-lsc-orange" />
+                  <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                    <Clock className="w-5 h-5 text-brand-accent" />
                     Scheduled Jobs ({(data.checks.scheduler as SchedulerCheck).jobs!.length})
                   </h2>
-                  <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden shadow-sm">
+                  <div className="bg-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm" aria-label="Scheduled jobs">
                         <thead>
-                          <tr className="border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/30">
-                            <th scope="col" className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Job ID</th>
-                            <th scope="col" className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Name</th>
-                            <th scope="col" className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Next Run</th>
+                          <tr className="border-b border-brand-border dark:border-earth-700 bg-brand-cream/30 dark:bg-earth-700/30">
+                            <th scope="col" className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Job ID</th>
+                            <th scope="col" className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Name</th>
+                            <th scope="col" className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Next Run</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(data.checks.scheduler as SchedulerCheck).jobs!.map((job) => (
-                            <tr key={job.id} className="border-b border-lsc-border dark:border-earth-700 last:border-0 hover:bg-lsc-cream/20 dark:hover:bg-earth-700/20 transition-colors">
-                              <td className="px-4 py-2 font-mono text-xs text-lsc-dark dark:text-lsc-cream">{job.id}</td>
-                              <td className="px-4 py-2 text-lsc-dark dark:text-lsc-cream">{job.name}</td>
-                              <td className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <tr key={job.id} className="border-b border-brand-border dark:border-earth-700 last:border-0 hover:bg-brand-cream/20 dark:hover:bg-earth-700/20 transition-colors">
+                              <td className="px-4 py-2 font-mono text-xs text-brand-dark dark:text-brand-cream">{job.id}</td>
+                              <td className="px-4 py-2 text-brand-dark dark:text-brand-cream">{job.name}</td>
+                              <td className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70">
                                 {job.next_run_time ? new Date(job.next_run_time).toLocaleString() : 'Paused'}
                               </td>
                             </tr>
@@ -440,15 +440,15 @@ export default function AdminSystemHealthPage() {
               {(data.checks.websockets as WebSocketsCheck).patron?.channel_subscriptions &&
                 Object.keys((data.checks.websockets as WebSocketsCheck).patron!.channel_subscriptions!).length > 0 && (
                 <div>
-                  <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                    <Wifi className="w-5 h-5 text-lsc-orange" />
+                  <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                    <Wifi className="w-5 h-5 text-brand-accent" />
                     WebSocket Channel Subscriptions
                   </h2>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                     {Object.entries((data.checks.websockets as WebSocketsCheck).patron!.channel_subscriptions!).map(([ch, count]) => (
-                      <div key={ch} className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-3 text-center">
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider">{ch}</p>
-                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{count}</p>
+                      <div key={ch} className="bg-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg p-3 text-center">
+                        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wider">{ch}</p>
+                        <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream mt-1">{count}</p>
                       </div>
                     ))}
                   </div>
@@ -459,7 +459,7 @@ export default function AdminSystemHealthPage() {
 
           {loading && !data && (
             <div className="flex items-center justify-center h-64">
-              <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
             </div>
           )}
       </div>

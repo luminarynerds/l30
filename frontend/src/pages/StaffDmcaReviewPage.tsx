@@ -161,11 +161,11 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
   const canRestore = notice.status === 'counter_filed'
 
   return (
-    <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+    <div className="border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden">
       {/* Header row */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center gap-3 px-4 py-3 text-left bg-lsc-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-750 transition-colors"
+        className="w-full flex items-center gap-3 px-4 py-3 text-left bg-brand-white dark:bg-earth-800 hover:bg-earth-50 dark:hover:bg-earth-750 transition-colors"
       >
         {expanded ? (
           <ChevronDown className="w-4 h-4 text-earth-400 shrink-0" />
@@ -193,7 +193,7 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
 
       {/* Expanded detail */}
       {expanded && (
-        <div className="px-4 pb-4 bg-earth-50 dark:bg-earth-900 border-t border-lsc-border dark:border-earth-700 space-y-4">
+        <div className="px-4 pb-4 bg-earth-50 dark:bg-earth-900 border-t border-brand-border dark:border-earth-700 space-y-4">
           {/* Notice info */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 text-sm">
             <div>
@@ -215,7 +215,7 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
                   href={notice.original_work_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-lsc-orange hover:underline"
+                  className="text-brand-accent hover:underline"
                 >
                   {notice.original_work_url}
                 </a>
@@ -224,7 +224,7 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
           </div>
 
           {notice.reviewer_notes && (
-            <div className="text-sm p-3 bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
+            <div className="text-sm p-3 bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700">
               <span className="text-earth-500 dark:text-earth-500 font-medium">
                 {t('dmca.reviewerNotes', 'Reviewer Notes')}:
               </span>{' '}
@@ -240,7 +240,7 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={t('dmca.notesPlaceholder', 'Review notes (optional)...')}
                 rows={2}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
               <div className="flex gap-2">
                 <button
@@ -286,7 +286,7 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
           <div>
             <button
               onClick={() => setShowAudit(!showAudit)}
-              className="flex items-center gap-1.5 text-sm text-earth-600 dark:text-earth-400 hover:text-lsc-orange transition-colors"
+              className="flex items-center gap-1.5 text-sm text-earth-600 dark:text-earth-400 hover:text-brand-accent transition-colors"
             >
               <Clock className="w-4 h-4" />
               {showAudit
@@ -333,7 +333,7 @@ export default function StaffDmcaReviewPage() {
       <div className="max-w-5xl mx-auto py-8 px-4">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <FileWarning className="w-8 h-8 text-lsc-orange" />
+          <FileWarning className="w-8 h-8 text-brand-accent" />
           <div>
             <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
               {t('dmca.staffTitle', 'DMCA Takedown Review')}
@@ -353,7 +353,7 @@ export default function StaffDmcaReviewPage() {
               setStatusFilter(e.target.value as DmcaNoticeStatus | '')
               setPage(1)
             }}
-            className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-sm text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-accent"
           >
             <option value="">{t('dmca.allStatuses', 'All Statuses')}</option>
             <option value="pending">{t('dmca.statusPending', 'Pending')}</option>
@@ -370,10 +370,10 @@ export default function StaffDmcaReviewPage() {
         {/* List */}
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
           </div>
         ) : notices.length === 0 ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-12 text-center">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-12 text-center">
             <Shield className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-3" />
             <p className="text-earth-500 dark:text-earth-500">
               {t('dmca.noNotices', 'No DMCA notices found')}
@@ -393,7 +393,7 @@ export default function StaffDmcaReviewPage() {
             <button
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
-              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 text-sm text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-750 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-700 text-sm text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-750 disabled:opacity-40"
             >
               {t('common.previous', 'Previous')}
             </button>
@@ -403,7 +403,7 @@ export default function StaffDmcaReviewPage() {
             <button
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 text-sm text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-750 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-700 text-sm text-earth-700 dark:text-earth-300 hover:bg-earth-50 dark:hover:bg-earth-750 disabled:opacity-40"
             >
               {t('common.next', 'Next')}
             </button>

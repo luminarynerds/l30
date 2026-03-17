@@ -50,10 +50,10 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
   const sourceType = detectSourceType(recordingUrl);
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
       <div className="flex items-center gap-2 mb-4">
-        <Video className="h-5 w-5 text-lsc-orange" />
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <Video className="h-5 w-5 text-brand-accent" />
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
           Meeting Recording
         </h2>
       </div>
@@ -102,16 +102,16 @@ export default function MeetingRecordingPlayer({ recordingUrl }: MeetingRecordin
       )}
 
       {sourceType === "external" && (
-        <div className="flex flex-col items-center justify-center py-8 gap-4 bg-lsc-cream dark:bg-earth-700 rounded-lg">
-          <Video className="h-12 w-12 text-lsc-dark/40 dark:text-lsc-cream/70" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm text-center">
+        <div className="flex flex-col items-center justify-center py-8 gap-4 bg-brand-cream dark:bg-earth-700 rounded-lg">
+          <Video className="h-12 w-12 text-brand-dark/40 dark:text-brand-cream/70" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm text-center">
             This recording is hosted on an external platform.
           </p>
           <a
             href={recordingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors text-sm font-medium"
           >
             <ExternalLink className="h-4 w-4" />
             Open Recording

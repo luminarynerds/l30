@@ -66,8 +66,8 @@ export interface UseRecentPatronsReturn {
 
 // ==================== Constants ====================
 
-const STORAGE_KEY = 'lsc-recent-patrons'
-const PINNED_STORAGE_KEY = 'lsc-pinned-patrons'
+const STORAGE_KEY = 'l30-recent-patrons'
+const PINNED_STORAGE_KEY = 'l30-pinned-patrons'
 const MAX_RECENT = 10
 const MAX_PINNED = 20
 

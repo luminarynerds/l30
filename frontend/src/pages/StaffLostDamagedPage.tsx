@@ -331,7 +331,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -343,23 +343,23 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-                <AlertTriangle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <div className="p-2 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+                <AlertTriangle className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
               </div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Lost & Damaged Items
               </h1>
             </div>
             <button
               onClick={handleRefresh}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-brand-cream dark:bg-earth-800 hover:bg-brand-border dark:hover:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-lg transition-colors"
             >
               <RefreshCw className="w-4 h-4" /> Refresh
             </button>
           </div>
 
           {/* Tabs */}
-          <div className="border-b border-lsc-border dark:border-earth-700">
+          <div className="border-b border-brand-border dark:border-earth-700">
             <nav className="flex gap-4 overflow-x-auto">
               {tabs.map((tab) => (
                 <button
@@ -367,8 +367,8 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
-                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      ? "border-brand-accent text-brand-accent dark:text-brand-accent-light"
+                      : "border-transparent text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream"
                   }`}
                 >
                   {tab.icon}
@@ -447,16 +447,16 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Found Item Modal */}
           {showFoundModal && selectedLostItem && (
             <Modal isOpen onClose={() => { setShowFoundModal(false); setSelectedLostItem(null) }} title={t('staffLostDamaged.markItemAsFound')} size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                   Item: <strong>{selectedLostItem.item_title || `Item #${selectedLostItem.item_copy_id}`}</strong>
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Condition</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Condition</label>
                     <select
                       value={foundCondition}
                       onChange={(e) => setFoundCondition(e.target.value)}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                     >
                       <option value="excellent">Excellent</option>
                       <option value="good">Good</option>
@@ -466,12 +466,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Notes (optional)</label>
                     <textarea
                       value={resolutionNotes}
                       onChange={(e) => setResolutionNotes(e.target.value)}
                       rows={3}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                       placeholder={t('staffLostDamaged.whereWasItFoundAny')}
                     />
                   </div>
@@ -479,7 +479,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 <div className="flex gap-3 mt-6">
                   <button
                     onClick={() => { setShowFoundModal(false); setSelectedLostItem(null) }}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                    className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700"
                   >
                     Cancel
                   </button>
@@ -501,7 +501,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Write Off Modal */}
           {showWriteOffModal && selectedLostItem && (
             <Modal isOpen onClose={() => { setShowWriteOffModal(false); setSelectedLostItem(null) }} title={t('staffLostDamaged.writeOffLostItem')} size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                   Item: <strong>{selectedLostItem.item_title || `Item #${selectedLostItem.item_copy_id}`}</strong>
                 </p>
                 <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 mb-4">
@@ -510,19 +510,19 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                   </p>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Notes (optional)</label>
                   <textarea
                     value={writeOffNotes}
                     onChange={(e) => setWriteOffNotes(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                     placeholder="Reason for write-off..."
                   />
                 </div>
                 <div className="flex gap-3 mt-6">
                   <button
                     onClick={() => { setShowWriteOffModal(false); setSelectedLostItem(null) }}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                    className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700"
                   >
                     Cancel
                   </button>
@@ -543,16 +543,16 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Send to Mending Modal */}
           {showMendingModal && selectedDamagedItem && (
             <Modal isOpen onClose={() => { setShowMendingModal(false); setSelectedDamagedItem(null) }} title={t('staffLostDamaged.sendToMendingQueue')} size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                   Item: <strong>{selectedDamagedItem.item_title || `Item #${selectedDamagedItem.item_copy_id}`}</strong>
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Priority (1-5)</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Priority (1-5)</label>
                     <select
                       value={bulkPriority}
                       onChange={(e) => setBulkPriority(parseInt(e.target.value))}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                     >
                       <option value={1}>1 - Low</option>
                       <option value={2}>2 - Below Normal</option>
@@ -565,7 +565,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 <div className="flex gap-3 mt-6">
                   <button
                     onClick={() => { setShowMendingModal(false); setSelectedDamagedItem(null) }}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                    className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700"
                   >
                     Cancel
                   </button>
@@ -586,13 +586,13 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Resolve Claim Modal */}
           {showResolveClaimModal && selectedClaim && (
             <Modal isOpen onClose={() => { setShowResolveClaimModal(false); setSelectedClaim(null) }} title="Resolve Claim" size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                   Item: <strong>{selectedClaim.item_title || `Item #${selectedClaim.item_copy_id}`}</strong><br />
                   Patron: <strong>{selectedClaim.patron_name}</strong>
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Resolution</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Resolution</label>
                     <div className="flex gap-4">
                       <label className="flex items-center gap-2">
                         <input
@@ -601,7 +601,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                           onChange={() => setClaimApproved(true)}
                           className="text-green-600"
                         />
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Approve</span>
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">Approve</span>
                       </label>
                       <label className="flex items-center gap-2">
                         <input
@@ -610,17 +610,17 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                           onChange={() => setClaimApproved(false)}
                           className="text-red-600"
                         />
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Deny</span>
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">Deny</span>
                       </label>
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Reason</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Reason</label>
                     <textarea
                       value={claimResolutionReason}
                       onChange={(e) => setClaimResolutionReason(e.target.value)}
                       rows={3}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                       placeholder={t('staffLostDamaged.explainTheResolutionDecision')}
                       required
                     />
@@ -629,7 +629,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 <div className="flex gap-3 mt-6">
                   <button
                     onClick={() => { setShowResolveClaimModal(false); setSelectedClaim(null) }}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                    className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700"
                   >
                     Cancel
                   </button>
@@ -651,19 +651,19 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Auto-Convert Modal */}
           {showAutoConvertModal && (
             <Modal isOpen onClose={() => setShowAutoConvertModal(false)} title="Auto-Convert Overdue Items" size="md">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                   Automatically mark items as lost if they have been overdue for a specified number of days.
                 </p>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Days Overdue Threshold</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Days Overdue Threshold</label>
                     <input
                       type="number"
                       value={autoConvertDays}
                       onChange={(e) => setAutoConvertDays(parseInt(e.target.value) || 60)}
                       min={14}
                       max={365}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                     />
                   </div>
                   <label className="flex items-center gap-2">
@@ -671,9 +671,9 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       type="checkbox"
                       checked={autoConvertDryRun}
                       onChange={(e) => setAutoConvertDryRun(e.target.checked)}
-                      className="rounded text-lsc-orange"
+                      className="rounded text-brand-accent"
                     />
-                    <span className="text-sm text-lsc-dark dark:text-lsc-cream">{t('staffLostDamaged.previewOnlyDryRun')}</span>
+                    <span className="text-sm text-brand-dark dark:text-brand-cream">{t('staffLostDamaged.previewOnlyDryRun')}</span>
                   </label>
                   {!autoConvertDryRun && (
                     <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
@@ -686,7 +686,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                 <div className="flex gap-3 mt-6">
                   <button
                     onClick={() => setShowAutoConvertModal(false)}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                    className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700"
                   >
                     Cancel
                   </button>
@@ -696,7 +696,7 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                       dry_run: autoConvertDryRun,
                     })}
                     disabled={autoConvertMutation.isPending}
-                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg disabled:opacity-50"
                   >
                     {autoConvertMutation.isPending ? "Processing..." : autoConvertDryRun ? "Preview" : "Convert"}
                   </button>
@@ -707,17 +707,17 @@ export default function StaffLostDamagedPage(): React.ReactElement {
           {/* Bulk Write-Off Modal */}
           {showBulkWriteOffModal && (
             <Modal isOpen onClose={() => { setShowBulkWriteOffModal(false); setSelectedLostItems([]); setLastSelectedLostIndex(null) }} title={t('staffLostDamaged.bulkWriteOffLostItems')} size="lg">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                   Select items to write off from the lost items list, then use this modal to process them.
                 </p>
                 {lostItemsData?.items && lostItemsData.items.filter(i => i.status !== "found" && i.status !== "written_off").length > 0 ? (
                   <>
-                    <div className="max-h-60 overflow-y-auto border border-lsc-border dark:border-earth-500 rounded-lg mb-4">
+                    <div className="max-h-60 overflow-y-auto border border-brand-border dark:border-earth-500 rounded-lg mb-4">
                       {(() => {
                         const eligibleItems = lostItemsData.items.filter(i => i.status !== "found" && i.status !== "written_off")
                         const allIds = eligibleItems.map(i => i.id)
                         return eligibleItems.map((item, index) => (
-                        <label key={item.id} className="flex items-center gap-3 p-3 border-b border-lsc-border dark:border-earth-500 last:border-b-0 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 cursor-pointer">
+                        <label key={item.id} className="flex items-center gap-3 p-3 border-b border-brand-border dark:border-earth-500 last:border-b-0 hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={selectedLostItems.includes(item.id)}
@@ -735,37 +735,37 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                               }
                               setLastSelectedLostIndex(index)
                             }}
-                            className="rounded text-lsc-orange"
+                            className="rounded text-brand-accent"
                             title={t('staffLostDamaged.holdShiftToSelectRange')}
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.item_title || `Item #${item.item_copy_id}`}</p>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{formatCurrency(item.replacement_cost)}</p>
+                            <p className="font-medium text-brand-dark dark:text-brand-cream truncate">{item.item_title || `Item #${item.item_copy_id}`}</p>
+                            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{formatCurrency(item.replacement_cost)}</p>
                           </div>
                         </label>
                       ))})()}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
+                      <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Notes (optional)</label>
                       <textarea
                         value={writeOffNotes}
                         onChange={(e) => setWriteOffNotes(e.target.value)}
                         rows={2}
-                        className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                         placeholder={t('staffLostDamaged.reasonForBulkWriteOff')}
                       />
                     </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2">
                       {selectedLostItems.length} items selected
                     </p>
                   </>
                 ) : (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffLostDamaged.noEligibleItemsToWrite')}</p>
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('staffLostDamaged.noEligibleItemsToWrite')}</p>
                 )}
                 <div className="flex gap-3 mt-6">
                   <button
                     onClick={() => { setShowBulkWriteOffModal(false); setSelectedLostItems([]); setLastSelectedLostIndex(null) }}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                    className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700"
                   >
                     Cancel
                   </button>
@@ -788,12 +788,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
             <Modal isOpen onClose={() => { setShowBulkAssignModal(false); setSelectedMendingItems([]); setLastSelectedMendingIndex(null) }} title={t('staffLostDamaged.bulkAssignMendingQueue')} size="lg">
                 {mendingData?.items && mendingData.items.filter(i => !i.is_completed).length > 0 ? (
                   <>
-                    <div className="max-h-60 overflow-y-auto border border-lsc-border dark:border-earth-500 rounded-lg mb-4">
+                    <div className="max-h-60 overflow-y-auto border border-brand-border dark:border-earth-500 rounded-lg mb-4">
                       {(() => {
                         const eligibleItems = mendingData.items.filter(i => !i.is_completed)
                         const allIds = eligibleItems.map(i => i.id)
                         return eligibleItems.map((entry, index) => (
-                        <label key={entry.id} className="flex items-center gap-3 p-3 border-b border-lsc-border dark:border-earth-500 last:border-b-0 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 cursor-pointer">
+                        <label key={entry.id} className="flex items-center gap-3 p-3 border-b border-brand-border dark:border-earth-500 last:border-b-0 hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 cursor-pointer">
                           <input
                             type="checkbox"
                             checked={selectedMendingItems.includes(entry.id)}
@@ -811,12 +811,12 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                               }
                               setLastSelectedMendingIndex(index)
                             }}
-                            className="rounded text-lsc-orange"
+                            className="rounded text-brand-accent"
                             title={t('staffLostDamaged.holdShiftToSelectRange2')}
                           />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{entry.item_title || `Item #${entry.item_copy_id}`}</p>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Priority: P{entry.priority}</p>
+                            <p className="font-medium text-brand-dark dark:text-brand-cream truncate">{entry.item_title || `Item #${entry.item_copy_id}`}</p>
+                            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Priority: P{entry.priority}</p>
                           </div>
                         </label>
                       ))
@@ -824,21 +824,21 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                     </div>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('staffLostDamaged.assignToStaffId')}</label>
+                        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">{t('staffLostDamaged.assignToStaffId')}</label>
                         <input
                           type="number"
                           value={bulkAssignStaffId}
                           onChange={(e) => setBulkAssignStaffId(e.target.value)}
-                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                           placeholder={t('staffLostDamaged.enterStaffMemberId')}
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Priority Override (optional)</label>
+                        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Priority Override (optional)</label>
                         <select
                           value={bulkPriority}
                           onChange={(e) => setBulkPriority(parseInt(e.target.value))}
-                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                         >
                           <option value={0}>Keep current</option>
                           <option value={1}>1 - Low</option>
@@ -849,17 +849,17 @@ export default function StaffLostDamagedPage(): React.ReactElement {
                         </select>
                       </div>
                     </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2">
                       {selectedMendingItems.length} items selected
                     </p>
                   </>
                 ) : (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffLostDamaged.noPendingItemsInMending')}</p>
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('staffLostDamaged.noPendingItemsInMending')}</p>
                 )}
                 <div className="flex gap-3 mt-6">
                   <button
                     onClick={() => { setShowBulkAssignModal(false); setSelectedMendingItems([]); setLastSelectedMendingIndex(null) }}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                    className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700"
                   >
                     Cancel
                   </button>

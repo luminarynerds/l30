@@ -53,12 +53,12 @@ function StepItem({
         <button
           onClick={onActivate}
           className={clsx(
-            'w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center font-bold text-base transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange',
+            'w-12 h-12 min-w-[48px] rounded-full flex items-center justify-center font-bold text-base transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent',
             isCompleted
               ? 'bg-green-500 text-white shadow-md'
               : isActive
-                ? 'bg-lsc-orange text-white shadow-lg scale-110'
-                : 'bg-lsc-cream dark:bg-lsc-brown border-2 border-lsc-border dark:border-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10'
+                ? 'bg-brand-accent text-white shadow-lg scale-110'
+                : 'bg-brand-cream dark:bg-brand-surface border-2 border-brand-border dark:border-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-accent/10'
           )}
           aria-label={`Step ${stepNumber}: ${step.actionTitle}`}
           aria-pressed={isActive}
@@ -76,7 +76,7 @@ function StepItem({
           <div
             className={clsx(
               'w-1 flex-grow min-h-12 transition-colors',
-              isCompleted || isActive ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-lsc-brown/50'
+              isCompleted || isActive ? 'bg-brand-accent' : 'bg-brand-border dark:bg-brand-surface/50'
             )}
             aria-hidden="true"
           />
@@ -86,12 +86,12 @@ function StepItem({
       {/* Step content */}
       <div className="flex-1 pt-2 pb-4">
         {/* Action title - verb-first */}
-        <h3 className="text-base font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="text-base font-semibold text-brand-dark dark:text-brand-cream mb-2">
           {step.actionTitle}
         </h3>
 
         {/* Instruction text */}
-        <p className="text-sm text-lsc-dark/75 dark:text-lsc-cream/80 mb-3 leading-relaxed">
+        <p className="text-sm text-brand-dark/75 dark:text-brand-cream/80 mb-3 leading-relaxed">
           {step.instruction}
         </p>
 
@@ -102,7 +102,7 @@ function StepItem({
               href={step.actionUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white text-sm font-medium rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent"
               aria-label={`${step.actionLabel || 'Open link'} (opens in new tab)`}
             >
               {step.actionLabel || 'Open'}
@@ -114,7 +114,7 @@ function StepItem({
           {!isCompleted && (
             <button
               onClick={() => onMarkComplete(step.id)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream text-sm font-medium border-2 border-lsc-border dark:border-lsc-brown rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream text-sm font-medium border-2 border-brand-border dark:border-brand-surface rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent"
               aria-label={`Mark step ${stepNumber} as complete`}
             >
               Mark Done
@@ -124,11 +124,11 @@ function StepItem({
         </div>
 
         {/* Expected result section */}
-        <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg border border-lsc-border dark:border-lsc-brown/50">
-          <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 mb-1 uppercase tracking-wide">
+        <div className="p-3 bg-brand-cream dark:bg-brand-surface/30 rounded-lg border border-brand-border dark:border-brand-surface/50">
+          <p className="text-xs font-semibold text-brand-dark dark:text-brand-cream/90 mb-1 uppercase tracking-wide">
             Expected Result
           </p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/75">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/75">
             {step.expectedResult}
           </p>
         </div>
@@ -176,17 +176,17 @@ export function StepByStepGuide({
       {/* Progress indicator */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-sm font-semibold text-brand-dark dark:text-brand-cream">
             Progress
           </h2>
-          <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
             {localMarkedComplete.length} of {steps.length} complete
           </span>
         </div>
         {/* Progress bar */}
-        <div className="w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden border border-lsc-border dark:border-lsc-brown">
+        <div className="w-full h-2 bg-brand-cream dark:bg-brand-surface rounded-full overflow-hidden border border-brand-border dark:border-brand-surface">
           <div
-            className="h-full bg-lsc-orange transition-all duration-300 ease-out"
+            className="h-full bg-brand-accent transition-all duration-300 ease-out"
             style={{ width: `${completionPercentage}%` }}
             role="progressbar"
             aria-valuenow={completionPercentage}

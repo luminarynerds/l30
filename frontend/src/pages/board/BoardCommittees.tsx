@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Users, Calendar, ChevronRight, Filter } from "lucide-react";
 import api from "../../api/api";
 import { API_BASE } from '@/api/types'
+import { libraryConfig } from '@/config/library'
 
 interface Committee {
   id: number;
@@ -81,10 +82,10 @@ export default function BoardCommittees() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
+          <div className="h-8 bg-brand-cream dark:bg-brand-surface rounded w-1/3"></div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-48 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
+              <div key={i} className="h-48 bg-brand-cream dark:bg-brand-surface rounded-xl"></div>
             ))}
           </div>
         </div>
@@ -95,8 +96,8 @@ export default function BoardCommittees() {
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Committees</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Board Committees</h1>
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">
           The Board of Trustees operates through various committees to efficiently
           manage library governance. Each committee focuses on specific areas of
           library operations and policy.
@@ -106,11 +107,11 @@ export default function BoardCommittees() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+          <Filter className="h-4 w-4 text-brand-dark/60 dark:text-brand-cream/60" />
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-1.5 border border-lsc-border rounded-lg text-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="px-3 py-1.5 border border-brand-border rounded-lg text-sm bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
           >
             <option value="">All Types</option>
             <option value="standing">Standing Committees</option>
@@ -120,12 +121,12 @@ export default function BoardCommittees() {
             <option value="special">Special Committees</option>
           </select>
         </div>
-        <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <label className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
           <input
             type="checkbox"
             checked={includeInactive}
             onChange={(e) => setIncludeInactive(e.target.checked)}
-            className="rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+            className="rounded border-brand-border text-brand-accent focus:ring-brand-accent"
           />
           Show inactive/dissolved committees
         </label>
@@ -133,12 +134,12 @@ export default function BoardCommittees() {
 
       {error ? (
         <div className="text-center py-12">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{error}</p>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">{error}</p>
         </div>
       ) : committees.length === 0 ? (
         <div className="text-center py-12">
-          <Users className="h-12 w-12 text-lsc-border mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <Users className="h-12 w-12 text-brand-border mx-auto mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             No committees found matching your criteria.
           </p>
         </div>
@@ -147,7 +148,7 @@ export default function BoardCommittees() {
           {/* Active Committees */}
           {activeCommittees.length > 0 && (
             <section className="mb-12">
-              <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">
+              <h2 className="text-2xl font-semibold mb-4 text-brand-dark dark:text-brand-cream">
                 Active Committees
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -161,7 +162,7 @@ export default function BoardCommittees() {
           {/* Inactive/Dissolved Committees */}
           {includeInactive && inactiveCommittees.length > 0 && (
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">
+              <h2 className="text-2xl font-semibold mb-4 text-brand-dark dark:text-brand-cream">
                 Inactive & Dissolved Committees
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -174,22 +175,22 @@ export default function BoardCommittees() {
         </>
       )}
 
-      <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-lsc-cream">
+      <div className="mt-12 bg-brand-cream dark:bg-earth-800 rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-brand-cream">
           About Board Committees
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           Board committees meet regularly to review policies, discuss initiatives,
           and make recommendations to the full board. Committee meetings are
           generally open to the public unless otherwise noted.
         </p>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           For questions about committee activities, please contact{" "}
           <a
-            href="mailto:howdy@littleschitt.com"
-            className="text-lsc-orange hover:underline"
+            href={`mailto:${libraryConfig.email}`}
+            className="text-brand-accent hover:underline"
           >
-            howdy@littleschitt.com
+            {libraryConfig.email}
           </a>
           .
         </p>
@@ -208,11 +209,11 @@ function CommitteeCard({
   return (
     <Link
       to={`/board/committees/${committee.id}`}
-      className={"block bg-lsc-white dark:bg-earth-800 rounded-xl shadow hover:shadow-md transition-shadow p-6 " +
+      className={"block bg-brand-white dark:bg-earth-800 rounded-xl shadow hover:shadow-md transition-shadow p-6 " +
         (committee.status !== "active" ? "opacity-75" : "")}
     >
       <div className="flex justify-between items-start mb-3">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
           {committee.name}
         </h3>
         <span className={"inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium " +
@@ -221,17 +222,17 @@ function CommitteeCard({
         </span>
       </div>
 
-      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream mb-3">
+      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream mb-3">
         {committeeTypeLabels[committee.committee_type] || committee.committee_type}
       </span>
 
       {committee.description && (
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4 line-clamp-2">
           {committee.description}
         </p>
       )}
 
-      <div className="space-y-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+      <div className="space-y-2 text-sm text-brand-dark/60 dark:text-brand-cream/70">
         {committee.meeting_schedule && (
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4" />
@@ -256,7 +257,7 @@ function CommitteeCard({
         )}
       </div>
 
-      <div className="flex items-center justify-end mt-4 text-lsc-orange">
+      <div className="flex items-center justify-end mt-4 text-brand-accent">
         <span className="text-sm">View Details</span>
         <ChevronRight className="h-4 w-4 ml-1" />
       </div>

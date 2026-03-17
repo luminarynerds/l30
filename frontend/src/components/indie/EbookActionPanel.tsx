@@ -78,14 +78,14 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
 
   if (isLoading) {
     return (
-      <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+      <div className="bg-brand-cream dark:bg-earth-800 rounded-xl p-4 flex items-center justify-center py-8">
+        <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
       </div>
     )
   }
 
   return (
-    <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
+    <div className="bg-brand-cream dark:bg-earth-800 rounded-xl p-4">
       {/* Availability status */}
       <div className="flex items-center justify-between mb-3">
         {isAvailable ? (
@@ -99,7 +99,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             {t('indieBookDetail.allCopiesOut')}
           </span>
         )}
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
           {book.available_copies}/{book.total_copies} {t('indieBookDetail.copies')}
         </span>
       </div>
@@ -111,7 +111,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             <button
               onClick={() => borrowMutation.mutate(book.id)}
               disabled={borrowMutation.isPending}
-              className="w-full py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {borrowMutation.isPending ? (
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -124,7 +124,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             <button
               onClick={() => waitlistMutation.mutate(book.id)}
               disabled={waitlistMutation.isPending}
-              className="w-full py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 disabled:opacity-50"
+              className="w-full py-3 border-2 border-brand-accent text-brand-accent rounded-xl font-medium hover:bg-brand-accent/10 disabled:opacity-50"
             >
               {t('indieBookDetail.placeHold')}
             </button>
@@ -150,7 +150,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
             <button
               onClick={() => borrowMutation.mutate(book.id)}
               disabled={borrowMutation.isPending}
-              className="w-full py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {borrowMutation.isPending ? (
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -164,7 +164,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
               <button
                 onClick={() => waitlistMutation.mutate(book.id)}
                 disabled={waitlistMutation.isPending}
-                className="w-full py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 disabled:opacity-50"
+                className="w-full py-3 border-2 border-brand-accent text-brand-accent rounded-xl font-medium hover:bg-brand-accent/10 disabled:opacity-50"
               >
                 {t('indieBookDetail.placeHold')}
               </button>
@@ -207,7 +207,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
               </button>
               <Link
                 to="/indie/vault/subscribe"
-                className="w-full mt-3 py-2.5 text-sm border border-lsc-orange text-lsc-orange rounded-xl font-medium text-center hover:bg-lsc-orange/10 block"
+                className="w-full mt-3 py-2.5 text-sm border border-brand-accent text-brand-accent rounded-xl font-medium text-center hover:bg-brand-accent/10 block"
               >
                 {t('indieBookDetail.subscribeForAccess')}
               </Link>
@@ -215,7 +215,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
           ) : (
             <Link
               to="/login"
-              className="block w-full py-3 bg-lsc-orange text-white rounded-xl font-medium text-center hover:bg-lsc-orange/90"
+              className="block w-full py-3 bg-brand-accent text-white rounded-xl font-medium text-center hover:bg-brand-accent/90"
             >
               {t('indieBookDetail.signInToBorrow')}
             </Link>

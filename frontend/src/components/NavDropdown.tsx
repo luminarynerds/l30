@@ -224,10 +224,10 @@ export default function NavDropdown({
           tabIndex={focusedIndex === index ? 0 : -1}
           className={clsx(
             'flex items-start gap-3 px-4 py-3 text-sm transition-colors rounded-lg mx-1',
-            'focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+            'focus-visible:outline-none focus-visible:bg-brand-accent/10',
             isActive(item.to, item.exact)
-              ? 'bg-lsc-orange/10 text-lsc-orange font-medium'
-              : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
+              ? 'bg-brand-accent/10 text-brand-accent font-medium'
+              : 'text-brand-dark dark:text-brand-cream hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10'
           )}
           aria-current={isActive(item.to, item.exact) ? 'page' : undefined}
           onClick={handleItemClick}
@@ -236,7 +236,7 @@ export default function NavDropdown({
           <div className="min-w-0">
             <span className="block font-medium leading-tight">{item.label}</span>
             {item.description && (
-              <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5 leading-snug">
+              <span className="block text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-0.5 leading-snug">
                 {item.description}
               </span>
             )}
@@ -259,7 +259,7 @@ export default function NavDropdown({
       return (
         <div key={section.heading} className="py-2">
           <div className="px-4 pb-1">
-            <span className="text-xs font-semibold text-lsc-dark/50 dark:text-lsc-cream/70 uppercase tracking-wider">
+            <span className="text-xs font-semibold text-brand-dark/50 dark:text-brand-cream/70 uppercase tracking-wider">
               {section.heading}
             </span>
           </div>
@@ -278,9 +278,9 @@ export default function NavDropdown({
         onClick={toggleDropdown}
         className={clsx(
           'flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium motion-safe:transition-all',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent',
           hasActiveChild
-            ? 'bg-lsc-orange/10 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-b-2 border-lsc-orange'
+            ? 'bg-brand-accent/10 dark:bg-earth-800/20 text-brand-accent dark:text-brand-accent-light border-b-2 border-brand-accent'
             : 'text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/15 hover:text-[#111111] dark:hover:text-[#F5F5F0]'
         )}
         aria-expanded={isOpen}
@@ -305,7 +305,7 @@ export default function NavDropdown({
             ref={menuRef}
             style={getMenuStyle()}
             className={clsx(
-              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-2xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-2xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-brand-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
               'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[360px]',
               'motion-safe:animate-menu-enter'
             )}
@@ -321,7 +321,7 @@ export default function NavDropdown({
             aria-label={label}
             style={getMenuStyle()}
             className={clsx(
-              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-2xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-lsc-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
+              'bg-white/95 backdrop-blur-[16px] dark:bg-[#4a4845] dark:backdrop-blur-none rounded-2xl shadow-soft-xl dark:shadow-[0_8px_30px_rgba(0,0,0,0.6)] border border-brand-border dark:border-earth-400/50 overflow-y-auto max-h-[calc(100vh-120px)]',
               isMegaMenu
                 ? 'min-w-[280px] max-w-[calc(100vw-2rem)] sm:max-w-[420px] py-1'
                 : 'min-w-[200px] max-w-[calc(100vw-2rem)] sm:max-w-[320px] py-1',

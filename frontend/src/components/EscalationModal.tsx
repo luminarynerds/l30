@@ -94,7 +94,7 @@ export default function EscalationModal({
       <div>
         <button
           onClick={() => setShowModal(true)}
-          className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+          className="px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors"
         >
           Contact Support
         </button>
@@ -104,20 +104,20 @@ export default function EscalationModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
         {/* Header */}
-        <div className="border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
+        <div className="border-b border-brand-border dark:border-earth-700 p-6 flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50">
+            <h2 className="text-2xl font-semibold text-brand-dark dark:text-earth-50">
               Get Support
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
               We're here to help with "{guideTitle}"
             </p>
           </div>
           <button
             onClick={() => setShowModal(false)}
-            className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className="text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
           >
             <X className="w-6 h-6" />
           </button>
@@ -127,7 +127,7 @@ export default function EscalationModal({
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
           {/* Support Options */}
           <div className="mb-8">
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+            <h3 className="font-semibold text-brand-dark dark:text-earth-50 mb-4">
               How would you like to get help?
             </h3>
             <div className="grid gap-4">
@@ -135,15 +135,15 @@ export default function EscalationModal({
                 onClick={() => setSelectedMethod('email')}
                 className={`text-left p-4 rounded-xl border-2 transition-colors ${
                   selectedMethod === 'email'
-                    ? 'border-lsc-orange bg-lsc-cream dark:bg-lsc-brown/30'
-                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                    ? 'border-brand-accent bg-brand-cream dark:bg-brand-surface/30'
+                    : 'border-brand-border dark:border-earth-700 hover:border-brand-accent'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <Mail className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
+                  <Mail className="w-5 h-5 text-brand-accent flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-earth-50">Email Support</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="font-medium text-brand-dark dark:text-earth-50">Email Support</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       We'll respond within 24 hours
                     </p>
                   </div>
@@ -154,15 +154,15 @@ export default function EscalationModal({
                 onClick={() => setSelectedMethod('phone')}
                 className={`text-left p-4 rounded-xl border-2 transition-colors ${
                   selectedMethod === 'phone'
-                    ? 'border-lsc-orange bg-lsc-cream dark:bg-lsc-brown/30'
-                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                    ? 'border-brand-accent bg-brand-cream dark:bg-brand-surface/30'
+                    : 'border-brand-border dark:border-earth-700 hover:border-brand-accent'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <Phone className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
+                  <Phone className="w-5 h-5 text-brand-accent flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-earth-50">Phone Support</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="font-medium text-brand-dark dark:text-earth-50">Phone Support</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Call (555) 867-5309 ext. 5
                     </p>
                   </div>
@@ -173,15 +173,15 @@ export default function EscalationModal({
                 onClick={() => setSelectedMethod('visit')}
                 className={`text-left p-4 rounded-xl border-2 transition-colors ${
                   selectedMethod === 'visit'
-                    ? 'border-lsc-orange bg-lsc-cream dark:bg-lsc-brown/30'
-                    : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                    ? 'border-brand-accent bg-brand-cream dark:bg-brand-surface/30'
+                    : 'border-brand-border dark:border-earth-700 hover:border-brand-accent'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" />
+                  <MapPin className="w-5 h-5 text-brand-accent flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-earth-50">Visit In Person</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="font-medium text-brand-dark dark:text-earth-50">Visit In Person</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Tech Help Desk - Mon, Wed, Fri 2-4 PM
                     </p>
                   </div>
@@ -194,7 +194,7 @@ export default function EscalationModal({
           {selectedMethod && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
                   Name *
                 </label>
                 <input
@@ -202,12 +202,12 @@ export default function EscalationModal({
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Your name"
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
                   Email *
                 </label>
                 <input
@@ -215,13 +215,13 @@ export default function EscalationModal({
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="your.email@example.com"
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
 
               {selectedMethod === 'phone' && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
                     Phone Number
                   </label>
                   <input
@@ -229,13 +229,13 @@ export default function EscalationModal({
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="(555) 867-5309"
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">
                   Describe Your Issue *
                 </label>
                 <textarea
@@ -243,12 +243,12 @@ export default function EscalationModal({
                   onChange={(e) => setFormData({ ...formData, issue: e.target.value })}
                   placeholder={t('components.escalation.pleaseDescribeWhatYouRe')}
                   rows={4}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
                 />
               </div>
 
-              <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-lg p-4">
-                <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-lg p-4">
+                <p className="text-sm text-brand-dark dark:text-brand-cream">
                   <strong>Reference:</strong> You are on Step {stepNumber} of {totalSteps} for {guideTitle}
                 </p>
               </div>
@@ -257,21 +257,21 @@ export default function EscalationModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-lsc-border dark:border-earth-700 p-6 flex gap-3 justify-end">
+        <div className="border-t border-brand-border dark:border-earth-700 p-6 flex gap-3 justify-end">
           <button
             onClick={() => {
               setShowModal(false)
               setSelectedMethod(null)
               setFormData({ name: '', email: '', phone: '', issue: '' })
             }}
-            className="px-6 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+            className="px-6 py-2 rounded-lg border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={!selectedMethod || isSubmitting}
-            className="px-6 py-2 rounded-lg bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-2 rounded-lg bg-brand-accent hover:bg-brand-accent/90 text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Request'}
           </button>

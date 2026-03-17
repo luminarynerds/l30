@@ -48,7 +48,7 @@ export const RubricViewer: React.FC<Props> = ({
             {rubric.tags.map((tag, idx) => (
               <span
                 key={idx}
-                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80"
+                className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-brand-accent-light/80"
               >
                 {tag}
               </span>
@@ -96,7 +96,7 @@ export const RubricViewer: React.FC<Props> = ({
                     </div>
                   )}
                   {criterion.weight > 1 && (
-                    <div className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">
+                    <div className="text-xs text-brand-accent dark:text-brand-accent-light mt-1">
                       Weight: {criterion.weight}x
                     </div>
                   )}
@@ -142,7 +142,7 @@ export const RubricViewer: React.FC<Props> = ({
                   href={rubric.source_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light dark:hover:text-lsc-orange mt-2"
+                  className="inline-flex items-center gap-1 text-sm text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:text-brand-accent-light dark:hover:text-brand-accent mt-2"
                 >
                   View original source
                   <ExternalLink className="h-4 w-4" />

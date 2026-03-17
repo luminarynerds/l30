@@ -68,42 +68,42 @@ export function PomodoroTimer({
     : ((workMinutes * 60 - secondsLeft) / (workMinutes * 60)) * 100;
 
   return (
-    <div className="fixed bottom-20 sm:bottom-4 left-2 sm:left-4 z-40 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg p-4 min-w-[200px]">
+    <div className="fixed bottom-20 sm:bottom-4 left-2 sm:left-4 z-40 bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl shadow-lg p-4 min-w-[200px]">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           {isBreak ? (
-            <Coffee aria-hidden="true" className="w-4 h-4 text-lsc-orange" />
+            <Coffee aria-hidden="true" className="w-4 h-4 text-brand-accent" />
           ) : (
-            <Timer aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+            <Timer aria-hidden="true" className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
           )}
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
             {isBreak ? 'Break Time' : 'Focus Time'}
           </span>
         </div>
-        <button onClick={reset} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream" aria-label="Reset">
+        <button onClick={reset} className="text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream" aria-label="Reset">
           <RotateCcw aria-hidden="true" className="w-4 h-4" />
         </button>
       </div>
 
       <div className="text-center mb-3">
-        <div className="text-3xl font-mono font-bold text-lsc-dark dark:text-lsc-cream">
+        <div className="text-3xl font-mono font-bold text-brand-dark dark:text-brand-cream">
           {formatTime(secondsLeft)}
         </div>
       </div>
 
-      <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2 mb-3">
-        <div className={`h-2 rounded-full transition-all duration-1000 ${isBreak ? 'bg-lsc-orange' : 'bg-lsc-orange'}`} style={{ width: `${progress}%` }} />
+      <div className="w-full bg-brand-cream dark:bg-brand-surface rounded-full h-2 mb-3">
+        <div className={`h-2 rounded-full transition-all duration-1000 ${isBreak ? 'bg-brand-accent' : 'bg-brand-accent'}`} style={{ width: `${progress}%` }} />
       </div>
 
       <button
         onClick={() => setIsRunning(!isRunning)}
-        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors"
+        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent transition-colors"
       >
         {isRunning ? <><Pause aria-hidden="true" className="w-4 h-4" /><span>Pause</span></> : <><Play aria-hidden="true" className="w-4 h-4" /><span>Start</span></>}
       </button>
 
       {secondsLeft === 0 && !isBreak && (
-        <div className="mt-3 p-2 bg-lsc-cream dark:bg-lsc-dark/30 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-orange-light/50 text-sm text-center">
+        <div className="mt-3 p-2 bg-brand-cream dark:bg-brand-dark/30 border border-brand-border dark:border-earth-700 rounded-xl text-brand-dark dark:text-brand-accent-light/50 text-sm text-center">
           Time for a break! Great work!
         </div>
       )}

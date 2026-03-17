@@ -243,13 +243,13 @@ class TestSettingsValidation:
         settings = Settings(
             database_url="postgresql://user:pass@localhost:5432/test",
             secret_key="test-secret",
-            public_api_base_url="https://staging.littleschitt.com/",
+            public_api_base_url="https://staging.settings.library_domain/",
         )
 
         verify_url = settings.learning_certificate_verify_url("LSC-ABC12345")
         assert (
             verify_url
-            == "https://staging.littleschitt.com/api/v1/learning/certificates/LSC-ABC12345/verify"
+            == "https://staging.settings.library_domain/api/v1/learning/certificates/LSC-ABC12345/verify"
         )
 
 

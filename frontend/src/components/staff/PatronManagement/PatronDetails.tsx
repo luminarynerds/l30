@@ -26,19 +26,19 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
   } = usePatronManagement()
 
   if (!selectedPatron) {
-    return <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.patronDetails.selectAPatronToView')}</div>
+    return <div className="p-6 text-center text-brand-dark/70 dark:text-brand-cream/70">{t('components.staff.patronDetails.selectAPatronToView')}</div>
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
       <div className="p-6 space-y-6">
         {/* Header with patron name and status */}
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               {selectedPatron.first_name} {selectedPatron.last_name}
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               Member since {formatDate(selectedPatron.created_at)}
             </p>
           </div>
@@ -46,7 +46,7 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
             {!isEditing && (
               <button
                 onClick={() => setIsEditing(true)}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg flex items-center gap-2 transition-colors"
+                className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg flex items-center gap-2 transition-colors"
               >
                 <Edit3 className="w-4 h-4" />
                 Edit
@@ -80,54 +80,54 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
         )}
 
         {/* Contact Information */}
-        <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Contact Information</h3>
+        <div className="border-t border-brand-border dark:border-earth-700 pt-6">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Contact Information</h3>
 
           {isEditing ? (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Email
                 </label>
                 <input
                   type="email"
                   value={editForm.email || ""}
                   onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Phone
                 </label>
                 <input
                   type="tel"
                   value={editForm.phone || ""}
                   onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     First Name
                   </label>
                   <input
                     type="text"
                     value={editForm.first_name || ""}
                     onChange={(e) => setEditForm({ ...editForm, first_name: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Last Name
                   </label>
                   <input
                     type="text"
                     value={editForm.last_name || ""}
                     onChange={(e) => setEditForm({ ...editForm, last_name: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               </div>
@@ -135,14 +135,14 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
                 <button
                   onClick={onSave}
                   disabled={isSaving}
-                  className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
                 >
                   <Save className="w-4 h-4" />
                   Save Changes
                 </button>
                 <button
                   onClick={() => setIsEditing(false)}
-                  className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg font-medium transition-colors"
+                  className="px-4 py-2 bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-lg font-medium transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -151,13 +151,13 @@ export const PatronDetails: React.FC<PatronDetailsProps> = ({
           ) : (
             <div className="space-y-3">
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Email</p>
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedPatron.email}</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Email</p>
+                <p className="font-medium text-brand-dark dark:text-brand-cream">{selectedPatron.email}</p>
               </div>
               {selectedPatron.phone && (
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Phone</p>
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedPatron.phone}</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Phone</p>
+                  <p className="font-medium text-brand-dark dark:text-brand-cream">{selectedPatron.phone}</p>
                 </div>
               )}
             </div>

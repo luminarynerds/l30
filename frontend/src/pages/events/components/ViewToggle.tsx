@@ -62,10 +62,10 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
   }
 
   const buttonBaseClass =
-    'flex items-center gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation'
-  const activeClass = 'bg-lsc-orange text-white font-semibold'
+    'flex items-center gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent shadow-sm hover:shadow touch-manipulation'
+  const activeClass = 'bg-brand-accent text-white font-semibold'
   const inactiveClass =
-    'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown'
+    'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-brand-surface/90 border-2 border-brand-border dark:border-brand-surface'
 
   return (
     <div className="flex gap-2" role="group" aria-label={t('events.viewMode')}>
@@ -114,7 +114,7 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
             />
             <div
               ref={calendarMenuRef}
-              className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[140px]"
+              className="absolute right-0 top-full mt-1 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-brand-border dark:border-earth-700 p-1 z-20 min-w-[140px]"
               role="menu"
               aria-label={t('events.calendarViewOptions')}
             >
@@ -124,10 +124,10 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
                   setShowCalendarOptions(false)
                 }}
                 className={clsx(
-                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-brand-accent/10',
                   viewMode === 'calendar-month'
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light font-medium'
-                    : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                    ? 'bg-brand-accent/10 text-brand-accent dark:text-brand-accent-light font-medium'
+                    : 'text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface'
                 )}
                 role="menuitemradio"
                 tabIndex={-1}
@@ -142,10 +142,10 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
                   setShowCalendarOptions(false)
                 }}
                 className={clsx(
-                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+                  'w-full text-left px-3 py-2 text-sm rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-brand-accent/10',
                   viewMode === 'calendar-week'
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light font-medium'
-                    : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                    ? 'bg-brand-accent/10 text-brand-accent dark:text-brand-accent-light font-medium'
+                    : 'text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface'
                 )}
                 role="menuitemradio"
                 tabIndex={-1}

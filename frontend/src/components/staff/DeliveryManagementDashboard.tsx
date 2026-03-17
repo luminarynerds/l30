@@ -35,7 +35,7 @@ const STATUS_COLORS = {
   declined: 'bg-rose/10 text-rose border-rose/30',
   in_delivery: 'bg-blue/10 text-blue border-blue/30',
   completed: 'bg-green/10 text-green border-green/30',
-  cancelled: 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-lsc-dark/20 dark:border-earth-500',
+  cancelled: 'bg-brand-dark/10 dark:bg-earth-700 text-brand-dark dark:text-brand-cream border-brand-dark/20 dark:border-earth-500',
 }
 
 export const DeliveryManagementDashboard: React.FC<
@@ -146,10 +146,10 @@ export const DeliveryManagementDashboard: React.FC<
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">
           Delivery Request Queue
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">
           Manage patron delivery requests and track fulfillment
         </p>
       </div>
@@ -170,7 +170,7 @@ export const DeliveryManagementDashboard: React.FC<
             className={`px-4 py-2 rounded-lg font-medium transition-colors ${
               statusFilter === filter.value
                 ? 'bg-sage text-white'
-                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-dark/20 dark:hover:bg-earth-600'
+                : 'bg-brand-dark/10 dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-dark/20 dark:hover:bg-earth-600'
             }`}
           >
             {filter.label}
@@ -189,7 +189,7 @@ export const DeliveryManagementDashboard: React.FC<
       {/* Loading */}
       {loading && (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
         </div>
       )}
 
@@ -197,7 +197,7 @@ export const DeliveryManagementDashboard: React.FC<
       {!loading && requests.length === 0 && (
         <div className="text-center py-12">
           <Package className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             No delivery requests found
           </p>
         </div>

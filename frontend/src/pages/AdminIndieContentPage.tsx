@@ -134,7 +134,7 @@ export default function AdminIndieContentPage() {
   const statusBadge = (status: string) => {
     const colors: Record<string, string> = {
       approved: 'bg-sage-100 text-sage-800 dark:bg-sage-900/30 dark:text-sage-300',
-      submitted: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      submitted: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
       staff_review: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
       ai_review: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
       rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
@@ -186,7 +186,7 @@ export default function AdminIndieContentPage() {
   return (
     <StaffLayout>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-earth-50 flex items-center gap-2">
           <BookOpen className="h-6 w-6" /> Content Moderation
         </h1>
 
@@ -198,7 +198,7 @@ export default function AdminIndieContentPage() {
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab
-                  ? 'border-lsc-orange text-lsc-orange'
+                  ? 'border-brand-accent text-brand-accent'
                   : 'border-transparent text-earth-500 hover:text-earth-700 dark:hover:text-earth-300'
               }`}
             >
@@ -306,7 +306,7 @@ export default function AdminIndieContentPage() {
                           </div>
                         ) : (
                           <button onClick={() => { setReviewingId(item.id); setRatingOverride(item.content_rating || '') }}
-                            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-lsc-blue text-white rounded hover:bg-lsc-blue/90">
+                            className="flex items-center gap-1 px-3 py-1.5 text-xs bg-brand-accent text-white rounded hover:bg-brand-accent/90">
                             <Eye className="h-3 w-3" /> Review
                           </button>
                         )}

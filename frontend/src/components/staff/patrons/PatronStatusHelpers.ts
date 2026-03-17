@@ -74,8 +74,8 @@ export function getStatusAvatarClasses(status: PatronStatus): { bg: string; icon
   switch (status) {
     case "active":
       return {
-        bg: "bg-lsc-cream dark:bg-lsc-brown/30",
-        icon: "text-lsc-orange dark:text-lsc-orange-light",
+        bg: "bg-brand-cream dark:bg-brand-surface/30",
+        icon: "text-brand-accent dark:text-brand-accent-light",
       }
     case "suspended":
       return {
@@ -94,8 +94,8 @@ export function getStatusAvatarClasses(status: PatronStatus): { bg: string; icon
       }
     default:
       return {
-        bg: "bg-lsc-cream dark:bg-lsc-brown/30",
-        icon: "text-lsc-orange dark:text-lsc-orange-light",
+        bg: "bg-brand-cream dark:bg-brand-surface/30",
+        icon: "text-brand-accent dark:text-brand-accent-light",
       }
   }
 }

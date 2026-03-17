@@ -58,7 +58,7 @@ const STATUS_STYLES: Record<EDIInvoiceStatus, string> = {
   matched:
     "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
   partial_match:
-    "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+    "bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light",
   disputed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
   approved:
     "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
@@ -249,12 +249,12 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
             {pendingCount}
           </p>
         </div>
-        <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4">
-          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-4">
+          <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
             <DollarSign aria-hidden="true" className="w-4 h-4" />
             Total Amount
           </div>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream mt-1">
             {formatMoney(pendingAmount)}
           </p>
         </div>
@@ -275,7 +275,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
-          className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
+          className="px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm"
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -289,7 +289,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
         <button
           onClick={handleBatchReconcile}
           disabled={batchReconciling}
-          className="flex items-center gap-2 px-3 py-2 bg-lsc-cream hover:bg-lsc-cream/80 dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-earth-300 rounded-xl text-sm font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 bg-brand-cream hover:bg-brand-cream/80 dark:bg-brand-surface dark:hover:bg-brand-surface/90 text-brand-dark dark:text-earth-300 rounded-xl text-sm font-medium disabled:opacity-50"
         >
           {batchReconciling ? (
             <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
@@ -302,7 +302,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
         <button
           onClick={handleAutoApprove}
           disabled={autoApproving}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium disabled:opacity-50"
         >
           {autoApproving ? (
             <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
@@ -316,72 +316,72 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
       {/* Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : invoices.length === 0 ? (
         <div className="text-center py-12">
           <FileText
             aria-hidden="true"
-            className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4"
+            className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4"
           />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 font-medium">
             No invoices found
           </p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p className="text-sm text-brand-dark/50 dark:text-brand-cream/50 mt-1">
             EDI invoices will appear here once received from vendors.
           </p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto border border-lsc-border dark:border-earth-700 rounded-xl">
+          <div className="overflow-x-auto border border-brand-border dark:border-earth-700 rounded-xl">
             <table className="w-full">
-              <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+              <thead className="bg-brand-cream dark:bg-brand-surface/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Invoice #
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Vendor
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     PO #
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Amount
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Variance
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Match Status
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Date
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {invoices.map((invoice) => {
                   const variance = invoice.variance_amount ?? 0
                   const hasVariance = variance > 0
                   return (
                     <tr
                       key={invoice.id}
-                      className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30"
+                      className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30"
                     >
-                      <td className="px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                      <td className="px-4 py-3 text-sm font-medium text-brand-dark dark:text-brand-cream">
                         {invoice.invoice_number}
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                         {invoice.vendor_name || "-"}
                       </td>
-                      <td className="px-4 py-3 text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <td className="px-4 py-3 text-sm font-mono text-brand-dark/60 dark:text-brand-cream/70">
                         {invoice.po_number || "-"}
                       </td>
-                      <td className="px-4 py-3 text-sm text-right font-medium text-lsc-dark dark:text-lsc-cream">
+                      <td className="px-4 py-3 text-sm text-right font-medium text-brand-dark dark:text-brand-cream">
                         {formatMoney(invoice.total_amount)}
                       </td>
                       <td className="px-4 py-3 text-sm text-right">
@@ -389,7 +389,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                           className={
                             hasVariance
                               ? "text-red-600 dark:text-red-400 font-medium"
-                              : "text-lsc-dark/50 dark:text-lsc-cream/50"
+                              : "text-brand-dark/50 dark:text-brand-cream/50"
                           }
                         >
                           {hasVariance
@@ -404,7 +404,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                           {statusLabel(invoice.status)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-nowrap">
+                      <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80 whitespace-nowrap">
                         {formatDate(invoice.invoice_date)}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -413,7 +413,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                             onClick={() => handleReconcile(invoice.id)}
                             disabled={actionLoadingId === invoice.id}
                             title="Reconcile"
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange disabled:opacity-50"
+                            className="p-1.5 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-accent disabled:opacity-50"
                           >
                             {actionLoadingId === invoice.id ? (
                               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -425,14 +425,14 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                             onClick={() => handleApprove(invoice.id)}
                             disabled={actionLoadingId === invoice.id}
                             title="Approve"
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-green-600 disabled:opacity-50"
+                            className="p-1.5 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface text-brand-dark/60 dark:text-brand-cream/60 hover:text-green-600 disabled:opacity-50"
                           >
                             <Check className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleOpenDispute(invoice)}
                             title="Dispute"
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-red-600"
+                            className="p-1.5 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface text-brand-dark/60 dark:text-brand-cream/60 hover:text-red-600"
                           >
                             <AlertTriangle className="w-4 h-4" />
                           </button>
@@ -440,7 +440,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                             onClick={() => handleViewDetail(invoice.id)}
                             disabled={isLoadingDetail}
                             title="View Detail"
-                            className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange disabled:opacity-50"
+                            className="p-1.5 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-accent disabled:opacity-50"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -456,7 +456,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between pt-2">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">
                 Showing {(page - 1) * perPage + 1}-
                 {Math.min(page * perPage, total)} of {total} invoices
               </p>
@@ -464,17 +464,17 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="px-3 py-1.5 rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown text-sm text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-1.5 rounded-xl border border-brand-border dark:border-earth-700 disabled:opacity-30 hover:bg-brand-cream dark:hover:bg-brand-surface text-sm text-brand-dark dark:text-brand-cream"
                 >
                   Previous
                 </button>
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream px-2">
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream px-2">
                   {page} / {totalPages}
                 </span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="px-3 py-1.5 rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown text-sm text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-1.5 rounded-xl border border-brand-border dark:border-earth-700 disabled:opacity-30 hover:bg-brand-cream dark:hover:bg-brand-surface text-sm text-brand-dark dark:text-brand-cream"
                 >
                   Next
                 </button>
@@ -496,14 +496,14 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
             className="absolute inset-0 bg-black/40"
             onClick={() => setDetailInvoice(null)}
           />
-          <div className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+          <div className="relative bg-brand-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between z-10">
+            <div className="sticky top-0 bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 px-6 py-4 flex items-center justify-between z-10">
               <div>
-                <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
                   Invoice {detailInvoice.invoice_number}
                 </h2>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mt-0.5">
                   {detailInvoice.vendor_name || "Unknown Vendor"} &middot;{" "}
                   {formatDate(detailInvoice.invoice_date)}
                   {detailInvoice.due_date &&
@@ -512,7 +512,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
               </div>
               <button
                 onClick={() => setDetailInvoice(null)}
-                className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl"
+                className="p-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-xl"
                 aria-label="Close detail"
               >
                 <X className="w-5 h-5" />
@@ -522,45 +522,45 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
             <div className="p-6 space-y-6">
               {/* Invoice Summary */}
               <div>
-                <h3 className="text-sm font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+                <h3 className="text-sm font-serif font-semibold text-brand-dark dark:text-brand-cream mb-3">
                   Invoice Summary
                 </h3>
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                  <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-3">
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-3">
+                    <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                       Subtotal
                     </p>
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mt-0.5">
+                    <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mt-0.5">
                       {formatMoney(detailInvoice.subtotal ?? 0)}
                     </p>
                   </div>
-                  <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-3">
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-3">
+                    <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                       Tax
                     </p>
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mt-0.5">
+                    <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mt-0.5">
                       {formatMoney(detailInvoice.tax_amount)}
                     </p>
                   </div>
-                  <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-3">
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-3">
+                    <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                       Shipping
                     </p>
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mt-0.5">
+                    <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mt-0.5">
                       {formatMoney(detailInvoice.shipping_amount)}
                     </p>
                   </div>
-                  <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-3">
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-3">
+                    <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                       Discount
                     </p>
-                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mt-0.5">
+                    <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mt-0.5">
                       -{formatMoney(detailInvoice.discount_amount)}
                     </p>
                   </div>
-                  <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl p-3">
-                    <p className="text-xs text-lsc-orange">Total</p>
-                    <p className="text-sm font-bold text-lsc-orange mt-0.5">
+                  <div className="bg-brand-accent/10 dark:bg-brand-accent/20 rounded-xl p-3">
+                    <p className="text-xs text-brand-accent">Total</p>
+                    <p className="text-sm font-bold text-brand-accent mt-0.5">
                       {formatMoney(detailInvoice.total_amount)}
                     </p>
                   </div>
@@ -570,31 +570,31 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
               {/* PO Comparison */}
               {detailInvoice.po_number && (
                 <div>
-                  <h3 className="text-sm font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+                  <h3 className="text-sm font-serif font-semibold text-brand-dark dark:text-brand-cream mb-3">
                     PO Comparison
                   </h3>
-                  <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
+                  <div className="border border-brand-border dark:border-earth-700 rounded-xl p-4">
                     <div className="grid grid-cols-3 gap-4 text-sm">
                       <div>
-                        <p className="text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <p className="text-brand-dark/50 dark:text-brand-cream/50">
                           PO Total
                         </p>
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream mt-0.5">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream mt-0.5">
                           {detailInvoice.po_total != null
                             ? formatMoney(detailInvoice.po_total)
                             : "-"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <p className="text-brand-dark/50 dark:text-brand-cream/50">
                           Invoice Total
                         </p>
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream mt-0.5">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream mt-0.5">
                           {formatMoney(detailInvoice.total_amount)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <p className="text-brand-dark/50 dark:text-brand-cream/50">
                           Variance
                         </p>
                         <p
@@ -609,7 +609,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                       </div>
                     </div>
                     {detailInvoice.variance_reason && (
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-3 border-t border-lsc-border dark:border-earth-700 pt-3">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-3 border-t border-brand-border dark:border-earth-700 pt-3">
                         {detailInvoice.variance_reason}
                       </p>
                     )}
@@ -620,59 +620,59 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
               {/* Line Items */}
               {detailInvoice.line_items && detailInvoice.line_items.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+                  <h3 className="text-sm font-serif font-semibold text-brand-dark dark:text-brand-cream mb-3">
                     Line Items ({detailInvoice.matched_line_items}/
                     {detailInvoice.total_line_items} matched)
                   </h3>
-                  <div className="overflow-x-auto border border-lsc-border dark:border-earth-700 rounded-xl">
+                  <div className="overflow-x-auto border border-brand-border dark:border-earth-700 rounded-xl">
                     <table className="w-full">
-                      <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+                      <thead className="bg-brand-cream dark:bg-brand-surface/50">
                         <tr>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                             Line #
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                             ISBN
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                             Title
                           </th>
-                          <th className="px-3 py-2 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-right text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                             Qty
                           </th>
-                          <th className="px-3 py-2 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-right text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                             Unit Price
                           </th>
-                          <th className="px-3 py-2 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-right text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                             Total
                           </th>
-                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                             Match
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                      <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                         {detailInvoice.line_items.map((item) => (
                           <tr
                             key={item.line_number}
-                            className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30"
+                            className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30"
                           >
-                            <td className="px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <td className="px-3 py-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                               {item.line_number}
                             </td>
-                            <td className="px-3 py-2 text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
+                            <td className="px-3 py-2 text-sm font-mono text-brand-dark/60 dark:text-brand-cream/70">
                               {item.isbn || "-"}
                             </td>
-                            <td className="px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream max-w-xs truncate">
+                            <td className="px-3 py-2 text-sm text-brand-dark dark:text-brand-cream max-w-xs truncate">
                               {item.title || "-"}
                             </td>
-                            <td className="px-3 py-2 text-sm text-right text-lsc-dark dark:text-lsc-cream">
+                            <td className="px-3 py-2 text-sm text-right text-brand-dark dark:text-brand-cream">
                               {item.quantity}
                             </td>
-                            <td className="px-3 py-2 text-sm text-right text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <td className="px-3 py-2 text-sm text-right text-brand-dark/70 dark:text-brand-cream/80">
                               {formatMoney(item.unit_price)}
                             </td>
-                            <td className="px-3 py-2 text-sm text-right font-medium text-lsc-dark dark:text-lsc-cream">
+                            <td className="px-3 py-2 text-sm text-right font-medium text-brand-dark dark:text-brand-cream">
                               {formatMoney(item.line_total)}
                             </td>
                             <td className="px-3 py-2">
@@ -689,7 +689,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                                   {item.match_status}
                                 </span>
                               ) : (
-                                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+                                <span className="text-xs text-brand-dark/40 dark:text-brand-cream/40">
                                   -
                                 </span>
                               )}
@@ -703,13 +703,13 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
               )}
 
               {/* Detail Action Buttons */}
-              <div className="flex flex-wrap gap-3 border-t border-lsc-border dark:border-earth-700 pt-4">
+              <div className="flex flex-wrap gap-3 border-t border-brand-border dark:border-earth-700 pt-4">
                 <button
                   onClick={() => {
                     handleReconcile(detailInvoice.id)
                     setDetailInvoice(null)
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-cream hover:bg-lsc-cream/80 dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-earth-300 rounded-xl text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-cream hover:bg-brand-cream/80 dark:bg-brand-surface dark:hover:bg-brand-surface/90 text-brand-dark dark:text-earth-300 rounded-xl text-sm font-medium"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Reconcile
@@ -719,7 +719,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                     handleApprove(detailInvoice.id)
                     setDetailInvoice(null)
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl text-sm font-medium"
                 >
                   <Check className="w-4 h-4" />
                   Approve
@@ -752,23 +752,23 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
             className="absolute inset-0 bg-black/40"
             onClick={() => setDisputeTarget(null)}
           />
-          <div className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
-            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="relative bg-brand-white dark:bg-earth-800 rounded-xl shadow-xl w-full max-w-md">
+            <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
                 Dispute Invoice
               </h2>
               <button
                 onClick={() => setDisputeTarget(null)}
-                className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl"
+                className="p-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-xl"
                 aria-label="Close dispute"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 Disputing invoice{" "}
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                <span className="font-medium text-brand-dark dark:text-brand-cream">
                   {disputeTarget.invoice_number}
                 </span>{" "}
                 from {disputeTarget.vendor_name || "unknown vendor"} for{" "}
@@ -777,7 +777,7 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
               <div>
                 <label
                   htmlFor="dispute-reason"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
                 >
                   Reason for dispute *
                 </label>
@@ -787,14 +787,14 @@ export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
                   onChange={(e) => setDisputeReason(e.target.value)}
                   placeholder={t('components.acquisition.eDIInvoicesTab.describeTheDiscrepancyOrIssue')}
                   rows={4}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm resize-none placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40"
+                  className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm resize-none placeholder:text-brand-dark/40 dark:placeholder:text-brand-cream/40"
                 />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setDisputeTarget(null)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium text-sm"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-xl font-medium text-sm"
                 >
                   Cancel
                 </button>

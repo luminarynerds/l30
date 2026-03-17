@@ -22,14 +22,14 @@ export default function MeetingDetailModal({
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             Meeting Details
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
           >
-            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
+            <X className="w-6 h-6 text-brand-dark dark:text-brand-cream" />
           </button>
         </div>
 
@@ -38,7 +38,7 @@ export default function MeetingDetailModal({
           {/* Title and Status */}
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <h3 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {meeting.title}
               </h3>
               <span
@@ -50,20 +50,20 @@ export default function MeetingDetailModal({
               </span>
             </div>
             {meeting.description && (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{meeting.description}</p>
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">{meeting.description}</p>
             )}
           </div>
 
           {/* Details Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
+            <div className="p-4 bg-brand-cream dark:bg-earth-700/50 rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <Calendar className="w-5 h-5 text-lsc-orange" />
-                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <Calendar className="w-5 h-5 text-brand-accent" />
+                <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   Date
                 </span>
               </div>
-              <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {new Date(meeting.scheduled_date).toLocaleDateString('en-US', {
                   weekday: 'long',
                   year: 'numeric',
@@ -73,14 +73,14 @@ export default function MeetingDetailModal({
               </p>
             </div>
 
-            <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
+            <div className="p-4 bg-brand-cream dark:bg-earth-700/50 rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <Clock className="w-5 h-5 text-lsc-orange" />
-                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <Clock className="w-5 h-5 text-brand-accent" />
+                <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   Time
                 </span>
               </div>
-              <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {meeting.start_time}
                 {meeting.end_time && ` - ${meeting.end_time}`}
               </p>
@@ -89,14 +89,14 @@ export default function MeetingDetailModal({
 
           {/* Location */}
           {meeting.location && (
-            <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
+            <div className="p-4 bg-brand-cream dark:bg-earth-700/50 rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <MapPin className="w-5 h-5 text-lsc-orange" />
-                <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <MapPin className="w-5 h-5 text-brand-accent" />
+                <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   Location
                 </span>
               </div>
-              <p className="text-lsc-dark dark:text-lsc-cream">{meeting.location}</p>
+              <p className="text-brand-dark dark:text-brand-cream">{meeting.location}</p>
             </div>
           )}
 
@@ -104,11 +104,11 @@ export default function MeetingDetailModal({
           {meeting.agenda && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <FileText className="w-5 h-5 text-lsc-orange" />
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream">Agenda</span>
+                <FileText className="w-5 h-5 text-brand-accent" />
+                <span className="font-medium text-brand-dark dark:text-brand-cream">Agenda</span>
               </div>
-              <div className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
-                <p className="text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">
+              <div className="p-4 bg-brand-cream dark:bg-earth-700/50 rounded-lg">
+                <p className="text-brand-dark dark:text-brand-cream whitespace-pre-wrap">
                   {meeting.agenda}
                 </p>
               </div>
@@ -119,17 +119,17 @@ export default function MeetingDetailModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
             {meeting.attendees && (
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   Attendees
                 </p>
-                <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                   {meeting.attendees}
                 </p>
               </div>
             )}
             {meeting.meeting_minutes_id && (
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   Meeting Minutes
                 </p>
                 <span className="inline-block px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 rounded-full text-sm font-medium">
@@ -143,14 +143,14 @@ export default function MeetingDetailModal({
           <div className="flex gap-3 pt-4 border-t border-earth-200 dark:border-earth-700">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
+              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors font-medium"
             >
               Close
             </button>
             {isAdmin && onEdit && (
               <button
                 onClick={onEdit}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
               >
                 <Edit2 className="w-4 h-4" />
                 Edit
@@ -168,7 +168,7 @@ function getStatusColor(status: string) {
     case 'COMPLETED':
       return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
     case 'IN_PROGRESS':
-      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
     case 'SCHEDULED':
       return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
     case 'CANCELLED':

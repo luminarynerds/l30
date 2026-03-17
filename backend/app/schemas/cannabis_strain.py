@@ -11,6 +11,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
+from ..core.config import get_settings
+
 from ..models.cannabis_strain import (
     ConsumptionMethod,
     DiscussionCategory,
@@ -1198,11 +1200,13 @@ class StaffTrainingResponse(BaseModel):
 class LegalDisclaimers(BaseModel):
     """All legal disclaimers for the cannabis section."""
 
-    general_disclaimer: str = (
-        "The Bébé Memorial Library provides this cannabis information resource "
-        "for educational purposes only. We do not sell, distribute, or facilitate the "
-        "acquisition of cannabis products. All information is intended to help patrons "
-        "make informed decisions in a legal market."
+    general_disclaimer: str = Field(
+        default_factory=lambda: (
+            f"The {get_settings().library_full_name} provides this cannabis information resource "
+            "for educational purposes only. We do not sell, distribute, or facilitate the "
+            "acquisition of cannabis products. All information is intended to help patrons "
+            "make informed decisions in a legal market."
+        )
     )
     medical_disclaimer: str = (
         "This information is not medical advice. Cannabis affects everyone differently. "

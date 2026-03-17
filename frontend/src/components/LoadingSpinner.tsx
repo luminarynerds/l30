@@ -60,7 +60,7 @@ export default function LoadingSpinner({
   size = 'md',
   className,
   label,
-  color = 'text-lsc-orange',
+  color = 'text-brand-accent',
   showLabel = false,
 }: LoadingSpinnerProps): React.ReactElement {
   // Use a friendly branded message if no custom label provided
@@ -81,7 +81,7 @@ export default function LoadingSpinner({
         )}
       />
       {showLabel ? (
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{displayLabel}</span>
+        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{displayLabel}</span>
       ) : (
         <span className="sr-only">{displayLabel}</span>
       )}
@@ -108,7 +108,7 @@ export function PageLoadingSpinner({
   return (
     <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
       <LoadingSpinner size="lg" label={displayLabel} />
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 motion-safe:animate-pulse motion-reduce:animate-none">
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 motion-safe:animate-pulse motion-reduce:animate-none">
         {displayLabel}
       </p>
     </div>

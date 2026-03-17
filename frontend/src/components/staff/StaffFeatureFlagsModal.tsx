@@ -122,8 +122,8 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
     return (
       <Modal isOpen={isOpen} onClose={onClose} title="Feature Flags" size="lg">
         <div className="flex items-center justify-center py-12">
-          <Loader className="w-6 h-6 text-lsc-orange animate-spin" />
-          <span className="ml-3 text-lsc-dark dark:text-lsc-cream">
+          <Loader className="w-6 h-6 text-brand-accent animate-spin" />
+          <span className="ml-3 text-brand-dark dark:text-brand-cream">
             Loading feature flags...
           </span>
         </div>
@@ -163,13 +163,13 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
             return (
               <div
                 key={key}
-                className="flex items-center justify-between p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors"
+                className="flex items-center justify-between p-4 rounded-lg border border-brand-border dark:border-earth-700 hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors"
               >
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     {label}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                     {description}
                   </p>
                 </div>
@@ -181,10 +181,10 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
                   aria-label={`Toggle ${label}`}
                   aria-checked={isEnabled}
                   role="switch"
-                  className={`relative ml-4 inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 ${
+                  className={`relative ml-4 inline-flex h-8 w-14 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 ${
                     isEnabled
-                      ? 'bg-lsc-orange/80 hover:bg-lsc-orange'
-                      : 'bg-lsc-dark/20 hover:bg-lsc-dark/30'
+                      ? 'bg-brand-accent/80 hover:bg-brand-accent'
+                      : 'bg-brand-dark/20 hover:bg-brand-dark/30'
                   } ${isUpdating ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
                 >
                   <span
@@ -193,7 +193,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
                     }`}
                   >
                     {isUpdating && (
-                      <Loader className="w-4 h-4 text-lsc-orange animate-spin absolute inset-1" />
+                      <Loader className="w-4 h-4 text-brand-accent animate-spin absolute inset-1" />
                     )}
                   </span>
                 </button>
@@ -203,32 +203,32 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
         </div>
 
         {/* Configuration Info */}
-        <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg border border-brand-border dark:border-earth-700">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Configuration Info
           </h3>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <dt className="text-brand-dark/70 dark:text-brand-cream/70">
                 Max Holds per Patron:
               </dt>
-              <dd className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <dd className="font-semibold text-brand-dark dark:text-brand-cream">
                 {features?.max_holds_per_patron ?? 'N/A'}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <dt className="text-brand-dark/70 dark:text-brand-cream/70">
                 Max Checkouts per Patron:
               </dt>
-              <dd className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <dd className="font-semibold text-brand-dark dark:text-brand-cream">
                 {features?.max_checkouts_per_patron ?? 'N/A'}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <dt className="text-brand-dark/70 dark:text-brand-cream/70">
                 Default Daily Goal (minutes):
               </dt>
-              <dd className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <dd className="font-semibold text-brand-dark dark:text-brand-cream">
                 {features?.default_daily_goal_minutes ?? 'N/A'}
               </dd>
             </div>
@@ -236,7 +236,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
         </div>
 
         {/* Footer Info */}
-        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 pt-4 border-t border-brand-border dark:border-earth-700">
           <p>
             Note: Changes to feature flags are applied immediately across the system.
             Staff members may need to refresh their sessions to see changes reflected in

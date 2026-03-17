@@ -35,12 +35,12 @@ export function ComputerKiosk() {
             value={computerId}
             onChange={(e) => setComputerId(e.target.value)}
             placeholder="Enter computer number"
-            className="w-full p-3 border border-lsc-border dark:border-earth-600 rounded-lg text-lg text-center"
+            className="w-full p-3 border border-brand-border dark:border-earth-600 rounded-lg text-lg text-center"
           />
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">Session Duration</label>
-          <select value={duration} onChange={(e) => setDuration(parseInt(e.target.value))} className="w-full p-3 border border-lsc-border dark:border-earth-600 rounded-lg">
+          <select value={duration} onChange={(e) => setDuration(parseInt(e.target.value))} className="w-full p-3 border border-brand-border dark:border-earth-600 rounded-lg">
             <option value={30}>30 minutes</option>
             <option value={60}>1 hour</option>
             <option value={120}>2 hours</option>
@@ -50,7 +50,7 @@ export function ComputerKiosk() {
         <button
           onClick={handleLogin}
           disabled={loading || !computerId}
-          className="w-full py-3 bg-lsc-orange text-white rounded-lg text-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+          className="w-full py-3 bg-brand-accent text-white rounded-lg text-lg hover:bg-brand-accent/90 disabled:opacity-50"
         >
           {loading ? 'Starting...' : 'Start Session'}
         </button>

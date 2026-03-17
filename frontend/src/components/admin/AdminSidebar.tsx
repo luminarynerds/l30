@@ -197,12 +197,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
   return (
     <aside
       className={clsx(
-        'bg-white dark:bg-earth-800 border-r border-lsc-border dark:border-earth-700',
+        'bg-white dark:bg-earth-800 border-r border-brand-border dark:border-earth-700',
         isMobile ? 'fixed inset-0 top-16 z-40 w-64 overflow-y-auto' : 'w-64 hidden lg:block'
       )}
     >
       <div className="p-4 space-y-1">
-        <div className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 py-2 uppercase tracking-wider">
+        <div className="text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/70 px-3 py-2 uppercase tracking-wider">
           Administration
         </div>
         {filteredMenuGroups.map((group) => {
@@ -217,19 +217,19 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
                 className={clsx(
                   'w-full flex items-center justify-between px-3 py-2 rounded-lg transition-colors',
                   hasActiveItem
-                    ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15'
-                    : 'hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
+                    ? 'bg-brand-accent/10 dark:bg-brand-accent/15'
+                    : 'hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10'
                 )}
                 aria-expanded={isExpanded}
               >
-                <span className="flex items-center gap-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="flex items-center gap-2 text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   <GroupIcon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                   {group.label}
                 </span>
                 {isExpanded ? (
-                  <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                  <ChevronDown aria-hidden="true" className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
                 ) : (
-                  <ChevronRight aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                  <ChevronRight aria-hidden="true" className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
                 )}
               </button>
               {isExpanded && (
@@ -242,8 +242,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
                       className={clsx(
                         'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                         isActive(to)
-                          ? 'bg-lsc-orange/15 text-lsc-orange'
-                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
+                          ? 'bg-brand-accent/15 text-brand-accent'
+                          : 'text-brand-dark dark:text-brand-cream hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10'
                       )}
                     >
                       <Icon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />

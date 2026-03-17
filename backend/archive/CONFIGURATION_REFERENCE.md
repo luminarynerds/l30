@@ -98,7 +98,7 @@ ollama pull mistral
 DEBUG=false
 ENVIRONMENT=production
 APP_VERSION=1.0.0
-FRONTEND_URL=https://littleschitt.com
+FRONTEND_URL=https://yourdomain.com
 ```
 
 ### Database

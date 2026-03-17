@@ -155,7 +155,7 @@ export default function PurchaseOrderTimeline({
         )}
 
         {/* Vertical Timeline */}
-        <ol className="relative border-l-2 border-lsc-border dark:border-earth-700 ml-4 space-y-6" role="list">
+        <ol className="relative border-l-2 border-brand-border dark:border-earth-700 ml-4 space-y-6" role="list">
           {steps.map((step, index) => {
             const stepStatus = getStepStatus(step, index)
             const config = STATUS_CONFIG[step.status]
@@ -187,11 +187,11 @@ export default function PurchaseOrderTimeline({
                 <div className={stepStatus === 'upcoming' ? 'opacity-50' : ''}>
                   <h4 className={`
                     font-medium
-                    ${stepStatus === 'current' ? `${config.textColor} ${config.darkTextColor}` : 'text-lsc-dark dark:text-lsc-cream'}
+                    ${stepStatus === 'current' ? `${config.textColor} ${config.darkTextColor}` : 'text-brand-dark dark:text-brand-cream'}
                   `}>
                     {step.label}
                     {stepStatus === 'current' && (
-                      <span className="ml-2 text-xs font-normal bg-lsc-orange/10 text-lsc-orange px-2 py-0.5 rounded-full">
+                      <span className="ml-2 text-xs font-normal bg-brand-accent/10 text-brand-accent px-2 py-0.5 rounded-full">
                         Current
                       </span>
                     )}
@@ -200,20 +200,20 @@ export default function PurchaseOrderTimeline({
                   {step.completedAt && (
                     <time
                       dateTime={step.completedAt}
-                      className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+                      className="block text-sm text-brand-dark/70 dark:text-brand-cream/70"
                     >
                       {formatDateTime(step.completedAt)}
                     </time>
                   )}
 
                   {step.performedBy && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       by {step.performedBy}
                     </p>
                   )}
 
                   {step.notes && (
-                    <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
+                    <p className="mt-1 text-sm text-brand-dark/70 dark:text-brand-cream/70 italic">
                       "{step.notes}"
                     </p>
                   )}
@@ -272,7 +272,7 @@ export default function PurchaseOrderTimeline({
                       relative z-10 flex items-center justify-center w-10 h-10 rounded-full
                       transition-all duration-200
                       ${stepStatus === 'completed' ? 'bg-green-500 shadow-green-200 shadow-md' : ''}
-                      ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-lsc-orange` : ''}
+                      ${stepStatus === 'current' ? `${config.bgColor} ${config.darkBgColor} ring-2 ring-offset-2 ring-offset-white dark:ring-offset-earth-800 ring-brand-accent` : ''}
                       ${stepStatus === 'upcoming' ? 'bg-earth-100 dark:bg-earth-700 border-2 border-earth-300 dark:border-earth-500' : ''}
                       ${stepStatus === 'rejected' ? 'bg-red-500 shadow-red-200 shadow-md' : ''}
                       ${stepStatus === 'cancelled' ? 'bg-earth-400' : ''}
@@ -318,7 +318,7 @@ export default function PurchaseOrderTimeline({
                     {step.completedAt && (
                       <time
                         dateTime={step.completedAt}
-                        className="block text-[10px] text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5"
+                        className="block text-[10px] text-brand-dark/70 dark:text-brand-cream/70 mt-0.5"
                         title={formatDateTime(step.completedAt)}
                       >
                         {formatRelativeTime(step.completedAt)}

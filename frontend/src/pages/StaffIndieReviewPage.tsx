@@ -63,7 +63,7 @@ const CONTENT_RATING_LABELS: Record<ContentRating, string> = {
 const AI_ISSUE_COLORS: Record<string, string> = {
   plagiarism: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
   low_quality: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200',
-  public_domain: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80',
+  public_domain: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-brand-accent-light/80',
   content_violation: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
   spam: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
 }
@@ -91,38 +91,38 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
   isExpanded: boolean
 }): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
       <button
         onClick={onExpand}
-        className="w-full px-4 py-4 flex items-start gap-4 text-left hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors"
+        className="w-full px-4 py-4 flex items-start gap-4 text-left hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors"
       >
         {/* Book Icon */}
-        <div className="w-10 h-14 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0">
-          <BookOpen className="w-5 h-5 text-lsc-orange/50" />
+        <div className="w-10 h-14 bg-brand-cream dark:bg-brand-surface rounded flex items-center justify-center flex-shrink-0">
+          <BookOpen className="w-5 h-5 text-brand-accent/50" />
         </div>
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream truncate">
             {item.title}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             by {item.author_pen_name}
             {item.author_trust_level > 0 && (
-              <span className="ml-2 inline-flex items-center gap-1 text-lsc-orange">
+              <span className="ml-2 inline-flex items-center gap-1 text-brand-accent">
                 <Shield className="w-3 h-3" />
                 Trusted
               </span>
             )}
           </p>
           <div className="flex flex-wrap gap-2 mt-2">
-            <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-600 rounded text-lsc-dark dark:text-lsc-cream">
+            <span className="text-xs px-2 py-0.5 bg-brand-cream dark:bg-earth-600 rounded text-brand-dark dark:text-brand-cream">
               {item.file_format?.toUpperCase() || 'Unknown'}
             </span>
-            <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-600 rounded text-lsc-dark dark:text-lsc-cream">
+            <span className="text-xs px-2 py-0.5 bg-brand-cream dark:bg-earth-600 rounded text-brand-dark dark:text-brand-cream">
               {item.word_count ? `${Math.round(item.word_count / 1000)}k words` : 'No word count'}
             </span>
-            <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-600 rounded text-lsc-dark dark:text-lsc-cream">
+            <span className="text-xs px-2 py-0.5 bg-brand-cream dark:bg-earth-600 rounded text-brand-dark dark:text-brand-cream">
               {CONTENT_RATING_LABELS[item.content_rating]}
             </span>
           </div>
@@ -158,13 +158,13 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
               AI: {item.ai_quality_score}%
             </div>
           )}
-          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
             {formatDate(item.submitted_at)}
           </span>
           {isExpanded ? (
-            <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+            <ChevronUp className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+            <ChevronDown className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
           )}
         </div>
       </button>
@@ -241,46 +241,46 @@ function ReviewDetailPanel({ ebookId, onClose }: {
   if (isLoading) {
     return (
       <div className="p-6 flex justify-center">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
 
   if (!ebook) {
     return (
-      <div className="p-6 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="p-6 text-center text-brand-dark/70 dark:text-brand-cream/70">
         Failed to load book details
       </div>
     )
   }
 
   return (
-    <div className="border-t border-lsc-border dark:border-earth-700 p-6 bg-lsc-cream/30 dark:bg-earth-900/30">
+    <div className="border-t border-brand-border dark:border-earth-700 p-6 bg-brand-cream/30 dark:bg-earth-900/30">
       <div className="grid md:grid-cols-2 gap-6">
         {/* Left: Book Details */}
         <div className="space-y-4">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Book Details</h4>
+          <h4 className="font-semibold text-brand-dark dark:text-brand-cream">Book Details</h4>
 
           <div>
-            <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Title</label>
-            <p className="text-lsc-dark dark:text-lsc-cream font-medium">{ebook.title}</p>
+            <label className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Title</label>
+            <p className="text-brand-dark dark:text-brand-cream font-medium">{ebook.title}</p>
           </div>
 
           <div>
-            <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Description</label>
-            <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.description}</p>
+            <label className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Description</label>
+            <p className="text-sm text-brand-dark dark:text-brand-cream">{ebook.description}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Genre</label>
+              <label className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Genre</label>
               {editingGenre ? (
                 <div className="flex items-center gap-1 mt-0.5">
                   <input
                     list="genre-options"
                     value={genreValue}
                     onChange={(e) => setGenreValue(e.target.value)}
-                    className="text-sm px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream w-full"
+                    className="text-sm px-2 py-1 rounded border border-brand-border dark:border-earth-600 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream w-full"
                     placeholder="Enter genre"
                     autoFocus
                     onKeyDown={(e) => {
@@ -315,7 +315,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                   </button>
                   <button
                     onClick={() => setEditingGenre(false)}
-                    className="p-1 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+                    className="p-1 text-brand-dark/50 hover:text-brand-dark dark:text-brand-cream/50 dark:hover:text-brand-cream"
                     title="Cancel"
                   >
                     <X className="w-4 h-4" />
@@ -323,13 +323,13 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 </div>
               ) : (
                 <div className="flex items-center gap-1 group">
-                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.genre || 'Not specified'}</p>
+                  <p className="text-sm text-brand-dark dark:text-brand-cream">{ebook.genre || 'Not specified'}</p>
                   <button
                     onClick={() => {
                       setGenreValue(ebook.genre || '')
                       setEditingGenre(true)
                     }}
-                    className="p-0.5 text-lsc-dark/30 hover:text-lsc-orange dark:text-lsc-cream/30 dark:hover:text-lsc-orange opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="p-0.5 text-brand-dark/30 hover:text-brand-accent dark:text-brand-cream/30 dark:hover:text-brand-accent opacity-0 group-hover:opacity-100 transition-opacity"
                     title="Edit genre"
                   >
                     <Pencil className="w-3.5 h-3.5" />
@@ -338,16 +338,16 @@ function ReviewDetailPanel({ ebookId, onClose }: {
               )}
             </div>
             <div>
-              <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Language</label>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.language}</p>
+              <label className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Language</label>
+              <p className="text-sm text-brand-dark dark:text-brand-cream">{ebook.language}</p>
             </div>
           </div>
 
           <div>
-            <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Tags</label>
+            <label className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Tags</label>
             <div className="flex flex-wrap gap-1 mt-1 items-center">
               {(ebook.subjects || []).map((s, i) => (
-                <span key={i} className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-600 rounded inline-flex items-center gap-1 group/tag">
+                <span key={i} className="text-xs px-2 py-0.5 bg-brand-cream dark:bg-earth-600 rounded inline-flex items-center gap-1 group/tag">
                   {s}
                   <button
                     onClick={() => {
@@ -355,7 +355,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                       updateMetadataMutation.mutate({ ebookId: ebook.id, data: { subjects: updated } })
                     }}
                     disabled={updateMetadataMutation.isPending}
-                    className="text-lsc-dark/30 hover:text-red-500 dark:text-lsc-cream/30 dark:hover:text-red-400 opacity-0 group-hover/tag:opacity-100 transition-opacity"
+                    className="text-brand-dark/30 hover:text-red-500 dark:text-brand-cream/30 dark:hover:text-red-400 opacity-0 group-hover/tag:opacity-100 transition-opacity"
                     title={`Remove "${s}"`}
                   >
                     <X className="w-3 h-3" />
@@ -368,7 +368,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                   value={newSubject}
                   onChange={(e) => setNewSubject(e.target.value)}
                   placeholder="Add tag"
-                  className="text-xs px-2 py-0.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream w-24"
+                  className="text-xs px-2 py-0.5 rounded border border-brand-border dark:border-earth-600 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream w-24"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && newSubject.trim()) {
                       e.preventDefault()
@@ -390,7 +390,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                     )
                   }}
                   disabled={!newSubject.trim() || updateMetadataMutation.isPending}
-                  className="p-0.5 text-lsc-dark/50 hover:text-lsc-orange dark:text-lsc-cream/50 dark:hover:text-lsc-orange disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="p-0.5 text-brand-dark/50 hover:text-brand-accent dark:text-brand-cream/50 dark:hover:text-brand-accent disabled:opacity-30 disabled:cursor-not-allowed"
                   title="Add tag"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -401,7 +401,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
 
           {ebook.content_warnings && ebook.content_warnings.length > 0 && (
             <div>
-              <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Content Warnings</label>
+              <label className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Content Warnings</label>
               <div className="flex flex-wrap gap-1 mt-1">
                 {ebook.content_warnings.map((w, i) => (
                   <span key={i} className="text-xs px-2 py-0.5 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 rounded">
@@ -414,14 +414,14 @@ function ReviewDetailPanel({ ebookId, onClose }: {
 
           {/* AI Analysis */}
           {ebook.ai_quality_score !== null && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
-              <h5 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-                <Star className="w-4 h-4 text-lsc-orange" />
+            <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 border border-brand-border dark:border-earth-700">
+              <h5 className="font-medium text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
+                <Star className="w-4 h-4 text-brand-accent" />
                 AI Analysis
               </h5>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Quality Score:</span>
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Quality Score:</span>
                   <span className={clsx(
                     'font-medium',
                     ebook.ai_quality_score >= 70 ? 'text-green-600' :
@@ -433,7 +433,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 </div>
                 {ebook.ai_flagged_issues && ebook.ai_flagged_issues.length > 0 && (
                   <div>
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Flagged Issues:</span>
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Flagged Issues:</span>
                     <ul className="list-disc list-inside mt-1">
                       {ebook.ai_flagged_issues.map((issue, i) => (
                         <li key={i} className="text-sm text-amber-600">{issue.replace('_', ' ')}</li>
@@ -448,7 +448,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
 
         {/* Right: Review Actions */}
         <div className="space-y-4">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Your Review</h4>
+          <h4 className="font-semibold text-brand-dark dark:text-brand-cream">Your Review</h4>
 
           {/* Decision Buttons */}
           <div className="grid grid-cols-2 gap-2">
@@ -458,7 +458,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
                 decision === 'approve'
                   ? 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900/30 dark:border-green-500 dark:text-green-300'
-                  : 'border-lsc-border dark:border-earth-500 hover:border-green-300 text-lsc-dark dark:text-lsc-cream'
+                  : 'border-brand-border dark:border-earth-500 hover:border-green-300 text-brand-dark dark:text-brand-cream'
               )}
             >
               <CheckCircle className="w-4 h-4" />
@@ -470,7 +470,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
                 decision === 'reject'
                   ? 'bg-red-100 border-red-500 text-red-700 dark:bg-red-900/30 dark:border-red-500 dark:text-red-300'
-                  : 'border-lsc-border dark:border-earth-500 hover:border-red-300 text-lsc-dark dark:text-lsc-cream'
+                  : 'border-brand-border dark:border-earth-500 hover:border-red-300 text-brand-dark dark:text-brand-cream'
               )}
             >
               <XCircle className="w-4 h-4" />
@@ -482,7 +482,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
                 decision === 'needs_revision'
                   ? 'bg-amber-100 border-amber-500 text-amber-700 dark:bg-amber-900/30 dark:border-amber-500 dark:text-amber-300'
-                  : 'border-lsc-border dark:border-earth-500 hover:border-amber-300 text-lsc-dark dark:text-lsc-cream'
+                  : 'border-brand-border dark:border-earth-500 hover:border-amber-300 text-brand-dark dark:text-brand-cream'
               )}
             >
               <RotateCcw className="w-4 h-4" />
@@ -494,7 +494,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 'p-3 rounded-lg border flex items-center justify-center gap-2 transition-colors',
                 decision === 'escalate'
                   ? 'bg-purple-100 border-purple-500 text-purple-700 dark:bg-purple-900/30 dark:border-purple-500 dark:text-purple-300'
-                  : 'border-lsc-border dark:border-earth-500 hover:border-purple-300 text-lsc-dark dark:text-lsc-cream'
+                  : 'border-brand-border dark:border-earth-500 hover:border-purple-300 text-brand-dark dark:text-brand-cream'
               )}
             >
               <AlertTriangle className="w-4 h-4" />
@@ -504,7 +504,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
 
           {/* Content Rating Override */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Content Rating
               {ratingOverride && ebook?.content_rating && ratingOverride !== ebook.content_rating && (
                 <span className="ml-2 text-xs text-amber-600 dark:text-amber-400 font-normal">
@@ -515,7 +515,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
             <select
               value={ratingOverride}
               onChange={(e) => setRatingOverride(e.target.value as ContentRating | '')}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent"
             >
               <option value="">-- No rating --</option>
               {(Object.keys(CONTENT_RATING_LABELS) as ContentRating[]).map((key) => (
@@ -526,7 +526,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
 
           {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Notes {decision === 'needs_revision' && <span className="text-red-500">*</span>}
             </label>
             <textarea
@@ -538,14 +538,14 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                   ? 'Tell the author what needs to be fixed...'
                   : 'Internal notes (optional)...'
               }
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+              className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent"
             />
           </div>
 
           {/* Rejection Reason */}
           {decision === 'reject' && (
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Rejection Reason <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -553,7 +553,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 onChange={(e) => setRejectionReason(e.target.value)}
                 rows={2}
                 placeholder={'Tell the author why their book was rejected...'}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent"
               />
             </div>
           )}
@@ -562,7 +562,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
           <div className="flex gap-3 pt-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
+              className="px-4 py-2 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700"
             >
               Cancel
             </button>
@@ -574,7 +574,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 (decision === 'reject' && !rejectionReason) ||
                 (decision === 'needs_revision' && !notes)
               }
-              className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex-1 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {reviewMutation.isPending ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -598,25 +598,25 @@ function AuthorVerificationCard({ author, onVerify }: {
   const [notes, setNotes] = useState('')
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full px-4 py-4 flex items-start gap-4 text-left hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors"
+        className="w-full px-4 py-4 flex items-start gap-4 text-left hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors"
       >
-        <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">
-          <User className="w-5 h-5 text-lsc-orange/50" />
+        <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface rounded-full flex items-center justify-center flex-shrink-0">
+          <User className="w-5 h-5 text-brand-accent/50" />
         </div>
 
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
             {author.pen_name}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 line-clamp-2">
             {author.bio || 'No bio provided'}
           </p>
           <div className="flex flex-wrap gap-2 mt-2">
             {author.website_url && (
-              <span className="text-xs px-2 py-0.5 bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded">
+              <span className="text-xs px-2 py-0.5 bg-earth-100 text-brand-accent dark:bg-earth-800 dark:text-brand-accent-light/80 rounded">
                 Has website
               </span>
             )}
@@ -634,19 +634,19 @@ function AuthorVerificationCard({ author, onVerify }: {
         </div>
 
         <div className="flex flex-col items-end gap-2">
-          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
             {formatDate(author.created_at)}
           </span>
           {expanded ? (
-            <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+            <ChevronUp className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+            <ChevronDown className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
           )}
         </div>
       </button>
 
       {expanded && (
-        <div className="border-t border-lsc-border dark:border-earth-700 p-4 bg-lsc-cream/30 dark:bg-earth-900/30 space-y-4">
+        <div className="border-t border-brand-border dark:border-earth-700 p-4 bg-brand-cream/30 dark:bg-earth-900/30 space-y-4">
           {/* Links */}
           <div className="flex flex-wrap gap-3">
             {author.website_url && (
@@ -654,7 +654,7 @@ function AuthorVerificationCard({ author, onVerify }: {
                 href={author.website_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+                className="text-sm text-brand-accent hover:underline flex items-center gap-1"
               >
                 Website <ExternalLink className="w-3 h-3" />
               </a>
@@ -664,7 +664,7 @@ function AuthorVerificationCard({ author, onVerify }: {
                 href={author.goodreads_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+                className="text-sm text-brand-accent hover:underline flex items-center gap-1"
               >
                 Goodreads <ExternalLink className="w-3 h-3" />
               </a>
@@ -674,7 +674,7 @@ function AuthorVerificationCard({ author, onVerify }: {
                 href={author.amazon_author_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+                className="text-sm text-brand-accent hover:underline flex items-center gap-1"
               >
                 Amazon <ExternalLink className="w-3 h-3" />
               </a>
@@ -683,7 +683,7 @@ function AuthorVerificationCard({ author, onVerify }: {
 
           {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Notes (optional)
             </label>
             <input
@@ -691,7 +691,7 @@ function AuthorVerificationCard({ author, onVerify }: {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={'Any notes about this author...'}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
             />
           </div>
 
@@ -781,16 +781,16 @@ function MARCEditModal({ ebookId, onClose }: {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
             <Library className="w-5 h-5 text-purple-500" />
             Edit MARC Data
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
@@ -798,22 +798,22 @@ function MARCEditModal({ ebookId, onClose }: {
 
         {isLoading ? (
           <div className="p-8 flex justify-center">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : marcData ? (
           <div className="p-6 space-y-6">
             {/* Book Info */}
-            <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-4">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{marcData.title}</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">by {marcData.author_pen_name}</p>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 font-mono">
+            <div className="bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-4">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{marcData.title}</h3>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">by {marcData.author_pen_name}</p>
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1 font-mono">
                 Control: {marcData.control_number}
               </p>
             </div>
 
             {/* LCSH Subjects */}
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 LCSH Subject Headings (650 fields)
               </label>
               <div className="flex flex-wrap gap-2 mb-2">
@@ -839,7 +839,7 @@ function MARCEditModal({ ebookId, onClose }: {
                   onChange={(e) => setNewSubject(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addSubject())}
                   placeholder="Add LCSH subject..."
-                  className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="flex-1 px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 />
                 <button
                   onClick={addSubject}
@@ -848,7 +848,7 @@ function MARCEditModal({ ebookId, onClose }: {
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                 Enter Library of Congress Subject Headings for proper cataloging
               </p>
             </div>
@@ -856,7 +856,7 @@ function MARCEditModal({ ebookId, onClose }: {
             {/* Call Numbers */}
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   LC Call Number (050)
                 </label>
                 <input
@@ -864,11 +864,11 @@ function MARCEditModal({ ebookId, onClose }: {
                   value={lcCallNumber}
                   onChange={(e) => setLcCallNumber(e.target.value)}
                   placeholder="e.g., PS3557.R489"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
+                  className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream font-mono"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Dewey Decimal (082)
                 </label>
                 <input
@@ -876,32 +876,32 @@ function MARCEditModal({ ebookId, onClose }: {
                   value={deweyNumber}
                   onChange={(e) => setDeweyNumber(e.target.value)}
                   placeholder="e.g., 813.54"
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-mono"
+                  className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream font-mono"
                 />
               </div>
             </div>
 
             {/* Generated MARC Info (Read-only) */}
             <div className="bg-earth-100 dark:bg-earth-900 rounded-lg p-4">
-              <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Auto-Generated Fields
               </h4>
-              <div className="space-y-2 text-xs font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
-                <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">Leader:</span> {marcData.leader}</div>
-                <div><span className="text-lsc-dark/70 dark:text-lsc-cream/70">008:</span> {marcData.field_008}</div>
+              <div className="space-y-2 text-xs font-mono text-brand-dark/70 dark:text-brand-cream/70">
+                <div><span className="text-brand-dark/70 dark:text-brand-cream/70">Leader:</span> {marcData.leader}</div>
+                <div><span className="text-brand-dark/70 dark:text-brand-cream/70">008:</span> {marcData.field_008}</div>
               </div>
             </div>
 
             {/* Export Options */}
-            <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-              <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <div className="border-t border-brand-border dark:border-earth-700 pt-4">
+              <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Export Record
               </h4>
               <div className="flex gap-2">
                 <select
                   value={exportFormat}
                   onChange={(e) => setExportFormat(e.target.value as 'marc21' | 'marcxml' | 'dublin_core')}
-                  className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 >
                   <option value="marc21">MARC21 Binary (.mrc)</option>
                   <option value="marcxml">MARCXML (.xml)</option>
@@ -909,7 +909,7 @@ function MARCEditModal({ ebookId, onClose }: {
                 </select>
                 <button
                   onClick={handleExport}
-                  className="px-4 py-2 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 flex items-center gap-2"
+                  className="px-4 py-2 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 flex items-center gap-2"
                 >
                   <FileDown className="w-4 h-4" />
                   Download
@@ -918,16 +918,16 @@ function MARCEditModal({ ebookId, onClose }: {
             </div>
           </div>
         ) : (
-          <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="p-8 text-center text-brand-dark/70 dark:text-brand-cream/70">
             Failed to load MARC data
           </div>
         )}
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex justify-end gap-3 p-4 border-t border-brand-border dark:border-earth-700">
           <button
             onClick={onClose}
-            className="px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
+            className="px-4 py-2 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700"
           >
             Cancel
           </button>
@@ -1003,10 +1003,10 @@ export default function StaffIndieReviewPage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Sign In Required
         </h1>
-        <Link to="/login" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+        <Link to="/login" className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg">
           Sign In
         </Link>
       </div>
@@ -1017,13 +1017,13 @@ export default function StaffIndieReviewPage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Staff Only
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           This page is only accessible to library staff.
         </p>
-        <Link to="/" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+        <Link to="/" className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg">
           Go Home
         </Link>
       </div>
@@ -1034,36 +1034,36 @@ export default function StaffIndieReviewPage(): React.ReactElement {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           Indie Author Reviews
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
           Review submitted ebooks and verify new authors. Coffee recommended.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700">
+      <div className="flex gap-2 border-b border-brand-border dark:border-earth-700">
         <button
           onClick={() => setActiveTab('ebooks')}
           className={clsx(
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'ebooks'
-              ? 'text-lsc-orange'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'text-brand-accent'
+              : 'text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           )}
         >
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4" />
             Ebook Queue
             {queueData && queueData.total > 0 && (
-              <span className="px-2 py-0.5 bg-lsc-orange text-white text-xs rounded-full">
+              <span className="px-2 py-0.5 bg-brand-accent text-white text-xs rounded-full">
                 {queueData.total}
               </span>
             )}
           </div>
           {activeTab === 'ebooks' && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-accent" />
           )}
         </button>
         <button
@@ -1071,21 +1071,21 @@ export default function StaffIndieReviewPage(): React.ReactElement {
           className={clsx(
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'authors'
-              ? 'text-lsc-orange'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'text-brand-accent'
+              : 'text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           )}
         >
           <div className="flex items-center gap-2">
             <User className="w-4 h-4" />
             Author Verifications
             {pendingAuthors && pendingAuthors.length > 0 && (
-              <span className="px-2 py-0.5 bg-lsc-orange text-white text-xs rounded-full">
+              <span className="px-2 py-0.5 bg-brand-accent text-white text-xs rounded-full">
                 {pendingAuthors.length}
               </span>
             )}
           </div>
           {activeTab === 'authors' && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-accent" />
           )}
         </button>
         <button
@@ -1093,8 +1093,8 @@ export default function StaffIndieReviewPage(): React.ReactElement {
           className={clsx(
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'marc'
-              ? 'text-lsc-orange'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'text-brand-accent'
+              : 'text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           )}
         >
           <div className="flex items-center gap-2">
@@ -1107,7 +1107,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
             )}
           </div>
           {activeTab === 'marc' && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-accent" />
           )}
         </button>
       </div>
@@ -1117,7 +1117,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
         <>
           {queueLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
             </div>
           ) : queueData && queueData.items.length > 0 ? (
             <div className="space-y-4">
@@ -1143,17 +1143,17 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                   <button
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={page === 1}
-                    className="px-3 py-1 border border-lsc-border rounded disabled:opacity-50"
+                    className="px-3 py-1 border border-brand-border rounded disabled:opacity-50"
                   >
                     Previous
                   </button>
-                  <span className="px-3 py-1 text-lsc-dark dark:text-lsc-cream">
+                  <span className="px-3 py-1 text-brand-dark dark:text-brand-cream">
                     Page {page} of {Math.ceil(queueData.total / 10)}
                   </span>
                   <button
                     onClick={() => setPage(p => p + 1)}
                     disabled={page >= Math.ceil(queueData.total / 10)}
-                    className="px-3 py-1 border border-lsc-border rounded disabled:opacity-50"
+                    className="px-3 py-1 border border-brand-border rounded disabled:opacity-50"
                   >
                     Next
                   </button>
@@ -1161,12 +1161,12 @@ export default function StaffIndieReviewPage(): React.ReactElement {
               )}
             </div>
           ) : (
-            <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
+            <div className="text-center py-12 bg-brand-cream dark:bg-earth-800 rounded-xl">
               <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500/50" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 All caught up!
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 No ebooks waiting for review. Time for that coffee break.
               </p>
             </div>
@@ -1179,7 +1179,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
         <>
           {authorsLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
             </div>
           ) : pendingAuthors && pendingAuthors.length > 0 ? (
             <div className="space-y-4">
@@ -1199,12 +1199,12 @@ export default function StaffIndieReviewPage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
+            <div className="text-center py-12 bg-brand-cream dark:bg-earth-800 rounded-xl">
               <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500/50" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 No pending verifications
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 All authors have been verified. Nice work!
               </p>
             </div>
@@ -1254,14 +1254,14 @@ export default function StaffIndieReviewPage(): React.ReactElement {
 
           {catalogingLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
             </div>
           ) : catalogingData && catalogingData.items.length > 0 ? (
             <div className="space-y-4">
               {/* Cataloging List */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
                 <table className="w-full">
-                  <thead className="bg-lsc-cream dark:bg-earth-700">
+                  <thead className="bg-brand-cream dark:bg-earth-700">
                     <tr>
                       <th className="px-4 py-3 text-left">
                         <input
@@ -1274,20 +1274,20 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                               setSelectedForExport([])
                             }
                           }}
-                          className="rounded border-lsc-border"
+                          className="rounded border-brand-border"
                         />
                       </th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark dark:text-lsc-cream">Title</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark dark:text-lsc-cream">Author</th>
-                      <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark dark:text-lsc-cream">Genre</th>
-                      <th className="px-4 py-3 text-center text-sm font-medium text-lsc-dark dark:text-lsc-cream">LCSH</th>
-                      <th className="px-4 py-3 text-center text-sm font-medium text-lsc-dark dark:text-lsc-cream">Call #</th>
-                      <th className="px-4 py-3 text-right text-sm font-medium text-lsc-dark dark:text-lsc-cream">Actions</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-brand-dark dark:text-brand-cream">Title</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-brand-dark dark:text-brand-cream">Author</th>
+                      <th className="px-4 py-3 text-left text-sm font-medium text-brand-dark dark:text-brand-cream">Genre</th>
+                      <th className="px-4 py-3 text-center text-sm font-medium text-brand-dark dark:text-brand-cream">LCSH</th>
+                      <th className="px-4 py-3 text-center text-sm font-medium text-brand-dark dark:text-brand-cream">Call #</th>
+                      <th className="px-4 py-3 text-right text-sm font-medium text-brand-dark dark:text-brand-cream">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                     {catalogingData.items.map(item => (
-                      <tr key={item.ebook_id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
+                      <tr key={item.ebook_id} className="hover:bg-brand-cream/30 dark:hover:bg-earth-700/30">
                         <td className="px-4 py-3">
                           <input
                             type="checkbox"
@@ -1299,32 +1299,32 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                                 setSelectedForExport(selectedForExport.filter(id => id !== item.ebook_id))
                               }
                             }}
-                            className="rounded border-lsc-border"
+                            className="rounded border-brand-border"
                           />
                         </td>
                         <td className="px-4 py-3">
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">
                             {item.title}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                           {item.author_pen_name}
                         </td>
-                        <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                           {item.genre || '-'}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {item.has_lcsh ? (
                             <CheckCircle className="w-4 h-4 text-green-500 mx-auto" />
                           ) : (
-                            <span className="text-lsc-dark/30 dark:text-lsc-cream/30">-</span>
+                            <span className="text-brand-dark/30 dark:text-brand-cream/30">-</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {item.has_call_number ? (
                             <CheckCircle className="w-4 h-4 text-green-500 mx-auto" />
                           ) : (
-                            <span className="text-lsc-dark/30 dark:text-lsc-cream/30">-</span>
+                            <span className="text-brand-dark/30 dark:text-brand-cream/30">-</span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -1347,17 +1347,17 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                   <button
                     onClick={() => setMarcPage(p => Math.max(1, p - 1))}
                     disabled={marcPage === 1}
-                    className="px-3 py-1 border border-lsc-border rounded disabled:opacity-50"
+                    className="px-3 py-1 border border-brand-border rounded disabled:opacity-50"
                   >
                     Previous
                   </button>
-                  <span className="px-3 py-1 text-lsc-dark dark:text-lsc-cream">
+                  <span className="px-3 py-1 text-brand-dark dark:text-brand-cream">
                     Page {marcPage} of {catalogingData.pages}
                   </span>
                   <button
                     onClick={() => setMarcPage(p => p + 1)}
                     disabled={marcPage >= catalogingData.pages}
-                    className="px-3 py-1 border border-lsc-border rounded disabled:opacity-50"
+                    className="px-3 py-1 border border-brand-border rounded disabled:opacity-50"
                   >
                     Next
                   </button>
@@ -1365,12 +1365,12 @@ export default function StaffIndieReviewPage(): React.ReactElement {
               )}
             </div>
           ) : (
-            <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
+            <div className="text-center py-12 bg-brand-cream dark:bg-earth-800 rounded-xl">
               <Library className="w-16 h-16 mx-auto mb-4 text-purple-500/50" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 No books pending cataloging
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 All approved books have been cataloged with MARC data.
               </p>
             </div>

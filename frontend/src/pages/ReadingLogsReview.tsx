@@ -122,7 +122,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -134,16 +134,16 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Reading Review
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">
                 Review reading logs and monitor reading program activity
               </p>
             </div>
             <button
               onClick={fetchData}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw aria-hidden="true" className="w-4 h-4" />
               Refresh
@@ -151,19 +151,19 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
           </div>
 
           {/* Tab Navigation */}
-          <div className="flex gap-1 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl p-1">
+          <div className="flex gap-1 bg-brand-cream/50 dark:bg-earth-800/50 rounded-xl p-1">
             <button
               onClick={() => setActiveTab("read-to-reduce")}
               className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 activeTab === "read-to-reduce"
-                  ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  ? "bg-brand-white dark:bg-earth-800 text-brand-accent shadow-sm"
+                  : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               }`}
             >
               <Book aria-hidden="true" className="w-4 h-4" />
               Read to Reduce
               {stats && stats.pending_reviews > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-lsc-orange text-white rounded-full">
+                <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-brand-accent text-white rounded-full">
                   {stats.pending_reviews}
                 </span>
               )}
@@ -172,14 +172,14 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               onClick={() => setActiveTab("programs")}
               className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 activeTab === "programs"
-                  ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  ? "bg-brand-white dark:bg-earth-800 text-brand-accent shadow-sm"
+                  : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               }`}
             >
               <Trophy aria-hidden="true" className="w-4 h-4" />
               Reading Programs
               {programs.length > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full">
+                <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-brand-cream dark:bg-earth-700 text-brand-dark/70 dark:text-brand-cream/70 rounded-full">
                   {programs.length}
                 </span>
               )}
@@ -191,36 +191,36 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               {/* Stats */}
               {stats && (
                 <div className="grid grid-cols-3 gap-4">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
-                        <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                      <div className="w-10 h-10 bg-brand-cream dark:bg-brand-dark/30 rounded-xl flex items-center justify-center">
+                        <Clock aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                       </div>
                       <div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Reviews</p>
-                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.pending_reviews}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Pending Reviews</p>
+                        <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{stats.pending_reviews}</p>
                       </div>
                     </div>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-                        <Book aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                      <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+                        <Book aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                       </div>
                       <div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Approved This Month</p>
-                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.approved_minutes_this_month} min</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Approved This Month</p>
+                        <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{stats.approved_minutes_this_month} min</p>
                       </div>
                     </div>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-                        <User aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                      <div className="w-10 h-10 bg-brand-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
+                        <User aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                       </div>
                       <div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Participants</p>
-                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.active_participants}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Active Participants</p>
+                        <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{stats.active_participants}</p>
                       </div>
                     </div>
                   </div>
@@ -228,47 +228,47 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               )}
 
               {/* Pending Logs */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
-                <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700">
+                <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                  <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                     Pending Reading Logs
                   </h2>
                 </div>
 
                 {logs.length > 0 ? (
                   <>
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <div className="divide-y divide-brand-border dark:divide-earth-700">
                     {logs.map((log) => (
-                      <div key={log.id} className="p-4 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
+                      <div key={log.id} className="p-4 hover:bg-brand-cream dark:hover:bg-brand-surface/50">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
                             {log.patron_name && (
-                              <p className="text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 flex items-center gap-1 mb-1">
-                                <User className="w-3.5 h-3.5 text-lsc-orange" aria-hidden="true" />
+                              <p className="text-sm font-medium text-brand-dark/80 dark:text-brand-cream/80 flex items-center gap-1 mb-1">
+                                <User className="w-3.5 h-3.5 text-brand-accent" aria-hidden="true" />
                                 {log.patron_name}
                               </p>
                             )}
                             <div className="flex items-center gap-2 mb-1">
-                              <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                              <span className="font-semibold text-brand-dark dark:text-brand-cream">
                                 {log.minutes} minutes
                               </span>
-                              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                                 on {new Date(log.reading_date).toLocaleDateString()}
                               </span>
                             </div>
                             {log.book_title && (
-                              <p className="text-lsc-dark dark:text-lsc-cream/80 flex items-center gap-1">
-                                <Book className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                              <p className="text-brand-dark dark:text-brand-cream/80 flex items-center gap-1">
+                                <Book className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                                 {log.book_title}
-                                {log.book_author && <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> by {log.book_author}</span>}
+                                {log.book_author && <span className="text-brand-dark/70 dark:text-brand-cream/70"> by {log.book_author}</span>}
                               </p>
                             )}
                             {log.notes && (
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 italic">
+                              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1 italic">
                                 "{log.notes}"
                               </p>
                             )}
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+                            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-2">
                               Submitted {new Date(log.created_at).toLocaleString()}
                             </p>
                           </div>
@@ -277,7 +277,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                             <button
                               onClick={() => handleReview(log.id, true)}
                               disabled={reviewingId === log.id}
-                              className="p-2 bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown/30 dark:hover:bg-lsc-brown/50 text-lsc-orange dark:text-lsc-cream/70 rounded-xl transition-colors disabled:opacity-50"
+                              className="p-2 bg-brand-cream hover:bg-brand-border dark:bg-brand-surface/30 dark:hover:bg-brand-surface/50 text-brand-accent dark:text-brand-cream/70 rounded-xl transition-colors disabled:opacity-50"
                               title="Approve"
                             >
                               {reviewingId === log.id ? (
@@ -300,14 +300,14 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                     ))}
                   </div>
                   {hasMore && (
-                    <div className="p-3 text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/60 border-t border-lsc-border dark:border-earth-700">
+                    <div className="p-3 text-center text-sm text-brand-dark/60 dark:text-brand-cream/60 border-t border-brand-border dark:border-earth-700">
                       Showing first 50 pending logs
                     </div>
                   )}
                   </>
                 ) : (
-                  <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
-                    <CheckCircle aria-hidden="true" className="w-12 h-12 mx-auto mb-2 text-lsc-orange" />
+                  <div className="p-8 text-center text-brand-dark/70 dark:text-brand-cream/70">
+                    <CheckCircle aria-hidden="true" className="w-12 h-12 mx-auto mb-2 text-brand-accent" />
                     <p className="font-medium">All caught up!</p>
                     <p className="text-sm">{t('readingLogsReview.noPendingReadingLogsTo')}</p>
                   </div>
@@ -321,38 +321,38 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               {/* Programs Summary Stats */}
               {programs.length > 0 && (
                 <div className="grid grid-cols-3 gap-4">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
-                        <Trophy aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                      <div className="w-10 h-10 bg-brand-cream dark:bg-brand-dark/30 rounded-xl flex items-center justify-center">
+                        <Trophy aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                       </div>
                       <div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Programs</p>
-                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{programs.length}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Active Programs</p>
+                        <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{programs.length}</p>
                       </div>
                     </div>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-                        <Users aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                      <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+                        <Users aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                       </div>
                       <div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Registrations</p>
-                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Registrations</p>
+                        <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                           {programs.reduce((sum, p) => sum + (p.registration_count || 0), 0)}
                         </p>
                       </div>
                     </div>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-                        <Book aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+                      <div className="w-10 h-10 bg-brand-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
+                        <Book aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                       </div>
                       <div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Minutes Read</p>
-                        <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Minutes Read</p>
+                        <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                           {programs.reduce((sum, p) => sum + (p.total_minutes_read || 0), 0).toLocaleString()}
                         </p>
                       </div>
@@ -362,29 +362,29 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               )}
 
               {/* Active Programs List */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
-                <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700">
+                <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                  <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                     Active Reading Programs
                   </h2>
                 </div>
 
                 {programs.length > 0 ? (
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <div className="divide-y divide-brand-border dark:divide-earth-700">
                     {programs.map((program) => (
-                      <div key={program.id} className="p-4 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
+                      <div key={program.id} className="p-4 hover:bg-brand-cream dark:hover:bg-brand-surface/50">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1">
-                            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                               {program.name}
                             </h3>
                             {program.description && (
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 line-clamp-2">
+                              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-0.5 line-clamp-2">
                                 {program.description}
                               </p>
                             )}
-                            <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full capitalize">
+                            <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-brand-dark/70 dark:text-brand-cream/70">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded-full capitalize">
                                 {program.program_type.replace("_", " ")}
                               </span>
                               {program.age_group && (
@@ -400,13 +400,13 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                             </div>
                           </div>
                           <div className="text-right flex-shrink-0 space-y-1">
-                            <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
-                              {program.registration_count || 0} <span className="font-normal text-lsc-dark/70 dark:text-lsc-cream/70">readers</span>
+                            <p className="text-sm font-semibold text-brand-dark dark:text-brand-cream">
+                              {program.registration_count || 0} <span className="font-normal text-brand-dark/70 dark:text-brand-cream/70">readers</span>
                             </p>
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                               {(program.total_minutes_read || 0).toLocaleString()} min
                             </p>
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                               {program.total_books_read || 0} books
                             </p>
                           </div>
@@ -415,7 +415,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                     ))}
                   </div>
                 ) : (
-                  <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="p-8 text-center text-brand-dark/70 dark:text-brand-cream/70">
                     <Trophy aria-hidden="true" className="w-12 h-12 mx-auto mb-2 opacity-30" />
                     <p className="font-medium">No active programs</p>
                     <p className="text-sm">{t('readingLogsReview.readingProgramsWillAppearHere')}</p>
@@ -428,11 +428,11 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
       {/* Reject Modal */}
       {showRejectModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6 shadow-lg">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-md w-full p-6 shadow-lg">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
               Reject Reading Log
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               Please provide a reason for rejection (optional but helpful):
             </p>
             <textarea
@@ -440,7 +440,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
               onChange={(e) => setRejectionReason(e.target.value)}
               placeholder="e.g., Please try to include what book you read next time!"
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none mb-4"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none mb-4"
             />
             <div className="flex justify-end gap-2">
               <button
@@ -448,7 +448,7 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
                   setShowRejectModal(null)
                   setRejectionReason("")
                 }}
-                className="px-4 py-2 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-lsc-brown rounded-xl transition-colors"
+                className="px-4 py-2 text-brand-dark/70 hover:bg-brand-cream dark:text-brand-cream/70 dark:hover:bg-brand-surface rounded-xl transition-colors"
               >
                 Cancel
               </button>

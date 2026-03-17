@@ -117,7 +117,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
       case "outage":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       case "maintenance":
-        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
+        return "text-brand-accent dark:text-brand-accent-light bg-earth-100 dark:bg-earth-800/30"
       default:
         return "text-earth-600 dark:text-earth-300 bg-earth-100 dark:bg-earth-700"
     }
@@ -161,7 +161,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -175,10 +175,10 @@ export default function AdminAPIStatusPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 API Status Management
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Monitor API endpoint health and system status
               </p>
             </div>
@@ -187,7 +187,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                 fetchEndpoints()
                 fetchSummary()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -206,18 +206,18 @@ export default function AdminAPIStatusPage(): React.ReactElement {
               <div className="flex items-center gap-3">
                 {getStatusIcon(overallStatus)}
                 <div>
-                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream capitalize">
+                  <p className="font-semibold text-brand-dark dark:text-brand-cream capitalize">
                     System Status: {overallStatus}
                   </p>
                   {endpointsSummary && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {endpointsSummary.online} online, {endpointsSummary.offline} offline, {endpointsSummary.unknown} unknown of {endpointsSummary.total_endpoints} endpoints
                     </p>
                   )}
                 </div>
               </div>
               {summary && (
-                <div className="flex items-center gap-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                <div className="flex items-center gap-2 text-sm text-brand-dark/60 dark:text-brand-cream/60">
                   <Database className="w-4 h-4" />
                   <span>DB: {summary.database}</span>
                 </div>
@@ -226,43 +226,43 @@ export default function AdminAPIStatusPage(): React.ReactElement {
           </div>
 
           {/* Endpoints List */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-2">
-              <Server className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center gap-2">
+              <Server className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
+              <h2 className="font-semibold text-brand-dark dark:text-brand-cream">
                 Monitored Endpoints
               </h2>
               {endpointsSummary && (
-                <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 ml-auto">
+                <span className="text-sm text-brand-dark/60 dark:text-brand-cream/60 ml-auto">
                   {endpointsSummary.total_endpoints} total
                 </span>
               )}
             </div>
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : endpoints.length === 0 ? (
               <div className="p-8 text-center">
-                <Activity className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No monitored endpoints found</p>
+                <Activity className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">No monitored endpoints found</p>
               </div>
             ) : (
-              <div className="divide-y divide-lsc-border dark:divide-earth-700">
+              <div className="divide-y divide-brand-border dark:divide-earth-700">
                 {endpoints.map((endpoint, index) => (
                   <div key={index} className="p-4 flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       {getStatusIcon(endpoint.status)}
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">
                             {endpoint.name}
                           </span>
                           <span className={`px-1.5 py-0.5 text-xs font-mono font-medium rounded ${getMethodColor(endpoint.method)}`}>
                             {endpoint.method}
                           </span>
                         </div>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 font-mono">
+                        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 font-mono">
                           {endpoint.path}
                         </p>
                         {endpoint.error && (
@@ -274,7 +274,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
                     </div>
                     <div className="flex items-center gap-3">
                       {endpoint.response_time_ms != null && (
-                        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                        <span className="text-xs text-brand-dark/60 dark:text-brand-cream/60">
                           {endpoint.response_time_ms}ms
                         </span>
                       )}
@@ -290,7 +290,7 @@ export default function AdminAPIStatusPage(): React.ReactElement {
 
           {/* Timestamp */}
           {summary && (
-            <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/50">
+            <p className="text-xs text-center text-brand-dark/50 dark:text-brand-cream/50">
               Last checked: {new Date(summary.timestamp).toLocaleString()}
             </p>
           )}

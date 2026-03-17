@@ -121,7 +121,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -133,16 +133,16 @@ export default function UsageStatisticsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Usage Statistics
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">
                 IMLS/PLA Reporting and Analytics
               </p>
             </div>
             <button
               onClick={fetchData}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -150,40 +150,40 @@ export default function UsageStatisticsPage(): React.ReactElement {
           </div>
 
           {/* Filters */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-4">
             <div className="grid md:grid-cols-4 gap-4">
               <div>
-                <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  <Calendar className="w-4 h-4 text-lsc-orange" />
+                <label className="flex items-center gap-2 text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
+                  <Calendar className="w-4 h-4 text-brand-accent" />
                   Start Date
                 </label>
                 <input
                   type="date"
                   value={periodStart}
                   onChange={(e) => setPeriodStart(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div>
-                <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                  <Calendar className="w-4 h-4 text-lsc-orange" />
+                <label className="flex items-center gap-2 text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
+                  <Calendar className="w-4 h-4 text-brand-accent" />
                   End Date
                 </label>
                 <input
                   type="date"
                   value={periodEnd}
                   onChange={(e) => setPeriodEnd(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 block">
+                <label className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2 block">
                   Period Type
                 </label>
                 <select
                   value={periodType}
                   onChange={(e) => setPeriodType(e.target.value as PeriodType)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 >
                   <option value="DAILY">Daily</option>
                   <option value="WEEKLY">Weekly</option>
@@ -193,7 +193,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
                 </select>
               </div>
               <div>
-                <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 block">
+                <label className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2 block">
                   Branch
                 </label>
                 <input
@@ -201,19 +201,19 @@ export default function UsageStatisticsPage(): React.ReactElement {
                   placeholder="All branches"
                   value={branchLocation}
                   onChange={(e) => setBranchLocation(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
             </div>
           </div>
 
           {/* Export Actions */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-4">
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={() => handleExport("csv")}
                 disabled={isExporting}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors disabled:opacity-50"
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 Export CSV
@@ -221,7 +221,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <button
                 onClick={() => handleExport("xlsx")}
                 disabled={isExporting}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors disabled:opacity-50"
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 Export Excel
@@ -229,7 +229,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <button
                 onClick={() => handleExport("pdf")}
                 disabled={isExporting}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors disabled:opacity-50"
               >
                 <FileText className="w-4 h-4" />
                 Export PDF
@@ -237,7 +237,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
               <button
                 onClick={handleGenerateIMLS}
                 disabled={isGeneratingIMLS}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-dark text-lsc-cream rounded-lg hover:bg-lsc-dark/90 transition-colors disabled:opacity-50 ml-auto"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-dark text-brand-cream rounded-lg hover:bg-brand-dark/90 transition-colors disabled:opacity-50 ml-auto"
               >
                 <Download className="w-4 h-4" />
                 Generate IMLS Survey
@@ -253,13 +253,13 @@ export default function UsageStatisticsPage(): React.ReactElement {
                   icon={BookOpen}
                   title="Total Checkouts"
                   value={formatNumber(dashboard.circulation.total_checkouts)}
-                  color="text-lsc-orange"
+                  color="text-brand-accent"
                 />
                 <StatCard
                   icon={Users}
                   title="Registered Patrons"
                   value={formatNumber(dashboard.patron.total_registered)}
-                  color="text-lsc-orange dark:text-lsc-orange-light"
+                  color="text-brand-accent dark:text-brand-accent-light"
                 />
                 <StatCard
                   icon={Activity}
@@ -276,9 +276,9 @@ export default function UsageStatisticsPage(): React.ReactElement {
               </div>
 
               {/* Circulation Statistics */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <BookOpen className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+                  <BookOpen className="w-5 h-5 text-brand-accent" />
                   Circulation Statistics
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4">
@@ -292,9 +292,9 @@ export default function UsageStatisticsPage(): React.ReactElement {
               </div>
 
               {/* Collection Statistics */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <Package className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+                  <Package className="w-5 h-5 text-brand-accent" />
                   Collection Statistics
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4">
@@ -307,9 +307,9 @@ export default function UsageStatisticsPage(): React.ReactElement {
               </div>
 
               {/* Patron Statistics */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <Users className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+                  <Users className="w-5 h-5 text-brand-accent" />
                   Patron Statistics
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4">
@@ -322,9 +322,9 @@ export default function UsageStatisticsPage(): React.ReactElement {
               </div>
 
               {/* Program Statistics */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <Activity className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+                  <Activity className="w-5 h-5 text-brand-accent" />
                   Program Statistics
                 </h2>
                 <div className="grid md:grid-cols-3 gap-4">
@@ -337,9 +337,9 @@ export default function UsageStatisticsPage(): React.ReactElement {
               </div>
 
               {/* Computer & Technology Usage */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                  <Monitor className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+                  <Monitor className="w-5 h-5 text-brand-accent" />
                   Computer & Technology Usage
                 </h2>
                 <div className="grid md:grid-cols-4 gap-4">
@@ -356,9 +356,9 @@ export default function UsageStatisticsPage(): React.ReactElement {
 
               {/* Reference & Visits */}
               <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                    <HelpCircle className="w-5 h-5 text-lsc-orange" />
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+                  <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+                    <HelpCircle className="w-5 h-5 text-brand-accent" />
                     Reference Statistics
                   </h2>
                   <div className="space-y-3">
@@ -367,9 +367,9 @@ export default function UsageStatisticsPage(): React.ReactElement {
                   </div>
                 </div>
 
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                    <DoorOpen className="w-5 h-5 text-lsc-orange" />
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+                  <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+                    <DoorOpen className="w-5 h-5 text-brand-accent" />
                     Visit Statistics
                   </h2>
                   <div className="space-y-3">
@@ -383,17 +383,17 @@ export default function UsageStatisticsPage(): React.ReactElement {
           )}
 
           {/* Trends Chart */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-lsc-orange" />
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-brand-accent" />
                 Month-over-Month Trends
               </h2>
               <select
                 value={selectedMetric}
                 onChange={(e) => setSelectedMetric(e.target.value)}
                 aria-label="Select trend metric"
-                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
               >
                 <option value="checkouts">Checkouts</option>
                 <option value="visits">Visits</option>
@@ -416,32 +416,32 @@ export default function UsageStatisticsPage(): React.ReactElement {
                 </LineChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-[300px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="h-[300px] flex items-center justify-center text-brand-dark/70 dark:text-brand-cream/70">
                 No trend data available
               </div>
             )}
           </div>
 
           {/* Recent Reports */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-              <BarChart3 className="w-5 h-5 text-lsc-orange" />
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+              <BarChart3 className="w-5 h-5 text-brand-accent" />
               Recent Reports
             </h2>
             {reports.length > 0 ? (
               <div className="space-y-2">
                 {reports.map((report) => (
-                  <div key={report.id} className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+                  <div key={report.id} className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
                     <div className="flex-1">
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">{report.report_name}</p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <p className="font-medium text-brand-dark dark:text-brand-cream">{report.report_name}</p>
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {report.report_type} • {report.file_format.toUpperCase()} • {report.status}
                       </p>
                     </div>
                     {report.status === "COMPLETED" && (
                       <button
                         onClick={() => handleDownloadReport(report.id)}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-brand-accent hover:bg-brand-accent/10 rounded-lg transition-colors"
                       >
                         <Download className="w-4 h-4" />
                         Download
@@ -451,7 +451,7 @@ export default function UsageStatisticsPage(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">No reports available</p>
+              <p className="text-brand-dark/70 dark:text-brand-cream/70 text-center py-8">No reports available</p>
             )}
           </div>
     </StaffLayout>
@@ -460,14 +460,14 @@ export default function UsageStatisticsPage(): React.ReactElement {
 
 function StatCard({ icon: Icon, title, value, color }: { icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; title: string; value: string; color: string }) {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
+        <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
           <Icon className={`w-5 h-5 ${color}`} />
         </div>
         <div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{title}</p>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{title}</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{value}</p>
         </div>
       </div>
     </div>
@@ -477,8 +477,8 @@ function StatCard({ icon: Icon, title, value, color }: { icon: React.ComponentTy
 function MetricBox({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</p>
-      <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">{value}</p>
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{label}</p>
+      <p className="text-xl font-semibold text-brand-dark dark:text-brand-cream">{value}</p>
     </div>
   )
 }

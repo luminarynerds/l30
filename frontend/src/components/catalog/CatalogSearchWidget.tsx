@@ -68,10 +68,10 @@ const CATEGORY_OPTIONS = [
 const LANGUAGE_OPTIONS = ['All Languages', 'English', 'Spanish', 'French', 'German', 'Chinese', 'Japanese']
 
 const CATEGORY_COLORS: Record<string, string> = {
-  fiction: 'bg-lsc-orange/90',
-  'non-fiction': 'bg-lsc-orange',
+  fiction: 'bg-brand-accent/90',
+  'non-fiction': 'bg-brand-accent',
   science: 'bg-earth-800',
-  history: 'bg-lsc-orange',
+  history: 'bg-brand-accent',
   biography: 'bg-amber-700',
   mystery: 'bg-purple-800',
   romance: 'bg-rose-400',
@@ -363,17 +363,17 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
     return (
       <div className="w-full space-y-6">
         {/* Search Header */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-lsc-border">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6 border border-brand-border">
           {/* Main Search Box */}
           <div className="flex flex-col gap-4">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/50 dark:text-brand-cream/50" />
               <input
                 type="text"
                 placeholder="Search by title, author, or topic..."
                 value={filters.keyword}
                 onChange={(e) => handleFilterChange('keyword', e.target.value)}
-                className="w-full pl-12 pr-4 py-3 border-2 border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors font-sans"
+                className="w-full pl-12 pr-4 py-3 border-2 border-brand-border rounded-lg focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20 transition-colors font-sans"
                 aria-label="Search catalog by keyword"
               />
             </div>
@@ -386,7 +386,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                   placeholder="Title..."
                   value={filters.title}
                   onChange={(e) => handleFilterChange('title', e.target.value)}
-                  className="flex-1 px-4 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
+                  className="flex-1 px-4 py-2 border border-brand-border rounded-lg focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20 transition-colors text-sm"
                   aria-label="Filter by title"
                 />
                 <input
@@ -394,7 +394,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                   placeholder="Author..."
                   value={filters.author}
                   onChange={(e) => handleFilterChange('author', e.target.value)}
-                  className="flex-1 px-4 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
+                  className="flex-1 px-4 py-2 border border-brand-border rounded-lg focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20 transition-colors text-sm"
                   aria-label="Filter by author"
                 />
               </div>
@@ -423,18 +423,18 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
           {/* Advanced Filters */}
           {expandedFilters && showAdvancedFilters && (
-            <div className="mt-6 pt-6 border-t border-lsc-border space-y-4">
+            <div className="mt-6 pt-6 border-t border-brand-border space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Category Filter */}
                 <div>
-                  <label htmlFor="category-filter" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label htmlFor="category-filter" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Category
                   </label>
                   <select
                     id="category-filter"
                     value={filters.category}
                     onChange={(e) => handleFilterChange('category', e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
+                    className="w-full px-3 py-2 border border-brand-border rounded-lg focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20 transition-colors text-sm"
                   >
                     {CATEGORY_OPTIONS.map((cat) => (
                       <option key={cat} value={cat}>
@@ -446,14 +446,14 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                 {/* Language Filter */}
                 <div>
-                  <label htmlFor="language-filter" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label htmlFor="language-filter" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Language
                   </label>
                   <select
                     id="language-filter"
                     value={filters.language}
                     onChange={(e) => handleFilterChange('language', e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
+                    className="w-full px-3 py-2 border border-brand-border rounded-lg focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20 transition-colors text-sm"
                   >
                     {LANGUAGE_OPTIONS.map((lang) => (
                       <option key={lang} value={lang}>
@@ -465,7 +465,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                 {/* Year From Filter */}
                 <div>
-                  <label htmlFor="year-from" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label htmlFor="year-from" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Year From
                   </label>
                   <input
@@ -476,14 +476,14 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     value={filters.year_from}
                     onChange={(e) => handleFilterChange('year_from', e.target.value)}
                     placeholder="1900"
-                    className="w-full px-3 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
+                    className="w-full px-3 py-2 border border-brand-border rounded-lg focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20 transition-colors text-sm"
                     aria-label="Publication year from"
                   />
                 </div>
 
                 {/* Year To Filter */}
                 <div>
-                  <label htmlFor="year-to" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label htmlFor="year-to" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Year To
                   </label>
                   <input
@@ -494,7 +494,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     value={filters.year_to}
                     onChange={(e) => handleFilterChange('year_to', e.target.value)}
                     placeholder={new Date().getFullYear().toString()}
-                    className="w-full px-3 py-2 border border-lsc-border rounded-lg focus:border-lsc-orange focus:ring-2 focus:ring-lsc-orange/20 transition-colors text-sm"
+                    className="w-full px-3 py-2 border border-brand-border rounded-lg focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/20 transition-colors text-sm"
                     aria-label="Publication year to"
                   />
                 </div>
@@ -518,8 +518,8 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
         {loading && (
           <div className="flex items-center justify-center py-16" role="status" aria-live="polite">
             <div className="flex flex-col items-center gap-3">
-              <Loader className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">{getRandomLoadingMessage()}</p>
+              <Loader className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
+              <p className="text-brand-dark/70 dark:text-brand-cream/70 font-medium">{getRandomLoadingMessage()}</p>
             </div>
           </div>
         )}
@@ -529,8 +529,8 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
           <>
             {/* Results Info */}
             <div className="flex items-center justify-between px-2">
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                Found <span className="font-bold text-lsc-orange">{searchResults.total}</span> result
+              <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
+                Found <span className="font-bold text-brand-accent">{searchResults.total}</span> result
                 {searchResults.total !== 1 ? 's' : ''}
                 {currentPage > 1 && ` - Page ${currentPage} of ${searchResults.total_pages}`}
               </p>
@@ -550,7 +550,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     aria-label={`${item.title} by ${item.author}`}
                   >
                     {/* Book Cover */}
-                    <div className="relative w-full aspect-[3/4] overflow-hidden bg-lsc-cream dark:bg-earth-800">
+                    <div className="relative w-full aspect-[3/4] overflow-hidden bg-brand-cream dark:bg-earth-800">
                       {hasCover ? (
                         <img
                           src={item.cover_url}
@@ -592,16 +592,16 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     {/* Item Details */}
                     <div className="flex flex-col flex-1 p-4 gap-2">
                       {/* Title */}
-                      <h3 className="font-bold text-sm leading-tight text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors line-clamp-2">
+                      <h3 className="font-bold text-sm leading-tight text-brand-dark dark:text-brand-cream group-hover:text-brand-accent transition-colors line-clamp-2">
                         {item.title}
                       </h3>
 
                       {/* Author */}
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">{item.author || 'Unknown Author'}</p>
+                      <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 truncate">{item.author || 'Unknown Author'}</p>
 
                       {/* Publication Year */}
                       {item.publication_year && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Published {item.publication_year}</p>
+                        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">Published {item.publication_year}</p>
                       )}
 
                       {/* Divider */}
@@ -609,15 +609,15 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                       {/* Availability Info */}
                       {itemAvailability && (
-                        <div className="pt-2 border-t border-lsc-border">
-                          <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">
+                        <div className="pt-2 border-t border-brand-border">
+                          <p className="text-xs font-medium text-brand-dark dark:text-brand-cream">
                             {getAvailabilityLabel(itemAvailability)}
                           </p>
                           {itemAvailability.next_available_date && itemAvailability.status !== 'available' && (
                             (() => {
                               const nextDate = parseAvailabilityDate(itemAvailability.next_available_date)
                               return nextDate ? (
-                                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1">
                                   Next: {nextDate}
                                 </p>
                               ) : null
@@ -628,7 +628,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
                       {/* CTA */}
                       <div className="pt-2">
-                        <p className="text-xs font-bold text-lsc-orange group-hover:underline">
+                        <p className="text-xs font-bold text-brand-accent group-hover:underline">
                           View Details
                         </p>
                       </div>
@@ -651,7 +651,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                 </Button>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                     Page <span className="font-bold">{currentPage}</span> of{' '}
                     <span className="font-bold">{searchResults.total_pages}</span>
                   </span>
@@ -672,19 +672,19 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
         {/* Empty State */}
         {!loading && searchResults && searchResults.items.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
-            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-            <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No results yet - let's try again</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center max-w-sm mb-2">
+          <div className="flex flex-col items-center justify-center py-16 px-4 bg-brand-cream dark:bg-earth-800 rounded-lg border border-brand-border">
+            <Search className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+            <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">No results yet - let's try again</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 text-center max-w-sm mb-2">
               We didn't find a match, but here are some tips:
             </p>
-            <ul className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 text-left max-w-sm mb-6 space-y-1">
+            <ul className="text-sm text-brand-dark/60 dark:text-brand-cream/60 text-left max-w-sm mb-6 space-y-1">
               <li>- Try fewer or different words (e.g., "garden" instead of "beginner's guide to gardening")</li>
               <li>- Check your spelling</li>
               <li>- Search by author's last name only</li>
               <li>- Clear the filters and try a broader search</li>
             </ul>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 text-center max-w-sm mb-4">
+            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 text-center max-w-sm mb-4">
               Can't find it? Ask a librarian - we love helping track down books! Visit any service desk or call us.
             </p>
             {hasActiveFilters && (
@@ -699,17 +699,17 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
         {/* Initial State */}
         {!loading && !searchResults && !error && (
-          <div className="flex flex-col items-center justify-center py-16 px-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border">
-            <Search className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-            <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Find something to enjoy</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center max-w-sm mb-4">
+          <div className="flex flex-col items-center justify-center py-16 px-4 bg-brand-cream dark:bg-earth-800 rounded-lg border border-brand-border">
+            <Search className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+            <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">Find something to enjoy</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 text-center max-w-sm mb-4">
               Type anything to get started - a title, author name, topic, or even just a word
               like "mystery" or "cooking." You don't need to know the exact title.
             </p>
             <div className="flex flex-wrap gap-2 justify-center">
-              <span className="px-3 py-1 bg-lsc-orange/10 text-lsc-orange text-xs rounded-full">Try: "summer reads"</span>
-              <span className="px-3 py-1 bg-lsc-orange/10 text-lsc-orange text-xs rounded-full">Try: "gardening"</span>
-              <span className="px-3 py-1 bg-lsc-orange/10 text-lsc-orange text-xs rounded-full">Try: "kids dinosaurs"</span>
+              <span className="px-3 py-1 bg-brand-accent/10 text-brand-accent text-xs rounded-full">Try: "summer reads"</span>
+              <span className="px-3 py-1 bg-brand-accent/10 text-brand-accent text-xs rounded-full">Try: "gardening"</span>
+              <span className="px-3 py-1 bg-brand-accent/10 text-brand-accent text-xs rounded-full">Try: "kids dinosaurs"</span>
             </div>
           </div>
         )}

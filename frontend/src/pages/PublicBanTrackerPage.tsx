@@ -144,7 +144,7 @@ function getBanTypeBadge(banType: string): { label: string; className: string } 
     case 'PENDING':
       return {
         label: 'Pending',
-        className: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+        className: 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light',
       }
     default:
       return {
@@ -218,10 +218,10 @@ function StatCard({
           <Icon className="w-5 h-5" aria-hidden="true" />
         </div>
       </div>
-      <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+      <div className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-1">
         {formatNumber(value)}
       </div>
-      <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{label}</div>
+      <div className="text-sm text-brand-dark/60 dark:text-brand-cream/60">{label}</div>
     </div>
   )
 }
@@ -318,14 +318,14 @@ function StateMap({
   return (
     <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
       <div className="flex items-center gap-2 mb-4">
-        <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+        <MapPin className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+        <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream">
           Bans by State
         </h3>
       </div>
 
       {/* Color legend */}
-      <div className="flex items-center gap-3 mb-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+      <div className="flex items-center gap-3 mb-4 text-xs text-brand-dark/60 dark:text-brand-cream/60">
         <span>Fewer</span>
         <div className="flex gap-0.5">
           <div className="w-6 h-3 rounded-sm bg-yellow-100 dark:bg-yellow-900/30" />
@@ -427,13 +427,13 @@ function StateMap({
       </div>
 
       {selectedState && (
-        <div className="mt-3 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="mt-3 flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
           <span>
-            Filtering by <span className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{US_STATES[selectedState]}</span>
+            Filtering by <span className="font-semibold text-brand-accent dark:text-brand-accent-light">{US_STATES[selectedState]}</span>
           </span>
           <button
             onClick={() => onStateClick('')}
-            className="inline-flex items-center gap-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+            className="inline-flex items-center gap-1 text-xs text-brand-dark/50 dark:text-brand-cream/50 hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors"
             aria-label="Clear state filter"
           >
             <X className="w-3 h-3" aria-hidden="true" />
@@ -482,12 +482,12 @@ function FilterBar({
   return (
     <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 mb-6">
       <div className="flex items-center gap-2 mb-3">
-        <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Filters</span>
+        <Filter className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+        <span className="text-sm font-semibold text-brand-dark dark:text-brand-cream">Filters</span>
         {hasActiveFilters && (
           <button
             onClick={onClearFilters}
-            className="ml-auto inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+            className="ml-auto inline-flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors"
             aria-label="Clear all filters"
           >
             <X className="w-3 h-3" aria-hidden="true" />
@@ -500,7 +500,7 @@ function FilterBar({
         {/* Search */}
         <div className="relative">
           <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40"
             aria-hidden="true"
           />
           <input
@@ -508,7 +508,7 @@ function FilterBar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('publicBanTracker.searchTitleOrAuthor')}
-            className="w-full pl-9 pr-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-9 pr-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-brand-dark dark:text-brand-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             aria-label={t('publicBanTracker.searchByTitleOrAuthor')}
           />
         </div>
@@ -517,7 +517,7 @@ function FilterBar({
         <select
           value={selectedState}
           onChange={(e) => onStateChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           aria-label="Filter by state"
         >
           <option value="">All States</option>
@@ -534,7 +534,7 @@ function FilterBar({
         <select
           value={selectedBanType}
           onChange={(e) => onBanTypeChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           aria-label={t('publicBanTracker.filterByBanType')}
         >
           <option value="">All Types</option>
@@ -549,7 +549,7 @@ function FilterBar({
         <select
           value={selectedReason}
           onChange={(e) => onReasonChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           aria-label={t('publicBanTracker.filterByReasonCategory')}
         >
           <option value="">All Reasons</option>
@@ -566,7 +566,7 @@ function FilterBar({
         <select
           value={selectedSource}
           onChange={(e) => onSourceChange(e.target.value)}
-          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-earth-200 dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           aria-label="Filter by source"
         >
           <option value="">All Sources</option>
@@ -590,10 +590,10 @@ function ReportCard({ report }: { report: BanReport }): React.ReactElement {
     <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
-          <h4 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight truncate">
+          <h4 className="font-bold text-brand-dark dark:text-brand-cream text-base leading-tight truncate">
             {report.title}
           </h4>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
             by {report.author}
           </p>
         </div>
@@ -628,12 +628,12 @@ function ReportCard({ report }: { report: BanReport }): React.ReactElement {
       </div>
 
       {report.district && (
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+        <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-2">
           District: {report.district}
         </p>
       )}
       {report.date_reported && (
-        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+        <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-1">
           Reported: {new Date(report.date_reported).toLocaleDateString()}
         </p>
       )}
@@ -681,7 +681,7 @@ function Pagination({
       className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6"
       aria-label="Pagination"
     >
-      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+      <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">
         Showing page {page} of {totalPages} ({formatNumber(total)} total reports)
       </p>
 
@@ -689,7 +689,7 @@ function Pagination({
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           aria-label="Previous page"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -699,7 +699,7 @@ function Pagination({
           p === 'ellipsis' ? (
             <span
               key={`ellipsis-${idx}`}
-              className="px-2 text-lsc-dark/40 dark:text-lsc-cream/40"
+              className="px-2 text-brand-dark/40 dark:text-brand-cream/40"
               aria-hidden="true"
             >
               ...
@@ -710,8 +710,8 @@ function Pagination({
               onClick={() => onPageChange(p)}
               className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
                 p === page
-                  ? 'bg-lsc-orange text-white'
-                  : 'border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700'
+                  ? 'bg-brand-accent text-white'
+                  : 'border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-earth-50 dark:hover:bg-earth-700'
               }`}
               aria-label={`Page ${p}`}
               aria-current={p === page ? 'page' : undefined}
@@ -724,7 +724,7 @@ function Pagination({
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="p-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-earth-50 dark:hover:bg-earth-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           aria-label="Next page"
         >
           <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -776,16 +776,16 @@ function CatalogMatchesSection({
         <Library className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
         <h2
           id="catalog-matches-heading"
-          className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+          className="text-xl font-bold text-brand-dark dark:text-brand-cream"
         >
           In Our Collection
         </h2>
-        <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+        <span className="text-sm text-brand-dark/50 dark:text-brand-cream/50">
           ({groupedBooks.length} book{groupedBooks.length !== 1 ? 's' : ''})
         </span>
       </div>
 
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
         These books have been banned or challenged elsewhere but remain freely available in our
         catalog. We believe in the freedom to read.
       </p>
@@ -810,10 +810,10 @@ function CatalogMatchesSection({
                 <BookOpen className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate">
+                <h4 className="font-bold text-sm text-brand-dark dark:text-brand-cream leading-tight truncate">
                   {book.title}
                 </h4>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-0.5">
                   {book.author}
                 </p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
@@ -832,7 +832,7 @@ function CatalogMatchesSection({
                 {book.catalog_item_id && (
                   <Link
                     to={`/catalog/${book.catalog_item_id}`}
-                    className="inline-flex items-center gap-1 text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline mt-2 font-medium"
+                    className="inline-flex items-center gap-1 text-xs text-brand-accent dark:text-brand-accent-light hover:underline mt-2 font-medium"
                   >
                     View in catalog
                     <ChevronRight className="w-3 h-3" aria-hidden="true" />
@@ -875,7 +875,7 @@ function MostChallengedSection({
           <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
           <h2
             id="most-challenged-heading"
-            className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+            className="text-lg font-bold text-brand-dark dark:text-brand-cream"
           >
             Most Challenged Books
           </h2>
@@ -900,10 +900,10 @@ function MostChallengedSection({
                 {/* Book info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-1.5 flex-wrap">
-                    <span className="font-bold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                    <span className="font-bold text-sm text-brand-dark dark:text-brand-cream truncate">
                       {book.title}
                     </span>
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                    <span className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                       — {book.author}
                     </span>
                   </div>
@@ -915,7 +915,7 @@ function MostChallengedSection({
                     <Hash className="w-3 h-3" aria-hidden="true" />
                     {book.report_count} {book.report_count === 1 ? 'report' : 'reports'}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                  <span className="inline-flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/60">
                     <MapPin className="w-3 h-3" aria-hidden="true" />
                     {book.state_count} {book.state_count === 1 ? 'state' : 'states'}
                   </span>
@@ -1083,7 +1083,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       {/* ============================================================
           Hero Section
       ============================================================ */}
-      <div className="bg-gradient-to-r from-red-600/90 to-lsc-brown/70 rounded-xl p-8 text-white mb-0 -mt-4">
+      <div className="bg-gradient-to-r from-red-600/90 to-brand-surface/70 rounded-xl p-8 text-white mb-0 -mt-4">
         <div className="flex items-start gap-4">
           <ShieldAlert className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
           <div>
@@ -1170,15 +1170,15 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       ============================================================ */}
       <section aria-labelledby="book-list-heading">
         <div className="flex items-center gap-2 mb-4">
-          <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <BookOpen className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
           <h2
             id="book-list-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="text-xl font-bold text-brand-dark dark:text-brand-cream"
           >
             Ban Reports
           </h2>
           {!reportsLoading && (
-            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+            <span className="text-sm text-brand-dark/50 dark:text-brand-cream/50">
               ({formatNumber(totalReports)} total)
             </span>
           )}
@@ -1208,8 +1208,8 @@ export default function PublicBanTrackerPage(): React.ReactElement {
         {/* Loading state */}
         {reportsLoading && (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" aria-hidden="true" />
-            <span className="ml-3 text-lsc-dark/60 dark:text-lsc-cream/60">Loading reports...</span>
+            <Loader2 className="w-8 h-8 text-brand-accent animate-spin" aria-hidden="true" />
+            <span className="ml-3 text-brand-dark/60 dark:text-brand-cream/60">Loading reports...</span>
           </div>
         )}
 
@@ -1229,14 +1229,14 @@ export default function PublicBanTrackerPage(): React.ReactElement {
 
         {/* Empty state */}
         {!reportsLoading && !reportsError && reports.length === 0 && (
-          <div className="text-center py-16 text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="text-center py-16 text-brand-dark/60 dark:text-brand-cream/60">
             <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
             {hasActiveFilters ? (
               <>
                 <p>{t('publicBanTracker.noReportsMatchYourCurrent')}</p>
                 <button
                   onClick={clearFilters}
-                  className="mt-3 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                  className="mt-3 text-sm text-brand-accent dark:text-brand-accent-light hover:underline font-medium"
                 >
                   Clear filters
                 </button>
@@ -1272,10 +1272,10 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       {stats && stats.by_type.length > 0 && (
         <section aria-labelledby="type-breakdown-heading">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <TrendingUp className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             <h2
               id="type-breakdown-heading"
-              className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="text-xl font-bold text-brand-dark dark:text-brand-cream"
             >
               By Action Type
             </h2>
@@ -1293,7 +1293,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
                   }}
                   className={`rounded-xl border p-4 text-left transition-all hover:shadow-md ${
                     selectedBanType === item.ban_type
-                      ? 'border-lsc-orange ring-2 ring-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                      ? 'border-brand-accent ring-2 ring-brand-accent/30 bg-brand-accent/5 dark:bg-brand-accent/10'
                       : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800'
                   }`}
                   aria-pressed={selectedBanType === item.ban_type}
@@ -1305,7 +1305,7 @@ export default function PublicBanTrackerPage(): React.ReactElement {
                       {badge.label}
                     </span>
                   </div>
-                  <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <div className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {formatNumber(item.count)}
                   </div>
                 </button>
@@ -1318,21 +1318,21 @@ export default function PublicBanTrackerPage(): React.ReactElement {
       {/* ============================================================
           Cross-link to Advocacy
       ============================================================ */}
-      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-brown/10 dark:from-lsc-orange/20 dark:to-lsc-brown/20 rounded-xl p-8 border border-lsc-orange/20">
+      <div className="bg-gradient-to-r from-brand-accent/10 to-brand-surface/10 dark:from-brand-accent/20 dark:to-brand-surface/20 rounded-xl p-8 border border-brand-accent/20">
         <div className="flex items-start gap-4">
-          <Megaphone className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <Megaphone className="w-8 h-8 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream mb-2">
               Make Your Voice Heard
             </h2>
-            <p className="text-lsc-dark/80 dark:text-lsc-cream/80 text-sm leading-relaxed mb-4 max-w-2xl">
+            <p className="text-brand-dark/80 dark:text-brand-cream/80 text-sm leading-relaxed mb-4 max-w-2xl">
               The freedom to read depends on people willing to stand up. Find your elected
               officials, write a letter, and join the fight against censorship. Our Advocacy Hub
               gives you the tools to take action.
             </p>
             <Link
               to="/advocacy"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent text-white font-semibold rounded-xl hover:bg-brand-accent/90 transition-colors text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent dark:focus:ring-offset-earth-800"
             >
               <Megaphone className="w-4 h-4" aria-hidden="true" />
               Visit Advocacy Hub

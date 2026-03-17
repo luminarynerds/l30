@@ -17,29 +17,29 @@ export const borrowingCategory: FAQCategory = {
       answer: (
         <div className="space-y-2">
           <div className="grid grid-cols-2 gap-2 text-sm">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <span className="font-medium">Books & Audiobooks</span>
-              <span className="block text-lsc-orange font-bold">3 weeks</span>
+              <span className="block text-brand-accent font-bold">3 weeks</span>
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <span className="font-medium">DVDs & Blu-rays</span>
-              <span className="block text-lsc-orange font-bold">1 week</span>
+              <span className="block text-brand-accent font-bold">1 week</span>
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <span className="font-medium">Magazines</span>
-              <span className="block text-lsc-orange font-bold">2 weeks</span>
+              <span className="block text-brand-accent font-bold">2 weeks</span>
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <span className="font-medium">New Releases</span>
-              <span className="block text-lsc-orange font-bold">2 weeks (no renewal)</span>
+              <span className="block text-brand-accent font-bold">2 weeks (no renewal)</span>
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <span className="font-medium">Digital Items</span>
-              <span className="block text-lsc-orange font-bold">2-3 weeks</span>
+              <span className="block text-brand-accent font-bold">2-3 weeks</span>
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <span className="font-medium">Museum Passes</span>
-              <span className="block text-lsc-orange font-bold">1 week</span>
+              <span className="block text-brand-accent font-bold">1 week</span>
             </div>
           </div>
         </div>
@@ -53,11 +53,11 @@ export const borrowingCategory: FAQCategory = {
           <p className="font-medium">4 ways to renew:</p>
           <ol className="list-decimal list-inside space-y-1 ml-2">
             <li>Online through your account</li>
-            <li>Call <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a></li>
+            <li>Call <a href="tel:5558675309" className="text-brand-accent hover:underline">(555) 867-5309</a></li>
             <li>Use our mobile app</li>
             <li>Visit us in person</li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Limits:</strong> Up to 2 renewals per item, unless someone else has placed a hold on it.
           </p>
         </div>
@@ -116,11 +116,11 @@ export const borrowingCategory: FAQCategory = {
         <div className="space-y-3">
           <p className="font-medium">3 steps:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Search our <Link to="/catalog" className="text-lsc-orange hover:underline">catalog</Link> (website or app)</li>
+            <li>Search our <Link to="/catalog" className="text-brand-accent hover:underline">catalog</Link> (website or app)</li>
             <li>Click <strong>"Place Hold"</strong></li>
             <li>We'll email or text you when it's ready</li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Pickup window:</strong> 7 days from when we notify you
           </p>
         </div>
@@ -164,17 +164,17 @@ export const borrowingCategory: FAQCategory = {
       quickAnswer: 'Late fees are capped at $0.25/day per item (max $10). Fines under $10 don\'t affect borrowing.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
+          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80">
             <strong>Fines are capped</strong> so they won't keep growing. We want you to feel comfortable using the library!
           </p>
           <div className="grid grid-cols-2 gap-2 text-sm mt-3">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <span className="font-medium">Daily late fee</span>
-              <span className="block text-lsc-orange font-bold">$0.25/day per item</span>
+              <span className="block text-brand-accent font-bold">$0.25/day per item</span>
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <span className="font-medium">Maximum per item</span>
-              <span className="block text-lsc-orange font-bold">$10.00</span>
+              <span className="block text-brand-accent font-bold">$10.00</span>
             </div>
           </div>
           <p className="font-medium mt-3">Key facts:</p>

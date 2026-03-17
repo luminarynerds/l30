@@ -102,7 +102,7 @@ export function useUnifiedAccessibility(): UseUnifiedAccessibilityReturn {
           url: window.location.href,
         };
 
-        const existing = localStorage.getItem('lsc-accessibility-analytics') || '[]';
+        const existing = localStorage.getItem('l30-accessibility-analytics') || '[]';
         const analyticsData = JSON.parse(existing);
         analyticsData.push(analytics);
 
@@ -111,7 +111,7 @@ export function useUnifiedAccessibility(): UseUnifiedAccessibilityReturn {
           analyticsData.splice(0, analyticsData.length - 100);
         }
 
-        localStorage.setItem('lsc-accessibility-analytics', JSON.stringify(analyticsData));
+        localStorage.setItem('l30-accessibility-analytics', JSON.stringify(analyticsData));
       } catch (error: unknown) {
         Sentry.captureMessage('Accessibility analytics tracking failed:', 'warning');
       }

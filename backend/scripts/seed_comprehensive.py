@@ -16,10 +16,13 @@ from sqlalchemy.orm import sessionmaker
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
 
+from app.core.config import get_settings
 from app.models.event import Event
 from app.models.announcements import Announcement
 from app.models.ai_tools import AITool
 from app.models.community import StaffBio, ErnieSighting, CookieOfTheWeek
+
+settings = get_settings()
 
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@database:5432/lsc_library")
 engine = create_async_engine(DATABASE_URL)
@@ -294,7 +297,7 @@ ANNOUNCEMENTS = [
 
 AI_TOOLS = [
     {"tool_id": "ernie", "name": "Ask Ernie", "description": "Chat with Ernie, the library cat",
-     "system_prompt": "You are Ernie, the orange library cat at Bébé Memorial Library. You're helpful but aloof. Use cat mannerisms. Know basic library info but suggest asking staff for complex questions.",
+     "system_prompt": f"You are Ernie, the orange library cat at {settings.library_full_name}. You're helpful but aloof. Use cat mannerisms. Know basic library info but suggest asking staff for complex questions.",
      "temperature": 0.8, "max_tokens": 500, "enabled": True, "in_library_only": False,
      "icon": "cat", "category": "general", "sort_order": 1},
 
@@ -421,11 +424,11 @@ async def seed_all():
 
             if existing_count == 0:
                 # Seed Staff Training Course - Library Essentials
-                await session.execute(text("""
+                await session.execute(text(f"""
                     INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
                     VALUES (
                         'Library Essentials',
-                        'A comprehensive introduction to working at Bébé Memorial Library. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.',
+                        'A comprehensive introduction to working at {settings.library_full_name}. This course covers our values, daily operations, and patron service - all designed with neurodivergent-friendly practices in mind.',
                         'staff',
                         true,
                         90,
@@ -440,19 +443,20 @@ async def seed_all():
                 staff_course_id = r.scalar()
 
                 # Module 1
-                await session.execute(text("""
-                    INSERT INTO modules (course_id, title, description, sort_order)
-                    VALUES (:cid, 'Welcome to Bébé Memorial Library', 'Learn about our library''s mission, values, and commitment to neurodivergent-friendly service.', 1)
-                """), {"cid": staff_course_id})
+                await session.execute(text(
+                    "INSERT INTO modules (course_id, title, description, sort_order)"
+                    " VALUES (:cid, :title, 'Learn about our library''s mission, values, and commitment to neurodivergent-friendly service.', 1)"
+                ), {"cid": staff_course_id, "title": f"Welcome to {settings.library_full_name}"})
 
                 r = await session.execute(text("SELECT id FROM modules WHERE course_id = :cid AND sort_order = 1"), {"cid": staff_course_id})
                 mod1_id = r.scalar()
 
                 # Module 1 Lessons
+                lib_values_content = json.dumps({"markdown": f"# Our Library Values\n\nWelcome to the {settings.library_full_name} team. We are glad you are here.\n\n## Our Core Values\n\n### 1. Accessibility First\nEvery decision we make considers accessibility.\n\n### 2. Patience is a Practice\nWe do not rush patrons. Everyone processes information differently.\n\n### 3. Sensory Awareness\nOur library considers sensory needs.\n\n### 4. Celebrating Different Minds\nNeurodivergence is not a problem to solve - it is a valuable perspective we welcome."})
                 await session.execute(text("""
                     INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
-                    VALUES (:mid, 'Our Library Values', 'article', '{"markdown": "# Our Library Values\\n\\nWelcome to the Bébé Memorial Library team. We are glad you are here.\\n\\n## Our Core Values\\n\\n### 1. Accessibility First\\nEvery decision we make considers accessibility.\\n\\n### 2. Patience is a Practice\\nWe do not rush patrons. Everyone processes information differently.\\n\\n### 3. Sensory Awareness\\nOur library considers sensory needs.\\n\\n### 4. Celebrating Different Minds\\nNeurodivergence is not a problem to solve - it is a valuable perspective we welcome."}'::jsonb, 10, 'Text only. Clear structure with headings.', 15, 1)
-                """), {"mid": mod1_id})
+                    VALUES (:mid, 'Our Library Values', 'article', cast(:content as jsonb), 10, 'Text only. Clear structure with headings.', 15, 1)
+                """), {"mid": mod1_id, "content": lib_values_content})
 
                 await session.execute(text("""
                     INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
@@ -520,11 +524,11 @@ async def seed_all():
                 learning_courses_added += 1
 
                 # Seed Patron Course - Library Tour
-                await session.execute(text("""
+                await session.execute(text(f"""
                     INSERT INTO courses (title, description, access_level, is_published, estimated_minutes, difficulty, sensory_warning, xp_reward)
                     VALUES (
                         'Library Tour: Getting Started',
-                        'A gentle introduction to using the Bébé Memorial Library. Learn about our services, how to find books, and what resources are available to you.',
+                        'A gentle introduction to using the {settings.library_full_name}. Learn about our services, how to find books, and what resources are available to you.',
                         'patron',
                         true,
                         30,
@@ -545,10 +549,11 @@ async def seed_all():
                 r = await session.execute(text("SELECT id FROM modules WHERE course_id = :cid"), {"cid": patron_course2_id})
                 patron_mod2_id = r.scalar()
 
+                welcome_content = json.dumps({"markdown": f"# Welcome to {settings.library_full_name}\n\nWelcome! We are glad you are here.\n\n## What Is a Library?\n\nA library is:\n- A place to borrow books, audiobooks, movies, and more\n- A quiet space to read or work\n- A source of free programs and resources\n- A welcoming community space\n\n**Everything is free.** You do not pay to borrow materials or use our services."})
                 await session.execute(text("""
                     INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)
-                    VALUES (:mid, 'Welcome to Bébé Memorial Library', 'article', '{"markdown": "# Welcome to Bébé Memorial Library\\n\\nWelcome! We are glad you are here.\\n\\n## What Is a Library?\\n\\nA library is:\\n- A place to borrow books, audiobooks, movies, and more\\n- A quiet space to read or work\\n- A source of free programs and resources\\n- A welcoming community space\\n\\n**Everything is free.** You do not pay to borrow materials or use our services."}'::jsonb, 8, 'Welcoming, calm tone.', 10, 1)
-                """), {"mid": patron_mod2_id})
+                    VALUES (:mid, :title, 'article', cast(:content as jsonb), 8, 'Welcoming, calm tone.', 10, 1)
+                """), {"mid": patron_mod2_id, "title": f"Welcome to {settings.library_full_name}", "content": welcome_content})
 
                 await session.execute(text("""
                     INSERT INTO lessons (module_id, title, lesson_type, content, estimated_minutes, sensory_notes, xp_reward, sort_order)

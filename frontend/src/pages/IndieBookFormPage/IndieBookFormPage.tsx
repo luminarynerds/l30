@@ -24,13 +24,13 @@ export default function IndieBookFormPage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           {t('indieBookForm.signInRequired')}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           {t('indieBookForm.signInToManageBooks')}
         </p>
-        <Link to="/login" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+        <Link to="/login" className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg">
           {t('indieBookForm.signIn')}
         </Link>
       </div>
@@ -41,7 +41,7 @@ export default function IndieBookFormPage(): React.ReactElement {
   if (form.profileLoading || (!form.isNew && form.ebookLoading)) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -50,16 +50,16 @@ export default function IndieBookFormPage(): React.ReactElement {
   if (!form.profile) {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
-        <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-orange/50" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <BookOpen className="w-16 h-16 mx-auto mb-4 text-brand-accent/50" />
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           {t('indieBookForm.becomeAuthorFirst')}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           {t('indieBookForm.becomeAuthorDescription')}
         </p>
         <Link
           to="/indie/author/register"
-          className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg"
+          className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg"
         >
           {t('indieBookForm.createAuthorAccount')}
         </Link>
@@ -72,13 +72,13 @@ export default function IndieBookFormPage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           {t('indieBookForm.verificationPending')}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           {t('indieBookForm.verificationPendingDescription')}
         </p>
-        <Link to="/indie/dashboard" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+        <Link to="/indie/dashboard" className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg">
           {t('indieBookForm.backToDashboard')}
         </Link>
       </div>
@@ -90,13 +90,13 @@ export default function IndieBookFormPage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           {t('indieBookForm.bookNotFound')}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           {t('indieBookForm.bookNotFoundDescription')}
         </p>
-        <Link to="/indie/dashboard" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+        <Link to="/indie/dashboard" className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg">
           {t('indieBookForm.backToDashboard')}
         </Link>
       </div>
@@ -109,16 +109,16 @@ export default function IndieBookFormPage(): React.ReactElement {
       <div className="flex items-center gap-4">
         <Link
           to="/indie/dashboard"
-          className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+          className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <ArrowLeft className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </Link>
         <div className="flex-1">
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             {form.isNew ? t('indieBookForm.addNewBook') : t('indieBookForm.editBook')}
           </h1>
           {!form.isNew && form.ebook && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {t('indieBookForm.statusLabel', { status: form.ebook.submission_status.replace('_', ' ') })}
             </p>
           )}

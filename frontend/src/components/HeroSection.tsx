@@ -50,18 +50,18 @@ const HeroSection: React.FC<HeroSectionProps> = ({
     <section className="relative max-w-5xl mx-auto pt-8 pb-4">
       {/* Editorial hero */}
       <div className="mb-16 motion-safe:animate-hero-fade-up-0">
-        <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-lsc-orange mb-6 motion-safe:animate-hero-fade-up-0">
+        <p className="font-mono text-xs tracking-[0.2em] uppercase text-sage-600 dark:text-brand-accent mb-6 motion-safe:animate-hero-fade-up-0">
           {t('home.hero.tagline')}
         </p>
 
-        <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-lsc-dark dark:text-lsc-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
+        <h1 className="font-serif text-5xl md:text-6xl lg:text-7xl text-brand-dark dark:text-brand-cream leading-[1.1] mb-8 motion-safe:animate-hero-fade-up-1">
           {displayTitle.split('<br/>').map((line, i) => (
             <React.Fragment key={i}>
               {line.split(/(<em>.*?<\/em>)/g).map((segment, j) => {
                 const emMatch = /^<em>(.*?<\/em>)$/.exec(segment)
                 if (emMatch) {
                   return (
-                    <span key={j} className="text-sage-600 dark:text-lsc-orange italic">
+                    <span key={j} className="text-sage-600 dark:text-brand-accent italic">
                       {emMatch[1].replace(/<\/em>$/, '')}
                     </span>
                   )
@@ -75,7 +75,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
 
         <div className="max-w-2xl space-y-4 motion-safe:animate-hero-fade-up-2">
           {subtitleOpening && (
-            <p className="text-xl md:text-2xl font-serif font-bold text-sage-700 dark:text-lsc-orange leading-snug">
+            <p className="text-xl md:text-2xl font-serif font-bold text-sage-700 dark:text-brand-accent leading-snug">
               {subtitleOpening}
             </p>
           )}
@@ -93,18 +93,18 @@ const HeroSection: React.FC<HeroSectionProps> = ({
           <button
             key={item.label}
             onClick={() => navigate(item.link)}
-            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-earth-800/50 border border-earth-200 dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-white dark:hover:bg-earth-800 transition-all duration-300 cursor-pointer"
+            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-earth-800/50 border border-earth-200 dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-brand-accent/40 hover:bg-white dark:hover:bg-earth-800 transition-all duration-300 cursor-pointer"
           >
-            <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
-            <span className="text-sm font-medium text-earth-700 dark:text-earth-200 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream">{item.label}</span>
-            <ArrowRight className="w-3 h-3 text-earth-400 dark:text-earth-500 group-hover:text-sage-600 dark:group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all duration-300" aria-hidden="true" />
+            <item.icon className="w-4 h-4 text-sage-600 dark:text-brand-accent" aria-hidden="true" />
+            <span className="text-sm font-medium text-earth-700 dark:text-earth-200 group-hover:text-brand-dark dark:group-hover:text-brand-cream">{item.label}</span>
+            <ArrowRight className="w-3 h-3 text-earth-400 dark:text-earth-500 group-hover:text-sage-600 dark:group-hover:text-brand-accent group-hover:translate-x-0.5 transition-all duration-300" aria-hidden="true" />
           </button>
         ))}
       </div>
 
       {/* Search */}
       <div className="max-w-2xl motion-safe:animate-hero-fade-up-3">
-        <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="font-serif text-xl md:text-2xl text-brand-dark dark:text-brand-cream mb-4">
           {t('home.hero.searchLabel') || 'Explore our collection'}
         </h2>
         <div className="relative">
@@ -118,7 +118,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <input
               type="search"
               id="search"
-              className="block w-full pl-14 pr-32 py-5 rounded-2xl border border-earth-200 dark:border-earth-700/50 bg-white dark:bg-earth-800/30 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage-500 dark:focus:ring-lsc-orange focus:border-sage-400 dark:focus:border-lsc-orange/50 focus:outline-none transition-all duration-300"
+              className="block w-full pl-14 pr-32 py-5 rounded-2xl border border-earth-200 dark:border-earth-700/50 bg-white dark:bg-earth-800/30 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-sage-500 dark:focus:ring-brand-accent focus:border-sage-400 dark:focus:border-brand-accent/50 focus:outline-none transition-all duration-300"
               placeholder={t('home.hero.searchPlaceholder')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -126,7 +126,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             />
             <button
               onClick={handleSearch}
-              className="absolute right-3 top-3 bottom-3 px-6 bg-sage-500 dark:bg-lsc-orange/90 hover:bg-sage-600 dark:hover:bg-lsc-orange text-white dark:text-lsc-dark rounded-xl font-medium transition-all duration-300 active:scale-95"
+              className="absolute right-3 top-3 bottom-3 px-6 bg-sage-500 dark:bg-brand-accent/90 hover:bg-sage-600 dark:hover:bg-brand-accent text-white dark:text-brand-dark rounded-xl font-medium transition-all duration-300 active:scale-95"
             >
               {t('home.hero.searchButton')}
             </button>
@@ -142,7 +142,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
               <button
                 key={chip.key}
                 onClick={() => navigate(chip.link)}
-                className="text-xs font-medium px-3 py-1.5 rounded-lg bg-sage-50 dark:bg-lsc-orange/10 hover:bg-sage-100 dark:hover:bg-lsc-orange/20 text-sage-600 dark:text-lsc-orange border border-sage-200 dark:border-lsc-orange/10 hover:border-sage-300 dark:hover:border-lsc-orange/25 transition-all duration-300"
+                className="text-xs font-medium px-3 py-1.5 rounded-lg bg-sage-50 dark:bg-brand-accent/10 hover:bg-sage-100 dark:hover:bg-brand-accent/20 text-sage-600 dark:text-brand-accent border border-sage-200 dark:border-brand-accent/10 hover:border-sage-300 dark:hover:border-brand-accent/25 transition-all duration-300"
               >
                 {chip.label}
               </button>

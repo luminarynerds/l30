@@ -126,7 +126,7 @@ export function AudiobookPlayerComponent({
   const completionPercentage = duration ? (currentTime / duration) * 100 : 0
 
   return (
-    <div className="audiobook-player bg-lsc-cream dark:bg-earth-800 rounded-lg p-6 space-y-4 border border-lsc-border dark:border-earth-700">
+    <div className="audiobook-player bg-brand-cream dark:bg-earth-800 rounded-lg p-6 space-y-4 border border-brand-border dark:border-earth-700">
       <audio
         ref={audioRef}
         src={streamUrl}
@@ -146,9 +146,9 @@ export function AudiobookPlayerComponent({
 
       {/* Progress Bar */}
       <div className="space-y-2">
-        <div className="relative h-2 bg-lsc-dark/10 dark:bg-earth-700 rounded-full overflow-hidden">
+        <div className="relative h-2 bg-brand-dark/10 dark:bg-earth-700 rounded-full overflow-hidden">
           <div
-            className="h-full bg-lsc-orange transition-all duration-100"
+            className="h-full bg-brand-accent transition-all duration-100"
             style={{ width: `${completionPercentage}%` }}
           />
         </div>
@@ -164,19 +164,19 @@ export function AudiobookPlayerComponent({
               setCurrentTime(time)
             }
           }}
-          className="w-full h-1 bg-lsc-border dark:bg-earth-700 rounded-lg appearance-none cursor-pointer"
+          className="w-full h-1 bg-brand-border dark:bg-earth-700 rounded-lg appearance-none cursor-pointer"
           style={{
             background: `linear-gradient(to right, var(--accent-orange) 0%, var(--accent-orange) ${completionPercentage}%, var(--border-light) ${completionPercentage}%, var(--border-light) 100%)`,
           }}
         />
-        <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="flex justify-between text-xs text-brand-dark/70 dark:text-brand-cream/70">
           <span>{formatDuration(Math.floor(currentTime))}</span>
           <span>{duration ? formatDuration(Math.floor(duration)) : '--:--'}</span>
         </div>
       </div>
 
       {/* Completion Percentage */}
-      <div className="text-center text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+      <div className="text-center text-sm font-medium text-brand-dark dark:text-brand-cream">
         {Math.round(completionPercentage)}% complete
       </div>
 
@@ -185,16 +185,16 @@ export function AudiobookPlayerComponent({
         {/* Skip Back */}
         <button
           onClick={() => skip(-15)}
-          className="p-2 hover:bg-lsc-dark/10 dark:hover:bg-earth-700 rounded-lg transition-colors"
+          className="p-2 hover:bg-brand-dark/10 dark:hover:bg-earth-700 rounded-lg transition-colors"
           title={t('components.indie.audiobookPlayer.skipSecondsBackShiftLeft')}
         >
-          <SkipBack className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <SkipBack className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </button>
 
         {/* Play/Pause */}
         <button
           onClick={togglePlay}
-          className="p-3 bg-lsc-orange text-white rounded-full hover:bg-lsc-orange/90 transition-colors shadow-md"
+          className="p-3 bg-brand-accent text-white rounded-full hover:bg-brand-accent/90 transition-colors shadow-md"
           title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
         >
           {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
@@ -203,22 +203,22 @@ export function AudiobookPlayerComponent({
         {/* Skip Forward */}
         <button
           onClick={() => skip(15)}
-          className="p-2 hover:bg-lsc-dark/10 dark:hover:bg-earth-700 rounded-lg transition-colors"
+          className="p-2 hover:bg-brand-dark/10 dark:hover:bg-earth-700 rounded-lg transition-colors"
           title={t('components.indie.audiobookPlayer.skipSecondsForwardShiftRight')}
         >
-          <SkipForward className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <SkipForward className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </button>
       </div>
 
       {/* Settings */}
-      <div className="flex items-center justify-between gap-4 pt-2 border-t border-lsc-border dark:border-earth-700">
+      <div className="flex items-center justify-between gap-4 pt-2 border-t border-brand-border dark:border-earth-700">
         {/* Speed Control */}
         <div className="flex items-center gap-2">
-          <Settings2 className="w-4 h-4 text-lsc-dark dark:text-lsc-cream" />
+          <Settings2 className="w-4 h-4 text-brand-dark dark:text-brand-cream" />
           <select
             value={playbackRate}
             onChange={(e) => handlePlaybackRateChange(parseFloat(e.target.value))}
-            className="text-sm px-2 py-1 rounded bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream"
+            className="text-sm px-2 py-1 rounded bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream"
           >
             <option value="0.5">0.5x</option>
             <option value="0.75">0.75x</option>
@@ -233,10 +233,10 @@ export function AudiobookPlayerComponent({
         <div className="flex items-center gap-2">
           <button
             onClick={toggleMute}
-            className="p-1 hover:bg-lsc-dark/10 dark:hover:bg-earth-700 rounded transition-colors"
+            className="p-1 hover:bg-brand-dark/10 dark:hover:bg-earth-700 rounded transition-colors"
             title={isMuted ? 'Unmute' : 'Mute'}
           >
-            <Volume2 className={`w-4 h-4 ${isMuted ? 'opacity-50' : 'text-lsc-dark dark:text-lsc-cream'}`} />
+            <Volume2 className={`w-4 h-4 ${isMuted ? 'opacity-50' : 'text-brand-dark dark:text-brand-cream'}`} />
           </button>
           <input
             type="range"
@@ -245,7 +245,7 @@ export function AudiobookPlayerComponent({
             step="0.1"
             value={isMuted ? 0 : volume}
             onChange={handleVolumeChange}
-            className="w-20 h-1 bg-lsc-border dark:bg-earth-700 rounded-lg appearance-none cursor-pointer"
+            className="w-20 h-1 bg-brand-border dark:bg-earth-700 rounded-lg appearance-none cursor-pointer"
           />
         </div>
 
@@ -259,7 +259,7 @@ export function AudiobookPlayerComponent({
                 setCurrentTime(time)
               }
             }}
-            className="text-sm px-2 py-1 rounded bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream"
+            className="text-sm px-2 py-1 rounded bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream"
           >
             <option value="">Chapters</option>
             {chapters.map((ch, i) => (

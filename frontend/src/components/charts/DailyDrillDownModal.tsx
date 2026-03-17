@@ -86,25 +86,25 @@ export default function DailyDrillDownModal({
       onClick={onClose}
     >
       <div
-        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+        className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
+        <div className="flex items-center justify-between p-6 border-b border-brand-border dark:border-earth-700">
           <div>
-            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               Daily Activity Details
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               {formatDate(date)}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+            <X className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
           </button>
         </div>
 
@@ -112,7 +112,7 @@ export default function DailyDrillDownModal({
         <div className="flex-1 min-h-0 overflow-y-auto p-6">
           {isLoading ? (
             <div className="flex items-center justify-center h-64">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center h-64 text-red-600 dark:text-red-400">
@@ -123,36 +123,36 @@ export default function DailyDrillDownModal({
             <div className="space-y-6">
               {/* Summary Stats */}
               <div className="grid grid-cols-3 gap-4">
-                <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4">
+                <div className="bg-brand-cream dark:bg-earth-700 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <BookOpen className="w-5 h-5 text-lsc-orange" />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <BookOpen className="w-5 h-5 text-brand-accent" />
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Checkouts
                     </span>
                   </div>
-                  <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                     {data.checkouts.length}
                   </p>
                 </div>
-                <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4">
+                <div className="bg-brand-cream dark:bg-earth-700 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <RotateCcw className="w-5 h-5 text-lsc-orange" />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <RotateCcw className="w-5 h-5 text-brand-accent" />
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Returns
                     </span>
                   </div>
-                  <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                     {data.returns.length}
                   </p>
                 </div>
-                <div className="bg-lsc-cream dark:bg-earth-700 rounded-xl p-4">
+                <div className="bg-brand-cream dark:bg-earth-700 rounded-xl p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <User className="w-5 h-5 text-lsc-orange" />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <User className="w-5 h-5 text-brand-accent" />
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Active Patrons
                     </span>
                   </div>
-                  <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                     {data.patron_count}
                   </p>
                 </div>
@@ -160,8 +160,8 @@ export default function DailyDrillDownModal({
 
               {/* Checkouts List */}
               <div>
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-lsc-orange" />
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-brand-accent" />
                   Items Checked Out
                 </h3>
                 {data.checkouts.length > 0 ? (
@@ -169,27 +169,27 @@ export default function DailyDrillDownModal({
                     {data.checkouts.map((checkout) => (
                       <div
                         key={checkout.checkout_id}
-                        className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-4 flex items-start justify-between gap-4"
+                        className="bg-brand-cream dark:bg-earth-700 rounded-lg p-4 flex items-start justify-between gap-4"
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream truncate">
                             {checkout.item_title}
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                             by {checkout.item_author}
                           </p>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                             Patron: {checkout.patron_name}
                           </p>
                         </div>
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+                        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70 whitespace-nowrap">
                           {formatTime(checkout.checked_out_at)}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">
+                  <p className="text-brand-dark/70 dark:text-brand-cream/70 text-center py-8">
                     No checkouts on this day
                   </p>
                 )}
@@ -197,8 +197,8 @@ export default function DailyDrillDownModal({
 
               {/* Returns List */}
               <div>
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-                  <RotateCcw className="w-5 h-5 text-lsc-orange" />
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
+                  <RotateCcw className="w-5 h-5 text-brand-accent" />
                   Items Returned
                 </h3>
                 {data.returns.length > 0 ? (
@@ -206,27 +206,27 @@ export default function DailyDrillDownModal({
                     {data.returns.map((returnItem) => (
                       <div
                         key={returnItem.checkout_id}
-                        className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-4 flex items-start justify-between gap-4"
+                        className="bg-brand-cream dark:bg-earth-700 rounded-lg p-4 flex items-start justify-between gap-4"
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream truncate">
                             {returnItem.item_title}
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                             by {returnItem.item_author}
                           </p>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                             Patron: {returnItem.patron_name}
                           </p>
                         </div>
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+                        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70 whitespace-nowrap">
                           {formatTime(returnItem.returned_at)}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">
+                  <p className="text-brand-dark/70 dark:text-brand-cream/70 text-center py-8">
                     No returns on this day
                   </p>
                 )}
@@ -236,10 +236,10 @@ export default function DailyDrillDownModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-lsc-border dark:border-earth-700 p-4 flex justify-end">
+        <div className="border-t border-brand-border dark:border-earth-700 p-4 flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+            className="px-6 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
           >
             Close
           </button>

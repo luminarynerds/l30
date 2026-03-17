@@ -300,19 +300,19 @@ export default function BulkOperationsPanel<T = unknown>({
         {/* Select All Checkbox */}
         <button
           onClick={handleSelectAll}
-          className="flex items-center gap-2 p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+          className="flex items-center gap-2 p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors"
           aria-label={isAllSelected ? 'Deselect all' : 'Select all'}
         >
           <CheckboxIcon
             className={`w-5 h-5 ${
               isAllSelected || isSomeSelected
-                ? 'text-lsc-orange dark:text-lsc-orange-light'
-                : 'text-lsc-dark/40 dark:text-lsc-cream/70'
+                ? 'text-brand-accent dark:text-brand-accent-light'
+                : 'text-brand-dark/40 dark:text-brand-cream/70'
             }`}
             aria-hidden="true"
           />
           {!compact && (
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {isAllSelected ? 'Deselect all' : 'Select all'}
             </span>
           )}
@@ -320,16 +320,16 @@ export default function BulkOperationsPanel<T = unknown>({
 
         {/* Selection Info */}
         {showSelectionBadge && selectedCount > 0 && (
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-full">
-            <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-full">
+            <span className="text-sm font-medium text-brand-accent dark:text-brand-accent-light">
               {selectedCount} selected
             </span>
             <button
               onClick={handleClearSelection}
-              className="p-0.5 rounded hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 transition-colors"
+              className="p-0.5 rounded hover:bg-brand-accent/20 dark:hover:bg-brand-accent/30 transition-colors"
               aria-label="Clear selection"
             >
-              <X className="w-3.5 h-3.5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <X className="w-3.5 h-3.5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -338,7 +338,7 @@ export default function BulkOperationsPanel<T = unknown>({
         {pageItemIds && pageItemIds.length > 0 && !compact && (
           <button
             onClick={handleSelectPage}
-            className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+            className="text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
           >
             Select this page
           </button>
@@ -356,7 +356,7 @@ export default function BulkOperationsPanel<T = unknown>({
               disabled={isExecuting}
               className={`flex items-center gap-2 px-4 py-2 ${
                 compact ? 'text-sm' : ''
-              } bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors`}
+              } bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl font-medium transition-colors`}
               aria-expanded={isDropdownOpen}
               aria-haspopup="menu"
             >
@@ -378,7 +378,7 @@ export default function BulkOperationsPanel<T = unknown>({
               <div
                 role="menu"
                 aria-label="Bulk actions"
-                className="absolute right-0 top-full mt-2 w-64 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 py-2 z-50"
+                className="absolute right-0 top-full mt-2 w-64 bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg border border-brand-border dark:border-earth-700 py-2 z-50"
               >
                 {actions.map((action) => {
                   const enabled = isActionEnabled(action)
@@ -395,7 +395,7 @@ export default function BulkOperationsPanel<T = unknown>({
                             ? 'hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20'
                             : action.variant === 'warning'
                             ? 'hover:bg-amber-50 dark:bg-amber-900/20 dark:hover:bg-amber-900/20'
-                            : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown/50'
+                            : 'hover:bg-brand-cream dark:hover:bg-brand-surface/50'
                           : 'opacity-50 cursor-not-allowed'
                       }`}
                       title={!enabled && action.disabledReason ? action.disabledReason : undefined}
@@ -407,7 +407,7 @@ export default function BulkOperationsPanel<T = unknown>({
                               ? 'text-red-500 dark:text-red-400'
                               : action.variant === 'warning'
                               ? 'text-amber-500 dark:text-amber-400'
-                              : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                              : 'text-brand-dark/70 dark:text-brand-cream/70'
                           }`}
                           aria-hidden="true"
                         >
@@ -421,13 +421,13 @@ export default function BulkOperationsPanel<T = unknown>({
                               ? 'text-red-600 dark:text-red-400'
                               : action.variant === 'warning'
                               ? 'text-amber-600 dark:text-amber-400'
-                              : 'text-lsc-dark dark:text-lsc-cream'
+                              : 'text-brand-dark dark:text-brand-cream'
                           }`}
                         >
                           {action.label}
                         </p>
                         {action.description && (
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+                          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
                             {action.description}
                           </p>
                         )}
@@ -445,20 +445,20 @@ export default function BulkOperationsPanel<T = unknown>({
       {currentProgress.status === 'processing' && (
         <div className="mt-4 p-4 bg-earth-50 dark:bg-earth-800/20 rounded-xl">
           <div className="flex items-center gap-3">
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light">
+              <p className="text-sm font-medium text-earth-800 dark:text-brand-accent-light">
                 {currentProgress.message || 'Processing...'}
               </p>
               <div className="mt-2 w-full bg-earth-200 dark:bg-earth-800 rounded-full h-2">
                 <div
-                  className="bg-lsc-orange dark:bg-earth-400 h-2 rounded-full transition-all duration-300"
+                  className="bg-brand-accent dark:bg-earth-400 h-2 rounded-full transition-all duration-300"
                   style={{
                     width: `${currentProgress.total > 0 ? (currentProgress.current / currentProgress.total) * 100 : 0}%`,
                   }}
                 />
               </div>
-              <p className="mt-1 text-xs text-lsc-orange dark:text-lsc-orange-light">
+              <p className="mt-1 text-xs text-brand-accent dark:text-brand-accent-light">
                 {currentProgress.current} of {currentProgress.total}
               </p>
             </div>
@@ -548,7 +548,7 @@ export default function BulkOperationsPanel<T = unknown>({
             aria-modal="true"
             aria-labelledby="confirm-title"
             aria-describedby="confirm-description"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
+            className="relative bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-start gap-4">
               <div
@@ -566,7 +566,7 @@ export default function BulkOperationsPanel<T = unknown>({
                       ? 'text-red-600 dark:text-red-400'
                       : confirmAction.variant === 'warning'
                       ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-lsc-orange dark:text-lsc-orange-light'
+                      : 'text-brand-accent dark:text-brand-accent-light'
                   }`}
                   aria-hidden="true"
                 />
@@ -574,20 +574,20 @@ export default function BulkOperationsPanel<T = unknown>({
               <div className="flex-1">
                 <h3
                   id="confirm-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="text-lg font-bold text-brand-dark dark:text-brand-cream"
                 >
                   Confirm {confirmAction.label}
                 </h3>
                 <p
                   id="confirm-description"
-                  className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+                  className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70"
                 >
                   {getConfirmMessage(confirmAction)}
                 </p>
                 <div className="mt-4 flex gap-3">
                   <button
                     onClick={() => setConfirmAction(null)}
-                    className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                    className="flex-1 px-4 py-2.5 bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream rounded-xl font-medium transition-colors"
                   >
                     Cancel
                   </button>
@@ -598,7 +598,7 @@ export default function BulkOperationsPanel<T = unknown>({
                         ? 'bg-red-600 hover:bg-red-700 text-white'
                         : confirmAction.variant === 'warning'
                         ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                        : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                        : 'bg-brand-accent hover:bg-brand-accent/90 text-white'
                     }`}
                   >
                     {confirmAction.label}

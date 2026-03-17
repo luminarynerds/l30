@@ -1,6 +1,6 @@
 # Form Validation Improvements Report
 
-**Project:** Little Schitt Creek Library - Polish UI/UX Branch
+**Project:** your library - Polish UI/UX Branch
 **Date:** February 13, 2026
 **Focus Area:** Form Validation Feedback and Error Messaging
 

@@ -73,7 +73,7 @@ const MobileMoreMenu = ({
             role="dialog"
             aria-modal="true"
             aria-label="More menu"
-            className="fixed bottom-0 left-0 right-0 bg-white dark:bg-lsc-dark rounded-t-2xl shadow-lg z-50 p-4"
+            className="fixed bottom-0 left-0 right-0 bg-white dark:bg-brand-dark rounded-t-2xl shadow-lg z-50 p-4"
             data-testid="menu-dialog"
           >
             <div className="flex justify-between items-center mb-4">
@@ -92,7 +92,7 @@ const MobileMoreMenu = ({
                 <li>
                   <a
                     href="/account"
-                    className="flex items-center p-3 min-h-[44px] rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                    className="flex items-center p-3 min-h-[44px] rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface"
                   >
                     Account
                   </a>
@@ -100,7 +100,7 @@ const MobileMoreMenu = ({
                 <li>
                   <a
                     href="/saved"
-                    className="flex items-center p-3 min-h-[44px] rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                    className="flex items-center p-3 min-h-[44px] rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface"
                   >
                     Saved Items
                   </a>
@@ -108,7 +108,7 @@ const MobileMoreMenu = ({
                 <li>
                   <a
                     href="/settings"
-                    className="flex items-center p-3 min-h-[44px] rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                    className="flex items-center p-3 min-h-[44px] rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface"
                   >
                     Settings
                   </a>
@@ -116,7 +116,7 @@ const MobileMoreMenu = ({
                 <li>
                   <a
                     href="/help"
-                    className="flex items-center p-3 min-h-[44px] rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                    className="flex items-center p-3 min-h-[44px] rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface"
                   >
                     Help
                   </a>
@@ -559,7 +559,7 @@ describe('MobileMoreMenu Component', () => {
 
       const links = screen.getAllByRole('link')
       links.forEach(link => {
-        expect(link).toHaveClass('hover:bg-lsc-cream')
+        expect(link).toHaveClass('hover:bg-brand-cream')
       })
     })
   })
@@ -625,7 +625,7 @@ describe('MobileMoreMenu Component', () => {
       await user.click(screen.getByRole('button', { name: 'Open more menu' }))
 
       const dialog = screen.getByRole('dialog')
-      expect(dialog.className).toContain('dark:bg-lsc-dark')
+      expect(dialog.className).toContain('dark:bg-brand-dark')
     })
 
     it('menu items have dark mode hover states', async () => {
@@ -636,7 +636,7 @@ describe('MobileMoreMenu Component', () => {
 
       const links = screen.getAllByRole('link')
       links.forEach(link => {
-        expect(link.className).toContain('dark:hover:bg-lsc-brown')
+        expect(link.className).toContain('dark:hover:bg-brand-surface')
       })
     })
   })

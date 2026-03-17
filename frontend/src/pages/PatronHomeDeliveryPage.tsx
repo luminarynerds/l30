@@ -98,7 +98,7 @@ function statusBadge(status: string): string {
     case 'waitlisted':
     case 'paused':
     case 'packed':
-      return `${base} bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light`
+      return `${base} bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light`
     case 'out_for_delivery':
       return `${base} bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300`
     default:
@@ -211,8 +211,8 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
       <div className="min-h-screen bg-cream dark:bg-earth-900 flex items-center justify-center px-4">
         <div className="text-center">
           <Truck className="w-12 h-12 text-sage mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Home Delivery Service</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">{t('patronHomeDelivery.pleaseSignInToAccess')}</p>
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">Home Delivery Service</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-2">{t('patronHomeDelivery.pleaseSignInToAccess')}</p>
         </div>
       </div>
     )
@@ -233,11 +233,11 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
             <Truck className="w-8 h-8 text-sage" />
-            <h1 className="text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl md:text-3xl font-bold text-brand-dark dark:text-brand-cream">
               Home Delivery Service
             </h1>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             Library materials delivered to your door. Apply, manage your enrollment, and track deliveries.
           </p>
         </div>
@@ -259,8 +259,8 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
                   activeTab === tab.id
                     ? 'border-sage text-sage dark:text-sage'
                     : disabled
-                      ? 'border-transparent text-lsc-dark/30 dark:text-lsc-cream/30 cursor-not-allowed'
-                      : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-sage hover:border-sage/50'
+                      ? 'border-transparent text-brand-dark/30 dark:text-brand-cream/30 cursor-not-allowed'
+                      : 'border-transparent text-brand-dark/60 dark:text-brand-cream/60 hover:text-sage hover:border-sage/50'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -327,8 +327,8 @@ function ApplyTab({
     return (
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6 text-center">
         <CheckCircle2 className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-3" />
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">You are enrolled!</h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+        <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-2">You are enrolled!</h2>
+        <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-4">
           Your home delivery service is active. Manage your enrollment and track deliveries from the tabs above.
         </p>
         <button
@@ -379,25 +379,25 @@ function ApplicationStatus({
   return (
     <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Application Status</h2>
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Application Status</h2>
         <span className={statusBadge(s)}>{formatStatus(s)}</span>
       </div>
       <dl className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <div>
-          <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Submitted</dt>
-          <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(application.submitted_at)}</dd>
+          <dt className="text-brand-dark/60 dark:text-brand-cream/60">Submitted</dt>
+          <dd className="font-medium text-brand-dark dark:text-brand-cream">{formatDate(application.submitted_at)}</dd>
         </div>
         <div>
-          <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Delivery Address</dt>
-          <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{application.delivery_address}</dd>
+          <dt className="text-brand-dark/60 dark:text-brand-cream/60">Delivery Address</dt>
+          <dd className="font-medium text-brand-dark dark:text-brand-cream">{application.delivery_address}</dd>
         </div>
         <div>
-          <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Preferred Frequency</dt>
-          <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{formatStatus(application.preferred_frequency)}</dd>
+          <dt className="text-brand-dark/60 dark:text-brand-cream/60">Preferred Frequency</dt>
+          <dd className="font-medium text-brand-dark dark:text-brand-cream">{formatStatus(application.preferred_frequency)}</dd>
         </div>
         <div>
-          <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Reason</dt>
-          <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{application.reason}</dd>
+          <dt className="text-brand-dark/60 dark:text-brand-cream/60">Reason</dt>
+          <dd className="font-medium text-brand-dark dark:text-brand-cream">{application.reason}</dd>
         </div>
       </dl>
 
@@ -424,7 +424,7 @@ function ApplicationStatus({
       )}
 
       {s === 'waitlisted' && (
-        <div className="mt-4 flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light">
+        <div className="mt-4 flex items-center gap-2 text-sm text-brand-accent dark:text-brand-accent-light">
           <AlertCircle className="w-4 h-4" />
           <span>{t('patronHomeDelivery.youAreOnTheWaitlist')}</span>
         </div>
@@ -447,8 +447,8 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
   const [altPhone, setAltPhone] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  const inputCls = 'w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]'
-  const labelCls = 'block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1'
+  const inputCls = 'w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]'
+  const labelCls = 'block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1'
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -480,8 +480,8 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
 
   return (
     <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-      <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{t('patronHomeDelivery.applyForHomeDelivery')}</h2>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
+      <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-1">{t('patronHomeDelivery.applyForHomeDelivery')}</h2>
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-6">
         Home delivery is available to patrons who are homebound or have difficulty visiting the library.
       </p>
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -537,12 +537,12 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
             onChange={e => setMedicalDoc(e.target.checked)}
             className="mt-1 w-4 h-4 rounded border-sage/30 text-sage focus:ring-sage"
           />
-          <label htmlFor="app-medical" className="text-sm text-lsc-dark dark:text-lsc-cream">
+          <label htmlFor="app-medical" className="text-sm text-brand-dark dark:text-brand-cream">
             I have medical documentation supporting my need for home delivery
           </label>
         </div>
         <fieldset className="border border-sage/20 dark:border-earth-600 rounded-lg p-4">
-          <legend className="text-sm font-medium text-lsc-dark dark:text-lsc-cream px-2">Alternate Contact (optional)</legend>
+          <legend className="text-sm font-medium text-brand-dark dark:text-brand-cream px-2">Alternate Contact (optional)</legend>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="app-alt-name" className={labelCls}>Name</label>
@@ -590,7 +590,7 @@ function EnrollmentTab({
   const [pauseReason, setPauseReason] = useState('')
   const [showPauseForm, setShowPauseForm] = useState(false)
 
-  const inputCls = 'w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]'
+  const inputCls = 'w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]'
 
   async function handleSave() {
     setSaving(true)
@@ -647,12 +647,12 @@ function EnrollmentTab({
       {/* Status card */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Enrollment Details</h2>
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Enrollment Details</h2>
           <span className={statusBadge(enrollment.status)}>{formatStatus(enrollment.status)}</span>
         </div>
 
         {enrollment.status === 'paused' && enrollment.pause_reason && (
-          <div className="mb-4 rounded-lg bg-earth-50 dark:bg-earth-800/20 p-3 text-sm text-earth-800 dark:text-lsc-orange-light">
+          <div className="mb-4 rounded-lg bg-earth-50 dark:bg-earth-800/20 p-3 text-sm text-earth-800 dark:text-brand-accent-light">
             Paused: {enrollment.pause_reason}
             {enrollment.pause_until && ` (until ${formatDate(enrollment.pause_until)})`}
           </div>
@@ -662,15 +662,15 @@ function EnrollmentTab({
           <div className="flex items-start gap-2">
             <MapPin className="w-4 h-4 text-sage mt-0.5 shrink-0" />
             <div>
-              <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Delivery Address</dt>
-              <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{enrollment.delivery_address}</dd>
+              <dt className="text-brand-dark/60 dark:text-brand-cream/60">Delivery Address</dt>
+              <dd className="font-medium text-brand-dark dark:text-brand-cream">{enrollment.delivery_address}</dd>
             </div>
           </div>
           <div className="flex items-start gap-2">
             <Phone className="w-4 h-4 text-sage mt-0.5 shrink-0" />
             <div>
-              <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Contact Phone</dt>
-              <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{editing
+              <dt className="text-brand-dark/60 dark:text-brand-cream/60">Contact Phone</dt>
+              <dd className="font-medium text-brand-dark dark:text-brand-cream">{editing
                 ? <input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)} className={inputCls} />
                 : enrollment.contact_phone
               }</dd>
@@ -679,16 +679,16 @@ function EnrollmentTab({
           <div className="flex items-start gap-2">
             <CalendarDays className="w-4 h-4 text-sage mt-0.5 shrink-0" />
             <div>
-              <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Frequency</dt>
-              <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{formatStatus(enrollment.delivery_frequency)}</dd>
+              <dt className="text-brand-dark/60 dark:text-brand-cream/60">Frequency</dt>
+              <dd className="font-medium text-brand-dark dark:text-brand-cream">{formatStatus(enrollment.delivery_frequency)}</dd>
             </div>
           </div>
           {enrollment.assigned_volunteer_name && (
             <div className="flex items-start gap-2">
               <User className="w-4 h-4 text-sage mt-0.5 shrink-0" />
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Volunteer</dt>
-                <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{enrollment.assigned_volunteer_name}</dd>
+                <dt className="text-brand-dark/60 dark:text-brand-cream/60">Volunteer</dt>
+                <dd className="font-medium text-brand-dark dark:text-brand-cream">{enrollment.assigned_volunteer_name}</dd>
               </div>
             </div>
           )}
@@ -696,16 +696,16 @@ function EnrollmentTab({
             <div className="flex items-start gap-2">
               <Truck className="w-4 h-4 text-sage mt-0.5 shrink-0" />
               <div>
-                <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Next Delivery</dt>
-                <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(enrollment.next_scheduled_delivery)}</dd>
+                <dt className="text-brand-dark/60 dark:text-brand-cream/60">Next Delivery</dt>
+                <dd className="font-medium text-brand-dark dark:text-brand-cream">{formatDate(enrollment.next_scheduled_delivery)}</dd>
               </div>
             </div>
           )}
           <div className="flex items-start gap-2">
             <Package className="w-4 h-4 text-sage mt-0.5 shrink-0" />
             <div>
-              <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Total Deliveries</dt>
-              <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{enrollment.total_deliveries}</dd>
+              <dt className="text-brand-dark/60 dark:text-brand-cream/60">Total Deliveries</dt>
+              <dd className="font-medium text-brand-dark dark:text-brand-cream">{enrollment.total_deliveries}</dd>
             </div>
           </div>
         </dl>
@@ -714,7 +714,7 @@ function EnrollmentTab({
         {editing && (
           <div className="mt-6 space-y-4 border-t border-sage/20 dark:border-earth-600 pt-4">
             <div>
-              <label htmlFor="enr-instructions" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Delivery Instructions</label>
+              <label htmlFor="enr-instructions" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Delivery Instructions</label>
               <textarea
                 id="enr-instructions"
                 value={instructions}
@@ -725,18 +725,18 @@ function EnrollmentTab({
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="enr-day" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Preferred Day</label>
+                <label htmlFor="enr-day" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Preferred Day</label>
                 <select id="enr-day" value={prefDay} onChange={e => setPrefDay(e.target.value)} className={inputCls}>
                   <option value="">No preference</option>
                   {DAY_OPTIONS.map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="enr-time-start" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Earliest Time</label>
+                <label htmlFor="enr-time-start" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Earliest Time</label>
                 <input id="enr-time-start" type="time" value={prefTimeStart} onChange={e => setPrefTimeStart(e.target.value)} className={inputCls} />
               </div>
               <div>
-                <label htmlFor="enr-time-end" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Latest Time</label>
+                <label htmlFor="enr-time-end" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Latest Time</label>
                 <input id="enr-time-end" type="time" value={prefTimeEnd} onChange={e => setPrefTimeEnd(e.target.value)} className={inputCls} />
               </div>
             </div>
@@ -758,7 +758,7 @@ function EnrollmentTab({
               </button>
               <button
                 onClick={() => setEditing(false)}
-                className="border border-sage/30 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg font-medium hover:bg-sage/10 transition-colors min-h-[44px]"
+                className="border border-sage/30 dark:border-earth-600 text-brand-dark dark:text-brand-cream px-4 py-2 rounded-lg font-medium hover:bg-sage/10 transition-colors min-h-[44px]"
                 aria-label="Cancel editing"
               >
                 Cancel
@@ -767,7 +767,7 @@ function EnrollmentTab({
           ) : (
             <button
               onClick={() => setEditing(true)}
-              className="border border-sage/30 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg font-medium hover:bg-sage/10 transition-colors min-h-[44px] flex items-center gap-2"
+              className="border border-sage/30 dark:border-earth-600 text-brand-dark dark:text-brand-cream px-4 py-2 rounded-lg font-medium hover:bg-sage/10 transition-colors min-h-[44px] flex items-center gap-2"
               aria-label="Edit enrollment details"
             >
               <Pencil className="w-4 h-4" /> Edit Details
@@ -782,26 +782,26 @@ function EnrollmentTab({
                   value={pauseReason}
                   onChange={e => setPauseReason(e.target.value)}
                   placeholder="Reason (optional)"
-                  className="px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm min-h-[44px]"
+                  className="px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm min-h-[44px]"
                   aria-label={t('patronHomeDelivery.reasonForPausingDeliveries')}
                 />
                 <button
                   onClick={handlePause}
                   disabled={saving}
-                  className="bg-lsc-orange text-white px-4 py-2 rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 min-h-[44px] flex items-center gap-2"
+                  className="bg-brand-accent text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-accent/90 transition-colors disabled:opacity-50 min-h-[44px] flex items-center gap-2"
                   aria-label="Confirm pause deliveries"
                 >
                   {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Pause className="w-4 h-4" />}
                   Pause
                 </button>
-                <button onClick={() => setShowPauseForm(false)} className="text-lsc-dark/60 dark:text-lsc-cream/60 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label="Cancel pause">
+                <button onClick={() => setShowPauseForm(false)} className="text-brand-dark/60 dark:text-brand-cream/60 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label="Cancel pause">
                   <X className="w-4 h-4" />
                 </button>
               </div>
             ) : (
               <button
                 onClick={() => setShowPauseForm(true)}
-                className="bg-lsc-orange text-white px-4 py-2 rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors min-h-[44px] flex items-center gap-2"
+                className="bg-brand-accent text-white px-4 py-2 rounded-lg font-medium hover:bg-brand-accent/90 transition-colors min-h-[44px] flex items-center gap-2"
                 aria-label="Pause deliveries"
               >
                 <Pause className="w-4 h-4" /> Pause Deliveries
@@ -873,7 +873,7 @@ function DeliveriesTab() {
     return (
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-8 text-center">
         <Truck className="w-12 h-12 text-sage/40 mx-auto mb-3" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('patronHomeDelivery.noDeliveriesYetYourFirst')}</p>
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('patronHomeDelivery.noDeliveriesYetYourFirst')}</p>
       </div>
     )
   }
@@ -883,7 +883,7 @@ function DeliveriesTab() {
       {/* Upcoming */}
       {upcomingList.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Upcoming Deliveries</h2>
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-3">Upcoming Deliveries</h2>
           <div className="space-y-3">
             {upcomingList.map(d => (
               <div key={d.id} className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-4">
@@ -891,12 +891,12 @@ function DeliveriesTab() {
                   <div className="flex items-center gap-3">
                     <CalendarDays className="w-5 h-5 text-sage" />
                     <div>
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(d.scheduled_date)}</p>
-                      {d.time_window && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{d.time_window}</p>}
+                      <p className="font-medium text-brand-dark dark:text-brand-cream">{formatDate(d.scheduled_date)}</p>
+                      {d.time_window && <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">{d.time_window}</p>}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{d.items_count} item{d.items_count !== 1 ? 's' : ''}</span>
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{d.items_count} item{d.items_count !== 1 ? 's' : ''}</span>
                     <span className={statusBadge(d.status)}>{formatStatus(d.status)}</span>
                   </div>
                 </div>
@@ -915,7 +915,7 @@ function DeliveriesTab() {
       {/* Past */}
       {pastDeliveries.length > 0 && (
         <section>
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Past Deliveries</h2>
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-3">Past Deliveries</h2>
           <div className="space-y-3">
             {pastDeliveries.map(d => (
               <div key={d.id} className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800">
@@ -928,8 +928,8 @@ function DeliveriesTab() {
                   <div className="flex items-center gap-3">
                     <Package className="w-5 h-5 text-sage shrink-0" />
                     <div>
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">{formatDate(d.scheduled_date)}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                      <p className="font-medium text-brand-dark dark:text-brand-cream">{formatDate(d.scheduled_date)}</p>
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">
                         {d.items_count} item{d.items_count !== 1 ? 's' : ''}
                         {d.items_delivered > 0 && ` delivered`}
                       </p>
@@ -937,7 +937,7 @@ function DeliveriesTab() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={statusBadge(d.status)}>{formatStatus(d.status)}</span>
-                    {expandedId === d.id ? <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />}
+                    {expandedId === d.id ? <ChevronUp className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" /> : <ChevronDown className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />}
                   </div>
                 </button>
                 {expandedId === d.id && (
@@ -947,10 +947,10 @@ function DeliveriesTab() {
                     {/* Items */}
                     {d.items && d.items.length > 0 && (
                       <div>
-                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Items</p>
+                        <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Items</p>
                         <ul className="space-y-1">
                           {d.items.map(item => (
-                            <li key={item.id} className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 flex items-center gap-2">
+                            <li key={item.id} className="text-sm text-brand-dark/80 dark:text-brand-cream/80 flex items-center gap-2">
                               <span className="w-1.5 h-1.5 rounded-full bg-sage shrink-0" />
                               {item.item_title}{item.item_author && ` by ${item.item_author}`}
                             </li>
@@ -962,14 +962,14 @@ function DeliveriesTab() {
                     {d.status === 'delivered' && !d.has_feedback && feedbackDeliveryId !== d.id && (
                       <button
                         onClick={() => setFeedbackDeliveryId(d.id)}
-                        className="bg-lsc-orange text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors min-h-[44px] flex items-center gap-2"
+                        className="bg-brand-accent text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-accent/90 transition-colors min-h-[44px] flex items-center gap-2"
                         aria-label={`Leave feedback for delivery on ${formatDate(d.scheduled_date)}`}
                       >
                         <Star className="w-4 h-4" /> Leave Feedback
                       </button>
                     )}
                     {d.has_feedback && d.feedback && (
-                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
+                      <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70 flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />
                         Feedback submitted ({d.feedback.overall_rating}/5 stars)
                       </div>
@@ -1017,7 +1017,7 @@ function DeliveryTimeline({ delivery }: { delivery: Delivery }) {
         <div key={step.label} className="flex items-center gap-1 shrink-0">
           <div className="flex flex-col items-center">
             <div className={`w-3 h-3 rounded-full ${step.done ? 'bg-sage' : 'bg-gray-300 dark:bg-earth-600'}`} />
-            <span className={`text-[10px] mt-1 whitespace-nowrap ${step.done ? 'text-sage font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/40'}`}>
+            <span className={`text-[10px] mt-1 whitespace-nowrap ${step.done ? 'text-sage font-medium' : 'text-brand-dark/40 dark:text-brand-cream/40'}`}>
               {step.label}
             </span>
           </div>
@@ -1068,16 +1068,16 @@ function FeedbackForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-3 border border-sage/20 dark:border-earth-600 rounded-lg p-4 bg-white dark:bg-earth-900/50">
       <div>
-        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Overall Rating *</label>
+        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Overall Rating *</label>
         <StarRating value={rating} onChange={setRating} />
       </div>
       <div>
-        <label htmlFor={`fb-comments-${deliveryId}`} className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Comments (optional)</label>
+        <label htmlFor={`fb-comments-${deliveryId}`} className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Comments (optional)</label>
         <textarea
           id={`fb-comments-${deliveryId}`}
           value={comments}
           onChange={e => setComments(e.target.value)}
-          className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream min-h-[60px]"
+          className="w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream min-h-[60px]"
           placeholder={t('patronHomeDelivery.tellUsAboutYourExperience')}
         />
       </div>
@@ -1094,7 +1094,7 @@ function FeedbackForm({
         <button
           type="button"
           onClick={onCancel}
-          className="border border-sage/30 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg text-sm font-medium hover:bg-sage/10 transition-colors min-h-[44px]"
+          className="border border-sage/30 dark:border-earth-600 text-brand-dark dark:text-brand-cream px-4 py-2 rounded-lg text-sm font-medium hover:bg-sage/10 transition-colors min-h-[44px]"
           aria-label="Cancel feedback"
         >
           Cancel
@@ -1123,7 +1123,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
   const [notes, setNotes] = useState(prefs?.notes || '')
   const [saving, setSaving] = useState(false)
 
-  const inputCls = 'w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]'
+  const inputCls = 'w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]'
 
   function toggleGenre(genre: string, list: string[], setter: (v: string[]) => void) {
     setter(list.includes(genre) ? list.filter(g => g !== genre) : [...list, genre])
@@ -1164,8 +1164,8 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
     <form onSubmit={handleSave} className="space-y-6">
       {/* Preferred Genres */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Preferred Genres</h2>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">{t('patronHomeDelivery.selectGenresYouEnjoyReading')}</p>
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-1">Preferred Genres</h2>
+        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-3">{t('patronHomeDelivery.selectGenresYouEnjoyReading')}</p>
         <div className="flex flex-wrap gap-2">
           {GENRE_OPTIONS.map(g => (
             <button
@@ -1175,7 +1175,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
               className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors min-h-[36px] ${
                 selectedGenres.includes(g)
                   ? 'bg-sage text-white border-sage'
-                  : 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-sage/30 dark:border-earth-600 hover:border-sage'
+                  : 'bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream border-sage/30 dark:border-earth-600 hover:border-sage'
               }`}
               aria-pressed={selectedGenres.includes(g)}
               aria-label={`${g} genre`}
@@ -1188,8 +1188,8 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
 
       {/* Excluded Genres */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Excluded Genres</h2>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-3">{t('patronHomeDelivery.selectGenresYouWantTo')}</p>
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-1">Excluded Genres</h2>
+        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-3">{t('patronHomeDelivery.selectGenresYouWantTo')}</p>
         <div className="flex flex-wrap gap-2">
           {GENRE_OPTIONS.map(g => (
             <button
@@ -1199,7 +1199,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
               className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors min-h-[36px] ${
                 excludedGenres.includes(g)
                   ? 'bg-red-600 text-white border-red-600'
-                  : 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream border-sage/30 dark:border-earth-600 hover:border-red-400'
+                  : 'bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream border-sage/30 dark:border-earth-600 hover:border-red-400'
               }`}
               aria-pressed={excludedGenres.includes(g)}
               aria-label={`Exclude ${g}`}
@@ -1212,7 +1212,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
 
       {/* Favorite Authors */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Favorite Authors</h2>
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-3">Favorite Authors</h2>
         <div className="flex gap-2 mb-3">
           <input
             type="text"
@@ -1254,11 +1254,11 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
       {/* Fiction / Nonfiction Slider + Content Rating */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6 space-y-5">
         <div>
-          <label htmlFor="pref-fiction" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="pref-fiction" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Fiction vs. Nonfiction Preference
           </label>
           <div className="flex items-center gap-3">
-            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 w-20 text-right">Nonfiction</span>
+            <span className="text-xs text-brand-dark/60 dark:text-brand-cream/60 w-20 text-right">Nonfiction</span>
             <input
               id="pref-fiction"
               type="range"
@@ -1269,15 +1269,15 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
               className="flex-1 accent-sage"
               aria-label={`Fiction preference: ${fictionPref}%`}
             />
-            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 w-20">Fiction</span>
+            <span className="text-xs text-brand-dark/60 dark:text-brand-cream/60 w-20">Fiction</span>
           </div>
-          <p className="text-center text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p className="text-center text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-1">
             {fictionPref}% fiction / {100 - fictionPref}% nonfiction
           </p>
         </div>
 
         <div>
-          <label htmlFor="pref-rating" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Content Rating</label>
+          <label htmlFor="pref-rating" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Content Rating</label>
           <select id="pref-rating" value={contentRating} onChange={e => setContentRating(e.target.value)} className={inputCls}>
             <option value="children">Children</option>
             <option value="young_adult">Young Adult</option>
@@ -1289,7 +1289,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
 
       {/* Format toggles */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Format Preferences</h2>
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-3">Format Preferences</h2>
         <div className="space-y-3">
           {[
             { id: 'pref-large', label: 'Large print books', checked: largePrint, setter: setLargePrint },
@@ -1304,7 +1304,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
                 onChange={e => opt.setter(e.target.checked)}
                 className="w-5 h-5 rounded border-sage/30 text-sage focus:ring-sage"
               />
-              <span className="text-sm text-lsc-dark dark:text-lsc-cream">{opt.label}</span>
+              <span className="text-sm text-brand-dark dark:text-brand-cream">{opt.label}</span>
             </label>
           ))}
         </div>
@@ -1312,7 +1312,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
 
       {/* Notes */}
       <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6">
-        <label htmlFor="pref-notes" className="block text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Additional Notes</label>
+        <label htmlFor="pref-notes" className="block text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">Additional Notes</label>
         <textarea
           id="pref-notes"
           value={notes}
@@ -1370,7 +1370,7 @@ function RequestsTab() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Item Requests</h2>
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Item Requests</h2>
         <button
           onClick={() => setShowForm(!showForm)}
           className="bg-sage text-white px-4 py-2 rounded-lg font-medium hover:bg-sage/90 transition-colors min-h-[44px] flex items-center gap-2"
@@ -1395,7 +1395,7 @@ function RequestsTab() {
       {requests.length === 0 && !showForm ? (
         <div className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-8 text-center">
           <ListPlus className="w-12 h-12 text-sage/40 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             No item requests yet. Request specific books, authors, or let us surprise you!
           </p>
         </div>
@@ -1424,12 +1424,12 @@ function RequestsTab() {
                     </span>
                   </div>
                   {req.request_details && (
-                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">{req.request_details}</p>
+                    <p className="text-sm text-brand-dark dark:text-brand-cream">{req.request_details}</p>
                   )}
                   {req.notes && (
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{req.notes}</p>
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1">{req.notes}</p>
                   )}
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                  <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-1">
                     Requested {formatDate(req.created_at)}
                   </p>
                 </div>
@@ -1467,7 +1467,7 @@ function ItemRequestForm({
   const [reqNotes, setReqNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
-  const inputCls = 'w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]'
+  const inputCls = 'w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]'
 
   const detailsPlaceholder: Record<string, string> = {
     specific_title: 'Book title and author (e.g. "The Great Gatsby by F. Scott Fitzgerald")',
@@ -1501,16 +1501,16 @@ function ItemRequestForm({
 
   return (
     <form onSubmit={handleSubmit} className="rounded-xl border-2 border-sage/20 dark:border-earth-500 bg-cream dark:bg-earth-800 p-6 space-y-4">
-      <h3 className="text-md font-semibold text-lsc-dark dark:text-lsc-cream">New Item Request</h3>
+      <h3 className="text-md font-semibold text-brand-dark dark:text-brand-cream">New Item Request</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="req-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Request Type</label>
+          <label htmlFor="req-type" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Request Type</label>
           <select id="req-type" value={requestType} onChange={e => setRequestType(e.target.value as HomeDeliveryItemRequest['request_type'])} className={inputCls}>
             {REQUEST_TYPE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="req-priority" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Priority</label>
+          <label htmlFor="req-priority" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Priority</label>
           <select id="req-priority" value={priority} onChange={e => setPriority(e.target.value as 'low' | 'medium' | 'high')} className={inputCls}>
             <option value="low">Low</option>
             <option value="medium">Medium</option>
@@ -1519,7 +1519,7 @@ function ItemRequestForm({
         </div>
       </div>
       <div>
-        <label htmlFor="req-details" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+        <label htmlFor="req-details" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
           Details {requestType !== 'surprise_me' && '*'}
         </label>
         <textarea
@@ -1532,7 +1532,7 @@ function ItemRequestForm({
         />
       </div>
       <div>
-        <label htmlFor="req-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes (optional)</label>
+        <label htmlFor="req-notes" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Notes (optional)</label>
         <input id="req-notes" type="text" value={reqNotes} onChange={e => setReqNotes(e.target.value)} className={inputCls} placeholder="Any additional notes" />
       </div>
       <div className="flex gap-2">
@@ -1548,7 +1548,7 @@ function ItemRequestForm({
         <button
           type="button"
           onClick={onCancel}
-          className="border border-sage/30 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream px-4 py-2 rounded-lg font-medium hover:bg-sage/10 transition-colors min-h-[44px]"
+          className="border border-sage/30 dark:border-earth-600 text-brand-dark dark:text-brand-cream px-4 py-2 rounded-lg font-medium hover:bg-sage/10 transition-colors min-h-[44px]"
           aria-label="Cancel item request"
         >
           Cancel

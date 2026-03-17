@@ -24,26 +24,26 @@ export function MendingQueueTab({
     <div className="space-y-4">
       {/* Summary Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+          <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 mb-1">
             <Clock className="w-4 h-4" />
             <span className="text-sm">Pending</span>
           </div>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             {mendingData?.items.filter(i => !i.is_in_progress && !i.is_completed).length || 0}
           </p>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+          <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 mb-1">
             <Play className="w-4 h-4" />
             <span className="text-sm">In Progress</span>
           </div>
-          <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+          <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
             {mendingData?.items.filter(i => i.is_in_progress).length || 0}
           </p>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+          <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 mb-1">
             <AlertCircle className="w-4 h-4" />
             <span className="text-sm">High Priority</span>
           </div>
@@ -51,28 +51,28 @@ export function MendingQueueTab({
             {mendingData?.items.filter(i => i.priority >= 4 && !i.is_completed).length || 0}
           </p>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+          <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 mb-1">
             <CheckCircle className="w-4 h-4" />
             <span className="text-sm">Total</span>
           </div>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             {mendingData?.total || 0}
           </p>
         </div>
       </div>
 
       {/* Mending Queue Table */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
         {mendingLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : mendingData?.items && mendingData.items.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <thead className="bg-brand-cream/50 dark:bg-earth-700/50">
+                <tr className="text-left text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <th className="px-4 py-3 font-medium">Position</th>
                   <th className="px-4 py-3 font-medium">Item</th>
                   <th className="px-4 py-3 font-medium">Priority</th>
@@ -83,14 +83,14 @@ export function MendingQueueTab({
                   <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {mendingData.items.map((entry) => (
-                  <tr key={entry.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
-                    <td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">
+                  <tr key={entry.id} className="hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors">
+                    <td className="px-4 py-3 font-mono text-sm text-brand-dark dark:text-brand-cream">
                       #{entry.queue_position}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
+                      <div className="font-medium text-brand-dark dark:text-brand-cream truncate max-w-xs">
                         {entry.item_title || `Item #${entry.item_copy_id}`}
                       </div>
                     </td>
@@ -103,19 +103,19 @@ export function MendingQueueTab({
                         P{entry.priority}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {entry.repair_type || "-"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {entry.assigned_to_name || "Unassigned"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {entry.estimated_time_hours ? `${entry.estimated_time_hours}h` : "-"}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
                         entry.is_completed ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" :
-                        entry.is_in_progress ? "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light" :
+                        entry.is_in_progress ? "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light" :
                         "bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300"
                       }`}>
                         {entry.is_completed ? "Completed" : entry.is_in_progress ? "In Progress" : "Pending"}
@@ -144,7 +144,7 @@ export function MendingQueueTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/80">
             <Wrench className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{t('components.staffLostDamaged.mendingQueueTab.noItemsInMendingQueue')}</p>
           </div>

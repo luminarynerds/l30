@@ -26,7 +26,7 @@ export default function HappeningNowSection({
         <div className="bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 dark:from-red-900/20 dark:via-orange-900/20 dark:to-amber-900/20 rounded-xl p-4 border border-red-200 dark:border-red-800/50">
           <div className="flex items-center gap-2 mb-3">
             <Zap className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
-            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream">
               {t('events.happeningToday')}
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-500 text-white">
@@ -37,7 +37,7 @@ export default function HappeningNowSection({
             {todayEvents.map((event) => (
               <div
                 key={event.id}
-                className="flex-1 min-w-[250px] max-w-md bg-lsc-white dark:bg-earth-800 rounded-xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                className="flex-1 min-w-[250px] max-w-md bg-brand-white dark:bg-earth-800 rounded-xl p-3 shadow-sm hover:shadow-md transition-all cursor-pointer"
                 onClick={() => onEventClick(event)}
                 tabIndex={0}
                 onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
@@ -51,10 +51,10 @@ export default function HappeningNowSection({
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1">
+                    <h3 className="font-medium text-sm text-brand-dark dark:text-brand-cream line-clamp-1">
                       {event.title}
                     </h3>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                       {formatTime(event.start_time)} {event.location && `at ${event.location}`}
                     </p>
                     {event.registration_required && event.spots_remaining !== null && (
@@ -69,7 +69,7 @@ export default function HappeningNowSection({
                         e.stopPropagation()
                         onRegister(event)
                       }}
-                      className="flex-shrink-0 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                      className="flex-shrink-0 px-2 py-1 rounded-lg text-xs font-medium bg-brand-accent text-white hover:bg-brand-accent/90"
                     >
                       {t('events.register')}
                     </button>
@@ -85,8 +85,8 @@ export default function HappeningNowSection({
       {thisWeekEvents.length > 0 && (
         <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-900/20 dark:via-indigo-900/20 dark:to-purple-900/20 rounded-xl p-4 border border-earth-200 dark:border-earth-700/50">
           <div className="flex items-center gap-2 mb-3">
-            <Calendar className="w-5 h-5 text-earth-500 dark:text-lsc-orange-light" aria-hidden="true" />
-            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <Calendar className="w-5 h-5 text-earth-500 dark:text-brand-accent-light" aria-hidden="true" />
+            <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream">
               {t('events.thisWeek')}
             </h2>
             <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-cream-100 text-earth-700 dark:bg-earth-700 dark:text-cream-100">
@@ -97,7 +97,7 @@ export default function HappeningNowSection({
             {thisWeekEvents.slice(0, 6).map((event) => (
               <div
                 key={event.id}
-                className="flex items-center gap-2 bg-lsc-white dark:bg-earth-800 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all cursor-pointer"
+                className="flex items-center gap-2 bg-brand-white dark:bg-earth-800 rounded-lg px-3 py-2 shadow-sm hover:shadow-md transition-all cursor-pointer"
                 onClick={() => onEventClick(event)}
                 tabIndex={0}
                 onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
@@ -105,25 +105,25 @@ export default function HappeningNowSection({
                 aria-label={t('events.eventLabel', { title: event.title })}
               >
                 <div className="text-center">
-                  <div className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+                  <div className="text-xs text-brand-accent dark:text-brand-accent-light font-medium">
                     {new Date(event.start_time).toLocaleDateString('en-US', { weekday: 'short' })}
                   </div>
-                  <div className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">
+                  <div className="text-sm font-bold text-brand-dark dark:text-brand-cream">
                     {new Date(event.start_time).getDate()}
                   </div>
                 </div>
-                <div className="border-l border-lsc-border dark:border-earth-500 pl-2">
-                  <h3 className="font-medium text-xs text-lsc-dark dark:text-lsc-cream line-clamp-1 max-w-[150px]">
+                <div className="border-l border-brand-border dark:border-earth-500 pl-2">
+                  <h3 className="font-medium text-xs text-brand-dark dark:text-brand-cream line-clamp-1 max-w-[150px]">
                     {event.title}
                   </h3>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                     {formatTime(event.start_time)}
                   </p>
                 </div>
               </div>
             ))}
             {thisWeekEvents.length > 6 && (
-              <div className="flex items-center px-3 py-2 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+              <div className="flex items-center px-3 py-2 text-sm text-brand-accent dark:text-brand-accent-light font-medium">
                 {t('events.more', { count: thisWeekEvents.length - 6 })}
               </div>
             )}

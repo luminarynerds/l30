@@ -43,7 +43,7 @@ export const HomePageCard: React.FC<HomePageCardProps> = ({
         style.shadow,
         style.border,
         style.transition,
-        'rounded-xl bg-lsc-white dark:bg-earth-800 group',
+        'rounded-xl bg-brand-white dark:bg-earth-800 group',
         className
       )}
     >
@@ -70,7 +70,7 @@ export const HomePageCard: React.FC<HomePageCardProps> = ({
     return (
       <Link
         to={href}
-        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded-xl"
+        className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded-xl"
       >
         {cardContent}
       </Link>
@@ -82,7 +82,7 @@ export const HomePageCard: React.FC<HomePageCardProps> = ({
     return (
       <button
         onClick={onClick}
-        className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded-xl"
+        className="w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded-xl"
       >
         {cardContent}
       </button>

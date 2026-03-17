@@ -175,7 +175,7 @@ export function AnalyticsDashboard({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+            <div className="text-3xl font-bold text-brand-accent dark:text-brand-accent-light">
               +{stats.avgConfidenceGain}
             </div>
             <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">Levels</p>

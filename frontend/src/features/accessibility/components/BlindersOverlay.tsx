@@ -187,9 +187,9 @@ export function BlindersOverlay({
       <div
         className={clsx(
           'fixed bottom-4 left-4 z-40',
-          'bg-lsc-orange/20 dark:bg-lsc-orange/30 border border-lsc-orange/40 dark:border-lsc-orange/50',
+          'bg-brand-accent/20 dark:bg-brand-accent/30 border border-brand-accent/40 dark:border-brand-accent/50',
           'px-3 py-2 rounded-lg shadow-sm',
-          'text-xs font-medium text-lsc-orange dark:text-lsc-orange-light',
+          'text-xs font-medium text-brand-accent dark:text-brand-accent-light',
           'pointer-events-auto',
           'flex items-center gap-2',
           !settings.reduceMotion && 'animate-fade-in'

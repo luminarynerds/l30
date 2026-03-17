@@ -22,7 +22,7 @@ export function FormHelper({
   return (
     <div
       id={id}
-      className={`mt-2 flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ${className}`}
+      className={`mt-2 flex items-start gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70 ${className}`}
     >
       {showIcon && (
         <HelpCircle

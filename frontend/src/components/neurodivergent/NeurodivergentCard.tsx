@@ -43,7 +43,7 @@ export function NeurodivergentCard({
   const interactiveClass = onClick ? clsx(
     'cursor-pointer',
     getTransitionClass(),
-    !focusMode && 'hover:border-lsc-orange dark:hover:border-lsc-orange'
+    !focusMode && 'hover:border-brand-accent dark:hover:border-brand-accent'
   ) : ''
 
   const finalClassName = clsx(

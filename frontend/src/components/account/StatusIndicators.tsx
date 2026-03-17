@@ -51,7 +51,7 @@ const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string;
   info: {
     icon: <AlertCircle className="w-3.5 h-3.5" />,
     bgClass: 'bg-earth-100 dark:bg-earth-800/30',
-    textClass: 'text-earth-800 dark:text-lsc-orange-light/80',
+    textClass: 'text-earth-800 dark:text-brand-accent-light/80',
     borderClass: 'border-earth-200 dark:border-earth-700',
   },
   neutral: {
@@ -63,7 +63,7 @@ const statusConfig: Record<StatusType, { icon: React.ReactNode; bgClass: string;
   loading: {
     icon: <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />,
     bgClass: 'bg-sage/20 dark:bg-earth-700',
-    textClass: 'text-lsc-dark/70 dark:text-lsc-cream/70',
+    textClass: 'text-brand-dark/70 dark:text-brand-cream/70',
     borderClass: 'border-sage/30 dark:border-earth-500',
   },
 }
@@ -143,7 +143,7 @@ export const DueDate: React.FC<DueDateProps> = ({ dueDate, showRelative = true }
         {showRelative ? (
           <>
             <span className="font-medium">{relativeText}</span>
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70"> ({formattedDate})</span>
+            <span className="text-brand-dark/70 dark:text-brand-cream/70"> ({formattedDate})</span>
           </>
         ) : (
           formattedDate
@@ -175,7 +175,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   const isNearLimit = percentage >= 80
 
   const colorClasses = {
-    default: isNearLimit ? 'bg-amber-500' : 'bg-lsc-orange',
+    default: isNearLimit ? 'bg-amber-500' : 'bg-brand-accent',
     warning: 'bg-amber-500',
     success: 'bg-green-500',
   }
@@ -183,9 +183,9 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between text-sm">
-        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
+        <span className="text-brand-dark/70 dark:text-brand-cream/70">{label}</span>
         {showNumbers && (
-          <span className={`font-medium ${isNearLimit ? 'text-amber-600 dark:text-amber-400' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+          <span className={`font-medium ${isNearLimit ? 'text-amber-600 dark:text-amber-400' : 'text-brand-dark dark:text-brand-cream'}`}>
             {current} of {max}
           </span>
         )}
@@ -246,7 +246,7 @@ export const ItemStatus: React.FC<ItemStatusProps> = ({
 
       {/* Renewal info for checkouts */}
       {renewalsRemaining !== undefined && maxRenewals !== undefined && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-cream dark:bg-lsc-dark text-lsc-dark/70 dark:text-lsc-cream/70">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-cream dark:bg-brand-dark text-brand-dark/70 dark:text-brand-cream/70">
           <RefreshCw className="w-3 h-3" />
           {renewalsRemaining} / {maxRenewals} renewals left
         </span>
@@ -254,7 +254,7 @@ export const ItemStatus: React.FC<ItemStatusProps> = ({
 
       {/* Position for holds */}
       {position !== undefined && status === 'pending' && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded-full bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light/80">
           <BookOpen className="w-3 h-3" />
           #{position} in queue - spot saved
         </span>
@@ -292,7 +292,7 @@ export const StatCard: React.FC<StatCardProps> = ({
       className={`
         relative p-4 rounded-xl transition-all text-left w-full
         ${config.bgClass} border-2 ${config.borderClass}
-        ${onClick ? 'cursor-pointer hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2' : ''}
+        ${onClick ? 'cursor-pointer hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2' : ''}
       `}
     >
       <div className="flex items-center gap-3 mb-2">

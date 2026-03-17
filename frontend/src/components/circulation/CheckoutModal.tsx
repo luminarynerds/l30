@@ -325,12 +325,12 @@ export default function CheckoutModal({
             <div>
               <label
                 htmlFor="patron-search"
-                className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
               >
                 Search Patron by Email or Name
               </label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" aria-hidden="true" />
                 <input
                   ref={searchInputRef}
                   id="patron-search"
@@ -340,32 +340,32 @@ export default function CheckoutModal({
                   placeholder={t('components.circulation.checkout.enterPatronEmailOrName')}
                   autoComplete="off"
                   disabled={isSearching}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 transition-all"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50 transition-all"
                 />
                 {isSearching && (
-                  <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+                  <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-accent motion-safe:animate-spin" aria-hidden="true" />
                 )}
               </div>
             </div>
 
             {/* Search Results */}
             {showSearchResults && searchResults.length > 0 && (
-              <div className="border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-cream dark:bg-earth-900 overflow-hidden">
+              <div className="border border-brand-border dark:border-earth-700 rounded-xl bg-brand-cream dark:bg-earth-900 overflow-hidden">
                 <div className="max-h-64 overflow-y-auto">
                   {searchResults.map((patron) => (
                     <button
                       key={patron.id}
                       onClick={() => selectPatron(patron)}
-                      className="w-full px-4 py-3 text-left hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors border-b border-lsc-border dark:border-earth-700 last:border-b-0"
+                      className="w-full px-4 py-3 text-left hover:bg-brand-accent/10 dark:hover:bg-brand-accent/20 transition-colors border-b border-brand-border dark:border-earth-700 last:border-b-0"
                     >
-                      <div className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="font-medium text-brand-dark dark:text-brand-cream">
                         {patron.first_name} {patron.last_name}
                       </div>
-                      <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <div className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                         {patron.email}
                       </div>
                       {patron.library_card && (
-                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                        <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                           Card: {patron.library_card}
                         </div>
                       )}
@@ -376,7 +376,7 @@ export default function CheckoutModal({
             )}
 
             {showSearchResults && searchResults.length === 0 && !isSearching && (
-              <div className="p-4 text-center text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
+              <div className="p-4 text-center text-brand-dark/60 dark:text-brand-cream/70 text-sm">
                 No patrons found. Try a different search.
               </div>
             )}
@@ -384,12 +384,12 @@ export default function CheckoutModal({
         ) : (
           <>
             {/* Patron Info Header */}
-            <div className="flex items-center justify-between p-4 bg-lsc-cream dark:bg-earth-900 rounded-xl border border-lsc-border dark:border-earth-700">
+            <div className="flex items-center justify-between p-4 bg-brand-cream dark:bg-earth-900 rounded-xl border border-brand-border dark:border-earth-700">
               <div>
-                <h3 className="font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-bold text-lg text-brand-dark dark:text-brand-cream">
                   {patronState.patron.first_name} {patronState.patron.last_name}
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                   {patronState.patron.email}
                 </p>
               </div>
@@ -403,7 +403,7 @@ export default function CheckoutModal({
                     loadingFines: false,
                   })
                 }
-                className="px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-lg transition-colors"
+                className="px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-accent/20 dark:hover:bg-brand-accent/30 rounded-lg transition-colors"
               >
                 Change Patron
               </button>
@@ -411,29 +411,29 @@ export default function CheckoutModal({
 
             {/* Patron Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="p-3 bg-lsc-cream/50 dark:bg-earth-900/50 rounded-lg border border-lsc-border dark:border-earth-700">
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">
+              <div className="p-3 bg-brand-cream/50 dark:bg-earth-900/50 rounded-lg border border-brand-border dark:border-earth-700">
+                <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 font-medium">
                   Current Checkouts
                 </div>
-                <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-1">
+                <div className="text-lg font-bold text-brand-dark dark:text-brand-cream mt-1">
                   {patronState.patron.current_checkouts || 0}
                 </div>
               </div>
 
-              <div className="p-3 bg-lsc-cream/50 dark:bg-earth-900/50 rounded-lg border border-lsc-border dark:border-earth-700">
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">
+              <div className="p-3 bg-brand-cream/50 dark:bg-earth-900/50 rounded-lg border border-brand-border dark:border-earth-700">
+                <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 font-medium">
                   Active Holds
                 </div>
-                <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-1">
+                <div className="text-lg font-bold text-brand-dark dark:text-brand-cream mt-1">
                   {patronState.patron.current_holds || 0}
                 </div>
               </div>
 
-              <div className="p-3 bg-lsc-cream/50 dark:bg-earth-900/50 rounded-lg border border-lsc-border dark:border-earth-700">
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">
+              <div className="p-3 bg-brand-cream/50 dark:bg-earth-900/50 rounded-lg border border-brand-border dark:border-earth-700">
+                <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 font-medium">
                   Library Card
                 </div>
-                <div className="text-sm font-mono text-lsc-dark dark:text-lsc-cream mt-1">
+                <div className="text-sm font-mono text-brand-dark dark:text-brand-cream mt-1">
                   {patronState.patron.library_card || 'N/A'}
                 </div>
               </div>
@@ -441,18 +441,18 @@ export default function CheckoutModal({
               <div
                 className={`p-3 rounded-lg border ${
                   totalFines > 0
-                    ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 border-lsc-orange'
-                    : 'bg-lsc-cream/50 dark:bg-earth-900/50 border-lsc-border dark:border-earth-700'
+                    ? 'bg-brand-accent/10 dark:bg-brand-accent/20 border-brand-accent'
+                    : 'bg-brand-cream/50 dark:bg-earth-900/50 border-brand-border dark:border-earth-700'
                 }`}
               >
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 font-medium">
+                <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 font-medium">
                   Total Fines
                 </div>
                 <div
                   className={`text-lg font-bold mt-1 ${
                     totalFines > 0
-                      ? 'text-lsc-orange'
-                      : 'text-lsc-dark dark:text-lsc-cream'
+                      ? 'text-brand-accent'
+                      : 'text-brand-dark dark:text-brand-cream'
                   }`}
                 >
                   ${totalFines.toFixed(2)}
@@ -461,19 +461,19 @@ export default function CheckoutModal({
             </div>
 
             {/* Checkout Form */}
-            <form onSubmit={handleCheckout} className="space-y-3 p-4 bg-lsc-cream/30 dark:bg-earth-900/30 rounded-xl border border-lsc-border dark:border-earth-700">
-              <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <form onSubmit={handleCheckout} className="space-y-3 p-4 bg-brand-cream/30 dark:bg-earth-900/30 rounded-xl border border-brand-border dark:border-earth-700">
+              <h4 className="font-semibold text-brand-dark dark:text-brand-cream">
                 Quick Checkout
               </h4>
               <div>
                 <label
                   htmlFor="checkout-barcode"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Scan or Enter Item Barcode
                 </label>
                 <div className="relative">
-                  <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
+                  <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" aria-hidden="true" />
                   <input
                     ref={barcodeInputRef}
                     id="checkout-barcode"
@@ -483,14 +483,14 @@ export default function CheckoutModal({
                     placeholder="Scan barcode..."
                     autoComplete="off"
                     disabled={isCheckingOut}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50 transition-all"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50 transition-all"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 disabled={!barcode.trim() || isCheckingOut}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
               >
                 {isCheckingOut ? (
                   <>
@@ -534,7 +534,7 @@ export default function CheckoutModal({
             {/* Recent Checkouts */}
             {recentCheckouts.length > 0 && (
               <div className="space-y-2">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">
+                <h4 className="font-semibold text-brand-dark dark:text-brand-cream text-sm">
                   Recent Activity
                 </h4>
                 <div className="space-y-2 max-h-32 overflow-y-auto">
@@ -570,14 +570,14 @@ export default function CheckoutModal({
             {/* Last 5 Items Checked Out */}
             {patronState.loadingCheckouts ? (
               <div className="flex items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
-                <span className="ml-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <Loader2 className="w-5 h-5 text-brand-accent motion-safe:animate-spin" aria-hidden="true" />
+                <span className="ml-2 text-sm text-brand-dark/60 dark:text-brand-cream/70">
                   Loading checkouts...
                 </span>
               </div>
             ) : recentPatronCheckouts.length > 0 ? (
               <div className="space-y-2">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">
+                <h4 className="font-semibold text-brand-dark dark:text-brand-cream text-sm">
                   Last 5 Borrowed Items
                 </h4>
                 <div className="space-y-2 max-h-40 overflow-y-auto">
@@ -587,15 +587,15 @@ export default function CheckoutModal({
                       className={`p-3 rounded-lg border ${
                         checkout.status === 'overdue'
                           ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
-                          : 'bg-lsc-cream/50 dark:bg-earth-900/50 border-lsc-border dark:border-earth-700'
+                          : 'bg-brand-cream/50 dark:bg-earth-900/50 border-brand-border dark:border-earth-700'
                       }`}
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream truncate">
                             {checkout.item_title || 'Unknown Item'}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                             Due: {new Date(checkout.due_date).toLocaleDateString()}
                           </p>
                         </div>
@@ -616,7 +616,7 @@ export default function CheckoutModal({
                       <button
                         onClick={() => handlePlaceHold(checkout.item_id)}
                         disabled={isPlacingHold || holdItemId === checkout.item_id}
-                        className="mt-2 w-full text-xs px-2 py-1 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded transition-colors disabled:cursor-not-allowed"
+                        className="mt-2 w-full text-xs px-2 py-1 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded transition-colors disabled:cursor-not-allowed"
                       >
                         {isPlacingHold && holdItemId === checkout.item_id ? (
                           <span className="flex items-center justify-center gap-1">
@@ -632,7 +632,7 @@ export default function CheckoutModal({
                 </div>
               </div>
             ) : (
-              <div className="p-3 text-center text-lsc-dark/60 dark:text-lsc-cream/70 text-sm">
+              <div className="p-3 text-center text-brand-dark/60 dark:text-brand-cream/70 text-sm">
                 No recent checkouts
               </div>
             )}
@@ -640,16 +640,16 @@ export default function CheckoutModal({
             {/* Fines Section */}
             {patronState.loadingFines ? (
               <div className="flex items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
-                <span className="ml-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <Loader2 className="w-5 h-5 text-brand-accent motion-safe:animate-spin" aria-hidden="true" />
+                <span className="ml-2 text-sm text-brand-dark/60 dark:text-brand-cream/70">
                   Loading fines...
                 </span>
               </div>
             ) : patronState.fines.length > 0 ? (
-              <div className="space-y-2 p-3 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl border border-lsc-orange/30">
+              <div className="space-y-2 p-3 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-xl border border-brand-accent/30">
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="w-5 h-5 text-lsc-orange flex-shrink-0" aria-hidden="true" />
-                  <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <AlertCircle className="w-5 h-5 text-brand-accent flex-shrink-0" aria-hidden="true" />
+                  <h4 className="font-semibold text-brand-dark dark:text-brand-cream">
                     Outstanding Fines ({patronState.fines.length})
                   </h4>
                 </div>
@@ -660,31 +660,31 @@ export default function CheckoutModal({
                       className="flex items-center justify-between p-2 bg-white/50 dark:bg-earth-800/50 rounded text-sm"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream truncate">
                           {fine.reason}
                         </p>
                         {fine.description && (
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+                          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 truncate">
                             {fine.description}
                           </p>
                         )}
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                           {new Date(fine.created_at).toLocaleDateString()}
                         </p>
                       </div>
                       <div className="ml-2 flex-shrink-0 text-right">
-                        <div className="font-bold text-lsc-orange">
+                        <div className="font-bold text-brand-accent">
                           ${typeof fine.amount === 'string' ? parseFloat(fine.amount).toFixed(2) : fine.amount.toFixed(2)}
                         </div>
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-lsc-orange/30">
-                  <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <div className="flex items-center justify-between pt-2 border-t border-brand-accent/30">
+                  <span className="font-semibold text-brand-dark dark:text-brand-cream">
                     Total Outstanding
                   </span>
-                  <span className="font-bold text-lg text-lsc-orange">
+                  <span className="font-bold text-lg text-brand-accent">
                     ${totalFines.toFixed(2)}
                   </span>
                 </div>
@@ -699,7 +699,7 @@ export default function CheckoutModal({
       </div>
 
       {/* Footer Info */}
-      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center pt-3 mt-4 border-t border-lsc-border dark:border-earth-700">
+      <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 text-center pt-3 mt-4 border-t border-brand-border dark:border-earth-700">
         <p>
           {!patronState.patron
             ? 'Search for a patron by email or name to begin'

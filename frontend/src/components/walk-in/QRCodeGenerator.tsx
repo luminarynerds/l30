@@ -55,7 +55,7 @@ export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGener
       <div className="flex gap-2">
         <button
           onClick={downloadQR}
-          className="flex-1 flex items-center justify-center gap-2 bg-earth-100 dark:bg-earth-800/30 hover:bg-earth-200 text-lsc-orange dark:text-lsc-orange-light font-medium py-2 px-4 rounded-lg transition"
+          className="flex-1 flex items-center justify-center gap-2 bg-earth-100 dark:bg-earth-800/30 hover:bg-earth-200 text-brand-accent dark:text-brand-accent-light font-medium py-2 px-4 rounded-lg transition"
         >
           <Download className="w-4 h-4" />
           Download

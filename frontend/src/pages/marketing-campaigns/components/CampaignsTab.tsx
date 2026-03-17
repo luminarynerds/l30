@@ -148,19 +148,19 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
       <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
         <div className="flex flex-1 gap-3 w-full md:w-auto">
           <div className="relative flex-1 md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
             <input
               type="text"
               placeholder="Search campaigns..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
           >
             <option value="all">All Statuses</option>
             <option value="draft">Draft</option>
@@ -171,7 +171,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
+          className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl flex items-center gap-2 transition-colors"
         >
           <Plus className="w-5 h-5" />
           Create Campaign
@@ -181,42 +181,42 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
       {/* Campaigns List */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : filteredCampaigns.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
-          <Mail className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <Mail className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             {searchQuery ? 'No campaigns found matching your search' : 'No campaigns yet. Create your first campaign!'}
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-brand-border dark:border-earth-700">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-lsc-cream dark:bg-lsc-brown">
+              <thead className="bg-brand-cream dark:bg-brand-surface">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Campaign</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Type</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Status</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Scheduled</th>
-                  <th className="px-4 py-3 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Open Rate</th>
-                  <th className="px-4 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Campaign</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Type</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Status</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Scheduled</th>
+                  <th className="px-4 py-3 text-center text-sm font-semibold text-brand-dark dark:text-brand-cream">Open Rate</th>
+                  <th className="px-4 py-3 text-right text-sm font-semibold text-brand-dark dark:text-brand-cream">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {filteredCampaigns.map((campaign) => {
                   const TypeIcon = getCampaignTypeIcon(campaign.campaign_type)
                   return (
-                    <tr key={campaign.id} className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 transition-colors">
+                    <tr key={campaign.id} className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30 transition-colors">
                       <td className="px-4 py-3">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">{campaign.name}</p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 line-clamp-1">{campaign.subject}</p>
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">{campaign.name}</p>
+                          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 line-clamp-1">{campaign.subject}</p>
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                           <TypeIcon className="w-4 h-4" />
                           {getCampaignTypeLabel(campaign.campaign_type)}
                         </div>
@@ -226,7 +226,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
                           {getCampaignStatusLabel(campaign.status)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                         {campaign.scheduled_at
                           ? new Date(campaign.scheduled_at).toLocaleDateString('en-US', {
                               month: 'short',
@@ -239,18 +239,18 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
                       </td>
                       <td className="px-4 py-3 text-center">
                         {campaign.stats ? (
-                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                             {campaign.stats.open_rate.toFixed(1)}%
                           </span>
                         ) : (
-                          <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">-</span>
+                          <span className="text-sm text-brand-dark/50 dark:text-brand-cream/70">-</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => setViewCampaign(campaign)}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                            className="p-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                             title="View campaign"
                           >
                             <Eye className="w-4 h-4" />
@@ -262,7 +262,7 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
                                   setEditingCampaign(campaign)
                                   setShowForm(true)
                                 }}
-                                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                                className="p-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                                 title="Edit campaign"
                               >
                                 <Edit2 className="w-4 h-4" />
@@ -307,15 +307,15 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
-            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Delete Campaign?</h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">Delete Campaign?</h2>
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               Are you sure you want to delete &quot;{deleteConfirm.name}&quot;? This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 disabled={deleteMutation.isPending}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>

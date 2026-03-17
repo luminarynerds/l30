@@ -159,8 +159,8 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
-    description="Little Schitt Creek Library System API",
-    version="0.1.0",
+    description=settings.app_description,
+    version=settings.app_version,
     docs_url="/docs",
     redoc_url="/redoc",
 )

@@ -96,7 +96,7 @@ const AVAILABLE_FONTS: OptionConfig[] = [
     description: 'OpenDyslexic font designed for dyslexic users',
     preview: (
       <div className="flex items-center justify-center h-16 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded">
-        <span className="text-earth-900 dark:text-lsc-orange-light/80">Aa Dyslexia-Friendly</span>
+        <span className="text-earth-900 dark:text-brand-accent-light/80">Aa Dyslexia-Friendly</span>
       </div>
     ),
   },
@@ -379,7 +379,7 @@ export default function AdminPersonalizationConfigPage() {
             >
               {/* Section Header */}
               <div className="flex items-center gap-2 mb-6">
-                <config.icon className="w-6 h-6 text-lsc-orange" />
+                <config.icon className="w-6 h-6 text-brand-accent" />
                 <div>
                   <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
                     {config.label}
@@ -450,7 +450,7 @@ export default function AdminPersonalizationConfigPage() {
                               <span className="font-semibold text-earth-900 dark:text-white">
                                 {option.value}
                               </span>
-                              <span className="px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 rounded">
+                              <span className="px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-brand-accent-light/80 rounded">
                                 Position {index + 1}
                               </span>
                             </div>

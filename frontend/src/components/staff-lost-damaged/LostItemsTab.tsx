@@ -35,15 +35,15 @@ export function LostItemsTab({
   return (
     <div className="space-y-4">
       {/* Filters */}
-      <div className="flex flex-wrap gap-4 items-center bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+      <div className="flex flex-wrap gap-4 items-center bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filters:</span>
+          <Filter className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Filters:</span>
         </div>
         <select
           value={lostStatusFilter}
           onChange={(e) => setLostStatusFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
         >
           <option value="">All Statuses</option>
           <option value="reported">Reported</option>
@@ -55,7 +55,7 @@ export function LostItemsTab({
         <select
           value={lostTypeFilter}
           onChange={(e) => setLostTypeFilter(e.target.value)}
-          className="px-3 py-1.5 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+          className="px-3 py-1.5 text-sm border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
         >
           <option value="">All Types</option>
           <option value="lost_by_patron">Lost by Patron</option>
@@ -65,23 +65,23 @@ export function LostItemsTab({
         </select>
         <button
           onClick={() => setShowAutoConvertModal(true)}
-          className="ml-auto flex items-center gap-2 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
+          className="ml-auto flex items-center gap-2 px-3 py-1.5 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm"
         >
           <Clock className="w-4 h-4" /> Auto-Convert Overdue
         </button>
       </div>
 
       {/* Lost Items Table */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
         {lostLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : lostItemsData?.items && lostItemsData.items.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-lsc-cream/50 dark:bg-earth-700/50">
-                <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <thead className="bg-brand-cream/50 dark:bg-earth-700/50">
+                <tr className="text-left text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <th className="px-4 py-3 font-medium">Item</th>
                   <th className="px-4 py-3 font-medium">Patron</th>
                   <th className="px-4 py-3 font-medium">Type</th>
@@ -91,18 +91,18 @@ export function LostItemsTab({
                   <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {lostItemsData.items.map((item) => (
-                  <tr key={item.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
+                  <tr key={item.id} className="hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
+                      <div className="font-medium text-brand-dark dark:text-brand-cream truncate max-w-xs">
                         {item.item_title || `Item #${item.item_copy_id}`}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {item.patron_name || "-"}
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {getLostTypeLabel(item.lost_type)}
                     </td>
                     <td className="px-4 py-3">
@@ -110,10 +110,10 @@ export function LostItemsTab({
                         {formatStatus(item.status)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-4 py-3 text-sm font-medium text-brand-dark dark:text-brand-cream">
                       {formatCurrency(item.replacement_cost)}
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {formatDate(item.reported_at)}
                     </td>
                     <td className="px-4 py-3">
@@ -144,14 +144,14 @@ export function LostItemsTab({
             </table>
           </div>
         ) : (
-          <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/80">
             <FileX className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>{t('components.staffLostDamaged.lostItemsTab.noLostItemsFound')}</p>
           </div>
         )}
       </div>
       {lostItemsData && (
-        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
           Showing {lostItemsData.items.length} of {lostItemsData.total} items
         </div>
       )}

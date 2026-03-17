@@ -88,7 +88,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">Time Remaining</p>
-              <p className="text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono">{timeRemaining}</p>
+              <p className="text-4xl font-bold text-brand-accent dark:text-brand-accent-light font-mono">{timeRemaining}</p>
             </div>
             <div className="text-right">
               <p className="text-sm text-earth-600 dark:text-earth-300 mb-1">Check-out Time</p>
@@ -128,7 +128,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
               <button
                 onClick={() => extendBooking.mutate()}
                 disabled={!canExtend || extendBooking.isPending}
-                className="flex-1 flex items-center justify-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white font-semibold py-3 px-4 rounded-lg transition"
+                className="flex-1 flex items-center justify-center gap-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-earth-400 text-white font-semibold py-3 px-4 rounded-lg transition"
               >
                 <Plus className="w-5 h-5" />
                 Extend {extendMinutes} min
@@ -179,7 +179,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
                   onClick={() => setExtendMinutes(mins)}
                   className={`px-3 py-1 rounded text-sm font-medium transition ${
                     extendMinutes === mins
-                      ? 'bg-lsc-orange text-white'
+                      ? 'bg-brand-accent text-white'
                       : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 hover:bg-earth-200 dark:hover:bg-earth-600'
                   }`}
                 >
@@ -212,7 +212,7 @@ export default function ActiveBookingManager({ booking, onBookingUpdated }: Acti
           <Clock className="w-5 h-5" />
           Tips for Your Booking
         </h4>
-        <ul className="text-sm text-earth-800 dark:text-lsc-orange-light space-y-1">
+        <ul className="text-sm text-earth-800 dark:text-brand-accent-light space-y-1">
           <li>✓ Releasing early helps others find available rooms</li>
           <li>✓ You can extend booking if the next slot is free</li>
           <li>✓ The room auto-releases if you don't extend</li>

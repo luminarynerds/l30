@@ -75,7 +75,7 @@ function getStatusBadgeClasses(status: EDITransactionStatus): string {
     case "failed":
       return "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
     case "acknowledged":
-      return "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
+      return "bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light"
     default:
       return "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-200"
   }
@@ -220,9 +220,9 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
     <div className="space-y-6">
       {/* Stats Bar */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Transactions</p>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">
+        <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-4">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Transactions</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream mt-1">
             {statsLoading ? (
               <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
             ) : (
@@ -264,13 +264,13 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
 
       {/* Filters Row */}
       <div className="flex flex-wrap items-center gap-3">
-        <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+        <Filter aria-hidden="true" className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/50" />
 
         <select
           value={messageType}
           onChange={(e) => setMessageType(e.target.value)}
           aria-label={t('components.acquisition.eDITransactionsTab.filterByMessageType')}
-          className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
+          className="px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm"
         >
           {MESSAGE_TYPE_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -283,7 +283,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
-          className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
+          className="px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm"
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -296,7 +296,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           value={direction}
           onChange={(e) => setDirection(e.target.value)}
           aria-label="Filter by direction"
-          className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
+          className="px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm"
         >
           {DIRECTION_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -310,7 +310,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
         <button
           onClick={handleProcessInbound}
           disabled={processingInbound}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {processingInbound ? (
             <Loader2 aria-hidden="true" className="w-4 h-4 motion-safe:animate-spin" />
@@ -324,72 +324,72 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
       {/* Transactions Table */}
       {tableLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : transactions.length === 0 ? (
         <div className="text-center py-12">
           <RefreshCw
             aria-hidden="true"
-            className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4"
+            className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4"
           />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 font-medium">
             No EDI transactions found
           </p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <p className="text-sm text-brand-dark/50 dark:text-brand-cream/50 mt-1">
             Transactions will appear here once EDI orders are sent or inbound messages are processed.
           </p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto border border-lsc-border dark:border-earth-700 rounded-xl">
+          <div className="overflow-x-auto border border-brand-border dark:border-earth-700 rounded-xl">
             <table className="w-full">
-              <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+              <thead className="bg-brand-cream dark:bg-brand-surface/50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Date
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Vendor
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     PO#
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Type
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Direction
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-right text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {transactions.map((tx) => (
                   <tr
                     key={tx.id}
-                    className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30"
+                    className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30"
                   >
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-nowrap">
+                    <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80 whitespace-nowrap">
                       {formatDate(tx.created_at)}
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">
+                    <td className="px-4 py-3 text-sm text-brand-dark dark:text-brand-cream">
                       {tx.vendor_name || "-"}
                     </td>
-                    <td className="px-4 py-3 text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm font-mono text-brand-dark/70 dark:text-brand-cream/80">
                       {tx.po_number || "-"}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="px-2 py-0.5 text-xs font-medium rounded bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/80 dark:text-lsc-cream/80 uppercase">
+                      <span className="px-2 py-0.5 text-xs font-medium rounded bg-brand-cream dark:bg-brand-surface text-brand-dark/80 dark:text-brand-cream/80 uppercase">
                         {tx.message_type}
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="inline-flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <span className="inline-flex items-center gap-1 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                         {tx.direction === "outbound" ? (
                           <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5 text-earth-500" />
                         ) : (
@@ -409,7 +409,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => handleViewDetail(tx.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-brand-dark/70 dark:text-brand-cream/80 border border-brand-border dark:border-earth-700 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface"
                           aria-label={`View transaction ${tx.id}`}
                         >
                           <Eye aria-hidden="true" className="w-3.5 h-3.5" />
@@ -419,7 +419,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                           <button
                             onClick={() => handleRetry(tx.id)}
                             disabled={retryingId === tx.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-lsc-orange border border-lsc-orange/30 rounded-xl hover:bg-lsc-orange/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-brand-accent border border-brand-accent/30 rounded-xl hover:bg-brand-accent/10 disabled:opacity-50 disabled:cursor-not-allowed"
                             aria-label={`Retry transaction ${tx.id}`}
                           >
                             {retryingId === tx.id ? (
@@ -441,7 +441,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between pt-2">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">
                 Showing {(page - 1) * PER_PAGE + 1}-{Math.min(page * PER_PAGE, total)} of {total}{" "}
                 transactions
               </p>
@@ -449,18 +449,18 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="px-3 py-1.5 text-sm rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-1.5 text-sm rounded-xl border border-brand-border dark:border-earth-700 disabled:opacity-30 hover:bg-brand-cream dark:hover:bg-brand-surface text-brand-dark dark:text-brand-cream"
                   aria-label="Previous page"
                 >
                   Previous
                 </button>
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream px-2">
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream px-2">
                   {page} / {totalPages}
                 </span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="px-3 py-1.5 text-sm rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-1.5 text-sm rounded-xl border border-brand-border dark:border-earth-700 disabled:opacity-30 hover:bg-brand-cream dark:hover:bg-brand-surface text-brand-dark dark:text-brand-cream"
                   aria-label="Next page"
                 >
                   Next
@@ -480,21 +480,21 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
           aria-label="Transaction details"
         >
           <div className="absolute inset-0 bg-black/40" onClick={closeDetail} />
-          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl">
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-brand-white dark:bg-earth-800 rounded-xl shadow-xl">
             {detailLoading && !detailTransaction ? (
               <div className="flex justify-center py-16">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : detailTransaction ? (
               <>
                 {/* Modal Header */}
-                <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between z-10">
-                  <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+                <div className="sticky top-0 bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 px-6 py-4 flex items-center justify-between z-10">
+                  <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
                     Transaction #{detailTransaction.id}
                   </h2>
                   <button
                     onClick={closeDetail}
-                    className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl"
+                    className="p-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-xl"
                     aria-label="Close details"
                   >
                     &times;
@@ -506,7 +506,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                   {/* Transaction Fields */}
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Status</p>
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Status</p>
                       <span
                         className={`inline-block mt-1 px-2 py-0.5 text-xs font-medium rounded capitalize ${getStatusBadgeClasses(detailTransaction.status)}`}
                       >
@@ -514,8 +514,8 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       </span>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Direction</p>
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream capitalize mt-1 flex items-center gap-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Direction</p>
+                      <p className="font-medium text-brand-dark dark:text-brand-cream capitalize mt-1 flex items-center gap-1">
                         {detailTransaction.direction === "outbound" ? (
                           <ArrowUpRight aria-hidden="true" className="w-4 h-4 text-earth-500" />
                         ) : (
@@ -525,75 +525,75 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Message Type</p>
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream uppercase mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Message Type</p>
+                      <p className="font-medium text-brand-dark dark:text-brand-cream uppercase mt-1">
                         {detailTransaction.message_type}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Vendor</p>
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Vendor</p>
+                      <p className="font-medium text-brand-dark dark:text-brand-cream mt-1">
                         {detailTransaction.vendor_name || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">PO Number</p>
-                      <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">PO Number</p>
+                      <p className="font-mono text-brand-dark dark:text-brand-cream mt-1">
                         {detailTransaction.po_number || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Interchange Control #</p>
-                      <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Interchange Control #</p>
+                      <p className="font-mono text-brand-dark dark:text-brand-cream mt-1">
                         {detailTransaction.interchange_control_number || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Message Reference #</p>
-                      <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Message Reference #</p>
+                      <p className="font-mono text-brand-dark dark:text-brand-cream mt-1">
                         {detailTransaction.message_reference_number || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Filename</p>
-                      <p className="font-mono text-lsc-dark dark:text-lsc-cream mt-1 truncate">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Filename</p>
+                      <p className="font-mono text-brand-dark dark:text-brand-cream mt-1 truncate">
                         {detailTransaction.filename || "-"}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Created</p>
-                      <p className="text-lsc-dark dark:text-lsc-cream mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Created</p>
+                      <p className="text-brand-dark dark:text-brand-cream mt-1">
                         {formatDate(detailTransaction.created_at)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Sent</p>
-                      <p className="text-lsc-dark dark:text-lsc-cream mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Sent</p>
+                      <p className="text-brand-dark dark:text-brand-cream mt-1">
                         {formatDate(detailTransaction.sent_at)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Received</p>
-                      <p className="text-lsc-dark dark:text-lsc-cream mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Received</p>
+                      <p className="text-brand-dark dark:text-brand-cream mt-1">
                         {formatDate(detailTransaction.received_at)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Processed</p>
-                      <p className="text-lsc-dark dark:text-lsc-cream mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Processed</p>
+                      <p className="text-brand-dark dark:text-brand-cream mt-1">
                         {formatDate(detailTransaction.processed_at)}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Retry Count</p>
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream mt-1">
+                      <p className="text-brand-dark/50 dark:text-brand-cream/50">Retry Count</p>
+                      <p className="font-medium text-brand-dark dark:text-brand-cream mt-1">
                         {detailTransaction.retry_count}
                       </p>
                     </div>
                     {detailTransaction.next_retry_at && (
                       <div>
-                        <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Next Retry</p>
-                        <p className="text-lsc-dark dark:text-lsc-cream mt-1">
+                        <p className="text-brand-dark/50 dark:text-brand-cream/50">Next Retry</p>
+                        <p className="text-brand-dark dark:text-brand-cream mt-1">
                           {formatDate(detailTransaction.next_retry_at)}
                         </p>
                       </div>
@@ -620,8 +620,8 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                           onClick={() => setDetailView("parsed")}
                           className={`px-3 py-1.5 text-sm font-medium rounded-xl ${
                             detailView === "parsed"
-                              ? "bg-lsc-orange text-white"
-                              : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
+                              ? "bg-brand-accent text-white"
+                              : "bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80"
                           }`}
                         >
                           Parsed Data
@@ -630,8 +630,8 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                           onClick={() => setDetailView("raw")}
                           className={`px-3 py-1.5 text-sm font-medium rounded-xl ${
                             detailView === "raw"
-                              ? "bg-lsc-orange text-white"
-                              : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
+                              ? "bg-brand-accent text-white"
+                              : "bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80"
                           }`}
                         >
                           Raw Message
@@ -639,8 +639,8 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                       </div>
 
                       {detailView === "parsed" ? (
-                        <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4 overflow-x-auto">
-                          <pre className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap font-mono">
+                        <div className="bg-brand-cream dark:bg-brand-surface rounded-xl p-4 overflow-x-auto">
+                          <pre className="text-xs text-brand-dark/80 dark:text-brand-cream/80 whitespace-pre-wrap font-mono">
                             {detailTransaction.parsed_data
                               ? JSON.stringify(detailTransaction.parsed_data, null, 2)
                               : "No parsed data available"}
@@ -648,7 +648,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                         </div>
                       ) : (
                         <div className="bg-earth-100 dark:bg-earth-900 rounded-xl p-4 overflow-x-auto">
-                          <pre className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap font-mono">
+                          <pre className="text-xs text-brand-dark/80 dark:text-brand-cream/80 whitespace-pre-wrap font-mono">
                             {detailTransaction.raw_message || "No raw message available"}
                           </pre>
                         </div>
@@ -657,14 +657,14 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                   )}
 
                   {/* Modal Actions */}
-                  <div className="flex items-center justify-end gap-3 border-t border-lsc-border dark:border-earth-700 pt-4">
+                  <div className="flex items-center justify-end gap-3 border-t border-brand-border dark:border-earth-700 pt-4">
                     {detailTransaction.status === "failed" && (
                       <button
                         onClick={() => {
                           handleRetry(detailTransaction.id)
                           closeDetail()
                         }}
-                        className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium"
+                        className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl text-sm font-medium"
                       >
                         <RotateCcw aria-hidden="true" className="w-4 h-4" />
                         Retry Transaction
@@ -672,7 +672,7 @@ export default function EDITransactionsTab({ token }: EDITransactionsTabProps) {
                     )}
                     <button
                       onClick={closeDetail}
-                      className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl text-sm font-medium"
+                      className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-xl text-sm font-medium"
                     >
                       Close
                     </button>

@@ -16,6 +16,7 @@ Get the L30 library system running locally for code review and testing.
 
     # Configure environment
     cp .env.example .env
+    # Edit .env — fill in the TENANT CONFIGURATION section and required secrets
 
     # Start all services
     docker compose up -d
@@ -28,17 +29,25 @@ All five containers should be healthy within 60 seconds: database, redis, backen
 
 ## Environment Variables
 
-.env.example contains all configuration with sensible defaults for local development.
+`.env.example` contains all configuration with sensible defaults for local development.
 
 Required (have defaults that work locally):
-- DATABASE_URL: PostgreSQL connection string (points to Docker container)
-- REDIS_URL: Redis connection string (points to Docker container)
-- SECRET_KEY: JWT signing key (default provided, change in production)
+- `DATABASE_URL`: PostgreSQL connection string (points to Docker container)
+- `REDIS_URL`: Redis connection string (points to Docker container)
+- `SECRET_KEY`: JWT signing key (default provided, change in production)
+
+Tenant configuration (set these for your library):
+- `LIBRARY_FULL_NAME`: Your library's formal name
+- `LIBRARY_CODE`: Short code (e.g., "MPL")
+- `LIBRARY_EMAIL`: Contact email
+- `LIBRARY_PHONE`: Contact phone
+- `LIBRARY_DOMAIN`: Your domain
+- `FROM_EMAIL`: Sender email for notifications
 
 Optional (features degrade gracefully without these):
-- SENTRY_DSN / VITE_SENTRY_DSN: Error tracking. Without it, errors go to console only.
-- SENDGRID_API_KEY: Email delivery. Without it, emails are logged but not sent.
-- OPENAI_API_KEY: AI features (semantic search, etc.). Without it, AI features are disabled.
+- `SENTRY_DSN` / `VITE_SENTRY_DSN`: Error tracking. Without it, errors go to console only.
+- `SENDGRID_API_KEY`: Email delivery. Without it, emails are logged but not sent.
+- `OPENAI_API_KEY`: AI features (semantic search, etc.). Without it, AI features are disabled.
 
 Most of the application works without any third-party credentials.
 
@@ -60,17 +69,16 @@ The database is seeded automatically on first run. The seed data includes:
 
 ## Test Accounts
 
-All test accounts use the password: Patron@LSC2026!
+Test account passwords are configured via `TEST_PASSWORD_*` environment variables in `.env`. See `.env.example` for defaults.
 
 | Role | Email | Access Level |
 |------|-------|-------------|
-| Director | director@littleschitt.com | Full admin + sensitive operations |
-| Admin | admin@littleschitt.com | Administrative functions |
-| Staff | staff@littleschitt.com | Staff tools and patron management |
-| Patron | elena.vasquez@littleschitt.com | Patron-facing features |
-| Child | yuki.sato@littleschitt.com | Age-restricted patron account |
+| Director | director@example.com | Full admin + sensitive operations |
+| Admin | admin@example.com | Administrative functions |
+| Staff | staff@example.com | Staff tools and patron management |
+| Patron | patron@example.com | Patron-facing features |
 
-Additional patron accounts: marcus.chen@, priya.sharma@, jamal.washington@, sophie.dubois@ (all @littleschitt.com).
+Actual test emails depend on your seed data configuration.
 
 ## Useful Commands
 
@@ -99,18 +107,10 @@ Additional patron accounts: marcus.chen@, priya.sharma@, jamal.washington@, soph
 
 ## Production vs Local
 
-Production uses docker-compose.prod.yml with:
-- Pinned container names (l30-backend, l30-frontend, etc.)
-- Pinned volume names (l30_postgres_data, etc.)
+Production uses `docker-compose.prod.yml` with:
+- Pinned container names (`l30-backend`, `l30-frontend`, etc.)
+- Pinned volume names (`l30_postgres_data`, etc.)
 - Resource limits and security settings
-- Host nginx on the server proxies littleschitt.com to container port 8080
+- Host nginx proxies your domain to container port 8080
 
-Do not use docker-compose.prod.yml for local development. The default docker-compose.yml is configured for local use.
-
-## Primary Domain
-
-The production site is at littleschitt.com. A second domain (librarians.cloud) also resolves to the same application, left over from testing.
-
-## Repository
-
-git@github.com:luminarynerds/l30.git - main branch
+Do not use `docker-compose.prod.yml` for local development. The default `docker-compose.yml` is configured for local use.

@@ -49,7 +49,7 @@ async def library_system(test_db):
     """Create a library system for testing."""
     system = LibrarySystem(
         code="LSC",
-        name="Bébé Memorial Library System",
+        name="settings.library_full_name System",
     )
     test_db.add(system)
     await test_db.commit()

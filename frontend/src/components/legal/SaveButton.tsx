@@ -39,8 +39,8 @@ export default function SaveButton({
         onClick={handleClick}
         className={`flex items-center gap-1 px-3 py-1.5 rounded-lg transition-all ${
           bookmarked
-            ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
-            : 'bg-lsc-cream dark:bg-lsc-brown/20 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10'
+            ? 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
+            : 'bg-brand-cream dark:bg-brand-surface/20 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-accent/10'
         }`}
         title={bookmarked ? 'Remove bookmark' : 'Save for later'}
         aria-label={bookmarked ? 'Remove bookmark' : 'Save for later'}

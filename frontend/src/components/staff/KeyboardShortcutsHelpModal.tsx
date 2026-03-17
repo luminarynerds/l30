@@ -35,10 +35,10 @@ export default function KeyboardShortcutsHelpModal({
       key={shortcut.key}
       className="flex items-center justify-between py-2"
     >
-      <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+      <span className="text-sm text-brand-dark/80 dark:text-brand-cream/80">
         {shortcut.description}
       </span>
-      <kbd className="px-2 py-1 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream shadow-sm">
+      <kbd className="px-2 py-1 text-xs font-mono bg-brand-cream dark:bg-brand-surface rounded border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream shadow-sm">
         {shortcut.label}
       </kbd>
     </div>
@@ -52,7 +52,7 @@ export default function KeyboardShortcutsHelpModal({
       size="lg"
     >
       {/* Subtitle */}
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
         Quick actions for patron management
       </p>
 
@@ -61,12 +61,12 @@ export default function KeyboardShortcutsHelpModal({
               {/* Navigation Shortcuts */}
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-3">
-                  <Navigation className="w-4 h-4 text-earth-500 dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
+                  <Navigation className="w-4 h-4 text-earth-500 dark:text-brand-accent-light" aria-hidden="true" />
+                  <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream uppercase tracking-wide">
                     Navigation
                   </h3>
                 </div>
-                <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4 divide-y divide-lsc-border/50 dark:divide-earth-600/50">
+                <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-4 divide-y divide-brand-border/50 dark:divide-earth-600/50">
                   {navigationShortcuts.map(renderShortcut)}
                 </div>
               </div>
@@ -75,11 +75,11 @@ export default function KeyboardShortcutsHelpModal({
               <div className="mb-6">
                 <div className="flex items-center gap-2 mb-3">
                   <Zap className="w-4 h-4 text-amber-500 dark:text-amber-400" aria-hidden="true" />
-                  <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
+                  <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream uppercase tracking-wide">
                     Actions
                   </h3>
                 </div>
-                <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4 divide-y divide-lsc-border/50 dark:divide-earth-600/50">
+                <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-4 divide-y divide-brand-border/50 dark:divide-earth-600/50">
                   {actionShortcuts.map(renderShortcut)}
                 </div>
               </div>
@@ -88,18 +88,18 @@ export default function KeyboardShortcutsHelpModal({
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Settings className="w-4 h-4 text-green-500 dark:text-green-400" aria-hidden="true" />
-                  <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
+                  <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream uppercase tracking-wide">
                     General
                   </h3>
                 </div>
-                <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4 divide-y divide-lsc-border/50 dark:divide-earth-600/50">
+                <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-4 divide-y divide-brand-border/50 dark:divide-earth-600/50">
                   {generalShortcuts.map(renderShortcut)}
                 </div>
               </div>
 
               {/* Tip */}
               <div className="p-4 bg-earth-50 dark:bg-earth-800/20 rounded-xl border border-earth-200 dark:border-earth-700">
-                <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
+                <p className="text-sm text-earth-800 dark:text-brand-accent-light/80">
                   <strong>Tip:</strong> Shortcuts only work when not typing in an input field.
                   Press <kbd className="px-1.5 py-0.5 mx-0.5 text-xs font-mono bg-earth-100 dark:bg-earth-800 rounded">Escape</kbd> to
                   unfocus inputs and enable shortcuts.

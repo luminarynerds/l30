@@ -175,7 +175,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const getCategoryBadge = (category: string) => {
     const cat = CATEGORIES.find(c => c.value === category)
     const colors: Record<string, string> = {
-      blue: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      blue: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
       purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
       red: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
       green: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
@@ -187,7 +187,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
       low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
-      normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
       high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     }
@@ -210,7 +210,7 @@ export default function AnnouncementsPage(): React.ReactElement {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
-              <Megaphone className="w-8 h-8 text-lsc-orange" />
+              <Megaphone className="w-8 h-8 text-brand-accent" />
               Announcements
             </h1>
             <p className="text-earth-600 dark:text-earth-300 mt-1">{t('announcements.libraryNewsAndUpdates')}</p>
@@ -218,7 +218,7 @@ export default function AnnouncementsPage(): React.ReactElement {
           {isStaff && (
             <button
               onClick={() => { resetForm(); setEditingAnnouncement(null); setShowModal(true) }}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90"
             >
               <Plus className="w-4 h-4" />
               New Announcement
@@ -241,7 +241,7 @@ export default function AnnouncementsPage(): React.ReactElement {
               <button
                 onClick={() => setCategoryFilter('')}
                 className={`px-3 py-1 rounded-full text-sm ${
-                  !categoryFilter ? 'bg-lsc-orange text-white' : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
+                  !categoryFilter ? 'bg-brand-accent text-white' : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
                 }`}
               >
                 All
@@ -252,7 +252,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                   onClick={() => setCategoryFilter(cat.value)}
                   className={`px-3 py-1 rounded-full text-sm flex items-center gap-1 ${
                     categoryFilter === cat.value
-                      ? 'bg-lsc-orange text-white'
+                      ? 'bg-brand-accent text-white'
                       : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
                   }`}
                 >
@@ -267,7 +267,7 @@ export default function AnnouncementsPage(): React.ReactElement {
         {/* Announcements List */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : (
           <div className="space-y-4">
@@ -275,7 +275,7 @@ export default function AnnouncementsPage(): React.ReactElement {
               <div
                 key={announcement.id}
                 className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6 ${
-                  announcement.pinned ? 'ring-2 ring-lsc-orange' : ''
+                  announcement.pinned ? 'ring-2 ring-brand-accent' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
@@ -293,13 +293,13 @@ export default function AnnouncementsPage(): React.ReactElement {
                         </span>
                       )}
                       {announcement.pinned && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-orange/20 text-lsc-orange">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-brand-accent/20 text-brand-accent">
                           Pinned
                         </span>
                       )}
                     </div>
                     <h2
-                      className="text-xl font-semibold text-earth-900 dark:text-earth-100 cursor-pointer hover:text-lsc-orange"
+                      className="text-xl font-semibold text-earth-900 dark:text-earth-100 cursor-pointer hover:text-brand-accent"
                       onClick={() => setSelectedAnnouncement(announcement)}
                     >
                       {announcement.title}
@@ -488,7 +488,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                 <button
                   onClick={handleSubmit}
                   disabled={createMutation.isPending || updateMutation.isPending}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                 >
                   {createMutation.isPending || updateMutation.isPending ? (
                     <Loader2 className="w-5 h-5 motion-safe:animate-spin" />

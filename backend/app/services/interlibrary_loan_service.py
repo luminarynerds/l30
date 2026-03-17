@@ -37,9 +37,11 @@ from app.models.interlibrary_loan import (
     PartnerLibraryStatus,
     ShippingMethod,
 )
+from app.core.config import get_settings
 from app.models.multi_branch import Branch
 from app.models.user import User
 
+settings = get_settings()
 logger = logging.getLogger(__name__)
 
 
@@ -522,8 +524,8 @@ class InterlibraryLoanService:
         partner = ill_request.partner_library
         return {
             "request_id": request_id,
-            "from_library": "Bébé Memorial Library",
-            "from_address": "123 Main Street, Schitt's Creek",
+            "from_library": settings.library_full_name,
+            "from_address": f"123 Main Street, {settings.library_city}",
             "to_library": partner.name,
             "to_address": partner.address or "",
             "to_city": partner.city or "",

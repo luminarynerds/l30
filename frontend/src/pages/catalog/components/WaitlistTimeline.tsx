@@ -54,11 +54,11 @@ export function WaitlistTimeline({
 
   return (
     <div
-      className="mt-4 p-4 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-xl"
+      className="mt-4 p-4 bg-brand-cream/50 dark:bg-brand-dark/50 rounded-xl"
       role="status"
       aria-label={ariaDescription}
     >
-      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">Your Hold Status</p>
+      <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">Your Hold Status</p>
 
       {/* Desktop: horizontal */}
       <div className="hidden sm:flex items-center justify-between gap-1">
@@ -69,21 +69,21 @@ export function WaitlistTimeline({
               <div
                 className={clsx(
                   'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-colors',
-                  node.state === 'completed' && 'bg-lsc-orange border-lsc-orange text-white',
+                  node.state === 'completed' && 'bg-brand-accent border-brand-accent text-white',
                   node.state === 'current' && [
-                    'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
+                    'bg-brand-accent/20 border-brand-accent text-brand-accent dark:text-brand-accent-light',
                     !reduceMotion && 'animate-pulse',
                   ],
-                  node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-500 text-lsc-dark/40 dark:text-lsc-cream/70 border-dashed'
+                  node.state === 'future' && 'bg-transparent border-brand-border dark:border-earth-500 text-brand-dark/40 dark:text-brand-cream/70 border-dashed'
                 )}
               >
                 {node.state === 'completed' ? '✓' : idx + 1}
               </div>
-              <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream mt-1 text-center whitespace-nowrap">
+              <span className="text-xs font-medium text-brand-dark dark:text-brand-cream mt-1 text-center whitespace-nowrap">
                 {node.label}
               </span>
               {node.sublabel && (
-                <span className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 text-center">
+                <span className="text-xs text-brand-dark/80 dark:text-brand-cream/80 text-center">
                   {node.sublabel}
                 </span>
               )}
@@ -93,7 +93,7 @@ export function WaitlistTimeline({
               <div
                 className={clsx(
                   'flex-1 h-1 mx-1 rounded',
-                  nodes[idx + 1].state === 'future' ? 'bg-lsc-border dark:bg-earth-600 border-dashed' : 'bg-lsc-orange/60'
+                  nodes[idx + 1].state === 'future' ? 'bg-brand-border dark:bg-earth-600 border-dashed' : 'bg-brand-accent/60'
                 )}
               />
             )}
@@ -108,20 +108,20 @@ export function WaitlistTimeline({
             <div
               className={clsx(
                 'w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 flex-shrink-0',
-                node.state === 'completed' && 'bg-lsc-orange border-lsc-orange text-white',
+                node.state === 'completed' && 'bg-brand-accent border-brand-accent text-white',
                 node.state === 'current' && [
-                  'bg-lsc-orange/20 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light',
+                  'bg-brand-accent/20 border-brand-accent text-brand-accent dark:text-brand-accent-light',
                   !reduceMotion && 'animate-pulse',
                 ],
-                node.state === 'future' && 'bg-transparent border-lsc-border dark:border-earth-500 text-lsc-dark/40 dark:text-lsc-cream/70 border-dashed'
+                node.state === 'future' && 'bg-transparent border-brand-border dark:border-earth-500 text-brand-dark/40 dark:text-brand-cream/70 border-dashed'
               )}
             >
               {node.state === 'completed' ? '✓' : idx + 1}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream truncate">{node.label}</p>
+              <p className="text-xs font-medium text-brand-dark dark:text-brand-cream truncate">{node.label}</p>
               {node.sublabel && (
-                <p className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 truncate">{node.sublabel}</p>
+                <p className="text-xs text-brand-dark/80 dark:text-brand-cream/80 truncate">{node.sublabel}</p>
               )}
             </div>
           </div>

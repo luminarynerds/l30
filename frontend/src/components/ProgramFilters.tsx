@@ -54,26 +54,26 @@ export default function ProgramFilters({
       {/* Search */}
       {onSearchChange && (
         <div className="space-y-2">
-          <label htmlFor="program-search" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+          <label htmlFor="program-search" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80">
             Search Programs
           </label>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" aria-hidden="true" />
             <input
               id="program-search"
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search by name..."
-              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/60 dark:placeholder:text-lsc-cream/60 focus:outline-none focus:ring-2 focus:ring-lsc-orange text-sm"
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream placeholder:text-brand-dark/60 dark:placeholder:text-brand-cream/60 focus:outline-none focus:ring-2 focus:ring-brand-accent text-sm"
             />
             {searchQuery && (
               <button
                 onClick={() => onSearchChange('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors"
                 aria-label="Clear search"
               >
-                <X className="w-3.5 h-3.5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <X className="w-3.5 h-3.5 text-brand-dark/70 dark:text-brand-cream/70" />
               </button>
             )}
           </div>
@@ -83,7 +83,7 @@ export default function ProgramFilters({
       {/* Sort */}
       {onSortChange && (
         <div className="space-y-2">
-          <label htmlFor="program-sort" className="flex items-center gap-1.5 text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+          <label htmlFor="program-sort" className="flex items-center gap-1.5 text-sm font-medium text-brand-dark dark:text-brand-cream/80">
             <ArrowUpDown className="w-3.5 h-3.5" aria-hidden="true" />
             Sort By
           </label>
@@ -91,7 +91,7 @@ export default function ProgramFilters({
             id="program-sort"
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value as SortOption)}
-            className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange cursor-pointer"
+            className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent cursor-pointer"
           >
             {SORT_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -102,16 +102,16 @@ export default function ProgramFilters({
         </div>
       )}
 
-      <hr className="border-lsc-border dark:border-earth-700" />
+      <hr className="border-brand-border dark:border-earth-700" />
 
       <div className="flex items-center gap-2">
-        <Filter className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <h2 className="font-medium text-lsc-dark dark:text-lsc-cream">Filters</h2>
+        <Filter className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+        <h2 className="font-medium text-brand-dark dark:text-brand-cream">Filters</h2>
       </div>
 
       {/* Active programs toggle */}
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80">
           Program Status
         </label>
         <div className="flex gap-2">
@@ -119,8 +119,8 @@ export default function ProgramFilters({
             onClick={() => handleActiveChange(false)}
             className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
               !filters.active_only
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-brand-surface/80'
             }`}
           >
             All
@@ -129,8 +129,8 @@ export default function ProgramFilters({
             onClick={() => handleActiveChange(true)}
             className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
               filters.active_only
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-brand-surface/80'
             }`}
           >
             Active
@@ -140,7 +140,7 @@ export default function ProgramFilters({
 
       {/* Program type filter */}
       <div className="space-y-2">
-        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80">
           Program Type
         </label>
         <div className="space-y-1.5">
@@ -148,8 +148,8 @@ export default function ProgramFilters({
             onClick={() => handleTypeChange(null)}
             className={`w-full px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors ${
               !filters.program_type
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-brand-surface/80'
             }`}
           >
             All Types
@@ -162,8 +162,8 @@ export default function ProgramFilters({
                 onClick={() => handleTypeChange(type.value)}
                 className={`w-full px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors flex items-center gap-2 ${
                   filters.program_type === type.value
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-brand-surface/80'
                 }`}
               >
                 <Icon className="w-4 h-4" aria-hidden="true" />
@@ -181,7 +181,7 @@ export default function ProgramFilters({
             onChange({})
             onSearchChange?.('')
           }}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 dark:hover:text-lsc-orange/80 transition-colors border border-lsc-orange/30 dark:border-lsc-orange-light/30 rounded-lg hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:text-brand-accent/80 dark:hover:text-brand-accent/80 transition-colors border border-brand-accent/30 dark:border-brand-accent-light/30 rounded-lg hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10"
         >
           <X className="w-4 h-4" aria-hidden="true" />
           Clear all filters

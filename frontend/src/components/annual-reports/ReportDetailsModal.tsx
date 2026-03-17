@@ -140,7 +140,7 @@ export default function ReportDetailsModal({
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-3 font-medium text-sm transition ${
                 activeTab === tab
-                  ? 'border-b-2 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                  ? 'border-b-2 border-brand-accent text-brand-accent dark:text-brand-accent-light'
                   : 'text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100'
               }`}
             >
@@ -200,7 +200,7 @@ export default function ReportDetailsModal({
                   <button
                     onClick={handleValidate}
                     disabled={isLoading}
-                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center gap-2"
+                    className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition disabled:opacity-50 flex items-center gap-2"
                   >
                     {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                     {report.is_validated ? 'Re-validate' : 'Validate Report'}
@@ -323,7 +323,7 @@ export default function ReportDetailsModal({
                 <button
                   onClick={handleLoadYoY}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   Load Year-over-Year Comparison
@@ -368,7 +368,7 @@ export default function ReportDetailsModal({
                 <button
                   onClick={handleValidate}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   Run Validation

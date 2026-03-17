@@ -46,10 +46,10 @@ export default function ProgramCard({
 
   return (
     <div
-      className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-all cursor-pointer border ${
+      className={`bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-5 hover:shadow-md transition-all cursor-pointer border ${
         isFeatured
-          ? 'border-lsc-orange dark:border-lsc-orange-light ring-2 ring-lsc-orange/20 dark:ring-lsc-orange-light/20'
-          : 'border-lsc-border dark:border-earth-700'
+          ? 'border-brand-accent dark:border-brand-accent-light ring-2 ring-brand-accent/20 dark:ring-brand-accent-light/20'
+          : 'border-brand-border dark:border-earth-700'
       } ${isEndingSoon && !hasEnded ? 'border-l-4 border-l-amber-500' : ''}`}
       onClick={onClick}
       onKeyDown={(e) => {
@@ -64,7 +64,7 @@ export default function ProgramCard({
       <div className="space-y-3">
         {/* Featured badge */}
         {isFeatured && (
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-accent dark:text-brand-accent-light">
             <Flame className="w-3.5 h-3.5" aria-hidden="true" />
             Popular Program
           </div>
@@ -77,7 +77,7 @@ export default function ProgramCard({
               <ProgramTypeIcon className="w-3 h-3" aria-hidden="true" />
               {programTypeInfo.label}
             </div>
-            <h3 className="font-serif font-semibold text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2">
+            <h3 className="font-serif font-semibold text-lg text-brand-dark dark:text-brand-cream line-clamp-2">
               {program.name}
             </h3>
           </div>
@@ -93,7 +93,7 @@ export default function ProgramCard({
 
         {/* Description */}
         {program.description && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 line-clamp-2">
             {program.description}
           </p>
         )}
@@ -102,20 +102,20 @@ export default function ProgramCard({
         {isRegistered && registration && (
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80 flex items-center gap-1">
+              <span className="text-brand-dark/70 dark:text-brand-cream/80 flex items-center gap-1">
                 <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
                 Your Progress
               </span>
-              <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{Math.round(progressPercentage)}%</span>
+              <span className="font-semibold text-brand-dark dark:text-brand-cream">{Math.round(progressPercentage)}%</span>
             </div>
-            <div className="h-2.5 bg-lsc-cream dark:bg-lsc-brown/50 rounded-full overflow-hidden">
+            <div className="h-2.5 bg-brand-cream dark:bg-brand-surface/50 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-lsc-orange to-lsc-orange-light rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-brand-accent to-brand-accent-light rounded-full transition-all duration-500"
                 style={{ width: `${Math.min(progressPercentage, 100)}%` }}
               />
             </div>
             {registration.total_books > 0 && (
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/75">
+              <div className="text-xs text-brand-dark/70 dark:text-brand-cream/75">
                 {registration.total_books} book{registration.total_books !== 1 ? 's' : ''} · {registration.total_minutes} min read
               </div>
             )}
@@ -131,24 +131,24 @@ export default function ProgramCard({
         )}
 
         {/* Compact meta row — replaces the old 4-cell grid */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-brand-dark/70 dark:text-brand-cream/70">
           <span className="flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Calendar className="w-3.5 h-3.5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             {formatDate(program.start_date)} – {formatDate(program.end_date)}
           </span>
           <span className="flex items-center gap-1">
-            <Users className="w-3.5 h-3.5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <Users className="w-3.5 h-3.5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             {ageDisplay}
           </span>
           <span className="flex items-center gap-1">
-            <BookOpen className="w-3.5 h-3.5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <BookOpen className="w-3.5 h-3.5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             {program.registration_count} participant{program.registration_count !== 1 ? 's' : ''}
           </span>
         </div>
 
         {/* Status indicator */}
         {!program.is_active && (
-          <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs font-medium rounded-lg flex items-center gap-1">
+          <div className="px-3 py-2 bg-brand-cream dark:bg-brand-dark/30 text-brand-dark/70 dark:text-brand-cream/70 text-xs font-medium rounded-lg flex items-center gap-1">
             <Pause className="w-3 h-3" aria-hidden="true" />
             Not currently active
           </div>
@@ -169,7 +169,7 @@ export default function ProgramCard({
               Join Program
             </Button>
           ) : (
-            <div className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-dark/70 dark:text-lsc-cream/70 text-xs font-medium rounded-lg text-center">
+            <div className="px-3 py-2 bg-brand-cream dark:bg-brand-surface/30 text-brand-dark/70 dark:text-brand-cream/70 text-xs font-medium rounded-lg text-center">
               Registration opens {start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
             </div>
           )

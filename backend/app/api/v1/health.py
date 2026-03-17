@@ -1,5 +1,5 @@
 """
-Health check endpoints for Bébé Memorial Library.
+Health check endpoints.
 
 Provides Kubernetes-style liveness/readiness/startup probes that actually verify
 PostgreSQL, Redis, APScheduler, and WebSocket managers. Also exposes a staff-only

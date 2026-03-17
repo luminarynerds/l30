@@ -127,7 +127,7 @@ export const OverDriveQuickInfo: React.FC<OverDriveQuickInfoProps> = ({
   if (loading) {
     return (
       <div className="p-3 bg-sage/10 dark:bg-sage/5 rounded-xl">
-        <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
           <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
           Checking digital availability...
         </div>
@@ -143,17 +143,17 @@ export const OverDriveQuickInfo: React.FC<OverDriveQuickInfoProps> = ({
     <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-xl border border-earth-200 dark:border-earth-700">
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800 rounded-full flex items-center justify-center flex-shrink-0">
-          <Smartphone className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <Smartphone className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
         </div>
         <div className="flex-1">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">
+          <h4 className="font-semibold text-brand-dark dark:text-brand-cream text-sm">
             Digital Edition Available
           </h4>
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
             via OverDrive / Libby
           </p>
 
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="flex items-center gap-4 mt-2 text-xs text-brand-dark/70 dark:text-brand-cream/70">
             <span>
               {availability.copies_available} of {availability.copies_owned} available
             </span>
@@ -166,14 +166,14 @@ export const OverDriveQuickInfo: React.FC<OverDriveQuickInfoProps> = ({
             {availability.is_available ? (
               <button
                 onClick={onBorrow}
-                className="px-3 py-1.5 bg-lsc-orange text-white text-xs font-medium rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                className="px-3 py-1.5 bg-brand-accent text-white text-xs font-medium rounded-lg hover:bg-brand-accent/90 transition-colors"
               >
                 Borrow eBook
               </button>
             ) : (
               <button
                 onClick={onPlaceHold}
-                className="px-3 py-1.5 bg-lsc-orange text-white text-xs font-medium rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                className="px-3 py-1.5 bg-brand-accent text-white text-xs font-medium rounded-lg hover:bg-brand-accent/90 transition-colors"
               >
                 Place Hold
               </button>

@@ -200,7 +200,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -216,10 +216,10 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Cache Management
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Monitor Redis cache performance and application metrics
               </p>
             </div>
@@ -227,7 +227,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
               <button
                 onClick={fetchStats}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? "motion-safe:animate-spin" : ""}`} />
                 Refresh
@@ -248,15 +248,15 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["overview", "prefixes", "latency"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "overview" && <BarChart3 className="w-4 h-4" />}
@@ -268,19 +268,19 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
           </div>
 
           {/* Reset Metrics Toggle */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
             <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={resetMetrics}
                 onChange={(e) => setResetMetrics(e.target.checked)}
-                className="w-4 h-4 rounded border-earth-300 dark:border-earth-500 text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-earth-300 dark:border-earth-500 text-brand-accent focus:ring-brand-accent"
               />
               <div>
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                <span className="font-medium text-brand-dark dark:text-brand-cream">
                   Reset metrics when clearing
                 </span>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                   Also reset hit/miss counters to start fresh statistics
                 </p>
               </div>
@@ -320,14 +320,14 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
             </div>
           ) : (
             <>
               {viewMode === "overview" && stats && (
                 <>
                   {/* Redis Connection Status */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-3">
                       {stats.redis_stats.connected ? (
                         <CheckCircle className="w-5 h-5 text-green-500" />
@@ -335,10 +335,10 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                         <XCircle className="w-5 h-5 text-red-500" />
                       )}
                       <div>
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream">
                           Redis {stats.redis_stats.connected ? "Connected" : "Disconnected"}
                         </p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                           v{stats.redis_stats.version} &middot; Uptime: {stats.redis_stats.uptime_days} day{stats.redis_stats.uptime_days !== 1 ? "s" : ""} &middot; {stats.redis_stats.connected_clients} client{stats.redis_stats.connected_clients !== 1 ? "s" : ""}
                         </p>
                       </div>
@@ -347,54 +347,54 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
 
                   {/* Overall Keyspace Metrics */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Zap className="w-4 h-4" />
                         <span className="text-xs uppercase">Hit Rate</span>
                       </div>
                       <p className={`text-2xl font-bold ${getHitRateColor(totalStats.hitRate)}`}>
                         {totalStats.hitRate.toFixed(1)}%
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         Keyspace hit rate
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <CheckCircle className="w-4 h-4 text-green-500" />
                         <span className="text-xs uppercase">Keyspace Hits</span>
                       </div>
                       <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                         {totalStats.hits.toLocaleString()}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         Served from cache
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <XCircle className="w-4 h-4 text-red-500" />
                         <span className="text-xs uppercase">Keyspace Misses</span>
                       </div>
                       <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                         {totalStats.misses.toLocaleString()}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         Not found in cache
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <BarChart3 className="w-4 h-4" />
                         <span className="text-xs uppercase">Total Lookups</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {totalStats.total.toLocaleString()}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         Since last restart
                       </p>
                     </div>
@@ -402,25 +402,25 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
 
                   {/* Memory & Eviction */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                         Memory
                       </h3>
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Used</span>
-                          <span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">
+                        <div className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
+                          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Used</span>
+                          <span className="font-mono font-medium text-brand-dark dark:text-brand-cream">
                             {stats.redis_stats.memory.used}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Max</span>
-                          <span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">
+                        <div className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
+                          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Max</span>
+                          <span className="font-mono font-medium text-brand-dark dark:text-brand-cream">
                             {formatBytes(stats.redis_stats.memory.max_bytes)}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Fragmentation Ratio</span>
+                        <div className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
+                          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Fragmentation Ratio</span>
                           <span className={`font-mono font-medium ${
                             stats.redis_stats.memory.fragmentation_ratio > 1.5
                               ? "text-amber-600 dark:text-amber-400"
@@ -432,14 +432,14 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                         {/* Memory usage bar */}
                         <div>
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Usage</span>
-                            <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                            <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Usage</span>
+                            <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                               {((stats.redis_stats.memory.used_bytes / stats.redis_stats.memory.max_bytes) * 100).toFixed(1)}%
                             </span>
                           </div>
-                          <div className="bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
+                          <div className="bg-brand-cream dark:bg-earth-600 rounded-full h-2">
                             <div
-                              className="h-2 rounded-full bg-lsc-orange"
+                              className="h-2 rounded-full bg-brand-accent"
                               style={{ width: `${Math.min((stats.redis_stats.memory.used_bytes / stats.redis_stats.memory.max_bytes) * 100, 100)}%` }}
                             />
                           </div>
@@ -447,19 +447,19 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                       </div>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                         Eviction
                       </h3>
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Policy</span>
-                          <span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">
+                        <div className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
+                          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Policy</span>
+                          <span className="font-mono font-medium text-brand-dark dark:text-brand-cream">
                             {stats.redis_stats.eviction.policy}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Evicted Keys</span>
+                        <div className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
+                          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Evicted Keys</span>
                           <span className={`font-mono font-medium ${
                             stats.redis_stats.eviction.evicted_keys > 0
                               ? "text-amber-600 dark:text-amber-400"
@@ -468,9 +468,9 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                             {stats.redis_stats.eviction.evicted_keys.toLocaleString()}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Expired Keys</span>
-                          <span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">
+                        <div className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
+                          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Expired Keys</span>
+                          <span className="font-mono font-medium text-brand-dark dark:text-brand-cream">
                             {stats.redis_stats.eviction.expired_keys.toLocaleString()}
                           </span>
                         </div>
@@ -479,8 +479,8 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                   </div>
 
                   {/* Cache Health */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Cache Health Analysis
                     </h3>
                     <div className="space-y-3">
@@ -541,15 +541,15 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
               {viewMode === "prefixes" && stats && (
                 <div className="space-y-6">
                   {/* Per-Prefix Metrics */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Cache Metrics by Prefix
                     </h3>
                     {Object.keys(stats.app_metrics.per_prefix).length === 0 ? (
                       <div className="text-center py-8">
-                        <Database className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminCacheMetrics.noCacheDataYet')}</p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <Database className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                        <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminCacheMetrics.noCacheDataYet')}</p>
+                        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                           Metrics will appear after cached requests are made
                         </p>
                       </div>
@@ -561,13 +561,13 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                             const hitRatePercent = data.hit_rate * 100
                             const total = data.hits + data.misses
                             return (
-                              <div key={prefix} className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                              <div key={prefix} className="p-4 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
                                 <div className="flex items-center justify-between mb-2">
                                   <div>
-                                    <p className="font-mono text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                                    <p className="font-mono text-sm font-medium text-brand-dark dark:text-brand-cream">
                                       {prefix}
                                     </p>
-                                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                       {total.toLocaleString()} total requests
                                       {data.errors > 0 && (
                                         <span className="ml-2 text-red-500">({data.errors} errors)</span>
@@ -581,7 +581,7 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                  <div className="flex-1 bg-lsc-cream dark:bg-earth-600 rounded-full h-2">
+                                  <div className="flex-1 bg-brand-cream dark:bg-earth-600 rounded-full h-2">
                                     <div
                                       className={`h-2 rounded-full ${getHitRateBgColor(hitRatePercent)}`}
                                       style={{ width: `${hitRatePercent}%` }}
@@ -604,29 +604,29 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                   </div>
 
                   {/* TTL Distribution */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       TTL Distribution
                     </h3>
                     {Object.keys(stats.app_metrics.ttl_distribution).length === 0 ? (
                       <div className="text-center py-8">
-                        <Clock className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No TTL data available</p>
+                        <Clock className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                        <p className="text-brand-dark/70 dark:text-brand-cream/80">No TTL data available</p>
                       </div>
                     ) : (
                       <div className="space-y-4">
                         {Object.entries(stats.app_metrics.ttl_distribution).map(([prefix, buckets]) => (
-                          <div key={prefix} className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                            <p className="font-mono text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+                          <div key={prefix} className="p-4 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
+                            <p className="font-mono text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">
                               {prefix}
                             </p>
                             <div className="grid grid-cols-4 gap-2 text-center">
                               {(["<1min", "1-5min", "5-30min", "30min+"] as const).map((bucket) => (
-                                <div key={bucket} className="p-2 bg-lsc-white dark:bg-earth-600 rounded-lg">
-                                  <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                                <div key={bucket} className="p-2 bg-brand-white dark:bg-earth-600 rounded-lg">
+                                  <p className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                                     {buckets[bucket]}
                                   </p>
-                                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                     {bucket}
                                   </p>
                                 </div>
@@ -644,111 +644,111 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                 <div className="space-y-6">
                   {/* Latency Summary Cards */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Clock className="w-4 h-4" />
                         <span className="text-xs uppercase">Avg GET</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {formatSeconds(stats.app_metrics.latency.avg_get_seconds)}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         Average read latency
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Clock className="w-4 h-4" />
                         <span className="text-xs uppercase">Avg SET</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {formatSeconds(stats.app_metrics.latency.avg_set_seconds)}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         Average write latency
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <BarChart3 className="w-4 h-4" />
                         <span className="text-xs uppercase">Total GETs</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {stats.app_metrics.latency.total_gets.toLocaleString()}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         Read operations
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <BarChart3 className="w-4 h-4" />
                         <span className="text-xs uppercase">Total SETs</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {stats.app_metrics.latency.total_sets.toLocaleString()}
                       </p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         Write operations
                       </p>
                     </div>
                   </div>
 
                   {/* Latency Detail */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Latency Details
                     </h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
                         <div className="flex items-center gap-3 mb-3">
                           <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
                             <Zap className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                           </div>
                           <div>
-                            <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Read Operations (GET)</h4>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Cache lookups</p>
+                            <h4 className="font-medium text-brand-dark dark:text-brand-cream">Read Operations (GET)</h4>
+                            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Cache lookups</p>
                           </div>
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Average Latency</span>
-                            <span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Average Latency</span>
+                            <span className="font-mono font-medium text-brand-dark dark:text-brand-cream">
                               {formatSeconds(stats.app_metrics.latency.avg_get_seconds)}
                             </span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Operations</span>
-                            <span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Operations</span>
+                            <span className="font-mono font-medium text-brand-dark dark:text-brand-cream">
                               {stats.app_metrics.latency.total_gets.toLocaleString()}
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
                         <div className="flex items-center gap-3 mb-3">
                           <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
                             <Zap className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                           </div>
                           <div>
-                            <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Write Operations (SET)</h4>
-                            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Cache stores</p>
+                            <h4 className="font-medium text-brand-dark dark:text-brand-cream">Write Operations (SET)</h4>
+                            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Cache stores</p>
                           </div>
                         </div>
                         <div className="space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Average Latency</span>
-                            <span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Average Latency</span>
+                            <span className="font-mono font-medium text-brand-dark dark:text-brand-cream">
                               {formatSeconds(stats.app_metrics.latency.avg_set_seconds)}
                             </span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Operations</span>
-                            <span className="font-mono font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Operations</span>
+                            <span className="font-mono font-medium text-brand-dark dark:text-brand-cream">
                               {stats.app_metrics.latency.total_sets.toLocaleString()}
                             </span>
                           </div>
@@ -758,8 +758,8 @@ export default function AdminCacheMetricsPage(): React.ReactElement {
                   </div>
 
                   {/* Latency Health */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Latency Health
                     </h3>
                     {stats.app_metrics.latency.avg_get_seconds < 0.005 ? (

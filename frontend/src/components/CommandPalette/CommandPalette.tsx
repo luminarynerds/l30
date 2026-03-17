@@ -78,7 +78,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
   // Get recent commands from localStorage
   const getRecentCommands = useCallback((): string[] => {
     try {
-      const stored = localStorage.getItem('lsc-command-palette-recent')
+      const stored = localStorage.getItem('l30-command-palette-recent')
       return stored ? JSON.parse(stored) : []
     } catch {
       return []
@@ -89,7 +89,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
     try {
       const recent = getRecentCommands()
       const updated = [commandId, ...recent.filter(id => id !== commandId)].slice(0, 5)
-      localStorage.setItem('lsc-command-palette-recent', JSON.stringify(updated))
+      localStorage.setItem('l30-command-palette-recent', JSON.stringify(updated))
     } catch {
       // Ignore storage errors
     }
@@ -177,10 +177,10 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
         aria-label="Command palette"
         aria-modal="true"
       >
-        <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-2xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+        <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-2xl border border-brand-border dark:border-earth-700 overflow-hidden">
           {/* Search Input */}
-          <div className="flex items-center gap-3 px-4 border-b border-lsc-border dark:border-earth-700">
-            <Search className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0" />
+          <div className="flex items-center gap-3 px-4 border-b border-brand-border dark:border-earth-700">
+            <Search className="w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70 flex-shrink-0" />
             <input
               ref={inputRef}
               type="text"
@@ -189,16 +189,16 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
               onKeyDown={handleKeyDown}
               placeholder={'Search pages, patrons, or catalog items...'}
               aria-label={'Search pages, patrons, or catalog items'}
-              className="flex-1 py-4 bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none text-base"
+              className="flex-1 py-4 bg-transparent text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none text-base"
               autoComplete="off"
               spellCheck={false}
             />
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+              className="p-1.5 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
               aria-label="Close command palette"
             >
-              <X className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+              <X className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
             </button>
           </div>
 
@@ -211,7 +211,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
           >
             {filteredCommands.length === 0 ? (
               <div className="px-4 py-8 text-center">
-                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70">
                   No results for "{query}"
                 </p>
               </div>
@@ -219,7 +219,7 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
               <>
                 {!query.trim() && (
                   <div className="px-4 py-1.5">
-                    <span className="text-xs font-medium text-lsc-dark/40 dark:text-lsc-cream/70 uppercase tracking-wider">
+                    <span className="text-xs font-medium text-brand-dark/40 dark:text-brand-cream/70 uppercase tracking-wider">
                       {getRecentCommands().length > 0 ? 'Recent' : 'Quick Access'}
                     </span>
                   </div>
@@ -241,31 +241,31 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
                         isSelected
-                          ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20'
-                          : 'hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50'
+                          ? 'bg-brand-accent/10 dark:bg-brand-accent/20'
+                          : 'hover:bg-brand-cream/50 dark:hover:bg-earth-700/50'
                       }`}
                     >
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        isSelected ? 'bg-lsc-orange/20' : 'bg-lsc-cream dark:bg-earth-700'
+                        isSelected ? 'bg-brand-accent/20' : 'bg-brand-cream dark:bg-earth-700'
                       }`}>
                         <IconComponent className={`w-4 h-4 ${
-                          isSelected ? 'text-lsc-orange' : 'text-lsc-dark/50 dark:text-lsc-cream/70'
+                          isSelected ? 'text-brand-accent' : 'text-brand-dark/50 dark:text-brand-cream/70'
                         }`} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm font-medium truncate ${
-                          isSelected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'
+                          isSelected ? 'text-brand-accent' : 'text-brand-dark dark:text-brand-cream'
                         }`}>
                           {cmd.label}
                         </p>
                         {cmd.description && (
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 truncate">
+                          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 truncate">
                             {cmd.description}
                           </p>
                         )}
                       </div>
                       {isSelected && (
-                        <div className="flex items-center gap-1 text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
+                        <div className="flex items-center gap-1 text-xs text-brand-dark/40 dark:text-brand-cream/70">
                           <CornerDownLeft className="w-3 h-3" />
                           <span>Enter</span>
                         </div>
@@ -278,18 +278,18 @@ export default function CommandPalette({ isOpen, onClose }: CommandPaletteProps)
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between px-4 py-2.5 border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-900/50">
-            <div className="flex items-center gap-4 text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
+          <div className="flex items-center justify-between px-4 py-2.5 border-t border-brand-border dark:border-earth-700 bg-brand-cream/50 dark:bg-earth-900/50">
+            <div className="flex items-center gap-4 text-xs text-brand-dark/40 dark:text-brand-cream/70">
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-[10px]">↑↓</kbd>
+                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-brand-border dark:border-earth-500 font-mono text-[10px]">↑↓</kbd>
                 Navigate
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-[10px]">↵</kbd>
+                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-brand-border dark:border-earth-500 font-mono text-[10px]">↵</kbd>
                 Open
               </span>
               <span className="flex items-center gap-1">
-                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-lsc-border dark:border-earth-500 font-mono text-[10px]">Esc</kbd>
+                <kbd className="px-1.5 py-0.5 bg-white dark:bg-earth-700 rounded border border-brand-border dark:border-earth-500 font-mono text-[10px]">Esc</kbd>
                 Close
               </span>
             </div>

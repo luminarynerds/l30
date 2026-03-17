@@ -61,7 +61,7 @@ export default function MagicLinkVerifyPage(): React.ReactElement {
         <div className="space-y-3">
           <Link
             to="/login"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+            className="inline-block px-6 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl transition-colors"
           >
             Return to Login
           </Link>

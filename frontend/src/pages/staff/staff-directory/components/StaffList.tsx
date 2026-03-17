@@ -14,14 +14,14 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
       </div>
     )
   }
 
   if (staff.length === 0) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
         <p className="font-medium">{t('staffList.noStaffMembersFound')}</p>
       </div>
     )
@@ -35,23 +35,23 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
           onClick={() => onSelectStaff(member)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => onSelectStaff(member))(); } }}
           className={`p-4 rounded-lg cursor-pointer transition-colors ${
             selectedId === member.id
-              ? 'bg-lsc-orange/20 dark:bg-lsc-orange/30 border border-lsc-orange/50'
-              : 'bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/60'
+              ? 'bg-brand-accent/20 dark:bg-brand-accent/30 border border-brand-accent/50'
+              : 'bg-brand-cream dark:bg-brand-surface/50 hover:bg-brand-cream/80 dark:hover:bg-brand-surface/60'
           }`}
         >
           <div className="flex items-start justify-between">
             <div className="flex-1">
-              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+              <h4 className="font-medium text-brand-dark dark:text-brand-cream">
                 {member.first_name} {member.last_name}
               </h4>
-              <div className="flex items-center gap-2 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-2 mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 <Badge className="w-3 h-3" />
                 <span>{member.role}</span>
               </div>
             </div>
             <div className="flex flex-col gap-2 text-right">
               {member.email && (
-                <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">
+                <div className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream">
                   <Mail className="w-3 h-3" />
                   <a href={`mailto:${member.email}`} className="truncate">
                     {member.email}
@@ -59,7 +59,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
                 </div>
               )}
               {member.phone && (
-                <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">
+                <div className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream">
                   <Phone className="w-3 h-3" />
                   <span>{member.phone}</span>
                 </div>
@@ -67,7 +67,7 @@ export function StaffList({ staff, isLoading, onSelectStaff, selectedId }: Staff
             </div>
           </div>
           {member.department && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-2">
               {member.department}
             </p>
           )}

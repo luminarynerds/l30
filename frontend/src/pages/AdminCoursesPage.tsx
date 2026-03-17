@@ -59,7 +59,7 @@ function AccessLevelBadge({ level }: { level: string }) {
     patron: {
       icon: Users,
       label: 'Patron',
-      classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      classes: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
     },
     staff: {
       icon: Shield,
@@ -91,7 +91,7 @@ function AccessLevelBadge({ level }: { level: string }) {
 
 // Difficulty badge
 function DifficultyBadge({ difficulty }: { difficulty?: string }) {
-  if (!difficulty) return <span className="text-lsc-dark/70 dark:text-lsc-cream/70">-</span>;
+  if (!difficulty) return <span className="text-brand-dark/70 dark:text-brand-cream/70">-</span>;
 
   const config = {
     beginner: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
@@ -152,21 +152,21 @@ export default function AdminCoursesPage() {
       {/* Page header with title and create button */}
       <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
             <GraduationCap className="w-8 h-8" aria-hidden="true" />
             Manage Courses
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-2">
             Create, edit, and organize learning content for your patrons.
           </p>
         </div>
         <Link
           to="/staff/admin/courses/new"
           className="
-            bg-lsc-orange text-white px-5 py-3 rounded-lg
+            bg-brand-accent text-white px-5 py-3 rounded-lg
             flex items-center gap-2 font-medium
-            hover:bg-lsc-orange/90 motion-safe:transition-colors
-            focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+            hover:bg-brand-accent/90 motion-safe:transition-colors
+            focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
             dark:focus:ring-offset-earth-800
             min-h-[44px]
           "
@@ -186,10 +186,10 @@ export default function AdminCoursesPage() {
           aria-busy="true"
         >
           <Loader2
-            className="w-10 h-10 motion-safe:animate-spin text-lsc-orange"
+            className="w-10 h-10 motion-safe:animate-spin text-brand-accent"
             aria-hidden="true"
           />
-          <span className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="mt-4 text-brand-dark/70 dark:text-brand-cream/70">
             Loading courses...
           </span>
         </div>
@@ -197,29 +197,29 @@ export default function AdminCoursesPage() {
         /* Empty state with helpful guidance */
         <div
           className="
-            bg-lsc-white dark:bg-earth-800
-            border border-lsc-border dark:border-earth-700
+            bg-brand-white dark:bg-earth-800
+            border border-brand-border dark:border-earth-700
             rounded-xl p-12 text-center
           "
           role="status"
           aria-live="polite"
         >
-          <div className="w-16 h-16 bg-lsc-orange/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <BookOpen className="w-8 h-8 text-lsc-orange" aria-hidden="true" />
+          <div className="w-16 h-16 bg-brand-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <BookOpen className="w-8 h-8 text-brand-accent" aria-hidden="true" />
           </div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-3">
             No courses yet
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-md mx-auto mb-6">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 max-w-md mx-auto mb-6">
             Get started by creating your first course. Courses contain modules with lessons that can include articles, videos, quizzes, and interactive sandboxes.
           </p>
           <Link
             to="/staff/admin/courses/new"
             className="
-              inline-flex items-center gap-2 bg-lsc-orange text-white
+              inline-flex items-center gap-2 bg-brand-accent text-white
               px-6 py-3 rounded-lg font-medium
-              hover:bg-lsc-orange/90 motion-safe:transition-colors
-              focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+              hover:bg-brand-accent/90 motion-safe:transition-colors
+              focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
               dark:focus:ring-offset-earth-800
               min-h-[44px]
             "
@@ -232,9 +232,9 @@ export default function AdminCoursesPage() {
         /* Courses table with proper accessibility */
         <div
           className="
-            bg-lsc-white dark:bg-earth-800
+            bg-brand-white dark:bg-earth-800
             shadow-md rounded-xl overflow-hidden
-            border border-lsc-border dark:border-earth-700
+            border border-brand-border dark:border-earth-700
           "
         >
           {/* Mobile-friendly summary for screen readers */}
@@ -243,60 +243,60 @@ export default function AdminCoursesPage() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700" aria-label="Training courses">
-              <thead className="bg-lsc-cream dark:bg-earth-700">
+            <table className="min-w-full divide-y divide-brand-border dark:divide-earth-700" aria-label="Training courses">
+              <thead className="bg-brand-cream dark:bg-earth-700">
                 <tr>
                   <th
                     scope="col"
-                    className="px-6 py-4 text-left text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
+                    className="px-6 py-4 text-left text-xs font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wider"
                   >
                     Course
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-4 text-left text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
+                    className="px-6 py-4 text-left text-xs font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wider"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-4 text-left text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
+                    className="px-6 py-4 text-left text-xs font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wider"
                   >
                     Difficulty
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-4 text-left text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
+                    className="px-6 py-4 text-left text-xs font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wider"
                   >
                     Access
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-4 text-center text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
+                    className="px-6 py-4 text-center text-xs font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wider"
                   >
                     <span className="sr-only">Modules</span>
                     <Layers className="w-4 h-4 inline" aria-hidden="true" title="Modules" />
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-4 text-center text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
+                    className="px-6 py-4 text-center text-xs font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wider"
                   >
                     <span className="sr-only">Lessons</span>
                     <FileText className="w-4 h-4 inline" aria-hidden="true" title="Lessons" />
                   </th>
                   <th
                     scope="col"
-                    className="px-6 py-4 text-right text-xs font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wider"
+                    className="px-6 py-4 text-right text-xs font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wider"
                   >
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-lsc-white dark:bg-earth-800 divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="bg-brand-white dark:bg-earth-800 divide-y divide-brand-border dark:divide-earth-700">
                 {courses.map((course) => (
                   <tr
                     key={course.id}
-                    className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors"
+                    className="hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 motion-safe:transition-colors"
                   >
                     {/* Course title and description */}
                     <td className="px-6 py-4">
@@ -308,16 +308,16 @@ export default function AdminCoursesPage() {
                             className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-                            <BookOpen className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+                          <div className="w-12 h-12 rounded-lg bg-brand-accent/10 flex items-center justify-center flex-shrink-0">
+                            <BookOpen className="w-6 h-6 text-brand-accent" aria-hidden="true" />
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
+                          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate max-w-xs">
                             {course.title}
                           </p>
                           {course.description && (
-                            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate max-w-xs mt-1">
+                            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 truncate max-w-xs mt-1">
                               {course.description}
                             </p>
                           )}
@@ -342,7 +342,7 @@ export default function AdminCoursesPage() {
 
                     {/* Module count */}
                     <td className="px-6 py-4 whitespace-nowrap text-center">
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {course.module_count}
                         <span className="sr-only"> modules</span>
                       </span>
@@ -350,7 +350,7 @@ export default function AdminCoursesPage() {
 
                     {/* Lesson count */}
                     <td className="px-6 py-4 whitespace-nowrap text-center">
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {course.lesson_count}
                         <span className="sr-only"> lessons</span>
                       </span>
@@ -364,9 +364,9 @@ export default function AdminCoursesPage() {
                           className="
                             inline-flex items-center justify-center
                             w-11 h-11 rounded-lg
-                            text-lsc-orange hover:bg-lsc-orange/10
+                            text-brand-accent hover:bg-brand-accent/10
                             motion-safe:transition-colors
-                            focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                            focus:outline-none focus:ring-2 focus:ring-brand-accent
                           "
                           aria-label={`Edit course: ${course.title}`}
                         >

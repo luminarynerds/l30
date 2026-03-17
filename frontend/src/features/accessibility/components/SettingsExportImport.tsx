@@ -275,7 +275,7 @@ export function SettingsExportImport({
         </button>
 
         {/* Import button */}
-        <label className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg transition-colors text-sm font-medium cursor-pointer">
+        <label className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg transition-colors text-sm font-medium cursor-pointer">
           <Upload className="w-4 h-4" aria-hidden="true" />
           Import from File
           <input

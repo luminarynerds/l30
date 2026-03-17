@@ -320,7 +320,7 @@ describe('StaffDashboardPage', () => {
       render(<StaffDashboardPage />, { wrapper: TestWrapper })
 
       await waitFor(() => {
-        const activitySection = screen.getByText('Recent Activity').closest('.bg-lsc-white')
+        const activitySection = screen.getByText('Recent Activity').closest('.bg-brand-white')
         expect(activitySection).toBeInTheDocument()
       })
     })
@@ -429,7 +429,7 @@ describe('StaffDashboardPage', () => {
 
       await waitFor(() => {
         const dashboardLink = screen.getByText('Dashboard')
-        expect(dashboardLink.closest('button')).toHaveClass('bg-lsc-cream')
+        expect(dashboardLink.closest('button')).toHaveClass('bg-brand-cream')
       })
     })
 

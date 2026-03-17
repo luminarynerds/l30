@@ -144,28 +144,28 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-lsc-orange/10 flex items-center justify-center">
-            <Upload className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <div className="w-16 h-16 rounded-full bg-brand-accent/10 flex items-center justify-center">
+            <Upload className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
           </div>
         </div>
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           Submit to Community Archives
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80">
           Share your historical materials with our community.
         </p>
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-6 bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <form onSubmit={handleSubmit} className="space-y-6 bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
         {/* Your Information */}
         <div>
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             Your Information
           </h2>
           <div className="space-y-4">
             <div>
-              <label htmlFor="submitterName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="submitterName" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Your Name <span className="text-red-600">*</span>
               </label>
               <input
@@ -175,12 +175,12 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 value={formData.submitterName}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
             </div>
 
             <div>
-              <label htmlFor="submitterEmail" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="submitterEmail" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Email <span className="text-red-600">*</span>
               </label>
               <input
@@ -190,13 +190,13 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 value={formData.submitterEmail}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="submitterPhone" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="submitterPhone" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Phone (Optional)
                 </label>
                 <input
@@ -205,12 +205,12 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   name="submitterPhone"
                   value={formData.submitterPhone}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
 
               <div>
-                <label htmlFor="submitterRelationship" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="submitterRelationship" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Your Relationship (e.g., "family member", "local historian")
                 </label>
                 <input
@@ -219,7 +219,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   name="submitterRelationship"
                   value={formData.submitterRelationship}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
             </div>
@@ -227,13 +227,13 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
         </div>
 
         {/* Material Information */}
-        <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="border-t border-brand-border dark:border-earth-700 pt-6">
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             What Are You Submitting?
           </h2>
           <div className="space-y-4">
             <div>
-              <label htmlFor="materialType" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="materialType" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Material Type <span className="text-red-600">*</span>
               </label>
               <select
@@ -242,7 +242,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 value={formData.materialType}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
                 <option value="">-- Select a type --</option>
                 <option value="photograph">Photograph</option>
@@ -259,7 +259,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
             </div>
 
             <div>
-              <label htmlFor="title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="title" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Title <span className="text-red-600">*</span>
               </label>
               <input
@@ -270,12 +270,12 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 onChange={handleChange}
                 required
                 placeholder="e.g., 'Main Street in the 1950s' or 'Town Council Meeting Photos'"
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
             </div>
 
             <div>
-              <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="description" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Description <span className="text-red-600">*</span>
               </label>
               <textarea
@@ -286,13 +286,13 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 required
                 rows={4}
                 placeholder={t('archiveSubmissionForm.tellUsAboutThisMaterial')}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent resize-none"
               />
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="dateOrPeriod" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="dateOrPeriod" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Date or Time Period
                 </label>
                 <input
@@ -302,12 +302,12 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   value={formData.dateOrPeriod}
                   onChange={handleChange}
                   placeholder="e.g., '1950s' or 'January 15, 1987'"
-                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
 
               <div>
-                <label htmlFor="location" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label htmlFor="location" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Location (if applicable)
                 </label>
                 <input
@@ -317,13 +317,13 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                   value={formData.location}
                   onChange={handleChange}
                   placeholder="e.g., 'Main Street', 'Town Hall'"
-                  className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="peopleInvolved" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="peopleInvolved" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 People Involved (optional)
               </label>
               <input
@@ -333,15 +333,15 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 value={formData.peopleInvolved}
                 onChange={handleChange}
                 placeholder={t('archiveSubmissionForm.namesOfPeopleInPhotos')}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
             </div>
           </div>
         </div>
 
         {/* Rights and Permissions */}
-        <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="border-t border-brand-border dark:border-earth-700 pt-6">
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             Rights & Permissions
           </h2>
 
@@ -388,17 +388,17 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                     onChange={handleChange}
                     placeholder={t('archiveSubmissionForm.describeYourPermissionEmailVerbal')}
                     rows={2}
-                    className="w-full mt-3 px-4 py-2 border border-amber-200 dark:border-amber-700 rounded-lg bg-white dark:bg-amber-900/10 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+                    className="w-full mt-3 px-4 py-2 border border-amber-200 dark:border-amber-700 rounded-lg bg-white dark:bg-amber-900/10 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
                   />
                 )}
               </div>
             )}
 
-            <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/30 rounded-lg">
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-3">
+            <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/30 rounded-lg">
+              <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 mb-3">
                 By submitting, you agree to share this material under a <strong>Creative Commons license</strong>, which means others can view and learn from it. You retain ownership.
               </p>
-              <label htmlFor="creativeCommonsLicense" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="creativeCommonsLicense" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 License Type
               </label>
               <select
@@ -406,7 +406,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
                 name="creativeCommonsLicense"
                 value={formData.creativeCommonsLicense}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
                 <option value="CC-BY-4.0">{t('archiveSubmissionForm.ccByAnyoneCanUse')}</option>
                 <option value="CC-BY-SA-4.0">{t('archiveSubmissionForm.ccBySaAnyoneCan')}</option>
@@ -417,15 +417,15 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
         </div>
 
         {/* Submit Button */}
-        <div className="flex gap-3 border-t border-lsc-border dark:border-earth-700 pt-6">
+        <div className="flex gap-3 border-t border-brand-border dark:border-earth-700 pt-6">
           <button
             type="submit"
             disabled={isSubmitting}
             className={clsx(
               'flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-earth-800',
               isSubmitting
-                ? 'bg-lsc-orange/50 cursor-not-allowed'
-                : 'bg-lsc-orange hover:bg-lsc-orange/90 focus:ring-lsc-orange'
+                ? 'bg-brand-accent/50 cursor-not-allowed'
+                : 'bg-brand-accent hover:bg-brand-accent/90 focus:ring-brand-accent'
             )}
             aria-busy={isSubmitting}
           >
@@ -436,7 +436,7 @@ export default function ArchiveSubmissionFormPage(): React.ReactElement {
       </form>
 
       {/* Info */}
-      <div className="bg-lsc-cream/50 dark:bg-earth-700/30 rounded-xl p-4 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="bg-brand-cream/50 dark:bg-earth-700/30 rounded-xl p-4 text-center text-sm text-brand-dark/70 dark:text-brand-cream/70">
         <p>
           Our team reviews submissions within <strong>1-2 weeks</strong>. We'll contact you if we have any questions.
         </p>

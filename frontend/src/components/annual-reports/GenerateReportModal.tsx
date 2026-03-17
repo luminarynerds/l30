@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { X, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 
 interface GenerateReportModalProps {
   onClose: () => void
@@ -22,7 +23,7 @@ export default function GenerateReportModal({
   const { t } = useTranslation()
   const [fiscalYear, setFiscalYear] = useState<number>(fiscalYears[0])
   const [stateCode, setStateCode] = useState<string>(states[0]?.code || '')
-  const [libraryName, setLibraryName] = useState<string>('Little Schitt Creek')
+  const [libraryName, setLibraryName] = useState<string>(libraryConfig.city)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,7 +67,7 @@ export default function GenerateReportModal({
               value={fiscalYear}
               onChange={(e) => setFiscalYear(parseInt(e.target.value))}
               disabled={isLoading}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             >
               {fiscalYears.map((year) => (
                 <option key={year} value={year}>
@@ -89,7 +90,7 @@ export default function GenerateReportModal({
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
               disabled={isLoading}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             >
               {states.map((state) => (
                 <option key={state.code} value={state.code}>
@@ -114,13 +115,13 @@ export default function GenerateReportModal({
               onChange={(e) => setLibraryName(e.target.value)}
               disabled={isLoading}
               placeholder="Enter library name"
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light disabled:opacity-50 dark:bg-earth-800 dark:text-earth-50"
             />
           </div>
 
           {/* Info Box */}
           <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-3">
-            <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+            <p className="text-sm text-earth-800 dark:text-brand-accent-light">
               <strong>Auto-populated fields:</strong> The system will automatically aggregate:
               circulation, patrons, collection, programs, finance, staff, facility, and technology
               data.
@@ -140,7 +141,7 @@ export default function GenerateReportModal({
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
+              className="flex-1 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
               {isLoading ? 'Generating...' : 'Generate Report'}

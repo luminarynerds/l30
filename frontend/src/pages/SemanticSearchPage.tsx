@@ -195,7 +195,7 @@ function SearchResultCard({
 
           {result.author && (
             <button
-              className="text-xs text-lsc-orange hover:underline mt-0.5 text-left"
+              className="text-xs text-brand-accent hover:underline mt-0.5 text-left"
               onClick={() => onAuthorExplore?.(result.author!)}
               title="Find similar authors"
             >

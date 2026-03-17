@@ -219,19 +219,19 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4 mb-6">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+              <BookOpen aria-hidden="true" className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+              <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-earth-50">
                 Self-Service Tech Support
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                 Learn at your own pace with interactive guides, or escalate to human support when you need it
               </p>
             </div>
@@ -239,13 +239,13 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
 
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
             <input
               type="text"
               placeholder={t('selfServiceTechSupportHub.searchGuidesAndFaqs')} aria-label="Search tech support"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
           </div>
         </div>
@@ -258,8 +258,8 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
             onClick={() => setSelectedCategory(null)}
             className={`px-4 py-2 rounded-full font-medium transition-colors ${
               selectedCategory === null
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream border border-brand-border dark:border-earth-700 hover:border-brand-accent'
             }`}
           >
             All Topics
@@ -270,8 +270,8 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-4 py-2 rounded-full font-medium transition-colors ${
                 selectedCategory === cat.id
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream border border-brand-border dark:border-earth-700 hover:border-brand-accent'
               }`}
             >
               {cat.label}
@@ -281,8 +281,8 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
 
         {/* Guides Section */}
         <div className="mb-12">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-earth-50 mb-6 flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-lsc-orange" />
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-earth-50 mb-6 flex items-center gap-2">
+            <BookOpen className="w-6 h-6 text-brand-accent" />
             Step-by-Step Guides
           </h2>
 
@@ -291,21 +291,21 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
               {filteredGuides.map((guide) => (
                 <div
                   key={guide.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:shadow-lg transition-shadow flex flex-col h-full group"
+                  className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 hover:shadow-lg transition-shadow flex flex-col h-full group"
                 >
                   <div className="flex items-start justify-between mb-4">
-                    <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl text-lsc-orange dark:text-lsc-orange-light group-hover:scale-110 transition-transform">
+                    <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl text-brand-accent dark:text-brand-accent-light group-hover:scale-110 transition-transform">
                       {guide.icon}
                     </div>
                   </div>
 
-                  <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{guide.title}</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 flex-grow">
+                  <h3 className="text-lg font-semibold text-brand-dark dark:text-earth-50 mb-2">{guide.title}</h3>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4 flex-grow">
                     {guide.description}
                   </p>
 
-                  <div className="space-y-3 mb-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-                    <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="space-y-3 mb-4 pt-4 border-t border-brand-border dark:border-earth-700">
+                    <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       <Clock className="w-4 h-4" />
                       <span>{guide.duration}</span>
                     </div>
@@ -319,7 +319,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
                   {(
                     <Link
                       to={guide.route}
-                      className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium transition-colors bg-lsc-orange hover:bg-lsc-orange/90 text-white"
+                      className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium transition-colors bg-brand-accent hover:bg-brand-accent/90 text-white"
                     >
                       Start Guide
                       <ArrowRight className="w-4 h-4" />
@@ -329,17 +329,17 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-              <BookOpen className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('selfServiceTechSupportHub.noGuidesFoundTryA')}</p>
+            <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
+              <BookOpen className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('selfServiceTechSupportHub.noGuidesFoundTryA')}</p>
             </div>
           )}
         </div>
 
         {/* FAQ Section */}
         <div className="mb-12">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-earth-50 mb-6 flex items-center gap-2">
-            <HelpCircle className="w-6 h-6 text-lsc-orange" />
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-earth-50 mb-6 flex items-center gap-2">
+            <HelpCircle className="w-6 h-6 text-brand-accent" />
             Frequently Asked Questions
           </h2>
 
@@ -348,49 +348,49 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
               {filteredFAQs.map((faq) => (
                 <details
                   key={faq.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 group"
+                  className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 group"
                 >
-                  <summary className="p-6 cursor-pointer flex items-center justify-between list-none hover:bg-lsc-cream dark:hover:bg-earth-700/50 transition-colors">
+                  <summary className="p-6 cursor-pointer flex items-center justify-between list-none hover:bg-brand-cream dark:hover:bg-earth-700/50 transition-colors">
                     <div className="flex items-start gap-4 flex-1">
-                      <span className="text-xs font-medium px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded mt-1 flex-shrink-0">
+                      <span className="text-xs font-medium px-2 py-1 bg-brand-cream dark:bg-brand-surface/30 text-brand-accent dark:text-brand-accent-light rounded mt-1 flex-shrink-0">
                         {faq.category}
                       </span>
-                      <span className="font-medium text-lsc-dark dark:text-earth-50 text-left">{faq.question}</span>
+                      <span className="font-medium text-brand-dark dark:text-earth-50 text-left">{faq.question}</span>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light transition-transform group-open:rotate-90 flex-shrink-0" />
+                    <ChevronRight className="w-5 h-5 text-brand-accent dark:text-brand-accent-light transition-transform group-open:rotate-90 flex-shrink-0" />
                   </summary>
-                  <div className="px-6 pb-6 pl-20 border-t border-lsc-border dark:border-earth-700">
-                    <p className="text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{faq.answer}</p>
+                  <div className="px-6 pb-6 pl-20 border-t border-brand-border dark:border-earth-700">
+                    <p className="text-brand-dark dark:text-brand-cream whitespace-pre-wrap">{faq.answer}</p>
                   </div>
                 </details>
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-              <HelpCircle className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('selfServiceTechSupportHub.noFaqsFoundTryA')}</p>
+            <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
+              <HelpCircle className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('selfServiceTechSupportHub.noFaqsFoundTryA')}</p>
             </div>
           )}
         </div>
 
         {/* Escalation CTA */}
-        <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange/80 dark:from-lsc-brown/40 dark:to-lsc-brown/20 rounded-xl p-8 text-center border border-lsc-orange dark:border-lsc-orange/50">
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
+        <div className="bg-gradient-to-r from-brand-accent to-brand-accent/80 dark:from-brand-surface/40 dark:to-brand-surface/20 rounded-xl p-8 text-center border border-brand-accent dark:border-brand-accent/50">
+          <h2 className="text-2xl font-semibold text-brand-dark dark:text-earth-50 mb-3">
             Still Need Help?
           </h2>
-          <p className="text-lsc-dark dark:text-lsc-cream mb-6 max-w-2xl mx-auto">
+          <p className="text-brand-dark dark:text-brand-cream mb-6 max-w-2xl mx-auto">
             Our trained tech support staff are here when you need them. We offer drop-in help, appointments, and phone support.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               to="/tech"
-              className="px-8 py-3 bg-lsc-dark hover:bg-lsc-dark text-white rounded-xl font-medium transition-colors"
+              className="px-8 py-3 bg-brand-dark hover:bg-brand-dark text-white rounded-xl font-medium transition-colors"
             >
               Contact Human Support
             </Link>
             <a
               href="tel:(555) 867-5309"
-              className="px-8 py-3 bg-lsc-white hover:bg-lsc-white text-lsc-orange rounded-xl font-medium transition-colors"
+              className="px-8 py-3 bg-brand-white hover:bg-brand-white text-brand-accent rounded-xl font-medium transition-colors"
             >
               Call Tech Help Hotline
             </a>

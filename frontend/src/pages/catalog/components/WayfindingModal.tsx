@@ -111,7 +111,7 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
       <div className="flex flex-col md:flex-row gap-6">
         {/* Floor map */}
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">{branchName} Floor Map</p>
+          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">{branchName} Floor Map</p>
           <div className="grid grid-cols-4 grid-rows-4 gap-1.5 aspect-square max-w-[320px]">
             {MAP_AREAS.filter((a, i, arr) => arr.findIndex((b) => `${b.row}-${b.col}` === `${a.row}-${a.col}`) === i).map((area) => {
               const isTarget = MAP_AREAS.some((b) => b.row === area.row && b.col === area.col && b.code === section.code)
@@ -124,10 +124,10 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
                       ? 'bg-earth-200 dark:bg-earth-600 text-earth-800 dark:text-earth-100 border-earth-300 dark:border-earth-500'
                       : isTarget
                         ? [
-                            'bg-lsc-orange/20 dark:bg-lsc-orange/30 border-lsc-orange text-lsc-orange dark:text-lsc-orange-light font-bold ring-2 ring-lsc-orange/40',
+                            'bg-brand-accent/20 dark:bg-brand-accent/30 border-brand-accent text-brand-accent dark:text-brand-accent-light font-bold ring-2 ring-brand-accent/40',
                             !reduceMotion && 'animate-pulse',
                           ]
-                        : 'bg-lsc-cream/60 dark:bg-earth-700/60 text-lsc-dark/60 dark:text-lsc-cream/70 border-lsc-border/30 dark:border-earth-500/30'
+                        : 'bg-brand-cream/60 dark:bg-earth-700/60 text-brand-dark/60 dark:text-brand-cream/70 border-brand-border/30 dark:border-earth-500/30'
                   )}
                   style={{ gridRow: area.row, gridColumn: area.col }}
                   aria-label={`${area.label}${isTarget ? ' (your item is here)' : ''}`}
@@ -141,11 +141,11 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
 
         {/* Directions */}
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">Step-by-step directions</p>
+          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">Step-by-step directions</p>
           <ol className="space-y-3">
             {directions.map((step, idx) => (
-              <li key={idx} className="flex gap-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-lsc-orange text-white flex items-center justify-center text-xs font-bold">
+              <li key={idx} className="flex gap-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-brand-accent text-white flex items-center justify-center text-xs font-bold">
                   {idx + 1}
                 </span>
                 <span className="pt-0.5">{step}</span>
@@ -154,9 +154,9 @@ export function WayfindingModal({ isOpen, onClose, item, reduceMotion }: Wayfind
           </ol>
 
           {item.call_number && (
-            <div className="mt-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg">
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Call Number</p>
-              <p className="text-lg font-mono font-bold text-lsc-dark dark:text-lsc-cream">{item.call_number}</p>
+            <div className="mt-4 p-3 bg-brand-cream/50 dark:bg-brand-dark/50 rounded-lg">
+              <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">Call Number</p>
+              <p className="text-lg font-mono font-bold text-brand-dark dark:text-brand-cream">{item.call_number}</p>
             </div>
           )}
         </div>

@@ -698,7 +698,7 @@ export function getSMSDeliveryStatusColor(status: SMSDeliveryStatus): string {
     case 'queued':
       return 'bg-earth-100 dark:bg-earth-800 text-earth-700 dark:text-earth-300'
     case 'sending':
-      return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+      return 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
     case 'sent':
       return 'bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-400'
     case 'delivered':

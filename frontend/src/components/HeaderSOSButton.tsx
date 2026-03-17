@@ -131,7 +131,7 @@ export default function HeaderSOSButton() {
       <button
         ref={buttonRef}
         onClick={handleToggleMenu}
-        className="relative flex items-center justify-center w-9 h-9 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+        className="relative flex items-center justify-center w-9 h-9 rounded-full text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 hover:text-[#111111] dark:hover:text-[#F5F5F0] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
         aria-expanded={state === 'menu'}
         aria-haspopup="true"
         aria-label="Help"
@@ -144,7 +144,7 @@ export default function HeaderSOSButton() {
       {state === 'menu' && (
         <div
           ref={panelRef}
-          className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-lsc-border/80 dark:border-earth-700 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[8px] shadow-lg p-4 z-50"
+          className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-brand-border/80 dark:border-earth-700 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[8px] shadow-lg p-4 z-50"
           role="dialog"
           aria-label="Emergency alert"
         >
@@ -153,14 +153,14 @@ export default function HeaderSOSButton() {
               <ShieldAlert className="w-4 h-4 text-red-600 dark:text-red-400" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Need help?</h3>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{t('components.headerSOSButton.alertWillBeSentSilently')}</p>
+              <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream">Need help?</h3>
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">{t('components.headerSOSButton.alertWillBeSentSilently')}</p>
             </div>
           </div>
 
           {/* Reason chips — tap to trigger immediately */}
           {state === 'sending' ? (
-            <div className="flex items-center justify-center gap-2 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="flex items-center justify-center gap-2 py-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
               <span className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full motion-safe:animate-spin" />
               Sending alert...
             </div>
@@ -170,7 +170,7 @@ export default function HeaderSOSButton() {
                 <button
                   key={label}
                   onClick={() => handleTrigger(note)}
-                  className="w-full text-left rounded-lg border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-300 dark:hover:border-red-800 transition-colors"
+                  className="w-full text-left rounded-lg border border-brand-border dark:border-earth-700 px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-300 dark:hover:border-red-800 transition-colors"
                 >
                   {label}
                 </button>
@@ -187,7 +187,7 @@ export default function HeaderSOSButton() {
             </div>
           )}
 
-          <p className="text-[11px] text-lsc-dark/50 dark:text-lsc-cream/40 mt-2 text-center">
+          <p className="text-[11px] text-brand-dark/50 dark:text-brand-cream/40 mt-2 text-center">
             Managers will be notified immediately
           </p>
         </div>

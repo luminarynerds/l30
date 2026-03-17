@@ -216,7 +216,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -227,7 +227,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-brand-accent">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
@@ -300,7 +300,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
                         </div>
 
                         <div className="flex items-center gap-2 pt-2">
-                          <TrendingUp className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                          <TrendingUp className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
                           <span className="text-sm text-earth-700 dark:text-earth-200">
                             <strong>{hub.visitors_served_count}</strong> visitors served
                           </span>

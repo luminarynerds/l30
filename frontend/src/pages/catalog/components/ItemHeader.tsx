@@ -62,7 +62,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
       {/* Cover / Image gallery */}
       {showImages !== false && (
         <div className="flex-shrink-0 mx-auto md:mx-0">
-          <div className="relative w-[200px] md:w-56 h-[300px] md:h-80 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md overflow-hidden">
+          <div className="relative w-[200px] md:w-56 h-[300px] md:h-80 bg-brand-cream dark:bg-brand-surface rounded-xl flex items-center justify-center shadow-md overflow-hidden">
             {allImages.length > 0 ? (
               <>
                 <img
@@ -113,17 +113,17 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
       {/* Content */}
       <div className="flex-1 min-w-0">
         {/* Title */}
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           {item.title}
         </h1>
 
         {/* Author */}
         {item.author && (
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             by{' '}
             <Link
               to={`/catalog?q=${encodeURIComponent(item.author)}`}
-              className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="text-brand-accent dark:text-brand-accent-light hover:underline"
             >
               {item.author}
             </Link>
@@ -132,10 +132,10 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Series badge */}
         {item.series_name && (
-          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2">
+          <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 mt-2">
             <Link
               to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
-              className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-lsc-cream dark:bg-lsc-dark rounded-full text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-brand-cream dark:bg-brand-dark rounded-full text-brand-accent dark:text-brand-accent-light hover:underline font-medium"
             >
               {item.series_name}
               {item.series_number && <span>#{item.series_number}</span>}
@@ -145,7 +145,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Badges row */}
         <div className="flex flex-wrap items-center gap-2 mt-3">
-          <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded-full font-medium flex items-center gap-1">
+          <span className="text-sm px-3 py-1 bg-brand-cream dark:bg-brand-dark text-brand-accent dark:text-earth-300 rounded-full font-medium flex items-center gap-1">
             {FORMAT_ICONS[item.item_type] ? (
               <span className="scale-[0.3] -my-2 -mx-1">
                 {FORMAT_ICONS[item.item_type]?.icon}
@@ -157,7 +157,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
             {statusConfig.label}
           </span>
           {item.is_large_print && (
-            <span className="text-sm px-3 py-1 bg-earth-50 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded-full font-medium">
+            <span className="text-sm px-3 py-1 bg-earth-50 text-brand-accent dark:bg-earth-800 dark:text-brand-accent-light/80 rounded-full font-medium">
               Large Print
             </span>
           )}
@@ -169,7 +169,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
         </div>
 
         {/* Quick info */}
-        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-3">
+        <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-3">
           {item.publication_year && (
             <span className="flex items-center gap-1">
               <Calendar aria-hidden="true" className="w-4 h-4" />
@@ -187,13 +187,13 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
         {/* Description with read more */}
         {item.description && (
           <div className="mt-4">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 leading-relaxed">
               {descExpanded ? item.description : shortDesc}
             </p>
             {hasLongDesc && (
               <button
                 onClick={() => setDescExpanded(!descExpanded)}
-                className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline mt-1 font-medium"
+                className="text-sm text-brand-accent dark:text-brand-accent-light hover:underline mt-1 font-medium"
               >
                 {descExpanded ? 'Show less' : 'Read more'}
               </button>
@@ -235,51 +235,51 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Progressive disclosure details */}
         <details className="mt-4 group">
-          <summary className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream select-none list-none flex items-center gap-1">
+          <summary className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 cursor-pointer hover:text-brand-dark dark:hover:text-brand-cream select-none list-none flex items-center gap-1">
             <span className="text-xs transition-transform group-open:rotate-90" aria-hidden="true">&#9654;</span>
             More details
           </summary>
           <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
             {item.isbn && (
               <div>
-                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">ISBN</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.isbn}</dd>
+                <dt className="text-brand-dark/80 dark:text-brand-cream/80">ISBN</dt>
+                <dd className="text-brand-dark dark:text-brand-cream font-mono text-xs">{item.isbn}</dd>
               </div>
             )}
             {item.publisher && (
               <div>
-                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Publisher</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream">{item.publisher}</dd>
+                <dt className="text-brand-dark/80 dark:text-brand-cream/80">Publisher</dt>
+                <dd className="text-brand-dark dark:text-brand-cream">{item.publisher}</dd>
               </div>
             )}
             {item.page_count && (
               <div>
-                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Pages</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream">{item.page_count}</dd>
+                <dt className="text-brand-dark/80 dark:text-brand-cream/80">Pages</dt>
+                <dd className="text-brand-dark dark:text-brand-cream">{item.page_count}</dd>
               </div>
             )}
             {item.publication_year && (
               <div>
-                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Year</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream">{item.publication_year}</dd>
+                <dt className="text-brand-dark/80 dark:text-brand-cream/80">Year</dt>
+                <dd className="text-brand-dark dark:text-brand-cream">{item.publication_year}</dd>
               </div>
             )}
             {item.call_number && (
               <div>
-                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Call Number</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.call_number}</dd>
+                <dt className="text-brand-dark/80 dark:text-brand-cream/80">Call Number</dt>
+                <dd className="text-brand-dark dark:text-brand-cream font-mono text-xs">{item.call_number}</dd>
               </div>
             )}
             {item.location && (
               <div>
-                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Location</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream">{item.location}</dd>
+                <dt className="text-brand-dark/80 dark:text-brand-cream/80">Location</dt>
+                <dd className="text-brand-dark dark:text-brand-cream">{item.location}</dd>
               </div>
             )}
             {item.barcode && (
               <div>
-                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Barcode</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream font-mono text-xs">{item.barcode}</dd>
+                <dt className="text-brand-dark/80 dark:text-brand-cream/80">Barcode</dt>
+                <dd className="text-brand-dark dark:text-brand-cream font-mono text-xs">{item.barcode}</dd>
               </div>
             )}
           </dl>
@@ -292,7 +292,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
               <Link
                 key={index}
                 to={`/catalog?q=${encodeURIComponent(subject)}`}
-                className="text-xs px-2.5 py-1 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-dark transition-colors border border-lsc-border/40 dark:border-earth-700/40"
+                className="text-xs px-2.5 py-1 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 rounded-full hover:bg-brand-cream dark:hover:bg-brand-dark transition-colors border border-brand-border/40 dark:border-earth-700/40"
               >
                 {subject}
               </Link>

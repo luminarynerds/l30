@@ -27,7 +27,7 @@ export function AdminShell({
     return (
       <StaffLayout title={title}>
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       </StaffLayout>
     )
@@ -41,13 +41,13 @@ export function AdminShell({
             <div className="flex items-center justify-between">
               <div>
                 {icon && (
-                  <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+                  <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
                     {icon}
                     {title}
                   </h1>
                 )}
                 {subtitle && (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">
                     {subtitle}
                   </p>
                 )}
@@ -59,7 +59,7 @@ export function AdminShell({
         {error ? (
           <div className="flex flex-col items-center justify-center h-64 gap-4">
             <AlertCircle className="h-8 w-8 text-red-500" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{error}</p>
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">{error}</p>
           </div>
         ) : (
           children

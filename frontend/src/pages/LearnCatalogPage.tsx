@@ -26,8 +26,8 @@ type TimeFilter = 'all' | 'short' | 'medium' | 'long';
 type ContentTypeFilter = 'all' | 'article' | 'video' | 'quiz' | 'mixed';
 
 const ACCESS_BADGES = {
-  patron: { label: 'Public', icon: Users, color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light' },
-  staff: { label: 'Staff Only', icon: Briefcase, color: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light' },
+  patron: { label: 'Public', icon: Users, color: 'bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light' },
+  staff: { label: 'Staff Only', icon: Briefcase, color: 'bg-brand-cream text-brand-accent dark:bg-brand-dark/30 dark:text-brand-accent-light' },
   admin: { label: 'Admin Only', icon: Shield, color: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300' },
 };
 
@@ -113,44 +113,44 @@ export default function LearnCatalogPage() {
   };
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Course Catalog</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Explore our neurodivergent-friendly courses with flexible pacing and multiple formats.</p>
+          <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Course Catalog</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">Explore our neurodivergent-friendly courses with flexible pacing and multiple formats.</p>
         </div>
 
         {/* Registration prompt for unauthenticated users */}
         {!isAuthenticated && (
-          <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="bg-brand-accent/10 dark:bg-brand-accent/20 border border-brand-accent/30 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
-              <p className="text-lsc-dark dark:text-lsc-cream">
+              <GraduationCap aria-hidden="true" className="w-8 h-8 text-brand-accent flex-shrink-0" />
+              <p className="text-brand-dark dark:text-brand-cream">
                 <span className="font-medium">Ready to start learning?</span>{' '}
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Register for free to enroll in courses and track your progress.</span>
+                <span className="text-brand-dark/70 dark:text-brand-cream/80">Register for free to enroll in courses and track your progress.</span>
               </p>
             </div>
             <Link
               to="/account"
-              className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-2 bg-brand-accent hover:bg-brand-accent/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
             >
               Sign Up Free
             </Link>
           </div>
         )}
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md p-4 mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-md p-4 mb-4">
           <div className="flex gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
-              <input type="text" placeholder="Search courses..." aria-label="Search courses" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
+              <input type="text" placeholder="Search courses..." aria-label="Search courses" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream" />
             </div>
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium transition-colors ${
                 showFilters || activeFilterCount > 0
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80'
               }`}
               aria-expanded={showFilters}
               aria-label={`Filters${activeFilterCount > 0 ? ` (${activeFilterCount} active)` : ''}`}
@@ -158,7 +158,7 @@ export default function LearnCatalogPage() {
               <Filter className="w-5 h-5" />
               <span className="hidden sm:inline">Filters</span>
               {activeFilterCount > 0 && (
-                <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-white dark:bg-earth-800 text-lsc-orange rounded-full">
+                <span className="inline-flex items-center justify-center w-5 h-5 text-xs font-bold bg-white dark:bg-earth-800 text-brand-accent rounded-full">
                   {activeFilterCount}
                 </span>
               )}
@@ -168,13 +168,13 @@ export default function LearnCatalogPage() {
 
         {/* Filter Panel */}
         {showFilters && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md p-5 mb-4 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-md p-5 mb-4 border border-brand-border dark:border-earth-700">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Filter Courses</h3>
+              <h3 className="font-medium text-brand-dark dark:text-brand-cream">Filter Courses</h3>
               {activeFilterCount > 0 && (
                 <button
                   onClick={clearFilters}
-                  className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80"
+                  className="inline-flex items-center gap-1 text-sm text-brand-accent hover:text-brand-accent/80"
                 >
                   <X className="w-4 h-4" />
                   Clear all
@@ -185,7 +185,7 @@ export default function LearnCatalogPage() {
             <div className="grid sm:grid-cols-3 gap-6">
               {/* Difficulty Filter */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/80 mb-2">
                   Difficulty Level
                 </label>
                 <div className="space-y-2">
@@ -195,8 +195,8 @@ export default function LearnCatalogPage() {
                       onClick={() => setDifficultyFilter(option.value)}
                       className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         difficultyFilter === option.value
-                          ? 'bg-lsc-orange text-white'
-                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
+                          ? 'bg-brand-accent text-white'
+                          : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80'
                       }`}
                     >
                       <option.icon className="w-4 h-4" />
@@ -208,7 +208,7 @@ export default function LearnCatalogPage() {
 
               {/* Time Filter */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/80 mb-2">
                   Duration
                 </label>
                 <div className="space-y-2">
@@ -218,8 +218,8 @@ export default function LearnCatalogPage() {
                       onClick={() => setTimeFilter(option.value)}
                       className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         timeFilter === option.value
-                          ? 'bg-lsc-orange text-white'
-                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
+                          ? 'bg-brand-accent text-white'
+                          : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80'
                       }`}
                     >
                       <Clock className="w-4 h-4" />
@@ -231,7 +231,7 @@ export default function LearnCatalogPage() {
 
               {/* Content Type Filter */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+                <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/80 mb-2">
                   Content Type
                 </label>
                 <div className="space-y-2">
@@ -241,8 +241,8 @@ export default function LearnCatalogPage() {
                       onClick={() => setContentTypeFilter(option.value)}
                       className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         contentTypeFilter === option.value
-                          ? 'bg-lsc-orange text-white'
-                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
+                          ? 'bg-brand-accent text-white'
+                          : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80'
                       }`}
                     >
                       <option.icon className="w-4 h-4" />
@@ -258,21 +258,21 @@ export default function LearnCatalogPage() {
         {/* Active Filters Summary */}
         {activeFilterCount > 0 && !showFilters && (
           <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active filters:</span>
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Active filters:</span>
             {difficultyFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1 bg-brand-accent/10 text-brand-accent rounded-full text-sm">
                 {DIFFICULTY_OPTIONS.find(o => o.value === difficultyFilter)?.label}
                 <button onClick={() => setDifficultyFilter('all')} aria-label="Remove difficulty filter"><X className="w-3 h-3" /></button>
               </span>
             )}
             {timeFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1 bg-brand-accent/10 text-brand-accent rounded-full text-sm">
                 {TIME_OPTIONS.find(o => o.value === timeFilter)?.label}
                 <button onClick={() => setTimeFilter('all')} aria-label="Remove time filter"><X className="w-3 h-3" /></button>
               </span>
             )}
             {contentTypeFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm">
+              <span className="inline-flex items-center gap-1 px-3 py-1 bg-brand-accent/10 text-brand-accent rounded-full text-sm">
                 {CONTENT_TYPE_OPTIONS.find(o => o.value === contentTypeFilter)?.label}
                 <button onClick={() => setContentTypeFilter('all')} aria-label="Remove content type filter"><X className="w-3 h-3" /></button>
               </span>
@@ -283,7 +283,7 @@ export default function LearnCatalogPage() {
         {/* Results Count */}
         {!loading && (
           <div className="flex items-center justify-between mb-4">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {filteredCourses.length} {filteredCourses.length === 1 ? 'course' : 'courses'} found
               {activeFilterCount > 0 && ` (filtered from ${courses.length})`}
             </p>
@@ -291,14 +291,14 @@ export default function LearnCatalogPage() {
         )}
 
         {loading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">{[1,2,3].map(i => <div key={i} className="motion-safe:animate-pulse bg-lsc-white dark:bg-earth-800 rounded-xl h-72"></div>)}</div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">{[1,2,3].map(i => <div key={i} className="motion-safe:animate-pulse bg-brand-white dark:bg-earth-800 rounded-xl h-72"></div>)}</div>
         ) : filteredCourses.length === 0 ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
-            <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">No courses found</h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">Try adjusting your filters or search term.</p>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg p-12 text-center">
+            <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto text-brand-dark/70 dark:text-brand-cream/80 mb-4" />
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">No courses found</h2>
+            <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-4">Try adjusting your filters or search term.</p>
             {activeFilterCount > 0 && (
-              <button onClick={clearFilters} className="text-lsc-orange hover:underline">
+              <button onClick={clearFilters} className="text-brand-accent hover:underline">
                 Clear all filters
               </button>
             )}
@@ -314,7 +314,7 @@ export default function LearnCatalogPage() {
                 advanced: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
               };
               return (
-                <Link key={course.id} to={`/learn/course/${course.id}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-1 transition-all overflow-hidden group">
+                <Link key={course.id} to={`/learn/course/${course.id}`} className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-1 transition-all overflow-hidden group">
                     <div className="relative"><CourseThumbnail title={course.title} thumbnailUrl={course.thumbnail_url} className="w-full" />
                     <div className={`absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${badge.color}`}><BadgeIcon aria-hidden="true" className="w-3 h-3" />{badge.label}</div>
                     {course.difficulty && (
@@ -324,9 +324,9 @@ export default function LearnCatalogPage() {
                     )}
                   </div>
                   <div className="p-5">
-                    <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:text-lsc-orange-light">{course.title}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">{course.description}</p>
-                    <div className="mt-4 flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <h3 className="font-serif font-bold text-lg text-brand-dark dark:text-brand-cream group-hover:text-brand-accent dark:text-brand-accent-light">{course.title}</h3>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2 line-clamp-2">{course.description}</p>
+                    <div className="mt-4 flex items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       <span className="flex items-center gap-1"><BookOpen aria-hidden="true" className="w-4 h-4" />{course.lesson_count} lessons</span>
                       {course.estimated_minutes && <span className="flex items-center gap-1"><Clock aria-hidden="true" className="w-4 h-4" />{course.estimated_minutes} min</span>}
                     </div>
@@ -339,7 +339,7 @@ export default function LearnCatalogPage() {
 
         {/* Divider */}
         {!loading && filteredCourses.length > 0 && (
-          <div className="my-12 border-t border-lsc-border dark:border-earth-700"></div>
+          <div className="my-12 border-t border-brand-border dark:border-earth-700"></div>
         )}
 
         {/* External Resources Section */}

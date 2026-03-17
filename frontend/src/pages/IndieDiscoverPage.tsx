@@ -45,9 +45,9 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
     return (
       <Link
         to={`/indie/book/${book.slug}`}
-        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg transition-all overflow-hidden group"
+        className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg transition-all overflow-hidden group"
       >
-        <div className="aspect-[2/3] bg-lsc-cream dark:bg-lsc-brown overflow-hidden">
+        <div className="aspect-[2/3] bg-brand-cream dark:bg-brand-surface overflow-hidden">
           {book.cover_url ? (
             <img
               src={book.cover_url}
@@ -56,15 +56,15 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <BookOpen className="w-16 h-16 text-lsc-orange/30" />
+              <BookOpen className="w-16 h-16 text-brand-accent/30" />
             </div>
           )}
         </div>
         <div className="p-4">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream truncate">
             {book.title}
           </h3>
-          <p className="text-sm text-lsc-orange truncate">{book.author_pen_name}</p>
+          <p className="text-sm text-brand-accent truncate">{book.author_pen_name}</p>
           <div className="flex items-center gap-2 mt-2">
             {book.average_rating && (
               <span className="flex items-center gap-1 text-xs">
@@ -84,20 +84,20 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
   return (
     <Link
       to={`/indie/book/${book.slug}`}
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-3 hover:shadow-md transition-shadow flex gap-3"
+      className="bg-brand-white dark:bg-earth-800 rounded-xl p-3 hover:shadow-md transition-shadow flex gap-3"
     >
-      <div className="w-14 h-20 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
+      <div className="w-14 h-20 bg-brand-cream dark:bg-brand-surface rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
         {book.cover_url ? (
           <img src={book.cover_url} alt={`Cover of ${book.title}`} className="w-full h-full object-cover" />
         ) : (
-          <BookOpen className="w-6 h-6 text-lsc-orange/50" />
+          <BookOpen className="w-6 h-6 text-brand-accent/50" />
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream truncate">
+        <h3 className="font-medium text-sm text-brand-dark dark:text-brand-cream truncate">
           {book.title}
         </h3>
-        <p className="text-xs text-lsc-orange truncate">{book.author_pen_name}</p>
+        <p className="text-xs text-brand-accent truncate">{book.author_pen_name}</p>
         <div className="flex items-center gap-2 mt-1">
           {book.average_rating && (
             <span className="flex items-center gap-0.5 text-xs">
@@ -105,7 +105,7 @@ function BookCard({ book, featured = false }: { book: BookCard; featured?: boole
               {book.average_rating.toFixed(1)}
             </span>
           )}
-          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
             {book.total_borrows} borrows
           </span>
         </div>
@@ -127,14 +127,14 @@ function SectionHeader({
 }): React.ReactElement {
   return (
     <div className="flex items-center justify-between mb-4">
-      <h2 className="flex items-center gap-2 text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-        <Icon className="w-5 h-5 text-lsc-orange" />
+      <h2 className="flex items-center gap-2 text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
+        <Icon className="w-5 h-5 text-brand-accent" />
         {title}
       </h2>
       {link && (
         <Link
           to={link}
-          className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+          className="flex items-center gap-1 text-sm text-brand-accent hover:underline"
         >
           {linkText || 'View all'}
           <ChevronRight className="w-4 h-4" />
@@ -164,7 +164,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -173,10 +173,10 @@ export default function IndieDiscoverPage(): React.ReactElement {
     return (
       <div className="text-center py-16">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Unable to Load
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           Please refresh the page or try again later.
         </p>
       </div>
@@ -186,26 +186,26 @@ export default function IndieDiscoverPage(): React.ReactElement {
   return (
     <div className="space-y-10">
         {/* Hero Section */}
-        <div className="text-center py-8 bg-gradient-to-b from-lsc-orange/10 to-transparent dark:from-lsc-orange/5 rounded-xl">
-          <Heart className="w-12 h-12 mx-auto mb-4 text-lsc-orange" />
-          <h1 className="text-4xl md:text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+        <div className="text-center py-8 bg-gradient-to-b from-brand-accent/10 to-transparent dark:from-brand-accent/5 rounded-xl">
+          <Heart className="w-12 h-12 mx-auto mb-4 text-brand-accent" />
+          <h1 className="text-4xl md:text-5xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-3">
             Discover Local Stories
           </h1>
-          <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto mb-6">
+          <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80 max-w-2xl mx-auto mb-6">
             {data.total_books} ebooks from {data.total_authors} local authors.
             Your neighbor might just be your next favorite writer.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               to="/indie"
-              className="px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 flex items-center gap-2"
+              className="px-6 py-3 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 flex items-center gap-2"
             >
               <BookOpen className="w-5 h-5" />
               Browse All Books
             </Link>
             <Link
               to="/indie/author/register"
-              className="px-6 py-3 border-2 border-lsc-orange text-lsc-orange rounded-xl font-medium hover:bg-lsc-orange/10 flex items-center gap-2"
+              className="px-6 py-3 border-2 border-brand-accent text-brand-accent rounded-xl font-medium hover:bg-brand-accent/10 flex items-center gap-2"
             >
               <User className="w-5 h-5" />
               Become an Author
@@ -234,12 +234,12 @@ export default function IndieDiscoverPage(): React.ReactElement {
                 <Link
                   key={genre.name}
                   to={`/indie/genre/${encodeURIComponent(genre.name)}`}
-                  className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/20 transition-colors text-center"
+                  className="bg-brand-cream dark:bg-earth-800 rounded-xl p-4 hover:bg-brand-accent/20 dark:hover:bg-brand-accent/20 transition-colors text-center"
                 >
-                  <div className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  <div className="font-medium text-brand-dark dark:text-brand-cream">
                     {genre.name}
                   </div>
-                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     {genre.count} {genre.count === 1 ? 'book' : 'books'}
                   </div>
                 </Link>
@@ -257,15 +257,15 @@ export default function IndieDiscoverPage(): React.ReactElement {
                 <Link
                   key={collection.id}
                   to={`/indie/collection/${collection.slug}`}
-                  className="bg-gradient-to-br from-lsc-orange/20 to-lsc-cream dark:from-lsc-orange/30 dark:to-earth-800 rounded-xl p-5 hover:shadow-md transition-all"
+                  className="bg-gradient-to-br from-brand-accent/20 to-brand-cream dark:from-brand-accent/30 dark:to-earth-800 rounded-xl p-5 hover:shadow-md transition-all"
                 >
-                  <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+                  <h3 className="font-serif font-bold text-brand-dark dark:text-brand-cream mb-1">
                     {collection.title}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2 line-clamp-2">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-2 line-clamp-2">
                     {collection.description}
                   </p>
-                  <span className="text-xs text-lsc-orange">
+                  <span className="text-xs text-brand-accent">
                     {collection.book_count} books
                   </span>
                 </Link>
@@ -314,23 +314,23 @@ export default function IndieDiscoverPage(): React.ReactElement {
         )}
 
         {/* Discovery Feed CTA */}
-        <section className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-8 text-center">
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+        <section className="bg-brand-cream dark:bg-earth-800 rounded-xl p-8 text-center">
+          <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-3">
             Want More?
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-xl mx-auto">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6 max-w-xl mx-auto">
             Check out our infinite scroll feed for endless discovery, or subscribe to our RSS feed for the latest releases.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               to="/indie/feed"
-              className="px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90"
+              className="px-6 py-3 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90"
             >
               Browse Feed
             </Link>
             <a
               href={getRssFeedUrl()}
-              className="px-6 py-3 border border-lsc-border dark:border-earth-700 rounded-xl font-medium hover:bg-lsc-cream/50 dark:hover:bg-earth-700 flex items-center gap-2"
+              className="px-6 py-3 border border-brand-border dark:border-earth-700 rounded-xl font-medium hover:bg-brand-cream/50 dark:hover:bg-earth-700 flex items-center gap-2"
             >
               <Rss className="w-4 h-4 text-orange-500" />
               RSS Feed

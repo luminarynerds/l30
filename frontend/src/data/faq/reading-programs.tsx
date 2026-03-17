@@ -31,7 +31,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li>Available year-round</li>
           </ul>
           <p className="mt-4 text-sm">
-            Visit your <Link to="/account" className="text-lsc-orange hover:underline">Account page</Link> to start logging reading time.
+            Visit your <Link to="/account" className="text-brand-accent hover:underline">Account page</Link> to start logging reading time.
           </p>
         </div>
       ),
@@ -43,7 +43,7 @@ export const readingProgramsCategory: FAQCategory = {
         <div className="space-y-3">
           <p className="font-medium">3 ways to log reading:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Log in to your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> and go to Reading Log</li>
+            <li>Log in to your <Link to="/account" className="text-brand-accent hover:underline">Account</Link> and go to Reading Log</li>
             <li>Use our mobile app</li>
             <li>Ask staff at the circulation desk</li>
           </ol>
@@ -53,7 +53,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li>What you read (book title, optional)</li>
             <li>Date of reading session</li>
           </ul>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Tip:</strong> Log your reading regularly to build up your streak!
           </p>
         </div>
@@ -67,20 +67,20 @@ export const readingProgramsCategory: FAQCategory = {
           <p><strong>Reading badges</strong> are fun achievements you can earn by reaching reading goals!</p>
           <p className="font-medium mt-4">Examples of badges:</p>
           <div className="grid grid-cols-2 gap-2 text-sm mt-2">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Bookworm</strong> - Read for 100 minutes
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Dragon Slayer</strong> - Finish 5 books
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Reading Champion</strong> - 30-day streak
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Genre Explorer</strong> - Read from 5 genres
             </div>
           </div>
-          <p className="text-sm mt-3">View your badges in your <Link to="/account" className="text-lsc-orange hover:underline">Account</Link> dashboard.</p>
+          <p className="text-sm mt-3">View your badges in your <Link to="/account" className="text-brand-accent hover:underline">Account</Link> dashboard.</p>
         </div>
       ),
     },
@@ -96,7 +96,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li><strong>7-day streak</strong> - One week strong!</li>
             <li><strong>30-day streak</strong> - Reading Champion badge</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
             <strong>Keep your streak alive!</strong> Log at least a few minutes of reading each day to maintain your streak.
           </p>
         </div>
@@ -121,7 +121,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li>Teens (ages 13-17)</li>
             <li>Adults</li>
           </ul>
-          <p className="text-sm mt-3">Check our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link> for registration dates.</p>
+          <p className="text-sm mt-3">Check our <Link to="/events" className="text-brand-accent hover:underline">Events page</Link> for registration dates.</p>
         </div>
       ),
     },
@@ -132,13 +132,13 @@ export const readingProgramsCategory: FAQCategory = {
         <div className="space-y-3">
           <p><strong>All types of reading count!</strong> We want to encourage reading in whatever form works for you.</p>
           <div className="grid gap-2 text-sm mt-2">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Physical books</strong></div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>eBooks</strong> – Palace Project, Indie Catalog, Project Gutenberg</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Audiobooks</strong> – log your listening time</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Magazines and newspapers</strong></div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">✓ <strong>Books from home</strong> or any source</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">✓ <strong>Physical books</strong></div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">✓ <strong>eBooks</strong> – Palace Project, Indie Catalog, Project Gutenberg</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">✓ <strong>Audiobooks</strong> – log your listening time</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">✓ <strong>Magazines and newspapers</strong></div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">✓ <strong>Books from home</strong> or any source</div>
           </div>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
             <strong>Honor system:</strong> We trust you to log your reading honestly. Even a few minutes a day adds up!
           </p>
         </div>
@@ -164,7 +164,7 @@ export const readingProgramsCategory: FAQCategory = {
             <li>Number of books completed</li>
             <li>Overall progress percentage</li>
           </ul>
-          <p className="text-sm mt-3">Check the <Link to="/programs" className="text-lsc-orange hover:underline">Programs page</Link> for active challenges and school partnerships.</p>
+          <p className="text-sm mt-3">Check the <Link to="/programs" className="text-brand-accent hover:underline">Programs page</Link> for active challenges and school partnerships.</p>
         </div>
       ),
     },

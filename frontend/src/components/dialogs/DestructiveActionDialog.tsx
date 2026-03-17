@@ -75,8 +75,8 @@ export function DestructiveActionDialog({
       default:
         return {
           icon: 'bg-earth-100 dark:bg-earth-800/30',
-          iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
-          button: 'bg-lsc-orange hover:bg-lsc-orange/90 text-white',
+          iconColor: 'text-brand-accent dark:text-brand-accent-light',
+          button: 'bg-brand-accent hover:bg-brand-accent/90 text-white',
           title: 'text-earth-900 dark:text-earth-200',
         }
     }
@@ -111,7 +111,7 @@ export function DestructiveActionDialog({
         </h2>
 
         {/* Message */}
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
           {message}
         </p>
 
@@ -132,7 +132,7 @@ export function DestructiveActionDialog({
           <button
             onClick={onCancel}
             disabled={isLoading}
-            className="flex-1 px-4 py-2 rounded-lg font-medium text-lsc-dark dark:text-lsc-cream bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 px-4 py-2 rounded-lg font-medium text-brand-dark dark:text-brand-cream bg-brand-cream dark:bg-earth-700 hover:bg-brand-border dark:hover:bg-earth-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Cancel
           </button>

@@ -170,7 +170,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
   if (error) {
     return (
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
         <div className="flex items-start gap-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
           <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
           <div>
@@ -211,10 +211,10 @@ const SharingAnalyticsDashboard: React.FC = () => {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               Social Sharing Analytics
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
               Track and analyze social media sharing metrics across the library
             </p>
           </div>
@@ -226,8 +226,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
               className={clsx(
                 'flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors border',
                 selectedResourceTypes.length > 0
-                  ? 'bg-lsc-orange/10 border-lsc-orange text-lsc-orange'
-                  : 'bg-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange'
+                  ? 'bg-brand-accent/10 border-brand-accent text-brand-accent'
+                  : 'bg-white dark:bg-earth-800 border-brand-border dark:border-earth-700 text-brand-dark/70 dark:text-brand-cream/70 hover:border-brand-accent'
               )}
             >
               <Filter className="w-4 h-4" />
@@ -239,7 +239,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
             {/* CSV Export */}
             <button
               onClick={exportCSV}
-              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors border bg-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 hover:border-lsc-orange hover:text-lsc-orange"
+              className="flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors border bg-white dark:bg-earth-800 border-brand-border dark:border-earth-700 text-brand-dark/70 dark:text-brand-cream/70 hover:border-brand-accent hover:text-brand-accent"
               title="Export as CSV"
             >
               <Download className="w-4 h-4" />
@@ -250,8 +250,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
         {/* Resource Type Filter Panel */}
         {showResourceFilter && (
-          <div className="flex flex-wrap items-center gap-2 p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg border border-lsc-border dark:border-earth-700">
-            <span className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mr-1">
+          <div className="flex flex-wrap items-center gap-2 p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg border border-brand-border dark:border-earth-700">
+            <span className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wider mr-1">
               Content Type:
             </span>
             {ALL_RESOURCE_TYPES.map(type => (
@@ -261,8 +261,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 className={clsx(
                   'px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors',
                   selectedResourceTypes.includes(type)
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-white dark:bg-earth-800 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-accent/10'
                 )}
               >
                 {RESOURCE_TYPE_LABELS[type]}
@@ -281,7 +281,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
         {/* Date Range Selector */}
         <div className="w-full overflow-x-auto">
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl min-w-max">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl min-w-max">
             {DATE_RANGES.map((range) => (
               <button
                 key={range.days}
@@ -289,8 +289,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 className={clsx(
                   'px-4 py-2 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors',
                   selectedDays === range.days
-                    ? 'bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-                    : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                    ? 'bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm'
+                    : 'text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
                 )}
               >
                 {range.label}
@@ -321,14 +321,14 @@ const SharingAnalyticsDashboard: React.FC = () => {
           icon={TrendingUp}
           isDarkMode={isDarkMode}
         />
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-          <p className="text-xs font-semibold uppercase tracking-widest text-lsc-dark/60 dark:text-lsc-cream/70">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand-dark/60 dark:text-brand-cream/70">
             Top Platform
           </p>
-          <p className="text-2xl font-bold mt-2 text-lsc-dark dark:text-lsc-cream">
+          <p className="text-2xl font-bold mt-2 text-brand-dark dark:text-brand-cream">
             {getPlatformDisplayName(data.top_platform)}
           </p>
-          <p className="text-sm mt-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm mt-2 font-medium text-brand-dark/70 dark:text-brand-cream/70">
             {data.top_platform_percentage.toFixed(1)}% of total shares
           </p>
         </div>
@@ -337,8 +337,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Share Trends Line Chart */}
-        <div className="lg:col-span-2 bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="lg:col-span-2 bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Share Trends
           </h2>
           <ResponsiveContainer width="100%" height={300}>
@@ -389,8 +389,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
         </div>
 
         {/* Platform Breakdown Pie Chart */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Platform Breakdown
           </h2>
           <ResponsiveContainer width="100%" height={300}>
@@ -429,8 +429,8 @@ const SharingAnalyticsDashboard: React.FC = () => {
 
       {/* Resource Type Breakdown Bar Chart */}
       {resourceTypeChartData.length > 1 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Shares by Content Type
           </h2>
           <ResponsiveContainer width="100%" height={280}>
@@ -472,29 +472,29 @@ const SharingAnalyticsDashboard: React.FC = () => {
       )}
 
       {/* Top Shared Resources */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
           Top Shared Resources
         </h2>
         {data.top_shared_resources.length === 0 ? (
-          <p className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+          <p className="text-center py-8 text-brand-dark/50 dark:text-brand-cream/50">
             No shared resources found for the selected period{selectedResourceTypes.length > 0 ? ' and filters' : ''}.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
+          <div className="overflow-x-auto rounded-lg border border-brand-border dark:border-earth-700">
             <table className="w-full text-sm">
-              <thead className="bg-lsc-cream dark:bg-earth-700">
+              <thead className="bg-brand-cream dark:bg-earth-700">
                 <tr>
-                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="text-left py-3 px-4 font-semibold text-brand-dark dark:text-brand-cream">
                     Title
                   </th>
-                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="text-left py-3 px-4 font-semibold text-brand-dark dark:text-brand-cream">
                     Type
                   </th>
-                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="text-left py-3 px-4 font-semibold text-brand-dark dark:text-brand-cream">
                     Author
                   </th>
-                  <th className="text-right py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="text-right py-3 px-4 font-semibold text-brand-dark dark:text-brand-cream">
                     Shares
                   </th>
                 </tr>
@@ -504,13 +504,13 @@ const SharingAnalyticsDashboard: React.FC = () => {
                   <tr
                     key={`${resource.resource_type}-${resource.resource_id}`}
                     className={clsx(
-                      'transition-colors duration-150 border-b border-lsc-border dark:border-earth-700',
+                      'transition-colors duration-150 border-b border-brand-border dark:border-earth-700',
                       index % 2 === 0
-                        ? 'bg-lsc-white dark:bg-earth-800'
-                        : 'bg-lsc-cream/50 dark:bg-earth-700/50'
+                        ? 'bg-brand-white dark:bg-earth-800'
+                        : 'bg-brand-cream/50 dark:bg-earth-700/50'
                     )}
                   >
-                    <td className="py-3 px-4 font-medium text-lsc-dark dark:text-lsc-cream">
+                    <td className="py-3 px-4 font-medium text-brand-dark dark:text-brand-cream">
                       {resource.title}
                     </td>
                     <td className="py-3 px-4">
@@ -524,10 +524,10 @@ const SharingAnalyticsDashboard: React.FC = () => {
                         {getResourceTypeDisplayName(resource.resource_type)}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <td className="py-3 px-4 text-brand-dark/70 dark:text-brand-cream/70">
                       {resource.author || '\u2014'}
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    <td className="py-3 px-4 text-right font-bold text-brand-accent dark:text-brand-accent-light">
                       {resource.share_count}
                     </td>
                   </tr>
@@ -539,29 +539,29 @@ const SharingAnalyticsDashboard: React.FC = () => {
       </div>
 
       {/* Top Sharers */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
           Top Active Sharers
         </h2>
         {data.top_sharers.length === 0 ? (
-          <p className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/50">
+          <p className="text-center py-8 text-brand-dark/50 dark:text-brand-cream/50">
             No active sharers found for the selected period.
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-lsc-border dark:border-earth-700">
+          <div className="overflow-x-auto rounded-lg border border-brand-border dark:border-earth-700">
             <table className="w-full text-sm">
-              <thead className="bg-lsc-cream dark:bg-earth-700">
+              <thead className="bg-brand-cream dark:bg-earth-700">
                 <tr>
-                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="text-left py-3 px-4 font-semibold text-brand-dark dark:text-brand-cream">
                     Name
                   </th>
-                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="text-left py-3 px-4 font-semibold text-brand-dark dark:text-brand-cream">
                     Email
                   </th>
-                  <th className="text-left py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="text-left py-3 px-4 font-semibold text-brand-dark dark:text-brand-cream">
                     Favorite Platform
                   </th>
-                  <th className="text-right py-3 px-4 font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <th className="text-right py-3 px-4 font-semibold text-brand-dark dark:text-brand-cream">
                     Total Shares
                   </th>
                 </tr>
@@ -571,28 +571,28 @@ const SharingAnalyticsDashboard: React.FC = () => {
                   <tr
                     key={sharer.user_id}
                     className={clsx(
-                      'transition-colors duration-150 border-b border-lsc-border dark:border-earth-700',
+                      'transition-colors duration-150 border-b border-brand-border dark:border-earth-700',
                       index % 2 === 0
-                        ? 'bg-lsc-white dark:bg-earth-800'
-                        : 'bg-lsc-cream/50 dark:bg-earth-700/50'
+                        ? 'bg-brand-white dark:bg-earth-800'
+                        : 'bg-brand-cream/50 dark:bg-earth-700/50'
                     )}
                   >
-                    <td className="py-3 px-4 font-medium text-lsc-dark dark:text-lsc-cream">
+                    <td className="py-3 px-4 font-medium text-brand-dark dark:text-brand-cream">
                       {sharer.user_name}
                     </td>
-                    <td className="py-3 px-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <td className="py-3 px-4 text-brand-dark/70 dark:text-brand-cream/70">
                       {sharer.email}
                     </td>
                     <td className="py-3 px-4">
                       {sharer.favorite_platform ? (
-                        <span className="px-2 py-1 rounded-full text-xs font-semibold bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20">
+                        <span className="px-2 py-1 rounded-full text-xs font-semibold bg-brand-accent/10 text-brand-accent dark:bg-brand-accent/20">
                           {getPlatformDisplayName(sharer.favorite_platform)}
                         </span>
                       ) : (
-                        <span className="text-lsc-dark/50 dark:text-lsc-cream/70">{'\u2014'}</span>
+                        <span className="text-brand-dark/50 dark:text-brand-cream/70">{'\u2014'}</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    <td className="py-3 px-4 text-right font-bold text-brand-accent dark:text-brand-accent-light">
                       {sharer.total_shares}
                     </td>
                   </tr>
@@ -604,7 +604,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
       </div>
 
       {/* Metadata Footer */}
-      <div className="bg-lsc-cream/50 dark:bg-earth-700/50 border border-lsc-border dark:border-earth-700 rounded-lg py-3 px-4 text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
+      <div className="bg-brand-cream/50 dark:bg-earth-700/50 border border-brand-border dark:border-earth-700 rounded-lg py-3 px-4 text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70">
         <span>Last updated: {new Date(data.metadata.generated_at).toLocaleString()} (UTC)</span>
         {data.metadata.cached && <span className="ml-3 opacity-75">&bull; Cached data</span>}
         {selectedResourceTypes.length > 0 && (
@@ -645,7 +645,7 @@ const MetricCard: React.FC<MetricCardProps> = ({
       case 'down':
         return isDarkMode ? 'text-red-400' : 'text-red-600';
       default:
-        return isDarkMode ? 'text-lsc-cream/60' : 'text-lsc-dark/60 dark:text-lsc-cream/60';
+        return isDarkMode ? 'text-brand-cream/60' : 'text-brand-dark/60 dark:text-brand-cream/60';
     }
   };
 
@@ -661,13 +661,13 @@ const MetricCard: React.FC<MetricCardProps> = ({
   };
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
       <div className="flex items-start justify-between">
         <div className="flex-1">
-          <p className="text-xs font-semibold uppercase tracking-widest text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand-dark/60 dark:text-brand-cream/70">
             {title}
           </p>
-          <p className="text-2xl font-bold mt-2 text-lsc-dark dark:text-lsc-cream">
+          <p className="text-2xl font-bold mt-2 text-brand-dark dark:text-brand-cream">
             {typeof value === 'number' && value > 999
               ? `${(value / 1000).toFixed(1)}K`
               : value}
@@ -687,8 +687,8 @@ const MetricCard: React.FC<MetricCardProps> = ({
           )}
         </div>
         {Icon && (
-          <div className="p-2 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 ml-3">
-            <Icon className="w-5 h-5 text-lsc-orange" />
+          <div className="p-2 rounded-lg bg-brand-accent/10 dark:bg-brand-accent/20 ml-3">
+            <Icon className="w-5 h-5 text-brand-accent" />
           </div>
         )}
       </div>

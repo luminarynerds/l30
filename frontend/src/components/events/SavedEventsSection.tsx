@@ -46,38 +46,38 @@ export default function SavedEventsSection({
   return (
     <section
       aria-labelledby="saved-events-heading"
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
+      className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden"
     >
       {/* Header - clickable to expand/collapse */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+        className="w-full flex items-center justify-between p-4 sm:p-5 hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors"
         aria-expanded={isExpanded}
         aria-controls="saved-events-content"
       >
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl">
+          <div className="p-2 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-xl">
             <Bookmark
               aria-hidden="true"
-              className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+              className="w-5 h-5 text-brand-accent dark:text-brand-accent-light"
             />
           </div>
           <div className="text-left">
             <h2
               id="saved-events-heading"
-              className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+              className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream"
             >
               Saved Events
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {savedEvents.length} event{savedEvents.length !== 1 ? 's' : ''} saved for later
             </p>
           </div>
         </div>
         {isExpanded ? (
-          <ChevronDown aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <ChevronDown aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
         ) : (
-          <ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <ChevronRight aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
         )}
       </button>
 
@@ -108,7 +108,7 @@ export default function SavedEventsSection({
           {pastEvents.length > 0 && (
             <div className="pt-2">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   Past Events ({pastEvents.length})
                 </h3>
                 <button
@@ -123,13 +123,13 @@ export default function SavedEventsSection({
                 {pastEvents.slice(0, 3).map(event => (
                   <div
                     key={event.id}
-                    className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-xl"
+                    className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-xl"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                      <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">
                         {event.title}
                       </p>
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                         {new Date(event.start_time).toLocaleDateString('en-US', {
                           month: 'short',
                           day: 'numeric',
@@ -139,7 +139,7 @@ export default function SavedEventsSection({
                     </div>
                     <button
                       onClick={() => onToggleBookmark(event.id)}
-                      className="p-2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                      className="p-2 text-brand-dark/40 dark:text-brand-cream/70 hover:text-red-600 dark:hover:text-red-400 transition-colors"
                       aria-label={`Remove ${event.title} from saved`}
                     >
                       <Trash2 aria-hidden="true" className="w-4 h-4" />
@@ -147,7 +147,7 @@ export default function SavedEventsSection({
                   </div>
                 ))}
                 {pastEvents.length > 3 && (
-                  <p className="text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-xs text-center text-brand-dark/60 dark:text-brand-cream/70">
                     And {pastEvents.length - 3} more...
                   </p>
                 )}

@@ -98,7 +98,7 @@ export default function CatalogImageUpload({
 
   return (
     <div className="space-y-3">
-      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80">
+      <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80">
         Images
       </label>
 
@@ -108,7 +108,7 @@ export default function CatalogImageUpload({
           {images.map((img) => (
             <div
               key={img.id}
-              className="relative group rounded-lg overflow-hidden border border-lsc-border dark:border-earth-700 bg-lsc-cream dark:bg-lsc-brown aspect-square"
+              className="relative group rounded-lg overflow-hidden border border-brand-border dark:border-earth-700 bg-brand-cream dark:bg-brand-surface aspect-square"
             >
               <img
                 src={img.image_url}
@@ -117,7 +117,7 @@ export default function CatalogImageUpload({
                 loading="lazy"
               />
               {img.is_primary && (
-                <span className="absolute top-1 left-1 bg-lsc-orange text-white text-xs px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+                <span className="absolute top-1 left-1 bg-brand-accent text-white text-xs px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
                   <Star className="w-3 h-3" aria-hidden="true" />
                   Primary
                 </span>
@@ -127,7 +127,7 @@ export default function CatalogImageUpload({
                   <button
                     type="button"
                     onClick={() => handleSetPrimary(img.id)}
-                    className="p-1.5 bg-white/90 rounded-full text-lsc-orange hover:bg-white transition-colors"
+                    className="p-1.5 bg-white/90 rounded-full text-brand-accent hover:bg-white transition-colors"
                     title="Set as primary"
                     aria-label="Set as primary image"
                   >
@@ -158,7 +158,7 @@ export default function CatalogImageUpload({
       <div
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
-        className="border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-xl p-4 text-center hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors cursor-pointer"
+        className="border-2 border-dashed border-brand-border dark:border-earth-700 rounded-xl p-4 text-center hover:border-brand-accent dark:hover:border-brand-accent transition-colors cursor-pointer"
         onClick={() => fileInputRef.current?.click()}
         role="button"
         tabIndex={0}
@@ -179,12 +179,12 @@ export default function CatalogImageUpload({
           disabled={uploading}
         />
         {uploading ? (
-          <div className="flex items-center justify-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="flex items-center justify-center gap-2 text-brand-dark/70 dark:text-brand-cream/70">
             <Loader2 className="w-5 h-5 animate-spin" />
             <span className="text-sm">Uploading...</span>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-1 text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex flex-col items-center gap-1 text-brand-dark/60 dark:text-brand-cream/60">
             <Upload className="w-6 h-6" />
             <span className="text-sm font-medium">
               Drop image here or click to browse

@@ -55,7 +55,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
       case 'completed':
         return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300';
       case 'in_progress':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/20 dark:text-lsc-orange-light';
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/20 dark:text-brand-accent-light';
       case 'pending':
         return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300';
       case 'on_hold':
@@ -72,7 +72,7 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
       case 'failed':
         return 'text-red-600';
       case 'active':
-        return 'text-lsc-orange dark:text-lsc-orange-light';
+        return 'text-brand-accent dark:text-brand-accent-light';
       case 'extended':
         return 'text-orange-600';
       default:

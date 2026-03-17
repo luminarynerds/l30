@@ -44,7 +44,7 @@ function DifficultyIcon({ difficulty }: { difficulty: RecoveryWindow['difficulty
     case 'self_service':
       return <User className="w-4 h-4 text-green-600 dark:text-green-400" />
     case 'staff_help':
-      return <UserCog className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+      return <UserCog className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
     case 'admin_help':
       return <Shield className="w-4 h-4 text-amber-600 dark:text-amber-400" />
     case 'it_help':
@@ -296,8 +296,8 @@ export function RegretRecoveryConfirmDialog({
               {/* Reassurance */}
               {timeline.reassurance && (
                 <div className="flex items-start gap-2 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg">
-                  <HelpCircle className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
-                  <p className="text-xs text-earth-800 dark:text-lsc-orange-light/80">
+                  <HelpCircle className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-earth-800 dark:text-brand-accent-light/80">
                     {timeline.reassurance}
                   </p>
                 </div>
@@ -360,7 +360,7 @@ export function RegretRecoveryConfirmDialog({
                     ? 'bg-red-600 hover:bg-red-700'
                     : timeline.severity === 'medium'
                       ? 'bg-amber-600 hover:bg-amber-700'
-                      : 'bg-lsc-orange hover:bg-lsc-orange/90'
+                      : 'bg-brand-accent hover:bg-brand-accent/90'
                 }`}
               >
                 {isProcessing ? (

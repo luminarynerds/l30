@@ -108,7 +108,7 @@ function ChangeIndicator({ value, inverse = false }: { value: number; inverse?: 
 
   if (value === 0) {
     return (
-      <span className="flex items-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+      <span className="flex items-center text-sm text-brand-dark/70 dark:text-brand-cream/70">
         <Minus className="w-4 h-4 mr-1" aria-hidden="true" />
         No change
       </span>
@@ -122,7 +122,7 @@ function ChangeIndicator({ value, inverse = false }: { value: number; inverse?: 
           ? "text-green-600 dark:text-green-400"
           : isNegative
           ? "text-red-600 dark:text-red-400"
-          : "text-lsc-dark/70 dark:text-lsc-cream/70"
+          : "text-brand-dark/70 dark:text-brand-cream/70"
       }`}
     >
       {isPositive ? (
@@ -168,14 +168,14 @@ function CirculationTab({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
 
   if (!data) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
         No circulation data available
       </div>
     )
@@ -185,14 +185,14 @@ function CirculationTab({
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+              <BookOpen className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Checkouts</p>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Checkouts</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {formatNumber(data.totalCheckouts)}
               </p>
             </div>
@@ -200,14 +200,14 @@ function CirculationTab({
           <ChangeIndicator value={data.checkoutChange} />
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <CheckCircle className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+              <CheckCircle className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Returns</p>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Returns</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {formatNumber(data.totalReturns)}
               </p>
             </div>
@@ -215,27 +215,27 @@ function CirculationTab({
           <ChangeIndicator value={data.returnChange} />
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+              <TrendingUp className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Daily Average</p>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Daily Average</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {formatNumber(Math.round(data.dailyAverage))}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
               <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Items</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Overdue Items</p>
               <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {formatNumber(data.overdueCount)}
               </p>
@@ -246,9 +246,9 @@ function CirculationTab({
       </div>
 
       {/* Trend Chart */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Activity className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+          <Activity className="w-5 h-5 text-brand-accent" aria-hidden="true" />
           Circulation Trends
         </h3>
         <AccessibleChartWrapper
@@ -300,9 +300,9 @@ function CirculationTab({
       </div>
 
       {/* Day of Week Analysis */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+          <BarChart3 className="w-5 h-5 text-brand-accent" aria-hidden="true" />
           Activity by Day of Week
         </h3>
         <AccessibleChartWrapper
@@ -365,14 +365,14 @@ function PopularItemsTab({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
 
   if (!data) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
         No popular items data available
       </div>
     )
@@ -388,8 +388,8 @@ function PopularItemsTab({
           onClick={() => setViewMode("checkouts")}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             viewMode === "checkouts"
-              ? "bg-lsc-orange text-white"
-              : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20"
+              ? "bg-brand-accent text-white"
+              : "bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-accent/20"
           }`}
         >
           Most Checked Out
@@ -398,8 +398,8 @@ function PopularItemsTab({
           onClick={() => setViewMode("holds")}
           className={`px-4 py-2 rounded-lg font-medium transition-colors ${
             viewMode === "holds"
-              ? "bg-lsc-orange text-white"
-              : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20"
+              ? "bg-brand-accent text-white"
+              : "bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-accent/20"
           }`}
         >
           Most Requested (Holds)
@@ -408,26 +408,26 @@ function PopularItemsTab({
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Top Items List */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             Top 10 {viewMode === "checkouts" ? "Checkouts" : "Holds"}
           </h3>
           <div className="space-y-3">
             {currentItems.slice(0, 10).map((item, idx) => (
               <div key={item.itemId} className="flex items-center gap-3">
-                <span className="w-7 h-7 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center text-sm font-semibold text-lsc-orange">
+                <span className="w-7 h-7 bg-brand-cream dark:bg-earth-700 rounded-full flex items-center justify-center text-sm font-semibold text-brand-accent">
                   {idx + 1}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                  <p className="font-medium text-brand-dark dark:text-brand-cream truncate">
                     {item.title}
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 truncate">
                     {item.author}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-lsc-orange">
+                <span className="text-sm font-semibold text-brand-accent">
                   {formatNumber(item.count)}
                 </span>
               </div>
@@ -436,9 +436,9 @@ function PopularItemsTab({
         </div>
 
         {/* Category Breakdown */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <PieChart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+            <PieChart className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             By Category
           </h3>
           <AccessibleChartWrapper
@@ -476,25 +476,25 @@ function PopularItemsTab({
       </div>
 
       {/* Trending Items */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-brand-accent" aria-hidden="true" />
           Trending (Biggest Growth)
         </h3>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {data.trending.slice(0, 6).map((item) => (
             <div
               key={item.itemId}
-              className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-xl"
+              className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-xl"
             >
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate mb-1">
+              <p className="font-medium text-brand-dark dark:text-brand-cream truncate mb-1">
                 {item.title}
               </p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate mb-2">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 truncate mb-2">
                 {item.author}
               </p>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {formatNumber(item.count)} checkouts
                 </span>
                 <span className="text-sm font-semibold text-green-600 dark:text-green-400 flex items-center">
@@ -552,14 +552,14 @@ function FinesTab({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
 
   if (!summary) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
         No fine data available
       </div>
     )
@@ -569,13 +569,13 @@ function FinesTab({
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
               <DollarSign className="w-5 h-5 text-red-600 dark:text-red-400" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Outstanding</p>
               <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {formatCurrency(summary.totalOutstanding)}
               </p>
@@ -583,13 +583,13 @@ function FinesTab({
           </div>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
               <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Collected</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Collected</p>
               <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {formatCurrency(summary.totalCollected)}
               </p>
@@ -598,28 +598,28 @@ function FinesTab({
           <ChangeIndicator value={summary.collectionChange} />
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <CheckCircle className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+              <CheckCircle className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Waived</p>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Waived</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {formatCurrency(summary.totalWaived)}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+              <Users className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Patrons with Fines</p>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Patrons with Fines</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {formatNumber(summary.patronsWithFines)}
               </p>
             </div>
@@ -629,9 +629,9 @@ function FinesTab({
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Collection Trends */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             Collection Trends
           </h3>
           <ResponsiveContainer width="100%" height={250}>
@@ -665,9 +665,9 @@ function FinesTab({
 
         {/* Fine Aging */}
         {aging && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+              <Clock className="w-5 h-5 text-brand-accent" aria-hidden="true" />
               Outstanding by Age
             </h3>
             <ResponsiveContainer width="100%" height={250}>
@@ -689,9 +689,9 @@ function FinesTab({
       <div className="grid md:grid-cols-2 gap-6">
         {/* Payment Methods */}
         {payments && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+              <CreditCard className="w-5 h-5 text-brand-accent" aria-hidden="true" />
               Payment Methods
             </h3>
             <ResponsiveContainer width="100%" height={250}>
@@ -722,39 +722,39 @@ function FinesTab({
 
         {/* Waiver Summary */}
         {waivers && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-              <FileText className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-brand-accent" aria-hidden="true" />
               Waived Fines Summary
             </h3>
             <div className="space-y-4">
-              <div className="flex justify-between items-center p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Total Waived</span>
-                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="flex justify-between items-center p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">Total Waived</span>
+                <span className="font-semibold text-brand-dark dark:text-brand-cream">
                   {formatCurrency(waivers.totalWaived)}
                 </span>
               </div>
-              <div className="flex justify-between items-center p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Number of Waivers</span>
-                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="flex justify-between items-center p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">Number of Waivers</span>
+                <span className="font-semibold text-brand-dark dark:text-brand-cream">
                   {formatNumber(waivers.count)}
                 </span>
               </div>
-              <div className="flex justify-between items-center p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Average Waiver</span>
-                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="flex justify-between items-center p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">Average Waiver</span>
+                <span className="font-semibold text-brand-dark dark:text-brand-cream">
                   {formatCurrency(waivers.averageAmount)}
                 </span>
               </div>
               <div className="mt-4">
-                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Top Waiver Reasons
                 </p>
                 <div className="space-y-2">
                   {waivers.topReasons.slice(0, 5).map((reason, idx) => (
                     <div
                       key={idx}
-                      className="flex justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+                      className="flex justify-between text-sm text-brand-dark/70 dark:text-brand-cream/70"
                     >
                       <span className="truncate flex-1">{reason.reason}</span>
                       <span className="ml-2 font-medium">{reason.count}</span>
@@ -801,14 +801,14 @@ function PatronsTab({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
 
   if (!data) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
         No patron data available
       </div>
     )
@@ -818,27 +818,27 @@ function PatronsTab({
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+              <Users className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Patrons</p>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Patrons</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {formatNumber(data.totalPatrons)}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
               <Users className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">New Registrations</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">New Registrations</p>
               <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {formatNumber(data.newRegistrations)}
               </p>
@@ -847,30 +847,30 @@ function PatronsTab({
           <ChangeIndicator value={data.registrationChange} />
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-              <Activity className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+              <Activity className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active (30 days)</p>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Active (30 days)</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {formatNumber(data.activePatrons)}
               </p>
             </div>
           </div>
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             {((data.activePatrons / data.totalPatrons) * 100).toFixed(1)}% engagement
           </span>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
             <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
               <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Blocked</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Blocked</p>
               <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {formatNumber(data.blockedPatrons)}
               </p>
@@ -880,9 +880,9 @@ function PatronsTab({
       </div>
 
       {/* Registration Trends */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-brand-accent" aria-hidden="true" />
           Registration Trends
         </h3>
         <ResponsiveContainer width="100%" height={300}>
@@ -908,9 +908,9 @@ function PatronsTab({
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Activity Distribution */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             Patron Activity Distribution
           </h3>
           <ResponsiveContainer width="100%" height={250}>
@@ -925,23 +925,23 @@ function PatronsTab({
         </div>
 
         {/* Top Active Patrons */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+            <Users className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             Top Active Patrons
           </h3>
           <div className="space-y-3">
             {data.topActivePatrons.slice(0, 10).map((patron, idx) => (
               <div key={patron.patronId} className="flex items-center gap-3">
-                <span className="w-7 h-7 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center text-sm font-semibold text-lsc-orange">
+                <span className="w-7 h-7 bg-brand-cream dark:bg-earth-700 rounded-full flex items-center justify-center text-sm font-semibold text-brand-accent">
                   {idx + 1}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                  <p className="font-medium text-brand-dark dark:text-brand-cream truncate">
                     {patron.name}
                   </p>
                 </div>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {formatNumber(patron.checkoutCount)} checkouts
                 </span>
               </div>
@@ -984,14 +984,14 @@ function CollectionTab({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-96">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
 
   if (!data) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
         No collection data available
       </div>
     )
@@ -1001,27 +1001,27 @@ function CollectionTab({
     <div className="space-y-6">
       {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Titles</p>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Titles</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             {formatNumber(data.totalTitles)}
           </p>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Copies</p>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Copies</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             {formatNumber(data.totalCopies)}
           </p>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Turnover Rate</p>
-          <p className="text-2xl font-bold text-lsc-orange">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Turnover Rate</p>
+          <p className="text-2xl font-bold text-brand-accent">
             {data.turnoverRate.toFixed(2)}
           </p>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Items Never Circulated</p>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Items Never Circulated</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             {formatNumber(data.neverCirculated)}
           </p>
         </div>
@@ -1029,9 +1029,9 @@ function CollectionTab({
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Usage by Category */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <PieChart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+            <PieChart className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             Usage by Category
           </h3>
           <ResponsiveContainer width="100%" height={300}>
@@ -1055,9 +1055,9 @@ function CollectionTab({
         </div>
 
         {/* Turnover by Category */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-brand-accent" aria-hidden="true" />
             Turnover Rate by Category
           </h3>
           <ResponsiveContainer width="100%" height={300}>
@@ -1073,31 +1073,31 @@ function CollectionTab({
       </div>
 
       {/* Category Details Table */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+          <BookOpen className="w-5 h-5 text-brand-accent" aria-hidden="true" />
           Collection Details by Category
         </h3>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="border-b border-lsc-border dark:border-earth-700">
-                <th className="text-left p-3 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              <tr className="border-b border-brand-border dark:border-earth-700">
+                <th className="text-left p-3 text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   Category
                 </th>
-                <th className="text-right p-3 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <th className="text-right p-3 text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   Titles
                 </th>
-                <th className="text-right p-3 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <th className="text-right p-3 text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   Copies
                 </th>
-                <th className="text-right p-3 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <th className="text-right p-3 text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   Checkouts
                 </th>
-                <th className="text-right p-3 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <th className="text-right p-3 text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   Turnover
                 </th>
-                <th className="text-right p-3 text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <th className="text-right p-3 text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   % of Collection
                 </th>
               </tr>
@@ -1106,24 +1106,24 @@ function CollectionTab({
               {data.byCategory.map((category, idx) => (
                 <tr
                   key={category.category}
-                  className={idx % 2 === 0 ? "bg-lsc-cream/30 dark:bg-earth-700/30" : ""}
+                  className={idx % 2 === 0 ? "bg-brand-cream/30 dark:bg-earth-700/30" : ""}
                 >
-                  <td className="p-3 text-lsc-dark dark:text-lsc-cream font-medium">
+                  <td className="p-3 text-brand-dark dark:text-brand-cream font-medium">
                     {category.category}
                   </td>
-                  <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <td className="p-3 text-right text-brand-dark/70 dark:text-brand-cream/70">
                     {formatNumber(category.titles)}
                   </td>
-                  <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <td className="p-3 text-right text-brand-dark/70 dark:text-brand-cream/70">
                     {formatNumber(category.copies)}
                   </td>
-                  <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <td className="p-3 text-right text-brand-dark/70 dark:text-brand-cream/70">
                     {formatNumber(category.checkouts)}
                   </td>
-                  <td className="p-3 text-right font-medium text-lsc-orange">
+                  <td className="p-3 text-right font-medium text-brand-accent">
                     {category.turnoverRate.toFixed(2)}
                   </td>
-                  <td className="p-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <td className="p-3 text-right text-brand-dark/70 dark:text-brand-cream/70">
                     {category.percentOfCollection.toFixed(1)}%
                   </td>
                 </tr>
@@ -1303,7 +1303,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
         <>
           <button
             onClick={() => navigate("/staff/admin/analytics/sharing")}
-            className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             title={t('staffAnalytics.viewSocialSharingAnalytics')}
           >
             <Share2 className="w-4 h-4" aria-hidden="true" />
@@ -1313,8 +1313,8 @@ export default function StaffAnalyticsPage(): React.ReactElement {
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
               showFilters
-                ? "bg-lsc-orange text-white"
-                : "text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
+                ? "bg-brand-accent text-white"
+                : "text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/20"
             }`}
           >
             <Filter className="w-4 h-4" aria-hidden="true" />
@@ -1327,7 +1327,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
           </button>
           <button
             onClick={() => void handleExport()}
-            className="flex items-center gap-2 px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+            className="flex items-center gap-2 px-4 py-2 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             Export
@@ -1338,10 +1338,10 @@ export default function StaffAnalyticsPage(): React.ReactElement {
 
           {/* Filters Panel */}
           {showFilters && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex flex-col md:flex-row md:items-end gap-4">
                 <div className="flex-1">
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     <Calendar className="w-4 h-4 inline mr-2" aria-hidden="true" />
                     Date Range
                   </label>
@@ -1350,19 +1350,19 @@ export default function StaffAnalyticsPage(): React.ReactElement {
                       type="date"
                       value={dateRange.startDate}
                       onChange={(e) => setDateRange({ ...dateRange, startDate: e.target.value })}
-                      className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     />
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
+                    <span className="text-brand-dark/70 dark:text-brand-cream/70">to</span>
                     <input
                       type="date"
                       value={dateRange.endDate}
                       onChange={(e) => setDateRange({ ...dateRange, endDate: e.target.value })}
-                      className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     />
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Quick:</span>
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Quick:</span>
                   {[
                     { days: 7, label: "7d" },
                     { days: 30, label: "30d" },
@@ -1372,7 +1372,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
                     <button
                       key={preset.days}
                       onClick={() => applyPreset(preset.days)}
-                      className="px-3 py-1 text-sm font-medium rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange hover:text-white transition-colors"
+                      className="px-3 py-1 text-sm font-medium rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-accent hover:text-white transition-colors"
                     >
                       {preset.label}
                     </button>
@@ -1383,7 +1383,7 @@ export default function StaffAnalyticsPage(): React.ReactElement {
           )}
 
           {/* Tabs */}
-          <div className="border-b border-lsc-border dark:border-earth-700">
+          <div className="border-b border-brand-border dark:border-earth-700">
             <div className="flex gap-1 overflow-x-auto">
               {tabs.map((tab) => {
                 const Icon = tab.icon
@@ -1393,8 +1393,8 @@ export default function StaffAnalyticsPage(): React.ReactElement {
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center gap-2 px-4 py-3 font-medium whitespace-nowrap transition-colors border-b-2 ${
                       activeTab === tab.id
-                        ? "border-lsc-orange text-lsc-orange"
-                        : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        ? "border-brand-accent text-brand-accent"
+                        : "border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                     }`}
                   >
                     <Icon className="w-4 h-4" aria-hidden="true" />

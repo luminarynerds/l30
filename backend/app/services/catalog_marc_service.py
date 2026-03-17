@@ -11,7 +11,10 @@ import xml.etree.ElementTree as ET
 
 from pymarc import Record, Field, Subfield, XMLWriter, MARCWriter
 
+from ..core.config import get_settings
 from ..models.catalog import CatalogItem, ItemType, ContentRating
+
+settings = get_settings()
 
 
 # MARC21 field definitions
@@ -83,9 +86,9 @@ class CatalogMARCService:
     """Service for generating and exporting MARC records for catalog items."""
 
     # Library identifiers (customize for your library)
-    LIBRARY_CODE = "LSC"  # Bébé Memorial
-    LIBRARY_NAME = "Bébé Memorial Public Library"
-    CATALOGING_SOURCE = "LSCcat"  # Cataloging source code
+    LIBRARY_CODE = settings.library_code
+    LIBRARY_NAME = settings.library_full_name
+    CATALOGING_SOURCE = f"{settings.library_code}cat"
 
     def generate_leader(self, item: CatalogItem) -> str:
         """
@@ -668,7 +671,7 @@ class CatalogMARCService:
         # dc:rights
         ET.SubElement(
             dc, "dc:rights"
-        ).text = "Available through Bébé Memorial Public Library"
+        ).text = f"Available through {settings.library_full_name}"
 
         return ET.tostring(dc, encoding="unicode", xml_declaration=True)
 

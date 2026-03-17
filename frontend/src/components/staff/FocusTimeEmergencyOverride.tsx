@@ -290,7 +290,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
           </div>
 
           {/* Notification Info */}
-          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-3 text-sm text-earth-800 dark:text-lsc-orange-light">
+          <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-3 text-sm text-earth-800 dark:text-brand-accent-light">
             <div className="flex items-start gap-2">
               <Phone className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <div>

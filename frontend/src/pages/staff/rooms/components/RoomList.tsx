@@ -37,7 +37,7 @@ export function RoomList({
           <select
             value={roomTypeFilter}
             onChange={(e) => onRoomTypeFilterChange(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 rounded-lg border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-brand-dark dark:text-brand-cream"
           >
             <option value="">All Room Types</option>
             {ROOM_TYPES.map((type) => (
@@ -47,12 +47,12 @@ export function RoomList({
             ))}
           </select>
 
-          <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+          <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
             <input
               type="checkbox"
               checked={includeInactive}
               onChange={(e) => onIncludeInactiveChange(e.target.checked)}
-              className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+              className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
             />
             Show Inactive
           </label>
@@ -60,7 +60,7 @@ export function RoomList({
 
         <button
           onClick={onAddRoom}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm"
         >
           <Plus className="w-4 h-4" /> Add Room
         </button>
@@ -69,15 +69,15 @@ export function RoomList({
       {/* Content */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
         </div>
       ) : !rooms || rooms.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
           <DoorOpen className="w-12 h-12 mx-auto mb-3 opacity-50" />
           <p>No rooms found</p>
           <button
             onClick={onAddRoom}
-            className="mt-3 text-lsc-orange hover:underline"
+            className="mt-3 text-brand-accent hover:underline"
           >
             Add your first room
           </button>
@@ -87,18 +87,18 @@ export function RoomList({
           {rooms.map((room) => (
             <div
               key={room.id}
-              className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border transition-colors ${
+              className={`bg-brand-white dark:bg-earth-800 rounded-xl p-4 border transition-colors ${
                 room.is_active
-                  ? "border-lsc-border dark:border-earth-700"
+                  ? "border-brand-border dark:border-earth-700"
                   : "border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-900/10"
               }`}
             >
               <div className="flex justify-between items-start mb-2">
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     {room.name}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     {ROOM_TYPES.find((t) => t.value === room.room_type)?.label || room.room_type}
                   </p>
                 </div>
@@ -114,12 +114,12 @@ export function RoomList({
               </div>
 
               {room.description && (
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-2 line-clamp-2">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-2 line-clamp-2">
                   {room.description}
                 </p>
               )}
 
-              <div className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4" />
                   <span>Capacity: {room.capacity}</span>
@@ -131,7 +131,7 @@ export function RoomList({
                   </div>
                 )}
                 {room.building && (
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                  <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                     {room.building}{room.floor ? ` - ${room.floor}` : ""}
                   </p>
                 )}
@@ -146,7 +146,7 @@ export function RoomList({
                     return (
                       <span
                         key={amenityId}
-                        className="flex items-center gap-1 px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70"
+                        className="flex items-center gap-1 px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs text-brand-dark/70 dark:text-brand-cream/70"
                       >
                         <Icon className="w-3 h-3" />
                         {amenity.label}
@@ -154,14 +154,14 @@ export function RoomList({
                     )
                   })}
                   {room.amenities.length > 3 && (
-                    <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs text-brand-dark/70 dark:text-brand-cream/70">
                       +{room.amenities.length - 3} more
                     </span>
                   )}
                 </div>
               )}
 
-              <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+              <div className="flex items-center gap-2 mt-3 text-xs text-brand-dark/50 dark:text-brand-cream/50">
                 {room.requires_approval && (
                   <span className="px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400 rounded">
                     Requires Approval
@@ -172,10 +172,10 @@ export function RoomList({
                 )}
               </div>
 
-              <div className="flex gap-2 mt-4 pt-3 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex gap-2 mt-4 pt-3 border-t border-brand-border dark:border-earth-700">
                 <button
                   onClick={() => onEditRoom(room)}
-                  className="flex items-center gap-1 px-2 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded"
+                  className="flex items-center gap-1 px-2 py-1 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded"
                 >
                   <Edit2 className="w-3 h-3" /> Edit
                 </button>

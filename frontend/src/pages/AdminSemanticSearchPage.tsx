@@ -247,7 +247,7 @@ function AccordionSection({
   children: React.ReactNode
 }) {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow">
       <button
         onClick={onToggle}
         className="w-full px-6 py-4 flex items-center justify-between text-left"
@@ -255,18 +255,18 @@ function AccordionSection({
       >
         <div className="flex items-center gap-3">
           {icon}
-          <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</span>
+          <span className="font-semibold text-brand-dark dark:text-brand-cream">{title}</span>
           {badge}
         </div>
         {expanded ? (
-          <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <ChevronUp className="h-5 w-5 text-brand-dark/70 dark:text-brand-cream/70" />
         ) : (
-          <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <ChevronDown className="h-5 w-5 text-brand-dark/70 dark:text-brand-cream/70" />
         )}
       </button>
 
       {expanded && (
-        <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700 pt-4">
+        <div className="px-6 pb-6 border-t border-brand-border dark:border-earth-700 pt-4">
           {children}
         </div>
       )}
@@ -294,7 +294,7 @@ function EntityProgressCard({ entityType }: { entityType: typeof ENTITY_TYPES[nu
     }
     if (progress.status === 'running') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light text-xs rounded-full">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light text-xs rounded-full">
           <Loader2 className="w-3 h-3 animate-spin" />
           Running
         </span>

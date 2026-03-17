@@ -15,6 +15,9 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy import select
 
 from app.models.learning import Course, Module, Lesson
+from app.core.config import get_settings
+
+settings = get_settings()
 
 # Database connection - read from environment variable
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://lsc:MIGn7nVocgKpOgiZ0Lo81gS-OJ1VfE_n@localhost:5434/lsc_library")
@@ -408,7 +411,7 @@ Using the internet takes practice. Everyone starts as a beginner. There is no sh
             title="Searching Online",
             lesson_type="article",
             content={
-                "markdown": """# Searching Online
+                "markdown": f"""# Searching Online
 
 Search engines help you find information on the internet. This lesson teaches you how to search effectively.
 
@@ -459,8 +462,8 @@ Click the title to visit that website.
 ## Search Tips
 
 ### Use Quotes for Exact Phrases
-- `"little schitt creek library"` finds that exact phrase
-- `little schitt creek library` finds pages with those words, but not necessarily together
+- `"{settings.library_full_name.lower()}"` finds that exact phrase
+- `{settings.library_full_name.lower()}` finds pages with those words, but not necessarily together
 
 ### Search for Specific Sites
 - `site:wikipedia.org dinosaurs` searches only Wikipedia for dinosaurs
@@ -580,7 +583,7 @@ async def create_library_tour_course():
         # Create the course
         course = Course(
             title="Library Tour: Getting Started",
-            description="A gentle introduction to using the Bébé Memorial Library. Learn about our services, how to find books, and what resources are available to you.",
+            description=f"A gentle introduction to using the {settings.library_full_name}. Learn about our services, how to find books, and what resources are available to you.",
             access_level="patron",
             is_published=True,
             estimated_minutes=30,
@@ -603,10 +606,10 @@ async def create_library_tour_course():
 
         lesson1_1 = Lesson(
             module_id=module1.id,
-            title="Welcome to Bébé Memorial Library",
+            title=f"Welcome to {settings.library_full_name}",
             lesson_type="article",
             content={
-                "markdown": """# Welcome to Bébé Memorial Library
+                "markdown": f"""# Welcome to {settings.library_full_name}
 
 Welcome! We are glad you are here. This course will help you get comfortable using our library.
 
@@ -644,7 +647,7 @@ A library is:
 
 ## Our Values
 
-Bébé Memorial Library is:
+{settings.library_full_name} is:
 
 ### Neurodivergent-Friendly
 We design our space and services with different needs in mind:
@@ -718,7 +721,7 @@ Library staff are here to:
             title="Getting Your Library Card",
             lesson_type="article",
             content={
-                "markdown": """# Getting Your Library Card
+                "markdown": f"""# Getting Your Library Card
 
 Your library card is your key to using library services. This lesson explains how to get one and how to use it.
 
@@ -834,7 +837,7 @@ We can set up cards for your whole family in one visit.
 
 ## Using Your Card at Other Libraries
 
-Your Bébé Memorial Library card may work at other libraries in our region. Ask staff for details about reciprocal borrowing.
+Your {settings.library_full_name} card may work at other libraries in our region. Ask staff for details about reciprocal borrowing.
 
 ## Questions About Your Card?
 
@@ -861,7 +864,7 @@ Ask staff at any time. We can:
             title="Finding and Borrowing Books",
             lesson_type="article",
             content={
-                "markdown": """# Finding and Borrowing Books
+                "markdown": f"""# Finding and Borrowing Books
 
 This lesson teaches you how to find books in the library and borrow them.
 
@@ -1032,7 +1035,7 @@ Books are checked in usually within 24 hours of return.
 
 ---
 
-**Congratulations!** You now know how to use Bébé Memorial Library. Enjoy exploring!
+**Congratulations!** You now know how to use {settings.library_full_name}. Enjoy exploring!
 """
             },
             estimated_minutes=15,

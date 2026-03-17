@@ -14,7 +14,10 @@ import xml.etree.ElementTree as ET
 
 from pymarc import Record, Field, Subfield, XMLWriter, MARCWriter
 
+from ..core.config import get_settings
 from ..models.indie_author import IndieEbook, IndieAuthor, ContentRating
+
+settings = get_settings()
 
 
 # MARC21 field definitions
@@ -66,9 +69,9 @@ class MARCRecordService:
     """Service for generating and exporting MARC records for indie ebooks."""
 
     # Library identifiers (customize for your library)
-    LIBRARY_CODE = "LSC"  # Bébé Memorial
-    LIBRARY_NAME = "Bébé Memorial Public Library"
-    CATALOGING_SOURCE = "LSCcat"  # Cataloging source code
+    LIBRARY_CODE = settings.library_code
+    LIBRARY_NAME = settings.library_full_name
+    CATALOGING_SOURCE = f"{settings.library_code}cat"
 
     def generate_leader(self, ebook: IndieEbook) -> str:
         """
@@ -302,7 +305,7 @@ class MARCRecordService:
             tag="264",
             indicators=[" ", "1"],  # Publication
             subfields=[
-                Subfield(code="a", value="[Bébé Memorial, Texas] :"),
+                Subfield(code="a", value=f"[{settings.library_city}, Texas] :"),
                 Subfield(code="b", value="Self-published,"),
                 Subfield(code="c", value=f"[{pub_year}]"),
             ]
@@ -373,7 +376,7 @@ class MARCRecordService:
         record.add_field(Field(
             tag="490",
             indicators=["0", " "],  # Series not traced
-            subfields=[Subfield(code="a", value="Bébé Memorial indie authors collection")]
+            subfields=[Subfield(code="a", value=f"{settings.library_full_name} indie authors collection")]
         ))
 
         # 500 - General Note
@@ -594,7 +597,7 @@ class MARCRecordService:
         ET.SubElement(dc, "dc:language").text = ebook.language
 
         # dc:rights
-        ET.SubElement(dc, "dc:rights").text = "Available for lending through Bébé Memorial Public Library"
+        ET.SubElement(dc, "dc:rights").text = f"Available for lending through {settings.library_full_name}"
 
         return ET.tostring(dc, encoding="unicode", xml_declaration=True)
 

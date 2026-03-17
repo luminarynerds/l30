@@ -68,30 +68,30 @@ export function ProfileEditSection() {
     <div className="space-y-4">
       {/* Profile Information */}
       <div className="p-4 bg-cream dark:bg-earth-800 rounded-xl">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
           Profile Information
         </h3>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
           Update your account details and contact information.
         </p>
         <div className="space-y-3">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Name
             </label>
             <input
               type="text"
               value={`${user?.first_name || ''} ${user?.last_name || ''}`}
               disabled
-              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
+              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white/50 dark:bg-earth-800/50 text-brand-dark/50 dark:text-brand-cream/50"
             />
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-1">
               To change your name, please visit the circulation desk.
             </p>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Email
             </label>
             <div className="flex items-center gap-2">
@@ -99,11 +99,11 @@ export function ProfileEditSection() {
                 type="email"
                 value={user?.email || ''}
                 disabled
-                className="flex-1 px-4 py-2 border border-sage/30 rounded-xl bg-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
+                className="flex-1 px-4 py-2 border border-sage/30 rounded-xl bg-white/50 dark:bg-earth-800/50 text-brand-dark/50 dark:text-brand-cream/50"
               />
               <button
                 onClick={() => setShowEmailChange(!showEmailChange)}
-                className="px-3 py-2 text-sm font-medium text-lsc-orange hover:text-lsc-orange/80 border border-lsc-orange/30 rounded-xl hover:bg-lsc-orange/5 transition-colors"
+                className="px-3 py-2 text-sm font-medium text-brand-accent hover:text-brand-accent/80 border border-brand-accent/30 rounded-xl hover:bg-brand-accent/5 transition-colors"
               >
                 <Mail className="w-4 h-4 inline mr-1" />
                 Change
@@ -112,8 +112,8 @@ export function ProfileEditSection() {
           </div>
 
           {showEmailChange && (
-            <div className="p-3 bg-lsc-orange/5 border border-lsc-orange/20 rounded-xl space-y-2">
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+            <div className="p-3 bg-brand-accent/5 border border-brand-accent/20 rounded-xl space-y-2">
+              <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">
                 Enter your new email and current password to request a change.
                 A verification link will be sent to your new email.
               </p>
@@ -134,7 +134,7 @@ export function ProfileEditSection() {
               <button
                 onClick={handleEmailChange}
                 disabled={isChangingEmail || !newEmail || !currentPassword}
-                className="px-4 py-2 text-sm font-medium text-white bg-lsc-orange rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                className="px-4 py-2 text-sm font-medium text-white bg-brand-accent rounded-xl hover:bg-brand-accent/90 disabled:opacity-50 transition-colors"
               >
                 {isChangingEmail ? (
                   <Loader2 className="w-4 h-4 inline animate-spin mr-1" />
@@ -145,7 +145,7 @@ export function ProfileEditSection() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Phone
             </label>
             <input
@@ -154,12 +154,12 @@ export function ProfileEditSection() {
               onChange={(e) => setPhone(e.target.value)}
               placeholder="(555) 555-5555"
               maxLength={50}
-              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange"
+              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent/50 focus:border-brand-accent"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Address
             </label>
             <textarea
@@ -168,14 +168,14 @@ export function ProfileEditSection() {
               placeholder={t('components.account.profileEditSection.streetAddressCityStateZip')}
               maxLength={500}
               rows={2}
-              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50 focus:border-lsc-orange resize-none"
+              className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent/50 focus:border-brand-accent resize-none"
             />
           </div>
 
           <button
             onClick={handleSaveProfile}
             disabled={isSaving}
-            className="px-4 py-2 text-sm font-medium text-white bg-lsc-green rounded-xl hover:bg-lsc-green/90 disabled:opacity-50 transition-colors"
+            className="px-4 py-2 text-sm font-medium text-white bg-brand-foundation rounded-xl hover:bg-brand-foundation/90 disabled:opacity-50 transition-colors"
           >
             {isSaving ? (
               <Loader2 className="w-4 h-4 inline animate-spin mr-1" />

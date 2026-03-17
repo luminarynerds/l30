@@ -56,18 +56,18 @@ testContrast('#F3F4F6', '#374151', 'bg-gray-100 + text-gray-700 (resource type)'
 testContrast('#1F2937', '#D1D5DB', 'dark:bg-gray-800 + dark:text-gray-300 (resource type)');
 
 console.log('\n===== PROGRAMCARD TESTS =====\n');
-testContrast('#FFFFFF', '#9e5a2d', 'text-lsc-orange on white (featured badge)');
-testContrast('#2a2420', '#e9a466', 'dark:text-lsc-orange-light on dark bg (featured badge)');
+testContrast('#FFFFFF', '#9e5a2d', 'text-brand-accent on white (featured badge)');
+testContrast('#2a2420', '#e9a466', 'dark:text-brand-accent-light on dark bg (featured badge)');
 testContrast('#F0FDF4', '#16A34A', 'bg-green-100 + text-green-600 (Joined badge)');
 testContrast('#1f2e1d', '#4ADE80', 'dark:bg-green-900/30 + dark:text-green-400 (Joined badge)');
-testContrast('#FFFFFF', '#6b5f58', 'text-lsc-dark/70 (70% opacity) on white (description)');
-testContrast('#2a2420', '#f5f3f1', 'dark:text-lsc-cream/80 (80% opacity) on dark bg (description)');
-testContrast('#FFFFFF', '#7a6f6a', 'text-lsc-dark/60 (60% opacity) on white (labels)');
-testContrast('#2a2420', '#8b8780', 'dark:text-lsc-cream/60 (60% opacity) on dark bg (labels)');
+testContrast('#FFFFFF', '#6b5f58', 'text-brand-dark/70 (70% opacity) on white (description)');
+testContrast('#2a2420', '#f5f3f1', 'dark:text-brand-cream/80 (80% opacity) on dark bg (description)');
+testContrast('#FFFFFF', '#7a6f6a', 'text-brand-dark/60 (60% opacity) on white (labels)');
+testContrast('#2a2420', '#8b8780', 'dark:text-brand-cream/60 (60% opacity) on dark bg (labels)');
 testContrast('#FFFBEB', '#B45309', 'bg-amber-50 + text-amber-700 (urgency indicator)');
 testContrast('#221d08', '#FBBF24', 'dark:bg-amber-900/20 + dark:text-amber-400 (urgency indicator)');
-testContrast('#F9F6F0', '#7a6f6a', 'text-lsc-dark/60 on lsc-cream bg (info grid labels)');
-testContrast('#9e5a2d', '#FFFFFF', 'bg-lsc-orange + text-white (join button)');
+testContrast('#F9F6F0', '#7a6f6a', 'text-brand-dark/60 on brand-cream bg (info grid labels)');
+testContrast('#9e5a2d', '#FFFFFF', 'bg-brand-accent + text-white (join button)');
 
 console.log('\n===== CUSTOM COLORS FROM TAILWIND.CONFIG =====\n');
 testContrast('#FFFFFF', '#75644f', 'cream-600 on white');

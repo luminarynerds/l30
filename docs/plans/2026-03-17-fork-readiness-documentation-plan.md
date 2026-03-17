@@ -1,9 +1,9 @@
 # Fork-Readiness: Documentation & Decoupling Plan
 
 **Date:** 2026-03-17
-**Goal:** Make L30 (the platform) fork-ready by decoupling all LSC-specific (Little Schitt Creek) hardcoded content from the codebase, and ensuring documentation accurately describes L30 as a platform vs LSC as a tenant.
+**Goal:** Make L30 (the platform) fork-ready by decoupling all LSC-specific (your city) hardcoded content from the codebase, and ensuring documentation accurately describes L30 as a platform vs LSC as a tenant.
 
-**Key distinction:** L30 = the open-source library platform. LSC/Little Schitt Creek = one library that uses it. "Bébé Memorial Library" = the LSC library's formal name. A fork should have ZERO LSC-specific content baked in.
+**Key distinction:** L30 = the open-source library platform. LSC/your city = one library that uses it. "your library" = the LSC library's formal name. A fork should have ZERO LSC-specific content baked in.
 
 ---
 
@@ -11,13 +11,13 @@
 
 | Category | Files | Hardcoded references |
 |----------|-------|---------------------|
-| Backend services (email templates, PDFs, MARC, meta tags, schema.org) | 77 | ~300+ "Bébé Memorial" / "Little Schitt Creek" |
+| Backend services (email templates, PDFs, MARC, meta tags, schema.org) | 77 | ~300+ "Bébé Memorial" / "your city" |
 | Frontend pages & components | 70 | ~200+ hardcoded library names, emails, phone numbers |
 | Frontend Tailwind `lsc-*` CSS classes | 933 files | Thousands of `lsc-orange`, `lsc-dark`, etc. |
 | Seed scripts | 16 | LSC-specific board members, staff, agents, city data |
 | Tests | 14 | Hardcoded library names in assertions |
 | Documentation (.md files) | 24 | Mixed L30/LSC identity |
-| Config defaults | 3 files | `littleschitt.com`, `noreply@littleschitt.com`, `"LSC"` |
+| Config defaults | 3 files | `yourdomain.com`, `noreply@yourdomain.com`, `"LSC"` |
 | Docker compose | 2 | LSC email/domain fallback defaults |
 
 ---
@@ -30,19 +30,19 @@
 
 - `app_description: str` — for FastAPI description (currently hardcoded line 162 of main.py)
 - `library_code: str` — for MARC fields (currently hardcoded as `"LSC"`)
-- `library_full_name: str` — for formal name in PDFs, emails (currently "Bébé Memorial Public Library")
+- `library_full_name: str` — for formal name in PDFs, emails (currently "your library")
 - `library_city: str` — for seed data, addresses
 - `library_phone: str` — for error messages, contact info (currently hardcoded `(555) 867-5309`)
-- `library_email: str` — for contact pages (currently `howdy@littleschitt.com`)
+- `library_email: str` — for contact pages (currently `your-email@yourdomain.com`)
 - `library_card_prefix: str` — for card validation (currently `LSCRL`)
 - `library_domain: str` — for CORS, URL generation
-- Ensure `from_email` default is generic (not `noreply@littleschitt.com`)
-- Ensure `cors_origins` default doesn't include `littleschitt.com`
+- Ensure `from_email` default is generic (not `noreply@yourdomain.com`)
+- Ensure `cors_origins` default doesn't include `yourdomain.com`
 - Ensure `elasticsearch_index_prefix` default is `l30_` not `lsc_`
 
 ### 1B. Wire config into backend services (77 files)
 
-Replace every hardcoded "Bébé Memorial Library", "Little Schitt Creek", "LSC" with config references. Key files:
+Replace every hardcoded "your library", "your city", "LSC" with config references. Key files:
 
 - `main.py:162` — use `settings.app_description`
 - `services/meta_tags_service.py` — use `settings.library_full_name`
@@ -70,8 +70,8 @@ Replace every hardcoded "Bébé Memorial Library", "Little Schitt Creek", "LSC" 
 
 ### 1D. Update Docker compose files
 
-- `docker-compose.yml:132` — change `FROM_EMAIL` fallback from `noreply@littleschitt.com` to empty or generic
-- `docker-compose.prod.yml:129` — same for `howdy@littleschitt.com`
+- `docker-compose.yml:132` — change `FROM_EMAIL` fallback from `noreply@yourdomain.com` to empty or generic
+- `docker-compose.prod.yml:129` — same for `your-email@yourdomain.com`
 - `docker-compose.prod.yml:6` — update comment about domain proxying
 - Remove any hardcoded domain references
 
@@ -96,7 +96,7 @@ Then find-and-replace across all 933 frontend files. This is a safe mechanical r
 
 ### 2B. Wire frontend pages to config/env (70 files)
 
-Frontend pages hardcode "Bébé Memorial Library", "howdy@littleschitt.com", "(555) 867-5309", etc. These need to come from either:
+Frontend pages hardcode "your library", "your-email@yourdomain.com", "(555) 867-5309", etc. These need to come from either:
 - Environment variables via `import.meta.env.VITE_*`
 - A runtime config endpoint (e.g., `/api/v1/config/public`)
 
@@ -112,7 +112,7 @@ Key files:
 - `ErrorBoundary.tsx` — fallback contact info
 - `EssentialsHomePage.tsx` — library branding
 - All board pages (`BoardMembersPage.tsx`, `BoardMeetingsPage.tsx`, etc.)
-- `constants/brandMessages.ts` — "Welcome to Little Schitt Creek!" (line 420), phone number in error messages, card format `LSCRL` in validation (line 389)
+- `constants/brandMessages.ts` — "Welcome to your city!" (line 420), phone number in error messages, card format `LSCRL` in validation (line 389)
 - i18n translation files (`en.json`, `es.json`, `fr.json`, `de.json`, `ar.json`, `zh.json`, `ru.json`) — hardcoded library name in translations
 
 ### 2C. Update frontend env files
@@ -155,14 +155,14 @@ Key files:
 ### 4B. CLAUDE.md
 
 - Update header to "L30 — Library Management Platform"
-- Remove "Little Schitt Creek" from description
+- Remove "your city" from description
 - Keep LSC-specific deployment info in a clearly marked section
 
 ### 4C. DEVELOPER_SETUP.md
 
 - Fix clone URL
 - Remove hardcoded test passwords (reference .env.example)
-- Resolve domain conflict (littleschitt.com vs librarians.cloud)
+- Resolve domain conflict (yourdomain.com vs librarians.cloud)
 - Add "Tenant Configuration" section explaining what to set for a new library
 
 ### 4D. DEPLOYMENT.md

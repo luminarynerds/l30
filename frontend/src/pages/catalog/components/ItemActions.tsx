@@ -135,14 +135,14 @@ export function ItemActions({
           {/* Dropdown Menu */}
           {showListDropdown && (
             <div
-              className="absolute top-full mt-2 left-0 w-64 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-10 max-h-80 overflow-y-auto"
+              className="absolute top-full mt-2 left-0 w-64 bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl shadow-lg z-10 max-h-80 overflow-y-auto"
               id="add-to-list-menu"
               role="menu"
               aria-label="Select a list"
               onKeyDown={onListMenuKeyDown}
             >
               {lists.length === 0 ? (
-                <div className="p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 text-center">
+                <div className="p-4 text-sm text-brand-dark/70 dark:text-brand-cream/80 text-center">
                   No lists yet
                 </div>
               ) : (
@@ -157,11 +157,11 @@ export function ItemActions({
                         data-list-item
                         role="menuitem"
                       >
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream/80 truncate">
+                        <span className="text-sm text-brand-dark dark:text-brand-cream/80 truncate">
                           {list.name}
                         </span>
                         {isInList && (
-                          <Check aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" />
+                          <Check aria-hidden="true" className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0" />
                         )}
                       </Button>
                     )
@@ -170,7 +170,7 @@ export function ItemActions({
               )}
 
               {/* Create New List Option */}
-              <div className="border-t border-lsc-border dark:border-earth-700">
+              <div className="border-t border-brand-border dark:border-earth-700">
                 {showCreateListForm ? (
                   <div className="p-3 space-y-2">
                     <input
@@ -181,7 +181,7 @@ export function ItemActions({
                       maxLength={200}
                       disabled={creatingList}
                       autoFocus
-                      className="w-full px-3 py-2 text-sm border border-lsc-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                      className="w-full px-3 py-2 text-sm border border-brand-border dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && newListName.trim()) {
                           onCreateListSubmit()

@@ -162,9 +162,9 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
   if (!content) {
     return (
       <div className="p-6 md:p-8">
-        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-xl p-6 text-center">
-          <Puzzle aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/70 dark:text-lsc-cream/80 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="bg-brand-cream dark:bg-brand-dark rounded-xl p-6 text-center">
+          <Puzzle aria-hidden="true" className="w-12 h-12 mx-auto text-brand-dark/70 dark:text-brand-cream/80 mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             No sandbox content available.
           </p>
         </div>
@@ -248,7 +248,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
           {output !== null && (
             <div className="bg-earth-800 rounded-xl p-4">
               <span className="text-xs text-earth-500 dark:text-earth-300 block mb-2">Output:</span>
-              <pre className="text-sm text-lsc-cream font-mono">{output}</pre>
+              <pre className="text-sm text-brand-cream font-mono">{output}</pre>
             </div>
           )}
         </div>
@@ -258,15 +258,15 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
       {sandboxType === 'prompt' && (
         <div className="space-y-4">
           {content.prompt_template && (
-            <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
-              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 block mb-2">Template:</span>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream font-mono">{content.prompt_template}</p>
+            <div className="p-4 bg-brand-cream dark:bg-brand-surface rounded-xl">
+              <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70 block mb-2">Template:</span>
+              <p className="text-sm text-brand-dark dark:text-brand-cream font-mono">{content.prompt_template}</p>
             </div>
           )}
           <textarea
             value={userInput}
             onChange={e => setUserInput(e.target.value)}
-            className="w-full h-32 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream resize-none"
+            className="w-full h-32 p-4 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream resize-none"
             placeholder={t('lessonViewer.writeYourPromptHere')}
           />
         </div>
@@ -277,12 +277,12 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
         <div className="space-y-4">
           {content.blanks.map((blank, idx) => (
             <div key={blank.id} className="flex items-center gap-3">
-              <span className="text-lsc-dark dark:text-lsc-cream">{idx + 1}.</span>
+              <span className="text-brand-dark dark:text-brand-cream">{idx + 1}.</span>
               {blank.options ? (
                 <select
                   value={fillBlankAnswers[blank.id] || ''}
                   onChange={e => setFillBlankAnswers(prev => ({ ...prev, [blank.id]: e.target.value }))}
-                  className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  className="flex-1 px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
                 >
                   <option value="">Select an answer...</option>
                   {blank.options.map(opt => (
@@ -294,7 +294,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
                   type="text"
                   value={fillBlankAnswers[blank.id] || ''}
                   onChange={e => setFillBlankAnswers(prev => ({ ...prev, [blank.id]: e.target.value }))}
-                  className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  className="flex-1 px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
                   placeholder="Type your answer..."
                 />
               )}
@@ -307,21 +307,21 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
       {sandboxType === 'matching' && content.pairs && content.pairs.length > 0 && (
         <div className="grid sm:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Match these:</span>
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Match these:</span>
             {content.pairs.map(pair => (
-              <div key={pair.left} className="p-3 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
-                <span className="text-lsc-dark dark:text-lsc-cream">{pair.left}</span>
+              <div key={pair.left} className="p-3 bg-brand-cream dark:bg-brand-surface rounded-lg">
+                <span className="text-brand-dark dark:text-brand-cream">{pair.left}</span>
               </div>
             ))}
           </div>
           <div className="space-y-2">
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">With:</span>
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">With:</span>
             {content.pairs && content.pairs.map(pair => (
               <select
                 key={pair.left}
                 value={matchingSelections[pair.left] || ''}
                 onChange={e => setMatchingSelections(prev => ({ ...prev, [pair.left]: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
               >
                 <option value="">Select match...</option>
                 {content.pairs!.map(p => (
@@ -345,7 +345,7 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
           {showHint < content.hints.length && (
             <button
               onClick={() => setShowHint(prev => prev + 1)}
-              className="text-sm text-lsc-orange hover:underline"
+              className="text-sm text-brand-accent hover:underline"
             >
               {showHint === 0 ? 'Need a hint?' : 'Show another hint'}
             </button>
@@ -370,13 +370,13 @@ function SandboxPlayer({ content, onComplete }: { content: SandboxContent | null
       <div className="mt-6 flex gap-3">
         <button
           onClick={checkAnswer}
-          className="flex-1 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:brightness-90 transition-colors"
+          className="flex-1 py-3 bg-brand-accent text-white rounded-xl font-medium hover:brightness-90 transition-colors"
         >
           Check Answer
         </button>
         <button
           onClick={resetSandbox}
-          className="px-4 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
+          className="px-4 py-3 bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-xl font-medium hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80 transition-colors"
         >
           Reset
         </button>
@@ -586,10 +586,10 @@ export default function LessonViewerPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
         <div className="max-w-4xl mx-auto text-center">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('lessonViewer.pleaseSignInToView')}</p>
-          <Link to="/account" className="text-lsc-orange dark:text-lsc-orange-light hover:underline">Sign In</Link>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('lessonViewer.pleaseSignInToView')}</p>
+          <Link to="/account" className="text-brand-accent dark:text-brand-accent-light hover:underline">Sign In</Link>
         </div>
       </div>
     );
@@ -597,10 +597,10 @@ export default function LessonViewerPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
         <div className="max-w-4xl mx-auto motion-safe:animate-pulse">
-          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-48 mb-6"></div>
-          <div className="h-96 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
+          <div className="h-8 bg-brand-cream dark:bg-brand-surface rounded w-48 mb-6"></div>
+          <div className="h-96 bg-brand-cream dark:bg-brand-surface rounded-xl"></div>
         </div>
       </div>
     );
@@ -608,7 +608,7 @@ export default function LessonViewerPage() {
 
   if (error || !lesson) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl">
             {error || 'Lesson not found'}
@@ -621,13 +621,13 @@ export default function LessonViewerPage() {
   const content = getActiveContent();
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link
             to={`/learn/course/${courseId}`}
-            className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange"
+            className="inline-flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-accent dark:hover:text-brand-accent"
           >
             <ChevronLeft aria-hidden="true" className="w-5 h-5" />
             Back to Course
@@ -637,7 +637,7 @@ export default function LessonViewerPage() {
             {/* Keyboard shortcuts help */}
             <button
               onClick={() => setShowKeyboardHelp(true)}
-              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded-lg"
+              className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream rounded-lg"
               aria-label="Keyboard shortcuts"
               title="Keyboard shortcuts (?)"
             >
@@ -649,8 +649,8 @@ export default function LessonViewerPage() {
               onClick={handleToggleBookmark}
               className={`p-2 rounded-lg transition-colors ${
                 isBookmarked
-                  ? 'text-lsc-orange'
-                  : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  ? 'text-brand-accent'
+                  : 'text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
               }`}
               aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark lesson'}
               title={`Bookmark (B)`}
@@ -670,7 +670,7 @@ export default function LessonViewerPage() {
             ) : (
               <button
                 onClick={handleComplete}
-                className="inline-flex items-center gap-2 bg-lsc-orange hover:brightness-90 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors"
+                className="inline-flex items-center gap-2 bg-brand-accent hover:brightness-90 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors"
                 title="Mark complete (M)"
               >
                 <CheckCircle aria-hidden="true" className="w-4 h-4" />
@@ -684,44 +684,44 @@ export default function LessonViewerPage() {
       {/* Keyboard Shortcuts Modal */}
       {showKeyboardHelp && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowKeyboardHelp(false)} onKeyDown={(e) => { if (e.key === 'Escape') setShowKeyboardHelp(false) }} role="presentation">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="keyboard-shortcuts-title">
-            <h3 id="keyboard-shortcuts-title" className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="keyboard-shortcuts-title">
+            <h3 id="keyboard-shortcuts-title" className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <Keyboard className="w-5 h-5" />
               Keyboard Shortcuts
             </h3>
             <div className="space-y-3">
-              <div className="flex justify-between items-center py-2 border-b border-lsc-border dark:border-earth-700">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Previous lesson</span>
+              <div className="flex justify-between items-center py-2 border-b border-brand-border dark:border-earth-700">
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">Previous lesson</span>
                 <div className="flex gap-1">
-                  <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">←</kbd>
-                  <span className="text-lsc-dark/60 dark:text-lsc-cream/70">or</span>
-                  <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">J</kbd>
+                  <kbd className="px-2 py-1 bg-brand-cream dark:bg-brand-surface rounded text-xs font-mono">←</kbd>
+                  <span className="text-brand-dark/60 dark:text-brand-cream/70">or</span>
+                  <kbd className="px-2 py-1 bg-brand-cream dark:bg-brand-surface rounded text-xs font-mono">J</kbd>
                 </div>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-lsc-border dark:border-earth-700">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Next lesson</span>
+              <div className="flex justify-between items-center py-2 border-b border-brand-border dark:border-earth-700">
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">Next lesson</span>
                 <div className="flex gap-1">
-                  <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">→</kbd>
-                  <span className="text-lsc-dark/60 dark:text-lsc-cream/70">or</span>
-                  <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">K</kbd>
+                  <kbd className="px-2 py-1 bg-brand-cream dark:bg-brand-surface rounded text-xs font-mono">→</kbd>
+                  <span className="text-brand-dark/60 dark:text-brand-cream/70">or</span>
+                  <kbd className="px-2 py-1 bg-brand-cream dark:bg-brand-surface rounded text-xs font-mono">K</kbd>
                 </div>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-lsc-border dark:border-earth-700">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Toggle bookmark</span>
-                <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">B</kbd>
+              <div className="flex justify-between items-center py-2 border-b border-brand-border dark:border-earth-700">
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">Toggle bookmark</span>
+                <kbd className="px-2 py-1 bg-brand-cream dark:bg-brand-surface rounded text-xs font-mono">B</kbd>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-lsc-border dark:border-earth-700">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Mark complete</span>
-                <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">M</kbd>
+              <div className="flex justify-between items-center py-2 border-b border-brand-border dark:border-earth-700">
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">Mark complete</span>
+                <kbd className="px-2 py-1 bg-brand-cream dark:bg-brand-surface rounded text-xs font-mono">M</kbd>
               </div>
               <div className="flex justify-between items-center py-2">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Show/hide shortcuts</span>
-                <kbd className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown rounded text-xs font-mono">?</kbd>
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">Show/hide shortcuts</span>
+                <kbd className="px-2 py-1 bg-brand-cream dark:bg-brand-surface rounded text-xs font-mono">?</kbd>
               </div>
             </div>
             <button
               onClick={() => setShowKeyboardHelp(false)}
-              className="mt-6 w-full py-2 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80"
+              className="mt-6 w-full py-2 bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-xl font-medium hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80"
             >
               Close
             </button>
@@ -732,10 +732,10 @@ export default function LessonViewerPage() {
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Lesson Title */}
         <div className="mb-6">
-          <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="text-2xl md:text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
             {lesson.title}
           </h1>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/80">
             {lesson.estimated_minutes && (
               <span className="flex items-center gap-1">
                 <Clock aria-hidden="true" className="w-4 h-4" />
@@ -747,7 +747,7 @@ export default function LessonViewerPage() {
 
         {/* Sensory warning */}
         {lesson.sensory_notes && (
-          <div className="flex items-start gap-3 bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 text-lsc-orange dark:text-lsc-orange-light px-4 py-3 rounded-xl mb-6">
+          <div className="flex items-start gap-3 bg-brand-cream dark:bg-brand-dark/20 border border-earth-200 dark:border-earth-800 text-brand-accent dark:text-brand-accent-light px-4 py-3 rounded-xl mb-6">
             <AlertTriangle aria-hidden="true" className="w-5 h-5 mt-0.5 flex-shrink-0" />
             <div>
               <strong className="font-medium">Sensory Note:</strong> {lesson.sensory_notes}
@@ -757,8 +757,8 @@ export default function LessonViewerPage() {
 
         {/* Content variant selector */}
         {lesson.variants.length > 0 && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 mb-6 shadow-sm">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 mb-6 shadow-sm">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
               Choose your preferred format:
             </p>
             <div className="flex flex-wrap gap-2">
@@ -766,8 +766,8 @@ export default function LessonViewerPage() {
                 onClick={() => setActiveVariant('default')}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                   activeVariant === 'default'
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-earth-300 hover:bg-brand-cream dark:hover:bg-brand-surface/90'
                 }`}
               >
                 <FileText aria-hidden="true" className="w-4 h-4" />
@@ -781,8 +781,8 @@ export default function LessonViewerPage() {
                     onClick={() => setActiveVariant(variant.variant_type)}
                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                       activeVariant === variant.variant_type
-                        ? 'bg-lsc-orange text-white'
-                        : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-earth-300 hover:bg-lsc-cream dark:hover:bg-lsc-brown/90'
+                        ? 'bg-brand-accent text-white'
+                        : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-earth-300 hover:bg-brand-cream dark:hover:bg-brand-surface/90'
                     }`}
                   >
                     <Icon aria-hidden="true" className="w-4 h-4" />
@@ -795,7 +795,7 @@ export default function LessonViewerPage() {
         )}
 
         {/* Lesson Content */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           {/* Article content */}
           {lesson.lesson_type === 'article' && (
             <div className="p-6 md:p-8 prose dark:prose-invert max-w-none">
@@ -804,7 +804,7 @@ export default function LessonViewerPage() {
               ) : (content as ArticleContent)?.text ? (
                 <div className="whitespace-pre-wrap">{(content as ArticleContent).text}</div>
               ) : (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No content available.</p>
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">No content available.</p>
               )}
             </div>
           )}
@@ -823,14 +823,14 @@ export default function LessonViewerPage() {
                   />
                 </div>
               ) : (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Video not available.</p>
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">Video not available.</p>
               )}
               {(content as VideoContent)?.transcript && (
                 <details className="mt-6">
-                  <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium">
+                  <summary className="cursor-pointer text-brand-accent dark:text-brand-accent-light font-medium">
                     View Transcript
                   </summary>
-                  <div className="mt-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl text-sm whitespace-pre-wrap">
+                  <div className="mt-4 p-4 bg-brand-cream dark:bg-brand-dark rounded-xl text-sm whitespace-pre-wrap">
                     {(content as VideoContent).transcript}
                   </div>
                 </details>
@@ -846,8 +846,8 @@ export default function LessonViewerPage() {
                   const feedback = quizResult?.feedback?.find((f) => f.question_id === question.id);
 
                   return (
-                    <div key={question.id} className="border-b border-lsc-border dark:border-earth-700 pb-6 last:border-0">
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                    <div key={question.id} className="border-b border-brand-border dark:border-earth-700 pb-6 last:border-0">
+                      <p className="font-medium text-brand-dark dark:text-brand-cream mb-4">
                         {qIndex + 1}. {question.question_text}
                       </p>
                       <div className="space-y-2">
@@ -867,17 +867,17 @@ export default function LessonViewerPage() {
                                   : showWrong
                                   ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                                   : isSelected
-                                  ? 'border-earth-500 bg-lsc-cream dark:bg-earth-800/20'
-                                  : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-500'
+                                  ? 'border-earth-500 bg-brand-cream dark:bg-earth-800/20'
+                                  : 'border-brand-border dark:border-earth-700 hover:border-brand-border dark:hover:border-earth-500'
                               }`}
                             >
                               <span className="flex items-center gap-3">
                                 <span className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-sm ${
-                                  isSelected ? 'border-lsc-orange bg-lsc-orange text-white' : 'border-lsc-border dark:border-earth-500'
+                                  isSelected ? 'border-brand-accent bg-brand-accent text-white' : 'border-brand-border dark:border-earth-500'
                                 }`}>
                                   {String.fromCharCode(65 + oIndex)}
                                 </span>
-                                <span className="text-lsc-dark dark:text-earth-300">{option.text}</span>
+                                <span className="text-brand-dark dark:text-earth-300">{option.text}</span>
                                 {showCorrect && <CheckCircle aria-hidden="true" className="w-5 h-5 text-green-500 dark:text-green-400 ml-auto" />}
                               </span>
                             </button>
@@ -900,16 +900,16 @@ export default function LessonViewerPage() {
                   <button
                     onClick={handleQuizSubmit}
                     disabled={Object.keys(quizAnswers).length < lesson.quiz_questions.length}
-                    className="w-full md:w-auto bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white px-8 py-3 rounded-xl font-medium transition-colors"
+                    className="w-full md:w-auto bg-brand-accent hover:bg-brand-accent/90 disabled:bg-earth-400 text-white px-8 py-3 rounded-xl font-medium transition-colors"
                   >
                     Submit Answers
                   </button>
                 ) : quizResult && (
-                  <div className={`p-4 rounded-xl ${quizResult.passed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-lsc-cream dark:bg-lsc-dark/20'}`}>
-                    <p className={`font-medium ${quizResult.passed ? 'text-green-700 dark:text-green-300' : 'text-lsc-orange dark:text-lsc-orange-light'}`}>
+                  <div className={`p-4 rounded-xl ${quizResult.passed ? 'bg-green-50 dark:bg-green-900/20' : 'bg-brand-cream dark:bg-brand-dark/20'}`}>
+                    <p className={`font-medium ${quizResult.passed ? 'text-green-700 dark:text-green-300' : 'text-brand-accent dark:text-brand-accent-light'}`}>
                       {quizResult.passed ? 'Congratulations! You passed!' : 'Keep practicing!'}
                     </p>
-                    <p className="text-sm mt-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm mt-1 text-brand-dark/70 dark:text-brand-cream/80">
                       Score: {quizResult.score}/{quizResult.total_questions} ({quizResult.percentage}%)
                     </p>
                     {!quizResult.passed && (
@@ -919,7 +919,7 @@ export default function LessonViewerPage() {
                           setQuizResult(null);
                           setQuizAnswers({});
                         }}
-                        className="mt-3 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                        className="mt-3 text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
                       >
                         Try Again
                       </button>
@@ -938,10 +938,10 @@ export default function LessonViewerPage() {
 
         {/* Feedback Section */}
         {!feedbackSubmitted && (
-          <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+          <div className="mt-8 bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
             {!showFeedback ? (
               <div className="flex items-center justify-between">
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('lessonViewer.wasThisLessonHelpful')}</span>
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{t('lessonViewer.wasThisLessonHelpful')}</span>
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleFeedback('helpful')}
@@ -952,14 +952,14 @@ export default function LessonViewerPage() {
                   </button>
                   <button
                     onClick={() => handleFeedback('not_helpful')}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 rounded-lg hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80 transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70 rounded-lg hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80 transition-colors"
                   >
                     <ThumbsDown className="w-4 h-4" />
                     No
                   </button>
                   <button
                     onClick={() => setShowFeedback(true)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent transition-colors"
                     title="Report an issue"
                   >
                     <Flag className="w-4 h-4" />
@@ -969,22 +969,22 @@ export default function LessonViewerPage() {
             ) : (
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Report an issue</span>
-                  <button onClick={() => setShowFeedback(false)} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream">
+                  <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Report an issue</span>
+                  <button onClick={() => setShowFeedback(false)} className="text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream">
                     ×
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => handleFeedback('content_error')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                  <button onClick={() => handleFeedback('content_error')} className="px-3 py-1.5 text-sm bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream/80">
                     Content error
                   </button>
-                  <button onClick={() => handleFeedback('broken_link')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                  <button onClick={() => handleFeedback('broken_link')} className="px-3 py-1.5 text-sm bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream/80">
                     Broken link/media
                   </button>
-                  <button onClick={() => handleFeedback('accessibility')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                  <button onClick={() => handleFeedback('accessibility')} className="px-3 py-1.5 text-sm bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream/80">
                     Accessibility issue
                   </button>
-                  <button onClick={() => handleFeedback('other')} className="px-3 py-1.5 text-sm bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80">
+                  <button onClick={() => handleFeedback('other')} className="px-3 py-1.5 text-sm bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream/80">
                     Other
                   </button>
                 </div>
@@ -999,23 +999,23 @@ export default function LessonViewerPage() {
           {prevLesson ? (
             <Link
               to={`/learn/course/${courseId}/lesson/${prevLesson.id}`}
-              className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+              className="flex-1 flex items-center gap-3 p-4 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent transition-colors group"
             >
-              <ChevronLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange" />
+              <ChevronLeft aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70 group-hover:text-brand-accent" />
               <div className="flex-1 min-w-0">
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Previous</span>
-                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">{prevLesson.title}</p>
+                <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Previous</span>
+                <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate group-hover:text-brand-accent">{prevLesson.title}</p>
               </div>
             </Link>
           ) : (
             <Link
               to={`/learn/course/${courseId}`}
-              className="flex-1 flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+              className="flex-1 flex items-center gap-3 p-4 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent transition-colors group"
             >
-              <ArrowLeft aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 group-hover:text-lsc-orange" />
+              <ArrowLeft aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70 group-hover:text-brand-accent" />
               <div className="flex-1 min-w-0">
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Back to</span>
-                <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate group-hover:text-lsc-orange">Course Overview</p>
+                <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Back to</span>
+                <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate group-hover:text-brand-accent">Course Overview</p>
               </div>
             </Link>
           )}
@@ -1024,7 +1024,7 @@ export default function LessonViewerPage() {
           {nextLesson ? (
             <Link
               to={`/learn/course/${courseId}/lesson/${nextLesson.id}`}
-              className="flex-1 flex items-center gap-3 p-4 bg-lsc-orange text-white rounded-xl hover:brightness-90 transition-all group"
+              className="flex-1 flex items-center gap-3 p-4 bg-brand-accent text-white rounded-xl hover:brightness-90 transition-all group"
             >
               <div className="flex-1 min-w-0 text-right">
                 <span className="text-xs text-white/70">Next</span>
@@ -1048,7 +1048,7 @@ export default function LessonViewerPage() {
 
         {/* Lesson Progress Indicator */}
         {allLessons.length > 0 && (
-          <div className="mt-4 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="mt-4 text-center text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Lesson {currentIndex + 1} of {allLessons.length}
           </div>
         )}

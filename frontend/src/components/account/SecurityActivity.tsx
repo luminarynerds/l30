@@ -71,17 +71,17 @@ export const SecurityActivity: React.FC = () => {
 
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
         {!focusMode && <History className="w-5 h-5" />}
         {simplifiedView ? 'Recent logins' : t('accountSecurity.activity.title')}
       </h3>
 
       {loading ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-dark/50 dark:text-brand-cream/50" />
         </div>
       ) : items.length === 0 ? (
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-6">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 text-center py-6">
           {t('accountSecurity.activity.noActivity')}
         </p>
       ) : (
@@ -98,10 +98,10 @@ export const SecurityActivity: React.FC = () => {
               >
                 <Icon className={`w-4 h-4 mt-0.5 flex-shrink-0 ${config.color}`} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                     {item.action_label}
                   </p>
-                  <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                  <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-0.5">
                     <span title={new Date(item.timestamp).toLocaleString()}>
                       {timeAgo(item.timestamp)}
                     </span>
@@ -118,7 +118,7 @@ export const SecurityActivity: React.FC = () => {
               type="button"
               onClick={handleLoadMore}
               disabled={loadingMore}
-              className="w-full flex items-center justify-center gap-2 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors"
             >
               {loadingMore ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

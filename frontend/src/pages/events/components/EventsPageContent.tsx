@@ -195,7 +195,7 @@ export default function EventsPage(): React.ReactElement {
           {/* Print button */}
           <button
             onClick={() => setShowPrintModal(true)}
-            className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl text-sm font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation"
+            className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl text-sm font-medium bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-brand-surface/90 border-2 border-brand-border dark:border-brand-surface transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent shadow-sm hover:shadow touch-manipulation"
             aria-label={t('events.printCalendar')}
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
@@ -205,7 +205,7 @@ export default function EventsPage(): React.ReactElement {
           {/* Preferences button */}
           <button
             onClick={() => setShowPreferencesModal(true)}
-            className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl text-sm font-medium bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation"
+            className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl text-sm font-medium bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-brand-surface/90 border-2 border-brand-border dark:border-brand-surface transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent shadow-sm hover:shadow touch-manipulation"
             aria-label={t('events.preferences')}
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
@@ -214,7 +214,7 @@ export default function EventsPage(): React.ReactElement {
 
           {/* Saved events indicator */}
           {personalization.bookmarksCount > 0 && (
-            <div className="flex items-center gap-2 px-3 py-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+            <div className="flex items-center gap-2 px-3 py-2 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-xl text-sm font-medium text-brand-accent dark:text-brand-accent-light">
               <Bookmark className="w-4 h-4 fill-current" aria-hidden="true" />
               <span>{t('events.saved', { count: personalization.bookmarksCount })}</span>
             </div>
@@ -227,12 +227,12 @@ export default function EventsPage(): React.ReactElement {
         <div className="flex items-center gap-2 flex-wrap">
           {/* Mini calendar toggle for calendar views */}
           {isCalendarView && (
-            <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer mr-2">
+            <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream cursor-pointer mr-2">
               <input
                 type="checkbox"
                 checked={showMiniCalendar}
                 onChange={(e) => setShowMiniCalendar(e.target.checked)}
-                className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
               />
               <span className="hidden sm:inline">{t('events.miniCalendar')}</span>
               <span className="sm:hidden">{t('events.miniCalShort')}</span>
@@ -324,7 +324,7 @@ export default function EventsPage(): React.ReactElement {
 
       {isLoading && (
         <div className="space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{getRandomLoadingMessage()}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{getRandomLoadingMessage()}</p>
           <EventCardSkeletonList count={5} />
         </div>
       )}
@@ -426,9 +426,9 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {data && data.data.length === 0 && (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/80">
           <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream mb-2">
             {Object.keys(filters).length > 0 || showPastEvents
               ? EMPTY_STATE_MESSAGES.events.noEvents.message
               : EMPTY_STATE_MESSAGES.events.noUpcoming.message}
@@ -444,7 +444,7 @@ export default function EventsPage(): React.ReactElement {
                 setFilters({})
                 setShowPastEvents(false)
               }}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors"
+              className="px-4 py-2 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 transition-colors"
             >
               {EMPTY_STATE_MESSAGES.events.noEvents.ctaText}
             </button>

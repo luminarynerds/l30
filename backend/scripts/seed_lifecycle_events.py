@@ -10,8 +10,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sqlalchemy import select, func
 from app.core.database import AsyncSessionLocal
+from app.core.config import get_settings
 from app.models.lifecycle import ItemLifecycleEvent, LifecycleEventType
 from app.models.inventory import ItemCopy
+
+settings = get_settings()
 
 
 async def seed_lifecycle():
@@ -161,14 +164,14 @@ async def seed_lifecycle():
                 ))
                 events_added += 2
 
-            # Transfer to Bébé Branch
+            # Transfer to Elmdale Branch
             if i in [4, 9, 14]:
                 t = base + timedelta(days=100)
                 db.add(ItemLifecycleEvent(
                     item_copy_id=copy.id,
                     event_type=LifecycleEventType.TRANSFERRED,
-                    description="Transferred to Bébé Memorial Branch",
-                    event_metadata={"from": "Main Library", "to": "Bébé Branch"},
+                    description=f"Transferred to {settings.library_short_name} Elmdale Branch",
+                    event_metadata={"from": "Main Library", "to": "Elmdale Branch"},
                     performed_by_id=staff[0],
                     event_timestamp=t,
                     created_at=t,
@@ -177,8 +180,8 @@ async def seed_lifecycle():
                 db.add(ItemLifecycleEvent(
                     item_copy_id=copy.id,
                     event_type=LifecycleEventType.LOCATION_CHANGED,
-                    description="Now shelved at Bébé Memorial Branch",
-                    event_metadata={"location": "Bébé - Fiction"},
+                    description=f"Now shelved at {settings.library_short_name} Elmdale Branch",
+                    event_metadata={"location": "Elmdale - Fiction"},
                     performed_by_id=staff[2],
                     event_timestamp=t2,
                     created_at=t2,

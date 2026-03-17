@@ -29,7 +29,7 @@ export interface UseRecentSearchesReturn {
 
 // ==================== Constants ====================
 
-const STORAGE_KEY = 'lsc-recent-searches'
+const STORAGE_KEY = 'l30-recent-searches'
 const MAX_RECENT = 10
 
 // ==================== Helpers ====================

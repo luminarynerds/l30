@@ -143,8 +143,8 @@ export default function ExternalResourcesSection({
   if (resources.length === 0) {
     return (
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6 text-center">
-        <Zap className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
-        <p className="text-lsc-orange dark:text-lsc-orange-light">
+        <Zap className="w-12 h-12 text-brand-accent dark:text-brand-accent-light mx-auto mb-3" />
+        <p className="text-brand-accent dark:text-brand-accent-light">
           No resources found matching your filters.
         </p>
       </div>
@@ -223,7 +223,7 @@ export default function ExternalResourcesSection({
                     onClick={() => setTopicFilter(null)}
                     className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       topicFilter === null
-                        ? 'bg-lsc-orange text-white dark:bg-earth-500'
+                        ? 'bg-brand-accent text-white dark:bg-earth-500'
                         : 'bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-earth-300 hover:bg-earth-300 dark:hover:bg-earth-600'
                     }`}
                   >
@@ -235,7 +235,7 @@ export default function ExternalResourcesSection({
                       onClick={() => setTopicFilter(topicFilter === topic ? null : topic)}
                       className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                         topicFilter === topic
-                          ? 'bg-lsc-orange text-white dark:bg-earth-500'
+                          ? 'bg-brand-accent text-white dark:bg-earth-500'
                           : 'bg-earth-200 text-earth-700 dark:bg-earth-700 dark:text-earth-300 hover:bg-earth-300 dark:hover:bg-earth-600'
                       }`}
                     >

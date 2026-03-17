@@ -17,7 +17,7 @@ import type {
 // Color constants (reused across several maps)
 // ---------------------------------------------------------------------------
 const YELLOW = "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-const BLUE   = "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light"
+const BLUE   = "bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light"
 const GREEN  = "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
 const RED    = "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
 const ORANGE = "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400"

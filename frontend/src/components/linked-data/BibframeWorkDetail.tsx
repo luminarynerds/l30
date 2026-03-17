@@ -84,8 +84,8 @@ export default function BibframeWorkDetail({
   if (loading) {
     return (
       <div className={`flex items-center justify-center p-8 ${className}`}>
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-        <span className="ml-2 text-lsc-dark dark:text-lsc-cream">Loading work details...</span>
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
+        <span className="ml-2 text-brand-dark dark:text-brand-cream">Loading work details...</span>
       </div>
     )
   }
@@ -99,9 +99,9 @@ export default function BibframeWorkDetail({
   }
 
   return (
-    <div className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden ${className}`}>
+    <div className={`bg-brand-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="bg-gradient-to-r from-lsc-orange to-lsc-orange/80 px-6 py-6">
+      <div className="bg-gradient-to-r from-brand-accent to-brand-accent/80 px-6 py-6">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
@@ -136,7 +136,7 @@ export default function BibframeWorkDetail({
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-lsc-border dark:border-earth-700">
+      <div className="border-b border-brand-border dark:border-earth-700">
         <nav className="flex">
           {(['overview', 'instances', 'linkeddata'] as const).map((tab) => (
             <button
@@ -144,8 +144,8 @@ export default function BibframeWorkDetail({
               onClick={() => setActiveTab(tab)}
               className={`px-6 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 activeTab === tab
-                  ? 'border-lsc-orange text-lsc-orange'
-                  : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  ? 'border-brand-accent text-brand-accent'
+                  : 'border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
               }`}
             >
               {tab === 'overview' && 'Overview'}
@@ -163,15 +163,15 @@ export default function BibframeWorkDetail({
             {/* Summary */}
             {work.summary && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Summary</h3>
-                <p className="text-lsc-dark dark:text-lsc-cream">{work.summary}</p>
+                <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">Summary</h3>
+                <p className="text-brand-dark dark:text-brand-cream">{work.summary}</p>
               </div>
             )}
 
             {/* Contributors */}
             {work.contributors && work.contributors.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 flex items-center gap-2">
+                <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-3 flex items-center gap-2">
                   <Users className="w-4 h-4" />
                   Contributors
                 </h3>
@@ -179,10 +179,10 @@ export default function BibframeWorkDetail({
                   {work.contributors.map((contributor) => (
                     <div
                       key={contributor.id}
-                      className="px-3 py-2 bg-lsc-cream dark:bg-lsc-brown rounded-lg"
+                      className="px-3 py-2 bg-brand-cream dark:bg-brand-surface rounded-lg"
                     >
-                      <span className="text-lsc-dark dark:text-lsc-cream font-medium">{contributor.name}</span>
-                      <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm ml-2">
+                      <span className="text-brand-dark dark:text-brand-cream font-medium">{contributor.name}</span>
+                      <span className="text-brand-dark/70 dark:text-brand-cream/70 text-sm ml-2">
                         ({contributor.contributor_type})
                       </span>
                       {contributor.viaf_id && (
@@ -190,7 +190,7 @@ export default function BibframeWorkDetail({
                           href={getAuthorityUrl('viaf', contributor.viaf_id)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="ml-2 text-xs text-lsc-orange hover:underline"
+                          className="ml-2 text-xs text-brand-accent hover:underline"
                         >
                           VIAF
                         </a>
@@ -204,7 +204,7 @@ export default function BibframeWorkDetail({
             {/* Subjects */}
             {work.subjects && work.subjects.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-3 flex items-center gap-2">
+                <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-3 flex items-center gap-2">
                   <Tag className="w-4 h-4" />
                   Subjects
                 </h3>
@@ -212,7 +212,7 @@ export default function BibframeWorkDetail({
                   {work.subjects.map((subject) => (
                     <span
                       key={subject.id}
-                      className="px-3 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm"
+                      className="px-3 py-1 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded-full text-sm"
                     >
                       {subject.label}
                       {subject.lcsh_id && (
@@ -236,18 +236,18 @@ export default function BibframeWorkDetail({
               <div className="grid grid-cols-2 gap-4">
                 {work.dewey_classification && (
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       Dewey Classification
                     </h3>
-                    <span className="font-mono text-lsc-dark dark:text-lsc-cream">{work.dewey_classification}</span>
+                    <span className="font-mono text-brand-dark dark:text-brand-cream">{work.dewey_classification}</span>
                   </div>
                 )}
                 {work.lc_classification && (
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       LC Classification
                     </h3>
-                    <span className="font-mono text-lsc-dark dark:text-lsc-cream">{work.lc_classification}</span>
+                    <span className="font-mono text-brand-dark dark:text-brand-cream">{work.lc_classification}</span>
                   </div>
                 )}
               </div>
@@ -256,8 +256,8 @@ export default function BibframeWorkDetail({
             {/* Series */}
             {work.series_title && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Series</h3>
-                <p className="text-lsc-dark dark:text-lsc-cream">
+                <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">Series</h3>
+                <p className="text-brand-dark dark:text-brand-cream">
                   {work.series_title}
                   {work.series_number && <span className="ml-2">#{work.series_number}</span>}
                 </p>
@@ -267,7 +267,7 @@ export default function BibframeWorkDetail({
             {/* Genre/Form */}
             {work.genre_form && work.genre_form.length > 0 && (
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Genre/Form</h3>
+                <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">Genre/Form</h3>
                 <div className="flex flex-wrap gap-2">
                   {work.genre_form.map((genre, idx) => (
                     <span
@@ -285,13 +285,13 @@ export default function BibframeWorkDetail({
             {(work.origin_date || work.origin_place) && (
               <div className="flex gap-6">
                 {work.origin_date && (
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70">
                     <Calendar className="w-4 h-4" />
                     <span>{work.origin_date}</span>
                   </div>
                 )}
                 {work.origin_place && (
-                  <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70">
                     <Building className="w-4 h-4" />
                     <span>{work.origin_place}</span>
                   </div>
@@ -304,7 +304,7 @@ export default function BibframeWorkDetail({
         {activeTab === 'instances' && (
           <div className="space-y-4">
             {instances.length === 0 ? (
-              <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+              <p className="text-center text-brand-dark/70 dark:text-brand-cream/70 py-8">
                 No instances found for this work.
               </p>
             ) : (
@@ -312,23 +312,23 @@ export default function BibframeWorkDetail({
                 <div
                   key={instance.id}
                   onClick={() => onInstanceClick?.(instance)}
-                  className={`p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-orange/50 transition-colors ${
+                  className={`p-4 border border-brand-border dark:border-earth-700 rounded-lg hover:border-brand-accent/50 transition-colors ${
                     onInstanceClick ? 'cursor-pointer' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <BookOpen className="w-4 h-4 text-lsc-orange" />
-                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <BookOpen className="w-4 h-4 text-brand-accent" />
+                        <span className="font-medium text-brand-dark dark:text-brand-cream">
                           {instance.title}
                         </span>
                       </div>
-                      <div className="flex flex-wrap gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                        <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">
+                      <div className="flex flex-wrap gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
+                        <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface rounded">
                           {formatInstanceType(instance.instance_type)}
                         </span>
-                        <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">
+                        <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface rounded">
                           {formatCarrierType(instance.carrier_type)}
                         </span>
                         {instance.isbn_13 && (
@@ -336,14 +336,14 @@ export default function BibframeWorkDetail({
                         )}
                       </div>
                       {instance.publisher && (
-                        <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           {instance.publisher}
                           {instance.publication_year && `, ${instance.publication_year}`}
                         </p>
                       )}
                     </div>
                     {onInstanceClick && (
-                      <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                      <ChevronRight className="w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" />
                     )}
                   </div>
                 </div>

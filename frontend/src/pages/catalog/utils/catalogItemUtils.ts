@@ -38,7 +38,7 @@ export const SENSORY_WARNINGS: Record<string, string[]> = {
 
 export function getItemIcon(itemType: string): React.ReactNode {
   const format = FORMAT_ICONS[itemType] ?? FORMAT_ICONS.other
-  return createElement('span', { className: 'text-lsc-orange' }, format?.icon)
+  return createElement('span', { className: 'text-brand-accent' }, format?.icon)
 }
 
 export function formatItemType(itemType: string): string {
@@ -58,14 +58,14 @@ export function getStatusConfig(status: string): { label: string; className: str
       return {
         label: 'Checked Out',
         icon: 'Clock',
-        className: 'bg-lsc-cream text-lsc-orange dark:bg-lsc-dark dark:text-lsc-orange-light',
+        className: 'bg-brand-cream text-brand-accent dark:bg-brand-dark dark:text-brand-accent-light',
         description: 'Another patron is currently borrowing this item. You can place a hold, and we will email you when it is returned (usually within 3 weeks).',
       }
     case 'on_hold':
       return {
         label: 'On Hold',
         icon: 'Users',
-        className: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80',
+        className: 'bg-earth-100 text-brand-accent dark:bg-earth-800 dark:text-brand-accent-light/80',
         description: 'This item is reserved for another patron who is waiting to pick it up. You can still place a hold to be next in line.',
       }
     case 'in_transit':
@@ -135,7 +135,7 @@ export function getStatusConfig(status: string): { label: string; className: str
       return {
         label: status,
         icon: 'Clock',
-        className: 'bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-earth-300',
+        className: 'bg-brand-cream text-brand-dark dark:bg-brand-surface dark:text-earth-300',
         description: 'Status information is being updated. Please ask staff for current availability.',
       }
   }

@@ -18,6 +18,7 @@ from sqlalchemy import and_, extract, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ..core.config import get_settings
 from ..models.circulation import Checkout, Hold
 from ..models.event_registration import EventRegistration
 from ..models.favorite import Favorite
@@ -51,6 +52,7 @@ from ..schemas.law_enforcement_request import (
 )
 
 logger = logging.getLogger(__name__)
+settings = get_settings()
 
 
 class LawEnforcementService:
@@ -1036,7 +1038,7 @@ class LawEnforcementService:
             "patron_name": request.patron_name_on_request or "",
             "request_type": request.request_type.value.replace("_", " ").title(),
             "data_requested": request.data_requested,
-            "library_name": "Bébé Memorial Library",
+            "library_name": settings.library_full_name,
         }
 
         # Add patron details if available

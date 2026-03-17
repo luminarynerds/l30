@@ -51,15 +51,15 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
     advanced: "bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300",
   };
 
-  const colorClass = difficultyColors[difficulty as keyof typeof difficultyColors] || "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream";
+  const colorClass = difficultyColors[difficulty as keyof typeof difficultyColors] || "bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream";
 
   return (
     <div className="max-w-4xl mx-auto">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-md p-8 mb-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-lg shadow-md p-8 mb-6 border border-brand-border dark:border-earth-700">
         <div className="flex items-start justify-between mb-4">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{title}</h1>
+            <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-2">{title}</h1>
             {difficulty && (
               <span className={`${colorClass} px-3 py-1 rounded-full text-sm font-semibold capitalize`}>
                 {difficulty}
@@ -69,7 +69,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           {!is_enrolled && isAuthenticated && onEnroll && (
             <button
               onClick={onEnroll}
-              className="bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+              className="bg-brand-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-accent dark:hover:bg-brand-accent transition-colors"
             >
               Enroll Now
             </button>
@@ -77,7 +77,7 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           {!is_enrolled && !isAuthenticated && (
             <Link
               to="/account"
-              className="inline-flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange dark:hover:bg-lsc-orange transition-colors"
+              className="inline-flex items-center gap-2 bg-brand-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-accent dark:hover:bg-brand-accent transition-colors"
             >
               Sign In to Enroll
               <ChevronRight className="w-5 h-5" />
@@ -85,13 +85,13 @@ export const LearningPathDetail: React.FC<LearningPathDetailProps> = ({
           )}
           {is_enrolled && (
             <div className="text-center">
-              <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{enrollment_progress}%</div>
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Complete</div>
+              <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">{enrollment_progress}%</div>
+              <div className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Complete</div>
             </div>
           )}
         </div>
 
-        {description && <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">{description}</p>}
+        {description && <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">{description}</p>}
 
         <div className="flex items-center gap-6 text-sm text-earth-600 dark:text-earth-300">
           {estimated_hours !== null && (

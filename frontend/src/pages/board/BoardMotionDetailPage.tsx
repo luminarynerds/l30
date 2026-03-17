@@ -82,7 +82,7 @@ const statusLabels: Record<string, string> = {
 const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-  seconded: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+  seconded: "bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
   called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
@@ -302,9 +302,9 @@ export default function BoardMotionDetailPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-6 bg-lsc-cream dark:bg-lsc-brown rounded w-32"></div>
-          <div className="h-10 bg-lsc-cream dark:bg-lsc-brown rounded w-2/3"></div>
-          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+          <div className="h-6 bg-brand-cream dark:bg-brand-surface rounded w-32"></div>
+          <div className="h-10 bg-brand-cream dark:bg-brand-surface rounded w-2/3"></div>
+          <div className="h-64 bg-brand-cream dark:bg-brand-surface rounded"></div>
         </div>
       </div>
     );
@@ -313,7 +313,7 @@ export default function BoardMotionDetailPage() {
   if (error || !motion) {
     return (
       <div className="container mx-auto py-8 px-4">
-        <Link to="/board/motions" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
+        <Link to="/board/motions" className="flex items-center gap-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream hover:underline mb-4">
           <ChevronLeft className="h-4 w-4" /> Back to Motions
         </Link>
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6">
@@ -330,7 +330,7 @@ export default function BoardMotionDetailPage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <Link to="/board/motions" className="flex items-center gap-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline mb-4">
+      <Link to="/board/motions" className="flex items-center gap-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream hover:underline mb-4">
         <ChevronLeft className="h-4 w-4" /> Back to Motions
       </Link>
 
@@ -338,18 +338,18 @@ export default function BoardMotionDetailPage() {
         {/* Main Content */}
         <div className="lg:col-span-2 space-y-6">
           {/* Motion Header */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
             <div className="flex items-start justify-between gap-4 mb-4 flex-wrap">
               <div>
                 <div className="flex items-center gap-3 mb-2 flex-wrap">
-                  <span className="text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="text-sm font-mono text-brand-dark/70 dark:text-brand-cream/70">
                     {motion.motion_number}
                   </span>
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-brand-cream dark:bg-earth-700 text-brand-dark/70 dark:text-brand-cream/70">
                     {motionTypeLabels[motion.motion_type] || motion.motion_type}
                   </span>
                 </div>
-                <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{motion.title}</h1>
+                <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{motion.title}</h1>
               </div>
               <span
                 className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium ${
@@ -364,7 +364,7 @@ export default function BoardMotionDetailPage() {
             {meeting && (
               <Link
                 to={`/board/meetings/${meeting.id}`}
-                className="inline-flex items-center gap-2 text-sm text-lsc-orange hover:underline mb-4"
+                className="inline-flex items-center gap-2 text-sm text-brand-accent hover:underline mb-4"
               >
                 <Calendar className="h-4 w-4" />
                 {meeting.title} - {formatDate(meeting.scheduled_date)}
@@ -373,27 +373,27 @@ export default function BoardMotionDetailPage() {
           </div>
 
           {/* Motion Text */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Motion Text</h2>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">Motion Text</h2>
             <div className="prose dark:prose-invert max-w-none">
-              <p className="text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap">
+              <p className="text-brand-dark/80 dark:text-brand-cream/80 whitespace-pre-wrap">
                 {motion.motion_text}
               </p>
             </div>
 
             {motion.amended_text && (
-              <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Amended Text</h3>
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg">
+              <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700">
+                <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-2">Amended Text</h3>
+                <p className="text-brand-dark/80 dark:text-brand-cream/80 whitespace-pre-wrap bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg">
                   {motion.amended_text}
                 </p>
               </div>
             )}
 
             {motion.rationale && (
-              <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Rationale</h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-pre-wrap">
+              <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700">
+                <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-2">Rationale</h3>
+                <p className="text-brand-dark/70 dark:text-brand-cream/80 whitespace-pre-wrap">
                   {motion.rationale}
                 </p>
               </div>
@@ -402,12 +402,12 @@ export default function BoardMotionDetailPage() {
 
           {/* Discussion Notes */}
           {motion.discussion_notes && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
                 <MessageSquare className="h-5 w-5" />
                 Discussion Notes
               </h2>
-              <p className="text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap">
+              <p className="text-brand-dark/80 dark:text-brand-cream/80 whitespace-pre-wrap">
                 {motion.discussion_notes}
               </p>
             </div>
@@ -415,12 +415,12 @@ export default function BoardMotionDetailPage() {
 
           {/* Outcome Notes */}
           {motion.outcome_notes && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
                 <FileText className="h-5 w-5" />
                 Outcome Notes
               </h2>
-              <p className="text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap">
+              <p className="text-brand-dark/80 dark:text-brand-cream/80 whitespace-pre-wrap">
                 {motion.outcome_notes}
               </p>
             </div>
@@ -483,30 +483,30 @@ export default function BoardMotionDetailPage() {
         {/* Sidebar */}
         <div className="space-y-6">
           {/* Participants */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Participants</h2>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Participants</h2>
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-lsc-orange/20 flex items-center justify-center">
-                  <User className="h-5 w-5 text-lsc-orange" />
+                <div className="h-10 w-10 rounded-full bg-brand-accent/20 flex items-center justify-center">
+                  <User className="h-5 w-5 text-brand-accent" />
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                     {motion.moved_by_name || `Member #${motion.moved_by_id}`}
                   </div>
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Moved the motion</div>
+                  <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Moved the motion</div>
                 </div>
               </div>
               {motion.seconded_by_id && (
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center">
-                    <User className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+                    <User className="h-5 w-5 text-brand-accent dark:text-brand-accent-light" />
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                       {motion.seconded_by_name || `Member #${motion.seconded_by_id}`}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Seconded the motion</div>
+                    <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Seconded the motion</div>
                   </div>
                 </div>
               )}
@@ -514,8 +514,8 @@ export default function BoardMotionDetailPage() {
           </div>
 
           {/* Timeline */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <History className="h-5 w-5" />
               Timeline
             </h2>
@@ -527,7 +527,7 @@ export default function BoardMotionDetailPage() {
                       className={`h-8 w-8 rounded-full flex items-center justify-center ${
                         step.completed
                           ? step.active
-                            ? "bg-lsc-orange text-white"
+                            ? "bg-brand-accent text-white"
                             : "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400"
                           : "bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-300"
                       }`}
@@ -543,14 +543,14 @@ export default function BoardMotionDetailPage() {
                     )}
                   </div>
                   <div className="flex-1 pb-4">
-                    <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{step.label}</div>
+                    <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">{step.label}</div>
                     {step.timestamp && (
-                      <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         {formatDateTime(step.timestamp)}
                       </div>
                     )}
                     {step.details && (
-                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{step.details}</div>
+                      <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">{step.details}</div>
                     )}
                   </div>
                 </div>
@@ -559,24 +559,24 @@ export default function BoardMotionDetailPage() {
           </div>
 
           {/* Quick Links */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Related</h2>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Related</h2>
             <div className="space-y-2">
               {meeting && (
                 <Link
                   to={`/board/meetings/${meeting.id}`}
-                  className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="block text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
                 >
                   View Meeting Details
                 </Link>
               )}
-              <Link to="/board/motions" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/board/motions" className="block text-sm text-brand-accent dark:text-brand-accent-light hover:underline">
                 All Board Motions
               </Link>
-              <Link to="/board/minutes" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/board/minutes" className="block text-sm text-brand-accent dark:text-brand-accent-light hover:underline">
                 Meeting Minutes
               </Link>
-              <Link to="/board/documents" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
+              <Link to="/board/documents" className="block text-sm text-brand-accent dark:text-brand-accent-light hover:underline">
                 Board Documents
               </Link>
             </div>

@@ -74,7 +74,7 @@ export default function RegisterPatronModal({
       <form onSubmit={handleFormSubmit} className="space-y-4">
         {/* Email */}
         <div>
-          <label htmlFor="reg-patron-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="reg-patron-email" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Email <span className="text-red-600" aria-label="required">*</span>
           </label>
           <input
@@ -87,7 +87,7 @@ export default function RegisterPatronModal({
             aria-required="true"
             aria-invalid={!!form.errors.email}
             aria-describedby={form.errors.email ? 'reg-patron-email-error' : undefined}
-            className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+            className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent transition-colors ${
               form.errors.email
                 ? 'border-red-500 dark:border-red-400'
                 : 'border-earth-300 dark:border-earth-500'
@@ -102,7 +102,7 @@ export default function RegisterPatronModal({
 
         {/* Password */}
         <div>
-          <label htmlFor="reg-patron-password" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="reg-patron-password" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Password <span className="text-red-600" aria-label="required">*</span>
           </label>
           <div className="relative">
@@ -117,7 +117,7 @@ export default function RegisterPatronModal({
               aria-required="true"
               aria-invalid={!!form.errors.password}
               aria-describedby={form.errors.password ? 'reg-patron-password-error' : undefined}
-              className={`w-full px-4 py-2 pr-12 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+              className={`w-full px-4 py-2 pr-12 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent transition-colors ${
                 form.errors.password
                   ? 'border-red-500 dark:border-red-400'
                   : 'border-earth-300 dark:border-earth-500'
@@ -145,7 +145,7 @@ export default function RegisterPatronModal({
 
         {/* First Name */}
         <div>
-          <label htmlFor="reg-patron-first-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="reg-patron-first-name" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             First Name <span className="text-red-600" aria-label="required">*</span>
           </label>
           <input
@@ -158,7 +158,7 @@ export default function RegisterPatronModal({
             aria-required="true"
             aria-invalid={!!form.errors.first_name}
             aria-describedby={form.errors.first_name ? 'reg-patron-first-name-error' : undefined}
-            className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+            className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent transition-colors ${
               form.errors.first_name
                 ? 'border-red-500 dark:border-red-400'
                 : 'border-earth-300 dark:border-earth-500'
@@ -173,7 +173,7 @@ export default function RegisterPatronModal({
 
         {/* Last Name */}
         <div>
-          <label htmlFor="reg-patron-last-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="reg-patron-last-name" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Last Name <span className="text-red-600" aria-label="required">*</span>
           </label>
           <input
@@ -186,7 +186,7 @@ export default function RegisterPatronModal({
             aria-required="true"
             aria-invalid={!!form.errors.last_name}
             aria-describedby={form.errors.last_name ? 'reg-patron-last-name-error' : undefined}
-            className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors ${
+            className={`w-full px-4 py-2 rounded-lg border bg-white dark:bg-earth-700 text-earth-700 dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent transition-colors ${
               form.errors.last_name
                 ? 'border-red-500 dark:border-red-400'
                 : 'border-earth-300 dark:border-earth-500'
@@ -201,7 +201,7 @@ export default function RegisterPatronModal({
 
         {/* Phone (optional) */}
         <div>
-          <label htmlFor="reg-patron-phone" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="reg-patron-phone" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Phone
           </label>
           <input
@@ -211,13 +211,13 @@ export default function RegisterPatronModal({
             value={form.formData.phone || ''}
             onChange={form.handleChange}
             placeholder="(555) 867-5309"
-            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent transition-colors"
           />
         </div>
 
         {/* Address (optional) */}
         <div>
-          <label htmlFor="reg-patron-address" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="reg-patron-address" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Address
           </label>
           <input
@@ -227,7 +227,7 @@ export default function RegisterPatronModal({
             value={form.formData.address || ''}
             onChange={form.handleChange}
             placeholder="123 Main St, Town, ST 12345"
-            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange transition-colors"
+            className="w-full px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-700 dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent transition-colors"
           />
         </div>
 
@@ -246,14 +246,14 @@ export default function RegisterPatronModal({
             type="button"
             onClick={onClose}
             disabled={form.loading}
-            className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+            className="flex-1 px-4 py-2 rounded-lg border border-earth-300 dark:border-earth-500 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={form.loading}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg transition-colors disabled:opacity-50 font-medium"
           >
             {form.loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             {form.loading ? 'Registering...' : 'Register Patron'}

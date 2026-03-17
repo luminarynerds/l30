@@ -17,6 +17,9 @@ from app.models.knowledge_base import (
     OnboardingChecklist,
     StaffQA,
 )
+from app.core.config import get_settings
+
+settings = get_settings()
 
 logger = logging.getLogger(__name__)
 
@@ -217,8 +220,8 @@ PROCESS:
 9. Offer a brief tour if they're interested
 
 SERVICE AREA:
-- Residents of Bébé Memorial: Full borrowing privileges
-- Non-residents who work in Bébé Memorial: Full privileges with proof of employment
+- Residents of """ + settings.library_city + """: Full borrowing privileges
+- Non-residents who work in """ + settings.library_city + """: Full privileges with proof of employment
 - Reciprocal borrowing: Check consortium agreements
 - Non-resident card: $50/year for those outside service area
 

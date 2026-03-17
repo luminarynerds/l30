@@ -62,7 +62,7 @@ function ReadingRuler({ enabled, onToggle }: ReadingRulerProps) {
       />
       {/* Reading window */}
       <div
-        className="fixed inset-x-0 pointer-events-none transition-all z-[9998] border-y-2 border-lsc-orange/50"
+        className="fixed inset-x-0 pointer-events-none transition-all z-[9998] border-y-2 border-brand-accent/50"
         style={{ top: position - rulerHeight / 2, height: rulerHeight }}
       />
       {/* Bottom overlay */}
@@ -71,24 +71,24 @@ function ReadingRuler({ enabled, onToggle }: ReadingRulerProps) {
         style={{ top: position + rulerHeight / 2 }}
       />
       {/* Controls */}
-      <div className="fixed top-4 left-4 z-[10001] flex flex-col gap-2 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg p-2">
+      <div className="fixed top-4 left-4 z-[10001] flex flex-col gap-2 bg-brand-white dark:bg-earth-800 rounded-lg shadow-lg p-2">
         <button
           onClick={() => onToggle(false)}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded"
+          className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent rounded"
           title="Disable reading ruler"
         >
           <Minus className="w-4 h-4" />
         </button>
         <button
           onClick={() => setRulerHeight(prev => Math.min(200, prev + 10))}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded"
+          className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent rounded"
           title="Increase reading window (])"
         >
           <ChevronUp className="w-4 h-4" />
         </button>
         <button
           onClick={() => setRulerHeight(prev => Math.max(40, prev - 10))}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange rounded"
+          className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent rounded"
           title="Decrease reading window ([)"
         >
           <ChevronDown className="w-4 h-4" />
@@ -151,29 +151,29 @@ function AutoScroll({ enabled, onToggle, containerRef }: AutoScrollProps) {
   if (!enabled) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 z-[10001] flex items-center gap-3 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg px-4 py-2">
+    <div className="fixed bottom-4 left-4 z-[10001] flex items-center gap-3 bg-brand-white dark:bg-earth-800 rounded-full shadow-lg px-4 py-2">
       <button
         onClick={() => setIsPlaying(!isPlaying)}
-        className={`p-2 rounded-full ${isPlaying ? 'bg-lsc-orange text-white' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream'}`}
+        className={`p-2 rounded-full ${isPlaying ? 'bg-brand-accent text-white' : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream'}`}
         title={isPlaying ? 'Pause auto-scroll' : 'Start auto-scroll'}
       >
         {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
       </button>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Speed</span>
+        <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Speed</span>
         <input
           type="range"
           min="10"
           max="100"
           value={speed}
           onChange={e => setSpeed(Number(e.target.value))}
-          className="w-20 h-1 bg-lsc-cream dark:bg-lsc-brown rounded-full appearance-none cursor-pointer"
+          className="w-20 h-1 bg-brand-cream dark:bg-brand-surface rounded-full appearance-none cursor-pointer"
           title={`${speed} px/s`}
         />
       </div>
       <button
         onClick={() => onToggle(false)}
-        className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange"
+        className="p-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent"
         title="Disable auto-scroll"
       >
         <X className="w-4 h-4" />
@@ -216,7 +216,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
       <>
         <button
           onClick={() => onToggle(true)}
-          className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl shadow-lg hover:bg-lsc-orange transition-colors"
+          className="fixed bottom-4 right-4 z-50 flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl shadow-lg hover:bg-brand-accent transition-colors"
           aria-label="Enable focus mode"
         >
           <FocusIcon aria-hidden="true" className="w-4 h-4" />
@@ -262,14 +262,14 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
       `}</style>
 
       {/* Focus Mode Toolbar */}
-      <div className="focus-toolbar flex items-center gap-2 bg-lsc-white dark:bg-earth-800 rounded-full shadow-lg px-4 py-2">
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mr-2">Focus Tools:</span>
+      <div className="focus-toolbar flex items-center gap-2 bg-brand-white dark:bg-earth-800 rounded-full shadow-lg px-4 py-2">
+        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mr-2">Focus Tools:</span>
         <button
           onClick={() => setReadingRulerEnabled(!readingRulerEnabled)}
           className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
             readingRulerEnabled
-              ? 'bg-lsc-orange text-white'
-              : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
+              ? 'bg-brand-accent text-white'
+              : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80'
           }`}
           title={t('components.training.focusMode.readingRulerHelpsYouFocus')}
         >
@@ -279,8 +279,8 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
           onClick={() => setAutoScrollEnabled(!autoScrollEnabled)}
           className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
             autoScrollEnabled
-              ? 'bg-lsc-orange text-white'
-              : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/80'
+              ? 'bg-brand-accent text-white'
+              : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-brand-surface/80'
           }`}
           title={t('components.training.focusMode.autoScrollReadsAtYour')}
         >
@@ -290,7 +290,7 @@ export function FocusMode({ enabled, onToggle, children }: FocusModeProps) {
 
       <button
         onClick={() => onToggle(false)}
-        className="focus-exit flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream rounded-xl transition-colors"
+        className="focus-exit flex items-center gap-2 px-4 py-2 bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/90 text-brand-dark dark:text-brand-cream rounded-xl transition-colors"
         aria-label="Exit focus mode"
       >
         <X aria-hidden="true" className="w-4 h-4" />

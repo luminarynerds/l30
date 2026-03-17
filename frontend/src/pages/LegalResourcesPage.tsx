@@ -272,19 +272,19 @@ export default function LegalResourcesPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Scale aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+              <Scale aria-hidden="true" className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+              <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-earth-50">
                 Legal Resource Center
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                 Free legal information, forms, and connections to legal aid services
               </p>
             </div>
@@ -294,8 +294,8 @@ export default function LegalResourcesPage(): React.ReactElement {
 
       {/* Disclaimer */}
       <div className="max-w-6xl mx-auto px-4 pt-6">
-        <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4">
-          <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
+        <div className="bg-brand-cream dark:bg-brand-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4">
+          <p className="text-sm text-brand-dark dark:text-brand-accent-light/50">
             <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
             For specific legal matters, please consult with a qualified attorney or legal aid service.
           </p>
@@ -314,10 +314,10 @@ export default function LegalResourcesPage(): React.ReactElement {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Quick Access - Legal Aid Providers */}
         {providers.length > 0 && (
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
+          <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-6 mb-8">
             <div className="flex items-center gap-2 mb-6">
-              <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+              <ExternalLink aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
                 Quick Access to Legal Help
               </h2>
             </div>
@@ -325,21 +325,21 @@ export default function LegalResourcesPage(): React.ReactElement {
               {providers.slice(0, 4).map((provider) => (
                 <div
                   key={provider.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                  className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700"
                 >
                   <div className="flex items-center gap-2 mb-3">
-                    <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 truncate">{provider.name}</h3>
+                    <Scale aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
+                    <h3 className="font-medium text-brand-dark dark:text-earth-50 truncate">{provider.name}</h3>
                   </div>
                   <div className="space-y-2 text-sm">
                     {provider.phone && (
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80">
                         <Phone aria-hidden="true" className="w-4 h-4" />
                         {provider.phone}
                       </p>
                     )}
                     {provider.city && (
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80">
                         <MapPin aria-hidden="true" className="w-4 h-4" />
                         {provider.city}, {provider.state}
                       </p>
@@ -360,17 +360,17 @@ export default function LegalResourcesPage(): React.ReactElement {
         {collections.length > 0 && (
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-6">
-              <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+              <BookOpen aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
                 Guided Legal Journeys
               </h2>
             </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-6">
               Curated paths through related forms, guides, and services for common legal situations.
             </p>
             {collectionsLoading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : (
               <div className="grid md:grid-cols-2 gap-6">
@@ -403,7 +403,7 @@ export default function LegalResourcesPage(): React.ReactElement {
         )}
 
         {/* Tabs */}
-        <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
+        <div className="border-b border-brand-border dark:border-earth-700 mb-6">
           <nav className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide">
             {tabs.map((tab) => (
               <button
@@ -411,8 +411,8 @@ export default function LegalResourcesPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
-                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    ? 'border-earth-600 text-brand-accent dark:text-brand-accent-light'
+                    : 'border-transparent text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-border'
                 }`}
               >
                 {tab.icon}
@@ -426,17 +426,17 @@ export default function LegalResourcesPage(): React.ReactElement {
         {activeTab === 'resources' && (
           <div>
             {/* Search */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
                   <input
                     type="text"
                     placeholder={t('legalResources.searchLegalGuidesAndResources')}
                     aria-label="Search legal resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               </div>
@@ -445,7 +445,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             {/* Categories/Topics */}
             {topicsLoading ? (
               <div className="flex items-center justify-center py-4">
-                <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-5 h-5 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : topics.length > 0 && (
               <div className="flex flex-wrap gap-2 sm:gap-3 mb-8">
@@ -453,8 +453,8 @@ export default function LegalResourcesPage(): React.ReactElement {
                   onClick={() => setActiveCategory(null)}
                   className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
                     activeCategory === null
-                      ? 'bg-lsc-orange text-white border-earth-600'
-                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
+                      ? 'bg-brand-accent text-white border-earth-600'
+                      : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream/80 border-brand-border dark:border-earth-700 hover:border-earth-400'
                   }`}
                 >
                   <Scale aria-hidden="true" className="w-4 h-4" />
@@ -466,8 +466,8 @@ export default function LegalResourcesPage(): React.ReactElement {
                     onClick={() => setActiveCategory(activeCategory === topic.id ? null : topic.id)}
                     className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
                       activeCategory === topic.id
-                        ? 'bg-lsc-orange text-white border-earth-600'
-                        : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
+                        ? 'bg-brand-accent text-white border-earth-600'
+                        : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream/80 border-brand-border dark:border-earth-700 hover:border-earth-400'
                     }`}
                   >
                     {getCategoryIcon(topic.slug)}
@@ -480,18 +480,18 @@ export default function LegalResourcesPage(): React.ReactElement {
             {/* Bankruptcy Filing Search */}
             <Link
               to="/legal/bankruptcy"
-              className="block bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 dark:hover:border-lsc-orange/30 transition-colors mb-6"
+              className="block bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700 hover:border-brand-accent/40 dark:hover:border-brand-accent/30 transition-colors mb-6"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <Landmark aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">Bankruptcy Filing Search</h3>
+                    <Landmark aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
+                    <h3 className="font-medium text-brand-dark dark:text-earth-50">Bankruptcy Filing Search</h3>
                   </div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                     Search recent federal bankruptcy filings from all U.S. courts. Free access via CourtListener.
                   </p>
-                  <span className="inline-flex items-center gap-1 text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+                  <span className="inline-flex items-center gap-1 text-sm text-brand-accent dark:text-brand-accent-light font-medium">
                     Search Filings
                     <ArrowRight aria-hidden="true" className="w-4 h-4" />
                   </span>
@@ -502,7 +502,7 @@ export default function LegalResourcesPage(): React.ReactElement {
             {/* Guides */}
             {guidesLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : filteredGuides.length > 0 ? (
               <div className="grid gap-6">
@@ -515,11 +515,11 @@ export default function LegalResourcesPage(): React.ReactElement {
               </div>
             ) : (
               <div className="text-center py-16">
-                <Scale aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                <Scale aria-hidden="true" className="w-16 h-16 mx-auto text-brand-border dark:text-brand-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-brand-dark dark:text-earth-50 mb-2">
                   No legal guides found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   {searchQuery || activeCategory
                     ? 'Try adjusting your search or filters.'
                     : 'Legal guides will appear here once they are added to the system.'}
@@ -533,35 +533,35 @@ export default function LegalResourcesPage(): React.ReactElement {
           <div className="space-y-6">
             {clinicsLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : clinics.length > 0 ? (
               clinics.map((clinic) => (
                 <div
                   key={clinic.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                  className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700"
                 >
                   <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                     <div className="flex-1">
                       <div className="flex items-start gap-3 mb-2">
-                        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
+                        <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50">{clinic.title}</h3>
                         {clinic.is_virtual && (
-                          <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
+                          <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded text-xs">
                             Virtual
                           </span>
                         )}
                       </div>
                       <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                        <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <p className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80">
                           <Calendar aria-hidden="true" className="w-4 h-4" />
                           {formatDate(clinic.date)}
                         </p>
-                        <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <p className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80">
                           <Clock aria-hidden="true" className="w-4 h-4" />
                           {formatTime(clinic.start_time)} - {formatTime(clinic.end_time)}
                         </p>
                         {clinic.location_name && (
-                          <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <p className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80">
                             <MapPin aria-hidden="true" className="w-4 h-4" />
                             {clinic.location_name}
                           </p>
@@ -579,7 +579,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                           : 'Full'}
                       </span>
                       {clinic.topic_name && (
-                        <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs font-medium">
+                        <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface/30 text-brand-accent dark:text-brand-accent-light rounded-full text-xs font-medium">
                           {clinic.topic_name}
                         </span>
                       )}
@@ -589,11 +589,11 @@ export default function LegalResourcesPage(): React.ReactElement {
               ))
             ) : (
               <div className="text-center py-16">
-                <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                <Calendar aria-hidden="true" className="w-16 h-16 mx-auto text-brand-border dark:text-brand-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-brand-dark dark:text-earth-50 mb-2">
                   No upcoming clinics
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   Check back soon for scheduled legal clinics.
                 </p>
               </div>
@@ -630,17 +630,17 @@ export default function LegalResourcesPage(): React.ReactElement {
         {activeTab === 'forms' && (
           <div className="space-y-4">
             {/* Search for forms */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
                   <input
                     type="text"
                     placeholder="Search legal forms..."
                     aria-label="Search legal forms"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               </div>
@@ -648,7 +648,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
             {formsLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : forms.length > 0 ? (
               <div className="space-y-4">
@@ -661,11 +661,11 @@ export default function LegalResourcesPage(): React.ReactElement {
               </div>
             ) : (
               <div className="text-center py-16">
-                <FileText aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                <FileText aria-hidden="true" className="w-16 h-16 mx-auto text-brand-border dark:text-brand-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-brand-dark dark:text-earth-50 mb-2">
                   No forms found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   {searchQuery
                     ? 'Try adjusting your search.'
                     : 'Legal forms will appear here once they are added to the system.'}
@@ -678,16 +678,16 @@ export default function LegalResourcesPage(): React.ReactElement {
         {activeTab === 'privacy' && (
           <div className="space-y-8">
             {/* Introduction */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
               <div className="flex items-start gap-4">
-                <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
-                  <Globe aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
+                <div className="p-3 bg-brand-cream dark:bg-brand-surface/30 rounded-xl">
+                  <Globe aria-hidden="true" className="w-6 h-6 text-brand-accent" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">
+                  <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50 mb-2">
                     Removing Your Information from Google Search
                   </h3>
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">
                     Concerned about personal information appearing in search results? You have options.
                     Google provides tools to request removal of certain types of personal information,
                     and there are steps you can take to reduce your online footprint.
@@ -699,8 +699,8 @@ export default function LegalResourcesPage(): React.ReactElement {
             {/* Step-by-Step Guide */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <CheckCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <CheckCircle aria-hidden="true" className="w-5 h-5 text-brand-accent" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
                   Step-by-Step Removal Guide
                 </h2>
               </div>
@@ -708,15 +708,15 @@ export default function LegalResourcesPage(): React.ReactElement {
                 {removalSteps.map((item) => (
                   <div
                     key={item.step}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+                    className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700"
                   >
                     <div className="flex items-center gap-3 mb-3">
-                      <span className="w-8 h-8 bg-lsc-orange text-white rounded-full flex items-center justify-center font-semibold text-sm">
+                      <span className="w-8 h-8 bg-brand-accent text-white rounded-full flex items-center justify-center font-semibold text-sm">
                         {item.step}
                       </span>
-                      <h3 className="font-medium text-lsc-dark dark:text-earth-50">{item.title}</h3>
+                      <h3 className="font-medium text-brand-dark dark:text-earth-50">{item.title}</h3>
                     </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{item.description}</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{item.description}</p>
                   </div>
                 ))}
               </div>
@@ -725,8 +725,8 @@ export default function LegalResourcesPage(): React.ReactElement {
             {/* Google's Official Tools */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Shield aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <Shield aria-hidden="true" className="w-5 h-5 text-brand-accent" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
                   Google's Official Removal Tools
                 </h2>
               </div>
@@ -734,22 +734,22 @@ export default function LegalResourcesPage(): React.ReactElement {
                 {googleRemovalResources.map((resource) => (
                   <div
                     key={resource.name}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+                    className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
-                          <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs font-medium">
+                          <h3 className="font-medium text-brand-dark dark:text-earth-50">{resource.name}</h3>
+                          <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded text-xs font-medium">
                             Official
                           </span>
                         </div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">{resource.description}</p>
                         <a
                           href={resource.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                          className="inline-flex items-center gap-1 text-sm text-brand-accent hover:text-brand-accent/80 font-medium"
                         >
                           Visit Resource
                           <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -764,12 +764,12 @@ export default function LegalResourcesPage(): React.ReactElement {
             {/* Data Broker Opt-Outs */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Trash2 aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <Trash2 aria-hidden="true" className="w-5 h-5 text-brand-accent" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
                   Data Broker Opt-Out Links
                 </h2>
               </div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                 People-search websites collect and display personal information. You can request removal from these sites directly.
               </p>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -779,13 +779,13 @@ export default function LegalResourcesPage(): React.ReactElement {
                     href={resource.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors group"
+                    className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent transition-colors group"
                   >
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
+                    <h3 className="font-medium text-brand-dark dark:text-earth-50 mb-1 group-hover:text-brand-accent transition-colors">
                       {resource.name}
                     </h3>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{resource.description}</p>
-                    <span className="inline-flex items-center gap-1 text-xs text-lsc-orange mt-2">
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">{resource.description}</p>
+                    <span className="inline-flex items-center gap-1 text-xs text-brand-accent mt-2">
                       Opt Out <ExternalLink aria-hidden="true" className="w-3 h-3" />
                     </span>
                   </a>
@@ -796,8 +796,8 @@ export default function LegalResourcesPage(): React.ReactElement {
             {/* Other Privacy Resources */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Scale aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <Scale aria-hidden="true" className="w-5 h-5 text-brand-accent" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
                   Privacy Rights & Additional Resources
                 </h2>
               </div>
@@ -805,26 +805,26 @@ export default function LegalResourcesPage(): React.ReactElement {
                 {otherRemovalResources.map((resource) => (
                   <div
                     key={resource.name}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+                    className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700"
                   >
                     <div className="flex items-start gap-4">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <h3 className="font-medium text-lsc-dark dark:text-earth-50">{resource.name}</h3>
+                          <h3 className="font-medium text-brand-dark dark:text-earth-50">{resource.name}</h3>
                           <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                             resource.type === 'official'
-                              ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                              ? 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
                               : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
                           }`}>
                             {resource.type === 'official' ? 'Official' : 'Tool'}
                           </span>
                         </div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">{resource.description}</p>
                         <a
                           href={resource.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                          className="inline-flex items-center gap-1 text-sm text-brand-accent hover:text-brand-accent/80 font-medium"
                         >
                           Visit Resource
                           <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -861,18 +861,18 @@ export default function LegalResourcesPage(): React.ReactElement {
             </div>
 
             {/* Library Help */}
-            <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
+            <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-6">
               <div className="flex items-start gap-4">
-                <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange flex-shrink-0 mt-0.5" />
+                <Users aria-hidden="true" className="w-6 h-6 text-brand-accent flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{t('legalResources.needHelpVisitTheLibrary')}</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                  <h3 className="font-semibold text-brand-dark dark:text-earth-50 mb-2">{t('legalResources.needHelpVisitTheLibrary')}</h3>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                     Our staff can help you navigate these resources and provide guidance on protecting your online privacy.
                     We offer free one-on-one tech help sessions where we can walk you through the removal request process.
                   </p>
                   <a
                     href="/contact"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl text-sm font-medium transition-colors"
                   >
                     Book a Tech Help Session
                   </a>

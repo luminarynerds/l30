@@ -4,6 +4,7 @@
 import { Link } from 'react-router-dom'
 import { CreditCard } from 'lucide-react'
 import type { FAQCategory } from './types'
+import { libraryConfig } from '@/config/library'
 
 export const libraryCardsCategory: FAQCategory = {
   id: 'library-cards',
@@ -23,13 +24,13 @@ export const libraryCardsCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">Cost:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li><strong>Little Schitt Creek residents:</strong> Free</li>
+            <li><strong>{libraryConfig.city} residents:</strong> Free</li>
             <li><strong>Non-residents:</strong> $50/year</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
             <strong>No permanent address?</strong> We have options for you - see the next question below.
           </p>
-          <p className="mt-3 text-sm">You can also start online through our <Link to="/account" className="text-lsc-orange hover:underline">Account page</Link>.</p>
+          <p className="mt-3 text-sm">You can also start online through our <Link to="/account" className="text-brand-accent hover:underline">Account page</Link>.</p>
         </div>
       ),
     },
@@ -60,14 +61,14 @@ export const libraryCardsCategory: FAQCategory = {
             <li>Access all programs and services</li>
             <li>Use digital resources (eBooks, audiobooks, etc.)</li>
           </ul>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Need help?</strong> Ask for a supervisor at the circulation desk, or call ahead: <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a>. We're here to help, not judge.
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
+            <strong>Need help?</strong> Ask for a supervisor at the circulation desk, or call ahead: <a href="tel:5558675309" className="text-brand-accent hover:underline">{libraryConfig.phone}</a>. We're here to help, not judge.
           </p>
         </div>
       ),
     },
     {
-      question: "Can I get a library card if I don't live in Little Schitt Creek?",
+      question: `Can I get a library card if I don't live in ${libraryConfig.city}?`,
       quickAnswer: 'Yes! $50/year, or free if you live in Elmdale or Thornbury.',
       answer: (
         <div className="space-y-3">
@@ -90,7 +91,7 @@ export const libraryCardsCategory: FAQCategory = {
             <li>Bring your photo ID</li>
             <li>Pay the $2 replacement fee</li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Tip:</strong> You can use our mobile app as a digital library card while you wait!
           </p>
         </div>
@@ -119,7 +120,7 @@ export const libraryCardsCategory: FAQCategory = {
       quickAnswer: 'Renewing is free and easy. Your holds and account data are never lost.',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80">
+          <p className="p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80">
             <strong>Don't worry!</strong> Your account data, holds, and reading history are all preserved even if your card expires.
           </p>
           <p className="font-medium mt-3">Key facts:</p>
@@ -148,7 +149,7 @@ export const libraryCardsCategory: FAQCategory = {
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Home address (bring proof of new address)</li>
           </ul>
-          <p className="mt-4 text-sm">Or call us: <a href="tel:5558675309" className="text-lsc-orange hover:underline font-medium">(555) 867-5309</a></p>
+          <p className="mt-4 text-sm">Or call us: <a href="tel:5558675309" className="text-brand-accent hover:underline font-medium">{libraryConfig.phone}</a></p>
         </div>
       ),
     },

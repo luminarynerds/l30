@@ -1,5 +1,5 @@
 """
-Smart Weeding Recommendations API routes for Bébé Memorial Library.
+Smart Weeding Recommendations API routes.
 
 Provides CREW method-based weeding analysis, candidate management,
 one-click withdraw workflow, and collection health analytics.

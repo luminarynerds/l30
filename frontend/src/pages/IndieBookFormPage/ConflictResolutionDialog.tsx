@@ -25,16 +25,16 @@ export default function ConflictResolutionDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-lg border border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-lg border border-brand-border dark:border-earth-700">
         <div className="flex items-start gap-3 mb-4">
           <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
             <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
           </div>
           <div>
-            <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-bold text-lg text-brand-dark dark:text-brand-cream">
               {t('indieBookForm.versionConflict')}
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               {t('indieBookForm.localDraftDiffers')}
             </p>
           </div>
@@ -42,13 +42,13 @@ export default function ConflictResolutionDialog({
 
         <div className="space-y-3 mb-4">
           <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-3 border border-earth-200 dark:border-earth-700">
-            <p className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light mb-1">
+            <p className="text-xs font-medium text-brand-accent dark:text-brand-accent-light mb-1">
               {t('indieBookForm.yourLocalDraft')}
             </p>
-            <p className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+            <p className="text-sm text-brand-dark dark:text-brand-cream truncate">
               {localDraft.title || t('indieBookForm.untitled')}
             </p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               {t('indieBookForm.saved', { date: formattedDate })}
             </p>
           </div>
@@ -57,7 +57,7 @@ export default function ConflictResolutionDialog({
             <p className="text-xs font-medium text-green-700 dark:text-green-300 mb-1">
               {t('indieBookForm.serverVersion')}
             </p>
-            <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+            <p className="text-sm text-brand-dark dark:text-brand-cream">
               {t('indieBookForm.mostRecentlySaved')}
             </p>
           </div>
@@ -66,13 +66,13 @@ export default function ConflictResolutionDialog({
         <div className="flex gap-3">
           <button
             onClick={onUseServer}
-            className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+            className="flex-1 px-4 py-2 text-sm border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
           >
             {t('indieBookForm.useServer')}
           </button>
           <button
             onClick={onUseLocal}
-            className="flex-1 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="flex-1 px-4 py-2 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
           >
             {t('indieBookForm.useLocalDraft')}
           </button>

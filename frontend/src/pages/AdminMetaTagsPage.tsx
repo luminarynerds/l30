@@ -209,7 +209,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -223,24 +223,24 @@ export default function AdminMetaTagsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Meta Tags / SEO Settings
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Manage page meta tags for search engine optimization
               </p>
             </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={fetchMetaTags}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
               </button>
               <button
                 onClick={handleOpenCreate}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add Meta Tag
@@ -250,42 +250,42 @@ export default function AdminMetaTagsPage(): React.ReactElement {
 
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/50 dark:text-brand-cream/70" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('admin.adminMetaTags.searchByPageNameOr')}
               aria-label={t('admin.adminMetaTags.searchByPageNameOr2')}
-              className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+              className="w-full pl-10 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
             />
           </div>
 
           {/* Meta Tags List */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : filteredTags.length === 0 ? (
               <div className="p-8 text-center">
-                <Tag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                <Tag className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                   No Meta Tags Found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   {searchQuery ? "No meta tags match your search." : "Start by adding your first meta tag."}
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-lsc-border dark:divide-earth-700">
+              <div className="divide-y divide-brand-border dark:divide-earth-700">
                 {filteredTags.map((tag) => (
                   <div key={tag.id} className="p-4">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <Globe className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <Globe className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">
                             {tag.page_name}
                           </span>
                           <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
@@ -296,16 +296,16 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                             {tag.is_active ? "Active" : "Inactive"}
                           </span>
                         </div>
-                        <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mb-2">
+                        <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70 mb-2">
                           {tag.page_path}
                         </p>
                         {tag.title && (
-                          <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                          <p className="text-sm text-brand-dark dark:text-brand-cream">
                             <span className="font-medium">Title:</span> {tag.title}
                           </p>
                         )}
                         {tag.description && (
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-2">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 line-clamp-2">
                             <span className="font-medium">Description:</span> {tag.description}
                           </p>
                         )}
@@ -313,7 +313,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleOpenEdit(tag)}
-                          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                          className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg"
                           title="Edit"
                         >
                           <Edit2 className="w-4 h-4" />
@@ -335,14 +335,14 @@ export default function AdminMetaTagsPage(): React.ReactElement {
       {/* Edit/Create Modal */}
       {showEditModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-auto">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-auto">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                 {editingTag ? "Edit Meta Tag" : "Add Meta Tag"}
               </h3>
               <button
                 onClick={() => setShowEditModal(false)}
-                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -350,13 +350,13 @@ export default function AdminMetaTagsPage(): React.ReactElement {
             <div className="p-4 space-y-4">
               {/* Basic Info */}
               <div className="space-y-4">
-                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h4 className="font-medium text-brand-dark dark:text-brand-cream flex items-center gap-2">
                   <FileText className="w-4 h-4" />
                   Basic Information
                 </h4>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                       Page Path <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -364,11 +364,11 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                       value={formData.page_path}
                       onChange={(e) => setFormData({ ...formData, page_path: e.target.value })}
                       placeholder="/catalog"
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                       Page Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -376,12 +376,12 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                       value={formData.page_name}
                       onChange={(e) => setFormData({ ...formData, page_name: e.target.value })}
                       placeholder="Catalog"
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Title
                   </label>
                   <input
@@ -389,11 +389,11 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                     placeholder={t('admin.adminMetaTags.pageTitleLibraryName')}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Description
                   </label>
                   <textarea
@@ -401,11 +401,11 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     rows={2}
                     placeholder={t('admin.adminMetaTags.aBriefDescriptionOfThis')}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Keywords
                   </label>
                   <input
@@ -413,19 +413,19 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     value={formData.keywords}
                     onChange={(e) => setFormData({ ...formData, keywords: e.target.value })}
                     placeholder="library, books, catalog"
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
               </div>
 
               {/* Open Graph */}
-              <div className="space-y-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <div className="space-y-4 pt-4 border-t border-brand-border dark:border-earth-700">
+                <h4 className="font-medium text-brand-dark dark:text-brand-cream flex items-center gap-2">
                   <Image className="w-4 h-4" />
                   Open Graph (Social Media)
                 </h4>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     OG Title
                   </label>
                   <input
@@ -433,11 +433,11 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     value={formData.og_title}
                     onChange={(e) => setFormData({ ...formData, og_title: e.target.value })}
                     placeholder={t('admin.adminMetaTags.titleForSocialMediaShares')}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     OG Description
                   </label>
                   <textarea
@@ -445,11 +445,11 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     onChange={(e) => setFormData({ ...formData, og_description: e.target.value })}
                     rows={2}
                     placeholder={t('admin.adminMetaTags.descriptionForSocialMediaShares')}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     OG Image URL
                   </label>
                   <input
@@ -457,17 +457,17 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     value={formData.og_image}
                     onChange={(e) => setFormData({ ...formData, og_image: e.target.value })}
                     placeholder="https://example.com/image.jpg"
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Twitter Card Type
                   </label>
                   <select
                     value={formData.twitter_card}
                     onChange={(e) => setFormData({ ...formData, twitter_card: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   >
                     <option value="summary">Summary</option>
                     <option value="summary_large_image">Summary Large Image</option>
@@ -478,13 +478,13 @@ export default function AdminMetaTagsPage(): React.ReactElement {
               </div>
 
               {/* Advanced */}
-              <div className="space-y-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <div className="space-y-4 pt-4 border-t border-brand-border dark:border-earth-700">
+                <h4 className="font-medium text-brand-dark dark:text-brand-cream flex items-center gap-2">
                   <Code className="w-4 h-4" />
                   Advanced Settings
                 </h4>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Canonical URL
                   </label>
                   <input
@@ -492,17 +492,17 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                     value={formData.canonical_url}
                     onChange={(e) => setFormData({ ...formData, canonical_url: e.target.value })}
                     placeholder="https://example.com/page"
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Robots Directive
                   </label>
                   <select
                     value={formData.robots}
                     onChange={(e) => setFormData({ ...formData, robots: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   >
                     <option value="index, follow">index, follow</option>
                     <option value="noindex, follow">noindex, follow</option>
@@ -512,17 +512,17 @@ export default function AdminMetaTagsPage(): React.ReactElement {
                 </div>
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => setShowEditModal(false)}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={isSaving}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
               >
                 {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
                 {editingTag ? "Update" : "Create"}

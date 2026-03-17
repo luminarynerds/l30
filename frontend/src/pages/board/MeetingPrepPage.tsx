@@ -25,16 +25,16 @@ function CollapsibleSection({ title, icon: Icon, count, badge, badgeColor, child
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center gap-3 px-6 py-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+        className="w-full flex items-center gap-3 px-6 py-4 hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors"
         aria-expanded={isOpen}
       >
-        <Icon className="w-5 h-5 text-lsc-orange flex-shrink-0" />
-        <span className="flex-1 text-left font-semibold text-lsc-dark dark:text-lsc-cream">{title}</span>
+        <Icon className="w-5 h-5 text-brand-accent flex-shrink-0" />
+        <span className="flex-1 text-left font-semibold text-brand-dark dark:text-brand-cream">{title}</span>
         {count !== undefined && (
-          <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded-full text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/80">
+          <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded-full text-xs font-medium text-brand-dark/70 dark:text-brand-cream/80">
             {count}
           </span>
         )}
@@ -44,13 +44,13 @@ function CollapsibleSection({ title, icon: Icon, count, badge, badgeColor, child
           </span>
         )}
         {isOpen ? (
-          <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+          <ChevronDown className="w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" />
         ) : (
-          <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+          <ChevronRight className="w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" />
         )}
       </button>
       {isOpen && (
-        <div className="px-6 pb-6 border-t border-lsc-border dark:border-earth-700">
+        <div className="px-6 pb-6 border-t border-brand-border dark:border-earth-700">
           <div className="pt-4">
             {children}
           </div>
@@ -64,12 +64,12 @@ export default function MeetingPrepPage(): React.ReactElement {
   const { meetingId } = useParams<{ meetingId: string }>()
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark">
+    <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-brand-dark">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Link */}
         <Link
           to="/staff/admin/board"
-          className="inline-flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange transition-colors mb-6"
+          className="inline-flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-accent transition-colors mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Board Management
@@ -78,25 +78,25 @@ export default function MeetingPrepPage(): React.ReactElement {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
               Meeting Prep Packet
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
               Everything you need for meeting #{meetingId}, compiled in one place.
             </p>
             <div className="flex items-center gap-3 mt-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded-full text-sm">
                 <Calendar className="w-4 h-4" />
                 Meeting Date TBD
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded-full text-sm">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded-full text-sm">
                 <Clock className="w-4 h-4" />
                 Generated just now
               </span>
             </div>
           </div>
           <button
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 transition-colors"
           >
             <Download className="w-5 h-5" />
             Download PDF

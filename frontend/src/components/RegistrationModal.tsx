@@ -44,45 +44,45 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full">
-        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-2xl shadow-xl max-w-md w-full">
+        <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
             {success ? 'Registration Confirmed' : 'Register for Event'}
           </h2>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+            className="p-1 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors"
           >
-            <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <X aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
           </button>
         </div>
 
         <div className="p-4">
           {success ? (
             <div className="text-center py-6">
-              <CheckCircle aria-hidden="true" className="w-16 h-16 text-lsc-orange dark:text-lsc-orange mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <CheckCircle aria-hidden="true" className="w-16 h-16 text-brand-accent dark:text-brand-accent mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 {registrationStatus === 'waitlisted' ? 'Added to Waitlist' : "You're Registered!"}
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                 {registrationStatus === 'waitlisted'
                   ? `This event is at capacity. We've added you to the waitlist for "${event.title}". We'll contact you if a spot opens up.`
                   : `You've successfully registered for "${event.title}". A confirmation has been sent to your email.`}
               </p>
               <button
                 onClick={onClose}
-                className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange text-white rounded-2xl transition-colors"
+                className="px-6 py-2 bg-brand-accent hover:bg-brand-accent text-white rounded-2xl transition-colors"
               >
                 Done
               </button>
             </div>
           ) : (
             <>
-              <div className="mb-4 p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-2xl">
-                <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+              <div className="mb-4 p-3 bg-brand-cream dark:bg-brand-surface/30 rounded-2xl">
+                <h3 className="font-medium text-brand-dark dark:text-brand-cream">
                   {event.title}
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   {new Date(event.start_time).toLocaleDateString('en-US', {
                     weekday: 'long',
                     month: 'long',
@@ -92,7 +92,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                   })}
                 </p>
                 {event.spots_remaining !== null && (
-                  <p className="text-sm text-lsc-orange dark:text-lsc-orange mt-1">
+                  <p className="text-sm text-brand-accent dark:text-brand-accent mt-1">
                     {event.spots_remaining > 0
                       ? `${event.spots_remaining} spots remaining`
                       : 'Event is full - join waitlist'}
@@ -104,7 +104,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                 <div>
                   <label
                     htmlFor="patron_name"
-                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+                    className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
                   >
                     Full Name *
                   </label>
@@ -115,7 +115,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     required
                     value={formData.patron_name}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-2xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     placeholder="John Smith"
                   />
                 </div>
@@ -123,7 +123,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                 <div>
                   <label
                     htmlFor="patron_email"
-                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+                    className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
                   >
                     Email Address *
                   </label>
@@ -134,7 +134,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     required
                     value={formData.patron_email}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-2xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     placeholder="john@example.com"
                   />
                 </div>
@@ -142,7 +142,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                 <div>
                   <label
                     htmlFor="patron_phone"
-                    className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+                    className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
                   >
                     Phone Number (optional)
                   </label>
@@ -152,7 +152,7 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                     name="patron_phone"
                     value={formData.patron_phone}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-2xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-2xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     placeholder="(555) 123-4567"
                   />
                 </div>
@@ -167,14 +167,14 @@ export default function RegistrationModal({ event, onClose }: RegistrationModalP
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-2xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                    className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-2xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={mutation.isPending}
-                    className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange disabled:bg-lsc-orange text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
+                    className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent disabled:bg-brand-accent text-white rounded-2xl transition-colors flex items-center justify-center gap-2"
                   >
                     {mutation.isPending ? (
                       <>

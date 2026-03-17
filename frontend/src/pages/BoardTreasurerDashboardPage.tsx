@@ -105,7 +105,7 @@ const StatCard: React.FC<StatCardProps> = ({
 }) => {
   const { t } = useTranslation()
   const colorMap = {
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-earth-200 dark:border-earth-700',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-brand-accent dark:text-brand-accent-light border-earth-200 dark:border-earth-700',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800',
     red: 'bg-red-50 dark:bg-red-900/20 text-red-600 border-red-200 dark:border-red-800',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 border-yellow-200 dark:border-yellow-800',
@@ -702,7 +702,7 @@ export const BoardTreasurerDashboardPage: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
               <p className="text-sm text-earth-600 dark:text-earth-300">Total Collected</p>
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                 {formatCurrency(fineTrends?.total_collected || 0)}
               </p>
             </div>

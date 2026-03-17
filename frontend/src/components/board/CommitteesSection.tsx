@@ -180,7 +180,7 @@ export default function CommitteesSection({
   const getTypeColor = (type: Committee['committee_type']) => {
     switch (type) {
       case 'standing':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
       case 'ad_hoc':
         return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
       case 'advisory':
@@ -197,7 +197,7 @@ export default function CommitteesSection({
       case 'chair':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
       case 'vice_chair':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
       case 'secretary':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
       default:
@@ -214,7 +214,7 @@ export default function CommitteesSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -224,10 +224,10 @@ export default function CommitteesSection({
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-1">
             Board Committees
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {committees.filter((c) => c.status === 'active').length} active committees
           </p>
         </div>
@@ -238,7 +238,7 @@ export default function CommitteesSection({
               setEditingCommittee(null)
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Committee
@@ -249,15 +249,15 @@ export default function CommitteesSection({
       {/* Filters */}
       <div className="flex flex-wrap gap-4">
         <div className="flex flex-wrap gap-2">
-          <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 self-center">Status:</span>
+          <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 self-center">Status:</span>
           {(['ALL', 'active', 'inactive', 'dissolved'] as const).map((status) => (
             <button
               key={status}
               onClick={() => setFilterStatus(status)}
               className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 filterStatus === status
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600'
               }`}
             >
               {status === 'ALL' ? 'All' : status.charAt(0).toUpperCase() + status.slice(1)}
@@ -265,15 +265,15 @@ export default function CommitteesSection({
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
-          <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 self-center">Type:</span>
+          <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 self-center">Type:</span>
           {(['ALL', 'standing', 'ad_hoc', 'advisory', 'subcommittee'] as const).map((type) => (
             <button
               key={type}
               onClick={() => setFilterType(type)}
               className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 filterType === type
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600'
               }`}
             >
               {type === 'ALL' ? 'All' : type.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
@@ -294,8 +294,8 @@ export default function CommitteesSection({
       <div className="space-y-4">
         {filteredCommittees.length === 0 ? (
           <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-            <Users className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <Users className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               No committees found matching your filters
             </p>
           </div>
@@ -309,7 +309,7 @@ export default function CommitteesSection({
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2 flex-wrap">
-                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                         {committee.name}
                       </h3>
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(committee.status)}`}>
@@ -323,12 +323,12 @@ export default function CommitteesSection({
                     </div>
 
                     {committee.description && (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mb-3">
                         {committee.description}
                       </p>
                     )}
 
-                    <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {committee.chair_name && (
                         <div className="flex items-center gap-2">
                           <Users className="w-4 h-4" />
@@ -352,7 +352,7 @@ export default function CommitteesSection({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setExpandedCommittee(expandedCommittee === committee.id ? null : committee.id)}
-                      className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
+                      className="flex items-center gap-1 px-3 py-1 text-sm bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
                     >
                       {expandedCommittee === committee.id ? 'Hide' : 'Members'}
                       <ChevronRight className={`w-4 h-4 transition-transform ${expandedCommittee === committee.id ? 'rotate-90' : ''}`} />
@@ -365,7 +365,7 @@ export default function CommitteesSection({
                           className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                           aria-label={`Edit committee ${committee.name}`}
                         >
-                          <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                          <Edit2 className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                         </button>
                         {committee.status === 'active' && (
                           <button
@@ -393,13 +393,13 @@ export default function CommitteesSection({
 
               {/* Expanded Members Section */}
               {expandedCommittee === committee.id && (
-                <div className="border-t border-earth-200 dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/30 p-4">
+                <div className="border-t border-earth-200 dark:border-earth-700 bg-brand-cream/30 dark:bg-earth-900/30 p-4">
                   <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Committee Members</h4>
+                    <h4 className="font-medium text-brand-dark dark:text-brand-cream">Committee Members</h4>
                     {isAdmin && committee.status === 'active' && (
                       <button
                         onClick={() => toast.success(t('components.board.committeesSection.memberManagementComingSoon'))}
-                        className="flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80"
+                        className="flex items-center gap-1 text-sm text-brand-accent hover:text-brand-accent/80"
                       >
                         <UserPlus className="w-4 h-4" />
                         Add Member
@@ -414,7 +414,7 @@ export default function CommitteesSection({
                           className="flex items-center justify-between p-3 bg-white dark:bg-earth-800 rounded-lg"
                         >
                           <div className="flex items-center gap-3">
-                            <span className="text-lsc-dark dark:text-lsc-cream font-medium">
+                            <span className="text-brand-dark dark:text-brand-cream font-medium">
                               {member.board_member_name || `Member #${member.board_member_id}`}
                             </span>
                             {member.role && (
@@ -423,14 +423,14 @@ export default function CommitteesSection({
                               </span>
                             )}
                           </div>
-                          <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <div className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                             Since {new Date(member.appointed_date).toLocaleDateString()}
                           </div>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 text-center py-4">
+                    <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 text-center py-4">
                       No active members in this committee
                     </p>
                   )}

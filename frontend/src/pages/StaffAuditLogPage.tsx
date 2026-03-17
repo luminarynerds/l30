@@ -145,7 +145,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -160,10 +160,10 @@ export default function StaffAuditLogPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Staff Activity Audit
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 View staff actions across the system and when they occurred
               </p>
             </div>
@@ -172,8 +172,8 @@ export default function StaffAuditLogPage(): React.ReactElement {
                 onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
                   showFilters
-                    ? "bg-lsc-orange text-white"
-                    : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
+                    ? "bg-brand-accent text-white"
+                    : "text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20"
                 }`}
               >
                 <Filter className="w-4 h-4" />
@@ -181,7 +181,7 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </button>
               <button
                 onClick={fetchLogs}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
@@ -191,32 +191,32 @@ export default function StaffAuditLogPage(): React.ReactElement {
 
           {/* Filters */}
           {showFilters && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Staff Member (Email)
                   </label>
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
                     <input
                       type="text"
                       value={staffEmail}
                       onChange={(e) => setStaffEmail(e.target.value)}
                       placeholder={t('staffAuditLog.searchByStaffEmail')}
                       aria-label={t('staffAuditLog.searchByStaffEmail2')}
-                      className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full pl-10 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Action
                   </label>
                   <select
                     value={action}
                     onChange={(e) => setAction(e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   >
                     <option value="">All Actions</option>
                     {STAFF_AUDIT_ACTIONS.map((a) => (
@@ -227,38 +227,38 @@ export default function StaffAuditLogPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Start Date
                   </label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     End Date
                   </label>
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               </div>
               <div className="flex justify-end gap-3 mt-4">
                 <button
                   onClick={clearFilters}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                 >
                   Clear Filters
                 </button>
                 <button
                   onClick={handleSearch}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
                 >
                   <Search className="w-4 h-4" />
                   Search
@@ -269,24 +269,24 @@ export default function StaffAuditLogPage(): React.ReactElement {
 
           {/* Results summary */}
           <div className="flex items-center justify-between">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               Showing {logs.length} of {total} audit log entries
             </p>
           </div>
 
           {/* Logs table */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
               </div>
             ) : logs.length === 0 ? (
               <div className="p-8 text-center">
-                <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                <FileText className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                   No Audit Logs Found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   No staff activity found matching your filters.
                 </p>
               </div>
@@ -294,12 +294,12 @@ export default function StaffAuditLogPage(): React.ReactElement {
               /* Virtualized table for large datasets */
               <div className="overflow-x-auto">
                 {/* Fixed header */}
-                <div className="grid grid-cols-5 bg-lsc-cream dark:bg-earth-700 sticky top-0 z-10">
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Time</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Staff Member</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Action</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">Target User</div>
-                  <div className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">IP Address</div>
+                <div className="grid grid-cols-5 bg-brand-cream dark:bg-earth-700 sticky top-0 z-10">
+                  <div className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">Time</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">Staff Member</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">Action</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">Target User</div>
+                  <div className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">IP Address</div>
                 </div>
                 {/* Virtualized rows */}
                 <div
@@ -331,29 +331,29 @@ export default function StaffAuditLogPage(): React.ReactElement {
                             height: `${virtualRow.size}px`,
                             transform: `translateY(${virtualRow.start}px)`,
                           }}
-                          className="grid grid-cols-5 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors border-b border-lsc-border dark:border-earth-700"
+                          className="grid grid-cols-5 hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 cursor-pointer transition-colors border-b border-brand-border dark:border-earth-700"
                         >
-                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
-                            <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
+                            <Clock className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
                             {formatDate(log.created_at)}
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
-                            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
-                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                            <User className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
+                            <span className="text-sm text-brand-dark dark:text-brand-cream truncate">
                               {log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}
                             </span>
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2">
-                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light">
                               {getStaffActionLabel(log.action)}
                             </span>
                           </div>
                           <div className="px-4 py-3 whitespace-nowrap flex items-center">
-                            <span className="text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                            <span className="text-sm text-brand-dark dark:text-brand-cream truncate">
                               {log.target_user_email || (log.target_user_id ? `User #${log.target_user_id}` : "N/A")}
                             </span>
                           </div>
-                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <div className="px-4 py-3 whitespace-nowrap flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             <Globe className="w-4 h-4" />
                             {log.ip_address || "Unknown"}
                           </div>
@@ -367,60 +367,60 @@ export default function StaffAuditLogPage(): React.ReactElement {
               /* Standard table for small datasets */
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-lsc-cream dark:bg-earth-700">
+                  <thead className="bg-brand-cream dark:bg-earth-700">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                         Time
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                         Staff Member
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                         Action
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                         Target User
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                         IP Address
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                     {logs.map((log) => (
                       <tr
                         key={log.id}
                         onClick={() => handleSelectLog(log)}
-                        className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 cursor-pointer transition-colors"
+                        className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 cursor-pointer transition-colors"
                       >
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
-                            <Clock className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                          <div className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
+                            <Clock className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
                             {formatDate(log.created_at)}
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
-                            <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                            <User className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
+                            <span className="text-sm text-brand-dark dark:text-brand-cream">
                               {log.admin_email || `Staff #${log.admin_id ?? "Unknown"}`}
                             </span>
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+                            <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light">
                               {getStaffActionLabel(log.action)}
                             </span>
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                          <span className="text-sm text-brand-dark dark:text-brand-cream">
                             {log.target_user_email || (log.target_user_id ? `User #${log.target_user_id}` : "N/A")}
                           </span>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             <Globe className="w-4 h-4" />
                             {log.ip_address || "Unknown"}
                           </div>
@@ -434,22 +434,22 @@ export default function StaffAuditLogPage(): React.ReactElement {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="flex items-center justify-between px-4 py-3 border-t border-brand-border dark:border-earth-700">
+                <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   Page {page} of {totalPages}
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setPage(Math.max(1, page - 1))}
                     disabled={page === 1}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                     disabled={page === totalPages}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -461,14 +461,14 @@ export default function StaffAuditLogPage(): React.ReactElement {
       {/* Log Detail Modal */}
       {selectedLog && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                 Staff Activity Details
               </h3>
               <button
                 onClick={handleCloseModal}
-                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -476,45 +476,45 @@ export default function StaffAuditLogPage(): React.ReactElement {
             <div className="p-4 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Log ID</p>
-                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{selectedLog.id}</p>
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 uppercase">Log ID</p>
+                  <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">{selectedLog.id}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Timestamp</p>
-                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 uppercase">Timestamp</p>
+                  <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                     {formatDate(selectedLog.created_at)}
                   </p>
                 </div>
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Staff Member</p>
+                <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 uppercase">Staff Member</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <User className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  <User className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">
                     {selectedLog.admin_email || "Unknown"}
                   </span>
-                  <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                     (ID: {selectedLog.admin_id ?? "N/A"})
                   </span>
                 </div>
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Action</p>
+                <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 uppercase">Action</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+                  <span className="inline-block px-3 py-1 text-sm font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light">
                     {getStaffActionLabel(selectedLog.action)}
                   </span>
                 </div>
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Target User</p>
-                <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">
+                <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 uppercase">Target User</p>
+                <p className="text-sm text-brand-dark dark:text-brand-cream mt-1">
                   {selectedLog.target_user_email || "N/A"}
                   {selectedLog.target_user_id && (
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <span className="text-brand-dark/70 dark:text-brand-cream/70">
                       {" "}(ID: {selectedLog.target_user_id})
                     </span>
                   )}
@@ -522,20 +522,20 @@ export default function StaffAuditLogPage(): React.ReactElement {
               </div>
 
               <div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">IP Address</p>
+                <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 uppercase">IP Address</p>
                 <div className="flex items-center gap-2 mt-1">
-                  <Globe className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  <Globe className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">
                     {selectedLog.ip_address || "Not recorded"}
                   </span>
                 </div>
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-between items-center">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-between items-center">
               <div />
               <button
                 onClick={handleCloseModal}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
               >
                 Close
               </button>

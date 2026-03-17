@@ -97,7 +97,7 @@ describe('LanguageSwitcher', () => {
     })
 
     // Verify language was changed (localStorage should be set)
-    expect(localStorage.getItem('lsc-language-preference')).toBe('es')
+    expect(localStorage.getItem('l30-language-preference')).toBe('es')
 
     // Verify document lang was updated
     expect(document.documentElement.lang).toBe('es')
@@ -124,7 +124,7 @@ describe('LanguageSwitcher', () => {
     })
 
     // Verify language was changed
-    expect(localStorage.getItem('lsc-language-preference')).toBe('fr')
+    expect(localStorage.getItem('l30-language-preference')).toBe('fr')
     expect(document.documentElement.lang).toBe('fr')
   })
 
@@ -176,7 +176,7 @@ describe('LanguageSwitcher', () => {
     })
 
     // Verify localStorage was updated
-    expect(localStorage.getItem('lsc-language-preference')).toBe('es')
+    expect(localStorage.getItem('l30-language-preference')).toBe('es')
   })
 
   it('does not reload page when changing language', async () => {
@@ -201,7 +201,7 @@ describe('LanguageSwitcher', () => {
 
     // If language changed without reload, this should succeed
     // (page reload would clear everything and cause test to fail)
-    expect(localStorage.getItem('lsc-language-preference')).toBe('es')
+    expect(localStorage.getItem('l30-language-preference')).toBe('es')
     expect(document.documentElement.lang).toBe('es')
   })
 

@@ -349,7 +349,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -363,17 +363,17 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Patron Segmentation
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Manage patron tags and groups for targeted communication
               </p>
             </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => viewMode === "tags" ? fetchTags() : fetchGroups()}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
@@ -388,7 +388,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                     setModalType("group")
                   }
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 New {viewMode === "tags" ? "Tag" : "Group"}
@@ -397,13 +397,13 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           </div>
 
           {/* View toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             <button
               onClick={() => setViewMode("tags")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 viewMode === "tags"
-                  ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                  : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               }`}
             >
               <Tags className="w-4 h-4" />
@@ -413,8 +413,8 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
               onClick={() => setViewMode("groups")}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 viewMode === "groups"
-                  ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                  : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               }`}
             >
               <Users className="w-4 h-4" />
@@ -425,21 +425,21 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           {/* Search and filters */}
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex-1 min-w-[200px] max-w-md relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
               <input
                 type="text"
                 placeholder={`Search ${viewMode}...`}
                 value={viewMode === "tags" ? tagSearch : groupSearch}
                 onChange={(e) => viewMode === "tags" ? setTagSearch(e.target.value) : setGroupSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
-            <label className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <label className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
               <input
                 type="checkbox"
                 checked={viewMode === "tags" ? includeInactiveTags : includeInactiveGroups}
                 onChange={(e) => viewMode === "tags" ? setIncludeInactiveTags(e.target.checked) : setIncludeInactiveGroups(e.target.checked)}
-                className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
               />
               Show inactive
             </label>
@@ -448,14 +448,14 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
           {/* Content */}
           {viewMode === "tags" ? (
             // Tags view
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               {tags.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Tags className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  <Tags className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                  <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                     No Tags Found
                   </h3>
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                     Create tags to categorize and segment patrons
                   </p>
                   <button
@@ -463,18 +463,18 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                       resetTagForm()
                       setModalType("tag")
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
                   >
                     <Plus className="w-4 h-4" />
                     Create Tag
                   </button>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {tags.map((tag) => (
                     <div
                       key={tag.id}
-                      className="p-4 flex items-center justify-between hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors"
+                      className="p-4 flex items-center justify-between hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors"
                     >
                       <div className="flex items-center gap-4">
                         <span className={`px-3 py-1 rounded-full text-sm font-medium ${getTagColorClasses(tag.color)}`}>
@@ -482,11 +482,11 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                         </span>
                         <div>
                           {tag.description && (
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                               {tag.description}
                             </p>
                           )}
-                          <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                          <div className="flex items-center gap-3 text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                             <span>{tag.patron_count} patrons</span>
                             {!tag.is_active && (
                               <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-earth-600 dark:text-earth-300">
@@ -494,7 +494,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                               </span>
                             )}
                             {!tag.is_custom && (
-                              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 rounded text-lsc-orange dark:text-lsc-orange-light">
+                              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 rounded text-brand-accent dark:text-brand-accent-light">
                                 System
                               </span>
                             )}
@@ -504,7 +504,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => openEditTag(tag)}
-                          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                          className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                           title="Edit tag"
                         >
                           <Edit3 className="w-4 h-4" />
@@ -515,7 +515,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                               setDeletingItem({ type: "tag", id: tag.id, name: tag.name })
                               setShowDeleteConfirm(true)
                             }}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                            className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                             title="Delete tag"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -531,16 +531,16 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
             // Groups view
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Groups list */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     Patron Groups ({groups.length})
                   </h3>
                 </div>
                 {groups.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Users className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                    <Users className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                       No groups found
                     </p>
                     <button
@@ -548,26 +548,26 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                         resetGroupForm()
                         setModalType("group")
                       }}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       Create Group
                     </button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700 max-h-[600px] overflow-auto">
+                  <div className="divide-y divide-brand-border dark:divide-earth-700 max-h-[600px] overflow-auto">
                     {groups.map((group) => (
                       <button
                         key={group.id}
                         onClick={() => handleViewGroup(group.id)}
-                        className={`w-full p-4 text-left hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors ${
-                          selectedGroup?.id === group.id ? "bg-lsc-cream dark:bg-lsc-brown/30" : ""
+                        className={`w-full p-4 text-left hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors ${
+                          selectedGroup?.id === group.id ? "bg-brand-cream dark:bg-brand-surface/30" : ""
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                              <span className="font-medium text-brand-dark dark:text-brand-cream">
                                 {group.name}
                               </span>
                               {!group.is_active && (
@@ -576,11 +576,11 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                                 </span>
                               )}
                             </div>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                               {group.member_count} members
                             </p>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                          <ChevronRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
                         </div>
                       </button>
                     ))}
@@ -589,32 +589,32 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
               </div>
 
               {/* Group detail */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 {selectedGroup ? (
                   <>
-                    <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+                    <div className="p-4 border-b border-brand-border dark:border-earth-700">
                       <div className="flex items-center justify-between">
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                           {selectedGroup.name}
                         </h3>
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => openEditGroup(selectedGroup)}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                            className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                             title="Edit group"
                           >
                             <Edit3 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => setModalType("message")}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                            className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                             title="Send message"
                           >
                             <Mail className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleExportGroup(selectedGroup.id)}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                            className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                             title="Export members"
                           >
                             <Download className="w-4 h-4" />
@@ -624,7 +624,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                               setDeletingItem({ type: "group", id: selectedGroup.id, name: selectedGroup.name })
                               setShowDeleteConfirm(true)
                             }}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                            className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                             title="Delete group"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -632,7 +632,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                         </div>
                       </div>
                       {selectedGroup.description && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-2">
                           {selectedGroup.description}
                         </p>
                       )}
@@ -640,28 +640,28 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
 
                     {/* Group stats */}
                     {groupStats && (
-                      <div className="grid grid-cols-2 gap-4 p-4 bg-lsc-cream/50 dark:bg-lsc-brown/20">
+                      <div className="grid grid-cols-2 gap-4 p-4 bg-brand-cream/50 dark:bg-brand-surface/20">
                         <div>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Members</p>
-                          <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Members</p>
+                          <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                             {groupStats.member_count}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</p>
-                          <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Active Checkouts</p>
+                          <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                             {groupStats.active_checkouts}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Total Checkouts</p>
-                          <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Total Checkouts</p>
+                          <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                             {groupStats.total_checkouts}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Unpaid Fines</p>
-                          <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Unpaid Fines</p>
+                          <p className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                             ${groupStats.unpaid_fines}
                           </p>
                         </div>
@@ -670,25 +670,25 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
 
                     {/* Members list */}
                     <div className="p-4">
-                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+                      <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-3">
                         Members ({selectedGroup.members.length})
                       </h4>
                       <div className="space-y-2 max-h-[300px] overflow-auto">
                         {selectedGroup.members.map((member) => (
                           <div
                             key={member.id}
-                            className="flex items-center justify-between p-2 rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/20"
+                            className="flex items-center justify-between p-2 rounded-lg bg-brand-cream/50 dark:bg-brand-surface/20"
                           >
                             <div>
-                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                              <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                                 {member.patron_name}
                               </p>
-                              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                                 {member.patron_email}
                               </p>
                             </div>
                             {member.role && (
-                              <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                              <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded">
                                 {member.role}
                               </span>
                             )}
@@ -699,8 +699,8 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   </>
                 ) : (
                   <div className="p-8 text-center">
-                    <Eye className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <Eye className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80">
                       Select a group to view details
                     </p>
                   </div>
@@ -711,9 +711,9 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       {/* Tag Modal */}
       {modalType === "tag" && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                 {isEditing ? "Edit Tag" : "Create Tag"}
               </h3>
               <button
@@ -721,14 +721,14 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   setModalType(null)
                   resetTagForm()
                 }}
-                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -736,11 +736,11 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   value={tagForm.name}
                   onChange={(e) => setTagForm({ ...tagForm, name: e.target.value })}
                   placeholder="e.g., VIP Patron"
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Color
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -749,7 +749,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                       key={color.value}
                       onClick={() => setTagForm({ ...tagForm, color: color.value })}
                       className={`w-8 h-8 rounded-full ${color.classes} ${
-                        tagForm.color === color.value ? "ring-2 ring-offset-2 ring-lsc-orange" : ""
+                        tagForm.color === color.value ? "ring-2 ring-offset-2 ring-brand-accent" : ""
                       }`}
                       title={color.label}
                     />
@@ -757,7 +757,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Description
                 </label>
                 <textarea
@@ -765,7 +765,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   onChange={(e) => setTagForm({ ...tagForm, description: e.target.value })}
                   placeholder="Optional description..."
                   rows={2}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               {isEditing && (
@@ -775,28 +775,28 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                     id="tag-active"
                     checked={tagForm.is_active}
                     onChange={(e) => setTagForm({ ...tagForm, is_active: e.target.checked })}
-                    className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                    className="rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
                   />
-                  <label htmlFor="tag-active" className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  <label htmlFor="tag-active" className="text-sm text-brand-dark dark:text-brand-cream">
                     Active
                   </label>
                 </div>
               )}
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => {
                   setModalType(null)
                   resetTagForm()
                 }}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveTag}
                 disabled={isSaving || !tagForm.name.trim()}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors disabled:opacity-50"
               >
                 {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 <Save className="w-4 h-4" />
@@ -810,9 +810,9 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       {/* Group Modal */}
       {modalType === "group" && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                 {isEditing ? "Edit Group" : "Create Group"}
               </h3>
               <button
@@ -820,14 +820,14 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   setModalType(null)
                   resetGroupForm()
                 }}
-                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Name <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -835,11 +835,11 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   value={groupForm.name}
                   onChange={(e) => setGroupForm({ ...groupForm, name: e.target.value })}
                   placeholder="e.g., Book Club Members"
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Description
                 </label>
                 <textarea
@@ -847,11 +847,11 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   onChange={(e) => setGroupForm({ ...groupForm, description: e.target.value })}
                   placeholder="Optional description..."
                   rows={2}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Max Members (optional)
                 </label>
                 <input
@@ -860,7 +860,7 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   onChange={(e) => setGroupForm({ ...groupForm, max_members: e.target.value ? parseInt(e.target.value) : null })}
                   placeholder={t('staffPatronSegmentation.leaveEmptyForUnlimited')}
                   min={1}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -869,9 +869,9 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   id="group-self-join"
                   checked={groupForm.allow_self_join}
                   onChange={(e) => setGroupForm({ ...groupForm, allow_self_join: e.target.checked })}
-                  className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                  className="rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
                 />
-                <label htmlFor="group-self-join" className="text-sm text-lsc-dark dark:text-lsc-cream">
+                <label htmlFor="group-self-join" className="text-sm text-brand-dark dark:text-brand-cream">
                   Allow patrons to join themselves
                 </label>
               </div>
@@ -882,28 +882,28 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                     id="group-active"
                     checked={groupForm.is_active}
                     onChange={(e) => setGroupForm({ ...groupForm, is_active: e.target.checked })}
-                    className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                    className="rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
                   />
-                  <label htmlFor="group-active" className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  <label htmlFor="group-active" className="text-sm text-brand-dark dark:text-brand-cream">
                     Active
                   </label>
                 </div>
               )}
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => {
                   setModalType(null)
                   resetGroupForm()
                 }}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSaveGroup}
                 disabled={isSaving || !groupForm.name.trim()}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors disabled:opacity-50"
               >
                 {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 <Save className="w-4 h-4" />
@@ -917,9 +917,9 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       {/* Message Modal */}
       {modalType === "message" && selectedGroup && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                 Send Message to {selectedGroup.name}
               </h3>
               <button
@@ -927,17 +927,17 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   setModalType(null)
                   setMessageForm({ subject: "", message: "" })
                 }}
-                className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="p-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-4 space-y-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 This message will be sent to {selectedGroup.member_count} members.
               </p>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Subject <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -945,11 +945,11 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   value={messageForm.subject}
                   onChange={(e) => setMessageForm({ ...messageForm, subject: e.target.value })}
                   placeholder="Message subject..."
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Message <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -957,24 +957,24 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
                   onChange={(e) => setMessageForm({ ...messageForm, message: e.target.value })}
                   placeholder="Your message..."
                   rows={5}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => {
                   setModalType(null)
                   setMessageForm({ subject: "", message: "" })
                 }}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSendMessage}
                 disabled={isSaving || !messageForm.subject.trim() || !messageForm.message.trim()}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors disabled:opacity-50"
               >
                 {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 <Mail className="w-4 h-4" />
@@ -988,9 +988,9 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && deletingItem && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                 Delete {deletingItem.type === "tag" ? "Tag" : "Group"}
               </h3>
             </div>
@@ -998,22 +998,22 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
               <div className="flex items-start gap-3">
                 <AlertTriangle className="w-6 h-6 text-red-500 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-brand-dark dark:text-brand-cream">
                     Are you sure you want to delete "{deletingItem.name}"?
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                     This action cannot be undone.
                   </p>
                 </div>
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => {
                   setShowDeleteConfirm(false)
                   setDeletingItem(null)
                 }}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
               >
                 Cancel
               </button>

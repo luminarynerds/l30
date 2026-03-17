@@ -26,10 +26,10 @@ import { useTranslation } from '@/i18n'
 type TabId = 'resources' | 'classes' | 'help'
 
 const sectionIconMap: Record<string, React.ReactNode> = {
-  'Internet & WiFi': <Wifi aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-  'Devices': <Laptop aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-  'Learning': <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
-  'Printing & Scanning': <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+  'Internet & WiFi': <Wifi aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
+  'Devices': <Laptop aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
+  'Learning': <BookOpen aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
+  'Printing & Scanning': <Printer aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
 }
 
 const categories = [
@@ -116,22 +116,22 @@ export default function TechSupportPage(): React.ReactElement {
         )}
         {/* Interactive Guides CTA */}
         <Link to="/guides" className="block mb-8">
-          <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/40 dark:border-lsc-orange/30 rounded-xl p-6 hover:border-lsc-orange/60 dark:hover:border-lsc-orange/50 transition-colors">
+          <div className="bg-gradient-to-r from-brand-accent/10 to-brand-accent/5 dark:from-brand-accent/20 dark:to-brand-accent/10 border-2 border-brand-accent/40 dark:border-brand-accent/30 rounded-xl p-6 hover:border-brand-accent/60 dark:hover:border-brand-accent/50 transition-colors">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                <h2 className="text-xl font-semibold text-brand-dark dark:text-earth-50 mb-2">
                   Self-Service Tech Guides
                 </h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                   Need help with password resets, WiFi, printing, or email? Try our interactive step-by-step guides first-most problems can be solved in 10-15 minutes without waiting for staff help.
                 </p>
-                <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light font-medium">
+                <div className="flex items-center gap-2 text-brand-accent dark:text-brand-accent-light font-medium">
                   Browse All Guides
                   <ArrowRight aria-hidden="true" className="w-4 h-4" />
                 </div>
               </div>
-              <div className="p-3 bg-lsc-orange/20 dark:bg-lsc-orange/30 rounded-xl flex-shrink-0">
-                <HelpCircle aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <div className="p-3 bg-brand-accent/20 dark:bg-brand-accent/30 rounded-xl flex-shrink-0">
+                <HelpCircle aria-hidden="true" className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
               </div>
             </div>
           </div>
@@ -142,10 +142,10 @@ export default function TechSupportPage(): React.ReactElement {
           <div className="bg-gradient-to-r from-sage-100/50 to-sage-50/30 dark:from-sage-900/20 dark:to-sage-800/10 border-2 border-sage-300/40 dark:border-sage-700/30 rounded-xl p-6 hover:border-sage-400/60 dark:hover:border-sage-600/50 transition-colors">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                <h2 className="text-xl font-semibold text-brand-dark dark:text-earth-50 mb-2">
                   Bankruptcy Filing Search
                 </h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                   Search recent federal bankruptcy filings for free. Powered by CourtListener and the RECAP Archive.
                 </p>
                 <div className="flex items-center gap-2 text-sage-700 dark:text-sage-400 font-medium">
@@ -161,10 +161,10 @@ export default function TechSupportPage(): React.ReactElement {
         </Link>
 
         {/* Quick Access */}
-        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
+        <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light dark:text-brand-cream/70" />
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
               Quick Access to Tech Resources
             </h2>
           </div>
@@ -172,11 +172,11 @@ export default function TechSupportPage(): React.ReactElement {
             {quickAccessSections.map((section) => (
               <div
                 key={section.title}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex items-center gap-2 mb-3">
                   {sectionIconMap[section.title]}
-                  <h3 className="font-medium text-lsc-dark dark:text-earth-50">{section.title}</h3>
+                  <h3 className="font-medium text-brand-dark dark:text-earth-50">{section.title}</h3>
                 </div>
                 <ul className="space-y-2">
                   {(section.links || []).map((link) => (
@@ -185,7 +185,7 @@ export default function TechSupportPage(): React.ReactElement {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                        className="text-sm text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:hover:text-brand-accent flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -199,7 +199,7 @@ export default function TechSupportPage(): React.ReactElement {
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
+        <div className="border-b border-brand-border dark:border-earth-700 mb-6">
           <nav className="flex gap-6" role="tablist" aria-label="Tech support sections">
             {tabs.map((tab) => (
               <button
@@ -211,8 +211,8 @@ export default function TechSupportPage(): React.ReactElement {
                 aria-controls={`tabpanel-${tab.id}`}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    ? 'border-earth-600 text-brand-accent dark:text-brand-accent-light'
+                    : 'border-transparent text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-border'
                 }`}
               >
                 {tab.icon}
@@ -226,16 +226,16 @@ export default function TechSupportPage(): React.ReactElement {
         {activeTab === 'resources' && (
           <div id="tabpanel-resources" role="tabpanel" aria-labelledby="tab-resources">
             {/* Search */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
                   <input
                     type="text"
                     placeholder="Search tech resources..." aria-label="Search tech resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               </div>
@@ -249,8 +249,8 @@ export default function TechSupportPage(): React.ReactElement {
                   onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
                     activeCategory === cat.id
-                      ? 'bg-lsc-orange text-white border-earth-600'
-                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
+                      ? 'bg-brand-accent text-white border-earth-600'
+                      : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream/80 border-brand-border dark:border-earth-700 hover:border-earth-400'
                   }`}
                 >
                   {cat.icon}
@@ -260,12 +260,12 @@ export default function TechSupportPage(): React.ReactElement {
             </div>
 
             {/* Computer Lab Info */}
-            <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Public Computer Lab</h3>
-              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm mb-4">
+            <div className="bg-brand-cream dark:bg-earth-800/20 border border-brand-border dark:border-earth-700 rounded-xl p-6 mb-8">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">Public Computer Lab</h3>
+              <p className="text-brand-accent dark:text-brand-accent-light text-sm mb-4">
                 Free computer and internet access available during library hours. Sessions are limited to 2 hours when others are waiting.
               </p>
-              <div className="flex flex-wrap gap-4 text-sm text-lsc-orange dark:text-lsc-orange-light">
+              <div className="flex flex-wrap gap-4 text-sm text-brand-accent dark:text-brand-accent-light">
                 <span className="flex items-center gap-1">
                   <Monitor aria-hidden="true" className="w-4 h-4" /> 12 computers available
                 </span>
@@ -284,11 +284,11 @@ export default function TechSupportPage(): React.ReactElement {
                   <a
                     key={resource.title}
                     href={resource.href}
-                    className="block bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 hover:border-lsc-orange/40 transition-colors"
+                    className="block bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-5 hover:border-brand-accent/40 transition-colors"
                   >
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{resource.title}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{resource.description}</p>
-                    <div className="flex items-center justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <h3 className="text-lg font-semibold text-brand-dark dark:text-earth-50 mb-2">{resource.title}</h3>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">{resource.description}</p>
+                    <div className="flex items-center justify-between text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       <span>{resource.format}</span>
                       <span>{resource.duration}</span>
                     </div>
@@ -297,11 +297,11 @@ export default function TechSupportPage(): React.ReactElement {
               </div>
             ) : (
               <div className="text-center py-16">
-                <Monitor aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-                <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+                <Monitor aria-hidden="true" className="w-16 h-16 mx-auto text-brand-border dark:text-brand-cream/70 mb-4" />
+                <h3 className="text-lg font-medium text-brand-dark dark:text-earth-50 mb-2">
                   No tech resources found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   Try adjusting your search or filters, or check back soon for new resources.
                 </p>
               </div>
@@ -311,8 +311,8 @@ export default function TechSupportPage(): React.ReactElement {
 
         {activeTab === 'classes' && (
           <div id="tabpanel-classes" role="tabpanel" aria-labelledby="tab-classes" className="space-y-4">
-            <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 mb-6">
-              <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
+            <div className="bg-brand-cream dark:bg-brand-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 mb-6">
+              <p className="text-sm text-brand-dark dark:text-brand-accent-light/50">
                 <strong>{t('techSupport.allClassesAreFree')}</strong> Registration is recommended but not required. Drop-ins welcome if space is available.
               </p>
             </div>
@@ -320,22 +320,22 @@ export default function TechSupportPage(): React.ReactElement {
             {upcomingClasses.map((cls) => (
               <div
                 key={cls.title}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{cls.title}</h3>
+                      <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50">{cls.title}</h3>
                       <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                         cls.level === 'Beginner'
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                          : 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                          : 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
                       }`}>
                         {cls.level}
                       </span>
                     </div>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{cls.description}</p>
-                    <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-3">{cls.description}</p>
+                    <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       <span className="flex items-center gap-1">
                         <Calendar aria-hidden="true" className="w-4 h-4" />
                         {cls.date}
@@ -350,7 +350,7 @@ export default function TechSupportPage(): React.ReactElement {
                       </span>
                     </div>
                   </div>
-                  <button className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap">
+                  <button className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl text-sm font-medium transition-colors whitespace-nowrap">
                     Register
                   </button>
                 </div>
@@ -364,14 +364,14 @@ export default function TechSupportPage(): React.ReactElement {
             {techHelpOptions.map((option) => (
               <div
                 key={option.title}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 text-center"
               >
-                <div className="inline-flex p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl mb-4">
-                  <div className="text-lsc-orange dark:text-lsc-orange-light">{helpOptionIconMap[option.title]}</div>
+                <div className="inline-flex p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl mb-4">
+                  <div className="text-brand-accent dark:text-brand-accent-light">{helpOptionIconMap[option.title]}</div>
                 </div>
-                <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{option.title}</h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{option.description}</p>
-                <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
+                <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50 mb-2">{option.title}</h3>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">{option.description}</p>
+                <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70 space-y-1">
                   <p className="flex items-center justify-center gap-2">
                     <Clock aria-hidden="true" className="w-4 h-4" />
                     {option.schedule}
@@ -389,7 +389,7 @@ export default function TechSupportPage(): React.ReactElement {
                     </p>
                   )}
                 </div>
-                <button className="mt-4 w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl text-sm font-medium transition-colors">
+                <button className="mt-4 w-full px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl text-sm font-medium transition-colors">
                   {option.title === 'Tech Appointments' ? 'Book Appointment' : 'Learn More'}
                 </button>
               </div>

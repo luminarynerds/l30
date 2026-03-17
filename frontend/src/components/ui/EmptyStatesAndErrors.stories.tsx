@@ -24,7 +24,7 @@ const emptyStateMeta: Meta<typeof EmptyState> = {
     docs: {
       description: {
         component: `
-A reusable component for displaying empty states with the Little Schitt Creek brand voice.
+A reusable component for displaying empty states with the library's brand voice.
 
 **Brand Voice Principles:**
 - Warm & welcoming (not negative or failure-focused)
@@ -576,7 +576,7 @@ export const OfflineBanner: StoryObj<typeof OfflineIndicator> = {
     <div>
       <OfflineIndicator />
       <div className="p-8">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">
           Toggle your network connection in DevTools to see the offline indicator appear/disappear.
         </p>
       </div>

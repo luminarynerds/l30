@@ -57,7 +57,7 @@ export default function AccessibleFormField({
       {/* Label with required indicator */}
       <label
         htmlFor={id}
-        className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream"
+        className="block text-sm font-medium text-brand-dark dark:text-brand-cream"
       >
         {label}
         {required && (
@@ -75,7 +75,7 @@ export default function AccessibleFormField({
       {helpText && (
         <p
           id={helpTextId}
-          className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+          className="text-sm text-brand-dark/70 dark:text-brand-cream/70"
         >
           {helpText}
         </p>
@@ -125,14 +125,14 @@ export function AccessibleToggle({
       <div className="flex-1">
         <label
           htmlFor={id}
-          className="font-medium text-lsc-dark dark:text-lsc-cream cursor-pointer"
+          className="font-medium text-brand-dark dark:text-brand-cream cursor-pointer"
         >
           {label}
         </label>
         {description && (
           <p
             id={`${id}-description`}
-            className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1"
+            className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1"
           >
             {description}
           </p>
@@ -149,10 +149,10 @@ export function AccessibleToggle({
         className={`
           relative w-12 h-7 rounded-full motion-safe:transition-colors
           min-w-[48px] min-h-[44px] flex items-center
-          focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+          focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
           dark:focus:ring-offset-earth-800
           disabled:opacity-50 disabled:cursor-not-allowed
-          ${checked ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-600'}
+          ${checked ? 'bg-brand-accent' : 'bg-brand-border dark:bg-earth-600'}
         `}
       >
         <span
@@ -172,9 +172,9 @@ export function AccessibleToggle({
  * Consistent input styling classes
  */
 export const inputClasses = `
-  w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3
-  bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream
-  focus:ring-2 focus:ring-lsc-orange focus:border-transparent focus:outline-none
+  w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-3
+  bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream
+  focus:ring-2 focus:ring-brand-accent focus:border-transparent focus:outline-none
   disabled:opacity-50 disabled:cursor-not-allowed
   min-h-[44px]
 `.trim().replace(/\s+/g, ' ');
@@ -183,9 +183,9 @@ export const inputClasses = `
  * Consistent select styling classes
  */
 export const selectClasses = `
-  w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3
-  bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream
-  focus:ring-2 focus:ring-lsc-orange focus:border-transparent focus:outline-none
+  w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-3
+  bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream
+  focus:ring-2 focus:ring-brand-accent focus:border-transparent focus:outline-none
   disabled:opacity-50 disabled:cursor-not-allowed
   min-h-[44px] cursor-pointer
 `.trim().replace(/\s+/g, ' ');
@@ -194,9 +194,9 @@ export const selectClasses = `
  * Consistent textarea styling classes
  */
 export const textareaClasses = `
-  w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3
-  bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream
-  focus:ring-2 focus:ring-lsc-orange focus:border-transparent focus:outline-none
+  w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-3
+  bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream
+  focus:ring-2 focus:ring-brand-accent focus:border-transparent focus:outline-none
   disabled:opacity-50 disabled:cursor-not-allowed
   resize-y min-h-[100px]
 `.trim().replace(/\s+/g, ' ');

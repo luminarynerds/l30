@@ -412,12 +412,12 @@ Next steps might be:
 
   if (!selectedPath) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
         <div className="max-w-4xl mx-auto px-4 py-8">
           {/* Header */}
           <button
             onClick={() => window.history.back()}
-            className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-6"
+            className="flex items-center gap-2 text-brand-accent dark:text-brand-accent-light hover:underline mb-6"
           >
             <ChevronLeft className="w-4 h-4" />
             Back
@@ -425,14 +425,14 @@ Next steps might be:
 
           <div className="mb-8">
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-                <Wifi className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+                <Wifi className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" />
               </div>
               <div>
-                <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+                <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-earth-50">
                   WiFi Troubleshooting
                 </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                   Can't connect or connection keeps dropping? Start here.
                 </p>
               </div>
@@ -440,8 +440,8 @@ Next steps might be:
           </div>
 
           {/* Problem Selection */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-6">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 mb-8">
+            <h2 className="text-xl font-semibold text-brand-dark dark:text-earth-50 mb-6">
               What's your WiFi problem?
             </h2>
 
@@ -458,12 +458,12 @@ Next steps might be:
                     setSelectedPath(problem.key)
                     setCurrentStep(0)
                   }}
-                  className="w-full text-left p-4 rounded-xl border-2 border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700/50 transition-all group"
+                  className="w-full text-left p-4 rounded-xl border-2 border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent-light hover:bg-brand-cream dark:hover:bg-earth-700/50 transition-all group"
                 >
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{problem.emoji}</span>
                     <div>
-                      <p className="font-medium text-lsc-dark dark:text-earth-50 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light">
+                      <p className="font-medium text-brand-dark dark:text-earth-50 group-hover:text-brand-accent dark:group-hover:text-brand-accent-light">
                         {problem.label}
                       </p>
                     </div>
@@ -479,7 +479,7 @@ Next steps might be:
               <AlertCircle className="w-5 h-5" />
               Quick Fixes to Try First
             </h3>
-            <ul className="space-y-2 text-sm text-earth-800 dark:text-lsc-orange-light/80">
+            <ul className="space-y-2 text-sm text-earth-800 dark:text-brand-accent-light/80">
               <li>✓ Turn WiFi OFF and back ON (wait 10 seconds)</li>
               <li>✓ Restart your device completely</li>
               <li>✓ Move closer to the library's main area</li>
@@ -497,7 +497,7 @@ Next steps might be:
   const isLastStep = currentStep === path.steps.length - 1
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       <div className="max-w-3xl mx-auto px-4 py-8">
         {/* Header */}
         <button
@@ -505,50 +505,50 @@ Next steps might be:
             setSelectedPath(null)
             setCurrentStep(0)
           }}
-          className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline mb-6"
+          className="flex items-center gap-2 text-brand-accent dark:text-brand-accent-light hover:underline mb-6"
         >
           <ChevronLeft className="w-4 h-4" />
           Change problem
         </button>
 
         <div className="mb-6">
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-2">
+          <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-earth-50 mb-2">
             {path.name}
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             Step {currentStep + 1} of {path.steps.length}
           </p>
         </div>
 
         {/* Progress */}
-        <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-2 mb-8">
+        <div className="w-full bg-brand-border dark:bg-earth-700 rounded-full h-2 mb-8">
           <div
-            className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
+            className="bg-brand-accent h-2 rounded-full transition-all duration-300"
             style={{ width: `${((currentStep + 1) / path.steps.length) * 100}%` }}
           />
         </div>
 
         {/* Content */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 mb-8">
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 mb-8">
+          <h2 className="text-2xl font-semibold text-brand-dark dark:text-earth-50 mb-4">
             {step.title}
           </h2>
 
           <div className="prose dark:prose-invert max-w-none mb-6">
             {typeof step.content === 'string' ? (
-              <p className="text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{step.content}</p>
+              <p className="text-brand-dark dark:text-brand-cream whitespace-pre-wrap">{step.content}</p>
             ) : (
               step.content
             )}
           </div>
 
           {/* Solutions */}
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6">
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3">Try these solutions:</h3>
+          <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-4 mb-6">
+            <h3 className="font-semibold text-brand-dark dark:text-earth-50 mb-3">Try these solutions:</h3>
             <ul className="space-y-2">
               {step.solutions.map((solution, index) => (
-                <li key={index} className="text-sm text-lsc-dark dark:text-lsc-cream flex gap-2">
-                  <span className="text-lsc-orange">→</span>
+                <li key={index} className="text-sm text-brand-dark dark:text-brand-cream flex gap-2">
+                  <span className="text-brand-accent">→</span>
                   <span>{solution}</span>
                 </li>
               ))}
@@ -575,7 +575,7 @@ Next steps might be:
           <button
             onClick={() => setCurrentStep(currentStep - 1)}
             disabled={currentStep === 0}
-            className="px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-3 rounded-xl border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             ← Previous
           </button>
@@ -583,14 +583,14 @@ Next steps might be:
           <button
             onClick={() => setCurrentStep(currentStep + 1)}
             disabled={isLastStep}
-            className="px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="px-6 py-3 rounded-xl border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             Skip →
           </button>
 
           <button
             onClick={() => setCurrentStep(currentStep + 1)}
-            className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors"
+            className="px-6 py-3 rounded-xl bg-brand-accent hover:bg-brand-accent/90 text-white font-medium transition-colors"
           >
             {isLastStep ? 'Done!' : 'Next →'}
           </button>
@@ -598,11 +598,11 @@ Next steps might be:
 
         {/* Still Need Help */}
         {isLastStep && (
-          <div className="mt-8 bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 dark:border-lsc-orange/30 rounded-xl p-6 text-center">
-            <p className="text-lsc-dark dark:text-earth-50 mb-3">
+          <div className="mt-8 bg-brand-accent/10 dark:bg-brand-accent/20 border border-brand-accent/30 dark:border-brand-accent/30 rounded-xl p-6 text-center">
+            <p className="text-brand-dark dark:text-earth-50 mb-3">
               If the problem persists, ask library staff for help. We're here to support you!
             </p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               Tech Help Desk: Mon, Wed, Fri 2-4 PM • Reference Desk
             </p>
           </div>

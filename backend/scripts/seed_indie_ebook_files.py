@@ -25,7 +25,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app.core.database import AsyncSessionLocal
+from app.core.config import get_settings
 from app.models.indie_author import IndieAuthor, IndieEbook, EbookFormat
+
+settings = get_settings()
 
 
 # Upload directory (matches indie_ebook_service.py)
@@ -97,8 +100,8 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
             This memoir is not meant to be a grand tale. It's simply the story of one farmer,
             one family, and the piece of earth we've called home for three generations.
         """,
-        "Local History": """
-            The town of Bébé Memorial was founded in 1847 by a group of settlers who
+        "Local History": f"""
+            The town of {settings.library_city} was founded in 1847 by a group of settlers who
             saw potential in the verdant valley nestled between two ridges. What began as
             a handful of log cabins has grown into the thriving community we know today.
 
@@ -128,7 +131,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
 
     ---
 
-    [This is a sample ebook file generated for testing the Bébé Memorial Library
+    [This is a sample ebook file generated for testing the {settings.library_full_name}
     indie author lending system. In a production environment, this would contain the
     author's complete manuscript.]
 
@@ -136,7 +139,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
 
     About the Author:
 
-    {author_name} is a local author participating in the Bébé Memorial Library's
+    {author_name} is a local author participating in the {settings.library_full_name}'s
     Indie Author Program. This program supports independent authors by providing a
     platform for their work to reach library patrons.
 
@@ -145,7 +148,7 @@ def generate_sample_content(title: str, author_name: str, description: str, genr
     Copyright Notice:
 
     This work is protected under applicable copyright laws. It is made available through
-    the Bébé Memorial Library's controlled digital lending program, which allows
+    the {settings.library_full_name}'s controlled digital lending program, which allows
     patrons to borrow digital copies for personal use.
 
     Thank you for supporting independent authors!

@@ -1,5 +1,5 @@
 """
-Shelf reading models for Bébé Memorial Library.
+Shelf reading models.
 
 Shelf reading is the process of verifying that items on library shelves
 are in correct call number order. This module provides:

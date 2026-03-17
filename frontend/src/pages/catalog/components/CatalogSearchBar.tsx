@@ -40,11 +40,11 @@ export default function CatalogSearchBar({
   const { t } = useTranslation()
 
   return (
-    <div className="sticky top-0 z-40 bg-lsc-cream dark:bg-lsc-dark px-6 py-4 border-b border-lsc-border dark:border-earth-700 shadow-sm">
+    <div className="sticky top-0 z-40 bg-brand-cream dark:bg-brand-dark px-6 py-4 border-b border-brand-border dark:border-earth-700 shadow-sm">
       <div ref={suggestionsRef} className="max-w-[720px] mx-auto relative">
       <form onSubmit={onSubmit} className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/80 dark:text-lsc-cream/90" aria-hidden="true" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/80 dark:text-brand-cream/90" aria-hidden="true" />
           <input
             ref={searchInputRef}
             type="text"
@@ -80,13 +80,13 @@ export default function CatalogSearchBar({
             aria-autocomplete="list"
             aria-controls="catalog-suggestions"
             aria-expanded={showSuggestions && suggestions.length > 0}
-            className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-10 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-600 dark:placeholder-earth-400 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={onClearSearch}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream p-2 min-w-[44px] min-h-[44px] flex items-center justify-center touch-manipulation"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream p-2 min-w-[44px] min-h-[44px] flex items-center justify-center touch-manipulation"
               aria-label="Clear search"
             >
               <X className="w-5 h-5" aria-hidden="true" />
@@ -97,7 +97,7 @@ export default function CatalogSearchBar({
           type="submit"
           disabled={isLoading}
           className={clsx(
-            'px-8 py-3 min-h-[48px] rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 dark:bg-lsc-orange dark:hover:bg-lsc-orange/80 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
+            'px-8 py-3 min-h-[48px] rounded-xl bg-brand-accent hover:bg-brand-accent/90 dark:bg-brand-accent dark:hover:bg-brand-accent/80 text-white font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all disabled:opacity-50 touch-manipulation',
             reduceMotion && 'transition-none',
           )}
         >
@@ -109,7 +109,7 @@ export default function CatalogSearchBar({
           id="catalog-suggestions"
           role="listbox"
           aria-label={t('catalog.searchAriaLabel')}
-          className="absolute left-0 right-0 top-full mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-50 overflow-hidden max-h-[320px] overflow-y-auto"
+          className="absolute left-0 right-0 top-full mt-1 bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl shadow-lg z-50 overflow-hidden max-h-[320px] overflow-y-auto"
         >
           {suggestions.map((suggestion, index) => (
             <button
@@ -117,20 +117,20 @@ export default function CatalogSearchBar({
               onClick={() => onSuggestionSelect(suggestion)}
               className={clsx(
                 'flex items-center gap-3 w-full px-4 py-3 text-left text-sm transition-colors',
-                'hover:bg-lsc-cream dark:hover:bg-earth-700',
-                'focus:outline-none focus:bg-lsc-cream dark:focus:bg-earth-700',
-                index === selectedSuggestionIndex && 'bg-lsc-cream dark:bg-earth-700'
+                'hover:bg-brand-cream dark:hover:bg-earth-700',
+                'focus:outline-none focus:bg-brand-cream dark:focus:bg-earth-700',
+                index === selectedSuggestionIndex && 'bg-brand-cream dark:bg-earth-700'
               )}
               role="option"
               aria-selected={index === selectedSuggestionIndex}
             >
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{suggestion.title}</p>
+                <p className="font-semibold text-brand-dark dark:text-brand-cream truncate">{suggestion.title}</p>
                 {suggestion.suggestion_type === 'title' && suggestion.author && (
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{suggestion.author}</p>
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 truncate">{suggestion.author}</p>
                 )}
                 {suggestion.suggestion_type === 'author' && suggestion.book_count && (
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{suggestion.book_count} items</p>
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">{suggestion.book_count} items</p>
                 )}
               </div>
               {suggestion.item_type && (
@@ -146,13 +146,13 @@ export default function CatalogSearchBar({
         </div>
       )}
       </div>
-      <div className="max-w-[720px] mx-auto text-center pt-[6px] text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
+      <div className="max-w-[720px] mx-auto text-center pt-[6px] text-sm text-brand-dark/80 dark:text-brand-cream/80 mt-1">
         {t('catalog.tipPrefix')}{' '}
-        <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">/</kbd>{' '}
+        <kbd className="px-1 py-0.5 bg-brand-cream dark:bg-earth-700 border border-brand-border dark:border-earth-600 rounded text-xs">/</kbd>{' '}
         {t('catalog.tipSearch')}{' '}
-        <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">f</kbd>{' '}
+        <kbd className="px-1 py-0.5 bg-brand-cream dark:bg-earth-700 border border-brand-border dark:border-earth-600 rounded text-xs">f</kbd>{' '}
         {t('catalog.tipFilters')}{' '}
-        <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">q</kbd>{' '}
+        <kbd className="px-1 py-0.5 bg-brand-cream dark:bg-earth-700 border border-brand-border dark:border-earth-600 rounded text-xs">q</kbd>{' '}
         {t('catalog.tipQuietMode')}
       </div>
     </div>

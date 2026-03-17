@@ -48,17 +48,17 @@ export function ProtectedRoute({
  */
 export function AccessDenied() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-brand-cream dark:bg-brand-dark">
       <div className="text-center">
-        <h1 className="text-4xl font-bold text-lsc-dark dark:text-white mb-4">
+        <h1 className="text-4xl font-bold text-brand-dark dark:text-white mb-4">
           Staff-Only Area
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 mb-8">
+        <p className="text-lg text-brand-dark/70 dark:text-brand-cream/70 mb-8">
           This page is available to authorized staff. If you need access, please contact your administrator.
         </p>
         <a
           href="/"
-          className="inline-block px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+          className="inline-block px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors"
         >
           Go to Home
         </a>

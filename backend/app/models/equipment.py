@@ -1,5 +1,5 @@
 """
-Equipment Lending Models for Bébé Memorial Library.
+Equipment Lending Models.
 from app.models.mixins import TimestampMixin
 
 Manages equipment inventory (laptops, hotspots, projectors, etc.) with:
@@ -705,9 +705,9 @@ I have read and understand this agreement and agree to abide by its terms.
 """
 
 # Laptop-specific lending agreement template
-LAPTOP_LENDING_AGREEMENT = """
+LAPTOP_LENDING_AGREEMENT_TEMPLATE = """
 LAPTOP LENDING AGREEMENT
-Bébé Memorial Public Library
+{library_name}
 
 By signing this agreement, I acknowledge and agree to the following terms and conditions
 for the borrowing of a library laptop computer:
@@ -757,9 +757,20 @@ and conditions. I understand that failure to comply may result in fines, loss of
 privileges, and/or liability for repair or replacement costs.
 """
 
+def _format_laptop_agreement() -> str:
+    """Format the laptop lending agreement with the library name from config."""
+    from app.core.config import get_settings
+    return LAPTOP_LENDING_AGREEMENT_TEMPLATE.format(
+        library_name=get_settings().library_full_name
+    )
+
+
+# Keep backward-compatible name for imports
+LAPTOP_LENDING_AGREEMENT = LAPTOP_LENDING_AGREEMENT_TEMPLATE
+
 # Map of equipment-type-specific agreement templates
 EQUIPMENT_AGREEMENT_TEMPLATES: dict[str, str] = {
-    EquipmentType.LAPTOP.value: LAPTOP_LENDING_AGREEMENT,
+    EquipmentType.LAPTOP.value: LAPTOP_LENDING_AGREEMENT_TEMPLATE,
 }
 
 
@@ -770,6 +781,8 @@ def get_agreement_template(equipment_type: "EquipmentType | None" = None) -> str
     """
     if equipment_type is not None:
         type_value = equipment_type.value if hasattr(equipment_type, "value") else equipment_type
+        if type_value == EquipmentType.LAPTOP.value:
+            return _format_laptop_agreement()
         template = EQUIPMENT_AGREEMENT_TEMPLATES.get(type_value)
         if template:
             return template

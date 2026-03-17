@@ -123,7 +123,7 @@ export function AccessibleChartWrapper({
   if (data.length === 0) {
     return (
       <div
-        className={`flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70 ${className}`}
+        className={`flex items-center justify-center text-brand-dark/70 dark:text-brand-cream/70 ${className}`}
         style={{ height: emptyHeight }}
         role="img"
         aria-label={`${title}: ${emptyMessage}`}

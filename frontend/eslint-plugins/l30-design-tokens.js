@@ -1,15 +1,15 @@
 /**
- * ESLint Plugin: lsc-design-tokens
+ * ESLint Plugin: l30-design-tokens
  *
  * Enforces the LSC design token scale across all components and pages.
  * See src/theme/design-tokens.ts for the canonical token definitions.
  *
  * Rules:
- *   lsc-design-tokens/no-banned-tokens
+ *   l30-design-tokens/no-banned-tokens
  *     Flags usage of gray, slate, stone, zinc, neutral color families,
  *     rounded-md/2xl/3xl, shadow-xl/2xl in JSX className strings.
  *
- *   lsc-design-tokens/no-low-contrast-text
+ *   l30-design-tokens/no-low-contrast-text
  *     Flags text-earth-400 and text-earth-500 which fail or barely pass
  *     WCAG AA contrast requirements on light backgrounds.
  */
@@ -232,7 +232,7 @@ const noLowContrastTextRule = {
 
 const plugin = {
   meta: {
-    name: 'eslint-plugin-lsc-design-tokens',
+    name: 'eslint-plugin-l30-design-tokens',
     version: '1.1.0',
   },
   rules: {

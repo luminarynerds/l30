@@ -48,7 +48,7 @@ const channelConfig: Record<
   },
   catalog: {
     icon: Library,
-    colorClass: 'text-lsc-orange dark:text-lsc-orange-light',
+    colorClass: 'text-brand-accent dark:text-brand-accent-light',
     bgClass: 'bg-earth-100 dark:bg-earth-800/30',
   },
 }
@@ -159,7 +159,7 @@ function NotificationItem({
       {!notification.read && (
         <button
           onClick={() => onMarkRead(notification.id)}
-          className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-lsc-orange dark:text-earth-300 dark:hover:bg-earth-700"
+          className="mt-1 flex-shrink-0 rounded p-1 text-earth-600 hover:bg-earth-100 dark:bg-earth-700 hover:text-brand-accent dark:text-earth-300 dark:hover:bg-earth-700"
           aria-label="Mark as read"
           title="Mark as read"
         >
@@ -301,7 +301,7 @@ export default function NotificationCenter({
                 {unreadCount > 0 && (
                   <button
                     onClick={markAllRead}
-                    className="flex items-center gap-1 rounded px-2 py-1 text-xs text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:bg-earth-800/20 dark:text-lsc-orange-light dark:hover:bg-earth-800/20"
+                    className="flex items-center gap-1 rounded px-2 py-1 text-xs text-brand-accent dark:text-brand-accent-light hover:bg-earth-50 dark:bg-earth-800/20 dark:text-brand-accent-light dark:hover:bg-earth-800/20"
                     title={'Mark all as read'}
                   >
                     <CheckCheck aria-hidden="true" className="h-3 w-3" />
@@ -310,7 +310,7 @@ export default function NotificationCenter({
                 )}
                 <Link
                   to="/notifications/preferences"
-                  className="flex items-center gap-1 rounded px-2 py-1 text-xs text-lsc-orange hover:bg-lsc-orange/10"
+                  className="flex items-center gap-1 rounded px-2 py-1 text-xs text-brand-accent hover:bg-brand-accent/10"
                   title="Manage notification preferences"
                 >
                   Preferences
@@ -343,7 +343,7 @@ export default function NotificationCenter({
             <div className="border-t border-earth-200 dark:border-earth-700 px-4 py-2">
               <Link
                 to="/notifications"
-                className="block text-center text-sm font-medium text-lsc-orange hover:text-lsc-orange/80"
+                className="block text-center text-sm font-medium text-brand-accent hover:text-brand-accent/80"
                 onClick={() => setIsOpen(false)}
               >
                 View all notifications

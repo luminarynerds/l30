@@ -38,20 +38,20 @@ export default function ForgotPasswordPage(): React.ReactElement {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
+      <div className="min-h-screen flex items-center justify-center bg-brand-cream dark:bg-brand-dark px-4">
         <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center" role="status" aria-live="polite">
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">{t('auth.checkYourEmail')}</h2>
-          <p className="text-lsc-dark/70 dark:text-earth-300 mb-6">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">{t('auth.checkYourEmail')}</h2>
+          <p className="text-brand-dark/70 dark:text-earth-300 mb-6">
             {t('auth.passwordResetInstructions')}
           </p>
           <Link
             to="/login"
-            className="inline-block px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors font-medium"
+            className="inline-block px-6 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg transition-colors font-medium"
           >
             {t('auth.returnToLogin')}
           </Link>
@@ -61,12 +61,12 @@ export default function ForgotPasswordPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark px-4">
+    <div className="min-h-screen flex items-center justify-center bg-brand-cream dark:bg-brand-dark px-4">
       <div className="max-w-md w-full bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2 text-center">
+        <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2 text-center">
           {t('auth.forgotPassword')}
         </h2>
-        <p className="text-lsc-dark/70 dark:text-earth-300 mb-6 text-center">
+        <p className="text-brand-dark/70 dark:text-earth-300 mb-6 text-center">
           {t('auth.enterEmailForReset')}
         </p>
 
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
           )}
 
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
             </label>
             <input
@@ -91,7 +91,7 @@ export default function ForgotPasswordPage(): React.ReactElement {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 border-2 border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               placeholder={t('auth.emailPlaceholder')}
               required
               aria-required="true"
@@ -103,15 +103,15 @@ export default function ForgotPasswordPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-2 px-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium rounded-lg transition-colors"
+            className="w-full py-2 px-4 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-border text-white disabled:text-brand-dark/60 dark:text-brand-cream/60 font-medium rounded-lg transition-colors"
           >
             {isSubmitting ? t('auth.sending') : t('auth.sendResetLink')}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-lsc-dark/70 dark:text-earth-300">
+        <p className="mt-6 text-center text-brand-dark/70 dark:text-earth-300">
           {t('auth.rememberPassword')}{' '}
-          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/90 dark:text-lsc-orange-light font-medium underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
+          <Link to="/login" className="text-brand-accent hover:text-brand-accent/90 dark:text-brand-accent-light font-medium underline decoration-brand-accent/30 hover:decoration-brand-accent transition-colors">
             {t('auth.login')}
           </Link>
         </p>

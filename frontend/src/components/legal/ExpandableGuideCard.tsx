@@ -66,24 +66,24 @@ export default function ExpandableGuideCard({
       : null
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 hover:border-brand-accent transition-colors">
       {/* Header - Always visible */}
       <div className="flex items-start gap-4">
-        <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg flex-shrink-0">
-          <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+        <div className="p-2 bg-brand-cream dark:bg-brand-surface/30 rounded-lg flex-shrink-0">
+          <BookOpen aria-hidden="true" className="w-5 h-5 text-brand-accent" />
         </div>
         <div className="flex-1 min-w-0">
           <button
             onClick={() => setIsExpanded(!isExpanded)}
             className="text-left group flex-1 w-full"
           >
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2 group-hover:text-lsc-orange transition-colors">
+            <h3 className="font-semibold text-brand-dark dark:text-earth-50 mb-2 group-hover:text-brand-accent transition-colors">
               {guide.title}
             </h3>
           </button>
 
           {guide.summary && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3 line-clamp-2">
               {guide.summary}
             </p>
           )}
@@ -91,12 +91,12 @@ export default function ExpandableGuideCard({
           {/* Quick tags */}
           <div className="flex flex-wrap gap-2">
             {guide.topic_name && (
-              <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+              <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded text-xs">
                 {guide.topic_name}
               </span>
             )}
             {guide.reading_level && (
-              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
+              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded text-xs">
                 Reading level: {formatReadingLevel(guide.reading_level)}
               </span>
             )}
@@ -111,11 +111,11 @@ export default function ExpandableGuideCard({
         {/* Expand button */}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors flex-shrink-0"
+          className="p-1 hover:bg-brand-cream dark:hover:bg-earth-700 rounded transition-colors flex-shrink-0"
           aria-label={isExpanded ? 'Collapse' : 'Expand'}
         >
           <ChevronDown
-            className={`w-5 h-5 text-lsc-dark dark:text-earth-50 transition-transform ${
+            className={`w-5 h-5 text-brand-dark dark:text-earth-50 transition-transform ${
               isExpanded ? 'rotate-180' : ''
             }`}
           />
@@ -124,7 +124,7 @@ export default function ExpandableGuideCard({
 
       {/* Expanded sections */}
       {isExpanded && (
-        <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 space-y-3">
+        <div className="mt-4 pt-4 border-t border-brand-border dark:border-earth-700 space-y-3">
           {/* Video section */}
           {guide.video_url && (
             <CollapsibleSection
@@ -132,13 +132,13 @@ export default function ExpandableGuideCard({
               badge="Video"
               isOpen={expandedSections['video'] || false}
               onToggle={() => toggleSection('video')}
-              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="bg-brand-cream/50 dark:bg-earth-900/30"
             >
               <a
                 href={guide.video_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium inline-flex items-center gap-1"
+                className="text-sm text-brand-accent hover:text-brand-accent/80 font-medium inline-flex items-center gap-1"
               >
                 Open video in new window
                 <span>→</span>
@@ -153,9 +153,9 @@ export default function ExpandableGuideCard({
               badge="Estimated"
               isOpen={expandedSections['timeline'] || false}
               onToggle={() => toggleSection('timeline')}
-              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="bg-brand-cream/50 dark:bg-earth-900/30"
             >
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 {guide.timeline_description}
               </p>
             </CollapsibleSection>
@@ -168,14 +168,14 @@ export default function ExpandableGuideCard({
               badge="Breakdown"
               isOpen={expandedSections['costs'] || false}
               onToggle={() => toggleSection('costs')}
-              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="bg-brand-cream/50 dark:bg-earth-900/30"
             >
               <div className="space-y-2 text-sm">
                 {guide.cost_breakdown.map((item: CostBreakdownItem, idx) => (
                   <div key={idx} className="flex justify-between items-start">
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{item.name || item}</span>
+                    <span className="text-brand-dark/70 dark:text-brand-cream/80">{item.name || item}</span>
                     {typeof item === 'object' && item.amount && (
-                      <span className="font-medium text-lsc-dark dark:text-earth-50">${item.amount}</span>
+                      <span className="font-medium text-brand-dark dark:text-earth-50">${item.amount}</span>
                     )}
                   </div>
                 ))}
@@ -190,10 +190,10 @@ export default function ExpandableGuideCard({
               badge="Details"
               isOpen={expandedSections['content'] || false}
               onToggle={() => toggleSection('content')}
-              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="bg-brand-cream/50 dark:bg-earth-900/30"
             >
               <div
-                className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 prose dark:prose-invert prose-sm max-w-none"
+                className="text-sm text-brand-dark/70 dark:text-brand-cream/80 prose dark:prose-invert prose-sm max-w-none"
                 dangerouslySetInnerHTML={{
                   __html: DOMPurify.sanitize(guide.content.substring(0, 500) + '...'),
                 }}
@@ -233,8 +233,8 @@ export default function ExpandableGuideCard({
       )}
 
       {/* Footer */}
-      <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
-        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+      <div className="mt-4 pt-4 border-t border-brand-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
+        <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
           {helpfulRatio !== null && (
             <span>
               <Heart className="w-3 h-3 inline mr-1" />
@@ -256,7 +256,7 @@ export default function ExpandableGuideCard({
             <>
               <button
                 onClick={() => handleFeedback(true)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors text-brand-dark/70 dark:text-brand-cream/80"
                 title="This was helpful"
               >
                 <Heart className="w-3 h-3" />
@@ -264,7 +264,7 @@ export default function ExpandableGuideCard({
               </button>
               <button
                 onClick={() => handleFeedback(false)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors text-brand-dark/70 dark:text-brand-cream/80"
                 title={t('components.legal.expandableGuideCard.thisWasNotHelpful')}
               >
                 <MessageCircle className="w-3 h-3" />

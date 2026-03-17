@@ -13,7 +13,7 @@ export default function NeuroInclusiveControls() {
   const [settings, setSettings] = useState<NeurodivergentSettings>(() => {
     // Load from localStorage or use defaults
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('lsc-neurodivergent-settings')
+      const stored = localStorage.getItem('l30-neurodivergent-settings')
       if (stored) {
         try {
           return JSON.parse(stored)
@@ -29,7 +29,7 @@ export default function NeuroInclusiveControls() {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem('lsc-neurodivergent-settings', JSON.stringify(settings))
+        localStorage.setItem('l30-neurodivergent-settings', JSON.stringify(settings))
       } catch (_err) {
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)))
       }

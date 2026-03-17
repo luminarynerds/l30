@@ -69,12 +69,12 @@ export default function AddRoleModal({
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-earth-200 dark:border-earth-700 sticky top-0 bg-white dark:bg-earth-800">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream">
               Create New Role
             </h2>
             <button
               onClick={handleClose}
-              className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+              className="text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors"
               aria-label="Close modal"
             >
               <X className="w-5 h-5" />
@@ -92,7 +92,7 @@ export default function AddRoleModal({
 
             {/* Role Name */}
             <div>
-              <label htmlFor="add-role-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="add-role-name" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Role Name <span className="text-red-600" aria-label="required">*</span>
               </label>
               <input
@@ -105,7 +105,7 @@ export default function AddRoleModal({
                 aria-required="true"
                 aria-invalid={!!form.errors.name}
                 aria-describedby={form.errors.name ? 'add-role-name-error' : undefined}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 ${
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent bg-white dark:bg-earth-700 text-earth-700 dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 ${
                   form.errors.name
                     ? 'border-red-500 dark:border-red-500'
                     : 'border-earth-300 dark:border-earth-500'
@@ -120,7 +120,7 @@ export default function AddRoleModal({
 
             {/* Description */}
             <div>
-              <label htmlFor="add-role-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="add-role-description" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Description
               </label>
               <textarea
@@ -132,7 +132,7 @@ export default function AddRoleModal({
                 rows={4}
                 aria-invalid={!!form.errors.description}
                 aria-describedby={form.errors.description ? 'add-role-desc-error' : 'add-role-desc-count'}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange bg-white dark:bg-earth-700 text-earth-700 dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none ${
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent bg-white dark:bg-earth-700 text-earth-700 dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 resize-none ${
                   form.errors.description
                     ? 'border-red-500 dark:border-red-500'
                     : 'border-earth-300 dark:border-earth-500'
@@ -154,14 +154,14 @@ export default function AddRoleModal({
                 type="button"
                 onClick={handleClose}
                 disabled={form.loading}
-                className="flex-1 px-4 py-2 border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className="flex-1 px-4 py-2 border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/50 dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={form.loading}
-                className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium flex items-center justify-center gap-2"
               >
                 {form.loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 Create Role

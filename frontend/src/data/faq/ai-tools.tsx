@@ -16,7 +16,7 @@ export const aiToolsCategory: FAQCategory = {
       quickAnswer: 'Our friendly AI library assistant who can help with questions!',
       answer: (
         <div className="space-y-3">
-          <p className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+          <p className="p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
             <strong>Ernie</strong> is our AI-powered library mascot and assistant!
           </p>
           <p className="font-medium mt-4">Ernie can help you:</p>
@@ -39,17 +39,17 @@ export const aiToolsCategory: FAQCategory = {
         <div className="space-y-3">
           <p>We offer several free AI tools to help you:</p>
           <div className="grid gap-2 text-sm mt-2">
-            <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Ernie</strong> - General library assistant
             </div>
-            <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Reader Advisory</strong> - Get personalized book recommendations
             </div>
-            <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Writing Assistant</strong> - Help with writing projects
             </div>
           </div>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
             <strong>Note:</strong> AI tools are free with your library card. Your conversations are private and not stored.
           </p>
         </div>
@@ -68,7 +68,7 @@ export const aiToolsCategory: FAQCategory = {
             <li><strong>Staff Picks</strong> - Browse curated recommendations</li>
           </ul>
           <p className="mt-4 text-sm">
-            Visit our <Link to="/help" className="text-lsc-orange hover:underline">Knowledge Base</Link> for Read-Alikes and more.
+            Visit our <Link to="/help" className="text-brand-accent hover:underline">Knowledge Base</Link> for Read-Alikes and more.
           </p>
         </div>
       ),

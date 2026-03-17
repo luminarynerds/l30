@@ -50,10 +50,10 @@ export default function BookClubsPage(): React.ReactElement {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
           Book Clubs
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
           Join a community of readers. Discuss books, share perspectives, and make new friends.
         </p>
       </div>
@@ -61,14 +61,14 @@ export default function BookClubsPage(): React.ReactElement {
       {/* Search and Filters */}
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/40 dark:text-brand-cream/40" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search book clubs..."
             aria-label="Search book clubs"
-            className="w-full pl-10 pr-4 py-3 bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl text-lsc-dark dark:text-lsc-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-10 pr-4 py-3 bg-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl text-brand-dark dark:text-brand-cream placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
           />
         </div>
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -76,8 +76,8 @@ export default function BookClubsPage(): React.ReactElement {
             onClick={() => setSelectedGenre(null)}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
               !selectedGenre
-                ? 'bg-lsc-orange text-white'
-                : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                ? 'bg-brand-accent text-white'
+                : 'bg-white dark:bg-earth-800 text-brand-dark/70 dark:text-brand-cream/80 border border-brand-border dark:border-earth-700 hover:border-brand-accent'
             }`}
           >
             <Filter className="w-4 h-4" />
@@ -89,8 +89,8 @@ export default function BookClubsPage(): React.ReactElement {
               onClick={() => setSelectedGenre(genre)}
               className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
                 selectedGenre === genre
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-white dark:bg-earth-800 text-brand-dark/70 dark:text-brand-cream/80 border border-brand-border dark:border-earth-700 hover:border-brand-accent'
               }`}
             >
               {genre}
@@ -102,7 +102,7 @@ export default function BookClubsPage(): React.ReactElement {
       {/* Loading State */}
       {loading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
         </div>
       )}
 
@@ -120,29 +120,29 @@ export default function BookClubsPage(): React.ReactElement {
             <Link
               key={club.id}
               to={`/book-clubs/${club.id}`}
-              className="group bg-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors"
+              className="group bg-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent transition-colors"
             >
-              <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-serif font-bold text-lg text-brand-dark dark:text-brand-cream group-hover:text-brand-accent transition-colors">
                 {club.name}
               </h3>
               {club.description && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2 line-clamp-2">
                   {club.description}
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-3 mt-4">
-                <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                <span className="inline-flex items-center gap-1.5 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                   <Users className="w-3.5 h-3.5" />
                   {club.member_count}{club.max_members ? `/${club.max_members}` : ''} members
                 </span>
                 {club.meeting_frequency && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                     <Calendar className="w-3.5 h-3.5" />
                     {club.meeting_frequency}
                   </span>
                 )}
                 {club.next_meeting_date && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-lsc-orange font-medium">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-brand-accent font-medium">
                     <BookOpen className="w-3.5 h-3.5" />
                     Next: {new Date(club.next_meeting_date).toLocaleDateString()}
                   </span>
@@ -169,35 +169,35 @@ export default function BookClubsPage(): React.ReactElement {
       )}
 
       {/* How It Works */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream mb-4">
+      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+        <h2 className="font-serif font-bold text-lg text-brand-dark dark:text-brand-cream mb-4">
           How Book Clubs Work
         </h2>
         <div className="grid sm:grid-cols-3 gap-6">
           <div className="text-center">
-            <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 flex items-center justify-center mx-auto mb-3">
-              <Search className="w-6 h-6 text-lsc-orange" />
+            <div className="w-12 h-12 rounded-xl bg-brand-accent/10 flex items-center justify-center mx-auto mb-3">
+              <Search className="w-6 h-6 text-brand-accent" />
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Browse & Join</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-1">Browse & Join</h3>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               Find a club that matches your reading interests and join with one click.
             </p>
           </div>
           <div className="text-center">
-            <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 flex items-center justify-center mx-auto mb-3">
-              <MessageCircle className="w-6 h-6 text-lsc-orange" />
+            <div className="w-12 h-12 rounded-xl bg-brand-accent/10 flex items-center justify-center mx-auto mb-3">
+              <MessageCircle className="w-6 h-6 text-brand-accent" />
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Discuss</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-1">Discuss</h3>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               Share your thoughts in discussion threads and chat live during meetings.
             </p>
           </div>
           <div className="text-center">
-            <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 flex items-center justify-center mx-auto mb-3">
-              <Calendar className="w-6 h-6 text-lsc-orange" />
+            <div className="w-12 h-12 rounded-xl bg-brand-accent/10 flex items-center justify-center mx-auto mb-3">
+              <Calendar className="w-6 h-6 text-brand-accent" />
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">Meet</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-1">Meet</h3>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               Attend in-person or virtual meetings at your convenience.
             </p>
           </div>

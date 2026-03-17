@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 interface SIP2Config {
   sip2_enabled: boolean;
   sip2_host: string;
@@ -35,7 +36,7 @@ const DEFAULT_SIP2_CONFIG: SIP2Config = {
   sip2_host: '127.0.0.1',
   sip2_port: 6001,
   sip2_institution_id: 'LSC',
-  sip2_library_name: 'Little Schitt Creek',
+  sip2_library_name: libraryConfig.city,
   sip2_require_checksum: true,
   sip2_require_login: true,
   sip2_use_tls: true,

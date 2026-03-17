@@ -168,8 +168,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
     clsx(
       'flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl transition-colors touch-manipulation',
       isActive(path)
-        ? 'bg-lsc-orange/10 text-lsc-orange'
-        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10'
+        ? 'bg-brand-accent/10 text-brand-accent'
+        : 'text-brand-dark dark:text-brand-cream hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10'
     )
 
   return (
@@ -184,8 +184,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
         className={clsx(
           'flex flex-col items-center justify-center gap-1.5 px-2 sm:px-4 py-2.5 min-w-[56px] sm:min-w-[68px] min-h-[60px] flex-1 rounded-none transition-colors touch-manipulation',
           isOpen
-            ? 'text-lsc-orange dark:text-lsc-orange-light'
-            : 'text-lsc-dark hover:text-lsc-orange dark:text-lsc-cream dark:hover:text-lsc-orange'
+            ? 'text-brand-accent dark:text-brand-accent-light'
+            : 'text-brand-dark hover:text-brand-accent dark:text-brand-cream dark:hover:text-brand-accent'
         )}
         aria-label={t('navigation.menu')}
         aria-expanded={isOpen}
@@ -226,7 +226,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               role="dialog"
               aria-label={t('navigation.menu')}
               aria-modal="true"
-              className="relative bg-lsc-cream dark:bg-lsc-brown rounded-t-3xl max-h-[70vh] flex flex-col motion-safe:animate-slide-up-half shadow-soft-xl pointer-events-auto"
+              className="relative bg-brand-cream dark:bg-brand-surface rounded-t-3xl max-h-[70vh] flex flex-col motion-safe:animate-slide-up-half shadow-soft-xl pointer-events-auto"
               style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
@@ -236,10 +236,10 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               <div className="flex flex-col flex-shrink-0">
                 {/* Swipe indicator */}
                 <div className="flex items-center justify-center py-2" aria-hidden="true">
-                  <div className="w-12 h-1 bg-lsc-dark/20 dark:bg-lsc-cream/20 rounded-full" />
+                  <div className="w-12 h-1 bg-brand-dark/20 dark:bg-brand-cream/20 rounded-full" />
                 </div>
                 <div className="flex items-center justify-between px-4 py-2">
-                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                     {t('navigation.menu')}
                   </h2>
                   <button
@@ -248,10 +248,10 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       haptic.light()
                       handleClose()
                     }}
-                    className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-lsc-border dark:hover:bg-lsc-dark/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-amber-400 touch-manipulation"
+                    className="p-3 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-brand-border dark:hover:bg-brand-dark/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent dark:focus-visible:ring-amber-400 touch-manipulation"
                     aria-label={t('common.close')}
                   >
-                    <X aria-hidden="true" className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+                    <X aria-hidden="true" className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
                   </button>
                 </div>
               </div>
@@ -260,21 +260,21 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
               <div className="flex flex-wrap gap-2 px-4 pb-3 flex-shrink-0">
                 <Link
                   to="/ask-librarian"
-                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light rounded-full text-sm font-medium transition-colors hover:bg-lsc-orange/15 dark:hover:bg-lsc-orange/20 touch-manipulation"
+                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-brand-accent/10 dark:bg-brand-accent/15 text-brand-accent dark:text-brand-accent-light rounded-full text-sm font-medium transition-colors hover:bg-brand-accent/15 dark:hover:bg-brand-accent/20 touch-manipulation"
                 >
                   <MessageCircle aria-hidden="true" className="w-4 h-4" />
                   {t('navigation.getHelp')}
                 </Link>
                 <Link
                   to="/rooms"
-                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
+                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-brand-border/50 dark:bg-brand-dark/30 text-brand-dark dark:text-brand-cream rounded-full text-sm font-medium transition-colors hover:bg-brand-border dark:hover:bg-brand-dark/40 touch-manipulation"
                 >
                   <DoorOpen aria-hidden="true" className="w-4 h-4" />
                   {t('navigation.reserveARoom')}
                 </Link>
                 <Link
                   to="/digital"
-                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
+                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-brand-border/50 dark:bg-brand-dark/30 text-brand-dark dark:text-brand-cream rounded-full text-sm font-medium transition-colors hover:bg-brand-border dark:hover:bg-brand-dark/40 touch-manipulation"
                 >
                   <Monitor aria-hidden="true" className="w-4 h-4" />
                   {t('navigation.onlineResources')}
@@ -291,7 +291,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   <div className="space-y-2 pb-2">
                     <button
                       onClick={handleSignIn}
-                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl transition-colors"
+                      className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl transition-colors"
                     >
                       <LogIn aria-hidden="true" className="w-5 h-5" />
                       <span className="font-medium">{t('navigation.login')}</span>
@@ -301,7 +301,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
                 {/* Services */}
                 <div>
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                  <h3 className="text-sm font-semibold text-brand-dark/70 dark:text-brand-cream/70 px-3 mb-1">
                     {t('navigation.services')}
                   </h3>
                   {servicesItems.map(({ to, label, icon: Icon }) => (
@@ -319,7 +319,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
                 {/* Explore */}
                 <div>
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                  <h3 className="text-sm font-semibold text-brand-dark/70 dark:text-brand-cream/70 px-3 mb-1">
                     {t('navigation.explore')}
                   </h3>
                   {exploreItems.map(({ to, label, icon: Icon }) => (
@@ -337,7 +337,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
                 {/* Visit */}
                 <div>
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                  <h3 className="text-sm font-semibold text-brand-dark/70 dark:text-brand-cream/70 px-3 mb-1">
                     {t('navigation.visit')}
                   </h3>
                   {visitItems.map(({ to, label, icon: Icon }) => (
@@ -355,8 +355,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
                 {/* Staff - only visible to staff/admin users */}
                 {isStaffUser && (
-                  <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-3">
-                    <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                  <div className="border-t border-brand-border dark:border-brand-dark/30 pt-3">
+                    <h3 className="text-sm font-semibold text-brand-dark/70 dark:text-brand-cream/70 px-3 mb-1">
                       {t('navigation.staff')}
                     </h3>
                     {[
@@ -381,8 +381,8 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 )}
 
                 {/* Settings - with sign-out inline */}
-                <div className="border-t border-lsc-border dark:border-lsc-dark/30 pt-3">
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                <div className="border-t border-brand-border dark:border-brand-dark/30 pt-3">
+                  <h3 className="text-sm font-semibold text-brand-dark/70 dark:text-brand-cream/70 px-3 mb-1">
                     {t('navigation.settings')}
                   </h3>
 
@@ -391,7 +391,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       haptic.medium()
                       toggleTheme()
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-brand-dark dark:text-brand-cream hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10 transition-colors touch-manipulation"
                     aria-pressed={isDark}
                   >
                     {isDark ? (
@@ -409,7 +409,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       haptic.medium()
                       updateA11ySetting('quietMode', !quietMode)
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-brand-dark dark:text-brand-cream hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10 transition-colors touch-manipulation"
                     aria-pressed={quietMode}
                   >
                     {quietMode ? (
@@ -434,7 +434,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
                   <button
                     onClick={() => setShowLanguages(!showLanguages)}
-                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors touch-manipulation"
+                    className="w-full flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-xl text-brand-dark dark:text-brand-cream hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10 transition-colors touch-manipulation"
                     aria-expanded={showLanguages}
                   >
                     <Globe aria-hidden="true" className="w-5 h-5" />
@@ -442,7 +442,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   </button>
 
                   {showLanguages && (
-                    <div className="px-2 py-2 bg-lsc-border/30 dark:bg-lsc-dark/20 rounded-xl mx-2 mb-2">
+                    <div className="px-2 py-2 bg-brand-border/30 dark:bg-brand-dark/20 rounded-xl mx-2 mb-2">
                       <LanguageSwitcher inline />
                     </div>
                   )}

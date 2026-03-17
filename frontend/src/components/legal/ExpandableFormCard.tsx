@@ -43,35 +43,35 @@ export default function ExpandableFormCard({
   const difficultyColor = difficultyColors[form.difficulty_level as keyof typeof difficultyColors] || difficultyColors.moderate
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:border-brand-accent transition-colors">
       {/* Header */}
-      <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+      <div className="p-6 border-b border-brand-border dark:border-earth-700">
         <div className="flex items-start gap-4">
-          <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg flex-shrink-0">
-            <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70" />
+          <div className="p-2 bg-brand-cream dark:bg-brand-surface/30 rounded-lg flex-shrink-0">
+            <FileText aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-cream/70" />
           </div>
           <div className="flex-1 min-w-0">
             <button
               onClick={() => setIsExpanded(!isExpanded)}
               className="text-left group"
             >
-              <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
+              <h3 className="font-semibold text-brand-dark dark:text-earth-50 mb-1 group-hover:text-brand-accent transition-colors">
                 {form.plain_language_title || form.title}
               </h3>
             </button>
             {form.description && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                 {form.description}
               </p>
             )}
             <div className="flex flex-wrap gap-2">
               {form.form_number && (
-                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded text-xs">
                   {form.form_number}
                 </span>
               )}
               {form.topic_name && (
-                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded text-xs">
                   {form.topic_name}
                 </span>
               )}
@@ -79,7 +79,7 @@ export default function ExpandableFormCard({
                 {form.difficulty_level}
               </span>
               {form.filing_fee !== null && form.filing_fee > 0 && (
-                <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
+                <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded text-xs">
                   Fee: ${form.filing_fee}
                 </span>
               )}
@@ -93,19 +93,19 @@ export default function ExpandableFormCard({
                 href={form.form_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors"
+                className="p-1 hover:bg-brand-cream dark:hover:bg-earth-700 rounded transition-colors"
                 title="Open form"
               >
-                <ExternalLink className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <ExternalLink className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
               </a>
             )}
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors"
+              className="p-1 hover:bg-brand-cream dark:hover:bg-earth-700 rounded transition-colors"
               aria-label={isExpanded ? 'Collapse' : 'Expand'}
             >
               <ChevronDown
-                className={`w-5 h-5 text-lsc-dark dark:text-earth-50 transition-transform ${
+                className={`w-5 h-5 text-brand-dark dark:text-earth-50 transition-transform ${
                   isExpanded ? 'rotate-180' : ''
                 }`}
               />
@@ -116,7 +116,7 @@ export default function ExpandableFormCard({
 
       {/* Expanded sections */}
       {isExpanded && (
-        <div className="px-6 py-4 space-y-3 border-t border-lsc-border dark:border-earth-700">
+        <div className="px-6 py-4 space-y-3 border-t border-brand-border dark:border-earth-700">
           {/* When to use section */}
           {form.when_to_use && (
             <CollapsibleSection
@@ -124,9 +124,9 @@ export default function ExpandableFormCard({
               badge="Info"
               isOpen={expandedSections['when'] || false}
               onToggle={() => toggleSection('when')}
-              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="bg-brand-cream/50 dark:bg-earth-900/30"
             >
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{form.when_to_use}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{form.when_to_use}</p>
             </CollapsibleSection>
           )}
 
@@ -137,13 +137,13 @@ export default function ExpandableFormCard({
               badge="Guide"
               isOpen={expandedSections['instructions'] || false}
               onToggle={() => toggleSection('instructions')}
-              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="bg-brand-cream/50 dark:bg-earth-900/30"
             >
               <a
                 href={form.instructions_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                className="inline-flex items-center gap-1 text-sm text-brand-accent hover:text-brand-accent/80 font-medium"
               >
                 Open form instructions
                 <ExternalLink className="w-3 h-3" />
@@ -158,9 +158,9 @@ export default function ExpandableFormCard({
               badge={form.jurisdiction}
               isOpen={expandedSections['jurisdiction'] || false}
               onToggle={() => toggleSection('jurisdiction')}
-              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="bg-brand-cream/50 dark:bg-earth-900/30"
             >
-              <div className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 <p>
                   <strong>Jurisdiction:</strong> {form.jurisdiction}
                 </p>
@@ -180,13 +180,13 @@ export default function ExpandableFormCard({
               badge={form.languages_available.length.toString()}
               isOpen={expandedSections['languages'] || false}
               onToggle={() => toggleSection('languages')}
-              className="bg-lsc-cream/50 dark:bg-earth-900/30"
+              className="bg-brand-cream/50 dark:bg-earth-900/30"
             >
               <div className="flex flex-wrap gap-2">
                 {form.languages_available.map((lang) => (
                   <span
                     key={lang}
-                    className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 rounded text-xs text-lsc-dark dark:text-lsc-cream"
+                    className="px-2 py-1 bg-brand-cream dark:bg-brand-surface/30 rounded text-xs text-brand-dark dark:text-brand-cream"
                   >
                     {lang}
                   </span>
@@ -203,7 +203,7 @@ export default function ExpandableFormCard({
             onToggle={() => toggleSection('tips')}
             className="bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700"
           >
-            <ul className="space-y-2 text-sm text-earth-900 dark:text-lsc-orange-light/80">
+            <ul className="space-y-2 text-sm text-earth-900 dark:text-brand-accent-light/80">
               <li className="flex gap-2">
                 <span className="flex-shrink-0">•</span>
                 <span>{t('components.legal.expandableFormCard.fillOutAllRequiredFields')}</span>
@@ -255,8 +255,8 @@ export default function ExpandableFormCard({
       )}
 
       {/* Footer */}
-      <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
-        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+      <div className="px-6 py-4 bg-brand-cream/50 dark:bg-earth-900/50 border-t border-brand-border dark:border-earth-700 flex items-center justify-between gap-4 flex-wrap">
+        <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
           <span className="inline-flex items-center gap-1">Form available in {form.languages_available?.length || 1} language(s)</span>
         </div>
 
@@ -273,7 +273,7 @@ export default function ExpandableFormCard({
             <>
               <button
                 onClick={() => handleFeedback(true)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-brand-white dark:hover:bg-earth-800 transition-colors text-brand-dark/70 dark:text-brand-cream/80"
                 title={t('components.legal.expandableFormCard.thisFormWasHelpful')}
               >
                 <Heart className="w-3 h-3" />
@@ -281,7 +281,7 @@ export default function ExpandableFormCard({
               </button>
               <button
                 onClick={() => handleFeedback(false)}
-                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-brand-white dark:hover:bg-earth-800 transition-colors text-brand-dark/70 dark:text-brand-cream/80"
                 title={t('components.legal.expandableFormCard.thisFormWasNotHelpful')}
               >
                 <MessageCircle className="w-3 h-3" />

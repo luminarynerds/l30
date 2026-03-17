@@ -80,13 +80,13 @@ function OrderCard({ order }: { order: PodOrderResponse }): React.ReactElement {
   const status = STATUS_CONFIG[order.status] ?? STATUS_CONFIG.pending
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <p className="font-semibold text-brand-dark dark:text-brand-cream">
             {t('pod.orderNumber', 'Order')} #{order.id}
           </p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
             {t('pod.ebookId', 'Ebook')} #{order.ebook_id} &middot; {formatDate(order.created_at)}
           </p>
         </div>
@@ -96,7 +96,7 @@ function OrderCard({ order }: { order: PodOrderResponse }): React.ReactElement {
         </span>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
         <span>{t('pod.price', 'Price')}: {formatCents(order.list_price_cents)}</span>
         {order.shipping_cost_cents != null && (
           <span>{t('pod.shipping', 'Shipping')}: {formatCents(order.shipping_cost_cents)}</span>
@@ -111,11 +111,11 @@ function OrderCard({ order }: { order: PodOrderResponse }): React.ReactElement {
           href={order.tracking_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-3 inline-flex items-center gap-1.5 text-sm text-lsc-blue hover:underline dark:text-lsc-blue-light"
+          className="mt-3 inline-flex items-center gap-1.5 text-sm text-brand-accent hover:underline dark:text-brand-accent-light"
         >
           <Truck className="w-4 h-4" />
           {t('pod.trackPackage', 'Track Package')}
-          {order.tracking_number && <span className="text-lsc-dark/50 dark:text-lsc-cream/50">({order.tracking_number})</span>}
+          {order.tracking_number && <span className="text-brand-dark/50 dark:text-brand-cream/50">({order.tracking_number})</span>}
           <ExternalLink className="w-3 h-3" />
         </a>
       )}
@@ -136,18 +136,18 @@ export default function IndiePodOrdersPage(): React.ReactElement {
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-2">
           <Package className="w-6 h-6" />
           {t('pod.ordersTitle', 'Print Orders')}
         </h1>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
           {t('pod.ordersSubtitle', 'Track your print-on-demand book orders')}
         </p>
       </div>
 
       {ordersQuery.isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-dark/50 dark:text-brand-cream/50" />
         </div>
       )}
 
@@ -159,9 +159,9 @@ export default function IndiePodOrdersPage(): React.ReactElement {
       )}
 
       {ordersQuery.data && ordersQuery.data.length === 0 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-          <Package className="w-10 h-10 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+          <Package className="w-10 h-10 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-3" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {t('pod.noOrders', 'No print orders yet. Browse the catalog to order a printed copy of your favorite indie books.')}
           </p>
         </div>

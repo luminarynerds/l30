@@ -34,10 +34,10 @@ const CATEGORY_ICONS: Record<string, typeof Award> = {
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
-  course: 'text-lsc-orange bg-lsc-cream dark:bg-lsc-dark/30',
+  course: 'text-brand-accent bg-brand-cream dark:bg-brand-dark/30',
   exploration: 'text-earth-500 bg-earth-100 dark:bg-earth-800/30',
   streak: 'text-orange-500 bg-orange-100 dark:bg-orange-900/30',
-  lab: 'text-lsc-orange bg-lsc-cream dark:bg-earth-800/30',
+  lab: 'text-brand-accent bg-brand-cream dark:bg-earth-800/30',
   secret: 'text-purple-500 bg-purple-100 dark:bg-purple-900/30',
   milestone: 'text-green-500 bg-green-100 dark:bg-green-900/30',
   mastery: 'text-yellow-500 bg-yellow-100 dark:bg-yellow-900/30',
@@ -74,13 +74,13 @@ export default function AchievementsPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-12 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-12 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <Award aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <Award aria-hidden="true" className="w-16 h-16 mx-auto text-brand-accent mb-4" />
+          <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             Sign in to see your achievements
           </h1>
-          <Link to="/account" className="inline-flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-xl">
+          <Link to="/account" className="inline-flex items-center gap-2 bg-brand-accent text-white px-6 py-3 rounded-xl">
             Sign In
           </Link>
         </div>
@@ -125,12 +125,12 @@ export default function AchievementsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <Link 
           to="/learn"
-          className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-orange dark:hover:text-lsc-orange mb-6"
+          className="inline-flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-accent dark:hover:text-brand-accent mb-6"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Learning
@@ -138,32 +138,32 @@ export default function AchievementsPage() {
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               Your Achievements
             </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
               Celebrating your learning journey
             </p>
           </div>
           
           {!loading && (
             <div className="flex gap-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl px-6 py-4 shadow-sm border border-lsc-border dark:border-earth-700">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl px-6 py-4 shadow-sm border border-brand-border dark:border-earth-700">
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  <p className="text-3xl font-bold text-brand-accent dark:text-brand-accent-light">
                     {earnedCount}
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     of {totalCount} badges
                   </p>
                 </div>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl px-6 py-4 shadow-sm border border-lsc-border dark:border-earth-700">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl px-6 py-4 shadow-sm border border-brand-border dark:border-earth-700">
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  <p className="text-3xl font-bold text-brand-accent dark:text-brand-accent-light">
                     {totalXP}
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     XP earned
                   </p>
                 </div>
@@ -175,38 +175,38 @@ export default function AchievementsPage() {
         {loading ? (
           <div className="space-y-4">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-32 bg-lsc-cream dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" />
+              <div key={i} className="h-32 bg-brand-cream dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" />
             ))}
           </div>
         ) : (
           <div className="space-y-8">
             {/* Recently Earned Section */}
             {recentlyEarned.length > 0 && (
-              <section className="bg-gradient-to-r from-lsc-orange/10 to-yellow-500/10 dark:from-lsc-orange/5 dark:to-yellow-500/5 rounded-xl p-6">
-                <h2 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
-                  <Clock className="w-5 h-5 text-lsc-orange" />
+              <section className="bg-gradient-to-r from-brand-accent/10 to-yellow-500/10 dark:from-brand-accent/5 dark:to-yellow-500/5 rounded-xl p-6">
+                <h2 className="flex items-center gap-2 text-lg font-medium text-brand-dark dark:text-brand-cream mb-4">
+                  <Clock className="w-5 h-5 text-brand-accent" />
                   Recently Earned
                 </h2>
                 <div className="flex gap-4 overflow-x-auto pb-2">
                   {recentlyEarned.map((achievement) => {
                     const Icon = CATEGORY_ICONS[achievement.category] || Award;
-                    const colorClass = CATEGORY_COLORS[achievement.category] || 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown';
+                    const colorClass = CATEGORY_COLORS[achievement.category] || 'text-brand-dark/70 dark:text-brand-cream/70 bg-brand-cream dark:bg-brand-surface';
                     return (
                       <div
                         key={achievement.id}
-                        className="flex-shrink-0 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 w-64"
+                        className="flex-shrink-0 bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700 w-64"
                       >
                         <div className="flex items-center gap-3">
                           <div className={clsx('w-10 h-10 rounded-full flex items-center justify-center', colorClass)}>
                             <Icon className="w-5 h-5" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{achievement.name}</h3>
-                            <p className="text-xs text-lsc-orange">+{achievement.xp_value} XP</p>
+                            <h3 className="font-medium text-brand-dark dark:text-brand-cream truncate">{achievement.name}</h3>
+                            <p className="text-xs text-brand-accent">+{achievement.xp_value} XP</p>
                           </div>
                           <button
                             onClick={() => handleShare(achievement)}
-                            className="p-2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange"
+                            className="p-2 text-brand-dark/40 dark:text-brand-cream/70 hover:text-brand-accent"
                             title="Share achievement"
                           >
                             <Share2 className="w-4 h-4" />
@@ -220,22 +220,22 @@ export default function AchievementsPage() {
             )}
             {Object.entries(byCategory).map(([category, achievements]) => {
               const Icon = CATEGORY_ICONS[category] || Award;
-              const colorClass = CATEGORY_COLORS[category] || 'text-lsc-dark/70 dark:text-lsc-cream/70 bg-lsc-cream dark:bg-lsc-brown';
+              const colorClass = CATEGORY_COLORS[category] || 'text-brand-dark/70 dark:text-brand-cream/70 bg-brand-cream dark:bg-brand-surface';
               const earnedInCategory = achievements.filter(a => earnedIds.has(a.id)).length;
 
               return (
                 <section key={category}>
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h2 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream capitalize">
+                      <h2 className="flex items-center gap-2 text-lg font-medium text-brand-dark dark:text-brand-cream capitalize">
                         <Icon aria-hidden="true" className="w-5 h-5" />
                         {category} Badges
                       </h2>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                         {CATEGORY_DESCRIPTIONS[category] || ''}
                       </p>
                     </div>
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {earnedInCategory}/{achievements.length}
                     </span>
                   </div>
@@ -251,14 +251,14 @@ export default function AchievementsPage() {
                           className={clsx(
                             'relative rounded-xl p-4 border-2 transition-all',
                             earned
-                              ? 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-500 shadow-sm'
-                              : 'bg-lsc-cream dark:bg-earth-800/50 border-lsc-border dark:border-earth-700 opacity-60'
+                              ? 'bg-brand-white dark:bg-earth-800 border-brand-border dark:border-earth-500 shadow-sm'
+                              : 'bg-brand-cream dark:bg-earth-800/50 border-brand-border dark:border-earth-700 opacity-60'
                           )}
                         >
                           <div className="flex items-start gap-4">
                             <div className={clsx(
                               'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0',
-                              earned ? colorClass : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70'
+                              earned ? colorClass : 'bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70'
                             )}>
                               {earned ? <Icon aria-hidden="true" className="w-6 h-6" /> : <Lock aria-hidden="true" className="w-5 h-5" />}
                             </div>
@@ -266,31 +266,31 @@ export default function AchievementsPage() {
                             <div className="flex-1 min-w-0">
                               <h3 className={clsx(
                                 'font-medium truncate',
-                                earned ? 'text-lsc-dark dark:text-lsc-cream' : 'text-lsc-dark/70 dark:text-lsc-cream/80'
+                                earned ? 'text-brand-dark dark:text-brand-cream' : 'text-brand-dark/70 dark:text-brand-cream/80'
                               )}>
                                 {achievement.name}
                               </h3>
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">
+                              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 line-clamp-2">
                                 {achievement.description}
                               </p>
                               
                               <div className="mt-2 flex items-center gap-3 text-xs">
                                 <span className={clsx(
                                   'font-medium',
-                                  earned ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-lsc-dark/70'
+                                  earned ? 'text-brand-accent dark:text-brand-accent-light' : 'text-brand-dark/70'
                                 )}>
                                   +{achievement.xp_value} XP
                                 </span>
                                 
                                 {earned && earnedData?.earned_at && (
-                                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                                  <span className="text-brand-dark/70 dark:text-brand-cream/70">
                                     {new Date(earnedData.earned_at).toLocaleDateString()}
                                   </span>
                                 )}
                                 {earned && (
                                   <button
                                     onClick={(e) => { e.stopPropagation(); handleShare(achievement); }}
-                                    className="ml-auto p-1 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange"
+                                    className="ml-auto p-1 text-brand-dark/40 dark:text-brand-cream/70 hover:text-brand-accent"
                                     title="Share"
                                   >
                                     <Share2 className="w-3 h-3" />
@@ -302,7 +302,7 @@ export default function AchievementsPage() {
                           
                           {earned && (
                             <div className="absolute -top-2 -right-2">
-                              <span className="flex items-center justify-center w-6 h-6 bg-lsc-orange text-white rounded-full">
+                              <span className="flex items-center justify-center w-6 h-6 bg-brand-accent text-white rounded-full">
                                 <Star aria-hidden="true" className="w-3 h-3" />
                               </span>
                             </div>
@@ -319,8 +319,8 @@ export default function AchievementsPage() {
 
         {/* Encouragement */}
         {!loading && earnedCount < totalCount && (
-          <div className="mt-12 text-center py-8 bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl">
-            <p className="text-lsc-orange dark:text-lsc-cream/70">
+          <div className="mt-12 text-center py-8 bg-brand-cream dark:bg-brand-surface/20 rounded-xl">
+            <p className="text-brand-accent dark:text-brand-cream/70">
               Keep learning at your own pace. Every lesson brings you closer to new achievements!
             </p>
           </div>

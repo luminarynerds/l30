@@ -114,23 +114,23 @@ export default function FinancialReportsPage(): React.ReactElement {
 
   if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+      <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <p className="text-lsc-dark dark:text-lsc-cream">Admin access required</p>
+          <p className="text-brand-dark dark:text-brand-cream">Admin access required</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+    <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-8">
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Financial Reports</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('financialReports.revenueExpensesAndFundManagement')}</p>
+            <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Financial Reports</h1>
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('financialReports.revenueExpensesAndFundManagement')}</p>
           </div>
-          <button onClick={handleExportCSV} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors">
+          <button onClick={handleExportCSV} className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl flex items-center gap-2 transition-colors">
             <Download className="w-5 h-5" />
             Export CSV
           </button>
@@ -138,60 +138,60 @@ export default function FinancialReportsPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+            <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
           </div>
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-green-500">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-green-500">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Total Revenue</p>
-                    <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${totalRevenue.toLocaleString()}</p>
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm font-medium">Total Revenue</p>
+                    <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream mt-1">${totalRevenue.toLocaleString()}</p>
                   </div>
                   <TrendingUp className="w-12 h-12 text-green-500 opacity-20" />
                 </div>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-red-500">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-red-500">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Total Expenses</p>
-                    <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${totalExpenses.toLocaleString()}</p>
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm font-medium">Total Expenses</p>
+                    <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream mt-1">${totalExpenses.toLocaleString()}</p>
                   </div>
                   <TrendingDown className="w-12 h-12 text-red-500 opacity-20" />
                 </div>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-lsc-orange">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border-l-4 border-brand-accent">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm font-medium">Net Balance</p>
-                    <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">${(totalRevenue - totalExpenses).toLocaleString()}</p>
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm font-medium">Net Balance</p>
+                    <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream mt-1">${(totalRevenue - totalExpenses).toLocaleString()}</p>
                   </div>
-                  <DollarSign className="w-12 h-12 text-lsc-orange opacity-20" />
+                  <DollarSign className="w-12 h-12 text-brand-accent opacity-20" />
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl">
-                <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-                  <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Fines by Month</h2>
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl">
+                <div className="p-6 border-b border-brand-border dark:border-earth-700">
+                  <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">Fines by Month</h2>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                    <thead className="bg-brand-cream dark:bg-brand-surface">
                       <tr>
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Month</th>
-                        <th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark dark:text-lsc-cream">Fines</th>
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark dark:text-brand-cream">Month</th>
+                        <th className="px-4 py-3 text-right text-xs font-semibold text-brand-dark dark:text-brand-cream">Fines</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                    <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                       {fines.map((item, idx) => (
-                        <tr key={idx} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/50">
-                          <td className="px-4 py-3 text-sm text-lsc-dark dark:text-lsc-cream">{item.month}</td>
-                          <td className="px-4 py-3 text-sm text-right font-medium text-lsc-dark dark:text-lsc-cream">${item.fine.toLocaleString()}</td>
+                        <tr key={idx} className="hover:bg-brand-cream dark:hover:bg-brand-surface/50">
+                          <td className="px-4 py-3 text-sm text-brand-dark dark:text-brand-cream">{item.month}</td>
+                          <td className="px-4 py-3 text-sm text-right font-medium text-brand-dark dark:text-brand-cream">${item.fine.toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -199,21 +199,21 @@ export default function FinancialReportsPage(): React.ReactElement {
                 </div>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl">
-                <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-                  <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Funds</h2>
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl">
+                <div className="p-6 border-b border-brand-border dark:border-earth-700">
+                  <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">Funds</h2>
                 </div>
                 <div className="p-6 space-y-4">
                   {funds.map((fund) => (
-                    <div key={fund.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
+                    <div key={fund.id} className="border border-brand-border dark:border-earth-700 rounded-xl p-4">
                       <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{fund.name}</h3>
-                        <span className="text-sm font-semibold text-lsc-orange">${fund.balance.toLocaleString()}</span>
+                        <h3 className="font-medium text-brand-dark dark:text-brand-cream">{fund.name}</h3>
+                        <span className="text-sm font-semibold text-brand-accent">${fund.balance.toLocaleString()}</span>
                       </div>
-                      <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
-                        <div className="bg-lsc-orange rounded-full h-2" style={{ width: `${Math.min((fund.balance / fund.budget) * 100, 100)}%` }} />
+                      <div className="w-full bg-brand-cream dark:bg-brand-surface rounded-full h-2">
+                        <div className="bg-brand-accent rounded-full h-2" style={{ width: `${Math.min((fund.balance / fund.budget) * 100, 100)}%` }} />
                       </div>
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">Budget: ${fund.budget.toLocaleString()}</p>
+                      <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-2">Budget: ${fund.budget.toLocaleString()}</p>
                     </div>
                   ))}
                 </div>

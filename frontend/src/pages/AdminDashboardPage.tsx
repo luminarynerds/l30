@@ -174,7 +174,7 @@ export default function AdminDashboardPage() {
     return (
       <StaffLayout title="Admin Dashboard">
         <div className="flex items-center justify-center h-64">
-          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       </StaffLayout>
     );
@@ -289,14 +289,14 @@ export default function AdminDashboardPage() {
     <StaffLayout title="Admin Dashboard">
       <div className="min-h-screen bg-white dark:bg-earth-900">
         {/* Header Section */}
-        <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-earth-800 dark:to-earth-700 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
+        <div className="bg-gradient-to-r from-brand-accent/10 to-brand-accent/5 dark:from-earth-800 dark:to-earth-700 border-b border-brand-border dark:border-earth-700 sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="flex items-start justify-between">
               <div>
-                <h1 className="text-3xl sm:text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                <h1 className="text-3xl sm:text-4xl font-bold text-brand-dark dark:text-brand-cream mb-2">
                   Welcome, {user?.first_name || 'Admin'}
                 </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
+                <p className="text-brand-dark/70 dark:text-brand-cream/70 flex items-center gap-2">
                   <Clock className="w-4 h-4" />
                   Last login: {user?.created_at ? formatDate(new Date()) : 'Just now'}
                 </p>
@@ -309,8 +309,8 @@ export default function AdminDashboardPage() {
                   }}
                   className={`p-2 rounded-lg transition-colors ${
                     autoRefresh
-                      ? 'bg-lsc-orange text-white'
-                      : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
+                      ? 'bg-brand-accent text-white'
+                      : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream'
                   }`}
                   title={autoRefresh ? 'Disable auto-refresh' : 'Enable auto-refresh'}
                 >
@@ -345,12 +345,12 @@ export default function AdminDashboardPage() {
 
           {/* Configuration Overview Cards (3 columns, responsive) */}
           <div>
-            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Configuration Overview</h2>
+            <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-4">Configuration Overview</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {configCards.map((card) => (
                 <div
                   key={card.id}
-                  className="group relative overflow-hidden rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:shadow-lg dark:hover:shadow-earth-700/50 transition-all cursor-pointer"
+                  className="group relative overflow-hidden rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:shadow-lg dark:hover:shadow-earth-700/50 transition-all cursor-pointer"
                   onClick={() => card.link && window.location.href(card.link)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => card.link && window.location.href(card.link))(); } }}
                 >
                   {/* Gradient background */}
@@ -360,9 +360,9 @@ export default function AdminDashboardPage() {
                     <div className="flex items-start justify-between mb-3">
                       <div className={`bg-gradient-to-br ${card.color} p-2 rounded-lg text-white`}>{card.icon}</div>
                     </div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{card.title}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{card.description}</p>
-                    <p className="text-lg font-bold text-lsc-orange">{card.stats}</p>
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-1">{card.title}</h3>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-2">{card.description}</p>
+                    <p className="text-lg font-bold text-brand-accent">{card.stats}</p>
                   </div>
 
                   {card.link && (
@@ -381,62 +381,62 @@ export default function AdminDashboardPage() {
 
           {/* Recent Changes Log */}
           <div>
-            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Recent Changes Log</h2>
-            <div className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
+            <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-4">Recent Changes Log</h2>
+            <div className="bg-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg overflow-hidden">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" aria-label="Recent changes log">
                   <thead>
-                    <tr className="border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/30">
-                      <th scope="col" className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Timestamp</th>
-                      <th scope="col" className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Admin</th>
-                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Configuration Changed</th>
-                      <th className="px-4 py-3 text-left font-semibold text-lsc-dark dark:text-lsc-cream">Change</th>
-                      <th className="px-4 py-3 text-center font-semibold text-lsc-dark dark:text-lsc-cream">Action</th>
+                    <tr className="border-b border-brand-border dark:border-earth-700 bg-brand-cream/30 dark:bg-earth-700/30">
+                      <th scope="col" className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Timestamp</th>
+                      <th scope="col" className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Admin</th>
+                      <th className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Configuration Changed</th>
+                      <th className="px-4 py-3 text-left font-semibold text-brand-dark dark:text-brand-cream">Change</th>
+                      <th className="px-4 py-3 text-center font-semibold text-brand-dark dark:text-brand-cream">Action</th>
                     </tr>
                   </thead>
                   <tbody>
                     {recentLogs.length > 0 ? (
                       recentLogs.map((log) => (
                         <React.Fragment key={log.id}>
-                          <tr className="border-b border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/20 dark:hover:bg-earth-700/20 transition-colors">
-                            <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">
+                          <tr className="border-b border-brand-border dark:border-earth-700 hover:bg-brand-cream/20 dark:hover:bg-earth-700/20 transition-colors">
+                            <td className="px-4 py-3 text-brand-dark dark:text-brand-cream">
                               {new Date(log.created_at).toLocaleString()}
                             </td>
-                            <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{log.admin_email || 'System'}</td>
-                            <td className="px-4 py-3 text-lsc-dark dark:text-lsc-cream">{log.action}</td>
+                            <td className="px-4 py-3 text-brand-dark dark:text-brand-cream">{log.admin_email || 'System'}</td>
+                            <td className="px-4 py-3 text-brand-dark dark:text-brand-cream">{log.action}</td>
                             <td className="px-4 py-3">
-                              <span className="inline-block bg-earth-50 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded text-xs">
+                              <span className="inline-block bg-earth-50 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light px-2 py-1 rounded text-xs">
                                 {log.old_value && log.new_value ? `${log.old_value} → ${log.new_value}` : 'Modified'}
                               </span>
                             </td>
                             <td className="px-4 py-3 text-center">
                               <button
                                 onClick={() => setExpandedLogId(expandedLogId === log.id ? null : log.id)}
-                                className="text-lsc-orange hover:text-lsc-orange/70 font-medium"
+                                className="text-brand-accent hover:text-brand-accent/70 font-medium"
                               >
                                 {expandedLogId === log.id ? 'Hide' : 'Details'}
                               </button>
                             </td>
                           </tr>
                           {expandedLogId === log.id && (
-                            <tr className="border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/10 dark:bg-earth-700/10">
+                            <tr className="border-b border-brand-border dark:border-earth-700 bg-brand-cream/10 dark:bg-earth-700/10">
                               <td colSpan={5} className="px-4 py-4">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                                   <div>
-                                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Details</p>
-                                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                                    <p className="font-semibold text-brand-dark dark:text-brand-cream mb-1">Details</p>
+                                    <p className="text-brand-dark/70 dark:text-brand-cream/70">
                                       Action: <span className="font-mono">{log.action}</span>
                                     </p>
                                     {log.target_user_email && (
-                                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                                      <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                                         Target User: <span className="font-mono">{log.target_user_email}</span>
                                       </p>
                                     )}
                                   </div>
                                   {log.reason && (
                                     <div>
-                                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Reason</p>
-                                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{log.reason}</p>
+                                      <p className="font-semibold text-brand-dark dark:text-brand-cream mb-1">Reason</p>
+                                      <p className="text-brand-dark/70 dark:text-brand-cream/70">{log.reason}</p>
                                     </div>
                                   )}
                                 </div>
@@ -447,7 +447,7 @@ export default function AdminDashboardPage() {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={5} className="px-4 py-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <td colSpan={5} className="px-4 py-8 text-center text-brand-dark/70 dark:text-brand-cream/70">
                           No recent changes
                         </td>
                       </tr>
@@ -460,19 +460,19 @@ export default function AdminDashboardPage() {
 
           {/* Quick Navigation Grid */}
           <div>
-            <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Quick Navigation</h2>
+            <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-4">Quick Navigation</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {quickNavItems.map((item) => (
                 <a
                   key={item.label}
                   href={item.link}
-                  className="group p-4 bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md dark:hover:shadow-orange-500/10 transition-all"
+                  className="group p-4 bg-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg hover:border-brand-accent dark:hover:border-brand-accent hover:shadow-md dark:hover:shadow-orange-500/10 transition-all"
                 >
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="text-lsc-orange group-hover:scale-110 transition-transform">{item.icon}</div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.label}</h3>
+                    <div className="text-brand-accent group-hover:scale-110 transition-transform">{item.icon}</div>
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{item.label}</h3>
                   </div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{item.description}</p>
                 </a>
               ))}
             </div>
@@ -481,10 +481,10 @@ export default function AdminDashboardPage() {
           {/* System Health Section */}
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">System Health</h2>
+              <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">System Health</h2>
               <a
                 href="/admin/system-health"
-                className="text-sm font-medium text-lsc-orange hover:text-lsc-orange/70 transition-colors"
+                className="text-sm font-medium text-brand-accent hover:text-brand-accent/70 transition-colors"
               >
                 View full dashboard &rarr;
               </a>
@@ -493,13 +493,13 @@ export default function AdminDashboardPage() {
               {systemHealth.map((health) => (
                 <div
                   key={health.name}
-                  className="p-4 bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg"
+                  className="p-4 bg-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg"
                 >
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{health.name}</p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{health.message}</p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">
+                      <p className="font-semibold text-brand-dark dark:text-brand-cream">{health.name}</p>
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">{health.message}</p>
+                      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-2">
                         Last checked: {new Date(health.lastChecked).toLocaleString()}
                       </p>
                     </div>
@@ -521,10 +521,10 @@ export default function AdminDashboardPage() {
           {/* Helpful Tips Banner */}
           <div className="bg-gradient-to-r from-blue-50 to-blue-50/50 dark:from-blue-900/20 dark:to-blue-900/10 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
             <div className="flex gap-4">
-              <Lightbulb className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+              <Lightbulb className="w-6 h-6 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-2">Quick Tips</h3>
-                <ul className="space-y-1 text-sm text-earth-800 dark:text-lsc-orange-light/80">
+                <ul className="space-y-1 text-sm text-earth-800 dark:text-brand-accent-light/80">
                   <li>- Regularly review audit logs to track configuration changes</li>
                   <li>- Enable feature flags gradually to test new functionality</li>
                   <li>- Configure personalization options to match your library's branding</li>

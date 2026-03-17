@@ -51,9 +51,9 @@ export function RoomDetail({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {room ? "Edit Room" : "Add New Room"}
           </h2>
         </div>
@@ -62,7 +62,7 @@ export function RoomDetail({
           {/* Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Room Name *
               </label>
               <input
@@ -70,19 +70,19 @@ export function RoomDetail({
                 value={formData.name}
                 onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 placeholder="e.g., Study Room A"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Room Type *
               </label>
               <select
                 value={formData.room_type}
                 onChange={e => setFormData(prev => ({ ...prev, room_type: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               >
                 {ROOM_TYPES.map(type => (
                   <option key={type.value} value={type.value}>{type.label}</option>
@@ -91,7 +91,7 @@ export function RoomDetail({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Capacity *
               </label>
               <input
@@ -101,45 +101,45 @@ export function RoomDetail({
                 min={1}
                 max={500}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Location
               </label>
               <input
                 type="text"
                 value={formData.location}
                 onChange={e => setFormData(prev => ({ ...prev, location: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 placeholder="e.g., Main Floor, West Wing"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Building
               </label>
               <input
                 type="text"
                 value={formData.building}
                 onChange={e => setFormData(prev => ({ ...prev, building: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 placeholder="e.g., Main Library"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Floor
               </label>
               <input
                 type="text"
                 value={formData.floor}
                 onChange={e => setFormData(prev => ({ ...prev, floor: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 placeholder="e.g., 2nd Floor"
               />
             </div>
@@ -147,21 +147,21 @@ export function RoomDetail({
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Description
             </label>
             <textarea
               value={formData.description}
               onChange={e => setFormData(prev => ({ ...prev, description: e.target.value }))}
               rows={3}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               placeholder={t('roomDetail.describeTheRoomAndIts')}
             />
           </div>
 
           {/* Amenities */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Amenities
             </label>
             <div className="flex flex-wrap gap-2">
@@ -175,8 +175,8 @@ export function RoomDetail({
                     onClick={() => toggleAmenity(amenity.id)}
                     className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors ${
                       isSelected
-                        ? "bg-lsc-orange text-white"
-                        : "bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600"
+                        ? "bg-brand-accent text-white"
+                        : "bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-border dark:hover:bg-earth-600"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -188,11 +188,11 @@ export function RoomDetail({
           </div>
 
           {/* Booking Settings */}
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Booking Settings</h3>
+          <div className="border-t border-brand-border dark:border-earth-700 pt-4">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-3">Booking Settings</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Max Booking Hours
                 </label>
                 <input
@@ -201,12 +201,12 @@ export function RoomDetail({
                   onChange={e => setFormData(prev => ({ ...prev, max_booking_hours: parseInt(e.target.value) || 2 }))}
                   min={1}
                   max={24}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Advance Booking Days
                 </label>
                 <input
@@ -215,12 +215,12 @@ export function RoomDetail({
                   onChange={e => setFormData(prev => ({ ...prev, advance_booking_days: parseInt(e.target.value) || 14 }))}
                   min={1}
                   max={365}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Min Notice Hours
                 </label>
                 <input
@@ -229,7 +229,7 @@ export function RoomDetail({
                   onChange={e => setFormData(prev => ({ ...prev, min_notice_hours: parseInt(e.target.value) || 1 }))}
                   min={0}
                   max={168}
-                  className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 />
               </div>
             </div>
@@ -242,9 +242,9 @@ export function RoomDetail({
                 type="checkbox"
                 checked={formData.requires_approval}
                 onChange={e => setFormData(prev => ({ ...prev, requires_approval: e.target.checked }))}
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
               />
-              <span className="text-sm text-lsc-dark dark:text-lsc-cream">Requires Staff Approval</span>
+              <span className="text-sm text-brand-dark dark:text-brand-cream">Requires Staff Approval</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -252,25 +252,25 @@ export function RoomDetail({
                 type="checkbox"
                 checked={formData.is_active}
                 onChange={e => setFormData(prev => ({ ...prev, is_active: e.target.checked }))}
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
               />
-              <span className="text-sm text-lsc-dark dark:text-lsc-cream">Active</span>
+              <span className="text-sm text-brand-dark dark:text-brand-cream">Active</span>
             </label>
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="flex justify-end gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+              className="px-4 py-2 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
               {room ? "Update Room" : "Create Room"}

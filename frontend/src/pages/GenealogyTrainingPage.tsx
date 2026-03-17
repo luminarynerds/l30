@@ -60,40 +60,40 @@ function CourseCard({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-brand-border dark:border-earth-700">
       <button
         onClick={onToggle}
-        className="w-full p-5 flex items-start gap-4 text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+        className="w-full p-5 flex items-start gap-4 text-left hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors"
         aria-expanded={isExpanded}
         aria-controls={`course-${course.id}`}
       >
-        <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-          <Book className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <div className="w-12 h-12 rounded-lg bg-brand-accent/10 flex items-center justify-center flex-shrink-0">
+          <Book className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream text-lg">
             {course.title}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             {course.description}
           </p>
           <div className="flex flex-wrap items-center gap-3 mt-3">
             <span className={clsx('text-xs font-medium px-2.5 py-1 rounded-full', difficultyColors[course.difficulty_level])}>
               {difficultyLabel[course.difficulty_level]}
             </span>
-            <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+            <div className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70">
               <Clock className="w-4 h-4" aria-hidden="true" />
               <span>{course.duration_minutes} minutes</span>
             </div>
             {course.next_session_day && (
-              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                 <Users className="w-4 h-4" aria-hidden="true" />
                 <span>{course.next_session_day} {course.next_session_time ? `@ ${course.next_session_time}` : ''}</span>
               </div>
             )}
           </div>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex-shrink-0 text-brand-dark/70 dark:text-brand-cream/80">
           {isExpanded ? (
             <ChevronUp className="w-5 h-5" aria-hidden="true" />
           ) : (
@@ -103,25 +103,25 @@ function CourseCard({
       </button>
 
       {isExpanded && (
-        <div id={`course-${course.id}`} className="px-5 pb-5 border-t border-lsc-border dark:border-earth-700 space-y-4">
+        <div id={`course-${course.id}`} className="px-5 pb-5 border-t border-brand-border dark:border-earth-700 space-y-4">
           <div>
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-3">
+            <h4 className="font-semibold text-brand-dark dark:text-brand-cream text-sm mb-3">
               What You'll Learn
             </h4>
             {parsedModules.length > 0 ? (
               <div className="space-y-3">
                 {parsedModules.map((module: any, idx: number) => (
-                  <div key={idx} className="p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+                  <div key={idx} className="p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
                     <div className="flex items-start gap-3">
                       <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                       <div className="flex-1">
-                        <h5 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <h5 className="font-medium text-brand-dark dark:text-brand-cream">
                           {module.title}
                         </h5>
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                           {module.duration}
                         </p>
-                        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2">
+                        <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 mt-2">
                           {module.description}
                         </p>
                         {module.key_topics && module.key_topics.length > 0 && (
@@ -129,7 +129,7 @@ function CourseCard({
                             {module.key_topics.map((topic: string, topicIdx: number) => (
                               <span
                                 key={topicIdx}
-                                className="text-xs bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded"
+                                className="text-xs bg-brand-accent/10 text-brand-accent dark:text-brand-accent-light px-2 py-1 rounded"
                               >
                                 {topic}
                               </span>
@@ -142,21 +142,21 @@ function CourseCard({
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 No modules available at this time.
               </p>
             )}
           </div>
 
-          <div className="pt-2 border-t border-lsc-border dark:border-earth-700">
+          <div className="pt-2 border-t border-brand-border dark:border-earth-700">
             <button
               onClick={() => onEnroll(course.id)}
               disabled={isEnrolling}
               className={clsx(
-                'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800',
+                'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-earth-800',
                 isEnrolling
-                  ? 'bg-lsc-orange/50 text-white cursor-not-allowed'
-                  : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                  ? 'bg-brand-accent/50 text-white cursor-not-allowed'
+                  : 'bg-brand-accent hover:bg-brand-accent/90 text-white'
               )}
               aria-busy={isEnrolling}
             >
@@ -225,22 +225,22 @@ export default function GenealogyTrainingPage(): React.ReactElement {
     <div className="space-y-8 max-w-4xl mx-auto">
       {/* Header */}
       <div className="text-center space-y-3">
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl md:text-4xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           Genealogy Research Training
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80">
           Learn the fundamentals of family history research through our structured courses.
         </p>
       </div>
 
       {/* Key Information */}
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-5 flex gap-4">
-        <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+        <AlertCircle className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
         <div className="text-sm">
           <p className="font-medium text-earth-900 dark:text-earth-200 mb-2">
             Getting Started
           </p>
-          <ul className="space-y-1 text-earth-800 dark:text-lsc-orange-light/80 list-disc list-inside">
+          <ul className="space-y-1 text-earth-800 dark:text-brand-accent-light/80 list-disc list-inside">
             <li>
               All courses are <strong>free</strong> for library cardholders
             </li>
@@ -259,14 +259,14 @@ export default function GenealogyTrainingPage(): React.ReactElement {
 
       {/* Course List */}
       <div>
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
           Available Courses
         </h2>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
-            <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading courses...</span>
+            <Loader className="w-6 h-6 motion-safe:animate-spin text-brand-accent" aria-hidden="true" />
+            <span className="ml-3 text-brand-dark/70 dark:text-brand-cream/70">Loading courses...</span>
           </div>
         ) : courses.length > 0 ? (
           <div className="space-y-3">
@@ -282,18 +282,18 @@ export default function GenealogyTrainingPage(): React.ReactElement {
             ))}
           </div>
         ) : (
-          <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/80">
             <p>{t('genealogyTraining.noCoursesAvailableYetCheck')}</p>
           </div>
         )}
       </div>
 
       {/* Registration Info */}
-      <div className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg mb-3">
+      <div className="bg-brand-cream dark:bg-brand-surface/30 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+        <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream text-lg mb-3">
           How to Register
         </h3>
-        <ol className="space-y-3 text-lsc-dark/80 dark:text-lsc-cream/80 list-decimal list-inside">
+        <ol className="space-y-3 text-brand-dark/80 dark:text-brand-cream/80 list-decimal list-inside">
           <li>{t('genealogyTraining.chooseACourseThatInterests')}</li>
           <li>{t('genealogyTraining.clickEnrollInCourse')}</li>
           <li>{t('genealogyTraining.contactPatriciaWilliamsOurGenealogy')}</li>
@@ -303,13 +303,13 @@ export default function GenealogyTrainingPage(): React.ReactElement {
       </div>
 
       {/* Contact Genealogist */}
-      <div className="bg-lsc-orange/5 border border-lsc-orange/30 rounded-xl p-6 text-center">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <div className="bg-brand-accent/5 border border-brand-accent/30 rounded-xl p-6 text-center">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           Have questions before registering? Need a different time?
         </p>
         <a
           href="/genealogy/ask-genealogist"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-earth-800"
         >
           Ask a Genealogist
         </a>

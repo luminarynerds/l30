@@ -97,18 +97,18 @@ export function WaiveFineModal({
         <div
           role="dialog"
           aria-modal="true"
-          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full"
+          className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full"
         >
-          <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700">
+            <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
               Waive Fine
             </h2>
             <button
               onClick={onClose}
-              className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
               aria-label="Close waive modal"
             >
-              <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
             </button>
           </div>
 
@@ -143,28 +143,28 @@ export function WaiveFineModal({
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Amount to Waive</p>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <div className="p-3 bg-brand-cream dark:bg-brand-surface/30 rounded-xl">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">Amount to Waive</p>
+                <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                   ${Number(balance).toFixed(2)}
                 </p>
               </div>
 
               <div>
-                <label htmlFor="waive-reason" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                <label htmlFor="waive-reason" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                   Reason for Waiving <span className="text-red-600">*</span>
                 </label>
                 <textarea
                   id="waive-reason"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
                   rows={4}
                   placeholder="e.g., Customer dispute resolved, Librarian discretion, Payment hardship, etc."
                   required
                   aria-required="true"
                 />
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1">
                   Minimum 3 characters. This will be recorded in the audit log.
                 </p>
               </div>
@@ -181,7 +181,7 @@ export function WaiveFineModal({
                     inputMode="decimal"
                     value={confirmAmount}
                     onChange={(e) => setConfirmAmount(e.target.value)}
-                    className={`w-full px-3 py-2 border-2 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-amber-500 focus:border-transparent font-mono text-lg ${
+                    className={`w-full px-3 py-2 border-2 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-amber-500 focus:border-transparent font-mono text-lg ${
                       confirmAmount && !amountConfirmed
                         ? 'border-red-400 dark:border-red-600'
                         : amountConfirmed
@@ -204,7 +204,7 @@ export function WaiveFineModal({
                   type="button"
                   onClick={onClose}
                   disabled={isProcessing}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>

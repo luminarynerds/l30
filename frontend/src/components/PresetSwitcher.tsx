@@ -35,10 +35,10 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
   return (
     <div className="p-6 bg-white dark:bg-earth-800 rounded-lg shadow-lg">
       <div className="mb-6">
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Accessibility Presets
         </h2>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
           Choose a preset that matches your needs. You can customize further after selecting.
         </p>
       </div>
@@ -55,8 +55,8 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
               className={`
                 p-4 rounded-lg border-2 transition-all text-left
                 ${isSelected
-                  ? 'border-earth-600 bg-lsc-cream dark:bg-lsc-brown/30'
-                  : 'border-lsc-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-lsc-orange'
+                  ? 'border-earth-600 bg-brand-cream dark:bg-brand-surface/30'
+                  : 'border-brand-border dark:border-earth-700 hover:border-earth-400 dark:hover:border-brand-accent'
                 }
               `}
             >
@@ -64,17 +64,17 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
                 <div className={`
                   p-2 rounded-lg
                   ${isSelected
-                    ? 'bg-lsc-cream dark:bg-lsc-dark'
-                    : 'bg-lsc-cream dark:bg-lsc-brown'
+                    ? 'bg-brand-cream dark:bg-brand-dark'
+                    : 'bg-brand-cream dark:bg-brand-surface'
                   }
                 `}>
-                  {Icon && <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70" />}
+                  {Icon && <Icon className="w-5 h-5 text-brand-accent dark:text-brand-cream/70" />}
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-1">
                     {preset.name}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     {preset.description}
                   </p>
                 </div>
@@ -88,7 +88,7 @@ export default function PresetSwitcher({ currentSettings, onApplyPreset, onClose
         <div className="mt-6 flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-2 bg-lsc-brown hover:bg-lsc-brown/90 text-white rounded-lg transition-colors"
+            className="px-6 py-2 bg-brand-surface hover:bg-brand-surface/90 text-white rounded-lg transition-colors"
           >
             Close
           </button>

@@ -72,7 +72,7 @@ export default function Skeleton({
     animation === 'shimmer'
       ? 'skeleton-shimmer'
       : [
-          'bg-lsc-border dark:bg-earth-700',
+          'bg-brand-border dark:bg-earth-700',
           'motion-safe:animate-pulse',
           'motion-reduce:animate-none',
         ],

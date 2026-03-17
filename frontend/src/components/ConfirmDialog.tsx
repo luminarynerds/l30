@@ -101,9 +101,9 @@ export default function ConfirmDialog({
         }
       default:
         return {
-          bg: 'bg-lsc-orange hover:bg-lsc-orange/90',
-          icon: 'text-lsc-orange',
-          iconBg: 'bg-lsc-orange/20',
+          bg: 'bg-brand-accent hover:bg-brand-accent/90',
+          icon: 'text-brand-accent',
+          iconBg: 'bg-brand-accent/20',
         }
     }
   }
@@ -170,13 +170,13 @@ export default function ConfirmDialog({
               </div>
               <h2
                 id={dialogId}
-                className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-2"
+                className="text-lg font-bold text-brand-dark dark:text-brand-cream mb-2"
               >
                 {title}
               </h2>
               <p
                 id={descriptionId}
-                className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm"
+                className="text-brand-dark/70 dark:text-brand-cream/70 text-sm"
               >
                 {message}
               </p>
@@ -188,7 +188,7 @@ export default function ConfirmDialog({
                 ref={cancelButtonRef}
                 onClick={() => !isLoading && onCancel()}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2.5 sm:py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                className="flex-1 px-4 py-2.5 sm:py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/50 dark:hover:bg-earth-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
                 {cancelText}
               </button>

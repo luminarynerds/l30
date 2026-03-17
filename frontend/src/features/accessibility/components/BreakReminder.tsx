@@ -196,7 +196,7 @@ export function BreakReminder({
       {/* Status indicator (optional, shows next break time) */}
       {nextBreakTime && settings.showSessionTime && !isVisible && (
         <div
-          className="fixed bottom-4 right-4 z-40 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 bg-lsc-white/80 dark:bg-earth-800/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-lsc-border/50 dark:border-earth-700/50"
+          className="fixed bottom-4 right-4 z-40 text-xs text-brand-dark/60 dark:text-brand-cream/70 bg-brand-white/80 dark:bg-earth-800/80 backdrop-blur-sm px-3 py-1.5 rounded-full border border-brand-border/50 dark:border-earth-700/50"
           role="status"
           aria-live="off"
         >
@@ -215,8 +215,8 @@ export function BreakReminder({
           className={clsx(
             'fixed bottom-20 left-1/2 -translate-x-1/2 z-50',
             'max-w-md w-full mx-4',
-            'bg-lsc-white dark:bg-earth-800',
-            'border-2 border-lsc-orange dark:border-lsc-orange-light',
+            'bg-brand-white dark:bg-earth-800',
+            'border-2 border-brand-accent dark:border-brand-accent-light',
             'rounded-xl shadow-lg',
             'p-6',
             // Respect reduceMotion setting
@@ -226,7 +226,7 @@ export function BreakReminder({
           {/* Close button */}
           <button
             onClick={handleDismiss}
-            className="absolute top-3 right-3 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
+            className="absolute top-3 right-3 text-brand-dark/50 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream transition-colors"
             aria-label="Dismiss break reminder"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -234,14 +234,14 @@ export function BreakReminder({
 
           {/* Icon and title */}
           <div className="flex items-start gap-4 mb-4">
-            <div className="flex-shrink-0 w-12 h-12 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-full flex items-center justify-center">
-              <Coffee className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <div className="flex-shrink-0 w-12 h-12 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-full flex items-center justify-center">
+              <Coffee className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             </div>
             <div className="flex-1 pt-1">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-1">
                 Time for a break?
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 You've been focused for {getSessionDuration()}. Taking short breaks helps maintain focus and well-being.
               </p>
             </div>
@@ -252,8 +252,8 @@ export function BreakReminder({
             <button
               onClick={handleTakeBreak}
               className={clsx(
-                'flex-1 px-4 py-2.5 bg-lsc-orange text-white rounded-xl font-medium',
-                'hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                'flex-1 px-4 py-2.5 bg-brand-accent text-white rounded-xl font-medium',
+                'hover:bg-brand-accent/90 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2',
                 'transition-colors'
               )}
             >
@@ -264,8 +264,8 @@ export function BreakReminder({
               <button
                 onClick={() => handleSnooze(5)}
                 className={clsx(
-                  'flex-1 px-3 py-2.5 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium',
-                  'hover:bg-lsc-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                  'flex-1 px-3 py-2.5 bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-xl text-sm font-medium',
+                  'hover:bg-brand-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2',
                   'transition-colors'
                 )}
                 aria-label="Snooze for 5 minutes"
@@ -276,8 +276,8 @@ export function BreakReminder({
               <button
                 onClick={() => handleSnooze(10)}
                 className={clsx(
-                  'flex-1 px-3 py-2.5 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl text-sm font-medium',
-                  'hover:bg-lsc-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
+                  'flex-1 px-3 py-2.5 bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-xl text-sm font-medium',
+                  'hover:bg-brand-cream/80 dark:hover:bg-earth-600 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2',
                   'transition-colors'
                 )}
                 aria-label="Snooze for 10 minutes"
@@ -288,7 +288,7 @@ export function BreakReminder({
           </div>
 
           {/* Gentle reminder text */}
-          <p className="mt-3 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center">
+          <p className="mt-3 text-xs text-brand-dark/60 dark:text-brand-cream/70 text-center">
             Stand, stretch, look away from the screen, or grab some water
           </p>
         </div>

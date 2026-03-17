@@ -479,7 +479,7 @@ export const CompleteFormExample: StoryObj = {
 
     return (
       <form className="space-y-6 max-w-md" onSubmit={(e) => e.preventDefault()}>
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
           Create Account
         </h2>
 
@@ -519,7 +519,7 @@ export const CompleteFormExample: StoryObj = {
 
         <button
           type="submit"
-          className="w-full px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="w-full px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-semibold shadow-sm hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
         >
           Sign Up
         </button>

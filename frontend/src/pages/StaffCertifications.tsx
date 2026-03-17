@@ -126,7 +126,7 @@ export default function StaffCertifications(): React.ReactElement {
   if (isLoading && !certifications.length) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-12 h-12 motion-safe:animate-spin text-brand-accent" />
       </div>
     );
   }
@@ -136,22 +136,22 @@ export default function StaffCertifications(): React.ReactElement {
   const expiredCount = certifications.filter((c) => c.status === 'expired').length;
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
+    <div className="min-h-screen bg-brand-cream dark:bg-earth-900">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Staff Certifications
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+              <p className="text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                 Monitor staff credentials with renewal tracking
               </p>
             </div>
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add Certification
@@ -160,9 +160,9 @@ export default function StaffCertifications(): React.ReactElement {
 
           {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-            <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">Total</p>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{certifications.length}</p>
+            <div className="bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 uppercase font-semibold">Total</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{certifications.length}</p>
             </div>
             <div className="bg-green-100 dark:bg-green-900/30 rounded-lg p-3">
               <p className="text-xs text-green-600 dark:text-green-400 uppercase font-semibold">Active</p>
@@ -182,24 +182,24 @@ export default function StaffCertifications(): React.ReactElement {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Filters */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
               <input
                 type="text"
                 placeholder={t('staffCertifications.searchStaffOrCertifications')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search certifications"
-                className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="w-full pl-9 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
               />
             </div>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as any)}
               aria-label={t('staffCertifications.filterByCertificationType')}
-              className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
             >
               <option value="all">All Types</option>
               {CERTIFICATION_TYPES.map((type) => (
@@ -212,7 +212,7 @@ export default function StaffCertifications(): React.ReactElement {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
               aria-label="Filter by status"
-              className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -227,7 +227,7 @@ export default function StaffCertifications(): React.ReactElement {
                 setSortDirection(direction as SortDirection);
               }}
               aria-label="Sort certifications"
-              className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
             >
               <option value="expiration_date:asc">Expiration (Soonest)</option>
               <option value="expiration_date:desc">Expiration (Latest)</option>
@@ -256,34 +256,34 @@ export default function StaffCertifications(): React.ReactElement {
 
         {/* Certifications Table */}
         {sortedCertifications.length === 0 ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-12 text-center">
-            <Users className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-4" />
-            <p className="text-lsc-dark dark:text-lsc-cream font-medium">No certifications found</p>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-12 text-center">
+            <Users className="w-12 h-12 text-brand-dark/20 dark:text-brand-cream/20 mx-auto mb-4" />
+            <p className="text-brand-dark dark:text-brand-cream font-medium">No certifications found</p>
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-700/30">
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <tr className="border-b border-brand-border dark:border-earth-700 bg-brand-cream/30 dark:bg-earth-700/30">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Staff Member
                     </th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Certification
                     </th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Issuing Body
                     </th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Expiration
                     </th>
-                    <th className="px-6 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <th className="px-6 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                       Status
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                   {sortedCertifications.map((cert) => {
                     const statusIcon = cert.status === 'active'
                       ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200'
@@ -296,28 +296,28 @@ export default function StaffCertifications(): React.ReactElement {
                     );
 
                     return (
-                      <tr key={cert.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
+                      <tr key={cert.id} className="hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors">
                         <td className="px-6 py-4">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             {cert.staff_name}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                             ID: {cert.staff_id}
                           </p>
                         </td>
                         <td className="px-6 py-4">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             {cert.certification_name}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">
+                          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 capitalize">
                             {CERTIFICATION_TYPES.find((t) => t.value === cert.certification_type)?.label}
                           </p>
                         </td>
-                        <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                        <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream">
                           {cert.issuing_body}
                         </td>
                         <td className="px-6 py-4">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             {new Date(cert.expiration_date).toLocaleDateString()}
                           </p>
                           <p className={clsx(
@@ -357,15 +357,15 @@ export default function StaffCertifications(): React.ReactElement {
       {/* Form Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             {/* Header */}
-            <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="sticky top-0 bg-brand-white dark:bg-earth-800 px-6 py-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
                 Add Staff Certification
               </h2>
               <button
                 onClick={resetForm}
-                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg"
+                className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream/50 dark:hover:bg-earth-700 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -375,7 +375,7 @@ export default function StaffCertifications(): React.ReactElement {
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Staff Name <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -383,35 +383,35 @@ export default function StaffCertifications(): React.ReactElement {
                     value={formData.staff_name}
                     onChange={(e) => setFormData({ ...formData, staff_name: e.target.value })}
                     className={clsx(
-                      'w-full px-4 py-2 rounded-lg border text-lsc-dark dark:text-lsc-cream',
+                      'w-full px-4 py-2 rounded-lg border text-brand-dark dark:text-brand-cream',
                       formErrors.staff_name
                         ? 'border-red-500 bg-red-50 dark:bg-red-900/10'
-                        : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
+                        : 'border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800'
                     )}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Staff ID
                   </label>
                   <input
                     type="text"
                     value={formData.staff_id}
                     onChange={(e) => setFormData({ ...formData, staff_id: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Certification Type
                   </label>
                   <select
                     value={formData.certification_type}
                     onChange={(e) => setFormData({ ...formData, certification_type: e.target.value as CertificationType })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
                   >
                     {CERTIFICATION_TYPES.map((type) => (
                       <option key={type.value} value={type.value}>
@@ -421,7 +421,7 @@ export default function StaffCertifications(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Certification Name <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -429,10 +429,10 @@ export default function StaffCertifications(): React.ReactElement {
                     value={formData.certification_name}
                     onChange={(e) => setFormData({ ...formData, certification_name: e.target.value })}
                     className={clsx(
-                      'w-full px-4 py-2 rounded-lg border text-lsc-dark dark:text-lsc-cream',
+                      'w-full px-4 py-2 rounded-lg border text-brand-dark dark:text-brand-cream',
                       formErrors.certification_name
                         ? 'border-red-500 bg-red-50 dark:bg-red-900/10'
-                        : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
+                        : 'border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800'
                     )}
                   />
                 </div>
@@ -440,7 +440,7 @@ export default function StaffCertifications(): React.ReactElement {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Issuing Body <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -448,40 +448,40 @@ export default function StaffCertifications(): React.ReactElement {
                     value={formData.issuing_body}
                     onChange={(e) => setFormData({ ...formData, issuing_body: e.target.value })}
                     className={clsx(
-                      'w-full px-4 py-2 rounded-lg border text-lsc-dark dark:text-lsc-cream',
+                      'w-full px-4 py-2 rounded-lg border text-brand-dark dark:text-brand-cream',
                       formErrors.issuing_body
                         ? 'border-red-500 bg-red-50 dark:bg-red-900/10'
-                        : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
+                        : 'border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800'
                     )}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Credential ID
                   </label>
                   <input
                     type="text"
                     value={formData.credential_id || ''}
                     onChange={(e) => setFormData({ ...formData, credential_id: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Issue Date
                   </label>
                   <input
                     type="date"
                     value={formData.issue_date}
                     onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Expiration Date <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -489,40 +489,40 @@ export default function StaffCertifications(): React.ReactElement {
                     value={formData.expiration_date}
                     onChange={(e) => setFormData({ ...formData, expiration_date: e.target.value })}
                     className={clsx(
-                      'w-full px-4 py-2 rounded-lg border text-lsc-dark dark:text-lsc-cream',
+                      'w-full px-4 py-2 rounded-lg border text-brand-dark dark:text-brand-cream',
                       formErrors.expiration_date
                         ? 'border-red-500 bg-red-50 dark:bg-red-900/10'
-                        : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800'
+                        : 'border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800'
                     )}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Notes
                 </label>
                 <textarea
                   value={formData.notes || ''}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   rows={3}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream resize-none"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream resize-none"
                 />
               </div>
 
               {/* Buttons */}
-              <div className="flex justify-end gap-3 pt-6 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex justify-end gap-3 pt-6 border-t border-brand-border dark:border-earth-700">
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                  className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg text-brand-dark dark:text-brand-cream hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createCertification.isPending}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:opacity-50 text-white rounded-lg transition-colors"
                 >
                   {createCertification.isPending && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                   Add Certification

@@ -33,10 +33,10 @@ export default function CatalogFormatChips({ activeFormat, onSelect }: CatalogFo
             onClick={() => onSelect(isActive ? '' : type)}
             className={clsx(
               'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors',
-              'border-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
+              'border-2 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-brand-dark',
               isActive
-                ? 'bg-lsc-orange text-white border-lsc-orange'
-                : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                ? 'bg-brand-accent text-white border-brand-accent'
+                : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream border-brand-border dark:border-earth-700 hover:border-brand-accent/50'
             )}
             aria-pressed={isActive}
           >
@@ -44,7 +44,7 @@ export default function CatalogFormatChips({ activeFormat, onSelect }: CatalogFo
             <span>{label}</span>
             <span className={clsx(
               'text-xs font-normal',
-              isActive ? 'text-white/70' : 'text-lsc-dark/50 dark:text-lsc-cream/50'
+              isActive ? 'text-white/70' : 'text-brand-dark/50 dark:text-brand-cream/50'
             )}>
               {subtitle}
             </span>

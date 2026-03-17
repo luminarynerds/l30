@@ -69,24 +69,24 @@ export default function AccessibilityQuickControls(): React.ReactElement {
         <section
           id="accessibility-quick-panel"
           ref={panelRef}
-          className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-lsc-border/80 dark:border-earth-700 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[8px] shadow-soft-lg p-4"
+          className="w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-brand-border/80 dark:border-earth-700 bg-white/95 dark:bg-earth-900/95 backdrop-blur-[8px] shadow-soft-lg p-4"
           aria-live="polite"
         >
-          <h2 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
             <Settings className="w-4 h-4" aria-hidden="true" />
             Accessibility tools
           </h2>
-          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 mb-3">
+          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 mt-1 mb-3">
             Adjust text size and contrast without opening a full overlay.
           </p>
 
           <button
             onClick={() => updateA11ySetting('quietMode', !quietMode)}
             className={clsx(
-              'flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors mb-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-1',
+              'flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors mb-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-1',
               quietMode
-                ? 'bg-lsc-orange/15 text-lsc-orange'
-                : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
+                ? 'bg-brand-accent/15 text-brand-accent'
+                : 'text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-800'
             )}
             aria-pressed={quietMode}
             role="switch"
@@ -97,7 +97,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
           </button>
 
           <div>
-            <p className="text-xs font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-1.5">
+            <p className="text-xs font-medium text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-1.5">
               <Type className="w-3.5 h-3.5" aria-hidden="true" /> Font size
             </p>
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label="Font size">
@@ -110,13 +110,13 @@ export default function AccessibilityQuickControls(): React.ReactElement {
                   className={clsx(
                     'rounded-lg border px-2 py-1.5 text-sm font-medium relative',
                     preferences.font_size === option.value
-                      ? 'border-lsc-orange bg-lsc-orange/10 text-lsc-dark dark:text-lsc-cream ring-2 ring-lsc-orange/30'
-                      : 'border-lsc-border dark:border-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80 hover:border-lsc-orange/40'
+                      ? 'border-brand-accent bg-brand-accent/10 text-brand-dark dark:text-brand-cream ring-2 ring-brand-accent/30'
+                      : 'border-brand-border dark:border-earth-700 text-brand-dark/80 dark:text-brand-cream/80 hover:border-brand-accent/40'
                   )}
                 >
                   {option.label}
                   {preferences.font_size === option.value && (
-                    <span className="absolute -top-1 -right-1 w-3 h-3 bg-lsc-orange rounded-full flex items-center justify-center" aria-hidden="true">
+                    <span className="absolute -top-1 -right-1 w-3 h-3 bg-brand-accent rounded-full flex items-center justify-center" aria-hidden="true">
                       <span className="text-white text-[8px] leading-none">✓</span>
                     </span>
                   )}
@@ -128,7 +128,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
           <div className="mt-3 flex flex-col gap-2">
             <button
               onClick={() => updatePreferences({ high_contrast: !preferences.high_contrast })}
-              className="flex items-center justify-between rounded-lg border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-1"
+              className="flex items-center justify-between rounded-lg border border-brand-border dark:border-earth-700 px-3 py-2 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-1"
               aria-pressed={preferences.high_contrast}
               role="switch"
               aria-label={`High contrast: ${preferences.high_contrast ? 'On' : 'Off'}`}
@@ -140,7 +140,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
 
             <button
               onClick={() => updatePreferences({ dyslexia_font: !preferences.dyslexia_font })}
-              className="flex items-center justify-between rounded-lg border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-1"
+              className="flex items-center justify-between rounded-lg border border-brand-border dark:border-earth-700 px-3 py-2 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-1"
               aria-pressed={preferences.dyslexia_font}
               role="switch"
               aria-label={`Dyslexia-friendly font: ${preferences.dyslexia_font ? 'On' : 'Off'}`}
@@ -151,7 +151,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
 
             <button
               onClick={resetQuickSettings}
-              className="flex items-center justify-center gap-2 rounded-lg border border-lsc-border dark:border-earth-700 px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-1"
+              className="flex items-center justify-center gap-2 rounded-lg border border-brand-border dark:border-earth-700 px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:border-brand-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-1"
               aria-label="Reset all accessibility settings to defaults"
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" /> Reset
@@ -159,7 +159,7 @@ export default function AccessibilityQuickControls(): React.ReactElement {
 
             <Link
               to="/account/settings?tab=accessibility"
-              className="flex items-center justify-center gap-2 rounded-lg bg-lsc-orange text-white px-3 py-2 text-sm font-medium hover:bg-lsc-orange/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-1"
+              className="flex items-center justify-center gap-2 rounded-lg bg-brand-accent text-white px-3 py-2 text-sm font-medium hover:bg-brand-accent/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-1"
             >
               <Settings2 className="w-4 h-4" aria-hidden="true" /> More settings
             </Link>

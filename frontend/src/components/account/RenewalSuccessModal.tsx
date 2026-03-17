@@ -66,12 +66,12 @@ export const RenewalSuccessModal: React.FC<RenewalSuccessModalProps> = ({
         </div>
 
         {/* Item title */}
-        <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-2">
           {itemTitle}
         </h3>
 
         {/* Success message */}
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
           Your item has been renewed
         </p>
 
@@ -87,23 +87,23 @@ export const RenewalSuccessModal: React.FC<RenewalSuccessModalProps> = ({
 
         {/* Renewals remaining */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-3">
-          <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+          <p className="text-sm font-medium text-brand-accent dark:text-brand-accent-light">
             {renewalCountText}
           </p>
         </div>
       </div>
 
       {/* Footer with action buttons */}
-      <div className="flex gap-3 border-t border-lsc-border dark:border-earth-700 mt-6 pt-6">
+      <div className="flex gap-3 border-t border-brand-border dark:border-earth-700 mt-6 pt-6">
         <button
           onClick={onClose}
-          className="flex-1 px-4 py-2 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-500 rounded-lg hover:bg-cream dark:hover:bg-earth-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="flex-1 px-4 py-2 text-brand-dark dark:text-brand-cream border border-brand-border dark:border-earth-500 rounded-lg hover:bg-cream dark:hover:bg-earth-700 transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-brand-accent"
         >
           Done
         </button>
         <button
           onClick={onRenewAnother}
-          className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
+          className="flex-1 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors font-medium flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-earth-800"
         >
           <RefreshCw className="w-4 h-4" />
           Renew Another Item

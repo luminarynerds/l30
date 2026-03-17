@@ -51,8 +51,8 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
   return (
     <>
       <div className="space-y-4">
-        <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Image aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <h3 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+          <Image aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           Variant Covers ({variants.length})
         </h3>
 
@@ -89,7 +89,7 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
 
               {/* Badge */}
               {cover.retailerExclusive && (
-                <div className="absolute top-1 right-1 px-2 py-1 bg-lsc-orange text-white text-xs font-semibold rounded">
+                <div className="absolute top-1 right-1 px-2 py-1 bg-brand-accent text-white text-xs font-semibold rounded">
                   Exclusive
                 </div>
               )}
@@ -105,22 +105,22 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
           onClick={() => setSelectedVariant(null)}
         >
           <div
-            className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+            className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
             onClick={(e) => e.stopPropagation()}
             tabIndex={0}
             onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); } }}
             role="button"
           >
             {/* Header */}
-            <div className="sticky top-0 flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-lsc-dark/50">
-              <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <div className="sticky top-0 flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700 bg-brand-cream/50 dark:bg-brand-dark/50">
+              <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 {VARIANT_TYPE_LABELS[selectedVariant.type] || selectedVariant.type}
               </h2>
               <Button variant="primary" size="sm"
                 onClick={() => setSelectedVariant(null)}
                 aria-label="Close variant cover details"
               >
-                <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
+                <X className="w-5 h-5 text-brand-dark dark:text-brand-cream" aria-hidden="true" />
               </Button>
             </div>
 
@@ -146,10 +146,10 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
               <div className="grid gap-4">
                 {selectedVariant.artist && (
                   <div>
-                    <h3 className="text-sm font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wide mb-1">
+                    <h3 className="text-sm font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wide mb-1">
                       Artist
                     </h3>
-                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-sm text-brand-dark dark:text-brand-cream">
                       {selectedVariant.artist}
                     </p>
                   </div>
@@ -157,10 +157,10 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
 
                 {selectedVariant.printRun && (
                   <div>
-                    <h3 className="text-sm font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wide mb-1">
+                    <h3 className="text-sm font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wide mb-1">
                       Print Run
                     </h3>
-                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-sm text-brand-dark dark:text-brand-cream">
                       {selectedVariant.printRun}
                     </p>
                   </div>
@@ -168,18 +168,18 @@ export default function VariantCoverGallery({ variants, seriesTitle }: VariantCo
 
                 {selectedVariant.retailerExclusive && (
                   <div>
-                    <h3 className="text-sm font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wide mb-1">
+                    <h3 className="text-sm font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wide mb-1">
                       Retailer Exclusive
                     </h3>
-                    <p className="inline-flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 text-lsc-orange rounded-full text-sm font-medium">
+                    <p className="inline-flex items-center gap-2 px-3 py-1.5 bg-brand-accent/10 text-brand-accent rounded-full text-sm font-medium">
                       {selectedVariant.retailerExclusive}
                     </p>
                   </div>
                 )}
 
-                <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
-                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                    From: <span className="font-medium text-lsc-dark dark:text-lsc-cream">{seriesTitle}</span>
+                <div className="pt-4 border-t border-brand-border dark:border-earth-700">
+                  <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">
+                    From: <span className="font-medium text-brand-dark dark:text-brand-cream">{seriesTitle}</span>
                   </p>
                 </div>
               </div>

@@ -451,7 +451,7 @@ export default function BulkItemOperations({
 
       {/* Selection Summary */}
       {selectedCount > 0 && !compact && (
-        <div className="mt-3 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="mt-3 flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
           <TypeIcon className="w-4 h-4" aria-hidden="true" />
           <span>{selectedCount} {itemLabel} selected</span>
         </div>
@@ -470,7 +470,7 @@ export default function BulkItemOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="mark-lost-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
+            className="relative bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-red-100 dark:bg-red-900/30">
@@ -479,11 +479,11 @@ export default function BulkItemOperations({
               <div>
                 <h3
                   id="mark-lost-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="text-lg font-bold text-brand-dark dark:text-brand-cream"
                 >
                   Mark Items as Lost
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {selectedCount} items selected
                 </p>
               </div>
@@ -492,14 +492,14 @@ export default function BulkItemOperations({
             <div className="space-y-4">
               {/* Lost Type */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Lost Type
                 </label>
                 {availableClassifications.length > 0 ? (
                   <select
                     value={lostType}
                     onChange={(e) => setLostType(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   >
                     {availableClassifications.map((classification) => (
                       <option key={classification.value} value={classification.value}>
@@ -511,7 +511,7 @@ export default function BulkItemOperations({
                   <select
                     value={lostType}
                     onChange={(e) => setLostType(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   >
                     <option value="lost_by_patron">Lost by Patron</option>
                     <option value="lost_in_transit">Lost in Transit</option>
@@ -525,7 +525,7 @@ export default function BulkItemOperations({
               <div>
                 <label
                   htmlFor="lost-notes"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Notes (optional)
                 </label>
@@ -535,7 +535,7 @@ export default function BulkItemOperations({
                   onChange={(e) => setLostNotes(e.target.value)}
                   placeholder="Additional notes..."
                   rows={3}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
                 />
               </div>
 
@@ -545,9 +545,9 @@ export default function BulkItemOperations({
                   type="checkbox"
                   checked={sendNotifications}
                   onChange={(e) => setSendNotifications(e.target.checked)}
-                  className="w-5 h-5 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                  className="w-5 h-5 rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
                 />
-                <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                <span className="text-sm text-brand-dark dark:text-brand-cream">
                   Send notifications to patrons
                 </span>
               </label>
@@ -558,7 +558,7 @@ export default function BulkItemOperations({
                     setShowMarkLostModal(false)
                     setLostNotes('')
                   }}
-                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream rounded-xl font-medium transition-colors"
                 >
                   Cancel
                 </button>
@@ -594,20 +594,20 @@ export default function BulkItemOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="assign-mending-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
+            className="relative bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-earth-100 dark:bg-earth-800/30">
-                <Wrench className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <Wrench className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
               </div>
               <div>
                 <h3
                   id="assign-mending-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="text-lg font-bold text-brand-dark dark:text-brand-cream"
                 >
                   {itemType === 'mending' ? 'Reassign Items' : 'Assign to Mending'}
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {selectedCount} items selected
                 </p>
               </div>
@@ -618,7 +618,7 @@ export default function BulkItemOperations({
               <div>
                 <label
                   htmlFor="assign-staff"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Assign to Staff Member
                 </label>
@@ -626,7 +626,7 @@ export default function BulkItemOperations({
                   id="assign-staff"
                   value={assignToStaffId}
                   onChange={(e) => setAssignToStaffId(e.target.value ? Number(e.target.value) : '')}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 >
                   <option value="">{t('components.staff.bulkItemOperations.selectAStaffMember')}</option>
                   {staffMembers.map((staff) => (
@@ -641,7 +641,7 @@ export default function BulkItemOperations({
               <div>
                 <label
                   htmlFor="mending-priority"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Priority (1 = Highest, 5 = Lowest)
                 </label>
@@ -654,9 +654,9 @@ export default function BulkItemOperations({
                   onChange={(e) => setMendingPriority(Number(e.target.value))}
                   className="w-full"
                 />
-                <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                <div className="flex justify-between text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                   <span>1 - Urgent</span>
-                  <span className="font-medium text-lsc-orange">{mendingPriority}</span>
+                  <span className="font-medium text-brand-accent">{mendingPriority}</span>
                   <span>5 - Low</span>
                 </div>
               </div>
@@ -670,14 +670,14 @@ export default function BulkItemOperations({
                     assignMendingResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
                     assignMendingResolverRef.current = null
                   }}
-                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream rounded-xl font-medium transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={() => handleBulkAssignMending(selectedIds)}
                   disabled={!assignToStaffId}
-                  className="flex-1 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                  className="flex-1 px-4 py-2.5 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
                 >
                   Assign
                 </button>
@@ -706,7 +706,7 @@ export default function BulkItemOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="priority-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
+            className="relative bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
@@ -715,11 +715,11 @@ export default function BulkItemOperations({
               <div>
                 <h3
                   id="priority-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="text-lg font-bold text-brand-dark dark:text-brand-cream"
                 >
                   Update Priority
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {selectedCount} items selected
                 </p>
               </div>
@@ -730,7 +730,7 @@ export default function BulkItemOperations({
               <div>
                 <label
                   htmlFor="new-priority"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   New Priority (1 = Highest, 5 = Lowest)
                 </label>
@@ -751,14 +751,14 @@ export default function BulkItemOperations({
                             : p === 4
                             ? 'bg-earth-500 text-white'
                             : 'bg-earth-500 text-white'
-                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80'
+                          : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-border dark:hover:bg-brand-surface/80'
                       }`}
                     >
                       {p}
                     </button>
                   ))}
                 </div>
-                <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+                <div className="flex justify-between text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-2">
                   <span>Urgent</span>
                   <span>Low</span>
                 </div>
@@ -772,13 +772,13 @@ export default function BulkItemOperations({
                     priorityResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
                     priorityResolverRef.current = null
                   }}
-                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream rounded-xl font-medium transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={() => handleBulkUpdatePriority(selectedIds)}
-                  className="flex-1 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors"
                 >
                   Update Priority
                 </button>

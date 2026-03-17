@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 
 type TabId = 'resources' | 'services' | 'financial' | 'volunteer'
 
@@ -37,7 +38,7 @@ interface QuickAccessSection {
 const quickAccessSections: QuickAccessSection[] = [
   {
     title: 'Food & Nutrition',
-    icon: <Utensils aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <Utensils aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
     links: [
       { name: 'Local Food Bank', url: '#' },
       { name: 'Community Kitchen Program', url: '#' },
@@ -46,7 +47,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Health & Wellness',
-    icon: <Stethoscope aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <Stethoscope aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
     links: [
       { name: 'Community Health Centre', url: '#' },
       { name: 'Mental Health Support Line', url: '#' },
@@ -55,7 +56,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Housing Support',
-    icon: <Home aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <Home aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
     links: [
       { name: 'Affordable Housing Registry', url: '#' },
       { name: 'Emergency Shelter Info', url: '#' },
@@ -64,7 +65,7 @@ const quickAccessSections: QuickAccessSection[] = [
   },
   {
     title: 'Family Services',
-    icon: <Baby aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <Baby aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />,
     links: [
       { name: 'Childcare Subsidies', url: '#' },
       { name: 'Parenting Programs', url: '#' },
@@ -86,7 +87,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
   const communityServices = useMemo(() => [
     {
-      name: 'Little Schitt Creek Food Bank',
+      name: `${libraryConfig.city} Food Bank`,
       description: t('communityResources.emergencyFoodAssistanceForFamilies'),
       address: '500 Helping Hand Way',
       phone: '(555) 123-6789',
@@ -189,10 +190,10 @@ export default function CommunityResourcesPage(): React.ReactElement {
       icon={Heart}
     >
         {/* Quick Access */}
-        <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
+        <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
-            <ExternalLink aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+            <ExternalLink aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light dark:text-brand-cream/70" />
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
               Start Here — Get Help Now
             </h2>
           </div>
@@ -200,18 +201,18 @@ export default function CommunityResourcesPage(): React.ReactElement {
             {quickAccessSections.map((section) => (
               <div
                 key={section.title}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex items-center gap-2 mb-3">
                   {section.icon}
-                  <h3 className="font-medium text-lsc-dark dark:text-earth-50">{section.title}</h3>
+                  <h3 className="font-medium text-brand-dark dark:text-earth-50">{section.title}</h3>
                 </div>
                 <ul className="space-y-2">
                   {section.links.map((link) => (
                     <li key={link.name}>
                       <a
                         href={link.url}
-                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                        className="text-sm text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:hover:text-brand-accent flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -225,7 +226,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
+        <div className="border-b border-brand-border dark:border-earth-700 mb-6">
           <nav className="flex gap-1 -mb-px overflow-x-auto" role="tablist">
             {tabs.map((tab) => (
               <button
@@ -235,8 +236,8 @@ export default function CommunityResourcesPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600'
+                    ? 'border-brand-accent text-brand-accent dark:text-brand-accent-light'
+                    : 'border-transparent text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-dark dark:hover:text-brand-cream hover:border-brand-border dark:hover:border-earth-600'
                 }`}
               >
                 {tab.icon}
@@ -250,16 +251,16 @@ export default function CommunityResourcesPage(): React.ReactElement {
         {activeTab === 'resources' && (
           <div>
             {/* Search */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
                   <input
                     type="text"
                     placeholder="Search community resources..." aria-label="Search community resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               </div>
@@ -292,12 +293,12 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
             {/* Empty State */}
             <div className="text-center py-16">
-              <Users aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
-              <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+              <Users aria-hidden="true" className="w-16 h-16 mx-auto text-brand-border dark:text-brand-cream/70 mb-4" />
+              <h3 className="text-lg font-medium text-brand-dark dark:text-earth-50 mb-2">
                 We're building this resource directory
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                Community resources are being added. In the meantime, call us at (555) 867-5309 or stop by — we can connect you with what you need right now.
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
+                Community resources are being added. In the meantime, call us at {libraryConfig.phone} or stop by — we can connect you with what you need right now.
               </p>
             </div>
           </div>
@@ -308,22 +309,22 @@ export default function CommunityResourcesPage(): React.ReactElement {
             {communityServices.map((service) => (
               <div
                 key={service.name}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                   <div className="flex-1">
-                    <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-2">{service.name}</h3>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{service.description}</p>
+                    <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50 mb-2">{service.name}</h3>
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">{service.description}</p>
                     <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80">
                         <MapPin aria-hidden="true" className="w-4 h-4" />
                         {service.address}
                       </p>
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <p className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80">
                         <Phone aria-hidden="true" className="w-4 h-4" />
                         {service.phone}
                       </p>
-                      <p className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 sm:col-span-2">
+                      <p className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 sm:col-span-2">
                         <Clock aria-hidden="true" className="w-4 h-4" />
                         {service.hours}
                       </p>
@@ -333,7 +334,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
                     {service.services.map((s) => (
                       <span
                         key={s}
-                        className="px-3 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded-full text-xs font-medium"
+                        className="px-3 py-1 bg-brand-cream dark:bg-brand-surface/30 text-brand-accent dark:text-brand-accent-light rounded-full text-xs font-medium"
                       >
                         {s}
                       </span>
@@ -350,7 +351,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
             <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-6 mb-8">
               <h3 className="font-semibold text-green-800 dark:text-green-200 mb-2">{t('communityResources.freeOneOnOneFinancial')}</h3>
               <p className="text-green-700 dark:text-green-300 text-sm">
-                Budgets, debt, credit repair, taxes, benefits enrollment — a trained volunteer walks you through it. No sales pitch. No products. Just help. Call (555) 867-5309 to schedule.
+                Budgets, debt, credit repair, taxes, benefits enrollment — a trained volunteer walks you through it. No sales pitch. No products. Just help. Call {libraryConfig.phone} to schedule.
               </p>
             </div>
 
@@ -358,22 +359,22 @@ export default function CommunityResourcesPage(): React.ReactElement {
               {financialWellnessResources.map((resource) => (
                 <div
                   key={resource.title}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                  className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700"
                 >
                   <div className="flex items-start gap-3 mb-3">
-                    <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl text-lsc-orange dark:text-lsc-orange-light">
+                    <div className="p-2 bg-brand-cream dark:bg-earth-800/30 rounded-xl text-brand-accent dark:text-brand-accent-light">
                       {resource.icon}
                     </div>
                     <div>
-                      <h3 className="font-semibold text-lsc-dark dark:text-earth-50">{resource.title}</h3>
+                      <h3 className="font-semibold text-brand-dark dark:text-earth-50">{resource.title}</h3>
                     </div>
                   </div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{resource.description}</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">{resource.description}</p>
                   <div className="flex flex-wrap gap-2">
                     {resource.features.map((feature) => (
                       <span
                         key={feature}
-                        className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs"
+                        className="px-2 py-1 bg-brand-cream dark:bg-brand-surface/30 text-brand-accent dark:text-brand-accent-light rounded text-xs"
                       >
                         {feature}
                       </span>
@@ -387,9 +388,9 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
         {activeTab === 'volunteer' && (
           <div>
-            <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('communityResources.yourTimeChangesThings')}</h3>
-              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
+            <div className="bg-brand-cream dark:bg-earth-800/20 border border-brand-border dark:border-earth-700 rounded-xl p-6 mb-8">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">{t('communityResources.yourTimeChangesThings')}</h3>
+              <p className="text-brand-accent dark:text-brand-accent-light text-sm">
                 Every volunteer hour here goes directly to someone who needs it. No galas. No overhead. Just people helping people.
               </p>
             </div>
@@ -398,20 +399,20 @@ export default function CommunityResourcesPage(): React.ReactElement {
               {volunteerOpportunities.map((opp) => (
                 <div
                   key={opp.role}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                  className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light uppercase tracking-wide">
+                      <span className="text-xs font-medium text-brand-accent dark:text-brand-accent-light uppercase tracking-wide">
                         {opp.organization}
                       </span>
-                      <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mt-1">{opp.role}</h3>
+                      <h3 className="font-semibold text-brand-dark dark:text-earth-50 mt-1">{opp.role}</h3>
                     </div>
-                    <span className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">
+                    <span className="px-2 py-1 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded text-xs">
                       {opp.commitment}
                     </span>
                   </div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{opp.description}</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">{opp.description}</p>
                   <Button variant="primary">
                     Learn More
                   </Button>

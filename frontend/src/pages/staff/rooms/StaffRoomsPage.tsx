@@ -62,16 +62,16 @@ function EquipmentFormModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
-        <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-md w-full">
+        <div className="p-6 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             {equipment ? 'Edit Equipment' : 'Add Equipment'}
           </h2>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label htmlFor="equipment-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="equipment-name" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Equipment Name *
             </label>
             <input
@@ -80,13 +80,13 @@ function EquipmentFormModal({
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
               required
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               placeholder="e.g., Projector, Whiteboard"
             />
           </div>
 
           <div>
-            <label htmlFor="equipment-code" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="equipment-code" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Equipment Code *
             </label>
             <input
@@ -95,13 +95,13 @@ function EquipmentFormModal({
               value={formData.equipment_code}
               onChange={(e) => setFormData((prev) => ({ ...prev, equipment_code: e.target.value }))}
               required
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               placeholder="e.g., PROJ-001"
             />
           </div>
 
           <div>
-            <label htmlFor="equipment-category" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="equipment-category" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Category
             </label>
             <input
@@ -109,13 +109,13 @@ function EquipmentFormModal({
               type="text"
               value={formData.category}
               onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value }))}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               placeholder="e.g., AV Equipment"
             />
           </div>
 
           <div>
-            <label htmlFor="equipment-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="equipment-description" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Description
             </label>
             <textarea
@@ -123,7 +123,7 @@ function EquipmentFormModal({
               value={formData.description}
               onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
               rows={2}
-              className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-500 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
             />
           </div>
 
@@ -135,9 +135,9 @@ function EquipmentFormModal({
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, requires_checkout: e.target.checked }))
                 }
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
               />
-              <span className="text-sm text-lsc-dark dark:text-lsc-cream">Requires Checkout</span>
+              <span className="text-sm text-brand-dark dark:text-brand-cream">Requires Checkout</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -145,9 +145,9 @@ function EquipmentFormModal({
                 type="checkbox"
                 checked={formData.is_active}
                 onChange={(e) => setFormData((prev) => ({ ...prev, is_active: e.target.checked }))}
-                className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
               />
-              <span className="text-sm text-lsc-dark dark:text-lsc-cream">Active</span>
+              <span className="text-sm text-brand-dark dark:text-brand-cream">Active</span>
             </label>
           </div>
 
@@ -155,14 +155,14 @@ function EquipmentFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+              className="px-4 py-2 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
               {equipment ? 'Update' : 'Create'}
@@ -365,7 +365,7 @@ export default function StaffRoomsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -378,10 +378,10 @@ export default function StaffRoomsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-                <DoorOpen className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <div className="p-2 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+                <DoorOpen className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
               </div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Room Management
               </h1>
             </div>
@@ -391,7 +391,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                 else if (activeTab === 'reservations') reservationsHook.refetchAll()
                 else if (activeTab === 'equipment') refetchEquipment()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-brand-cream dark:bg-earth-800 hover:bg-brand-border dark:hover:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-lg transition-colors"
             >
               <RefreshCw className="w-4 h-4" /> Refresh
             </button>
@@ -407,7 +407,7 @@ export default function StaffRoomsPage(): React.ReactElement {
           />
 
           {/* Tabs */}
-          <div className="border-b border-lsc-border dark:border-earth-700">
+          <div className="border-b border-brand-border dark:border-earth-700">
             <nav className="flex gap-4 overflow-x-auto">
               {tabs.map((tab) => (
                 <button
@@ -415,8 +415,8 @@ export default function StaffRoomsPage(): React.ReactElement {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                      : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                      ? 'border-brand-accent text-brand-accent dark:text-brand-accent-light'
+                      : 'border-transparent text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream'
                   }`}
                 >
                   {tab.icon}
@@ -480,12 +480,12 @@ export default function StaffRoomsPage(): React.ReactElement {
           {activeTab === 'equipment' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
                   <input
                     type="checkbox"
                     checked={includeInactive}
                     onChange={(e) => setIncludeInactive(e.target.checked)}
-                    className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                    className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
                   />
                   Show Inactive
                 </label>
@@ -495,7 +495,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                     setEditingEquipment(null)
                     setShowEquipmentModal(true)
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm"
                 >
                   <Plus className="w-4 h-4" /> Add Equipment
                 </button>
@@ -503,23 +503,23 @@ export default function StaffRoomsPage(): React.ReactElement {
 
               {equipmentLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
                 </div>
               ) : equipmentData && equipmentData.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {equipmentData.map((item) => (
                     <div
                       key={item.id}
-                      className={`bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border ${
+                      className={`bg-brand-white dark:bg-earth-800 rounded-xl p-4 border ${
                         item.is_active
-                          ? 'border-lsc-border dark:border-earth-700'
+                          ? 'border-brand-border dark:border-earth-700'
                           : 'border-red-200 dark:border-red-900/50 opacity-60'
                       }`}
                     >
                       <div className="flex justify-between items-start mb-2">
                         <div>
-                          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.name}</h3>
-                          <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 font-mono">
+                          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{item.name}</h3>
+                          <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 font-mono">
                             {item.equipment_code}
                           </p>
                         </div>
@@ -535,30 +535,30 @@ export default function StaffRoomsPage(): React.ReactElement {
                       </div>
 
                       {item.category && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-2">
                           {item.category}
                         </p>
                       )}
 
                       {item.description && (
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{item.description}</p>
                       )}
 
                       {item.requires_checkout && (
                         <div className="mt-2">
-                          <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light rounded">
+                          <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light rounded">
                             Requires Checkout
                           </span>
                         </div>
                       )}
 
-                      <div className="flex gap-2 mt-4 pt-3 border-t border-lsc-border dark:border-earth-700">
+                      <div className="flex gap-2 mt-4 pt-3 border-t border-brand-border dark:border-earth-700">
                         <button
                           onClick={() => {
                             setEditingEquipment(item)
                             setShowEquipmentModal(true)
                           }}
-                          className="flex items-center gap-1 px-2 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded"
+                          className="flex items-center gap-1 px-2 py-1 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded"
                         >
                           <Edit2 className="w-3 h-3" /> Edit
                         </button>
@@ -567,12 +567,12 @@ export default function StaffRoomsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
                   <Monitor className="w-12 h-12 mx-auto mb-3 opacity-50" />
                   <p>No equipment found</p>
                   <button
                     onClick={() => setShowEquipmentModal(true)}
-                    className="mt-3 text-lsc-orange hover:underline"
+                    className="mt-3 text-brand-accent hover:underline"
                   >
                     Add your first equipment
                   </button>
@@ -608,15 +608,15 @@ export default function StaffRoomsPage(): React.ReactElement {
           {/* SETTINGS TAB */}
           {activeTab === 'settings' && (
             <div className="space-y-6">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Settings className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-brand-accent" />
                   Room Booking Defaults
                 </h3>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                         Default Max Booking Duration (hours)
                       </label>
                       <input
@@ -625,11 +625,11 @@ export default function StaffRoomsPage(): React.ReactElement {
                         onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, maxBookingDuration: parseInt(e.target.value) || 0 }))}
                         min={1}
                         max={24}
-                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                         Default Advance Booking (days)
                       </label>
                       <input
@@ -638,11 +638,11 @@ export default function StaffRoomsPage(): React.ReactElement {
                         onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, advanceBookingDays: parseInt(e.target.value) || 0 }))}
                         min={1}
                         max={365}
-                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                         Minimum Notice (hours)
                       </label>
                       <input
@@ -651,13 +651,13 @@ export default function StaffRoomsPage(): React.ReactElement {
                         onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, minimumNotice: parseInt(e.target.value) || 0 }))}
                         min={0}
                         max={168}
-                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                       />
                     </div>
                   </div>
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                      <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                         No-Show Window (minutes)
                       </label>
                       <input
@@ -666,9 +666,9 @@ export default function StaffRoomsPage(): React.ReactElement {
                         onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, noShowWindow: parseInt(e.target.value) || 0 }))}
                         min={5}
                         max={60}
-                        className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                       />
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-1">
                         Minutes after start time before marking as no-show
                       </p>
                     </div>
@@ -678,9 +678,9 @@ export default function StaffRoomsPage(): React.ReactElement {
                           type="checkbox"
                           checked={settings.requireApproval}
                           onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, requireApproval: e.target.checked }))}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
                         />
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">
                           Require approval for meeting rooms
                         </span>
                       </label>
@@ -689,9 +689,9 @@ export default function StaffRoomsPage(): React.ReactElement {
                           type="checkbox"
                           checked={settings.sendConfirmationEmails}
                           onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, sendConfirmationEmails: e.target.checked }))}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
                         />
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">
                           Send confirmation emails
                         </span>
                       </label>
@@ -700,9 +700,9 @@ export default function StaffRoomsPage(): React.ReactElement {
                           type="checkbox"
                           checked={settings.sendReminders}
                           onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, sendReminders: e.target.checked }))}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
                         />
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">
                           Send reminder notifications (1 hour before)
                         </span>
                       </label>
@@ -711,9 +711,9 @@ export default function StaffRoomsPage(): React.ReactElement {
                           type="checkbox"
                           checked={settings.allowRecurring}
                           onChange={(e) => setSettings((prev: typeof settings) => ({ ...prev, allowRecurring: e.target.checked }))}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
                         />
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">
                           Allow recurring reservations
                         </span>
                       </label>
@@ -722,38 +722,38 @@ export default function StaffRoomsPage(): React.ReactElement {
                 </div>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                   Operating Hours
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-4">
                   Set the default operating hours for room availability. Individual rooms can override these settings.
                 </p>
                 <div className="space-y-2">
                   {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => (
                     <div key={day} className="flex items-center gap-3">
-                      <span className="w-24 text-sm text-lsc-dark dark:text-lsc-cream">{day}</span>
+                      <span className="w-24 text-sm text-brand-dark dark:text-brand-cream">{day}</span>
                       <input
                         type="time"
                         value={settings.operatingHours[day]?.open ?? '09:00'}
                         onChange={(e) => updateOperatingHours(day, 'open', e.target.value)}
-                        className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+                        className="px-2 py-1 rounded border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-brand-dark dark:text-brand-cream"
                       />
-                      <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">to</span>
+                      <span className="text-sm text-brand-dark/60 dark:text-brand-cream/60">to</span>
                       <input
                         type="time"
                         value={settings.operatingHours[day]?.close ?? '21:00'}
                         onChange={(e) => updateOperatingHours(day, 'close', e.target.value)}
-                        className="px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+                        className="px-2 py-1 rounded border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-brand-dark dark:text-brand-cream"
                       />
                       <label className="flex items-center gap-1 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={settings.operatingHours[day]?.isOpen ?? true}
                           onChange={(e) => updateOperatingHours(day, 'isOpen', e.target.checked)}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                          className="w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
                         />
-                        <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">Open</span>
+                        <span className="text-xs text-brand-dark/60 dark:text-brand-cream/60">Open</span>
                       </label>
                     </div>
                   ))}
@@ -765,7 +765,7 @@ export default function StaffRoomsPage(): React.ReactElement {
                 <button
                   onClick={handleSaveSettings}
                   disabled={isSavingSettings}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                 >
                   {isSavingSettings ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

@@ -31,7 +31,7 @@ import {
 } from '@/api/domains/content/indie-api'
 
 const INPUT_CLASS =
-  'w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
+  'w-full px-4 py-2.5 rounded-lg border border-brand-border dark:border-earth-600 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream placeholder:text-brand-dark/40 dark:placeholder:text-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-accent'
 
 // ============================================================================
 // Application Form (used for both initial submit and resubmit)
@@ -74,9 +74,9 @@ function ApplicationForm({ mode, onSuccess }: {
   return (
     <form
       onSubmit={(e) => { e.preventDefault(); submitMut.mutate() }}
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 space-y-5"
+      className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 space-y-5"
     >
-      <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+      <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream">
         {mode === 'initial' ? 'Author Application' : 'Resubmit Your Application'}
       </h2>
 
@@ -90,7 +90,7 @@ function ApplicationForm({ mode, onSuccess }: {
       {/* Pen Name (initial only) */}
       {mode === 'initial' && (
         <div>
-          <label htmlFor="pen-name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+          <label htmlFor="pen-name" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
             Pen Name <span className="text-red-500">*</span>
           </label>
           <input
@@ -107,10 +107,10 @@ function ApplicationForm({ mode, onSuccess }: {
 
       {/* Author Statement */}
       <div>
-        <label htmlFor="statement" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+        <label htmlFor="statement" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
           Author Statement {mode === 'initial' && <span className="text-red-500">*</span>}
         </label>
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mb-2">
           Tell us about yourself and what you write. This is for the librarian reviewing your application only — it won't be shown publicly.
         </p>
         <textarea
@@ -122,14 +122,14 @@ function ApplicationForm({ mode, onSuccess }: {
           placeholder="I'm a self-published romance author with 50K followers on BookTok. My latest novel has 2,000+ ratings on Goodreads and I'd love to get it into libraries..."
           className={`${INPUT_CLASS} resize-y`}
         />
-        <p className={`text-xs mt-1 ${statement.trim().length >= 300 ? 'text-green-600 dark:text-green-400' : 'text-lsc-dark/50 dark:text-lsc-cream/50'}`}>
+        <p className={`text-xs mt-1 ${statement.trim().length >= 300 ? 'text-green-600 dark:text-green-400' : 'text-brand-dark/50 dark:text-brand-cream/50'}`}>
           {statement.trim().length}/300 minimum characters
         </p>
       </div>
 
       {/* Manuscript Title */}
       <div>
-        <label htmlFor="ms-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+        <label htmlFor="ms-title" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
           Book Title {mode === 'initial' && <span className="text-red-500">*</span>}
         </label>
         <input
@@ -145,10 +145,10 @@ function ApplicationForm({ mode, onSuccess }: {
 
       {/* Manuscript Upload */}
       <div>
-        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
           Upload Your Book {mode === 'initial' && <span className="text-red-500">*</span>}
         </label>
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mb-2">
           PDF or EPUB. Your manuscript will be watermarked automatically for your protection during review.
         </p>
         <input
@@ -156,10 +156,10 @@ function ApplicationForm({ mode, onSuccess }: {
           type="file"
           accept=".pdf,.epub"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="w-full text-sm text-lsc-dark dark:text-lsc-cream file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-lsc-cream file:text-lsc-dark dark:file:bg-earth-700 dark:file:text-lsc-cream"
+          className="w-full text-sm text-brand-dark dark:text-brand-cream file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-cream file:text-brand-dark dark:file:bg-earth-700 dark:file:text-brand-cream"
         />
         {file && (
-          <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1">
+          <p className="mt-1 text-xs text-brand-dark/60 dark:text-brand-cream/60 flex items-center gap-1">
             <FileText className="w-3 h-3" /> {file.name} ({(file.size / 1024 / 1024).toFixed(1)} MB)
           </p>
         )}
@@ -173,12 +173,12 @@ function ApplicationForm({ mode, onSuccess }: {
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
-            className="mt-1 w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+            className="mt-1 w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
             required
           />
-          <label htmlFor="agreement" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <label htmlFor="agreement" className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
             I accept the{' '}
-            <Link to="/terms" className="text-lsc-orange hover:underline">
+            <Link to="/terms" className="text-brand-accent hover:underline">
               Author Agreement & Terms of Service
             </Link>
           </label>
@@ -188,7 +188,7 @@ function ApplicationForm({ mode, onSuccess }: {
       <button
         type="submit"
         disabled={submitMut.isPending || (mode === 'initial' ? !isInitialValid : !isResubmitValid)}
-        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
+        className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors"
       >
         {submitMut.isPending ? (
           <>
@@ -219,15 +219,15 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           You're In!
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
           Your application has been approved. Start submitting your books.
         </p>
         <Link
           to="/indie/dashboard"
-          className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+          className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
         >
           Go to Dashboard
         </Link>
@@ -240,10 +240,10 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <XCircle className="w-16 h-16 mx-auto mb-4 text-red-400" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Application Not Approved
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           Your application was not approved at this time. If you have questions, please contact the library.
         </p>
       </div>
@@ -263,10 +263,10 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
           <div className="flex items-start gap-3 mb-4">
             <RefreshCw className="w-6 h-6 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
-              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Almost There
               </h2>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                 Your manuscript needs a few things before it's ready to publish. Here's what to work on:
               </p>
             </div>
@@ -275,7 +275,7 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
           {failedItems.length > 0 && (
             <ul className="space-y-2 mb-4">
               {failedItems.map((item) => (
-                <li key={item} className="flex items-center gap-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                <li key={item} className="flex items-center gap-2 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                   <XCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
                   {item}
                 </li>
@@ -284,20 +284,20 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
           )}
 
           {app.deferral_notes && (
-            <div className="mt-4 p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-              <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Notes from your reviewer:</p>
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{app.deferral_notes}</p>
+            <div className="mt-4 p-3 bg-brand-white dark:bg-earth-800 rounded-lg">
+              <p className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/60 mb-1">Notes from your reviewer:</p>
+              <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">{app.deferral_notes}</p>
             </div>
           )}
         </div>
 
         {/* Resources sidebar */}
-        <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl p-4">
-          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Need help?</p>
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-2">
+        <div className="bg-brand-cream/50 dark:bg-earth-800/50 rounded-xl p-4">
+          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Need help?</p>
+          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mb-2">
             Check out our library programs — we offer workshops on writing, design, and publishing.
           </p>
-          <Link to="/events" className="text-xs text-lsc-orange hover:underline flex items-center gap-1">
+          <Link to="/events" className="text-xs text-brand-accent hover:underline flex items-center gap-1">
             <ExternalLink className="w-3 h-3" /> Browse library programs
           </Link>
         </div>
@@ -311,18 +311,18 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
   // Submitted / Resubmitted / Call Scheduled / Call Completed — waiting states
   return (
     <div className="max-w-lg mx-auto space-y-6">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 text-center">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 text-center">
         {status === 'call_scheduled' ? (
           <>
-            <Calendar className="w-12 h-12 mx-auto mb-4 text-lsc-orange" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <Calendar className="w-12 h-12 mx-auto mb-4 text-brand-accent" />
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
               Review Call Scheduled
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               We'd love to chat about your book. This is a brief, informal conversation — no preparation needed.
             </p>
             {app.review_call_scheduled_at && (
-              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 <Clock className="w-4 h-4 inline mr-1" />
                 {new Date(app.review_call_scheduled_at).toLocaleString()}
               </p>
@@ -332,7 +332,7 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
                 href={app.review_call_meeting_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 mt-2"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 mt-2"
               >
                 <Video className="w-4 h-4" /> Join Call
               </a>
@@ -341,24 +341,24 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
         ) : status === 'call_completed' ? (
           <>
             <CheckCircle className="w-12 h-12 mx-auto mb-4 text-green-500" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
               Thanks for Chatting With Us
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
               We're reviewing your application now. You'll hear from us soon.
             </p>
           </>
         ) : (
           <>
-            <Clock className="w-12 h-12 mx-auto mb-4 text-lsc-orange" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <Clock className="w-12 h-12 mx-auto mb-4 text-brand-accent" />
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
               Application Under Review
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
               We're reviewing your application. If everything looks good, we'll schedule a brief call to meet you.
             </p>
             {app.created_at && (
-              <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-4">
+              <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-4">
                 Submitted {new Date(app.created_at).toLocaleDateString()}
               </p>
             )}
@@ -367,17 +367,17 @@ function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () 
       </div>
 
       {/* Application summary */}
-      <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
-        <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Your Application</h3>
+      <div className="bg-brand-cream dark:bg-earth-800 rounded-xl p-4">
+        <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Your Application</h3>
         <dl className="space-y-1 text-sm">
           <div className="flex justify-between">
-            <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Pen Name</dt>
-            <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{app.pen_name}</dd>
+            <dt className="text-brand-dark/60 dark:text-brand-cream/60">Pen Name</dt>
+            <dd className="text-brand-dark dark:text-brand-cream font-medium">{app.pen_name}</dd>
           </div>
           {app.manuscript_title && (
             <div className="flex justify-between">
-              <dt className="text-lsc-dark/60 dark:text-lsc-cream/60">Book Title</dt>
-              <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{app.manuscript_title}</dd>
+              <dt className="text-brand-dark/60 dark:text-brand-cream/60">Book Title</dt>
+              <dd className="text-brand-dark dark:text-brand-cream font-medium">{app.manuscript_title}</dd>
             </div>
           )}
         </dl>
@@ -405,15 +405,15 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Sign In Required
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           You need a library account to apply as an indie author.
         </p>
         <Link
           to="/login"
-          className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+          className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
         >
           Sign In
         </Link>
@@ -425,7 +425,7 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
   if (appQuery.isLoading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -445,13 +445,13 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
     <div className="max-w-2xl mx-auto space-y-8">
       {/* Header */}
       <div className="text-center">
-        <div className="inline-flex items-center justify-center p-3 bg-lsc-orange/10 rounded-full mb-4">
-          <User className="w-8 h-8 text-lsc-orange" />
+        <div className="inline-flex items-center justify-center p-3 bg-brand-accent/10 rounded-full mb-4">
+          <User className="w-8 h-8 text-brand-accent" />
         </div>
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Get Your Book Into Libraries
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           Libraries buy your book at $10 per copy — you keep every dollar.
           Plus $0.25 every time a patron borrows it. No middleman, no exclusivity.
         </p>
@@ -459,24 +459,24 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
 
       {/* Benefits */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 text-center">
-          <BookOpen className="w-8 h-8 mx-auto mb-2 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">$10 Per Copy</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="bg-brand-cream dark:bg-earth-800 rounded-xl p-4 text-center">
+          <BookOpen className="w-8 h-8 mx-auto mb-2 text-brand-accent" />
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">$10 Per Copy</h3>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
             Libraries pay $10 per copy, directly to you. No revenue splits.
           </p>
         </div>
-        <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 text-center">
-          <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Keep Your Rights</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="bg-brand-cream dark:bg-earth-800 rounded-xl p-4 text-center">
+          <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-brand-accent" />
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Keep Your Rights</h3>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
             No exclusivity. Keep selling on Amazon, Barnes & Noble, everywhere.
           </p>
         </div>
-        <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 text-center">
-          <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Your Readers Help</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="bg-brand-cream dark:bg-earth-800 rounded-xl p-4 text-center">
+          <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-brand-accent" />
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Your Readers Help</h3>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
             Share your request link — fans ask their local library to carry your book.
           </p>
         </div>
@@ -489,8 +489,8 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
       />
 
       {/* How it works */}
-      <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
-        <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+      <div className="bg-brand-cream dark:bg-earth-800 rounded-xl p-6">
+        <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
           How It Works
         </h2>
         <ol className="space-y-3">
@@ -501,12 +501,12 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
             { title: 'Earn', desc: '$10 per copy sold to libraries + $0.25 per borrow. Your fans do the marketing.' },
           ].map((step, i) => (
             <li key={i} className="flex items-start gap-3">
-              <span className="flex-shrink-0 w-6 h-6 bg-lsc-orange text-white rounded-full flex items-center justify-center text-sm font-medium">
+              <span className="flex-shrink-0 w-6 h-6 bg-brand-accent text-white rounded-full flex items-center justify-center text-sm font-medium">
                 {i + 1}
               </span>
               <div>
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{step.title}</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{step.desc}</p>
+                <p className="font-medium text-brand-dark dark:text-brand-cream">{step.title}</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{step.desc}</p>
               </div>
             </li>
           ))}

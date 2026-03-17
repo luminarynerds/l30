@@ -203,7 +203,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -217,10 +217,10 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 CIPA Compliance Dashboard
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Children's Internet Protection Act monitoring and management
               </p>
             </div>
@@ -230,7 +230,7 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                 fetchSessions()
                 fetchBypasses()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -238,15 +238,15 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["dashboard", "sessions", "bypasses", "reports"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "dashboard" && <BarChart3 className="w-4 h-4" />}
@@ -263,98 +263,98 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
               {/* Stats Grid */}
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : stats ? (
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Monitor className="w-4 h-4" />
                       <span className="text-xs uppercase">Active Sessions</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.active_sessions}
                     </p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                       {stats.workstations_in_use} / {stats.workstations_total} workstations
                     </p>
                   </div>
 
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Users className="w-4 h-4" />
                       <span className="text-xs uppercase">Minor Sessions</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                       {stats.active_minor_sessions}
                     </p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                       {stats.minor_sessions_today} today
                     </p>
                   </div>
 
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Shield className="w-4 h-4" />
                       <span className="text-xs uppercase">Active Bypasses</span>
                     </div>
                     <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                       {stats.active_bypasses}
                     </p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                       {stats.expiring_bypasses} expiring soon
                     </p>
                   </div>
 
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <CheckCircle className="w-4 h-4" />
                       <span className="text-xs uppercase">Filtering Rate</span>
                     </div>
                     <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                       {(stats.filtering_enabled_rate * 100).toFixed(1)}%
                     </p>
-                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                       Policy compliance: {(stats.policy_acceptance_compliance * 100).toFixed(1)}%
                     </p>
                   </div>
 
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Activity className="w-4 h-4" />
                       <span className="text-xs uppercase">Sessions Today</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.sessions_today}
                     </p>
                   </div>
 
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Clock className="w-4 h-4" />
                       <span className="text-xs uppercase">Policy Acceptances</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.policy_acceptances_today}
                     </p>
                   </div>
 
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Settings className="w-4 h-4" />
                       <span className="text-xs uppercase">Bypass Requests</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.bypass_requests_today}
                     </p>
                   </div>
 
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <AlertTriangle className="w-4 h-4" />
                       <span className="text-xs uppercase">Overtime Sessions</span>
                     </div>
-                    <p className={`text-2xl font-bold ${stats.overtime_sessions > 0 ? "text-red-600 dark:text-red-400" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                    <p className={`text-2xl font-bold ${stats.overtime_sessions > 0 ? "text-red-600 dark:text-red-400" : "text-brand-dark dark:text-brand-cream"}`}>
                       {stats.overtime_sessions}
                     </p>
                   </div>
@@ -364,19 +364,19 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
           )}
 
           {viewMode === "sessions" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   Active Computer Sessions
                 </h3>
               </div>
               {sessions.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Monitor className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active sessions</p>
+                  <Monitor className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No active sessions</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {sessions.map((session) => (
                     <div key={session.id} className="p-4 flex items-center justify-between">
                       <div className="flex items-center gap-4">
@@ -386,18 +386,18 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                             : "bg-earth-100 dark:bg-earth-700"
                         }`}>
                           {session.is_minor ? (
-                            <UserX className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                            <UserX className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
                           ) : (
                             <Monitor className="w-5 h-5 text-earth-600 dark:text-earth-300" />
                           )}
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="font-medium text-brand-dark dark:text-brand-cream">
                               {session.workstation_id}
                             </span>
                             {session.is_minor && (
-                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light">
                                 Minor
                               </span>
                             )}
@@ -407,17 +407,17 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             {session.patron_name || "Guest"} - Started {formatDate(session.started_at)}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                             Filtering: {session.content_filtering_enabled ? "Enabled" : "Disabled"}
                             {session.minor_filtering_enabled && " (Enhanced for minors)"}
                           </p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           Ends: {formatDate(session.scheduled_end)}
                         </p>
                       </div>
@@ -429,34 +429,34 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
           )}
 
           {viewMode === "bypasses" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   Active Filter Bypasses
                 </h3>
               </div>
               {bypasses.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Shield className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active bypasses</p>
+                  <Shield className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No active bypasses</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {bypasses.map((bypass) => (
                     <div key={bypass.id} className="p-4 flex items-center justify-between">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">
                             {bypass.patron_name}
                           </span>
                           <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
                             {bypass.reason}
                           </span>
                         </div>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           Workstation: {bypass.workstation_id} - Approved by {bypass.approved_by_name}
                         </p>
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                        <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                           {bypass.duration_minutes} min - Ends {formatDate(bypass.bypass_end)}
                         </p>
                       </div>
@@ -474,39 +474,39 @@ export default function AdminCIPACompliancePage(): React.ReactElement {
           )}
 
           {viewMode === "reports" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                 Generate CIPA Compliance Report
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
                 Generate a report for E-rate documentation and CIPA compliance certification.
               </p>
               <div className="flex flex-wrap items-end gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Start Date
                   </label>
                   <input
                     type="date"
                     value={reportPeriod.start}
                     onChange={(e) => setReportPeriod({ ...reportPeriod, start: e.target.value })}
-                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     End Date
                   </label>
                   <input
                     type="date"
                     value={reportPeriod.end}
                     onChange={(e) => setReportPeriod({ ...reportPeriod, end: e.target.value })}
-                    className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <button
                   onClick={handleGenerateReport}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
                 >
                   <Download className="w-4 h-4" />
                   Generate Report

@@ -98,7 +98,7 @@ export function ConditionalConfirm({
       case 'destructive':
         return <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
       case 'important':
-        return <Info className="w-6 h-6 text-lsc-orange" />
+        return <Info className="w-6 h-6 text-brand-accent" />
       default:
         return <CheckCircle className="w-6 h-6 text-green-600" />
     }
@@ -138,7 +138,7 @@ export function ConditionalConfirm({
         >
           <div
             className={clsx(
-              'bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6',
+              'bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6',
               !reduceMotion && 'animate-in fade-in zoom-in-95 duration-200'
             )}
             onClick={(e) => e.stopPropagation()}
@@ -155,13 +155,13 @@ export function ConditionalConfirm({
               <div className="flex-1">
                 <h3
                   id="confirm-title"
-                  className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream"
+                  className="text-lg font-semibold text-brand-dark dark:text-brand-cream"
                 >
                   {title}
                 </h3>
                 <p
                   id="confirm-message"
-                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2"
+                  className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2"
                 >
                   {getGentleMessage()}
                 </p>
@@ -196,10 +196,10 @@ export function ConditionalConfirm({
             <button
               onClick={() => !isExecuting && setShowConfirm(false)}
               disabled={isExecuting}
-              className="absolute top-4 right-4 p-2 rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors"
               aria-label="Close dialog"
             >
-              <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+              <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
             </button>
           </div>
         </div>

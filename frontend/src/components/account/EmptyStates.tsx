@@ -44,7 +44,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   const variantStyles = {
     default: 'bg-cream dark:bg-earth-800',
     calm: 'bg-sage/10 dark:bg-sage/5',
-    encouraging: 'bg-gradient-to-br from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10',
+    encouraging: 'bg-gradient-to-br from-brand-accent/5 to-sage/5 dark:from-brand-accent/10 dark:to-sage/10',
   }
 
   return (
@@ -57,17 +57,17 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       role="status"
     >
       {/* Icon */}
-      <div className="w-16 h-16 rounded-xl bg-white dark:bg-lsc-dark shadow-sm flex items-center justify-center mb-4">
-        <span className="text-lsc-dark/40 dark:text-lsc-cream/70">{icon}</span>
+      <div className="w-16 h-16 rounded-xl bg-white dark:bg-brand-dark shadow-sm flex items-center justify-center mb-4">
+        <span className="text-brand-dark/40 dark:text-brand-cream/70">{icon}</span>
       </div>
 
       {/* Title */}
-      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+      <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
         {title}
       </h3>
 
       {/* Description */}
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 max-w-sm leading-relaxed mb-6">
+      <p className="text-brand-dark/70 dark:text-brand-cream/70 max-w-sm leading-relaxed mb-6">
         {description}
       </p>
 
@@ -75,7 +75,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       {(actionLabel && actionHref) && (
         <a
           href={actionHref}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
         >
           {actionLabel}
           <ArrowRight className="w-4 h-4" />
@@ -84,7 +84,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
       {(actionLabel && onAction) && (
         <button
           onClick={onAction}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
         >
           {actionLabel}
           <ArrowRight className="w-4 h-4" />

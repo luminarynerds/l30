@@ -37,10 +37,10 @@ function FilterChip({ label, isSelected, onClick }: FilterChipProps): React.Reac
   return (
     <button
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 ${
+      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-1 ${
         isSelected
-          ? 'bg-lsc-orange text-white shadow-sm'
-          : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-500'
+          ? 'bg-brand-accent text-white shadow-sm'
+          : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-earth-600 border border-brand-border dark:border-earth-500'
       }`}
       aria-pressed={isSelected}
     >
@@ -64,21 +64,21 @@ interface FilterSectionProps {
 
 function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveFilter }: FilterSectionProps): React.ReactElement {
   return (
-    <div className="border-b border-lsc-border/50 dark:border-earth-700/50 last:border-b-0">
+    <div className="border-b border-brand-border/50 dark:border-earth-700/50 last:border-b-0">
       <button
         onClick={onToggle}
-        className="w-full flex items-center justify-between py-2 text-left focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-inset rounded-lg"
+        className="w-full flex items-center justify-between py-2 text-left focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-inset rounded-lg"
         aria-expanded={isExpanded}
       >
         <div className="flex items-center gap-2">
-          <span className="text-lsc-orange dark:text-lsc-orange-light">{icon}</span>
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{title}</span>
+          <span className="text-brand-accent dark:text-brand-accent-light">{icon}</span>
+          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">{title}</span>
           {hasActiveFilter && (
-            <span className="w-2 h-2 rounded-full bg-lsc-orange animate-pulse" aria-label="Filter active" />
+            <span className="w-2 h-2 rounded-full bg-brand-accent animate-pulse" aria-label="Filter active" />
           )}
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -171,33 +171,33 @@ export default function EventFilters({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 space-y-4 w-full">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 space-y-4 w-full">
       {/* Header - click to collapse/expand */}
       <div className="flex items-center justify-between">
         <button
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 rounded-lg"
+          className="flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-1 rounded-lg"
           aria-expanded={!isCollapsed}
           aria-controls="event-filters-body"
         >
-          <Filter className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <Filter className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
+          <h2 className="font-semibold text-brand-dark dark:text-brand-cream">
             {t('events.filters.title')}
           </h2>
           {activeFilterCount > 0 && (
-            <span className="px-2 py-0.5 text-xs bg-lsc-orange text-white rounded-full">
+            <span className="px-2 py-0.5 text-xs bg-brand-accent text-white rounded-full">
               {activeFilterCount}
             </span>
           )}
           <ChevronDown
-            className={`w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70 transition-transform ${isCollapsed ? '' : 'rotate-180'}`}
+            className={`w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70 transition-transform ${isCollapsed ? '' : 'rotate-180'}`}
             aria-hidden="true"
           />
         </button>
         {activeFilterCount > 0 && !isCollapsed && (
           <button
             onClick={handleClearFilters}
-            className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange/80 font-medium flex items-center gap-1"
+            className="text-sm text-brand-accent dark:text-brand-accent-light hover:text-brand-accent/80 font-medium flex items-center gap-1"
           >
             <X className="w-4 h-4" />
             {t('events.filters.clearAll')}
@@ -208,9 +208,9 @@ export default function EventFilters({
       {!isCollapsed && (<div id="event-filters-body" className="space-y-4">
       {/* Active Filters Pills - Show what's currently selected */}
       {activeFilterCount > 0 && (
-        <div className="flex flex-wrap gap-2 pb-2 border-b border-lsc-border/50 dark:border-earth-700/50">
+        <div className="flex flex-wrap gap-2 pb-2 border-b border-brand-border/50 dark:border-earth-700/50">
           {filters.search && (
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light">
               <Search className="w-3 h-3" aria-hidden="true" />
               "{filters.search}"
               <button
@@ -266,19 +266,19 @@ export default function EventFilters({
 
       {/* Search Input */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
         <input
           type="text"
           placeholder={t('events.filters.searchPlaceholder')}
           aria-label={t('events.filters.searchPlaceholder')}
           value={filters.search || ''}
           onChange={(e) => handleSearchChange(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
         />
         {filters.search && (
           <button
             onClick={() => clearFilter('search')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-dark/40 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
             aria-label="Clear search"
           >
             <X className="w-4 h-4" />
@@ -353,13 +353,13 @@ export default function EventFilters({
 
       {/* Past Events Toggle */}
       {onTogglePastEvents && (
-        <div className="flex items-center justify-between pt-3 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex items-center justify-between pt-3 border-t border-brand-border dark:border-earth-700">
           <button
             onClick={() => onTogglePastEvents(!showPastEvents)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent ${
               showPastEvents
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-500'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-earth-600 border border-brand-border dark:border-earth-500'
             }`}
             role="switch"
             aria-checked={showPastEvents}
@@ -369,7 +369,7 @@ export default function EventFilters({
             <span>{showPastEvents ? t('events.filters.showingPastEvents') : t('events.filters.showPastEvents')}</span>
           </button>
           {showPastEvents && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-4">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 ml-4">
               {t('events.filters.browsingArchive')}
             </p>
           )}

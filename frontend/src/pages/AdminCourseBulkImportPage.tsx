@@ -246,15 +246,15 @@ export default function AdminCourseBulkImportPage() {
       <div className="flex items-center gap-4 mb-8">
         <button
           onClick={() => navigate("/staff/admin/courses")}
-          className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+          className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <ArrowLeft className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             Bulk Import Courses
           </h1>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Import multiple courses from JSON
           </p>
         </div>
@@ -262,8 +262,8 @@ export default function AdminCourseBulkImportPage() {
 
       {/* Results View */}
       {results && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 mb-6">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-6 mb-6">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Import Results
           </h2>
           <div className="space-y-3">
@@ -296,7 +296,7 @@ export default function AdminCourseBulkImportPage() {
                 {result.success && result.courseId && (
                   <button
                     onClick={() => navigate(`/admin/courses/${result.courseId}/edit`)}
-                    className="text-sm text-lsc-orange hover:underline"
+                    className="text-sm text-brand-accent hover:underline"
                   >
                     Edit
                   </button>
@@ -311,13 +311,13 @@ export default function AdminCourseBulkImportPage() {
                 setParsedCourses(null);
                 setJsonInput("");
               }}
-              className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+              className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
             >
               Import More
             </button>
             <button
               onClick={() => navigate("/staff/admin/courses")}
-              className="flex-1 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition-colors"
+              className="flex-1 bg-brand-accent text-white px-4 py-2 rounded-lg hover:bg-brand-accent/90 transition-colors"
             >
               View All Courses
             </button>
@@ -335,8 +335,8 @@ export default function AdminCourseBulkImportPage() {
             onDragLeave={() => setDragActive(false)}
             className={`border-2 border-dashed rounded-lg p-8 text-center mb-6 transition-colors ${
               dragActive
-                ? 'border-lsc-orange bg-lsc-orange/10'
-                : 'border-lsc-border dark:border-earth-500 hover:border-lsc-orange/50'
+                ? 'border-brand-accent bg-brand-accent/10'
+                : 'border-brand-border dark:border-earth-500 hover:border-brand-accent/50'
             }`}
           >
             <input
@@ -347,26 +347,26 @@ export default function AdminCourseBulkImportPage() {
               id="file-upload"
             />
             <label htmlFor="file-upload" className="cursor-pointer">
-              <Upload className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-              <p className="text-lsc-dark dark:text-lsc-cream font-medium">
+              <Upload className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+              <p className="text-brand-dark dark:text-brand-cream font-medium">
                 Drop a JSON file here or click to upload
               </p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                 Supports single course or array of courses
               </p>
             </label>
           </div>
 
           {/* JSON Input */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 mb-6">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-6 mb-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
                 <FileJson className="w-5 h-5" />
                 JSON Data
               </h2>
               <button
                 onClick={downloadSample}
-                className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+                className="text-sm text-brand-accent hover:underline flex items-center gap-1"
               >
                 <Download className="w-4 h-4" />
                 Download Sample
@@ -378,7 +378,7 @@ export default function AdminCourseBulkImportPage() {
               onChange={(e) => setJsonInput(e.target.value)}
               placeholder={SAMPLE_JSON}
               rows={15}
-              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+              className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-3 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent font-mono text-sm"
             />
 
             {parseError && (
@@ -391,7 +391,7 @@ export default function AdminCourseBulkImportPage() {
             <button
               onClick={handleParse}
               disabled={!jsonInput.trim()}
-              className="mt-4 w-full px-4 py-2 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream/80 dark:hover:bg-earth-600 disabled:opacity-50 transition-colors"
+              className="mt-4 w-full px-4 py-2 bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream/80 dark:hover:bg-earth-600 disabled:opacity-50 transition-colors"
             >
               Validate JSON
             </button>
@@ -399,8 +399,8 @@ export default function AdminCourseBulkImportPage() {
 
           {/* Preview */}
           {parsedCourses && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-6">
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
                 <Check className="w-5 h-5 text-green-600" />
                 Ready to Import ({parsedCourses.length} course{parsedCourses.length !== 1 ? 's' : ''})
               </h2>
@@ -409,30 +409,30 @@ export default function AdminCourseBulkImportPage() {
                 {parsedCourses.map((course, idx) => (
                   <div
                     key={idx}
-                    className="p-4 bg-lsc-cream/30 dark:bg-earth-700/30 rounded-lg"
+                    className="p-4 bg-brand-cream/30 dark:bg-earth-700/30 rounded-lg"
                   >
                     <div className="flex items-start gap-3">
-                      <BookOpen className="w-5 h-5 text-lsc-orange mt-0.5" />
+                      <BookOpen className="w-5 h-5 text-brand-accent mt-0.5" />
                       <div className="flex-1">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="font-medium text-brand-dark dark:text-brand-cream">
                           {course.title}
                         </h3>
                         {course.description && (
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                             {course.description}
                           </p>
                         )}
                         <div className="flex flex-wrap gap-2 mt-2">
-                          <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-600 rounded">
+                          <span className="text-xs px-2 py-1 bg-brand-cream dark:bg-earth-600 rounded">
                             {course.access_level || 'patron'}
                           </span>
-                          <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-600 rounded">
+                          <span className="text-xs px-2 py-1 bg-brand-cream dark:bg-earth-600 rounded">
                             {course.difficulty || 'beginner'}
                           </span>
-                          <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-600 rounded">
+                          <span className="text-xs px-2 py-1 bg-brand-cream dark:bg-earth-600 rounded">
                             {course.modules.length} modules
                           </span>
-                          <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-600 rounded">
+                          <span className="text-xs px-2 py-1 bg-brand-cream dark:bg-earth-600 rounded">
                             {course.modules.reduce((acc, m) => acc + m.lessons.length, 0)} lessons
                           </span>
                         </div>
@@ -445,14 +445,14 @@ export default function AdminCourseBulkImportPage() {
               <div className="flex gap-3">
                 <button
                   onClick={() => setParsedCourses(null)}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                  className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleImport}
                   disabled={importing}
-                  className="flex-1 flex items-center justify-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                  className="flex-1 flex items-center justify-center gap-2 bg-brand-accent text-white px-4 py-2 rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 transition-colors"
                 >
                   {importing ? (
                     <>

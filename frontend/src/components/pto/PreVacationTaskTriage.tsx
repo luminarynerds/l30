@@ -128,11 +128,11 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
         {/* Delegate */}
         <div>
           <h3 className="font-semibold text-earth-900 dark:text-earth-50 mb-3 flex items-center gap-2">
-            <Share2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <Share2 className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
             Delegate (Auto-Assign to Coverage)
           </h3>
           <div className="space-y-2 bg-earth-50 dark:bg-earth-800/20 rounded-lg p-4 border border-earth-200 dark:border-earth-700">
-            <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+            <div className="text-sm text-brand-accent dark:text-brand-accent-light">
               <p className="font-medium mb-2">Examples:</p>
               <ul className="list-disc list-inside space-y-1 text-xs">
                 <li>Regular team meetings</li>
@@ -146,9 +146,9 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
               <input
                 type="text"
                 placeholder="Task to delegate..."
-                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded text-sm focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500"
+                className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded text-sm focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500"
               />
-              <select className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded text-sm focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500">
+              <select className="px-3 py-2 border border-earth-300 dark:border-earth-500 rounded text-sm focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light focus:border-transparent placeholder-earth-400 dark:placeholder-earth-500">
                 <option>Assign to...</option>
                 <option>Coverage Manager</option>
               </select>

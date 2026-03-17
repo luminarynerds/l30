@@ -103,19 +103,19 @@ function ResourceCard({ resource, expanded, onToggle }: {
   const { t } = useTranslation()
   const resourceId = sanitizeId(resource.name)
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
       <button
         onClick={onToggle}
         className="w-full p-5 flex items-start gap-4 text-left"
         aria-expanded={expanded}
         aria-controls={`resource-details-${resourceId}`}
       >
-        <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <resource.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+        <div className="w-12 h-12 rounded-xl bg-brand-cream dark:bg-brand-surface flex items-center justify-center flex-shrink-0">
+          <resource.icon className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream">
               {resource.name}
             </h3>
             {resource.badge && (
@@ -124,19 +124,19 @@ function ResourceCard({ resource, expanded, onToggle }: {
               </span>
             )}
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             {resource.description}
           </p>
 
           {/* Quick metadata in collapsed view */}
           {resource.timeEstimate && (
-            <div className="flex items-center gap-2 mt-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="flex items-center gap-2 mt-3 text-xs text-brand-dark/70 dark:text-brand-cream/70">
               <Clock className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>{resource.timeEstimate} to get started</span>
               {resource.difficulty && (
                 <>
-                  <span className="text-lsc-dark/40 dark:text-lsc-cream/70">•</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="text-brand-dark/40 dark:text-brand-cream/70">•</span>
+                  <span className="text-brand-dark/70 dark:text-brand-cream/70">
                     {resource.difficulty === 'easy' ? 'Pretty straightforward' : resource.difficulty === 'medium' ? 'One small hoop' : 'Worth the setup'}
                   </span>
                 </>
@@ -144,7 +144,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
             </div>
           )}
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex-shrink-0 text-brand-dark/70 dark:text-brand-cream/80">
           {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
         </div>
       </button>
@@ -152,12 +152,12 @@ function ResourceCard({ resource, expanded, onToggle }: {
       {/* Expanded content with all details */}
       {expanded && (
         <div id={`resource-details-${resourceId}`} className="px-5 pb-5 pt-0">
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-5 space-y-5">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-5 space-y-5">
 
             {/* Main description */}
             {resource.details && (
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{resource.details}</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{resource.details}</p>
               </div>
             )}
 
@@ -165,7 +165,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
             {resource.link && (
               <Link
                 to={resource.link}
-                className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="inline-flex items-center gap-2 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:underline"
               >
                 Explore {resource.name}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -176,35 +176,35 @@ function ResourceCard({ resource, expanded, onToggle }: {
             {(resource.accountRequirements || resource.deviceSupport || resource.downloadLimits) && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {resource.accountRequirements && (
-                  <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
-                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
+                  <div className="p-3 bg-brand-cream/50 dark:bg-brand-surface/30 rounded-lg">
+                    <p className="text-xs font-semibold text-brand-dark dark:text-brand-cream/90 uppercase tracking-wide mb-1">
                       Account Setup
                     </p>
-                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.accountRequirements}</p>
+                    <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">{resource.accountRequirements}</p>
                   </div>
                 )}
                 {resource.deviceSupport && (
-                  <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
-                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
+                  <div className="p-3 bg-brand-cream/50 dark:bg-brand-surface/30 rounded-lg">
+                    <p className="text-xs font-semibold text-brand-dark dark:text-brand-cream/90 uppercase tracking-wide mb-1">
                       Works On
                     </p>
-                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.deviceSupport}</p>
+                    <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">{resource.deviceSupport}</p>
                   </div>
                 )}
                 {resource.downloadLimits && (
-                  <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
-                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
+                  <div className="p-3 bg-brand-cream/50 dark:bg-brand-surface/30 rounded-lg">
+                    <p className="text-xs font-semibold text-brand-dark dark:text-brand-cream/90 uppercase tracking-wide mb-1">
                       Limits
                     </p>
-                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{resource.downloadLimits}</p>
+                    <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">{resource.downloadLimits}</p>
                   </div>
                 )}
                 {resource.offlineAccess !== undefined && (
-                  <div className="p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg">
-                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-1">
+                  <div className="p-3 bg-brand-cream/50 dark:bg-brand-surface/30 rounded-lg">
+                    <p className="text-xs font-semibold text-brand-dark dark:text-brand-cream/90 uppercase tracking-wide mb-1">
                       Offline Access
                     </p>
-                    <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                    <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">
                       {resource.offlineAccess ? 'Available after download' : 'Streaming only'}
                     </p>
                   </div>
@@ -215,13 +215,13 @@ function ResourceCard({ resource, expanded, onToggle }: {
             {/* Features list */}
             {resource.features && resource.features.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-2">
+                <p className="text-xs font-semibold text-brand-dark dark:text-brand-cream/90 uppercase tracking-wide mb-2">
                   Key Features
                 </p>
                 <ul className="space-y-1">
                   {resource.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                      <Zap className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <li key={idx} className="flex items-start gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
+                      <Zap className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -235,26 +235,26 @@ function ResourceCard({ resource, expanded, onToggle }: {
                 <div className="flex items-start gap-3">
                   <Shield className="w-5 h-5 text-earth-600 dark:text-earth-300 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="flex-1 space-y-2">
-                    <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-brand-dark dark:text-brand-cream/90 uppercase tracking-wide">
                       Privacy & Data
                     </p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       This is a third-party service with its own data practices.{' '}
                       <a
                         href={resource.privacyPolicyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                        className="inline-flex items-center gap-1 text-brand-accent dark:text-brand-accent-light hover:underline font-medium"
                       >
                         Read their privacy policy
                         <ExternalLink className="w-3 h-3" aria-hidden="true" />
                       </a>
                     </p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                       Don't like what you see?{' '}
                       <a
                         href="/contact?subject=Vendor%20Privacy%20Concern"
-                        className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                        className="text-brand-accent dark:text-brand-accent-light hover:underline font-medium"
                       >
                         Tell us
                       </a>
@@ -463,7 +463,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
       description: t('digitalResources.billionsOfGenealogyRecordsFor'),
       icon: ScrollText,
       badge: 'In-library only',
-      badgeColor: 'text-lsc-orange dark:text-lsc-orange-light',
+      badgeColor: 'text-brand-accent dark:text-brand-accent-light',
       details: 'Access historical records, family trees, and DNA insights. Must be used on library computers.',
       timeEstimate: '5 minutes',
       difficulty: 'medium',
@@ -500,24 +500,24 @@ export default function DigitalResourcesPage(): React.ReactElement {
     >
 
       {/* Use-case guide - replaces the old single-option decision helper */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5">
-        <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 text-center">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5">
+        <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 text-center">
           What do you need? We'll point you there.
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {useCaseGuide.map(item => (
-            <div key={item.need} className="flex items-baseline gap-2 p-2 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+            <div key={item.need} className="flex items-baseline gap-2 p-2 rounded-lg hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70 whitespace-nowrap">
                 {item.need}
               </span>
-              <span className="border-b border-dotted border-lsc-dark/30 dark:border-lsc-cream/30 flex-1 min-w-4" />
-              <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">
+              <span className="border-b border-dotted border-brand-dark/30 dark:border-brand-cream/30 flex-1 min-w-4" />
+              <span className="text-sm font-semibold text-brand-dark dark:text-brand-cream whitespace-nowrap">
                 {item.service}
               </span>
             </div>
           ))}
         </div>
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center mt-4">
+        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 text-center mt-4">
           No single vendor. No single point of failure. No one between you and what you need.
         </p>
       </div>
@@ -532,26 +532,26 @@ export default function DigitalResourcesPage(): React.ReactElement {
             <Play className="w-6 h-6 text-purple-600 dark:text-purple-400" aria-hidden="true" />
           </div>
           <div className="flex-1">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
+            <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
               Browse & Stream Now
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               Search our streaming catalogs, check out content, and manage your digital borrowing - all in one place.
             </p>
           </div>
-          <ArrowRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex-shrink-0" aria-hidden="true" />
+          <ArrowRight className="w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors flex-shrink-0" aria-hidden="true" />
         </Link>
       )}
 
       {/* Start Here */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <Sparkles aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             The Essentials
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
           Open-source and indie alternatives that replace expensive vendor subscriptions. Click any card for the honest details.
         </p>
         <div className="space-y-3">
@@ -568,10 +568,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
       {/* Everything Else */}
       <section>
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Go Deeper
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
           Music you keep forever. Languages you actually learn. Professional skills that get you hired. All free.
         </p>
         <div className="space-y-3">
@@ -585,7 +585,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
               />
             ))
           ) : (
-            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/80">
               No resources found in this category.
             </div>
           )}
@@ -594,16 +594,16 @@ export default function DigitalResourcesPage(): React.ReactElement {
 
       {/* Reassurance for overwhelmed users */}
       <div className="text-center py-4">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 italic">
           You don't need to use all of these. Start with one. Or start with a book — they're still the best technology we've ever invented.
         </p>
       </div>
 
       {/* Transparency note - streamlined */}
-      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 flex gap-3">
-        <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+      <div className="bg-brand-cream dark:bg-brand-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4 flex gap-3">
+        <AlertCircle aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm text-lsc-dark dark:text-lsc-cream/90">
+          <p className="text-sm text-brand-dark dark:text-brand-cream/90">
             <strong>About our numbers:</strong> We have access to 45,000 eBooks through the state consortium plus 75,000+ through Project Gutenberg. eBook licenses are often much more expensive than print copies and can expire after a set number of checkouts or time period, so we can't always buy unlimited access. Some services use monthly checkout limits instead of waitlists. We list these limits so you know what to expect.
           </p>
         </div>
@@ -614,10 +614,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <div className="flex gap-4">
           <Shield aria-hidden="true" className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
           <div className="space-y-3">
-            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream">
               Why We Chose Open Content
             </h2>
-            <div className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 space-y-3">
+            <div className="text-sm text-brand-dark/80 dark:text-brand-cream/90 space-y-3">
               <p>
                 <strong>{t('digitalResources.wePrioritizeOpenSourceIndie')}</strong> The Palace Project is built by libraries, for libraries - no corporate middlemen taking a cut. Project Gutenberg is the original free digital library. Our Indie Author program pays writers directly. These choices mean more of your tax dollars go to content, not vendor profits.
               </p>
@@ -630,41 +630,41 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </div>
 
       {/* Migration notice for patrons looking for old services */}
-      <div className="bg-lsc-cream dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
+      <div className="bg-brand-cream dark:bg-brand-surface/20 border border-brand-border dark:border-earth-700 rounded-xl p-5">
         <div className="flex gap-4">
-          <AlertCircle aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" />
+          <AlertCircle aria-hidden="true" className="w-6 h-6 text-brand-dark/50 dark:text-brand-cream/70 flex-shrink-0 mt-0.5" />
           <div className="space-y-2">
-            <h2 className="text-base font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-base font-serif font-bold text-brand-dark dark:text-brand-cream">
               Looking for OverDrive, Libby, or Hoopla?
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
               We moved to open-source and indie alternatives. The costs of commercial digital media platforms were unsustainable and the value kept shrinking. Rather than keep paying more for less, we reinvested those dollars in the Palace Project, our Indie Author program, and MakerSpace 3.0.
             </p>
 
             <details className="group">
-              <summary className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light cursor-pointer hover:underline">
+              <summary className="text-sm font-medium text-brand-accent dark:text-brand-accent-light cursor-pointer hover:underline">
                 See the full transition plan (for board members and directors)
               </summary>
-              <div className="mt-3 space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="mt-3 space-y-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Annual Savings</p>
+                  <div className="p-3 bg-brand-white dark:bg-earth-800 rounded-lg">
+                    <p className="font-semibold text-brand-dark dark:text-brand-cream text-xs uppercase tracking-wide mb-1">Annual Savings</p>
                     <p>OverDrive + Hoopla cost $38,000/year. Palace Project consortium fee is $4,200/year. Net savings: <strong>$33,800/year</strong> redirected to Indie Authors program, MakerSpace equipment, and programming.</p>
                   </div>
-                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Timeline</p>
+                  <div className="p-3 bg-brand-white dark:bg-earth-800 rounded-lg">
+                    <p className="font-semibold text-brand-dark dark:text-brand-cream text-xs uppercase tracking-wide mb-1">Timeline</p>
                     <p><strong>Month 1-2:</strong> Palace Project deployed, staff trained. <strong>Month 3:</strong> OverDrive contract non-renewed. <strong>Month 4:</strong> Hoopla suspended. <strong>Month 6:</strong> Full transition complete with patron feedback review.</p>
                   </div>
-                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Rollback Plan</p>
+                  <div className="p-3 bg-brand-white dark:bg-earth-800 rounded-lg">
+                    <p className="font-semibold text-brand-dark dark:text-brand-cream text-xs uppercase tracking-wide mb-1">Rollback Plan</p>
                     <p>Both OverDrive and Hoopla offer month-to-month reactivation. If patron satisfaction drops below 70% in quarterly surveys, the board can vote to restore either service within 30 days. No data is lost during transition.</p>
                   </div>
-                  <div className="p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs uppercase tracking-wide mb-1">Risk Mitigation</p>
+                  <div className="p-3 bg-brand-white dark:bg-earth-800 rounded-lg">
+                    <p className="font-semibold text-brand-dark dark:text-brand-cream text-xs uppercase tracking-wide mb-1">Risk Mitigation</p>
                     <p>State consortium guarantees Palace Project availability. Gutenberg titles are public domain (zero vendor risk). Kanopy and Freegal contracts are independent and unaffected. Staff handles transition support via Ask a Librarian.</p>
                   </div>
                 </div>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 italic">
+                <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 italic">
                   Questions? Contact the director's office or review the full cost analysis in the March board packet.
                 </p>
               </div>
@@ -681,28 +681,28 @@ export default function DigitalResourcesPage(): React.ReactElement {
       />
 
       {/* Build Your Own AI Tools - Promotional Section */}
-      <section className="rounded-xl bg-gradient-to-br from-lsc-orange/5 to-lsc-orange/10 dark:from-lsc-orange/10 dark:to-lsc-orange/20 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30 p-6 sm:p-8">
+      <section className="rounded-xl bg-gradient-to-br from-brand-accent/5 to-brand-accent/10 dark:from-brand-accent/10 dark:to-brand-accent/20 border-2 border-brand-accent/30 dark:border-brand-accent-light/30 p-6 sm:p-8">
         <div className="max-w-3xl">
           <div className="flex items-start gap-4 mb-4">
-            <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1">
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
                 Stop Renting. Start Building.
               </h2>
-              <p className="text-base text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <p className="text-base text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                 Why pay monthly for tools you could own? Our hands-on workshops teach you to build custom AI assistants, automate your workflow, and solve real problems with code. No experience needed.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <a
                   href="/events/ai-tools-class"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent dark:focus:ring-offset-earth-800"
                 >
                   Explore AI Tools Class
                   <ChevronDown className="w-5 h-5 rotate-270" aria-hidden="true" />
                 </a>
                 <a
                   href="/events"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors border border-lsc-border dark:border-lsc-brown focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream font-semibold rounded-xl transition-colors border border-brand-border dark:border-brand-surface focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent dark:focus:ring-offset-earth-800"
                 >
                   See All Events
                 </a>
@@ -715,21 +715,21 @@ export default function DigitalResourcesPage(): React.ReactElement {
       {/* Honest Answers */}
       <section className="text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <AlertCircle aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             The Questions Nobody Asks
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
           We answer them anyway
         </p>
         <div className="grid md:grid-cols-2 gap-4">
           {faqs.map(faq => (
-            <div key={faq.question} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 text-left">
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <div key={faq.question} className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 text-left">
+              <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 {faq.question}
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{faq.answer}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{faq.answer}</p>
             </div>
           ))}
         </div>

@@ -62,7 +62,7 @@ export function FormField({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+      <label htmlFor={id} className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
         {label}
         {required && <span className="text-red-500 ml-1" aria-label="required">*</span>}
       </label>
@@ -83,12 +83,12 @@ export function FormField({
           disabled={disabled}
           aria-invalid={!!error}
           aria-describedby={describedBy || undefined}
-          className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream transition-all duration-200 ${
+          className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream transition-all duration-200 ${
             error
               ? 'border-red-500 dark:border-red-500 pr-10'
               : isValid
               ? 'border-green-500 dark:border-green-500 pr-10'
-              : 'border-lsc-border dark:border-earth-700'
+              : 'border-brand-border dark:border-earth-700'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         />
 
@@ -115,7 +115,7 @@ export function FormField({
           className={`mt-1 text-xs text-right ${
             value.length > maxLength * 0.9
               ? 'text-amber-600 dark:text-amber-400 font-medium'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+              : 'text-brand-dark/70 dark:text-brand-cream/70'
           }`}
           aria-live="polite"
         >
@@ -138,7 +138,7 @@ export function FormField({
 
       {/* Helper text */}
       {helperText && !error && (
-        <p id={`${id}-helper`} className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p id={`${id}-helper`} className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
           {helperText}
         </p>
       )}

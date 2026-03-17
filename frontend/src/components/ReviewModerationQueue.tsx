@@ -29,10 +29,10 @@ interface ModerationStats {
 export const ReviewModerationQueue: React.FC = () => {
   return (
     <div className="p-6 bg-white dark:bg-earth-800 rounded-lg shadow">
-      <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+      <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-4">
         Review Moderation Queue
       </h2>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+      <p className="text-brand-dark/70 dark:text-brand-cream/70">
         Review moderation functionality is not yet implemented.
       </p>
     </div>

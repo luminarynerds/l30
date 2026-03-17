@@ -187,7 +187,7 @@ export const PendingLinksList: React.FC<PendingLinksListProps> = ({
                 placeholder={t('components.account.pendingLinksList.brieflyExplainWhyYouRe')}
                 maxLength={500}
                 rows={3}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm focus:outline-none focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-md text-sm focus:outline-none focus:ring-brand-accent dark:focus:ring-brand-accent-light dark:bg-earth-800 dark:text-earth-50"
               />
               <div className="flex gap-2">
                 <button

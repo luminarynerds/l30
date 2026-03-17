@@ -341,7 +341,7 @@ export default function AdminEmailNotificationConfigPage() {
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <Bell className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <Bell className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
                 <h2 className="text-xl font-semibold text-earth-900 dark:text-white">
                   Courtesy Notices
                 </h2>
@@ -731,7 +731,7 @@ export default function AdminEmailNotificationConfigPage() {
                         {template.variables.map((variable) => (
                           <span
                             key={variable}
-                            className="px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 rounded font-mono"
+                            className="px-2 py-1 text-xs bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-brand-accent-light/80 rounded font-mono"
                           >
                             {'{' + variable + '}'}
                           </span>

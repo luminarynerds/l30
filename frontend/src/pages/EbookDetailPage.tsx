@@ -97,7 +97,7 @@ export default function EbookDetailPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -106,13 +106,13 @@ export default function EbookDetailPage(): React.ReactElement {
     return (
       <div className="max-w-5xl mx-auto px-4 py-16 text-center">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Ebook Not Found
         </h1>
         <p className="text-earth-500 dark:text-earth-400 mb-4">
           This ebook may have been removed or is temporarily unavailable.
         </p>
-        <Link to="/ebooks" className="text-lsc-orange hover:underline">
+        <Link to="/ebooks" className="text-brand-accent hover:underline">
           Browse ebooks
         </Link>
       </div>
@@ -122,7 +122,7 @@ export default function EbookDetailPage(): React.ReactElement {
   const isOpenAccess = ebook.source_type === 'open_access'
   const sourceLabel = isOpenAccess ? 'Public Domain' : 'Indie Author'
   const sourceColor = isOpenAccess
-    ? 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80'
+    ? 'bg-earth-100 text-brand-accent dark:bg-earth-800 dark:text-brand-accent-light/80'
     : 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200'
   const SourceIcon = isOpenAccess ? Globe : Feather
 
@@ -130,19 +130,19 @@ export default function EbookDetailPage(): React.ReactElement {
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
-        <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-orange transition-colors">
+        <Link to="/ebooks" className="flex items-center gap-1 hover:text-brand-accent transition-colors">
           <ArrowLeft className="w-4 h-4" />
           Ebooks
         </Link>
         <span>/</span>
-        <span className="text-lsc-dark dark:text-lsc-cream truncate">{ebook.title}</span>
+        <span className="text-brand-dark dark:text-brand-cream truncate">{ebook.title}</span>
       </nav>
 
       {/* Main Content */}
       <div className="grid md:grid-cols-3 gap-8">
         {/* Cover Column */}
         <div className="space-y-4">
-          <div className="aspect-[2/3] bg-lsc-cream dark:bg-lsc-brown rounded-xl overflow-hidden shadow-lg">
+          <div className="aspect-[2/3] bg-brand-cream dark:bg-brand-surface rounded-xl overflow-hidden shadow-lg">
             {ebook.cover_url && !coverFailed ? (
               <img
                 src={ebook.cover_url}
@@ -152,7 +152,7 @@ export default function EbookDetailPage(): React.ReactElement {
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <BookOpen className="w-24 h-24 text-lsc-orange/30" />
+                <BookOpen className="w-24 h-24 text-brand-accent/30" />
               </div>
             )}
           </div>
@@ -163,7 +163,7 @@ export default function EbookDetailPage(): React.ReactElement {
               <button
                 onClick={() => borrowMutation.mutate()}
                 disabled={borrowMutation.isPending || !user}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand-accent text-white rounded-lg font-medium hover:bg-brand-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {borrowMutation.isPending ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -177,7 +177,7 @@ export default function EbookDetailPage(): React.ReactElement {
                 <button
                   onClick={() => borrowMutation.mutate()}
                   disabled={borrowMutation.isPending || !user}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand-accent text-white rounded-lg font-medium hover:bg-brand-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {borrowMutation.isPending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -211,7 +211,7 @@ export default function EbookDetailPage(): React.ReactElement {
 
           {!user && (
             <p className="text-xs text-earth-400 dark:text-earth-500 text-center">
-              <Link to="/login" className="text-lsc-orange hover:underline">Sign in</Link> to borrow ebooks
+              <Link to="/login" className="text-brand-accent hover:underline">Sign in</Link> to borrow ebooks
             </p>
           )}
         </div>
@@ -220,7 +220,7 @@ export default function EbookDetailPage(): React.ReactElement {
         <div className="md:col-span-2 space-y-6">
           {/* Title & Author */}
           <div>
-            <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+            <h1 className="font-serif text-2xl md:text-3xl font-bold text-brand-dark dark:text-brand-cream leading-tight">
               {ebook.title}
             </h1>
             <p className="text-lg text-earth-500 dark:text-earth-400 mt-1">
@@ -254,7 +254,7 @@ export default function EbookDetailPage(): React.ReactElement {
           {/* Description */}
           {ebook.description && (
             <div>
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h2 className="font-serif text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 About this book
               </h2>
               <p className="text-earth-600 dark:text-earth-300 leading-relaxed">
@@ -264,40 +264,40 @@ export default function EbookDetailPage(): React.ReactElement {
           )}
 
           {/* Details Table */}
-          <div className="bg-lsc-cream/50 dark:bg-earth-800 rounded-xl p-5">
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+          <div className="bg-brand-cream/50 dark:bg-earth-800 rounded-xl p-5">
+            <h2 className="font-serif text-lg font-semibold text-brand-dark dark:text-brand-cream mb-3">
               Details
             </h2>
             <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm">
               <div>
                 <dt className="text-earth-500 dark:text-earth-400">Format</dt>
-                <dd className="font-medium text-lsc-dark dark:text-lsc-cream uppercase">{ebook.format}</dd>
+                <dd className="font-medium text-brand-dark dark:text-brand-cream uppercase">{ebook.format}</dd>
               </div>
               {ebook.language && (
                 <div>
                   <dt className="text-earth-500 dark:text-earth-400">Language</dt>
-                  <dd className="font-medium text-lsc-dark dark:text-lsc-cream uppercase">{ebook.language}</dd>
+                  <dd className="font-medium text-brand-dark dark:text-brand-cream uppercase">{ebook.language}</dd>
                 </div>
               )}
               {ebook.isbn && (
                 <div>
                   <dt className="text-earth-500 dark:text-earth-400">ISBN</dt>
-                  <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{ebook.isbn}</dd>
+                  <dd className="font-medium text-brand-dark dark:text-brand-cream">{ebook.isbn}</dd>
                 </div>
               )}
               {ebook.page_count && (
                 <div>
                   <dt className="text-earth-500 dark:text-earth-400">Pages</dt>
-                  <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{ebook.page_count}</dd>
+                  <dd className="font-medium text-brand-dark dark:text-brand-cream">{ebook.page_count}</dd>
                 </div>
               )}
               <div>
                 <dt className="text-earth-500 dark:text-earth-400">Source</dt>
-                <dd className="font-medium text-lsc-dark dark:text-lsc-cream">{sourceLabel}</dd>
+                <dd className="font-medium text-brand-dark dark:text-brand-cream">{sourceLabel}</dd>
               </div>
               <div>
                 <dt className="text-earth-500 dark:text-earth-400">Type</dt>
-                <dd className="font-medium text-lsc-dark dark:text-lsc-cream capitalize">{ebook.entry_type.replace('_', ' ')}</dd>
+                <dd className="font-medium text-brand-dark dark:text-brand-cream capitalize">{ebook.entry_type.replace('_', ' ')}</dd>
               </div>
             </dl>
           </div>
@@ -305,10 +305,10 @@ export default function EbookDetailPage(): React.ReactElement {
           {/* Availability notice for open access */}
           {isOpenAccess && (
             <div className="flex items-start gap-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
-              <CheckCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+              <CheckCircle className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-medium text-earth-800 dark:text-lsc-orange-light/80">Free to read</p>
-                <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-0.5">
+                <p className="font-medium text-earth-800 dark:text-brand-accent-light/80">Free to read</p>
+                <p className="text-sm text-brand-accent dark:text-brand-accent-light mt-0.5">
                   This is a public domain work. You can read it anytime, no limits.
                 </p>
               </div>

@@ -94,15 +94,15 @@ function ReviewCard({ audiobook, onAction }: {
 
   const fileSizeMB = (audiobook.file_size_bytes / 1024 / 1024).toFixed(2)
   const qualityBadge = audiobook.ai_quality_score > 0.8 ? 'High' : audiobook.ai_quality_score > 0.6 ? 'Good' : 'Low'
-  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : audiobook.ai_quality_score > 0.6 ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light/80' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
+  const qualityColor = audiobook.ai_quality_score > 0.8 ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200' : audiobook.ai_quality_score > 0.6 ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light/80' : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200'
 
   return (
     <Card className="mb-4">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <CardTitle className="text-lsc-dark dark:text-lsc-cream">{audiobook.title}</CardTitle>
-            <div className="flex items-center gap-3 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <CardTitle className="text-brand-dark dark:text-brand-cream">{audiobook.title}</CardTitle>
+            <div className="flex items-center gap-3 mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
               <User className="w-4 h-4" />
               <span>{audiobook.author_pen_name}</span>
               {audiobook.narrator_name && (
@@ -122,67 +122,67 @@ function ReviewCard({ audiobook, onAction }: {
       <CardContent className="space-y-4">
         {/* Description Preview */}
         <div>
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm mb-2">Description</h4>
-          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-2">
+          <h4 className="font-semibold text-brand-dark dark:text-brand-cream text-sm mb-2">Description</h4>
+          <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 line-clamp-2">
             {audiobook.description}
           </p>
         </div>
 
         {/* Metadata */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 bg-lsc-cream dark:bg-earth-800 rounded-lg">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 bg-brand-cream dark:bg-earth-800 rounded-lg">
           <div>
-            <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Genre</div>
-            <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{audiobook.genre}</div>
+            <div className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">Genre</div>
+            <div className="text-sm font-semibold text-brand-dark dark:text-brand-cream">{audiobook.genre}</div>
           </div>
           <div>
-            <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Duration</div>
-            <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">Duration</div>
+            <div className="text-sm font-semibold text-brand-dark dark:text-brand-cream">
               {formatDurationFriendly(audiobook.duration_seconds)}
             </div>
           </div>
           <div>
-            <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Format</div>
-            <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{audiobook.file_format}</div>
+            <div className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">Format</div>
+            <div className="text-sm font-semibold text-brand-dark dark:text-brand-cream">{audiobook.file_format}</div>
           </div>
           <div>
-            <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Size</div>
-            <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{fileSizeMB}MB</div>
+            <div className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">Size</div>
+            <div className="text-sm font-semibold text-brand-dark dark:text-brand-cream">{fileSizeMB}MB</div>
           </div>
           <div>
-            <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Rating</div>
-            <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{audiobook.content_rating}</div>
+            <div className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">Rating</div>
+            <div className="text-sm font-semibold text-brand-dark dark:text-brand-cream">{audiobook.content_rating}</div>
           </div>
         </div>
 
         {/* Audio Player Preview */}
-        <div className="bg-lsc-dark/5 dark:bg-earth-700 p-4 rounded-lg flex items-center gap-4">
+        <div className="bg-brand-dark/5 dark:bg-earth-700 p-4 rounded-lg flex items-center gap-4">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
-            className="p-3 bg-lsc-orange text-white rounded-full hover:bg-lsc-orange/90 transition-colors"
+            className="p-3 bg-brand-accent text-white rounded-full hover:bg-brand-accent/90 transition-colors"
           >
             {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
           </button>
           <div className="flex-1 min-w-0">
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Preview audio quality</p>
-            <div className="h-1 bg-lsc-dark/10 dark:bg-earth-700 rounded-full mt-2 overflow-hidden">
-              <div className="h-full w-1/4 bg-lsc-orange"></div>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Preview audio quality</p>
+            <div className="h-1 bg-brand-dark/10 dark:bg-earth-700 rounded-full mt-2 overflow-hidden">
+              <div className="h-full w-1/4 bg-brand-accent"></div>
             </div>
           </div>
-          <Volume2 className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <Volume2 className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </div>
 
         {/* Submission Info */}
-        <div className="flex items-center gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+        <div className="flex items-center gap-2 text-xs text-brand-dark/60 dark:text-brand-cream/70">
           <Clock className="w-4 h-4" />
           <span>Submitted {new Date(audiobook.submitted_at).toLocaleDateString()}</span>
         </div>
 
         {/* Action Section */}
-        <div className="space-y-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="space-y-3 pt-4 border-t border-brand-border dark:border-earth-700">
           {!showActions ? (
             <Button
               onClick={() => setShowActions(true)}
-              className="w-full bg-lsc-orange hover:bg-lsc-orange/90 text-white"
+              className="w-full bg-brand-accent hover:bg-brand-accent/90 text-white"
             >
               Review This Audiobook
             </Button>
@@ -198,7 +198,7 @@ function ReviewCard({ audiobook, onAction }: {
                   value={approvalNotes}
                   onChange={(e) => setApprovalNotes(e.target.value)}
                   placeholder="Optional approval notes..."
-                  className="w-full text-sm p-2 border border-green-200 dark:border-green-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-green-200 dark:border-green-800 rounded bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('approve')}
@@ -219,7 +219,7 @@ function ReviewCard({ audiobook, onAction }: {
                   value={revisionNotes}
                   onChange={(e) => setRevisionNotes(e.target.value)}
                   placeholder={t('staffAudiobookReview.whatNeedsToBeRevised')}
-                  className="w-full text-sm p-2 border border-yellow-200 dark:border-yellow-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-yellow-200 dark:border-yellow-800 rounded bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('revision')}
@@ -241,7 +241,7 @@ function ReviewCard({ audiobook, onAction }: {
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
                   placeholder={t('staffAudiobookReview.whyIsThisAudiobookBeing')}
-                  className="w-full text-sm p-2 border border-red-200 dark:border-red-800 rounded bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
+                  className="w-full text-sm p-2 border border-red-200 dark:border-red-800 rounded bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 mb-2 h-16"
                 />
                 <Button
                   onClick={() => onAction('reject')}
@@ -324,7 +324,7 @@ export default function StaffAudiobookReviewPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -347,10 +347,10 @@ export default function StaffAudiobookReviewPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-2">
           Audiobook Review Queue
         </h1>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-brand-dark/60 dark:text-brand-cream/70">
           {audiobooks?.length || 0} audiobook{audiobooks?.length !== 1 ? 's' : ''} awaiting review
         </p>
       </div>
@@ -373,11 +373,11 @@ export default function StaffAudiobookReviewPage() {
       ) : (
         <Card>
           <CardContent className="text-center py-12">
-            <FileAudio className="w-16 h-16 mx-auto mb-4 text-lsc-dark/20 dark:text-lsc-cream/20" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <FileAudio className="w-16 h-16 mx-auto mb-4 text-brand-dark/20 dark:text-brand-cream/20" />
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
               No audiobooks to review
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               All audiobooks have been reviewed! Great work.
             </p>
           </CardContent>

@@ -31,14 +31,14 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantStyles = {
   // WCAG AA: Disabled states use solid colors for readability (4.5:1+ contrast)
-  primary: 'bg-lsc-orange hover:bg-lsc-orange/90 text-white shadow-md hover:shadow-lg active:shadow-sm rounded-xl font-semibold border-2 border-transparent focus:ring-offset-2 disabled:bg-earth-500 disabled:opacity-100 disabled:cursor-not-allowed disabled:shadow-none',
-  secondary: 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream border-2 border-lsc-border dark:border-lsc-brown rounded-xl font-medium shadow-sm hover:shadow disabled:opacity-50 disabled:cursor-not-allowed',
-  tertiary: 'bg-transparent hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 text-lsc-dark dark:text-lsc-cream border-2 border-transparent rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
+  primary: 'bg-brand-accent hover:bg-brand-accent/90 text-white shadow-md hover:shadow-lg active:shadow-sm rounded-xl font-semibold border-2 border-transparent focus:ring-offset-2 disabled:bg-earth-500 disabled:opacity-100 disabled:cursor-not-allowed disabled:shadow-none',
+  secondary: 'bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream border-2 border-brand-border dark:border-brand-surface rounded-xl font-medium shadow-sm hover:shadow disabled:opacity-50 disabled:cursor-not-allowed',
+  tertiary: 'bg-transparent hover:bg-brand-cream dark:hover:bg-brand-surface/50 text-brand-dark dark:text-brand-cream border-2 border-transparent rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
   danger: 'bg-red-600 hover:bg-red-700 text-white shadow-md hover:shadow-lg active:shadow-sm rounded-xl font-semibold border-2 border-transparent focus:ring-offset-2 disabled:bg-earth-500 disabled:opacity-100 disabled:cursor-not-allowed disabled:shadow-none',
   // Additional variants for compatibility
-  default: 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream border-2 border-lsc-border dark:border-lsc-brown rounded-xl font-medium shadow-sm hover:shadow disabled:opacity-50 disabled:cursor-not-allowed',
-  outline: 'bg-transparent border-2 border-lsc-border dark:border-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
-  ghost: 'bg-transparent text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 border-none rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
+  default: 'bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream border-2 border-brand-border dark:border-brand-surface rounded-xl font-medium shadow-sm hover:shadow disabled:opacity-50 disabled:cursor-not-allowed',
+  outline: 'bg-transparent border-2 border-brand-border dark:border-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/50 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
+  ghost: 'bg-transparent text-brand-dark dark:text-brand-cream hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30 border-none rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed',
 }
 
 const sizeStyles = {
@@ -67,7 +67,7 @@ export function Button({
   return (
     <button
       className={clsx(
-        'inline-flex items-center justify-center gap-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation interactive-press',
+        'inline-flex items-center justify-center gap-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-accent touch-manipulation interactive-press',
         variantStyles[variant],
         sizeStyles[size],
         fullWidth && 'w-full',

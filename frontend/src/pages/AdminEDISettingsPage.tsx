@@ -216,7 +216,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
         return "text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30"
       case "pending":
       case "sent":
-        return "text-lsc-orange dark:text-lsc-orange-light bg-earth-100 dark:bg-earth-800/30"
+        return "text-brand-accent dark:text-brand-accent-light bg-earth-100 dark:bg-earth-800/30"
       case "failed":
         return "text-red-600 dark:text-red-400 bg-red-100 dark:bg-red-900/30"
       case "retry":
@@ -239,7 +239,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -253,10 +253,10 @@ export default function AdminEDISettingsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 EDI Settings
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Configure Electronic Data Interchange with vendors
               </p>
             </div>
@@ -267,14 +267,14 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   fetchStats()
                   fetchTransactions()
                 }}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
               </button>
               <button
                 onClick={handleProcessInbound}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90"
               >
                 <Download className="w-4 h-4" />
                 Process Inbound
@@ -285,17 +285,17 @@ export default function AdminEDISettingsPage(): React.ReactElement {
           {/* Stats Summary */}
           {stats && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <FileText className="w-4 h-4" />
                   <span className="text-xs uppercase">Total Transactions</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                   {stats.total_transactions}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <Clock className="w-4 h-4" />
                   <span className="text-xs uppercase">Pending</span>
                 </div>
@@ -303,8 +303,8 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   {stats.pending_transactions}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <AlertTriangle className="w-4 h-4" />
                   <span className="text-xs uppercase">Failed</span>
                 </div>
@@ -312,12 +312,12 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   {stats.failed_transactions}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <BarChart3 className="w-4 h-4" />
                   <span className="text-xs uppercase">Last 24h</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                   {stats.last_24h_transactions}
                 </p>
               </div>
@@ -326,15 +326,15 @@ export default function AdminEDISettingsPage(): React.ReactElement {
 
           {/* View Toggle */}
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+            <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
               {(["profiles", "transactions", "stats"] as const).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setViewMode(mode)}
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                     viewMode === mode
-                      ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                      : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                      : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                   }`}
                 >
                   {mode === "profiles" && <Server className="w-4 h-4" />}
@@ -350,7 +350,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   setEditingProfile(null)
                   setShowProfileModal(true)
                 }}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90"
               >
                 <Plus className="w-4 h-4" />
                 Add Profile
@@ -360,24 +360,24 @@ export default function AdminEDISettingsPage(): React.ReactElement {
 
           {/* Profiles */}
           {viewMode === "profiles" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : profiles.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Server className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminEDISettings.noEdiProfilesConfigured')}</p>
+                  <Server className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminEDISettings.noEdiProfilesConfigured')}</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {profiles.map((profile) => (
                     <div key={profile.id} className="p-4">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="font-medium text-brand-dark dark:text-brand-cream">
                               {profile.vendor_name || `Vendor #${profile.vendor_id}`}
                             </span>
                             <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
@@ -393,24 +393,24 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                               </span>
                             )}
                           </div>
-                          <div className="flex flex-wrap items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <div className="flex flex-wrap items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             <span>{profile.edi_standard.toUpperCase()}</span>
                             <span>{profile.transport_protocol.toUpperCase()}</span>
                             <span>{profile.transport_host || "No host"}</span>
                           </div>
                           <div className="flex flex-wrap items-center gap-2 mt-2">
                             {profile.supports_orders && (
-                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded">
                                 Orders
                               </span>
                             )}
                             {profile.supports_invoic && (
-                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded">
                                 Invoices
                               </span>
                             )}
                             {profile.supports_desadv && (
-                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                              <span className="px-2 py-0.5 text-xs bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded">
                                 Shipments
                               </span>
                             )}
@@ -420,7 +420,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                           <button
                             onClick={() => handleTestConnection(profile.vendor_id)}
                             disabled={isTesting === profile.vendor_id}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg disabled:opacity-50"
+                            className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg disabled:opacity-50"
                             title="Test Connection"
                           >
                             {isTesting === profile.vendor_id ? (
@@ -454,7 +454,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                               })
                               setShowProfileModal(true)
                             }}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                            className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
@@ -476,29 +476,29 @@ export default function AdminEDISettingsPage(): React.ReactElement {
 
           {/* Transactions */}
           {viewMode === "transactions" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
               {transactions.length === 0 ? (
                 <div className="p-8 text-center">
-                  <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No transactions yet</p>
+                  <FileText className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No transactions yet</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {transactions.map((tx) => (
                     <div key={tx.id} className="p-4 flex items-center justify-between">
                       <div>
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">
                             {tx.message_type.toUpperCase()}
                           </span>
-                          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             {tx.direction === "outbound" ? "→" : "←"} {tx.vendor_name || "Unknown"}
                           </span>
                           <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(tx.status)}`}>
                             {tx.status}
                           </span>
                         </div>
-                        <div className="flex items-center gap-4 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                        <div className="flex items-center gap-4 text-xs text-brand-dark/50 dark:text-brand-cream/70">
                           {tx.po_number && <span>PO: {tx.po_number}</span>}
                           <span>Created: {formatDate(tx.created_at)}</span>
                           {tx.sent_at && <span>Sent: {formatDate(tx.sent_at)}</span>}
@@ -510,7 +510,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                       {tx.status === "failed" && (
                         <button
                           onClick={() => handleRetryTransaction(tx.id)}
-                          className="px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                          className="px-3 py-1.5 text-sm text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg"
                         >
                           Retry
                         </button>
@@ -525,28 +525,28 @@ export default function AdminEDISettingsPage(): React.ReactElement {
           {/* Stats */}
           {viewMode === "stats" && stats && (
             <div className="space-y-6">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                   Transactions by Message Type
                 </h3>
                 <div className="space-y-2">
                   {Object.entries(stats.by_message_type).map(([type, count]) => (
                     <div key={type} className="flex items-center justify-between">
-                      <span className="text-lsc-dark dark:text-lsc-cream uppercase">{type}</span>
-                      <span className="font-medium text-lsc-dark dark:text-lsc-cream">{count}</span>
+                      <span className="text-brand-dark dark:text-brand-cream uppercase">{type}</span>
+                      <span className="font-medium text-brand-dark dark:text-brand-cream">{count}</span>
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                   Transactions by Vendor
                 </h3>
                 <div className="space-y-2">
                   {Object.entries(stats.by_vendor).map(([vendor, count]) => (
                     <div key={vendor} className="flex items-center justify-between">
-                      <span className="text-lsc-dark dark:text-lsc-cream">{vendor}</span>
-                      <span className="font-medium text-lsc-dark dark:text-lsc-cream">{count}</span>
+                      <span className="text-brand-dark dark:text-brand-cream">{vendor}</span>
+                      <span className="font-medium text-brand-dark dark:text-brand-cream">{count}</span>
                     </div>
                   ))}
                 </div>
@@ -557,9 +557,9 @@ export default function AdminEDISettingsPage(): React.ReactElement {
       {/* Profile Modal */}
       {showProfileModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-auto">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                 {editingProfile ? "Edit EDI Profile" : "Add EDI Profile"}
               </h3>
               <button onClick={() => setShowProfileModal(false)} className="p-1">
@@ -568,13 +568,13 @@ export default function AdminEDISettingsPage(): React.ReactElement {
             </div>
             <div className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Vendor <span className="text-red-500">*</span>
                 </label>
                 <select
                   value={profileForm.vendor_id || 0}
                   onChange={(e) => setProfileForm({ ...profileForm, vendor_id: parseInt(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 >
                   <option value={0}>Select vendor...</option>
                   {vendorsList.map(v => (
@@ -584,26 +584,26 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     EDI Standard
                   </label>
                   <select
                     value={profileForm.edi_standard}
                     onChange={(e) => setProfileForm({ ...profileForm, edi_standard: e.target.value as "edifact" | "x12" })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   >
                     <option value="edifact">EDIFACT</option>
                     <option value="x12">X12</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Protocol
                   </label>
                   <select
                     value={profileForm.transport_protocol}
                     onChange={(e) => setProfileForm({ ...profileForm, transport_protocol: e.target.value as ediApi.TransportProtocol })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   >
                     <option value="sftp">SFTP</option>
                     <option value="ftp">FTP</option>
@@ -615,25 +615,25 @@ export default function AdminEDISettingsPage(): React.ReactElement {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Host
                   </label>
                   <input
                     type="text"
                     value={profileForm.transport_host || ""}
                     onChange={(e) => setProfileForm({ ...profileForm, transport_host: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Port
                   </label>
                   <input
                     type="number"
                     value={profileForm.transport_port || ""}
                     onChange={(e) => setProfileForm({ ...profileForm, transport_port: parseInt(e.target.value) || undefined })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
               </div>
@@ -645,7 +645,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                     onChange={(e) => setProfileForm({ ...profileForm, is_enabled: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">Enabled</span>
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">Enabled</span>
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -654,15 +654,15 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                     onChange={(e) => setProfileForm({ ...profileForm, is_test_mode: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">Test Mode</span>
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">Test Mode</span>
                 </label>
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
-              <button onClick={() => setShowProfileModal(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
+              <button onClick={() => setShowProfileModal(false)} className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70">
                 Cancel
               </button>
-              <button onClick={handleSaveProfile} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg">
+              <button onClick={handleSaveProfile} className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg">
                 <Save className="w-4 h-4" />
                 Save
               </button>

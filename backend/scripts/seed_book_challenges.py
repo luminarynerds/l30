@@ -193,8 +193,8 @@ The week draws national attention to the harms of censorship by spotlighting act
         "description": "Information about our reconsideration process",
         "resource_type": "article",
         "display_order": 4,
-        "content": """
-At Bébé Memorial Library, we take all material reconsideration requests seriously. Our process ensures fair and thoughtful review:
+        "content": f"""
+At {settings.library_full_name}, we take all material reconsideration requests seriously. Our process ensures fair and thoughtful review:
 
 ## The Process
 

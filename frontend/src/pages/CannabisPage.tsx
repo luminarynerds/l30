@@ -43,6 +43,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { clsx } from '@/utils/helpers'
+import { libraryConfig } from '../config/library'
 import {
   getAgeVerificationStatus,
   submitAgeVerification,
@@ -207,17 +208,17 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
         {/* Header */}
         <div className="text-center mb-6">
           <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto mb-4">
             <Shield className="w-8 h-8 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Age Verification Required
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 text-sm">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2 text-sm">
             Cannabis strain information is restricted to adults 21 years of age or older in compliance with local regulations.
           </p>
         </div>
@@ -225,8 +226,8 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
         {/* Legal notice */}
         <div className="mb-6 p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-600 rounded-lg">
           <div className="flex items-start gap-2">
-            <Info className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="text-xs text-earth-800 dark:text-lsc-orange-light/80">
+            <Info className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-xs text-earth-800 dark:text-brand-accent-light/80">
               This is an educational resource only. The library does not sell, distribute, or facilitate the acquisition of cannabis products.
             </p>
           </div>
@@ -235,11 +236,11 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
         <form onSubmit={handleVerify} className="space-y-4">
           {/* Birth date */}
           <div>
-            <label htmlFor="birthdate" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="birthdate" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Date of Birth
             </label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/50 dark:text-brand-cream/70" aria-hidden="true" />
               <input
                 type="date"
                 id="birthdate"
@@ -247,7 +248,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
                 onChange={(e) => setBirthDate(e.target.value)}
                 max={new Date().toISOString().split('T')[0]}
                 disabled={isSubmitting}
-                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                className="w-full pl-10 pr-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50"
               />
             </div>
           </div>
@@ -261,9 +262,9 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
                 disabled={isSubmitting}
-                className="mt-1 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="mt-1 rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
               />
-              <label htmlFor="agree-terms" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <label htmlFor="agree-terms" className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 I confirm I am 21 years of age or older and understand this is an educational resource only.
               </label>
             </div>
@@ -274,15 +275,15 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
                 checked={agreedPrivacy}
                 onChange={(e) => setAgreedPrivacy(e.target.checked)}
                 disabled={isSubmitting}
-                className="mt-1 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="mt-1 rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
               />
-              <label htmlFor="agree-privacy" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <label htmlFor="agree-privacy" className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 I agree to the library's{' '}
-                <a href="/terms" className="text-lsc-orange hover:underline" target="_blank" rel="noopener noreferrer">
+                <a href="/terms" className="text-brand-accent hover:underline" target="_blank" rel="noopener noreferrer">
                   terms of use
                 </a>{' '}
                 and{' '}
-                <a href="/privacy" className="text-lsc-orange hover:underline" target="_blank" rel="noopener noreferrer">
+                <a href="/privacy" className="text-brand-accent hover:underline" target="_blank" rel="noopener noreferrer">
                   privacy policy
                 </a>
                 .
@@ -319,8 +320,8 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
         </form>
 
         {/* Privacy notice */}
-        <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-          <div className="flex items-start gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700">
+          <div className="flex items-start gap-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
             <Lock className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <p>
               Your age verification is stored securely and protected under our privacy policy.
@@ -331,7 +332,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
 
         {/* Youth-appropriate content note */}
         <div className="mt-4">
-          <p className="text-xs text-center text-lsc-dark/50 dark:text-lsc-cream/70">
+          <p className="text-xs text-center text-brand-dark/50 dark:text-brand-cream/70">
             Some educational content (legal info, safety, prevention) is available without age verification.
           </p>
         </div>
@@ -352,22 +353,22 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
   }
 
   return (
-    <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
+    <article className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-3 mb-3">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{strain.name}</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{strain.name}</h3>
         <span className={clsx('px-2 py-1 text-xs font-medium rounded-full capitalize flex-shrink-0', strainTypeColors[strain.strain_type] ?? strainTypeColors.hybrid)}>
           {strain.strain_type}
         </span>
       </div>
 
       {strain.short_description && (
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3 line-clamp-2">
           {strain.short_description}
         </p>
       )}
 
       {/* THC/CBD */}
-      <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+      <div className="flex items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
         {strain.thc_max != null && (
           <span className="font-medium">THC: {strain.thc_min ?? 0}–{strain.thc_max}%</span>
         )}
@@ -380,8 +381,8 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
       {strain.avg_rating != null && (
         <div className="flex items-center gap-1 mb-3">
           <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" aria-hidden="true" />
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{strain.avg_rating.toFixed(1)}</span>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">({strain.review_count} reviews)</span>
+          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">{strain.avg_rating.toFixed(1)}</span>
+          <span className="text-sm text-brand-dark/60 dark:text-brand-cream/70">({strain.review_count} reviews)</span>
         </div>
       )}
 
@@ -389,12 +390,12 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
       {strain.effects.length > 0 && (
         <div className="flex flex-wrap gap-1">
           {strain.effects.slice(0, 3).map((effect) => (
-            <span key={effect} className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-xs rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+            <span key={effect} className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface text-xs rounded-full text-brand-dark/70 dark:text-brand-cream/70 capitalize">
               {effect.replace(/_/g, ' ')}
             </span>
           ))}
           {strain.effects.length > 3 && (
-            <span className="px-2 py-0.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+            <span className="px-2 py-0.5 text-xs text-brand-dark/60 dark:text-brand-cream/70">
               +{strain.effects.length - 3} more
             </span>
           )}
@@ -414,7 +415,7 @@ function StrainTypeCard({ type, expanded, onToggle }: {
   onToggle: () => void
 }): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow border border-brand-border dark:border-earth-700">
       <button
         onClick={onToggle}
         className="w-full p-5 flex items-start gap-4 text-left"
@@ -425,17 +426,17 @@ function StrainTypeCard({ type, expanded, onToggle }: {
           <Leaf className={clsx('w-6 h-6', type.color)} aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{type.name}</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{type.description}</p>
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream">{type.name}</h3>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{type.description}</p>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/50 dark:text-lsc-cream/70">
+        <div className="flex-shrink-0 text-brand-dark/50 dark:text-brand-cream/70">
           {expanded ? <ChevronUp className="w-5 h-5" aria-hidden="true" /> : <ChevronDown className="w-5 h-5" aria-hidden="true" />}
         </div>
       </button>
       {expanded && (
         <div id={`strain-type-${type.id}`} className="px-5 pb-5">
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-            <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-3">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-4">
+            <p className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide mb-3">
               Common Effects
             </p>
             <div className="flex flex-wrap gap-2">
@@ -458,19 +459,19 @@ function StrainTypeCard({ type, expanded, onToggle }: {
 
 function TerpeneCard({ terpene }: { terpene: TerpeneInfo }): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700">
       <div className="flex items-center gap-3 mb-3">
         <div className="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center flex-shrink-0">
           <FlaskConical className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
         </div>
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream capitalize">{terpene.name}</h3>
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 italic">{terpene.aroma}</p>
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream capitalize">{terpene.name}</h3>
+          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 italic">{terpene.aroma}</p>
         </div>
       </div>
       {terpene.effects.length > 0 && (
         <div className="mb-2">
-          <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">Effects</p>
+          <p className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide mb-1">Effects</p>
           <div className="flex flex-wrap gap-1">
             {terpene.effects.slice(0, 4).map((effect) => (
               <span key={effect} className="px-2 py-0.5 bg-teal-50 dark:bg-teal-900/20 text-teal-700 dark:text-teal-300 text-xs rounded-full">
@@ -481,7 +482,7 @@ function TerpeneCard({ terpene }: { terpene: TerpeneInfo }): React.ReactElement 
         </div>
       )}
       {terpene.also_found_in.length > 0 && (
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
           Also found in: {terpene.also_found_in.slice(0, 3).join(', ')}
         </p>
       )}
@@ -510,15 +511,15 @@ function EducationCard({ resource }: { resource: EducationResource }): React.Rea
   const typeIcon = resource.resource_type === 'video' ? '▶' : resource.resource_type === 'quiz' ? '?' : '📄'
 
   return (
-    <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
+    <article className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow">
       <div className="flex items-start gap-3 mb-3">
         <div className="w-10 h-10 rounded-xl bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center flex-shrink-0 text-lg">
           {typeIcon}
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm leading-tight">{resource.title}</h3>
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream text-sm leading-tight">{resource.title}</h3>
           <div className="flex items-center gap-2 mt-1">
-            <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light text-xs rounded-full capitalize">
+            <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-brand-accent dark:text-brand-accent-light text-xs rounded-full capitalize">
               {topicLabels[resource.topic] ?? resource.topic.replace(/_/g, ' ')}
             </span>
             {resource.is_youth_appropriate && (
@@ -530,9 +531,9 @@ function EducationCard({ resource }: { resource: EducationResource }): React.Rea
         </div>
       </div>
       {resource.summary && (
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3">{resource.summary}</p>
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 line-clamp-2 mb-3">{resource.summary}</p>
       )}
-      <div className="flex items-center justify-between text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+      <div className="flex items-center justify-between text-xs text-brand-dark/50 dark:text-brand-cream/70">
         {resource.reading_time_minutes != null && (
           <span className="flex items-center gap-1">
             <Clock className="w-3 h-3" aria-hidden="true" />
@@ -553,7 +554,7 @@ function EventCard({ event }: { event: CannabisEvent }): React.ReactElement {
   const startDate = new Date(event.start_time)
 
   return (
-    <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
+    <article className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow">
       <div className="flex items-start gap-3">
         <div className="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex flex-col items-center justify-center flex-shrink-0">
           <span className="text-xs font-bold text-purple-700 dark:text-purple-300 uppercase">
@@ -564,11 +565,11 @@ function EventCard({ event }: { event: CannabisEvent }): React.ReactElement {
           </span>
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">{event.title}</h3>
-          <div className="flex items-center gap-3 mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream text-sm">{event.title}</h3>
+          <div className="flex items-center gap-3 mt-1 text-xs text-brand-dark/60 dark:text-brand-cream/70">
             <span>{startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
             {event.is_virtual ? (
-              <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded-full">Virtual</span>
+              <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-brand-accent dark:text-brand-accent-light rounded-full">Virtual</span>
             ) : event.location ? (
               <span className="truncate">{event.location}</span>
             ) : null}
@@ -581,7 +582,7 @@ function EventCard({ event }: { event: CannabisEvent }): React.ReactElement {
         </div>
       </div>
       {event.description && (
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-3 line-clamp-2">{event.description}</p>
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-3 line-clamp-2">{event.description}</p>
       )}
     </article>
   )
@@ -605,19 +606,19 @@ function DiscussionCard({ thread }: { thread: DiscussionThread }): React.ReactEl
   }
 
   return (
-    <article className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:shadow-sm transition-shadow">
+    <article className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700 hover:shadow-sm transition-shadow">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-xs rounded-full text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+            <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface text-xs rounded-full text-brand-dark/70 dark:text-brand-cream/70 capitalize">
               {categoryLabels[thread.category] ?? thread.category}
             </span>
             {thread.is_pinned && (
               <span className="px-2 py-0.5 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 text-xs rounded-full">Pinned</span>
             )}
           </div>
-          <h3 className="font-medium text-lsc-dark dark:text-lsc-cream text-sm truncate">{thread.title}</h3>
-          <div className="flex items-center gap-3 mt-1 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+          <h3 className="font-medium text-brand-dark dark:text-brand-cream text-sm truncate">{thread.title}</h3>
+          <div className="flex items-center gap-3 mt-1 text-xs text-brand-dark/50 dark:text-brand-cream/70">
             <span className="flex items-center gap-1">
               <MessageSquare className="w-3 h-3" aria-hidden="true" />
               {thread.reply_count} replies
@@ -625,7 +626,7 @@ function DiscussionCard({ thread }: { thread: DiscussionThread }): React.ReactEl
             <span>{new Date(thread.last_activity_at).toLocaleDateString()}</span>
           </div>
         </div>
-        <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 flex-shrink-0 mt-1" aria-hidden="true" />
+        <ChevronRight className="w-4 h-4 text-brand-dark/30 dark:text-brand-cream/30 flex-shrink-0 mt-1" aria-hidden="true" />
       </div>
     </article>
   )
@@ -655,12 +656,12 @@ function DrugInteractionsTab(): React.ReactElement {
       </div>
 
       {/* About cannabis interactions */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-        <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700">
+        <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
           <FlaskConical className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
           How Cannabis Affects Drug Metabolism
         </h2>
-        <div className="prose prose-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-3 text-sm">
+        <div className="prose prose-sm text-brand-dark/70 dark:text-brand-cream/80 space-y-3 text-sm">
           <p>
             Cannabis compounds, particularly CBD and THC, can affect how your body metabolizes other medications.
             The liver enzyme system (CYP450) processes many drugs, and cannabinoids can inhibit or accelerate
@@ -675,7 +676,7 @@ function DrugInteractionsTab(): React.ReactElement {
 
       {/* Interaction categories */}
       <div>
-        <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream mb-4">
           Known Interaction Categories
         </h2>
         <div className="grid gap-4">
@@ -683,18 +684,18 @@ function DrugInteractionsTab(): React.ReactElement {
             const riskColors: Record<string, string> = {
               High: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
               Moderate: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300',
-              Variable: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+              Variable: 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light',
             }
             return (
-              <div key={interaction.category} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+              <div key={interaction.category} className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700">
                 <div className="flex items-start justify-between gap-3 mb-2">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{interaction.category}</h3>
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{interaction.category}</h3>
                   <span className={clsx('px-2 py-1 text-xs font-medium rounded-full flex-shrink-0', riskColors[interaction.risk] ?? riskColors.Variable)}>
                     {interaction.risk} Risk
                   </span>
                 </div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2 italic">{interaction.examples}</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{interaction.description}</p>
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mb-2 italic">{interaction.examples}</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{interaction.description}</p>
               </div>
             )
           })}
@@ -703,11 +704,11 @@ function DrugInteractionsTab(): React.ReactElement {
 
       {/* Resources */}
       <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-5 border border-green-200 dark:border-green-700">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
           <ExternalLink className="w-4 h-4 text-green-600 dark:text-green-400" aria-hidden="true" />
           Trusted Resources for Drug Interaction Checks
         </h3>
-        <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+        <ul className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
           <li>
             <a
               href="https://www.drugs.com/drug_interactions.html"
@@ -905,9 +906,9 @@ function CannabisContent(): React.ReactElement {
   ]
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Hero Section */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="flex items-start gap-4">
             <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-xl flex-shrink-0">
@@ -915,14 +916,14 @@ function CannabisContent(): React.ReactElement {
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-3 flex-wrap mb-2">
-                <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                <h1 className="text-3xl md:text-4xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                   Cannabis Information Resource
                 </h1>
                 <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-sm font-semibold rounded-full">
                   21+
                 </span>
               </div>
-              <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80">
                 Educational cannabis information, strain profiles, research resources, terpene guides, and community discussions.
               </p>
             </div>
@@ -947,10 +948,10 @@ function CannabisContent(): React.ReactElement {
               { label: 'Community Members', value: '1,000+', icon: Users },
               { label: 'Age Verified (21+)', value: 'Required', icon: Shield },
             ].map((stat) => (
-              <div key={stat.label} className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4 text-center">
+              <div key={stat.label} className="bg-brand-cream dark:bg-brand-surface/30 rounded-xl p-4 text-center">
                 <stat.icon className="w-6 h-6 mx-auto text-green-600 dark:text-green-400 mb-2" aria-hidden="true" />
-                <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">{stat.value}</p>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">{stat.label}</p>
+                <p className="text-xl font-bold text-brand-dark dark:text-brand-cream">{stat.value}</p>
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-0.5">{stat.label}</p>
               </div>
             ))}
           </div>
@@ -958,7 +959,7 @@ function CannabisContent(): React.ReactElement {
       </div>
 
       {/* Tabs */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex gap-1 overflow-x-auto py-1" aria-label="Cannabis resource tabs">
             {tabs.map((tab) => (
@@ -969,7 +970,7 @@ function CannabisContent(): React.ReactElement {
                   'flex items-center gap-1.5 px-3 py-2.5 text-sm font-medium rounded-lg whitespace-nowrap transition-colors',
                   activeTab === tab.id
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
-                    : 'text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/30'
+                    : 'text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface/30'
                 )}
                 aria-current={activeTab === tab.id ? 'page' : undefined}
               >
@@ -989,21 +990,21 @@ function CannabisContent(): React.ReactElement {
           <div className="space-y-8">
             {/* Search */}
             <section>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+                <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
                   Search Strains
                 </h2>
                 <form onSubmit={handleSearch} className="space-y-4">
                   <div className="flex gap-3">
                     <div className="flex-1 relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/50 dark:text-brand-cream/70" aria-hidden="true" />
                       <input
                         type="text"
                         placeholder={t('cannabis.searchByNameEffectsFlavors')}
                         aria-label="Search cannabis strains"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                        className="w-full pl-10 pr-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                       />
                     </div>
                     <button
@@ -1018,12 +1019,12 @@ function CannabisContent(): React.ReactElement {
 
                   {/* Filters */}
                   <div className="flex flex-wrap items-center gap-3">
-                    <Filter className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" aria-hidden="true" />
+                    <Filter className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" aria-hidden="true" />
                     <select
                       value={selectedType}
                       onChange={(e) => setSelectedType(e.target.value as ApiStrainType | '')}
                       aria-label={t('cannabis.filterByStrainType')}
-                      className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-green-500"
+                      className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm focus:ring-2 focus:ring-green-500"
                     >
                       <option value="">All Types</option>
                       <option value="indica">Indica</option>
@@ -1034,7 +1035,7 @@ function CannabisContent(): React.ReactElement {
                       value={thcMax}
                       onChange={(e) => setThcMax(e.target.value)}
                       aria-label={t('cannabis.filterByMaxThc')}
-                      className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-green-500"
+                      className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm focus:ring-2 focus:ring-green-500"
                     >
                       <option value="">Any THC Level</option>
                       <option value="10">Low THC (&lt;10%)</option>
@@ -1052,7 +1053,7 @@ function CannabisContent(): React.ReactElement {
                           setSearchResults([])
                           setSearchParams(new URLSearchParams())
                         }}
-                        className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream underline"
+                        className="text-sm text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream underline"
                       >
                         Clear filters
                       </button>
@@ -1066,11 +1067,11 @@ function CannabisContent(): React.ReactElement {
             {hasSearched && (
               <section aria-live="polite">
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                  <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                     Search Results
                   </h2>
                   {searchTotal > 0 && (
-                    <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{searchTotal} results</span>
+                    <span className="text-sm text-brand-dark/60 dark:text-brand-cream/70">{searchTotal} results</span>
                   )}
                 </div>
                 {searchError && (
@@ -1088,7 +1089,7 @@ function CannabisContent(): React.ReactElement {
                     {searchResults.map((strain) => <StrainCard key={strain.id} strain={strain} />)}
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="text-center py-12 text-brand-dark/60 dark:text-brand-cream/70">
                     <Leaf className="w-12 h-12 mx-auto mb-4 opacity-40" aria-hidden="true" />
                     <p className="font-medium">No strains found.</p>
                     <p className="text-sm mt-1">{t('cannabis.tryAdjustingYourSearchTerms')}</p>
@@ -1100,7 +1101,7 @@ function CannabisContent(): React.ReactElement {
             {/* Popular Strains */}
             {!hasSearched && (
               <section>
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">Popular Strains</h2>
+                <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">Popular Strains</h2>
                 {isLoadingPopular ? (
                   <div className="flex items-center justify-center py-12">
                     <Loader className="w-8 h-8 motion-safe:animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
@@ -1110,7 +1111,7 @@ function CannabisContent(): React.ReactElement {
                     {popularStrains.map((strain) => <StrainCard key={strain.id} strain={strain} />)}
                   </div>
                 ) : (
-                  <p className="text-center py-8 text-lsc-dark/60 dark:text-lsc-cream/70">{t('cannabis.noPopularStrainsAvailableYet')}</p>
+                  <p className="text-center py-8 text-brand-dark/60 dark:text-brand-cream/70">{t('cannabis.noPopularStrainsAvailableYet')}</p>
                 )}
               </section>
             )}
@@ -1119,7 +1120,7 @@ function CannabisContent(): React.ReactElement {
             <section>
               <div className="flex items-center gap-2 mb-4">
                 <BookOpen className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Understanding Strain Types</h2>
+                <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">Understanding Strain Types</h2>
               </div>
               <div className="grid gap-4">
                 {STRAIN_TYPES.map((type) => (
@@ -1136,14 +1137,14 @@ function CannabisContent(): React.ReactElement {
             {/* Responsible Use */}
             <section>
               <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-6 border border-green-200 dark:border-green-700">
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+                <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
                   <Heart className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
                   Responsible Use Guidelines
                 </h2>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 text-sm uppercase tracking-wide">Recommended Practices</h3>
-                    <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3 text-sm uppercase tracking-wide">Recommended Practices</h3>
+                    <ul className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       {[
                         'Start with low doses and go slow — effects can be delayed',
                         'Consult healthcare providers for medical or therapeutic use',
@@ -1159,8 +1160,8 @@ function CannabisContent(): React.ReactElement {
                     </ul>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 text-sm uppercase tracking-wide">Avoid These Risks</h3>
-                    <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3 text-sm uppercase tracking-wide">Avoid These Risks</h3>
+                    <ul className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       {[
                         'Never drive or operate machinery while impaired',
                         'Avoid mixing with alcohol or other substances',
@@ -1185,8 +1186,8 @@ function CannabisContent(): React.ReactElement {
         {activeTab === 'terpenes' && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Terpene Guide</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Terpene Guide</h2>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Terpenes are aromatic compounds found in cannabis and many other plants. They contribute to flavor and aroma,
                 and may influence the effects of cannabis through what is sometimes called the "entourage effect."
               </p>
@@ -1210,16 +1211,16 @@ function CannabisContent(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+              <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
                 <FlaskConical className="w-12 h-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('cannabis.terpeneInformationIsBeingPrepared')}</p>
+                <p className="text-brand-dark/60 dark:text-brand-cream/70">{t('cannabis.terpeneInformationIsBeingPrepared')}</p>
               </div>
             )}
 
             {/* Educational note */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">The Entourage Effect</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">The Entourage Effect</h3>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 Research suggests that cannabis compounds may work together synergistically — a phenomenon called the
                 "entourage effect." Terpenes may modulate how THC and CBD interact with the endocannabinoid system,
                 potentially affecting the overall experience. This is an active area of scientific investigation.
@@ -1232,8 +1233,8 @@ function CannabisContent(): React.ReactElement {
         {activeTab === 'education' && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Educational Resources</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Educational Resources</h2>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Curated educational content about cannabis science, safety, legal status, and responsible use.
               </p>
             </div>
@@ -1247,9 +1248,9 @@ function CannabisContent(): React.ReactElement {
                 {resources.map((resource) => <EducationCard key={resource.id} resource={resource} />)}
               </div>
             ) : (
-              <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+              <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
                 <GraduationCap className="w-12 h-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('cannabis.educationalResourcesAreBeingPrepared')}</p>
+                <p className="text-brand-dark/60 dark:text-brand-cream/70">{t('cannabis.educationalResourcesAreBeingPrepared')}</p>
               </div>
             )}
 
@@ -1273,8 +1274,8 @@ function CannabisContent(): React.ReactElement {
         {activeTab === 'events' && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Cannabis Education Events</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Cannabis Education Events</h2>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Upcoming workshops, seminars, and community events focused on cannabis education.
               </p>
             </div>
@@ -1288,10 +1289,10 @@ function CannabisContent(): React.ReactElement {
                 {events.map((event) => <EventCard key={event.id} event={event} />)}
               </div>
             ) : (
-              <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+              <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
                 <Calendar className="w-12 h-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">{t('cannabis.noUpcomingEventsAtThis')}</p>
-                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">{t('cannabis.checkBackSoonForNew')}</p>
+                <p className="text-brand-dark/60 dark:text-brand-cream/70">{t('cannabis.noUpcomingEventsAtThis')}</p>
+                <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70 mt-1">{t('cannabis.checkBackSoonForNew')}</p>
               </div>
             )}
           </div>
@@ -1302,8 +1303,8 @@ function CannabisContent(): React.ReactElement {
           <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Community Discussions</h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Community Discussions</h2>
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   Join conversations with other verified patrons about strains, effects, and educational topics.
                   All discussions are moderated.
                 </p>
@@ -1313,8 +1314,8 @@ function CannabisContent(): React.ReactElement {
             {/* Moderation notice */}
             <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-600 rounded-xl">
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
+                <Shield className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+                <p className="text-sm text-earth-800 dark:text-brand-accent-light/80">
                   All discussions are reviewed by library staff before publication to ensure respectful, educational content.
                 </p>
               </div>
@@ -1329,10 +1330,10 @@ function CannabisContent(): React.ReactElement {
                 {threads.map((thread) => <DiscussionCard key={thread.id} thread={thread} />)}
               </div>
             ) : (
-              <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+              <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
                 <MessageSquare className="w-12 h-12 mx-auto mb-4 text-green-600 dark:text-green-400 opacity-40" aria-hidden="true" />
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No discussions yet.</p>
-                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">{t('cannabis.beTheFirstToStart')}</p>
+                <p className="text-brand-dark/60 dark:text-brand-cream/70">No discussions yet.</p>
+                <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70 mt-1">{t('cannabis.beTheFirstToStart')}</p>
               </div>
             )}
           </div>
@@ -1342,8 +1343,8 @@ function CannabisContent(): React.ReactElement {
         {activeTab === 'faq' && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Frequently Asked Questions</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Frequently Asked Questions</h2>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Questions answered by our knowledgeable library staff.
               </p>
             </div>
@@ -1355,22 +1356,22 @@ function CannabisContent(): React.ReactElement {
             ) : faqItems.length > 0 ? (
               <div className="space-y-3">
                 {faqItems.map((item) => (
-                  <div key={item.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+                  <div key={item.id} className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
                     <button
                       onClick={() => toggleFaq(item.id)}
                       className="w-full p-5 flex items-start gap-3 text-left"
                       aria-expanded={expandedFaq.has(item.id)}
                     >
                       <HelpCircle className="w-5 h-5 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
-                      <span className="flex-1 font-semibold text-lsc-dark dark:text-lsc-cream">{item.question}</span>
+                      <span className="flex-1 font-semibold text-brand-dark dark:text-brand-cream">{item.question}</span>
                       {expandedFaq.has(item.id) ? (
-                        <ChevronUp className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0" aria-hidden="true" />
+                        <ChevronUp className="w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70 flex-shrink-0" aria-hidden="true" />
                       ) : (
-                        <ChevronDown className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0" aria-hidden="true" />
+                        <ChevronDown className="w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70 flex-shrink-0" aria-hidden="true" />
                       )}
                     </button>
                     {expandedFaq.has(item.id) && item.answer && (
-                      <div className="px-5 pb-5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 border-t border-lsc-border dark:border-earth-700 pt-4">
+                      <div className="px-5 pb-5 text-sm text-brand-dark/70 dark:text-brand-cream/80 border-t border-brand-border dark:border-earth-700 pt-4">
                         {item.answer}
                       </div>
                     )}
@@ -1406,9 +1407,9 @@ function CannabisContent(): React.ReactElement {
                     a: 'No. All information is for educational purposes only. Always consult a licensed healthcare provider, pharmacist, or physician for medical decisions related to cannabis use.',
                   },
                 ].map((faq) => (
-                  <div key={faq.q} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
-                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{faq.q}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{faq.a}</p>
+                  <div key={faq.q} className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700">
+                    <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">{faq.q}</h3>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{faq.a}</p>
                   </div>
                 ))}
               </div>
@@ -1417,8 +1418,8 @@ function CannabisContent(): React.ReactElement {
             {/* Ask a question CTA */}
             <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-5 border border-green-200 dark:border-green-700 text-center">
               <HelpCircle className="w-8 h-8 text-green-600 dark:text-green-400 mx-auto mb-3" aria-hidden="true" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Have a Question?</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">Have a Question?</h3>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                 Our knowledgeable library staff can provide general educational information about cannabis.
                 Submit a question and we'll respond — answers may be shared as FAQ with your permission.
               </p>
@@ -1434,11 +1435,11 @@ function CannabisContent(): React.ReactElement {
         )}
 
         {/* Footer */}
-        <footer className="mt-12 pt-8 border-t border-lsc-border dark:border-earth-700 text-center">
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 italic">
+        <footer className="mt-12 pt-8 border-t border-brand-border dark:border-earth-700 text-center">
+          <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70 italic">
             "The mission of the library is to provide educational resources that empower our community."
             <br />
-            — Little Schitt Creek
+            — {libraryConfig.city}
           </p>
         </footer>
       </div>
@@ -1504,7 +1505,7 @@ export default function CannabisPage(): React.ReactElement {
   // Loading state
   if (isCheckingStatus) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark flex items-center justify-center">
         <Loader className="w-8 h-8 motion-safe:animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
       </div>
     )

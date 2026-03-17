@@ -17,7 +17,7 @@ import { itemMatchesReadingTime, itemMatchesTopic, itemMatchesAccess } from '@/p
 // Constants
 // ---------------------------------------------------------------------------
 
-export const QUIET_BANNER_KEY = 'lsc-quiet-mode-banner-dismissed'
+export const QUIET_BANNER_KEY = 'l30-quiet-mode-banner-dismissed'
 
 export const SORT_OPTIONS: { value: string; labelKey: string; sortBy: CatalogSortBy; sortDirection: CatalogSortDirection }[] = [
   { value: 'relevance', labelKey: 'catalog.sort.relevance', sortBy: 'relevance', sortDirection: 'desc' },

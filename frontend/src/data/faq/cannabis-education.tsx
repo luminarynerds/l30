@@ -19,11 +19,11 @@ export const cannabisEducationCategory: FAQCategory = {
           <p>Our <strong>Cannabis Education Collection</strong> is a library resource that provides factual, educational information about cannabis — including strain profiles, terpene guides, and responsible use information.</p>
           <p className="font-medium mt-4">What's included:</p>
           <div className="grid gap-2 text-sm mt-2">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg"><strong>500+</strong> strain profiles (Indica, Sativa, Hybrid)</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg"><strong>100+</strong> educational articles on cannabis topics</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Terpene guides and cannabinoid information</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Responsible use guidelines</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Community discussions (1,000+ members)</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg"><strong>500+</strong> strain profiles (Indica, Sativa, Hybrid)</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg"><strong>100+</strong> educational articles on cannabis topics</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Terpene guides and cannabinoid information</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Responsible use guidelines</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Community discussions (1,000+ members)</div>
           </div>
           <p className="mt-4 p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg text-yellow-800 dark:text-yellow-200 text-sm">
             <strong>Age restriction:</strong> This collection is available to users 21 and older. One-time age verification is included.
@@ -43,8 +43,8 @@ export const cannabisEducationCategory: FAQCategory = {
             <li>Accept the terms and privacy policy</li>
             <li>Access is granted — this is a one-time step</li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Privacy:</strong> Your date of birth is used only for age verification and is handled in accordance with our <Link to="/privacy" className="text-lsc-orange hover:underline">Privacy Policy</Link>.
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
+            <strong>Privacy:</strong> Your date of birth is used only for age verification and is handled in accordance with our <Link to="/privacy" className="text-brand-accent hover:underline">Privacy Policy</Link>.
           </p>
         </div>
       ),

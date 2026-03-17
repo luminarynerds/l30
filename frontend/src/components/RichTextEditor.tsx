@@ -115,19 +115,19 @@ export default function RichTextEditor({
     }
   };
 
-  const toolbarButtonClass = "p-1.5 rounded hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 transition-colors";
+  const toolbarButtonClass = "p-1.5 rounded hover:bg-brand-border dark:hover:bg-earth-700 text-brand-dark/70 dark:text-brand-cream/80 transition-colors";
 
   return (
     <div className="rich-text-editor">
       {label && (
-        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
           {label}
         </label>
       )}
 
-      <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden bg-lsc-white dark:bg-lsc-brown">
+      <div className="border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden bg-brand-white dark:bg-brand-surface">
         {/* Toolbar */}
-        <div className="flex items-center gap-0.5 px-2 py-1.5 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-800/50">
+        <div className="flex items-center gap-0.5 px-2 py-1.5 border-b border-brand-border dark:border-earth-700 bg-brand-cream/50 dark:bg-earth-800/50">
           <button
             type="button"
             onClick={handleBold}
@@ -147,7 +147,7 @@ export default function RichTextEditor({
             <Italic className="h-4 w-4" />
           </button>
 
-          <div className="w-px h-5 bg-lsc-border dark:bg-earth-700 mx-1" />
+          <div className="w-px h-5 bg-brand-border dark:bg-earth-700 mx-1" />
 
           <button
             type="button"
@@ -168,7 +168,7 @@ export default function RichTextEditor({
             <ListOrdered className="h-4 w-4" />
           </button>
 
-          <div className="w-px h-5 bg-lsc-border dark:bg-earth-700 mx-1" />
+          <div className="w-px h-5 bg-brand-border dark:bg-earth-700 mx-1" />
 
           <button
             type="button"
@@ -180,7 +180,7 @@ export default function RichTextEditor({
             <Link className="h-4 w-4" />
           </button>
 
-          <div className="w-px h-5 bg-lsc-border dark:bg-earth-700 mx-1" />
+          <div className="w-px h-5 bg-brand-border dark:bg-earth-700 mx-1" />
 
           <button
             type="button"
@@ -209,8 +209,8 @@ export default function RichTextEditor({
                 onClick={() => setShowPreview(!showPreview)}
                 className={`flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors ${
                   showPreview
-                    ? "bg-lsc-orange/10 text-lsc-orange"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-brand-accent/10 text-brand-accent"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
                 title={showPreview ? "Edit mode" : "Preview mode"}
               >
@@ -224,7 +224,7 @@ export default function RichTextEditor({
         {/* Editor / Preview */}
         {showPreview ? (
           <div
-            className="px-3 py-2 min-h-[100px] prose prose-sm dark:prose-invert max-w-none text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 min-h-[100px] prose prose-sm dark:prose-invert max-w-none text-brand-dark dark:text-brand-cream"
             style={{ minHeight: `${rows * 1.5}rem` }}
             dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(value || "", DOMPURIFY_CONFIG) }}
           />
@@ -234,7 +234,7 @@ export default function RichTextEditor({
             contentEditable
             onInput={handleInput}
             onKeyDown={handleKeyDown}
-            className="px-3 py-2 min-h-[100px] outline-none text-lsc-dark dark:text-lsc-cream prose prose-sm dark:prose-invert max-w-none"
+            className="px-3 py-2 min-h-[100px] outline-none text-brand-dark dark:text-brand-cream prose prose-sm dark:prose-invert max-w-none"
             style={{ minHeight: `${rows * 1.5}rem` }}
             data-placeholder={placeholder}
             role="textbox"
@@ -245,7 +245,7 @@ export default function RichTextEditor({
       </div>
 
       {/* Help text */}
-      <p className="mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+      <p className="mt-1 text-xs text-brand-dark/70 dark:text-brand-cream/70">
         Supports <strong>bold</strong>, <em>italic</em>, lists, and links. Use Ctrl+B/I for shortcuts.
       </p>
 

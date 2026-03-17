@@ -4,6 +4,7 @@ import { LayoutGrid, List } from "lucide-react";
 import api from "../../api/api";
 import BoardMemberGallery from "../../components/board/BoardMemberGallery";
 import { API_BASE } from '@/api/types'
+import { libraryConfig } from '@/config/library'
 
 interface BoardMember {
   id: number;
@@ -89,9 +90,9 @@ export default function BoardMembersPage() {
       {/* Page header */}
       <div className="mb-8 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board of Trustees</h1>
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Board of Trustees</h1>
           <p className="text-earth-600 dark:text-earth-200 mt-2 max-w-2xl">
-            The Little Schitt Creek Regional Library is governed by a Board of Trustees who
+            The {libraryConfig.fullName} is governed by a Board of Trustees who
             volunteer their time to oversee library operations and ensure the
             library serves our community effectively.
           </p>
@@ -100,7 +101,7 @@ export default function BoardMembersPage() {
         {/* View toggle */}
         {members.length > 0 && (
           <div
-            className="flex items-center gap-1 p-1 bg-lsc-cream dark:bg-earth-700 rounded-lg self-start flex-shrink-0"
+            className="flex items-center gap-1 p-1 bg-brand-cream dark:bg-earth-700 rounded-lg self-start flex-shrink-0"
             role="group"
             aria-label="View mode"
           >
@@ -108,8 +109,8 @@ export default function BoardMembersPage() {
               onClick={() => setViewMode("gallery")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 viewMode === "gallery"
-                  ? "bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  ? "bg-white dark:bg-earth-600 text-brand-dark dark:text-brand-cream shadow-sm"
+                  : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               }`}
               aria-pressed={viewMode === "gallery"}
             >
@@ -120,8 +121,8 @@ export default function BoardMembersPage() {
               onClick={() => setViewMode("list")}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
                 viewMode === "list"
-                  ? "bg-white dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  ? "bg-white dark:bg-earth-600 text-brand-dark dark:text-brand-cream shadow-sm"
+                  : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               }`}
               aria-pressed={viewMode === "list"}
             >
@@ -157,7 +158,7 @@ export default function BoardMembersPage() {
                     className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
                   />
                 )}
-                <h3 className="text-lg font-semibold text-center text-lsc-dark dark:text-lsc-cream">{member.full_name}</h3>
+                <h3 className="text-lg font-semibold text-center text-brand-dark dark:text-brand-cream">{member.full_name}</h3>
                 <div className="text-center mt-1">
                   <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
                     {positionLabels[member.position] || member.position}
@@ -175,7 +176,7 @@ export default function BoardMembersPage() {
                       <span className="font-medium">Email:</span>{" "}
                       <a
                         href={`mailto:${member.public_email}`}
-                        className="text-lsc-orange hover:underline"
+                        className="text-brand-accent hover:underline"
                       >
                         {member.public_email}
                       </a>
@@ -195,12 +196,12 @@ export default function BoardMembersPage() {
       )}
 
       {/* About the Board */}
-      <div className="mt-12 bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About the Board</h2>
+      <div className="mt-12 bg-brand-cream dark:bg-earth-700/50 rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4 text-brand-dark dark:text-brand-cream">About the Board</h2>
         <p className="text-earth-600 dark:text-earth-200 mb-4">
           Board meetings are open to the public and typically held on the second
           Tuesday of each month. Check our{" "}
-          <a href="/board/meetings" className="text-lsc-orange hover:underline">
+          <a href="/board/meetings" className="text-brand-accent hover:underline">
             meeting schedule
           </a>{" "}
           for upcoming dates and agendas.
@@ -208,10 +209,10 @@ export default function BoardMembersPage() {
         <p className="text-earth-600 dark:text-earth-200">
           If you have questions or would like to contact the board, please email{" "}
           <a
-            href="mailto:howdy@littleschitt.com"
-            className="text-lsc-orange hover:underline"
+            href={`mailto:${libraryConfig.email}`}
+            className="text-brand-accent hover:underline"
           >
-            howdy@littleschitt.com
+            {libraryConfig.email}
           </a>
           .
         </p>

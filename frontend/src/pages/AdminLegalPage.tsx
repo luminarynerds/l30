@@ -105,31 +105,31 @@ function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalPro
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">Schedule Legal Clinic</h2>
-          <button onClick={onClose} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg">
-            <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between p-6 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">Schedule Legal Clinic</h2>
+          <button onClick={onClose} className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg">
+            <XCircle className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
           </button>
         </div>
         <div className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Title *</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Title *</label>
             <input
               type="text"
               value={form.title}
               onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               placeholder="e.g., Family Law Free Consultation Clinic"
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Topic</label>
+              <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Topic</label>
               <select
                 value={form.topic_id}
                 onChange={e => setForm(f => ({ ...f, topic_id: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               >
                 <option value="">Select topic...</option>
                 {topics.map(t => (
@@ -138,42 +138,42 @@ function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalPro
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Capacity</label>
+              <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Capacity</label>
               <input
                 type="number"
                 value={form.capacity}
                 onChange={e => setForm(f => ({ ...f, capacity: Number(e.target.value) }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
                 min={1}
               />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Date *</label>
+              <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Date *</label>
               <input
                 type="date"
                 value={form.date}
                 onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Start Time *</label>
+              <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Start Time *</label>
               <input
                 type="time"
                 value={form.start_time}
                 onChange={e => setForm(f => ({ ...f, start_time: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">End Time *</label>
+              <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">End Time *</label>
               <input
                 type="time"
                 value={form.end_time}
                 onChange={e => setForm(f => ({ ...f, end_time: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               />
             </div>
           </div>
@@ -183,56 +183,56 @@ function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalPro
               id="is_virtual"
               checked={form.is_virtual}
               onChange={e => setForm(f => ({ ...f, is_virtual: e.target.checked }))}
-              className="w-4 h-4 accent-lsc-orange"
+              className="w-4 h-4 accent-brand-accent"
             />
-            <label htmlFor="is_virtual" className="text-sm text-lsc-dark dark:text-earth-50">Virtual Clinic</label>
+            <label htmlFor="is_virtual" className="text-sm text-brand-dark dark:text-earth-50">Virtual Clinic</label>
           </div>
           {!form.is_virtual && (
             <>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Location Name</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Location Name</label>
                 <input
                   type="text"
                   value={form.location_name}
                   onChange={e => setForm(f => ({ ...f, location_name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
                   placeholder="e.g., Main Library - Meeting Room A"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Location Address</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Location Address</label>
                 <input
                   type="text"
                   value={form.location_address}
                   onChange={e => setForm(f => ({ ...f, location_address: e.target.value }))}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
                 />
               </div>
             </>
           )}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Description</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Description</label>
             <textarea
               value={form.description}
               onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               placeholder={t('admin.adminLegal.whatWillBeCoveredAt')}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Eligibility Notes</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Eligibility Notes</label>
             <textarea
               value={form.eligibility_notes}
               onChange={e => setForm(f => ({ ...f, eligibility_notes: e.target.value }))}
               rows={2}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               placeholder={t('admin.adminLegal.whoIsEligibleToAttend')}
             />
           </div>
         </div>
-        <div className="flex justify-end gap-3 p-6 border-t border-lsc-border dark:border-earth-700">
-          <button onClick={onClose} className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm">
+        <div className="flex justify-end gap-3 p-6 border-t border-brand-border dark:border-earth-700">
+          <button onClick={onClose} className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg text-brand-dark dark:text-earth-50 hover:bg-brand-cream dark:hover:bg-earth-700 text-sm">
             Cancel
           </button>
           <button
@@ -241,7 +241,7 @@ function ClinicFormModal({ onClose, onSave, topics, saving }: ClinicFormModalPro
               topic_id: form.topic_id ? Number(form.topic_id) : null,
             })}
             disabled={saving || !form.title || !form.date || !form.start_time || !form.end_time}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             Schedule Clinic
@@ -275,16 +275,16 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">Create Legal Guide</h2>
-          <button onClick={onClose} className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg">
-            <XCircle className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between p-6 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-earth-50">Create Legal Guide</h2>
+          <button onClick={onClose} className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg">
+            <XCircle className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
           </button>
         </div>
         <div className="p-6 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Title *</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Title *</label>
             <input
               type="text"
               value={form.title}
@@ -296,26 +296,26 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
                   slug: title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
                 }))
               }}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               placeholder="e.g., Understanding Your Eviction Rights"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Slug</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Slug</label>
             <input
               type="text"
               value={form.slug}
               onChange={e => setForm(f => ({ ...f, slug: e.target.value }))}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 font-mono text-sm"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50 font-mono text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Topic</label>
+              <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Topic</label>
               <select
                 value={form.topic_id}
                 onChange={e => setForm(f => ({ ...f, topic_id: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               >
                 <option value="">Select topic...</option>
                 {topics.map(t => (
@@ -324,11 +324,11 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Reading Level</label>
+              <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Reading Level</label>
               <select
                 value={form.reading_level}
                 onChange={e => setForm(f => ({ ...f, reading_level: e.target.value }))}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               >
                 <option value="plain">Plain Language</option>
                 <option value="standard">Standard</option>
@@ -337,22 +337,22 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Summary</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Summary</label>
             <textarea
               value={form.summary}
               onChange={e => setForm(f => ({ ...f, summary: e.target.value }))}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               placeholder={t('admin.adminLegal.briefSummaryShownInSearch')}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-1">Content</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-1">Content</label>
             <textarea
               value={form.content}
               onChange={e => setForm(f => ({ ...f, content: e.target.value }))}
               rows={6}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50"
               placeholder={t('admin.adminLegal.fullGuideContentSupportsMarkdown')}
             />
           </div>
@@ -362,23 +362,23 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
                 type="checkbox"
                 checked={form.is_featured}
                 onChange={e => setForm(f => ({ ...f, is_featured: e.target.checked }))}
-                className="w-4 h-4 accent-lsc-orange"
+                className="w-4 h-4 accent-brand-accent"
               />
-              <span className="text-sm text-lsc-dark dark:text-earth-50">Featured</span>
+              <span className="text-sm text-brand-dark dark:text-earth-50">Featured</span>
             </label>
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={form.is_published}
                 onChange={e => setForm(f => ({ ...f, is_published: e.target.checked }))}
-                className="w-4 h-4 accent-lsc-orange"
+                className="w-4 h-4 accent-brand-accent"
               />
-              <span className="text-sm text-lsc-dark dark:text-earth-50">Publish immediately</span>
+              <span className="text-sm text-brand-dark dark:text-earth-50">Publish immediately</span>
             </label>
           </div>
         </div>
-        <div className="flex justify-end gap-3 p-6 border-t border-lsc-border dark:border-earth-700">
-          <button onClick={onClose} className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm">
+        <div className="flex justify-end gap-3 p-6 border-t border-brand-border dark:border-earth-700">
+          <button onClick={onClose} className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg text-brand-dark dark:text-earth-50 hover:bg-brand-cream dark:hover:bg-earth-700 text-sm">
             Cancel
           </button>
           <button
@@ -387,7 +387,7 @@ function GuideFormModal({ onClose, onSave, topics, saving }: GuideFormModalProps
               topic_id: form.topic_id ? Number(form.topic_id) : null,
             })}
             disabled={saving || !form.title || !form.slug}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium disabled:opacity-50 flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             Create Guide
@@ -525,47 +525,47 @@ export default function AdminLegalPage(): React.ReactElement {
       {/* Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Clinics Scheduled', value: clinicsData?.total ?? 0, icon: <Calendar className="w-5 h-5" />, color: 'text-lsc-orange dark:text-lsc-orange-light' },
+          { label: 'Clinics Scheduled', value: clinicsData?.total ?? 0, icon: <Calendar className="w-5 h-5" />, color: 'text-brand-accent dark:text-brand-accent-light' },
           { label: 'Service Providers', value: providersData?.total ?? 0, icon: <Users className="w-5 h-5" />, color: 'text-green-600' },
           { label: 'Legal Forms', value: formsData?.total ?? 0, icon: <FileText className="w-5 h-5" />, color: 'text-purple-600' },
-          { label: 'Guides Published', value: (guidesData?.guides || []).filter(g => g.is_published).length, icon: <BookOpen className="w-5 h-5" />, color: 'text-lsc-orange' },
+          { label: 'Guides Published', value: (guidesData?.guides || []).filter(g => g.is_published).length, icon: <BookOpen className="w-5 h-5" />, color: 'text-brand-accent' },
         ].map(stat => (
-          <div key={stat.label} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+          <div key={stat.label} className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
             <div className={`${stat.color} mb-2`}>{stat.icon}</div>
-            <p className="text-2xl font-bold text-lsc-dark dark:text-earth-50">{stat.value}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{stat.label}</p>
+            <p className="text-2xl font-bold text-brand-dark dark:text-earth-50">{stat.value}</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{stat.label}</p>
           </div>
         ))}
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50 mb-4">Quick Actions</h2>
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+        <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50 mb-4">Quick Actions</h2>
         <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
           <button
             onClick={() => { setActiveTab('clinics'); setShowClinicModal(true) }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             Schedule Clinic
           </button>
           <button
             onClick={() => { setActiveTab('guides'); setShowGuideModal(true) }}
-            className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
             New Guide
           </button>
           <a
             href="/legal/wizard"
-            className="flex items-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-lg text-brand-dark dark:text-earth-50 hover:bg-brand-cream dark:hover:bg-earth-700 text-sm font-medium"
           >
             <Eye className="w-4 h-4" />
             View Public Page
           </a>
           <a
             href="/legal/calculators"
-            className="flex items-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-lg text-brand-dark dark:text-earth-50 hover:bg-brand-cream dark:hover:bg-earth-700 text-sm font-medium"
           >
             <Calculator className="w-4 h-4" />
             Test Calculators
@@ -574,31 +574,31 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
 
       {/* Upcoming Clinics */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Upcoming Clinics</h2>
-          <button onClick={() => setActiveTab('clinics')} className="text-sm text-lsc-orange hover:underline">View all</button>
+          <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50">Upcoming Clinics</h2>
+          <button onClick={() => setActiveTab('clinics')} className="text-sm text-brand-accent hover:underline">View all</button>
         </div>
         {clinicsLoading ? (
           <div className="flex items-center justify-center py-6">
-            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-5 h-5 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : clinics.length > 0 ? (
           <div className="space-y-3">
             {clinics.slice(0, 5).map(clinic => (
-              <div key={clinic.id} className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-900/50 rounded-lg">
+              <div key={clinic.id} className="flex items-center justify-between p-3 bg-brand-cream dark:bg-earth-900/50 rounded-lg">
                 <div>
-                  <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{clinic.title}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{formatDate(clinic.date)} &bull; {clinic.spots_available} spots left</p>
+                  <p className="font-medium text-brand-dark dark:text-earth-50 text-sm">{clinic.title}</p>
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80">{formatDate(clinic.date)} &bull; {clinic.spots_available} spots left</p>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${clinic.is_virtual ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'}`}>
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${clinic.is_virtual ? 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light' : 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'}`}>
                   {clinic.is_virtual ? 'Virtual' : 'In-Person'}
                 </span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 py-4 text-center">{t('admin.adminLegal.noClinicsScheduledYet')}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 py-4 text-center">{t('admin.adminLegal.noClinicsScheduledYet')}</p>
         )}
       </div>
 
@@ -622,10 +622,10 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderClinics = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Aid Clinics ({clinicsData?.total ?? 0})</h2>
+        <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50">Legal Aid Clinics ({clinicsData?.total ?? 0})</h2>
         <button
           onClick={() => setShowClinicModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           Schedule Clinic
@@ -633,24 +633,24 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
       {clinicsLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : clinics.length > 0 ? (
         <div className="space-y-3">
           {clinics.map(clinic => (
-            <div key={clinic.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+            <div key={clinic.id} className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">{clinic.title}</h3>
+                    <h3 className="font-medium text-brand-dark dark:text-earth-50">{clinic.title}</h3>
                     {clinic.is_virtual && (
-                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">Virtual</span>
+                      <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded text-xs">Virtual</span>
                     )}
                     <span className={`px-2 py-0.5 rounded text-xs ${clinic.status === 'scheduled' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
                       {clinic.status}
                     </span>
                   </div>
-                  <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-4 text-xs text-brand-dark/70 dark:text-brand-cream/80">
                     <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{formatDate(clinic.date)}</span>
                     <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{clinic.start_time} - {clinic.end_time}</span>
                     {clinic.location_name && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{clinic.location_name}</span>}
@@ -661,7 +661,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <button className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg text-brand-dark/70 dark:text-brand-cream/80">
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -671,9 +671,9 @@ export default function AdminLegalPage(): React.ReactElement {
         </div>
       ) : (
         <div className="text-center py-12">
-          <Calendar className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-          <p className="text-lsc-dark dark:text-earth-50 font-medium">No clinics scheduled</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.scheduleTheFirstLegalAid')}</p>
+          <Calendar className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+          <p className="text-brand-dark dark:text-earth-50 font-medium">No clinics scheduled</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{t('admin.adminLegal.scheduleTheFirstLegalAid')}</p>
         </div>
       )}
     </div>
@@ -683,48 +683,48 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderProviders = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Service Providers ({providersData?.total ?? 0})</h2>
+        <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50">Legal Service Providers ({providersData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/providers/new')}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           Add Provider
         </button>
       </div>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/70 dark:text-brand-cream/80" />
         <input
           type="text"
           placeholder="Search providers..."
           aria-label="Search providers"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 text-sm"
+          className="w-full pl-9 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50 text-sm"
         />
       </div>
       {providersLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : providers.length > 0 ? (
         <div className="grid gap-3">
           {providers
             .filter(p => !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase()))
             .map(provider => (
-            <div key={provider.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+            <div key={provider.id} className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">{provider.name}</h3>
-                    <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-900/50 text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">{provider.provider_type}</span>
+                    <h3 className="font-medium text-brand-dark dark:text-earth-50">{provider.name}</h3>
+                    <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-900/50 text-brand-dark/70 dark:text-brand-cream/80 rounded text-xs">{provider.provider_type}</span>
                     {provider.is_active ? (
                       <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Active</span>
                     ) : (
                       <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs">Inactive</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-4 text-xs text-brand-dark/70 dark:text-brand-cream/80">
                     {provider.city && <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{provider.city}, {provider.state}</span>}
                     {provider.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{provider.phone}</span>}
                     {provider.virtual_services && <span className="flex items-center gap-1"><Globe className="w-3 h-3" />Virtual Services</span>}
@@ -732,7 +732,7 @@ export default function AdminLegalPage(): React.ReactElement {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <button className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg text-brand-dark/70 dark:text-brand-cream/80">
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -742,9 +742,9 @@ export default function AdminLegalPage(): React.ReactElement {
         </div>
       ) : (
         <div className="text-center py-12">
-          <Users className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-          <p className="text-lsc-dark dark:text-earth-50 font-medium">No providers listed</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.addLegalAidOrganizationsTo')}</p>
+          <Users className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+          <p className="text-brand-dark dark:text-earth-50 font-medium">No providers listed</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{t('admin.adminLegal.addLegalAidOrganizationsTo')}</p>
         </div>
       )}
     </div>
@@ -754,52 +754,52 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderForms = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Forms Library ({formsData?.total ?? 0})</h2>
+        <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50">Legal Forms Library ({formsData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/forms/new')}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           Add Form
         </button>
       </div>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/70 dark:text-brand-cream/80" />
         <input
           type="text"
           placeholder={t('admin.adminLegal.searchFormsByTitleOr')}
           aria-label={t('admin.adminLegal.searchFormsByTitleOr2')}
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-earth-50 text-sm"
+          className="w-full pl-9 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-earth-50 text-sm"
         />
       </div>
       {formsLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : forms.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-lsc-border dark:border-earth-700">
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Form</th>
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Number</th>
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Jurisdiction</th>
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Difficulty</th>
-                <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Status</th>
-                <th className="text-right py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Actions</th>
+              <tr className="border-b border-brand-border dark:border-earth-700">
+                <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Form</th>
+                <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Number</th>
+                <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Jurisdiction</th>
+                <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Difficulty</th>
+                <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Status</th>
+                <th className="text-right py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Actions</th>
               </tr>
             </thead>
             <tbody>
               {forms.map(form => (
-                <tr key={form.id} className="border-b border-lsc-border/50 dark:border-earth-700/50 hover:bg-lsc-cream/50 dark:hover:bg-earth-900/30">
+                <tr key={form.id} className="border-b border-brand-border/50 dark:border-earth-700/50 hover:bg-brand-cream/50 dark:hover:bg-earth-900/30">
                   <td className="py-3 px-3">
-                    <p className="font-medium text-lsc-dark dark:text-earth-50">{form.plain_language_title || form.title}</p>
-                    {form.topic_name && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{form.topic_name}</p>}
+                    <p className="font-medium text-brand-dark dark:text-earth-50">{form.plain_language_title || form.title}</p>
+                    {form.topic_name && <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">{form.topic_name}</p>}
                   </td>
-                  <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/80 font-mono text-xs">{form.form_number || '-'}</td>
-                  <td className="py-3 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{form.jurisdiction}</td>
+                  <td className="py-3 px-3 text-brand-dark/70 dark:text-brand-cream/80 font-mono text-xs">{form.form_number || '-'}</td>
+                  <td className="py-3 px-3 text-brand-dark/70 dark:text-brand-cream/80">{form.jurisdiction}</td>
                   <td className="py-3 px-3">
                     <span className={`px-2 py-0.5 rounded text-xs ${form.difficulty_level === 'simple' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : form.difficulty_level === 'moderate' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300' : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'}`}>
                       {form.difficulty_level}
@@ -811,7 +811,7 @@ export default function AdminLegalPage(): React.ReactElement {
                     </span>
                   </td>
                   <td className="py-3 px-3 text-right">
-                    <button className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <button className="p-1 hover:bg-brand-cream dark:hover:bg-earth-700 rounded text-brand-dark/70 dark:text-brand-cream/80">
                       <Edit className="w-4 h-4" />
                     </button>
                   </td>
@@ -822,9 +822,9 @@ export default function AdminLegalPage(): React.ReactElement {
         </div>
       ) : (
         <div className="text-center py-12">
-          <FileText className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-          <p className="text-lsc-dark dark:text-earth-50 font-medium">{t('admin.adminLegal.noFormsInLibrary')}</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.uploadLegalFormsForPatrons')}</p>
+          <FileText className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+          <p className="text-brand-dark dark:text-earth-50 font-medium">{t('admin.adminLegal.noFormsInLibrary')}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{t('admin.adminLegal.uploadLegalFormsForPatrons')}</p>
         </div>
       )}
     </div>
@@ -834,10 +834,10 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderGuides = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Legal Guides ({guidesData?.total ?? 0})</h2>
+        <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50">Legal Guides ({guidesData?.total ?? 0})</h2>
         <button
           onClick={() => setShowGuideModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           New Guide
@@ -845,16 +845,16 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
       {guidesLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : guides.length > 0 ? (
         <div className="space-y-3">
           {guides.map(guide => (
-            <div key={guide.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+            <div key={guide.id} className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">{guide.title}</h3>
+                    <h3 className="font-medium text-brand-dark dark:text-earth-50">{guide.title}</h3>
                     {guide.is_featured && (
                       <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded text-xs">Featured</span>
                     )}
@@ -864,11 +864,11 @@ export default function AdminLegalPage(): React.ReactElement {
                       <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300 rounded text-xs">Draft</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-3 text-xs text-brand-dark/70 dark:text-brand-cream/80">
                     {guide.topic_name && <span>{guide.topic_name}</span>}
                     <span>Level: {guide.reading_level}</span>
                   </div>
-                  {guide.summary && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-2">{guide.summary}</p>}
+                  {guide.summary && <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1 line-clamp-2">{guide.summary}</p>}
                 </div>
                 <div className="flex items-center gap-2">
                   {!guide.is_published && (
@@ -880,7 +880,7 @@ export default function AdminLegalPage(): React.ReactElement {
                       Publish
                     </button>
                   )}
-                  <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <button className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg text-brand-dark/70 dark:text-brand-cream/80">
                     <Edit className="w-4 h-4" />
                   </button>
                 </div>
@@ -890,9 +890,9 @@ export default function AdminLegalPage(): React.ReactElement {
         </div>
       ) : (
         <div className="text-center py-12">
-          <BookOpen className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-          <p className="text-lsc-dark dark:text-earth-50 font-medium">No guides created</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.createPlainLanguageLegalGuides')}</p>
+          <BookOpen className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+          <p className="text-brand-dark dark:text-earth-50 font-medium">No guides created</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{t('admin.adminLegal.createPlainLanguageLegalGuides')}</p>
         </div>
       )}
     </div>
@@ -902,10 +902,10 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderCourts = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Court Locations ({courtsData?.total ?? 0})</h2>
+        <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50">Court Locations ({courtsData?.total ?? 0})</h2>
         <button
           onClick={() => navigate('/staff/admin/legal/courts/new')}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           Add Court
@@ -913,31 +913,31 @@ export default function AdminLegalPage(): React.ReactElement {
       </div>
       {courtsLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : courts.length > 0 ? (
         <div className="grid gap-3">
           {courts.map(court => (
-            <div key={court.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+            <div key={court.id} className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-medium text-lsc-dark dark:text-earth-50">{court.name}</h3>
-                    <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-900/50 text-lsc-dark/70 dark:text-lsc-cream/80 rounded text-xs">{court.court_type}</span>
+                    <h3 className="font-medium text-brand-dark dark:text-earth-50">{court.name}</h3>
+                    <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-900/50 text-brand-dark/70 dark:text-brand-cream/80 rounded text-xs">{court.court_type}</span>
                     {court.is_active ? (
                       <span className="px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs">Active</span>
                     ) : (
                       <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs">Inactive</span>
                     )}
                   </div>
-                  <div className="flex items-center gap-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="flex items-center gap-4 text-xs text-brand-dark/70 dark:text-brand-cream/80">
                     <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{court.city}, {court.state}</span>
                     {court.phone && <span className="flex items-center gap-1"><Phone className="w-3 h-3" />{court.phone}</span>}
-                    {court.has_self_help_center && <span className="text-lsc-orange dark:text-lsc-orange-light">Self-Help Center</span>}
+                    {court.has_self_help_center && <span className="text-brand-accent dark:text-brand-accent-light">Self-Help Center</span>}
                     {court.e_filing_available && <span className="text-green-600 dark:text-green-400">E-Filing</span>}
                   </div>
                 </div>
-                <button className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+                <button className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg text-brand-dark/70 dark:text-brand-cream/80">
                   <Edit className="w-4 h-4" />
                 </button>
               </div>
@@ -946,9 +946,9 @@ export default function AdminLegalPage(): React.ReactElement {
         </div>
       ) : (
         <div className="text-center py-12">
-          <MapPin className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-          <p className="text-lsc-dark dark:text-earth-50 font-medium">{t('admin.adminLegal.noCourtsInDirectory')}</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{t('admin.adminLegal.addCourtLocationsToHelp')}</p>
+          <MapPin className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+          <p className="text-brand-dark dark:text-earth-50 font-medium">{t('admin.adminLegal.noCourtsInDirectory')}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{t('admin.adminLegal.addCourtLocationsToHelp')}</p>
         </div>
       )}
     </div>
@@ -958,12 +958,12 @@ export default function AdminLegalPage(): React.ReactElement {
   const renderCalculators = () => (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">{t('admin.adminLegal.legalCalculatorsDeadlineRules')}</h2>
+        <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50">{t('admin.adminLegal.legalCalculatorsDeadlineRules')}</h2>
         <a
           href="/legal/calculators"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-earth-50 hover:bg-lsc-cream dark:hover:bg-earth-700 text-sm"
+          className="flex items-center gap-2 px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg text-brand-dark dark:text-earth-50 hover:bg-brand-cream dark:hover:bg-earth-700 text-sm"
         >
           <Eye className="w-4 h-4" />
           Preview Public View
@@ -978,7 +978,7 @@ export default function AdminLegalPage(): React.ReactElement {
             description: t('admin.adminLegal.calculateLegalDeadlinesAccountingFor'),
             endpoint: '/legal/deadlines/calculate',
             icon: <Clock className="w-6 h-6" />,
-            color: 'text-lsc-orange dark:text-lsc-orange-light',
+            color: 'text-brand-accent dark:text-brand-accent-light',
           },
           {
             title: 'Fee Waiver Eligibility',
@@ -995,48 +995,48 @@ export default function AdminLegalPage(): React.ReactElement {
             color: 'text-purple-600',
           },
         ].map(calc => (
-          <div key={calc.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+          <div key={calc.title} className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700">
             <div className={`${calc.color} mb-3`}>{calc.icon}</div>
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">{calc.title}</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{calc.description}</p>
-            <code className="text-xs bg-lsc-cream dark:bg-earth-900 px-2 py-1 rounded text-lsc-dark/70 dark:text-lsc-cream/80">{calc.endpoint}</code>
+            <h3 className="font-semibold text-brand-dark dark:text-earth-50 mb-2">{calc.title}</h3>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">{calc.description}</p>
+            <code className="text-xs bg-brand-cream dark:bg-earth-900 px-2 py-1 rounded text-brand-dark/70 dark:text-brand-cream/80">{calc.endpoint}</code>
           </div>
         ))}
       </div>
 
       {/* Deadline Rules */}
       <div>
-        <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50 mb-3">Deadline Rules ({deadlineRules?.length ?? 0})</h3>
+        <h3 className="text-sm font-semibold text-brand-dark dark:text-earth-50 mb-3">Deadline Rules ({deadlineRules?.length ?? 0})</h3>
         {rulesLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : deadlineRules && deadlineRules.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-lsc-border dark:border-earth-700">
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Rule Name</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Type</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Days</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Business Days</th>
-                  <th className="text-left py-2 px-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/80">Jurisdiction</th>
+                <tr className="border-b border-brand-border dark:border-earth-700">
+                  <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Rule Name</th>
+                  <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Type</th>
+                  <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Days</th>
+                  <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Business Days</th>
+                  <th className="text-left py-2 px-3 font-medium text-brand-dark/70 dark:text-brand-cream/80">Jurisdiction</th>
                 </tr>
               </thead>
               <tbody>
                 {deadlineRules.map(rule => (
-                  <tr key={rule.id} className="border-b border-lsc-border/50 dark:border-earth-700/50">
-                    <td className="py-2 px-3 font-medium text-lsc-dark dark:text-earth-50">{rule.name}</td>
-                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{rule.deadline_type}</td>
-                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{rule.days}</td>
+                  <tr key={rule.id} className="border-b border-brand-border/50 dark:border-earth-700/50">
+                    <td className="py-2 px-3 font-medium text-brand-dark dark:text-earth-50">{rule.name}</td>
+                    <td className="py-2 px-3 text-brand-dark/70 dark:text-brand-cream/80">{rule.deadline_type}</td>
+                    <td className="py-2 px-3 text-brand-dark/70 dark:text-brand-cream/80">{rule.days}</td>
                     <td className="py-2 px-3">
                       {rule.use_business_days ? (
                         <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+                        <XCircle className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
                       )}
                     </td>
-                    <td className="py-2 px-3 text-lsc-dark/70 dark:text-lsc-cream/80">{rule.jurisdiction || 'All'}</td>
+                    <td className="py-2 px-3 text-brand-dark/70 dark:text-brand-cream/80">{rule.jurisdiction || 'All'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1044,7 +1044,7 @@ export default function AdminLegalPage(): React.ReactElement {
           </div>
         ) : (
           <div className="text-center py-8">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLegal.noDeadlineRulesConfigured')}</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminLegal.noDeadlineRulesConfigured')}</p>
           </div>
         )}
       </div>
@@ -1054,29 +1054,29 @@ export default function AdminLegalPage(): React.ReactElement {
   // ==================== Reviews Tab ====================
   const renderReviews = () => (
     <div className="space-y-6">
-      <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Reviews & Moderation</h2>
+      <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50">Reviews & Moderation</h2>
 
       {/* Review Cycles */}
       <div>
-        <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50 mb-3">Document Review Cycles</h3>
+        <h3 className="text-sm font-semibold text-brand-dark dark:text-earth-50 mb-3">Document Review Cycles</h3>
         {reviewsLoading ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : reviewCycles.length > 0 ? (
           <div className="space-y-3">
             {reviewCycles.map(cycle => (
-              <div key={cycle.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+              <div key={cycle.id} className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{cycle.document_title || 'Untitled Document'}</p>
-                    <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                    <p className="font-medium text-brand-dark dark:text-earth-50 text-sm">{cycle.document_title || 'Untitled Document'}</p>
+                    <div className="flex items-center gap-3 text-xs text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                       {cycle.due_date && <span className="flex items-center gap-1"><Clock className="w-3 h-3" />Due: {formatDate(cycle.due_date)}</span>}
                       {cycle.assigned_to_name && <span>Assigned to: {cycle.assigned_to_name}</span>}
                       <span>{cycle.review_count} reviews</span>
                     </div>
                   </div>
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${cycle.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : cycle.status === 'in_progress' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'}`}>
+                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${cycle.status === 'completed' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : cycle.status === 'in_progress' ? 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light' : 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300'}`}>
                     {cycle.status.replace('_', ' ')}
                   </span>
                 </div>
@@ -1085,8 +1085,8 @@ export default function AdminLegalPage(): React.ReactElement {
           </div>
         ) : (
           <div className="text-center py-8">
-            <Star className="w-10 h-10 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLegal.noReviewCyclesPending')}</p>
+            <Star className="w-10 h-10 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminLegal.noReviewCyclesPending')}</p>
           </div>
         )}
       </div>
@@ -1094,8 +1094,8 @@ export default function AdminLegalPage(): React.ReactElement {
       {/* Glossary Terms */}
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-lsc-dark dark:text-earth-50">Legal Glossary Terms ({glossaryData?.total ?? 0})</h3>
-          <button className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white rounded-lg text-xs font-medium">
+          <h3 className="text-sm font-semibold text-brand-dark dark:text-earth-50">Legal Glossary Terms ({glossaryData?.total ?? 0})</h3>
+          <button className="flex items-center gap-1 px-3 py-1.5 bg-brand-accent text-white rounded-lg text-xs font-medium">
             <Plus className="w-3 h-3" />
             Add Term
           </button>
@@ -1103,10 +1103,10 @@ export default function AdminLegalPage(): React.ReactElement {
         {glossaryData?.terms && glossaryData.terms.length > 0 ? (
           <div className="grid sm:grid-cols-2 gap-2">
             {glossaryData.terms.slice(0, 10).map(term => (
-              <div key={term.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-3 border border-lsc-border dark:border-earth-700 flex items-start justify-between gap-2">
+              <div key={term.id} className="bg-brand-white dark:bg-earth-800 rounded-lg p-3 border border-brand-border dark:border-earth-700 flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-medium text-lsc-dark dark:text-earth-50 text-sm">{term.term}</p>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-1">{term.definition_standard}</p>
+                  <p className="font-medium text-brand-dark dark:text-earth-50 text-sm">{term.term}</p>
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 line-clamp-1">{term.definition_standard}</p>
                 </div>
                 <span className={`px-1.5 py-0.5 rounded text-xs ${term.is_active ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' : 'bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300'}`}>
                   {term.is_active ? 'Active' : 'Inactive'}
@@ -1115,7 +1115,7 @@ export default function AdminLegalPage(): React.ReactElement {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-4">No glossary terms.</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 text-center py-4">No glossary terms.</p>
         )}
       </div>
     </div>
@@ -1124,7 +1124,7 @@ export default function AdminLegalPage(): React.ReactElement {
   // ==================== Reporting Tab ====================
   const renderReporting = () => (
     <div className="space-y-6">
-      <h2 className="text-base font-semibold text-lsc-dark dark:text-earth-50">Analytics & Reporting</h2>
+      <h2 className="text-base font-semibold text-brand-dark dark:text-earth-50">Analytics & Reporting</h2>
 
       <div className="grid md:grid-cols-2 gap-4">
         {[
@@ -1133,7 +1133,7 @@ export default function AdminLegalPage(): React.ReactElement {
             description: t('admin.adminLegal.trackWhichLegalFormsAre'),
             metric: `${formsData?.total ?? 0} forms available`,
             icon: <FileText className="w-5 h-5" />,
-            color: 'text-lsc-orange dark:text-lsc-orange-light',
+            color: 'text-brand-accent dark:text-brand-accent-light',
           },
           {
             title: 'Clinic Registrations',
@@ -1154,7 +1154,7 @@ export default function AdminLegalPage(): React.ReactElement {
             description: t('admin.adminLegal.trackHelpfulNotHelpfulRatings'),
             metric: `${guidesData?.total ?? 0} guides published`,
             icon: <BookOpen className="w-5 h-5" />,
-            color: 'text-lsc-orange',
+            color: 'text-brand-accent',
           },
           {
             title: 'Calculator Usage',
@@ -1171,13 +1171,13 @@ export default function AdminLegalPage(): React.ReactElement {
             color: 'text-rose-600',
           },
         ].map(report => (
-          <div key={report.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+          <div key={report.title} className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700">
             <div className={`${report.color} mb-3`}>{report.icon}</div>
-            <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1">{report.title}</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">{report.description}</p>
+            <h3 className="font-semibold text-brand-dark dark:text-earth-50 mb-1">{report.title}</h3>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">{report.description}</p>
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-lsc-orange">{report.metric}</span>
-              <button className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-earth-50 flex items-center gap-1">
+              <span className="text-sm font-medium text-brand-accent">{report.metric}</span>
+              <button className="text-xs text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-earth-50 flex items-center gap-1">
                 <BarChart3 className="w-3 h-3" />
                 View Report
               </button>
@@ -1214,19 +1214,19 @@ export default function AdminLegalPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Scale className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+              <Scale className="w-7 h-7 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-earth-50">
                 Legal Resource Admin
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mt-0.5">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm mt-0.5">
                 Manage clinics, providers, forms, guides, and legal aid services
               </p>
             </div>
@@ -1244,8 +1244,8 @@ export default function AdminLegalPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left ${
                   activeTab === tab.id
-                    ? 'bg-lsc-orange text-white'
-                    : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                    ? 'bg-brand-accent text-white'
+                    : 'text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-earth-700'
                 }`}
               >
                 {tab.icon}
@@ -1263,8 +1263,8 @@ export default function AdminLegalPage(): React.ReactElement {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap flex-shrink-0 transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-lsc-orange text-white'
-                      : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700'
+                      ? 'bg-brand-accent text-white'
+                      : 'bg-brand-white dark:bg-earth-800 text-brand-dark/70 dark:text-brand-cream/80 border border-brand-border dark:border-earth-700'
                   }`}
                 >
                   {tab.icon}

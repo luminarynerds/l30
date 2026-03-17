@@ -107,30 +107,30 @@ function TierCard({
       className={clsx(
         'relative rounded-xl p-6 cursor-pointer transition-all border-2',
         isSelected
-          ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-          : 'border-lsc-border dark:border-earth-600 hover:border-lsc-orange'
+          ? 'border-brand-accent bg-brand-accent/5 dark:bg-brand-accent/10'
+          : 'border-brand-border dark:border-earth-600 hover:border-brand-accent'
       )}
     >
       {tier.popular && (
-        <div className="absolute -top-3 left-6 bg-lsc-orange text-white px-3 py-1 rounded-full text-xs font-semibold">
+        <div className="absolute -top-3 left-6 bg-brand-accent text-white px-3 py-1 rounded-full text-xs font-semibold">
           {t('indieVaultSubscription.mostPopular')}
         </div>
       )}
 
-      <h3 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+      <h3 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">
         {tier.name}
       </h3>
 
       <div className="mb-4">
-        <span className="text-4xl font-bold text-lsc-orange">${tier.price}</span>
-        <span className="text-lsc-dark/60 dark:text-lsc-cream/60 ml-2">{t('indieVaultSubscription.perYear')}</span>
+        <span className="text-4xl font-bold text-brand-accent">${tier.price}</span>
+        <span className="text-brand-dark/60 dark:text-brand-cream/60 ml-2">{t('indieVaultSubscription.perYear')}</span>
       </div>
 
       <div className="space-y-3 mb-6">
         {tier.featureKeys.map((featureKey, idx) => (
           <div key={idx} className="flex items-start gap-2">
             <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" />
-            <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+            <span className="text-sm text-brand-dark/80 dark:text-brand-cream/80">
               {getFeatureText(t, featureKey, tier)}
             </span>
           </div>
@@ -140,8 +140,8 @@ function TierCard({
       <div className={clsx(
         'py-2 px-4 rounded-lg font-medium text-center',
         isSelected
-          ? 'bg-lsc-orange text-white'
-          : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
+          ? 'bg-brand-accent text-white'
+          : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream'
       )}>
         {isSelected ? t('indieVaultSubscription.selected') : t('indieVaultSubscription.choosePlan')}
       </div>
@@ -209,15 +209,15 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           {t('indieVaultSubscription.signInRequired')}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           {t('indieVaultSubscription.signInToSubscribe')}
         </p>
         <Link
           to="/login"
-          className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+          className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
         >
           {t('indieVaultSubscription.signIn')}
         </Link>
@@ -231,36 +231,36 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
       <div className="text-center space-y-4">
         <Link
           to="/indie"
-          className="inline-flex items-center gap-2 text-lsc-orange hover:underline text-sm"
+          className="inline-flex items-center gap-2 text-brand-accent hover:underline text-sm"
         >
           <ArrowLeft className="w-4 h-4" />
           {t('indieVaultSubscription.backToCatalog')}
         </Link>
 
-        <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-4xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           {t('indieVaultSubscription.ebookAccessSubscription')}
         </h1>
 
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/70 max-w-2xl mx-auto">
+        <p className="text-lg text-brand-dark/70 dark:text-brand-cream/70 max-w-2xl mx-auto">
           {t('indieVaultSubscription.subscriptionDescription')}
         </p>
 
         <div className="flex justify-center gap-8 pt-4">
           <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-lsc-orange" />
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <BookOpen className="w-5 h-5 text-brand-accent" />
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
               {t('indieVaultSubscription.thousandsOfTitles')}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-lsc-orange" />
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <Users className="w-5 h-5 text-brand-accent" />
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
               {t('indieVaultSubscription.supportIndieAuthors')}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-lsc-orange" />
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <Zap className="w-5 h-5 text-brand-accent" />
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
               {t('indieVaultSubscription.digitalDelivery')}
             </span>
           </div>
@@ -280,31 +280,31 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
       </div>
 
       {/* Purchase Summary */}
-      <div className="max-w-2xl mx-auto bg-lsc-cream dark:bg-earth-800 rounded-xl p-6 space-y-4">
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+      <div className="max-w-2xl mx-auto bg-brand-cream dark:bg-earth-800 rounded-xl p-6 space-y-4">
+        <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           {t('indieVaultSubscription.orderSummary')}
         </h2>
 
-        <div className="space-y-3 border-t border-lsc-border dark:border-earth-700 pt-4">
+        <div className="space-y-3 border-t border-brand-border dark:border-earth-700 pt-4">
           <div className="flex justify-between">
-            <span className="text-lsc-dark dark:text-lsc-cream">{t('indieVaultSubscription.plan')}</span>
-            <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <span className="text-brand-dark dark:text-brand-cream">{t('indieVaultSubscription.plan')}</span>
+            <span className="font-semibold text-brand-dark dark:text-brand-cream">
               {t('indieVaultSubscription.planName', { name: selectedPlan?.name })}
             </span>
           </div>
 
           <div className="flex justify-between">
-            <span className="text-lsc-dark dark:text-lsc-cream">{t('indieVaultSubscription.duration')}</span>
-            <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <span className="text-brand-dark dark:text-brand-cream">{t('indieVaultSubscription.duration')}</span>
+            <span className="font-semibold text-brand-dark dark:text-brand-cream">
               {t('indieVaultSubscription.oneYear')}
             </span>
           </div>
 
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-3 flex justify-between">
-            <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-3 flex justify-between">
+            <span className="text-lg font-bold text-brand-dark dark:text-brand-cream">
               {t('indieVaultSubscription.total')}
             </span>
-            <span className="text-2xl font-bold text-lsc-orange">
+            <span className="text-2xl font-bold text-brand-accent">
               ${selectedPlan?.price}.00
             </span>
           </div>
@@ -312,7 +312,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
 
         {/* Info Box */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-sm">
-          <p className="text-earth-800 dark:text-lsc-orange-light/80">
+          <p className="text-earth-800 dark:text-brand-accent-light/80">
             💳 <strong>{t('indieVaultSubscription.securePayment')}</strong> {t('indieVaultSubscription.securePaymentDescription')}
           </p>
         </div>
@@ -324,8 +324,8 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
           className={clsx(
             'w-full py-4 rounded-lg font-semibold text-white flex items-center justify-center gap-2 transition-colors',
             purchaseMutation.isPending
-              ? 'bg-lsc-orange/50 cursor-not-allowed'
-              : 'bg-lsc-orange hover:bg-lsc-orange/90'
+              ? 'bg-brand-accent/50 cursor-not-allowed'
+              : 'bg-brand-accent hover:bg-brand-accent/90'
           )}
         >
           {purchaseMutation.isPending ? (
@@ -342,7 +342,7 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
         </button>
 
         {/* Terms */}
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 text-center">
+        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 text-center">
           {t('indieVaultSubscription.byPurchasingYouAgree')}{' '}
           <Link to="/terms" className="underline hover:no-underline">
             {t('indieVaultSubscription.termsOfService')}

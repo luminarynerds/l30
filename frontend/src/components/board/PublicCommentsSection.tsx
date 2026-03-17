@@ -154,7 +154,7 @@ export default function PublicCommentsSection({
       case 'rejected':
         return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
       case 'read_into_record':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
       case 'pending':
       default:
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
@@ -198,7 +198,7 @@ export default function PublicCommentsSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -208,10 +208,10 @@ export default function PublicCommentsSection({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-1">
             Public Comments
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {pendingComments.length} comments awaiting moderation
           </p>
         </div>
@@ -223,8 +223,8 @@ export default function PublicCommentsSection({
           onClick={() => setActiveTab('queue')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'queue'
-              ? 'border-lsc-orange text-lsc-orange'
-              : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'border-brand-accent text-brand-accent'
+              : 'border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -236,8 +236,8 @@ export default function PublicCommentsSection({
           onClick={() => setActiveTab('approved')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'approved'
-              ? 'border-lsc-orange text-lsc-orange'
-              : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'border-brand-accent text-brand-accent'
+              : 'border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -249,8 +249,8 @@ export default function PublicCommentsSection({
           onClick={() => setActiveTab('rejected')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'rejected'
-              ? 'border-lsc-orange text-lsc-orange'
-              : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'border-brand-accent text-brand-accent'
+              : 'border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -262,8 +262,8 @@ export default function PublicCommentsSection({
           onClick={() => setActiveTab('periods')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap ${
             activeTab === 'periods'
-              ? 'border-lsc-orange text-lsc-orange'
-              : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'border-brand-accent text-brand-accent'
+              : 'border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -286,8 +286,8 @@ export default function PublicCommentsSection({
         <div className="space-y-4">
           {displayComments.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <MessageSquare className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <MessageSquare className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">
                 {activeTab === 'queue' ? 'No comments awaiting moderation' :
                  activeTab === 'approved' ? 'No approved comments' :
                  'No rejected comments'}
@@ -310,31 +310,31 @@ export default function PublicCommentsSection({
                           </span>
                         )}
                         {comment.comment_type && (
-                          <span className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                             {getCommentTypeIcon(comment.comment_type)}
                             {comment.comment_type.replace('_', ' ')}
                           </span>
                         )}
                         {comment.meeting_title && (
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                             {comment.meeting_title}
                           </span>
                         )}
                       </div>
 
                       <div className="flex items-center gap-2 mb-2">
-                        <User className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
-                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <User className="w-4 h-4 text-brand-dark/60 dark:text-brand-cream/70" />
+                        <span className="font-medium text-brand-dark dark:text-brand-cream">
                           {comment.is_anonymous ? 'Anonymous' : comment.commenter_name}
                         </span>
                         {comment.commenter_email && !comment.is_anonymous && (
-                          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                             ({comment.commenter_email})
                           </span>
                         )}
                       </div>
 
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mb-3">
                         {selectedComment?.id === comment.id ? comment.comment_text : (
                           comment.comment_text.length > 200
                             ? `${comment.comment_text.substring(0, 200)}...`
@@ -342,7 +342,7 @@ export default function PublicCommentsSection({
                         )}
                       </p>
 
-                      <div className="flex flex-wrap gap-4 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <div className="flex flex-wrap gap-4 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         <span>Submitted: {new Date(comment.submitted_at).toLocaleString()}</span>
                         {comment.moderated_at && (
                           <span>Moderated: {new Date(comment.moderated_at).toLocaleString()}</span>
@@ -353,7 +353,7 @@ export default function PublicCommentsSection({
                       </div>
 
                       {comment.moderation_notes && (
-                        <div className="mt-2 p-2 bg-lsc-cream/50 dark:bg-earth-900/50 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <div className="mt-2 p-2 bg-brand-cream/50 dark:bg-earth-900/50 rounded text-xs text-brand-dark/70 dark:text-brand-cream/70">
                           <strong>Moderation notes:</strong> {comment.moderation_notes}
                         </div>
                       )}
@@ -363,7 +363,7 @@ export default function PublicCommentsSection({
                       {comment.comment_text.length > 200 && (
                         <button
                           onClick={() => setSelectedComment(selectedComment?.id === comment.id ? null : comment)}
-                          className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
+                          className="flex items-center gap-1 px-3 py-1 text-sm bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
                         >
                           <Eye className="w-4 h-4" />
                           {selectedComment?.id === comment.id ? 'Less' : 'Full'}
@@ -392,7 +392,7 @@ export default function PublicCommentsSection({
                       {isAdmin && comment.status === 'approved' && (
                         <button
                           onClick={() => setModerationAction({ type: 'read', comment })}
-                          className="flex items-center gap-1 px-3 py-1 text-sm bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg transition-colors"
+                          className="flex items-center gap-1 px-3 py-1 text-sm bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light hover:bg-earth-200 dark:hover:bg-earth-800/50 rounded-lg transition-colors"
                         >
                           <FileText className="w-4 h-4" />
                           Mark Read
@@ -412,8 +412,8 @@ export default function PublicCommentsSection({
         <div className="space-y-4">
           {commentPeriods.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <Calendar className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.board.publicCommentsSection.noCommentPeriodsConfigured')}</p>
+              <Calendar className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('components.board.publicCommentsSection.noCommentPeriodsConfigured')}</p>
             </div>
           ) : (
             commentPeriods.map((period) => {
@@ -432,7 +432,7 @@ export default function PublicCommentsSection({
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2 flex-wrap">
-                        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                           {period.title}
                         </h3>
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
@@ -445,12 +445,12 @@ export default function PublicCommentsSection({
                       </div>
 
                       {period.description && (
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3">
+                        <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mb-3">
                           {period.description}
                         </p>
                       )}
 
-                      <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4" />
                           {opens.toLocaleString()} - {closes.toLocaleString()}

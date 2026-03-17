@@ -52,17 +52,17 @@ function TitleCard({ config }: { config: PodConfigResponse }): React.ReactElemen
   })
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
-            <BookOpen className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <div className="p-2 bg-brand-cream dark:bg-brand-surface rounded-lg">
+            <BookOpen className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
           </div>
           <div>
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <p className="font-semibold text-brand-dark dark:text-brand-cream">
               {t('pod.ebookId', 'Ebook')} #{config.ebook_id}
             </p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {config.binding_type} &middot; {config.trim_size} &middot; {config.paper_type}
             </p>
           </div>
@@ -94,7 +94,7 @@ function TitleCard({ config }: { config: PodConfigResponse }): React.ReactElemen
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="mt-3 flex items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
         <span className="flex items-center gap-1">
           <DollarSign className="w-4 h-4" />
           {t('pod.listPrice', 'List Price')}: {formatCents(config.list_price_cents)}
@@ -105,19 +105,19 @@ function TitleCard({ config }: { config: PodConfigResponse }): React.ReactElemen
       <div className="mt-3">
         <button
           onClick={() => setShowEstimate(!showEstimate)}
-          className="text-sm text-lsc-blue hover:underline dark:text-lsc-blue-light"
+          className="text-sm text-brand-accent hover:underline dark:text-brand-accent-light"
         >
           {showEstimate ? t('pod.hideCost', 'Hide Cost Estimate') : t('pod.showCost', 'Show Cost Estimate')}
         </button>
         {showEstimate && estimateQuery.data && (
-          <div className="mt-2 p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg text-sm space-y-1">
+          <div className="mt-2 p-3 bg-brand-cream/50 dark:bg-earth-700 rounded-lg text-sm space-y-1">
             <p>{t('pod.printCost', 'Print Cost')}: {formatCents(estimateQuery.data.print_cost_cents)}</p>
             <p>{t('pod.suggestedPrice', 'Suggested Price')}: {formatCents(estimateQuery.data.suggested_price_cents)}</p>
             <p>{t('pod.minPrice', 'Minimum Price')}: {formatCents(estimateQuery.data.min_price_cents)}</p>
           </div>
         )}
         {showEstimate && estimateQuery.isLoading && (
-          <Loader2 className="w-4 h-4 mt-2 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="w-4 h-4 mt-2 motion-safe:animate-spin text-brand-dark/50 dark:text-brand-cream/50" />
         )}
       </div>
     </div>
@@ -158,12 +158,12 @@ function NewConfigForm({ onSuccess }: { onSuccess: () => void }): React.ReactEle
     })
   }
 
-  const selectClass = 'w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm'
-  const labelClass = 'block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1'
+  const selectClass = 'w-full rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream px-3 py-2 text-sm'
+  const labelClass = 'block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1'
 
   return (
-    <form onSubmit={handleSubmit} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 space-y-4">
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+    <form onSubmit={handleSubmit} className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700 space-y-4">
+      <h3 className="font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
         <Plus className="w-4 h-4" />
         {t('pod.enableNewTitle', 'Enable POD for a Title')}
       </h3>
@@ -230,7 +230,7 @@ function NewConfigForm({ onSuccess }: { onSuccess: () => void }): React.ReactEle
       <button
         type="submit"
         disabled={mutation.isPending}
-        className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-blue text-white rounded-lg hover:bg-lsc-blue/90 transition-colors disabled:opacity-50 text-sm font-medium"
+        className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors disabled:opacity-50 text-sm font-medium"
       >
         {mutation.isPending ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Printer className="w-4 h-4" />}
         {t('pod.enablePod', 'Enable Print on Demand')}
@@ -254,17 +254,17 @@ export default function IndiePodConfigPage(): React.ReactElement {
     <div className="max-w-4xl mx-auto px-4 py-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-2">
             <Printer className="w-6 h-6" />
             {t('pod.title', 'Print on Demand')}
           </h1>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
             {t('pod.subtitle', 'Manage print editions of your books via Lulu')}
           </p>
         </div>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-blue text-white rounded-lg hover:bg-lsc-blue/90 transition-colors text-sm font-medium"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors text-sm font-medium"
         >
           <Plus className="w-4 h-4" />
           {t('pod.addTitle', 'Add Title')}
@@ -279,7 +279,7 @@ export default function IndiePodConfigPage(): React.ReactElement {
 
       {titlesQuery.isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-dark/50 dark:text-brand-cream/50" />
         </div>
       )}
 
@@ -291,9 +291,9 @@ export default function IndiePodConfigPage(): React.ReactElement {
       )}
 
       {titlesQuery.data && titlesQuery.data.length === 0 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-          <Settings className="w-10 h-10 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+          <Settings className="w-10 h-10 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-3" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {t('pod.noTitles', 'No POD titles yet. Click "Add Title" to enable print editions for your books.')}
           </p>
         </div>

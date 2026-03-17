@@ -174,7 +174,7 @@ function TestPreferencesProvider({ children }: { children: ReactNode }) {
   const [preferences, setPreferences] = useState<UserPreferences>(() => {
     // Mock localStorage for tests
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("lsc-preferences")
+      const stored = localStorage.getItem("l30-preferences")
       if (stored) {
         try {
           return { ...defaultPreferences, ...JSON.parse(stored) }
@@ -198,7 +198,7 @@ function TestPreferencesProvider({ children }: { children: ReactNode }) {
       setPreferences(newPrefs)
       // Mock localStorage update
       if (typeof window !== "undefined") {
-        localStorage.setItem("lsc-preferences", JSON.stringify(newPrefs))
+        localStorage.setItem("l30-preferences", JSON.stringify(newPrefs))
       }
     },
     [preferences]

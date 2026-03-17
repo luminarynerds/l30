@@ -35,7 +35,7 @@ import {
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  pg: { label: 'PG', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80' },
+  pg: { label: 'PG', color: 'bg-earth-100 text-brand-accent dark:bg-earth-800 dark:text-brand-accent-light/80' },
   pg13: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
   t: { label: 'Teen', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
   m: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
@@ -52,10 +52,10 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
   return (
     <Link
       to={`/indie/book/${book.slug}`}
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow block"
+      className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow block"
     >
       <div className="flex gap-4">
-        <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+        <div className="w-20 h-28 bg-brand-cream dark:bg-brand-surface rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
           {book.cover_url ? (
             <img
               src={book.cover_url}
@@ -63,17 +63,17 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
               className="w-full h-full object-cover"
             />
           ) : (
-            <BookOpen className="w-8 h-8 text-lsc-orange/50" />
+            <BookOpen className="w-8 h-8 text-brand-accent/50" />
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream truncate">
             {book.title}
           </h3>
 
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {book.genre && (
-              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded">
+              <span className="text-xs px-2 py-1 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded">
                 {book.genre}
               </span>
             )}
@@ -93,7 +93,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
             )}
           </div>
 
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="flex items-center gap-4 mt-2 text-xs text-brand-dark/70 dark:text-brand-cream/70">
             {book.average_rating && (
               <span className="flex items-center gap-1">
                 <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
@@ -106,7 +106,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
             </span>
           </div>
 
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2 line-clamp-2">
             {book.description}
           </p>
         </div>
@@ -148,7 +148,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -157,13 +157,13 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     return (
       <div className="text-center py-16">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Author Not Found
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           This author profile may have been removed or is no longer available.
         </p>
-        <Link to="/indie" className="text-lsc-orange hover:underline">
+        <Link to="/indie" className="text-brand-accent hover:underline">
           Browse indie books
         </Link>
       </div>
@@ -173,19 +173,19 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
   return (
     <div className="max-w-4xl mx-auto space-y-8">
         {/* Breadcrumb */}
-        <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Link to="/indie" className="hover:text-lsc-orange hover:underline">Indie Books</Link>
+        <nav className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
+          <Link to="/indie" className="hover:text-brand-accent hover:underline">Indie Books</Link>
           <span className="mx-2">/</span>
-          <span className="text-lsc-dark dark:text-lsc-cream">Authors</span>
+          <span className="text-brand-dark dark:text-brand-cream">Authors</span>
           <span className="mx-2">/</span>
-          <span className="text-lsc-dark dark:text-lsc-cream">{author.pen_name}</span>
+          <span className="text-brand-dark dark:text-brand-cream">{author.pen_name}</span>
         </nav>
 
         {/* Author Header */}
-        <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
+        <div className="bg-gradient-to-r from-brand-accent/10 to-brand-cream dark:from-brand-accent/20 dark:to-earth-800 rounded-xl p-6 md:p-8">
           <div className="flex flex-col md:flex-row gap-6 items-center md:items-start">
             {/* Avatar */}
-            <div className="w-32 h-32 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden flex-shrink-0 shadow-lg">
+            <div className="w-32 h-32 bg-brand-cream dark:bg-earth-700 rounded-full overflow-hidden flex-shrink-0 shadow-lg">
               {author.profile_image_url ? (
                 <img
                   src={author.profile_image_url}
@@ -193,7 +193,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-4xl font-serif font-bold text-lsc-orange">
+                <div className="w-full h-full flex items-center justify-center text-4xl font-serif font-bold text-brand-accent">
                   {author.pen_name?.charAt(0) ?? '?'}
                 </div>
               )}
@@ -202,7 +202,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
             {/* Info */}
             <div className="flex-1 text-center md:text-left">
               <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
-                <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                   {author.pen_name}
                 </h1>
                 {author.verified && (
@@ -211,7 +211,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
               </div>
 
               {/* Stats */}
-              <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <div className="flex flex-wrap justify-center md:justify-start gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                 <span className="flex items-center gap-1">
                   <BookMarked className="w-4 h-4" />
                   {author.approved_books} {author.approved_books === 1 ? 'book' : 'books'}
@@ -230,7 +230,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
 
               {/* Bio */}
               {author.bio && (
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80 mb-4 max-w-2xl">
+                <p className="text-brand-dark/80 dark:text-brand-cream/80 mb-4 max-w-2xl">
                   {author.bio}
                 </p>
               )}
@@ -242,7 +242,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                     href={author.website_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+                    className="flex items-center gap-1 text-sm text-brand-accent hover:underline"
                   >
                     <Globe className="w-4 h-4" />
                     Website
@@ -254,7 +254,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                     href={author.goodreads_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+                    className="flex items-center gap-1 text-sm text-brand-accent hover:underline"
                   >
                     Goodreads
                     <ExternalLink className="w-3 h-3" />
@@ -265,7 +265,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                     href={author.amazon_author_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-lsc-orange hover:underline"
+                    className="flex items-center gap-1 text-sm text-brand-accent hover:underline"
                   >
                     Amazon
                     <ExternalLink className="w-3 h-3" />
@@ -290,7 +290,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
               )}
               <button
                 onClick={handleCopyEmbed}
-                className="p-2 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800"
+                className="p-2 border border-brand-border dark:border-earth-700 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-800"
                 title="Get Embed Code"
               >
                 <Code className="w-5 h-5" />
@@ -301,7 +301,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
 
         {/* Books Section */}
         <section>
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             Books by {author.pen_name}
           </h2>
 
@@ -312,9 +312,9 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 bg-lsc-cream/50 dark:bg-earth-800 rounded-xl">
-              <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="text-center py-12 bg-brand-cream/50 dark:bg-earth-800 rounded-xl">
+              <BookOpen className="w-16 h-16 mx-auto mb-4 text-brand-dark/30 dark:text-brand-cream/30" />
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 No books available yet. Check back soon!
               </p>
             </div>

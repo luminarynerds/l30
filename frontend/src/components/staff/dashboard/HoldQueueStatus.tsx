@@ -53,7 +53,7 @@ const HoldQueueStatus: React.FC = () => {
   ];
 
   const colorMap = {
-    blue: 'text-lsc-orange dark:text-lsc-orange-light bg-earth-50 dark:bg-earth-800/20',
+    blue: 'text-brand-accent dark:text-brand-accent-light bg-earth-50 dark:bg-earth-800/20',
     green: 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20',
     amber: 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
     red: 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',

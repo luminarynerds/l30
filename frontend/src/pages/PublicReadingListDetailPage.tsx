@@ -97,12 +97,12 @@ export default function PublicReadingListDetailPage() {
   const list = data?.list
 
   return (
-    <div className={clsx('min-h-screen', isDark ? 'bg-earth-950' : 'bg-lsc-cream')}>
+    <div className={clsx('min-h-screen', isDark ? 'bg-earth-950' : 'bg-brand-cream')}>
       <div className="max-w-4xl mx-auto px-4 py-8 md:py-12">
         {/* Back Link */}
         <Link
           to="/public-reading-lists"
-          className="inline-flex items-center gap-2 text-sm mb-6 text-earth-600 dark:text-earth-300 hover:text-lsc-orange transition-colors"
+          className="inline-flex items-center gap-2 text-sm mb-6 text-earth-600 dark:text-earth-300 hover:text-brand-accent transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Reading Lists
@@ -132,17 +132,17 @@ export default function PublicReadingListDetailPage() {
             )}>
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
-                  <Library className="w-7 h-7 text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                  <Library className="w-7 h-7 text-brand-accent flex-shrink-0" aria-hidden="true" />
                   <h1 className={clsx(
                     'text-2xl md:text-3xl font-bold font-serif',
-                    isDark ? 'text-lsc-cream' : 'text-lsc-brown'
+                    isDark ? 'text-brand-cream' : 'text-brand-surface'
                   )}>
                     {list.name}
                   </h1>
                 </div>
                 <div className={clsx(
                   'flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap',
-                  isDark ? 'bg-earth-700 text-lsc-orange-light' : 'bg-lsc-orange/10 text-lsc-orange'
+                  isDark ? 'bg-earth-700 text-brand-accent-light' : 'bg-brand-accent/10 text-brand-accent'
                 )}>
                   <Share2 className="w-4 h-4" aria-hidden="true" />
                   <span>{list.share_count} shares</span>
@@ -192,7 +192,7 @@ export default function PublicReadingListDetailPage() {
             <div>
               <h2 className={clsx(
                 'text-xl font-bold font-serif mb-4',
-                isDark ? 'text-lsc-cream' : 'text-lsc-brown'
+                isDark ? 'text-brand-cream' : 'text-brand-surface'
               )}>
                 Books in this list
               </h2>
@@ -219,8 +219,8 @@ export default function PublicReadingListDetailPage() {
                       className={clsx(
                         'rounded-lg border-2 p-4 flex gap-4 transition-all hover:shadow-md group',
                         isDark
-                          ? 'bg-earth-800 border-earth-600 hover:border-lsc-orange/50'
-                          : 'bg-white border-earth-200 hover:border-lsc-orange/50'
+                          ? 'bg-earth-800 border-earth-600 hover:border-brand-accent/50'
+                          : 'bg-white border-earth-200 hover:border-brand-accent/50'
                       )}
                     >
                       {/* Cover Image */}
@@ -242,8 +242,8 @@ export default function PublicReadingListDetailPage() {
                       {/* Item Info */}
                       <div className="flex-1 min-w-0">
                         <h3 className={clsx(
-                          'font-bold truncate group-hover:text-lsc-orange transition-colors',
-                          isDark ? 'text-lsc-cream' : 'text-lsc-brown'
+                          'font-bold truncate group-hover:text-brand-accent transition-colors',
+                          isDark ? 'text-brand-cream' : 'text-brand-surface'
                         )}>
                           {item.title}
                         </h3>

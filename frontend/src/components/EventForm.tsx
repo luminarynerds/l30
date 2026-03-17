@@ -208,7 +208,7 @@ export default function EventForm({
       <div>
         <label
           htmlFor="title"
-          className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+          className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
         >
           Event Title <span className="text-red-600" aria-label="required">*</span>
         </label>
@@ -222,7 +222,7 @@ export default function EventForm({
           onBlur={handleBlur}
           aria-invalid={touched.title && !!errors.title}
           aria-describedby={touched.title && errors.title ? 'title-error' : undefined}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           placeholder={t('components.eventForm.storyTimeForKids')}
         />
         {touched.title && errors.title && (
@@ -235,7 +235,7 @@ export default function EventForm({
       <div>
         <label
           htmlFor="description"
-          className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+          className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
         >
           Description
         </label>
@@ -245,7 +245,7 @@ export default function EventForm({
           rows={4}
           value={formData.description}
           onChange={handleChange}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           placeholder={t('components.eventForm.eventDetailsAndWhatTo')}
         />
       </div>
@@ -254,7 +254,7 @@ export default function EventForm({
         <div>
           <label
             htmlFor="category"
-            className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+            className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
           >
             Category
           </label>
@@ -263,7 +263,7 @@ export default function EventForm({
             name="category"
             value={formData.category}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           >
             <option value="">Select a category...</option>
             {availableCategories.map((category) => (
@@ -277,7 +277,7 @@ export default function EventForm({
         <div>
           <label
             htmlFor="audience"
-            className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+            className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
           >
             Audience
           </label>
@@ -286,7 +286,7 @@ export default function EventForm({
             name="audience"
             value={formData.audience}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           >
             <option value="">Select an audience...</option>
             {availableAudiences.map((audience) => (
@@ -301,7 +301,7 @@ export default function EventForm({
       <div>
         <label
           htmlFor="location"
-          className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+          className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
         >
           Location
         </label>
@@ -311,7 +311,7 @@ export default function EventForm({
           name="location"
           value={formData.location}
           onChange={handleChange}
-          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           placeholder="Main Reading Room"
         />
       </div>
@@ -320,7 +320,7 @@ export default function EventForm({
         <div>
           <label
             htmlFor="start_time"
-            className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+            className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
           >
             Start Time <span className="text-red-600" aria-label="required">*</span>
           </label>
@@ -334,7 +334,7 @@ export default function EventForm({
             onBlur={handleBlur}
             aria-invalid={touched.start_time && !!errors.start_time}
             aria-describedby={touched.start_time && errors.start_time ? 'start-time-error' : undefined}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
           {touched.start_time && errors.start_time && (
             <p id="start-time-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
@@ -346,7 +346,7 @@ export default function EventForm({
         <div>
           <label
             htmlFor="end_time"
-            className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+            className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
           >
             End Time
           </label>
@@ -359,7 +359,7 @@ export default function EventForm({
             onBlur={handleBlur}
             aria-invalid={touched.end_time && !!errors.end_time}
             aria-describedby={touched.end_time && errors.end_time ? 'end-time-error' : undefined}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
           {touched.end_time && errors.end_time && (
             <p id="end-time-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
@@ -376,11 +376,11 @@ export default function EventForm({
           name="registration_required"
           checked={formData.registration_required}
           onChange={handleChange}
-          className="w-4 h-4 text-lsc-orange border-lsc-border dark:border-earth-700 rounded focus:ring-2 focus:ring-lsc-orange"
+          className="w-4 h-4 text-brand-accent border-brand-border dark:border-earth-700 rounded focus:ring-2 focus:ring-brand-accent"
         />
         <label
           htmlFor="registration_required"
-          className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80"
+          className="text-sm font-medium text-brand-dark dark:text-brand-cream/80"
         >
           Registration Required
         </label>
@@ -390,9 +390,9 @@ export default function EventForm({
         <div>
           <label
             htmlFor="max_attendees"
-            className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1"
+            className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1"
           >
-            Max Attendees <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">(optional, leave empty for unlimited)</span>
+            Max Attendees <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">(optional, leave empty for unlimited)</span>
           </label>
           <input
             type="number"
@@ -404,7 +404,7 @@ export default function EventForm({
             onBlur={handleBlur}
             aria-invalid={touched.max_attendees && !!errors.max_attendees}
             aria-describedby={touched.max_attendees && errors.max_attendees ? 'max-attendees-error' : undefined}
-            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             placeholder="25"
           />
           {touched.max_attendees && errors.max_attendees && (
@@ -420,14 +420,14 @@ export default function EventForm({
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+          className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent text-white rounded-xl transition-colors flex items-center justify-center gap-2"
         >
           {isSubmitting ? (
             <>

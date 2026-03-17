@@ -94,14 +94,14 @@ export function IndieAudiobookCatalogPage() {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-white dark:bg-brand-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="text-4xl font-bold text-brand-dark dark:text-brand-cream mb-2">
             Indie Audiobooks
           </h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/60 dark:text-brand-cream/70">
             Discover audiobooks from independent authors
           </p>
         </div>
@@ -111,7 +111,7 @@ export function IndieAudiobookCatalogPage() {
           {/* Search Input */}
           <div className="flex gap-2">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" />
               <input
                 type="text"
                 placeholder="Search audiobooks, authors, narrators..."
@@ -121,7 +121,7 @@ export function IndieAudiobookCatalogPage() {
                   setSearchQuery(e.target.value)
                   setCurrentPage(1)
                 }}
-                className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full pl-10 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
               />
             </div>
             <Button
@@ -136,11 +136,11 @@ export function IndieAudiobookCatalogPage() {
 
           {/* Filter Panel */}
           {showFilters && (
-            <div className="bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg p-6 space-y-4">
+            <div className="bg-brand-cream dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg p-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Sort */}
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Sort By
                   </label>
                   <select
@@ -149,7 +149,7 @@ export function IndieAudiobookCatalogPage() {
                       setSortBy(e.target.value as any)
                       setCurrentPage(1)
                     }}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                   >
                     <option value="trending">Trending</option>
                     <option value="newest">Newest</option>
@@ -160,7 +160,7 @@ export function IndieAudiobookCatalogPage() {
 
                 {/* Genre */}
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Genre
                   </label>
                   <input
@@ -171,13 +171,13 @@ export function IndieAudiobookCatalogPage() {
                       setSelectedGenre(e.target.value || undefined)
                       setCurrentPage(1)
                     }}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500"
                   />
                 </div>
 
                 {/* Content Rating */}
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Rating
                   </label>
                   <select
@@ -186,7 +186,7 @@ export function IndieAudiobookCatalogPage() {
                       setContentRating((e.target.value as ContentRating) || undefined)
                       setCurrentPage(1)
                     }}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                   >
                     <option value="">All Ratings</option>
                     <option value="general">General</option>
@@ -197,7 +197,7 @@ export function IndieAudiobookCatalogPage() {
 
                 {/* Duration Range */}
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Min Duration (min)
                   </label>
                   <input
@@ -209,7 +209,7 @@ export function IndieAudiobookCatalogPage() {
                       setMinDuration(e.target.value ? parseInt(e.target.value) : undefined)
                       setCurrentPage(1)
                     }}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500"
                   />
                 </div>
               </div>
@@ -219,7 +219,7 @@ export function IndieAudiobookCatalogPage() {
                 <Button
                   onClick={handleResetFilters}
                   variant="outline"
-                  className="text-lsc-dark dark:text-lsc-cream"
+                  className="text-brand-dark dark:text-brand-cream"
                 >
                   Reset Filters
                 </Button>
@@ -231,8 +231,8 @@ export function IndieAudiobookCatalogPage() {
         {/* Loading State */}
         {isLoading && (
           <div className="flex flex-col items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mb-4" />
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Loading audiobooks...</p>
+            <Loader2 className="w-8 h-8 animate-spin text-brand-accent mb-4" />
+            <p className="text-brand-dark/60 dark:text-brand-cream/70">Loading audiobooks...</p>
           </div>
         )}
 
@@ -254,7 +254,7 @@ export function IndieAudiobookCatalogPage() {
           <>
             {/* Result Count */}
             <div className="mb-4">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                 Showing {data.items.length} of {data.total} audiobooks
               </p>
             </div>
@@ -283,7 +283,7 @@ export function IndieAudiobookCatalogPage() {
               </div>
             ) : (
               <div className="text-center py-12">
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-brand-dark/60 dark:text-brand-cream/70">
                   No audiobooks found. Try adjusting your search or filters.
                 </p>
               </div>
@@ -291,7 +291,7 @@ export function IndieAudiobookCatalogPage() {
 
             {/* Pagination */}
             {data.pages > 1 && (
-              <div className="flex items-center justify-center gap-4 pt-8 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex items-center justify-center gap-4 pt-8 border-t border-brand-border dark:border-earth-700">
                 <Button
                   onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
@@ -307,8 +307,8 @@ export function IndieAudiobookCatalogPage() {
                       onClick={() => setCurrentPage(page)}
                       className={`w-8 h-8 rounded text-sm font-medium transition-colors ${
                         currentPage === page
-                          ? 'bg-lsc-orange text-white'
-                          : 'border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
+                          ? 'bg-brand-accent text-white'
+                          : 'border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-800'
                       }`}
                     >
                       {page}

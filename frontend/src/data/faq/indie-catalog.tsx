@@ -4,6 +4,7 @@
 import { Link } from 'react-router-dom'
 import { Feather } from 'lucide-react'
 import type { FAQCategory } from './types'
+import { libraryConfig } from '@/config/library'
 
 export const indieCatalogCategory: FAQCategory = {
   id: 'indie-catalog',
@@ -25,7 +26,7 @@ export const indieCatalogCategory: FAQCategory = {
             <li>Author profiles</li>
           </ul>
           <p className="text-sm mt-3">
-            Browse the <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog</Link> to discover new authors!
+            Browse the <Link to="/indie" className="text-brand-accent hover:underline">Indie Catalog</Link> to discover new authors!
           </p>
         </div>
       ),
@@ -37,7 +38,7 @@ export const indieCatalogCategory: FAQCategory = {
         <div className="space-y-3">
           <p className="font-medium">To read indie eBooks:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog</Link></li>
+            <li>Visit our <Link to="/indie" className="text-brand-accent hover:underline">Indie Catalog</Link></li>
             <li>Browse or search for books</li>
             <li>Click to read - no app needed!</li>
           </ol>
@@ -66,7 +67,7 @@ export const indieCatalogCategory: FAQCategory = {
             <li>If approved, your book is added to the catalog</li>
           </ol>
           <p className="mt-4 text-sm">
-            <Link to="/contact" className="text-lsc-orange hover:underline">Contact us</Link> for author submission information.
+            <Link to="/contact" className="text-brand-accent hover:underline">Contact us</Link> for author submission information.
           </p>
         </div>
       ),
@@ -78,18 +79,18 @@ export const indieCatalogCategory: FAQCategory = {
         <div className="space-y-3">
           <p className="font-medium">Accepted formats:</p>
           <div className="grid gap-2 text-sm mt-2">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>EPUB</strong> – preferred; works on all e-readers and devices
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>MOBI</strong> – Kindle-compatible format
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>PDF</strong> – accepted but may not reflow well on small screens
             </div>
           </div>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
-            <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href="mailto:indie@littleschitt.com" className="text-lsc-orange hover:underline">indie@littleschitt.com</a> to express interest.
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
+            <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href={`mailto:indie@${libraryConfig.domain}`} className="text-brand-accent hover:underline">{`indie@${libraryConfig.domain}`}</a> to express interest.
           </p>
         </div>
       ),
@@ -106,11 +107,11 @@ export const indieCatalogCategory: FAQCategory = {
             <li><strong>Quality check</strong> – automated review plus a human check for spam/scams</li>
             <li><strong>Approved</strong> – your book goes live and is visible to patrons!</li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>If changes are needed:</strong> You'll receive clear feedback on exactly what to revise before resubmitting.
           </p>
           <p className="mt-4 text-sm">
-            Questions? Email <a href="mailto:indie@littleschitt.com" className="text-lsc-orange hover:underline">indie@littleschitt.com</a> or visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog page</Link>.
+            Questions? Email <a href={`mailto:indie@${libraryConfig.domain}`} className="text-brand-accent hover:underline">{`indie@${libraryConfig.domain}`}</a> or visit our <Link to="/indie" className="text-brand-accent hover:underline">Indie Catalog page</Link>.
           </p>
         </div>
       ),
@@ -133,7 +134,7 @@ export const indieCatalogCategory: FAQCategory = {
             <li>Appropriate for public library audiences</li>
             <li>Accurate metadata (title, description, genre)</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
             <strong>What we don't do:</strong> We don't reject books based on viewpoint, genre, or literary style. Our criteria focus on quality and authenticity, not personal taste. We follow ALA intellectual freedom principles.
           </p>
         </div>
@@ -147,13 +148,13 @@ export const indieCatalogCategory: FAQCategory = {
           <p><strong>Indie Vault Access Cards</strong> are optional subscription cards that expand your borrowing access to our indie eBook collection.</p>
           <p className="font-medium mt-4">Three tiers available:</p>
           <div className="grid gap-2 text-sm mt-2">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Basic ($25/yr)</strong> – 5 borrows/month, 2 concurrent
             </div>
             <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
               <strong>Standard ($35/yr)</strong> – 15 borrows/month, 5 concurrent, monthly reading digest
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Unlimited ($50/yr)</strong> – Unlimited borrows, 10 concurrent, early access to new books
             </div>
           </div>
@@ -161,7 +162,7 @@ export const indieCatalogCategory: FAQCategory = {
             <strong>Note:</strong> Many indie eBooks are still free with your library card. Vault cards are for patrons who want expanded access and want to directly support indie authors.
           </p>
           <p className="mt-3 text-sm">
-            <Link to="/indie/vault/subscribe" className="text-lsc-orange hover:underline">View Vault Access Cards</Link>
+            <Link to="/indie/vault/subscribe" className="text-brand-accent hover:underline">View Vault Access Cards</Link>
           </p>
         </div>
       ),
@@ -194,7 +195,7 @@ export const indieCatalogCategory: FAQCategory = {
             <li><strong>Library operations</strong> – Supports the staff and infrastructure that make it all work</li>
           </ul>
           <p className="mt-3 text-sm">
-            We publish financial breakdowns on our <Link to="/transparency/material-costs" className="text-lsc-orange hover:underline">transparency page</Link>.
+            We publish financial breakdowns on our <Link to="/transparency/material-costs" className="text-brand-accent hover:underline">transparency page</Link>.
           </p>
         </div>
       ),

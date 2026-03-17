@@ -12,14 +12,14 @@ export function CatalogList({ items, isLoading, onSelectItem, selectedId }: Cata
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+        <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
       </div>
     )
   }
 
   if (items.length === 0) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
         <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-50" />
         <p className="font-medium">No catalog items found</p>
       </div>
@@ -34,28 +34,28 @@ export function CatalogList({ items, isLoading, onSelectItem, selectedId }: Cata
           onClick={() => onSelectItem(item)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => onSelectItem(item))(); } }}
           className={`p-4 rounded-lg cursor-pointer transition-colors ${
             selectedId === item.id
-              ? 'bg-lsc-orange/20 dark:bg-lsc-orange/30 border border-lsc-orange/50'
-              : 'bg-lsc-cream dark:bg-lsc-brown/50 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/60'
+              ? 'bg-brand-accent/20 dark:bg-brand-accent/30 border border-brand-accent/50'
+              : 'bg-brand-cream dark:bg-brand-surface/50 hover:bg-brand-cream/80 dark:hover:bg-brand-surface/60'
           }`}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0">
-              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+              <h4 className="font-medium text-brand-dark dark:text-brand-cream truncate">
                 {item.title}
               </h4>
               {item.author && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 truncate">
                   by {item.author}
                 </p>
               )}
               <div className="flex flex-wrap gap-2 mt-2">
                 {item.isbn && (
-                  <span className="text-xs bg-white/50 dark:bg-lsc-dark/30 px-2 py-1 rounded text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="text-xs bg-white/50 dark:bg-brand-dark/30 px-2 py-1 rounded text-brand-dark/70 dark:text-brand-cream/70">
                     ISBN: {item.isbn}
                   </span>
                 )}
                 {item.barcode && (
-                  <span className="text-xs bg-white/50 dark:bg-lsc-dark/30 px-2 py-1 rounded text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="text-xs bg-white/50 dark:bg-brand-dark/30 px-2 py-1 rounded text-brand-dark/70 dark:text-brand-cream/70">
                     {item.barcode}
                   </span>
                 )}
@@ -63,10 +63,10 @@ export function CatalogList({ items, isLoading, onSelectItem, selectedId }: Cata
             </div>
             {item.available_copies !== undefined && (
               <div className="text-right flex-shrink-0">
-                <p className="text-sm font-semibold text-lsc-orange">
+                <p className="text-sm font-semibold text-brand-accent">
                   {item.available_copies}/{item.total_copies}
                 </p>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Available</p>
+                <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Available</p>
               </div>
             )}
           </div>

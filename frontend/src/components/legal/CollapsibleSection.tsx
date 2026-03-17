@@ -31,22 +31,22 @@ export default function CollapsibleSection({
   }
 
   return (
-    <div className={`border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden ${className}`}>
+    <div className={`border border-brand-border dark:border-earth-700 rounded-lg overflow-hidden ${className}`}>
       <button
         onClick={handleToggle}
-        className="w-full px-4 py-3 flex items-center justify-between gap-2 hover:bg-lsc-cream dark:hover:bg-earth-800/50 transition-colors text-left"
+        className="w-full px-4 py-3 flex items-center justify-between gap-2 hover:bg-brand-cream dark:hover:bg-earth-800/50 transition-colors text-left"
         aria-expanded={open}
       >
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <span className="font-medium text-lsc-dark dark:text-earth-50 truncate">{title}</span>
+          <span className="font-medium text-brand-dark dark:text-earth-50 truncate">{title}</span>
           {badge && (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0">
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light flex-shrink-0">
               {badge}
             </span>
           )}
         </div>
         <ChevronDown
-          className={`w-5 h-5 text-lsc-dark dark:text-earth-50 flex-shrink-0 transition-transform ${
+          className={`w-5 h-5 text-brand-dark dark:text-earth-50 flex-shrink-0 transition-transform ${
             open ? 'rotate-180' : ''
           }`}
           aria-hidden="true"
@@ -54,7 +54,7 @@ export default function CollapsibleSection({
       </button>
 
       {open && (
-        <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/20">
+        <div className="px-4 py-3 border-t border-brand-border dark:border-earth-700 bg-brand-cream/30 dark:bg-earth-900/20">
           {children}
         </div>
       )}

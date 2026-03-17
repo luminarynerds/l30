@@ -77,9 +77,9 @@ const formatDate = (d: string | null, isExact: boolean) => {
 
 const getStatusBadge = (status: string) => {
   const styles: Record<string, string> = {
-    new: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+    new: "bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light",
     owned: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
-    on_order: "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
+    on_order: "bg-brand-cream text-brand-accent dark:bg-brand-dark/30 dark:text-brand-accent-light",
   }
   return styles[status] || "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200"
 }
@@ -308,10 +308,10 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
   const SortHeader = ({ field, children }: { field: SortField; children: React.ReactNode }) => (
     <button
       onClick={() => handleToggleSort(field)}
-      className="flex items-center gap-1 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase hover:text-lsc-orange"
+      className="flex items-center gap-1 text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase hover:text-brand-accent"
     >
       {children}
-      <ArrowUpDown className={"w-3 h-3 " + (sortField === field ? "text-lsc-orange" : "opacity-40")} />
+      <ArrowUpDown className={"w-3 h-3 " + (sortField === field ? "text-brand-accent" : "opacity-40")} />
     </button>
   )
 
@@ -319,19 +319,19 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
     <div className="space-y-6">
       {/* Summary Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4">
-          <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-4">
+          <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
             <BookOpen aria-hidden="true" className="w-4 h-4" />
             Total Upcoming
           </div>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{stats.total}</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream mt-1">{stats.total}</p>
         </div>
         <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4">
-          <div className="flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light">
+          <div className="flex items-center gap-2 text-sm text-brand-accent dark:text-brand-accent-light">
             <Clock aria-hidden="true" className="w-4 h-4" />
             This Week
           </div>
-          <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light mt-1">{stats.thisWeek}</p>
+          <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light mt-1">{stats.thisWeek}</p>
         </div>
         <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4">
           <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
@@ -341,12 +341,12 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
           <p className="text-2xl font-bold text-green-700 dark:text-green-300 mt-1">{stats.thisMonth}</p>
         </div>
         <div className="bg-orange-50 dark:bg-orange-900/20 rounded-xl p-4">
-          <div className="flex items-center gap-2 text-sm text-lsc-orange">
+          <div className="flex items-center gap-2 text-sm text-brand-accent">
             <TrendingUp aria-hidden="true" className="w-4 h-4" />
             High Demand
           </div>
-          <p className="text-2xl font-bold text-lsc-orange mt-1">{stats.highDemand}</p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-0.5">{stats.newOnly} not in library</p>
+          <p className="text-2xl font-bold text-brand-accent mt-1">{stats.highDemand}</p>
+          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-0.5">{stats.newOnly} not in library</p>
         </div>
       </div>
 
@@ -356,7 +356,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
           value={libraryStatusFilter}
           onChange={(e) => setLibraryStatusFilter(e.target.value)}
           aria-label={t('components.acquisition.acquisitionReleasesTab.filterByLibraryStatus')}
-          className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
+          className="px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm"
         >
           <option value="">All Status</option>
           <option value="new">{t('components.acquisition.acquisitionReleasesTab.newNotInLibrary')}</option>
@@ -368,7 +368,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
           value={ageFilter}
           onChange={(e) => setAgeFilter(e.target.value)}
           aria-label={t('components.acquisition.acquisitionReleasesTab.filterByAgeRating')}
-          className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
+          className="px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm"
         >
           <option value="">All Ages</option>
           <option value="child">Children</option>
@@ -380,7 +380,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
           value={dateRange}
           onChange={(e) => setDateRange(e.target.value as DateRange)}
           aria-label={t('components.acquisition.acquisitionReleasesTab.filterByDateRange')}
-          className="px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm"
+          className="px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm"
         >
           <option value="all">All Dates</option>
           <option value="this_week">This Week</option>
@@ -394,7 +394,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
         <button
           onClick={handleRefreshAll}
           disabled={isRefreshing}
-          className="flex items-center gap-2 px-3 py-2 bg-lsc-cream hover:bg-lsc-cream/80 dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-earth-300 rounded-xl text-sm font-medium"
+          className="flex items-center gap-2 px-3 py-2 bg-brand-cream hover:bg-brand-cream/80 dark:bg-brand-surface dark:hover:bg-brand-surface/90 text-brand-dark dark:text-earth-300 rounded-xl text-sm font-medium"
         >
           <RefreshCw aria-hidden="true" className={"w-4 h-4 " + (isRefreshing ? "motion-safe:animate-spin" : "")} />
           Refresh
@@ -403,7 +403,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
         {selectedReleases.length > 0 && (
           <button
             onClick={handleOpenPOModal}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium"
           >
             <ShoppingCart aria-hidden="true" className="w-4 h-4" />
             Create PO ({selectedReleases.length})
@@ -414,28 +414,28 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       {/* Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : filteredAndSorted.length === 0 ? (
         <div className="text-center py-12">
-          <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">{t('components.acquisition.acquisitionReleasesTab.noUpcomingReleasesFound')}</p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+          <Calendar aria-hidden="true" className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 font-medium">{t('components.acquisition.acquisitionReleasesTab.noUpcomingReleasesFound')}</p>
+          <p className="text-sm text-brand-dark/50 dark:text-brand-cream/50 mt-1">
             Follow authors in the Release Radar to track their upcoming books, then refresh here.
           </p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto border border-lsc-border dark:border-earth-700 rounded-xl">
+          <div className="overflow-x-auto border border-brand-border dark:border-earth-700 rounded-xl">
             <table className="w-full">
-              <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+              <thead className="bg-brand-cream dark:bg-brand-surface/50">
                 <tr>
                   <th className="w-10 px-4 py-3">
                     <input
                       type="checkbox"
                       checked={allSelectableSelected}
                       onChange={handleSelectAll}
-                      className="w-4 h-4 rounded border-lsc-border text-lsc-orange"
+                      className="w-4 h-4 rounded border-brand-border text-brand-accent"
                       aria-label={t('components.acquisition.acquisitionReleasesTab.selectAllNewReleases')}
                       title={t('components.acquisition.acquisitionReleasesTab.selectAllNewReleases2')}
                     />
@@ -446,13 +446,13 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                   <th className="px-4 py-3 text-left">
                     <SortHeader field="title">Title / Author</SortHeader>
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     ISBN
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Age
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80 uppercase">
                     Status
                   </th>
                   <th className="px-4 py-3 text-center">
@@ -463,14 +463,14 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {filteredAndSorted.map((release) => {
                   const days = daysUntil(release.book.release_date)
                   const isUrgent = days !== null && days >= 0 && days <= 7
                   return (
                     <tr
                       key={release.book.id}
-                      className={"hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 cursor-pointer " + (isUrgent ? "bg-orange-50/50 dark:bg-orange-900/10" : "")}
+                      className={"hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30 cursor-pointer " + (isUrgent ? "bg-orange-50/50 dark:bg-orange-900/10" : "")}
                       onClick={() => setDetailRelease(release)}
                     >
                       <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
@@ -485,15 +485,15 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                             )
                           }
                           disabled={release.library_status !== "new"}
-                          className="w-4 h-4 rounded border-lsc-border text-lsc-orange disabled:opacity-50"
+                          className="w-4 h-4 rounded border-brand-border text-brand-accent disabled:opacity-50"
                         />
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <div className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                           {formatDate(release.book.release_date, release.book.is_date_exact)}
                         </div>
                         {days !== null && days >= 0 && (
-                          <div className={"text-xs mt-0.5 " + (isUrgent ? "text-lsc-orange font-medium" : "text-lsc-dark/50 dark:text-lsc-cream/50")}>
+                          <div className={"text-xs mt-0.5 " + (isUrgent ? "text-brand-accent font-medium" : "text-brand-dark/50 dark:text-brand-cream/50")}>
                             {days === 0 ? "Today" : days === 1 ? "Tomorrow" : `${days} days`}
                           </div>
                         )}
@@ -507,21 +507,21 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                               className="w-8 h-12 object-cover rounded shadow-sm flex-shrink-0"
                             />
                           ) : (
-                            <div className="w-8 h-12 bg-lsc-cream dark:bg-lsc-brown rounded flex items-center justify-center flex-shrink-0">
-                              <BookOpen className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
+                            <div className="w-8 h-12 bg-brand-cream dark:bg-brand-surface rounded flex items-center justify-center flex-shrink-0">
+                              <BookOpen className="w-4 h-4 text-brand-dark/30 dark:text-brand-cream/30" />
                             </div>
                           )}
                           <div className="min-w-0">
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate max-w-xs">
+                            <p className="font-medium text-brand-dark dark:text-brand-cream truncate max-w-xs">
                               {release.book.title}
                             </p>
-                            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 truncate">
+                            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 truncate">
                               {release.author_name}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <td className="px-4 py-3 font-mono text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         {release.book.isbn_13 || "-"}
                       </td>
                       <td className="px-4 py-3">
@@ -531,7 +531,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                             (release.book.age_rating === "child"
                               ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
                               : release.book.age_rating === "teen"
-                                ? "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light"
+                                ? "bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light"
                                 : "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200")
                           }
                         >
@@ -545,15 +545,15 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                       </td>
                       <td className="px-4 py-3 text-center">
                         {release.demand_score > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-sm font-medium text-lsc-orange">
+                          <span className="inline-flex items-center gap-1 text-sm font-medium text-brand-accent">
                             <TrendingUp aria-hidden="true" className="w-3 h-3" />
                             {release.demand_score}
                           </span>
                         ) : (
-                          <span className="text-lsc-dark/40 dark:text-lsc-cream/40">-</span>
+                          <span className="text-brand-dark/40 dark:text-brand-cream/40">-</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td className="px-4 py-3 text-right text-sm text-brand-dark/70 dark:text-brand-cream/80">
                         {release.book.list_price ? formatMoney(release.book.list_price) : "-"}
                       </td>
                     </tr>
@@ -566,25 +566,25 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
           {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex items-center justify-between pt-2">
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">
                 Showing {(page - 1) * perPage + 1}-{Math.min(page * perPage, total)} of {total} releases
               </p>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="p-2 rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                  className="p-2 rounded-xl border border-brand-border dark:border-earth-700 disabled:opacity-30 hover:bg-brand-cream dark:hover:bg-brand-surface"
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream px-2">
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream px-2">
                   {page} / {totalPages}
                 </span>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="p-2 rounded-xl border border-lsc-border dark:border-earth-700 disabled:opacity-30 hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                  className="p-2 rounded-xl border border-brand-border dark:border-earth-700 disabled:opacity-30 hover:bg-brand-cream dark:hover:bg-brand-surface"
                   aria-label="Next page"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -599,14 +599,14 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       {detailRelease && (
         <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Release details">
           <div className="absolute inset-0 bg-black/40" onClick={() => setDetailRelease(null)} />
-          <div className="relative w-full max-w-lg bg-lsc-white dark:bg-earth-800 shadow-xl overflow-y-auto">
-            <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between z-10">
-              <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate pr-4">
+          <div className="relative w-full max-w-lg bg-brand-white dark:bg-earth-800 shadow-xl overflow-y-auto">
+            <div className="sticky top-0 bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 px-6 py-4 flex items-center justify-between z-10">
+              <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream truncate pr-4">
                 Release Details
               </h2>
               <button
                 onClick={() => setDetailRelease(null)}
-                className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-xl"
+                className="p-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-xl"
                 aria-label="Close details"
               >
                 <X className="w-5 h-5" />
@@ -623,20 +623,20 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                     className="w-24 h-36 object-cover rounded-lg shadow-md flex-shrink-0"
                   />
                 ) : (
-                  <div className="w-24 h-36 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0">
-                    <BookOpen className="w-8 h-8 text-lsc-dark/20 dark:text-lsc-cream/20" />
+                  <div className="w-24 h-36 bg-brand-cream dark:bg-brand-surface rounded-lg flex items-center justify-center flex-shrink-0">
+                    <BookOpen className="w-8 h-8 text-brand-dark/20 dark:text-brand-cream/20" />
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                     {detailRelease.book.title}
                   </h3>
                   {detailRelease.book.subtitle && (
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">
+                    <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mt-0.5">
                       {detailRelease.book.subtitle}
                     </p>
                   )}
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{detailRelease.author_name}</p>
+                  <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-1">{detailRelease.author_name}</p>
                   <div className="flex flex-wrap gap-2 mt-3">
                     <span className={"px-2 py-0.5 text-xs font-medium rounded " + getStatusBadge(detailRelease.library_status)}>
                       {detailRelease.library_status.replace("_", " ")}
@@ -647,7 +647,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                         (detailRelease.book.age_rating === "child"
                           ? "bg-green-100 text-green-700"
                           : detailRelease.book.age_rating === "teen"
-                            ? "bg-earth-100 text-lsc-orange"
+                            ? "bg-earth-100 text-brand-accent"
                             : "bg-earth-100 text-earth-700 dark:text-earth-200")
                       }
                     >
@@ -660,54 +660,54 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
               {/* Key info grid */}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Release Date</p>
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-brand-dark/50 dark:text-brand-cream/50">Release Date</p>
+                  <p className="font-medium text-brand-dark dark:text-brand-cream">
                     {formatDate(detailRelease.book.release_date, detailRelease.book.is_date_exact)}
                     {(() => {
                       const d = daysUntil(detailRelease.book.release_date)
                       if (d === null) return null
-                      if (d < 0) return <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">(released)</span>
-                      if (d === 0) return <span className="text-xs text-lsc-orange ml-1">(today)</span>
-                      return <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-1">({d} days)</span>
+                      if (d < 0) return <span className="text-xs text-brand-dark/50 dark:text-brand-cream/50 ml-1">(released)</span>
+                      if (d === 0) return <span className="text-xs text-brand-accent ml-1">(today)</span>
+                      return <span className="text-xs text-brand-dark/50 dark:text-brand-cream/50 ml-1">({d} days)</span>
                     })()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">List Price</p>
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-brand-dark/50 dark:text-brand-cream/50">List Price</p>
+                  <p className="font-medium text-brand-dark dark:text-brand-cream">
                     {detailRelease.book.list_price ? formatMoney(detailRelease.book.list_price) : "Not available"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">ISBN-13</p>
-                  <p className="font-mono text-lsc-dark dark:text-lsc-cream">{detailRelease.book.isbn_13 || "-"}</p>
+                  <p className="text-brand-dark/50 dark:text-brand-cream/50">ISBN-13</p>
+                  <p className="font-mono text-brand-dark dark:text-brand-cream">{detailRelease.book.isbn_13 || "-"}</p>
                 </div>
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">ISBN-10</p>
-                  <p className="font-mono text-lsc-dark dark:text-lsc-cream">{detailRelease.book.isbn_10 || "-"}</p>
+                  <p className="text-brand-dark/50 dark:text-brand-cream/50">ISBN-10</p>
+                  <p className="font-mono text-brand-dark dark:text-brand-cream">{detailRelease.book.isbn_10 || "-"}</p>
                 </div>
                 {detailRelease.book.publisher && (
                   <div>
-                    <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Publisher</p>
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{detailRelease.book.publisher}</p>
+                    <p className="text-brand-dark/50 dark:text-brand-cream/50">Publisher</p>
+                    <p className="font-medium text-brand-dark dark:text-brand-cream">{detailRelease.book.publisher}</p>
                   </div>
                 )}
                 {detailRelease.book.page_count && (
                   <div>
-                    <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Pages</p>
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{detailRelease.book.page_count}</p>
+                    <p className="text-brand-dark/50 dark:text-brand-cream/50">Pages</p>
+                    <p className="font-medium text-brand-dark dark:text-brand-cream">{detailRelease.book.page_count}</p>
                   </div>
                 )}
                 <div>
-                  <p className="text-lsc-dark/50 dark:text-lsc-cream/50">Patron Demand</p>
-                  <p className="font-medium text-lsc-orange flex items-center gap-1">
+                  <p className="text-brand-dark/50 dark:text-brand-cream/50">Patron Demand</p>
+                  <p className="font-medium text-brand-accent flex items-center gap-1">
                     {detailRelease.demand_score > 0 ? (
                       <>
                         <Star className="w-4 h-4" />
                         {detailRelease.demand_score} follower{detailRelease.demand_score !== 1 ? "s" : ""} tracking
                       </>
                     ) : (
-                      <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No followers yet</span>
+                      <span className="text-brand-dark/50 dark:text-brand-cream/50">No followers yet</span>
                     )}
                   </p>
                 </div>
@@ -716,8 +716,8 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
               {/* Description */}
               {detailRelease.book.description && (
                 <div>
-                  <p className="text-sm font-medium text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">Description</p>
-                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">
+                  <p className="text-sm font-medium text-brand-dark/50 dark:text-brand-cream/50 mb-2">Description</p>
+                  <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 leading-relaxed">
                     {detailRelease.book.description}
                   </p>
                 </div>
@@ -726,10 +726,10 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
               {/* Categories */}
               {detailRelease.book.raw_categories && detailRelease.book.raw_categories.length > 0 && (
                 <div>
-                  <p className="text-sm font-medium text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">Categories</p>
+                  <p className="text-sm font-medium text-brand-dark/50 dark:text-brand-cream/50 mb-2">Categories</p>
                   <div className="flex flex-wrap gap-2">
                     {detailRelease.book.raw_categories.map((cat, i) => (
-                      <span key={i} className="px-2 py-1 text-xs bg-lsc-cream dark:bg-lsc-brown rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span key={i} className="px-2 py-1 text-xs bg-brand-cream dark:bg-brand-surface rounded-lg text-brand-dark/70 dark:text-brand-cream/70">
                         {cat}
                       </span>
                     ))}
@@ -738,7 +738,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
               )}
 
               {/* Actions */}
-              <div className="border-t border-lsc-border dark:border-earth-700 pt-4 space-y-3">
+              <div className="border-t border-brand-border dark:border-earth-700 pt-4 space-y-3">
                 {detailRelease.library_status === "new" && (
                   <button
                     onClick={() => {
@@ -748,7 +748,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                       setDetailRelease(null)
                       handleOpenPOModal()
                     }}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium"
                   >
                     <ShoppingCart className="w-4 h-4" />
                     Add to Purchase Order
@@ -757,14 +757,14 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                 {detailRelease.library_status === "owned" && detailRelease.catalog_item_id && (
                   <a
                     href={`/catalog/${detailRelease.catalog_item_id}`}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream rounded-xl font-medium hover:bg-brand-cream dark:hover:bg-brand-surface"
                   >
                     <ExternalLink className="w-4 h-4" />
                     View in Catalog
                   </a>
                 )}
                 {detailRelease.library_status === "on_order" && (
-                  <div className="flex items-center gap-2 px-4 py-2.5 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-2 px-4 py-2.5 bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     <AlertCircle className="w-4 h-4" />
                     This title is already on order
                   </div>
@@ -778,29 +778,29 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       {/* Create PO Modal */}
       {showPOModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
-            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
+            <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-brand-dark dark:text-brand-cream">
                 Create Purchase Order
               </h2>
               <button
                 onClick={() => setShowPOModal(false)}
-                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl"
+                className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark rounded-xl"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 Creating PO from {selectedReleases.length} upcoming release{selectedReleases.length !== 1 ? "s" : ""}
               </p>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Vendor *</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">Vendor *</label>
                 <select
                   value={poVendorId}
                   onChange={(e) => setPOVendorId(parseInt(e.target.value))}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                 >
                   <option value={0}>Select vendor...</option>
                   {vendors.map((v) => (
@@ -811,11 +811,11 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Fund *</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">Fund *</label>
                 <select
                   value={poFundId}
                   onChange={(e) => setPOFundId(parseInt(e.target.value))}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                 >
                   <option value={0}>Select fund...</option>
                   {funds.map((f) => (
@@ -825,18 +825,18 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
                   ))}
                 </select>
               </div>
-              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex justify-end gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
                 <button
                   type="button"
                   onClick={() => setShowPOModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-xl font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleConfirmPO}
                   disabled={poVendorId === 0 || poFundId === 0}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                 >
                   <ShoppingCart className="w-4 h-4" />
                   Create PO

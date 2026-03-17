@@ -542,7 +542,7 @@ const EmotionalSupportPanel: React.FC = () => {
                 <a
                   key={link.label}
                   href={link.href}
-                  className="flex items-center justify-between text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="flex items-center justify-between text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
                 >
                   {link.label}
                   <ExternalLink className="h-3.5 w-3.5" />

@@ -15,7 +15,7 @@ import { logger } from '../../../utils/logger';
  */
 export function detectLegacySettingsInStorage(): boolean {
   try {
-    const legacyKey = 'lsc-neurodivergent-settings';
+    const legacyKey = 'l30-neurodivergent-settings';
     return localStorage.getItem(legacyKey) !== null;
   } catch (err: unknown) {
     logger.error('Failed to check for legacy settings:', err);
@@ -501,7 +501,7 @@ export function validateMigratedSettings(settings: AccessibilitySettings): boole
  */
 export function clearLegacySettings(): void {
   try {
-    localStorage.removeItem('lsc-neurodivergent-settings');
+    localStorage.removeItem('l30-neurodivergent-settings');
     logger.info('Cleared legacy neurodivergent settings from storage');
   } catch (error: unknown) {
     logger.error('Failed to clear legacy settings:', error);

@@ -213,7 +213,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -227,10 +227,10 @@ export default function AdminMonitoringPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 System Monitoring
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Monitor system health, alerts, and performance metrics
               </p>
             </div>
@@ -240,7 +240,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
                 fetchPrivacyAlerts()
                 fetchModerationStatus()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -248,15 +248,15 @@ export default function AdminMonitoringPage(): React.ReactElement {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["health", "privacy", "moderation", "settings"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "health" && <Activity className="w-4 h-4" />}
@@ -272,7 +272,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
             <>
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : systemHealth ? (
                 <>
@@ -294,7 +294,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
                         <p className={`font-semibold ${getStatusColor(systemHealth.status)}`}>
                           System Status: {systemHealth.status.charAt(0).toUpperCase() + systemHealth.status.slice(1)}
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           {systemHealth.status_reason}
                         </p>
                       </div>
@@ -303,34 +303,34 @@ export default function AdminMonitoringPage(): React.ReactElement {
 
                   {/* Metrics Grid */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Database className="w-4 h-4" />
                         <span className="text-xs uppercase">DB Connections</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {systemHealth.db_connection_active}
                       </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                         {systemHealth.db_connection_idle} idle
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Zap className="w-4 h-4" />
                         <span className="text-xs uppercase">API Response (p50)</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {systemHealth.api_response_p50_ms.toFixed(0)}ms
                       </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                         p95: {systemHealth.api_response_p95_ms.toFixed(0)}ms
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <HardDrive className="w-4 h-4" />
                         <span className="text-xs uppercase">Cache Hit Rate</span>
                       </div>
@@ -339,8 +339,8 @@ export default function AdminMonitoringPage(): React.ReactElement {
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <AlertTriangle className="w-4 h-4" />
                         <span className="text-xs uppercase">Error Rate</span>
                       </div>
@@ -351,57 +351,57 @@ export default function AdminMonitoringPage(): React.ReactElement {
                       }`}>
                         {systemHealth.error_rate_percent.toFixed(2)}%
                       </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                         {systemHealth.error_count_last_hour} errors/hour
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Clock className="w-4 h-4" />
                         <span className="text-xs uppercase">DB Query Avg</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {systemHealth.db_query_avg_time_ms.toFixed(1)}ms
                       </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                         {systemHealth.db_slow_queries} slow queries
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Activity className="w-4 h-4" />
                         <span className="text-xs uppercase">Share Events</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {systemHealth.share_events_last_hour}
                       </p>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                         {systemHealth.share_events_last_24h} last 24h
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <BarChart3 className="w-4 h-4" />
                         <span className="text-xs uppercase">Errors (24h)</span>
                       </div>
                       <p className={`text-2xl font-bold ${
                         systemHealth.error_count_last_24h > 100
                           ? "text-red-600 dark:text-red-400"
-                          : "text-lsc-dark dark:text-lsc-cream"
+                          : "text-brand-dark dark:text-brand-cream"
                       }`}>
                         {systemHealth.error_count_last_24h}
                       </p>
                     </div>
 
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Server className="w-4 h-4" />
                         <span className="text-xs uppercase">API p99</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {systemHealth.api_response_p99_ms.toFixed(0)}ms
                       </p>
                     </div>
@@ -412,19 +412,19 @@ export default function AdminMonitoringPage(): React.ReactElement {
           )}
 
           {viewMode === "privacy" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   Privacy Alerts (Last 24 Hours)
                 </h3>
               </div>
               {privacyAlerts.length === 0 ? (
                 <div className="p-8 text-center">
                   <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No privacy alerts</p>
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No privacy alerts</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {privacyAlerts.map((alert) => (
                     <div key={alert.id} className="p-4 flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3">
@@ -440,14 +440,14 @@ export default function AdminMonitoringPage(): React.ReactElement {
                             <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getSeverityColor(alert.severity)}`}>
                               {alert.severity}
                             </span>
-                            <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
+                            <span className="text-sm text-brand-dark/50 dark:text-brand-cream/70">
                               {alert.alert_type}
                             </span>
                           </div>
-                          <p className="text-sm text-lsc-dark dark:text-lsc-cream mt-1">
+                          <p className="text-sm text-brand-dark dark:text-brand-cream mt-1">
                             {alert.description}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1">
                             {alert.change_count} changes detected - {new Date(alert.detected_at).toLocaleString()}
                           </p>
                         </div>
@@ -455,7 +455,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
                       {!alert.is_acknowledged && (
                         <button
                           onClick={() => handleAcknowledgePrivacyAlert(alert.id)}
-                          className="px-3 py-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors whitespace-nowrap"
+                          className="px-3 py-1.5 text-sm text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors whitespace-nowrap"
                         >
                           Acknowledge
                         </button>
@@ -468,33 +468,33 @@ export default function AdminMonitoringPage(): React.ReactElement {
           )}
 
           {viewMode === "moderation" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   Moderation Queue Alerts
                 </h3>
               </div>
               {moderationAlerts.length === 0 ? (
                 <div className="p-8 text-center">
                   <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No moderation alerts</p>
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No moderation alerts</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {moderationAlerts.map((alert) => (
                     <div key={alert.id} className="p-4">
                       <div className="flex items-center gap-2 mb-2">
                         <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getSeverityColor(alert.severity)}`}>
                           {alert.severity}
                         </span>
-                        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                        <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                           {alert.alert_type}
                         </span>
                       </div>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {alert.description}
                       </p>
-                      <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <div className="flex items-center gap-4 mt-2 text-xs text-brand-dark/50 dark:text-brand-cream/70">
                         <span>{alert.pending_count} pending</span>
                         <span>{alert.overdue_count} overdue</span>
                       </div>
@@ -506,27 +506,27 @@ export default function AdminMonitoringPage(): React.ReactElement {
           )}
 
           {viewMode === "settings" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   Alert Thresholds
                 </h3>
               </div>
               {thresholds.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Settings className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No thresholds configured</p>
+                  <Settings className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No thresholds configured</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {thresholds.map((threshold) => (
                     <div key={threshold.id} className="p-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             {threshold.name}
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             {threshold.description}
                           </p>
                         </div>
@@ -538,7 +538,7 @@ export default function AdminMonitoringPage(): React.ReactElement {
                           {threshold.enabled ? "Enabled" : "Disabled"}
                         </div>
                       </div>
-                      <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <div className="flex items-center gap-4 mt-2 text-xs text-brand-dark/50 dark:text-brand-cream/70">
                         <span>Warning: {threshold.warning_level}</span>
                         <span>Critical: {threshold.critical_level}</span>
                         <span>Window: {threshold.time_window_minutes} min</span>

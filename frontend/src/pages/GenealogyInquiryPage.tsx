@@ -23,7 +23,7 @@ import { useTranslation } from '@/i18n'
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ReactNode; description: string }> = {
   new: {
     label: 'Submitted',
-    color: 'bg-earth-50 text-lsc-orange border-earth-200 dark:bg-earth-800/20 dark:text-lsc-orange-light dark:border-earth-700',
+    color: 'bg-earth-50 text-brand-accent border-earth-200 dark:bg-earth-800/20 dark:text-brand-accent-light dark:border-earth-700',
     icon: <Send className="w-3.5 h-3.5" />,
     description: 'Your inquiry has been received and is waiting for a genealogist.',
   },
@@ -81,7 +81,7 @@ function InquiryProgressBar({ status }: { status: string }) {
                 isPast
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
                   : isCurrent
-                    ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20 dark:text-lsc-orange-light'
+                    ? 'bg-brand-accent/10 text-brand-accent dark:bg-brand-accent/20 dark:text-brand-accent-light'
                     : 'bg-earth-100 text-earth-500 dark:bg-earth-700 dark:text-earth-300'
               )}
             >
@@ -116,64 +116,64 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
   const config = STATUS_CONFIG[inquiry.status] || STATUS_CONFIG.new
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full p-5 flex items-start gap-4 text-left hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+        className="w-full p-5 flex items-start gap-4 text-left hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors"
         aria-expanded={expanded}
       >
-        <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-          <MessageCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <div className="w-10 h-10 rounded-lg bg-brand-accent/10 flex items-center justify-center flex-shrink-0">
+          <MessageCircle className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2 flex-wrap">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream capitalize">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream capitalize">
               {inquiry.research_topic.replace(/-/g, ' ')}
             </h3>
             <StatusBadge status={inquiry.status} />
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1 line-clamp-1">
             {inquiry.description}
           </p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1 flex items-center gap-1">
+          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1 flex items-center gap-1">
             <Clock className="w-3 h-3" />
             Submitted {new Date(inquiry.created_at).toLocaleDateString()}
           </p>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="flex-shrink-0 text-brand-dark/70 dark:text-brand-cream/70">
           {expanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
         </div>
       </button>
 
       {expanded && (
-        <div className="border-t border-lsc-border dark:border-earth-700 p-5 space-y-4">
+        <div className="border-t border-brand-border dark:border-earth-700 p-5 space-y-4">
           {/* Progress bar */}
           <div>
-            <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mb-2">
+            <p className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wider mb-2">
               Status Progress
             </p>
             <InquiryProgressBar status={inquiry.status} />
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-2">
               {config.description}
             </p>
           </div>
 
           {/* Description */}
           <div>
-            <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
+            <p className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wider mb-1">
               Your Question
             </p>
-            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
+            <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
               {inquiry.description}
             </p>
           </div>
 
           {inquiry.current_challenges && (
             <div>
-              <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wider mb-1">
+              <p className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wider mb-1">
                 Challenges Mentioned
               </p>
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
+              <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
                 {inquiry.current_challenges}
               </p>
             </div>
@@ -199,7 +199,7 @@ function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
 
           {inquiry.status === 'new' && (
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-3 flex gap-2">
-              <Clock className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+              <Clock className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
               <p className="text-xs text-earth-900 dark:text-earth-200">
                 Patricia typically responds within <strong>2 business days</strong> using your preferred contact method ({inquiry.preferred_contact}).
               </p>
@@ -275,20 +275,20 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
     }
   }
 
-  const inputClass = 'w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
+  const inputClass = 'w-full px-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent'
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Personal Information */}
       <div>
-        <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <User className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <h3 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+          <User className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           Your Information
         </h3>
         <div className="space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="firstName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+              <label htmlFor="firstName" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1.5">
                 First Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -303,7 +303,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               />
             </div>
             <div>
-              <label htmlFor="lastName" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+              <label htmlFor="lastName" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1.5">
                 Last Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -320,7 +320,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
           </div>
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+              <label htmlFor="email" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1.5">
                 <span className="flex items-center gap-1">
                   <Mail className="w-4 h-4" />
                   Email <span className="text-red-500">*</span>
@@ -338,7 +338,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               />
             </div>
             <div>
-              <label htmlFor="phone" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+              <label htmlFor="phone" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1.5">
                 <span className="flex items-center gap-1">
                   <Phone className="w-4 h-4" />
                   Phone (Optional)
@@ -356,7 +356,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
             </div>
           </div>
           <div>
-            <label htmlFor="preferredContact" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+            <label htmlFor="preferredContact" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1.5">
               Preferred Contact Method
             </label>
             <select
@@ -375,14 +375,14 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
       </div>
 
       {/* Research Question */}
-      <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
-        <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+      <div className="border-t border-brand-border dark:border-earth-700 pt-6">
+        <h3 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+          <FileText className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           Your Research Question
         </h3>
         <div className="space-y-4">
           <div>
-            <label htmlFor="researchTopic" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+            <label htmlFor="researchTopic" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1.5">
               Topic Area <span className="text-red-500">*</span>
             </label>
             <select
@@ -400,7 +400,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
             </select>
           </div>
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+            <label htmlFor="description" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1.5">
               Describe Your Question or Research Goal <span className="text-red-500">*</span>
             </label>
             <textarea
@@ -413,12 +413,12 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
               className={clsx(inputClass, 'resize-none')}
               placeholder={'Tell Patricia about your research. What are you trying to find? What have you already tried? Include names, dates, and locations if you know them.'}
             />
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1">
               The more detail you provide, the better Patricia can help you.
             </p>
           </div>
           <div>
-            <label htmlFor="currentChallenges" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1.5">
+            <label htmlFor="currentChallenges" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1.5">
               What Has Been Your Biggest Challenge? (Optional)
             </label>
             <textarea
@@ -436,7 +436,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
 
       {/* Accessibility Note */}
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex gap-3">
-        <HelpCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+        <HelpCircle className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
         <div className="text-sm text-earth-900 dark:text-earth-200">
           <strong>{'Need help with the form?'}</strong> Call the library at (555) LIBRARY and ask for Patricia. She's happy to take your inquiry by phone.
         </div>
@@ -448,10 +448,10 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
           type="submit"
           disabled={isSubmitting}
           className={clsx(
-            'flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800',
+            'flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-earth-800',
             isSubmitting
-              ? 'bg-lsc-orange/50 cursor-not-allowed'
-              : 'bg-lsc-orange hover:bg-lsc-orange/90'
+              ? 'bg-brand-accent/50 cursor-not-allowed'
+              : 'bg-brand-accent hover:bg-brand-accent/90'
           )}
           aria-busy={isSubmitting}
         >
@@ -459,7 +459,7 @@ function SubmissionForm({ onSuccess }: { onSuccess: (inquiry: GenealogyInquiry) 
           <Send className="w-4 h-4" />
           {isSubmitting ? 'Submitting...' : 'Submit Inquiry'}
         </button>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
           Response within 2 business days
         </p>
       </div>
@@ -510,29 +510,29 @@ export default function GenealogyInquiryPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
-            <MessageCircle className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <div className="w-16 h-16 rounded-full bg-brand-accent/10 dark:bg-brand-accent/20 flex items-center justify-center">
+            <MessageCircle className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
           </div>
         </div>
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl md:text-4xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           Genealogy Research Inquiry
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto">
+        <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80 max-w-xl mx-auto">
           Submit a research question and get personalized help from Patricia Williams,
           our local history and genealogy specialist.
         </p>
       </div>
 
       {/* About Patricia */}
-      <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-5 border border-lsc-border dark:border-earth-700 flex items-start gap-4">
-        <div className="w-12 h-12 rounded-full bg-lsc-orange/20 flex items-center justify-center flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light font-serif font-bold text-lg">
+      <div className="bg-brand-cream dark:bg-earth-700/50 rounded-xl p-5 border border-brand-border dark:border-earth-700 flex items-start gap-4">
+        <div className="w-12 h-12 rounded-full bg-brand-accent/20 flex items-center justify-center flex-shrink-0 text-brand-accent dark:text-brand-accent-light font-serif font-bold text-lg">
           P
         </div>
         <div>
-          <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif font-semibold text-brand-dark dark:text-brand-cream">
             Patricia Williams &mdash; Genealogy Specialist
           </h2>
-          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 mt-1">
             20+ years experience in local history and genealogy research. Specializes in vital records,
             census research, immigration records, and breaking through "brick walls."
           </p>
@@ -567,7 +567,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
 
       {/* Tabs */}
       <div>
-        <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
+        <div className="border-b border-brand-border dark:border-earth-700 mb-6">
           <nav className="flex gap-1" role="tablist">
             {[
               { id: 'submit' as ActiveTab, label: 'Submit New Inquiry', icon: <Send className="w-4 h-4" /> },
@@ -581,14 +581,14 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 className={clsx(
                   'flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 transition-colors -mb-px',
                   activeTab === tab.id
-                    ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                    ? 'border-brand-accent text-brand-accent dark:text-brand-accent-light'
+                    : 'border-transparent text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
                 )}
               >
                 {tab.icon}
                 {tab.label}
                 {tab.id === 'track' && myInquiries.length > 0 && (
-                  <span className="ml-1 text-xs bg-lsc-orange text-white px-1.5 py-0.5 rounded-full">
+                  <span className="ml-1 text-xs bg-brand-accent text-white px-1.5 py-0.5 rounded-full">
                     {myInquiries.length}
                   </span>
                 )}
@@ -599,7 +599,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
 
         {/* Submit Tab */}
         {activeTab === 'submit' && !submittedInquiry && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
             <SubmissionForm onSuccess={handleInquirySubmitted} />
           </div>
         )}
@@ -618,22 +618,22 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 </p>
                 <a
                   href="/login"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
                 >
                   Sign In
                 </a>
               </div>
             ) : isLoadingHistory ? (
               <div className="flex items-center justify-center py-12">
-                <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
-                <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading your history...</span>
+                <Loader className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
+                <span className="ml-3 text-brand-dark/70 dark:text-brand-cream/70">Loading your history...</span>
               </div>
             ) : (
               <>
                 {/* Inquiries submitted this session */}
                 {myInquiries.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                       Recent Inquiries This Session
                     </h3>
                     {myInquiries.map(inquiry => (
@@ -645,16 +645,16 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 {/* Course Enrollments */}
                 {myEnrollments.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                       My Course Enrollments
                     </h3>
                     {myEnrollments.map(enrollment => (
-                      <div key={enrollment.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between">
+                      <div key={enrollment.id} className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 p-4 flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                             Course #{enrollment.course_id}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                             Enrolled {new Date(enrollment.enrolled_at).toLocaleDateString()}
                           </p>
                         </div>
@@ -662,7 +662,7 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                           'text-xs px-2.5 py-1 rounded-full font-medium',
                           enrollment.status === 'completed'
                             ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300'
-                            : 'bg-earth-50 text-lsc-orange dark:bg-earth-800/20 dark:text-lsc-orange-light'
+                            : 'bg-earth-50 text-brand-accent dark:bg-earth-800/20 dark:text-brand-accent-light'
                         )}>
                           {enrollment.status.charAt(0).toUpperCase() + enrollment.status.slice(1)}
                         </span>
@@ -672,17 +672,17 @@ export default function GenealogyInquiryPage(): React.ReactElement {
                 )}
 
                 {myInquiries.length === 0 && myEnrollments.length === 0 && (
-                  <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                    <MessageCircle className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-                    <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
+                    <MessageCircle className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+                    <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">
                       No History Yet
                     </h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
                       Submit your first genealogy inquiry to get started.
                     </p>
                     <button
                       onClick={() => setActiveTab('submit')}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
                     >
                       <Send className="w-4 h-4" />
                       Submit an Inquiry
@@ -699,29 +699,29 @@ export default function GenealogyInquiryPage(): React.ReactElement {
       <div className="grid md:grid-cols-2 gap-4">
         <a
           href="/genealogy/training"
-          className="flex items-center gap-4 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md transition-all group"
+          className="flex items-center gap-4 p-4 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent hover:shadow-md transition-all group"
         >
-          <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0 group-hover:bg-lsc-orange/20 transition-colors">
-            <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="w-10 h-10 rounded-lg bg-brand-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-brand-accent/20 transition-colors">
+            <FileText className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           </div>
           <div>
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Genealogy Training Courses</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('genealogyInquiry.learnResearchSkillsWithFree')}</p>
+            <p className="font-semibold text-brand-dark dark:text-brand-cream text-sm">Genealogy Training Courses</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">{t('genealogyInquiry.learnResearchSkillsWithFree')}</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
+          <ArrowRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70 ml-auto group-hover:text-brand-accent transition-colors" />
         </a>
         <a
           href="/genealogy/archives"
-          className="flex items-center gap-4 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md transition-all group"
+          className="flex items-center gap-4 p-4 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent hover:shadow-md transition-all group"
         >
-          <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0 group-hover:bg-lsc-orange/20 transition-colors">
-            <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="w-10 h-10 rounded-lg bg-brand-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-brand-accent/20 transition-colors">
+            <Search className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           </div>
           <div>
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-sm">Community Archives</p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{t('genealogyInquiry.browseHistoricalRecordsContributedBy')}</p>
+            <p className="font-semibold text-brand-dark dark:text-brand-cream text-sm">Community Archives</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">{t('genealogyInquiry.browseHistoricalRecordsContributedBy')}</p>
           </div>
-          <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 ml-auto group-hover:text-lsc-orange transition-colors" />
+          <ArrowRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70 ml-auto group-hover:text-brand-accent transition-colors" />
         </a>
       </div>
     </div>

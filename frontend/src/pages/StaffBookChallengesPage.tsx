@@ -125,7 +125,7 @@ export default function StaffBookChallengesPage() {
     if (status === 'WITHDRAWN') return 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
     if (status === 'BOARD_REVIEW') return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
     if (status === 'COMMITTEE_REVIEW') return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
-    return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+    return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
   }
 
   return (
@@ -133,17 +133,17 @@ export default function StaffBookChallengesPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-            <AlertTriangle className="w-8 h-8 text-lsc-orange" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
+            <AlertTriangle className="w-8 h-8 text-brand-accent" />
             Book Challenge Tracking
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             Manage and track formal challenges to library materials
           </p>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
         >
           <Plus className="w-5 h-5" />
           New Challenge
@@ -153,39 +153,39 @@ export default function StaffBookChallengesPage() {
       {/* Stats Cards */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
-              <BarChart3 className="w-5 h-5 text-lsc-orange" />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total</span>
+              <BarChart3 className="w-5 h-5 text-brand-accent" />
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Total</span>
             </div>
-            <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <div className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
               {stats.total_challenges}
             </div>
           </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <Loader2 className="w-5 h-5 text-earth-500" />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Pending</span>
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Pending</span>
             </div>
-            <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+            <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
               {stats.pending_challenges}
             </div>
           </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <BookOpen className="w-5 h-5 text-green-500" />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Retained</span>
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Retained</span>
             </div>
             <div className="text-2xl font-bold text-green-600 dark:text-green-400">
               {(stats.outcomes?.RETAINED || 0) + (stats.outcomes?.RETAINED_WITH_CHANGES || 0)}
             </div>
           </div>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-2">
               <AlertTriangle className="w-5 h-5 text-yellow-500" />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">This Year</span>
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">This Year</span>
             </div>
-            <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <div className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
               {stats.resolved_this_year}
             </div>
           </div>
@@ -193,11 +193,11 @@ export default function StaffBookChallengesPage() {
       )}
 
       {/* Filters */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 mb-6">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 border border-brand-border dark:border-earth-700 mb-6">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filter:</span>
+            <Filter className="w-5 h-5 text-brand-dark/50 dark:text-brand-cream/70" />
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Filter:</span>
           </div>
           <select
             value={statusFilter}
@@ -206,7 +206,7 @@ export default function StaffBookChallengesPage() {
               setPage(1)
             }}
             aria-label={t('staffBookChallenges.filterByChallengeStatus')}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
           >
             <option value="">All Statuses</option>
             {STATUS_OPTIONS.map(status => (
@@ -217,37 +217,37 @@ export default function StaffBookChallengesPage() {
       </div>
 
       {/* Challenges Table */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center p-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : challengesData && challengesData.items.length > 0 ? (
           <>
             <table className="w-full">
-              <thead className="bg-lsc-cream dark:bg-earth-700">
+              <thead className="bg-brand-cream dark:bg-earth-700">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark dark:text-lsc-cream">Title</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark dark:text-lsc-cream">Author</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark dark:text-lsc-cream">Reason</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark dark:text-lsc-cream">Status</th>
-                  <th className="px-4 py-3 text-left text-sm font-medium text-lsc-dark dark:text-lsc-cream">Date</th>
-                  <th className="px-4 py-3 text-right text-sm font-medium text-lsc-dark dark:text-lsc-cream">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-brand-dark dark:text-brand-cream">Title</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-brand-dark dark:text-brand-cream">Author</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-brand-dark dark:text-brand-cream">Reason</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-brand-dark dark:text-brand-cream">Status</th>
+                  <th className="px-4 py-3 text-left text-sm font-medium text-brand-dark dark:text-brand-cream">Date</th>
+                  <th className="px-4 py-3 text-right text-sm font-medium text-brand-dark dark:text-brand-cream">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {challengesData.items.map((challenge: BookChallenge) => (
-                  <tr key={challenge.id} className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50">
+                  <tr key={challenge.id} className="hover:bg-brand-cream/50 dark:hover:bg-earth-700/50">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="font-medium text-brand-dark dark:text-brand-cream">
                         {challenge.title}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       {challenge.author || '-'}
                     </td>
                     <td className="px-4 py-3">
-                      <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded">
+                      <span className="text-xs px-2 py-1 bg-brand-cream dark:bg-earth-700 rounded">
                         {CHALLENGE_REASON_LABELS[challenge.primary_reason as ChallengeReason] || challenge.primary_reason}
                       </span>
                     </td>
@@ -256,13 +256,13 @@ export default function StaffBookChallengesPage() {
                         {CHALLENGE_STATUS_LABELS[challenge.status]}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       {new Date(challenge.date_received).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <button
                         onClick={() => loadChallengeDetail(challenge.id)}
-                        className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+                        className="p-2 text-brand-accent hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
                         title="View Details"
                       >
                         <Eye className="w-4 h-4" />
@@ -274,25 +274,25 @@ export default function StaffBookChallengesPage() {
             </table>
 
             {/* Pagination */}
-            <div className="flex items-center justify-between px-4 py-3 border-t border-lsc-border dark:border-earth-700">
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="flex items-center justify-between px-4 py-3 border-t border-brand-border dark:border-earth-700">
+              <div className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 Showing {((page - 1) * perPage) + 1} - {Math.min(page * perPage, challengesData.total)} of {challengesData.total}
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setPage(p => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
-                <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                <span className="text-sm text-brand-dark dark:text-brand-cream">
                   Page {page} of {challengesData.pages}
                 </span>
                 <button
                   onClick={() => setPage(p => Math.min(challengesData.pages, p + 1))}
                   disabled={page >= challengesData.pages}
-                  className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -301,16 +301,16 @@ export default function StaffBookChallengesPage() {
           </>
         ) : (
           <div className="p-12 text-center">
-            <AlertTriangle className="w-12 h-12 text-lsc-orange/50 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <AlertTriangle className="w-12 h-12 text-brand-accent/50 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream mb-2">
               No Challenges Found
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               {statusFilter ? 'No challenges match this filter.' : 'No challenges have been recorded yet.'}
             </p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
             >
               <Plus className="w-5 h-5" />
               Record First Challenge
@@ -376,16 +376,16 @@ function CreateChallengeModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             Record New Challenge
           </h2>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Book Title *
               </label>
               <input
@@ -393,31 +393,31 @@ function CreateChallengeModal({
                 required
                 value={formData.title}
                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Author
               </label>
               <input
                 type="text"
                 value={formData.author || ''}
                 onChange={(e) => setFormData({ ...formData, author: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Primary Reason for Challenge *
             </label>
             <select
               required
               value={formData.primary_reason}
               onChange={(e) => setFormData({ ...formData, primary_reason: e.target.value as ChallengeReason })}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
             >
               {REASON_OPTIONS.map(reason => (
                 <option key={reason} value={reason}>{CHALLENGE_REASON_LABELS[reason]}</option>
@@ -426,43 +426,43 @@ function CreateChallengeModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Challenger's Complaint
             </label>
             <textarea
               rows={3}
               value={formData.challenger_complaint || ''}
               onChange={(e) => setFormData({ ...formData, challenger_complaint: e.target.value })}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               placeholder={t('staffBookChallenges.summaryOfTheChallengerS')}
             />
           </div>
 
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-4">
+            <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">
               Challenger Information (Optional)
             </h3>
             <div className="grid md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">
                   Name
                 </label>
                 <input
                   type="text"
                   value={formData.challenger_name || ''}
                   onChange={(e) => setFormData({ ...formData, challenger_name: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">
                   Contact
                 </label>
                 <input
                   type="text"
                   value={formData.challenger_contact || ''}
                   onChange={(e) => setFormData({ ...formData, challenger_contact: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                   placeholder="Email or phone"
                 />
               </div>
@@ -474,24 +474,24 @@ function CreateChallengeModal({
                 onChange={(e) => setFormData({ ...formData, challenger_is_patron: e.target.checked })}
                 className="rounded"
               />
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 Challenger is a library patron
               </span>
             </label>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="flex justify-end gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+              className="px-4 py-2 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 flex items-center gap-2"
             >
               {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Create Challenge
@@ -541,19 +541,19 @@ function ChallengeDetailModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="p-6 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
               {challenge.title}
             </h2>
             {challenge.author && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">by {challenge.author}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">by {challenge.author}</p>
             )}
           </div>
           <button
             onClick={() => setEditMode(!editMode)}
-            className="p-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+            className="p-2 text-brand-accent hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
           >
             <Edit className="w-5 h-5" />
           </button>
@@ -563,41 +563,41 @@ function ChallengeDetailModal({
           {/* Status & Outcome */}
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Status
               </label>
               {editMode ? (
                 <select
                   value={editData.status || challenge.status}
                   onChange={(e) => setEditData({ ...editData, status: e.target.value as ChallengeStatus })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 >
                   {STATUS_OPTIONS.map(status => (
                     <option key={status} value={status}>{CHALLENGE_STATUS_LABELS[status]}</option>
                   ))}
                 </select>
               ) : (
-                <span className="text-lsc-dark dark:text-lsc-cream">
+                <span className="text-brand-dark dark:text-brand-cream">
                   {CHALLENGE_STATUS_LABELS[challenge.status]}
                 </span>
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Outcome
               </label>
               {editMode ? (
                 <select
                   value={editData.outcome || challenge.outcome}
                   onChange={(e) => setEditData({ ...editData, outcome: e.target.value as ChallengeOutcome })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                 >
                   {OUTCOME_OPTIONS.map(outcome => (
                     <option key={outcome} value={outcome}>{CHALLENGE_OUTCOME_LABELS[outcome]}</option>
                   ))}
                 </select>
               ) : (
-                <span className="text-lsc-dark dark:text-lsc-cream">
+                <span className="text-brand-dark dark:text-brand-cream">
                   {CHALLENGE_OUTCOME_LABELS[challenge.outcome]}
                 </span>
               )}
@@ -606,10 +606,10 @@ function ChallengeDetailModal({
 
           {/* Challenge Details */}
           <div>
-            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Challenge Details
             </h3>
-            <div className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-4 space-y-2 text-sm">
+            <div className="bg-brand-cream dark:bg-earth-700 rounded-lg p-4 space-y-2 text-sm">
               <div><strong>Reason:</strong> {CHALLENGE_REASON_LABELS[challenge.primary_reason as ChallengeReason]}</div>
               <div><strong>Date Received:</strong> {new Date(challenge.date_received).toLocaleDateString()}</div>
               {challenge.date_resolved && (
@@ -623,7 +623,7 @@ function ChallengeDetailModal({
 
           {/* Resolution Summary */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Resolution Summary
             </label>
             {editMode ? (
@@ -631,10 +631,10 @@ function ChallengeDetailModal({
                 rows={3}
                 value={editData.resolution_summary || ''}
                 onChange={(e) => setEditData({ ...editData, resolution_summary: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               />
             ) : (
-              <p className="text-lsc-dark/80 dark:text-lsc-cream/90">
+              <p className="text-brand-dark/80 dark:text-brand-cream/90">
                 {challenge.resolution_summary || 'No resolution summary yet.'}
               </p>
             )}
@@ -642,8 +642,8 @@ function ChallengeDetailModal({
 
           {/* Public Story Settings */}
           {editMode && (
-            <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-              <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+            <div className="border-t border-brand-border dark:border-earth-700 pt-4">
+              <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">
                 Public Story (for Banned Books page)
               </h3>
               <label className="flex items-center gap-2 mb-3">
@@ -653,43 +653,43 @@ function ChallengeDetailModal({
                   onChange={(e) => setEditData({ ...editData, is_public: e.target.checked })}
                   className="rounded"
                 />
-                <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                <span className="text-sm text-brand-dark dark:text-brand-cream">
                   Make this challenge story public
                 </span>
               </label>
               {editData.is_public && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">
                       Public Title (optional, defaults to book title)
                     </label>
                     <input
                       type="text"
                       value={editData.public_title || ''}
                       onChange={(e) => setEditData({ ...editData, public_title: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">
                       Public Summary
                     </label>
                     <textarea
                       rows={2}
                       value={editData.public_summary || ''}
                       onChange={(e) => setEditData({ ...editData, public_summary: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">
                       Lessons Learned
                     </label>
                     <textarea
                       rows={2}
                       value={editData.lessons_learned || ''}
                       onChange={(e) => setEditData({ ...editData, lessons_learned: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
                     />
                   </div>
                 </div>
@@ -698,23 +698,23 @@ function ChallengeDetailModal({
           )}
 
           {/* Notes Section */}
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-4">
+            <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
               <MessageSquare className="w-4 h-4" />
               Notes & Timeline
             </h3>
             <div className="space-y-3 mb-4">
               {challenge.notes && challenge.notes.length > 0 ? (
                 challenge.notes.map((note) => (
-                  <div key={note.id} className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-3">
-                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">{note.note}</p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                  <div key={note.id} className="bg-brand-cream dark:bg-earth-700 rounded-lg p-3">
+                    <p className="text-sm text-brand-dark dark:text-brand-cream">{note.note}</p>
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                       {new Date(note.created_at).toLocaleString()}
                     </p>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">No notes yet.</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">No notes yet.</p>
               )}
             </div>
             <div className="flex gap-2">
@@ -723,12 +723,12 @@ function ChallengeDetailModal({
                 value={newNote}
                 onChange={(e) => setNewNote(e.target.value)}
                 placeholder="Add a note..."
-                className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="flex-1 px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               />
               <button
                 onClick={() => newNote && onAddNote(newNote)}
                 disabled={!newNote || isAddingNote}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
               >
                 {isAddingNote ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : 'Add'}
               </button>
@@ -736,10 +736,10 @@ function ChallengeDetailModal({
           </div>
         </div>
 
-        <div className="p-6 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+        <div className="p-6 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+            className="px-4 py-2 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
           >
             Close
           </button>
@@ -747,7 +747,7 @@ function ChallengeDetailModal({
             <button
               onClick={handleSave}
               disabled={isUpdating}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 flex items-center gap-2"
             >
               {isUpdating && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Save Changes

@@ -139,11 +139,11 @@ export const GradualInboxReturn: React.FC<Props> = ({ returnDate, vacationDays }
 
         {selectedPhase === 2 && (
           <div className="space-y-3">
-            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border-l-4 border-lsc-orange/50 rounded">
+            <div className="p-3 bg-earth-50 dark:bg-earth-800/20 border-l-4 border-brand-accent/50 rounded">
               <p className="font-medium text-earth-900 dark:text-earth-200 flex items-center gap-2 mb-1">
                 <CheckCircle className="w-4 h-4" /> Important Project Updates
               </p>
-              <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{'Project status changes, milestone completions, deadline changes'}</p>
+              <p className="text-sm text-brand-accent dark:text-brand-accent-light">{'Project status changes, milestone completions, deadline changes'}</p>
             </div>
             <div className="p-3 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded">
               <p className="font-medium text-purple-900 dark:text-purple-100 flex items-center gap-2 mb-1">

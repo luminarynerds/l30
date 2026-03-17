@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Board Governance Seeder for Bébé Memorial Library
+Board Governance Seeder for the library system
 
 Seeds comprehensive board governance data:
 - Meeting minutes for past meetings
@@ -25,6 +25,10 @@ from sqlalchemy.orm import sessionmaker
 
 backend_path = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_path))
+
+from app.core.config import get_settings
+
+settings = get_settings()
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
@@ -897,10 +901,10 @@ async def seed_strategic_plan(session, user_id):
         """),
         {
             "title": "Building Tomorrow's Library: Strategic Plan 2025-2028",
-            "description": "A comprehensive four-year strategic plan focused on expanding community access, embracing technology, and strengthening the library as a community hub for Bébé Memorial.",
+            "description": f"A comprehensive four-year strategic plan focused on expanding community access, embracing technology, and strengthening the library as a community hub for {settings.library_full_name}.",
             "period_start": datetime(2025, 1, 1, tzinfo=timezone.utc),
             "period_end": datetime(2028, 12, 31, tzinfo=timezone.utc),
-            "mission": "The Bébé Memorial Library connects our community with the knowledge, resources, and programs they need to learn, grow, and thrive.",
+            "mission": f"The {settings.library_full_name} connects our community with the knowledge, resources, and programs they need to learn, grow, and thrive.",
             "vision": "A vibrant, inclusive library that serves as the heart of our community - where everyone can discover, create, and connect.",
             "values": json.dumps([
                 "Equitable Access",
@@ -912,7 +916,7 @@ async def seed_strategic_plan(session, user_id):
             ]),
             "last_reviewed": NOW - timedelta(days=30),
             "next_review": NOW + timedelta(days=60),
-            "story_intro": "Since 1952, the Bébé Memorial Library has been at the heart of our community. From our humble beginnings in a single room at Town Hall to our current three-branch system, we've grown alongside the people we serve. Our strategic plan charts the course for the next chapter of that story.",
+            "story_intro": f"Since 1952, the {settings.library_full_name} has been at the heart of our community. From our humble beginnings in a single room at Town Hall to our current three-branch system, we've grown alongside the people we serve. Our strategic plan charts the course for the next chapter of that story.",
             "history_timeline": json.dumps([
                 {"year": 1952, "title": "Library Founded", "description": "Established with a collection of 500 donated books in a room at Town Hall."},
                 {"year": 1968, "title": "First Permanent Building", "description": "Main Branch opened on Main Street with 5,000 square feet of space."},
@@ -1148,7 +1152,7 @@ async def seed_strategic_plan(session, user_id):
         {
             "goal_index": 3,
             "title": "School District Partnership Signed",
-            "description": "Formal partnership agreement signed with Bébé Memorial School District.",
+            "description": f"Formal partnership agreement signed with {settings.library_city} School District.",
             "achieved_date": datetime(2025, 5, 15, tzinfo=timezone.utc),
             "celebration_text": "Stronger together! Our schools and library are officially partners.",
             "impact_story": "The partnership includes shared programming, school library card program for all students, and coordinated summer learning initiatives.",

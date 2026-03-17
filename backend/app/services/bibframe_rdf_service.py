@@ -19,6 +19,7 @@ import logging
 from datetime import datetime
 from typing import Any, Optional
 
+from ..core.config import get_settings
 from ..models.bibframe import (
     AuthorityLink,
     AuthoritySource,
@@ -659,7 +660,7 @@ class BibframeRdfService:
         # Location / holding
         held_by = {
             "@type": "bf:Agent",
-            "rdfs:label": "Bébé Memorial Public Library"
+            "rdfs:label": get_settings().library_full_name
         }
         if item.library_branch:
             held_by["bf:place"] = {"rdfs:label": item.library_branch}

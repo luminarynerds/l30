@@ -73,7 +73,7 @@ export default function LibraryStatusBanner({
   return (
     <div
       className={clsx(
-        'bg-lsc-cream/95 dark:bg-earth-900/95 border-b border-lsc-border dark:border-earth-700',
+        'bg-brand-cream/95 dark:bg-earth-900/95 border-b border-brand-border dark:border-earth-700',
         className
       )}
     >
@@ -101,7 +101,7 @@ export default function LibraryStatusBanner({
               </span>
             </div>
             {/* Hours - show compact on mobile, full on desktop */}
-            <div className="flex items-center gap-1.5 text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="flex items-center gap-1.5 text-brand-dark/70 dark:text-brand-cream/70">
               <Clock aria-hidden="true" className="w-3.5 h-3.5 hidden sm:block" />
               <span className="text-xs sm:text-sm">
                 <span className="hidden sm:inline">{t('dates.today')}: </span>
@@ -112,7 +112,7 @@ export default function LibraryStatusBanner({
 
           {/* Announcement slot */}
           {announcement && (
-            <div className="flex items-center gap-1.5 text-lsc-orange dark:text-lsc-orange-light">
+            <div className="flex items-center gap-1.5 text-brand-accent dark:text-brand-accent-light">
               <AlertCircle aria-hidden="true" className="w-3.5 h-3.5 flex-shrink-0" />
               <span className="truncate max-w-[120px] sm:max-w-xs text-xs sm:text-sm">{announcement}</span>
             </div>

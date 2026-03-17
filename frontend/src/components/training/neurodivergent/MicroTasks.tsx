@@ -22,20 +22,20 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
   const progress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 border border-earth-300 dark:border-earth-700 rounded-xl p-4 mb-6">
+    <div className="bg-brand-white dark:bg-earth-800 border border-earth-300 dark:border-earth-700 rounded-xl p-4 mb-6">
       <div className="flex items-center justify-between mb-3">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Your Progress</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Your Progress</h3>
         {showProgress && (
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
             {completedCount} of {totalCount} steps
           </span>
         )}
       </div>
 
       {showProgress && (
-        <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2 mb-4">
+        <div className="w-full bg-brand-cream dark:bg-brand-surface rounded-full h-2 mb-4">
           <div
-            className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
+            className="bg-brand-accent h-2 rounded-full transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -46,7 +46,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
           <li
             key={task.id}
             className={`flex items-start gap-3 p-2 rounded-xl ${
-              task.completed ? 'bg-lsc-cream dark:bg-lsc-brown/30' : 'bg-white dark:bg-lsc-brown'
+              task.completed ? 'bg-brand-cream dark:bg-brand-surface/30' : 'bg-white dark:bg-brand-surface'
             }`}
           >
             <button
@@ -55,12 +55,12 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
               aria-label={task.completed ? 'Completed' : 'Mark as complete'}
             >
               {task.completed ? (
-                <CheckCircle2 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <CheckCircle2 className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
               ) : (
-                <Circle aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors" />
+                <Circle aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent transition-colors" />
               )}
             </button>
-            <span className={`flex-1 ${task.completed ? 'text-lsc-orange dark:text-lsc-cream/70 line-through' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+            <span className={`flex-1 ${task.completed ? 'text-brand-accent dark:text-brand-cream/70 line-through' : 'text-brand-dark dark:text-brand-cream'}`}>
               {task.label}
             </span>
           </li>
@@ -68,7 +68,7 @@ export function MicroTasks({ tasks, onTaskComplete, showProgress = true }: Micro
       </ul>
 
       {completedCount === totalCount && totalCount > 0 && (
-        <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/40 border border-earth-300 dark:border-earth-700 rounded-xl text-lsc-dark dark:text-earth-300 text-sm">
+        <div className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/40 border border-earth-300 dark:border-earth-700 rounded-xl text-brand-dark dark:text-earth-300 text-sm">
           Great job! You've completed all the steps!
         </div>
       )}

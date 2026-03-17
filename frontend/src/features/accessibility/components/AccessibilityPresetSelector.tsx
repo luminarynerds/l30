@@ -45,7 +45,7 @@ const COLOR_MAP: Record<string, { bg: string; border: string; text: string }> = 
   blue: {
     bg: 'bg-earth-50 dark:bg-earth-800/20',
     border: 'border-earth-200 dark:border-earth-700',
-    text: 'text-lsc-orange dark:text-lsc-orange-light',
+    text: 'text-brand-accent dark:text-brand-accent-light',
   },
   green: {
     bg: 'bg-green-50 dark:bg-green-900/20',

@@ -102,10 +102,10 @@ export function GuidanceComponentsExample(): React.ReactElement {
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Page title and introduction */}
       <section>
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+        <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
           Remove Your Data from Search Engines
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80">
           This guide walks you through removing your personal information like your phone number
           and address from major search engines. Follow each workflow step-by-step.
         </p>
@@ -170,7 +170,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
 
       {/* Tips section with contextual help */}
       <section className="space-y-4">
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           Pro Tips
         </h2>
 
@@ -199,15 +199,15 @@ export function GuidanceComponentsExample(): React.ReactElement {
       </section>
 
       {/* Resources section */}
-      <section className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg p-6 border border-lsc-border dark:border-lsc-brown">
-        <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+      <section className="bg-brand-cream dark:bg-brand-surface/30 rounded-lg p-6 border border-brand-border dark:border-brand-surface">
+        <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-4">
           Additional Resources
         </h2>
         <ul className="space-y-2 text-sm">
           <li>
             <a
               href="https://privacyinternational.org"
-              className="text-lsc-orange hover:text-lsc-orange/90 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
+              className="text-brand-accent hover:text-brand-accent/90 dark:text-brand-accent-light dark:hover:text-brand-accent font-medium"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -217,7 +217,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
           <li>
             <a
               href="https://www.eff.org/deeplinks"
-              className="text-lsc-orange hover:text-lsc-orange/90 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
+              className="text-brand-accent hover:text-brand-accent/90 dark:text-brand-accent-light dark:hover:text-brand-accent font-medium"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -227,7 +227,7 @@ export function GuidanceComponentsExample(): React.ReactElement {
           <li>
             <a
               href="/contact"
-              className="text-lsc-orange hover:text-lsc-orange/90 dark:text-lsc-orange-light dark:hover:text-lsc-orange font-medium"
+              className="text-brand-accent hover:text-brand-accent/90 dark:text-brand-accent-light dark:hover:text-brand-accent font-medium"
             >
               Contact our digital literacy team for personalized help
             </a>

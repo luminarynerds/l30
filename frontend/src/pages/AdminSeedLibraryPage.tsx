@@ -202,11 +202,11 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
   // Check authorization
   if (!isStaff) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-20">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertTriangle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+          <AlertTriangle className="w-16 h-16 text-brand-dark/70 dark:text-brand-cream/80 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Staff-Only Area</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">
             Staff or admin access required
           </p>
         </div>
@@ -226,17 +226,17 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
     <div className="max-w-7xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
           <Leaf className="h-8 w-8 text-green-600" />
           Seed Library Administration
         </h1>
-        <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="mt-2 text-brand-dark/70 dark:text-brand-cream/80">
           Manage cannabis strain catalog, reviews, education, and events.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
+      <div className="border-b border-brand-border dark:border-earth-700 mb-6">
         <nav className="flex gap-4">
           {tabs.map((tab) => (
             <button
@@ -245,7 +245,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
               className={`flex items-center gap-2 px-4 py-3 font-medium text-sm border-b-2 transition-colors ${
                 activeTab === tab.id
                   ? 'border-green-600 text-green-600 dark:text-green-400'
-                  : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                  : 'border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
               }`}
             >
               <tab.icon className="h-4 w-4" />
@@ -336,18 +336,18 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
               Delete Strain?
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               This action cannot be undone. All associated reviews will also be deleted.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 disabled={deleteMutation.isPending}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -426,8 +426,8 @@ function DashboardTab({
 
       {/* Popular Strains */}
       {analytics && analytics.length > 0 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
             <Activity className="h-5 w-5 text-green-600" />
             Most Viewed Strains (Last 30 Days)
           </h3>
@@ -435,17 +435,17 @@ function DashboardTab({
             {analytics.slice(0, 5).map((strain, index) => (
               <div
                 key={strain.strain_id}
-                className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg"
+                className="flex items-center justify-between p-3 bg-brand-cream dark:bg-brand-surface/30 rounded-lg"
               >
                 <div className="flex items-center gap-3">
                   <span className="w-6 h-6 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-sm font-medium flex items-center justify-center">
                     {index + 1}
                   </span>
-                  <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  <span className="font-medium text-brand-dark dark:text-brand-cream">
                     {strain.strain_name}
                   </span>
                 </div>
-                <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="flex items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   <span className="flex items-center gap-1">
                     <Eye className="h-4 w-4" />
                     {strain.view_count}
@@ -468,8 +468,8 @@ function DashboardTab({
       )}
 
       {/* Quick Actions */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6">
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
           Quick Actions
         </h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -506,19 +506,19 @@ function StatCard({ title, value, icon: Icon, color }: StatCardProps): React.Rea
   const colorClasses = {
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-brand-accent dark:text-brand-accent-light',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6">
       <div className="flex items-center gap-4">
         <div className={`p-3 rounded-lg ${colorClasses[color]}`}>
           <Icon className="h-6 w-6" />
         </div>
         <div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{title}</p>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{title}</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{value}</p>
         </div>
       </div>
     </div>
@@ -535,9 +535,9 @@ function QuickActionCard({
   label,
 }: QuickActionCardProps): React.ReactElement {
   return (
-    <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl text-center">
-      <Icon className="h-6 w-6 mx-auto mb-2 text-lsc-dark/70 dark:text-lsc-cream/70" />
-      <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
+    <div className="p-4 bg-brand-cream dark:bg-brand-surface/30 rounded-xl text-center">
+      <Icon className="h-6 w-6 mx-auto mb-2 text-brand-dark/70 dark:text-brand-cream/70" />
+      <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">{label}</span>
     </div>
   )
 }
@@ -582,20 +582,20 @@ function StrainsTab({
       {/* Toolbar */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-brand-dark/50 dark:text-brand-cream/70" />
           <input
             type="text"
             placeholder="Search strains..."
             aria-label="Search strains"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+            className="w-full pl-10 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
           />
         </div>
         <select
           value={strainTypeFilter}
           onChange={(e) => setStrainTypeFilter(e.target.value as StrainType | '')}
-          className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+          className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
         >
           <option value="">All Types</option>
           {STRAIN_TYPES.map((type) => (
@@ -619,44 +619,44 @@ function StrainsTab({
           <RefreshCw className="h-8 w-8 text-green-600 motion-safe:animate-spin" />
         </div>
       ) : (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
           <table className="w-full">
-            <thead className="bg-lsc-cream dark:bg-lsc-brown">
+            <thead className="bg-brand-cream dark:bg-brand-surface">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                   Strain
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                   Type
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                   THC/CBD
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                   Rating
                 </th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                   Status
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                <th className="px-4 py-3 text-right text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+            <tbody className="divide-y divide-brand-border dark:divide-earth-700">
               {strains.map((strain) => (
                 <tr
                   key={strain.id}
-                  className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors"
+                  className="hover:bg-brand-cream dark:hover:bg-brand-surface/30 transition-colors"
                 >
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
                       <Leaf className="h-5 w-5 text-green-600" />
                       <div>
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream">
                           {strain.name}
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 line-clamp-1">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 line-clamp-1">
                           {strain.short_description || 'No description'}
                         </p>
                       </div>
@@ -671,12 +671,12 @@ function StrainsTab({
                       {strain.strain_type}
                     </span>
                   </td>
-                  <td className="px-4 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                  <td className="px-4 py-4 text-sm text-brand-dark dark:text-brand-cream">
                     <div>
                       THC: {strain.thc_min ?? 0}-{strain.thc_max ?? 0}%
                     </div>
                     {(strain.cbd_max ?? 0) > 0 && (
-                      <div className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <div className="text-brand-dark/70 dark:text-brand-cream/70">
                         CBD: {strain.cbd_min ?? 0}-{strain.cbd_max ?? 0}%
                       </div>
                     )}
@@ -685,15 +685,15 @@ function StrainsTab({
                     {strain.avg_rating ? (
                       <div className="flex items-center gap-1">
                         <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                        <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                           {strain.avg_rating.toFixed(1)}
                         </span>
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           ({strain.review_count})
                         </span>
                       </div>
                     ) : (
-                      <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/50 dark:text-brand-cream/70">
                         No reviews
                       </span>
                     )}
@@ -707,7 +707,7 @@ function StrainsTab({
                             : 'bg-yellow-500'
                         }`}
                       />
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {strain.is_verified ? 'Verified' : 'Pending'}
                       </span>
                     </div>
@@ -725,7 +725,7 @@ function StrainsTab({
                       )}
                       <button
                         onClick={() => onEdit(strain.id)}
-                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                        className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                         title="Edit"
                       >
                         <Edit className="h-4 w-4" />
@@ -747,7 +747,7 @@ function StrainsTab({
           </table>
 
           {strains.length === 0 && (
-            <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
               <Leaf className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p>No strains found.</p>
             </div>
@@ -787,12 +787,12 @@ function ModerationTab({
   return (
     <div className="space-y-4">
       {queue.length === 0 ? (
-        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+        <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
           <Shield className="h-12 w-12 mx-auto mb-4 text-green-600 opacity-50" />
-          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+          <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream">
             All caught up!
           </h3>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-2">
             No items pending moderation.
           </p>
         </div>
@@ -801,12 +801,12 @@ function ModerationTab({
           {queue.map((item) => (
             <div
               key={item.id}
-              className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4"
+              className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-4"
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light capitalize">
+                    <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light capitalize">
                       {item.content_type}
                     </span>
                     {item.flag_count > 0 && (
@@ -814,15 +814,15 @@ function ModerationTab({
                         {item.flag_count} flag{item.flag_count > 1 ? 's' : ''}
                       </span>
                     )}
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       by {item.author_name || 'Anonymous'}
                     </span>
                   </div>
-                  <p className="text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-brand-dark dark:text-brand-cream">
                     {item.content_preview || 'No preview available'}
                   </p>
                   {item.flag_reasons.length > 0 && (
-                    <div className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <div className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       <strong>Flag reasons:</strong> {item.flag_reasons.join(', ')}
                     </div>
                   )}
@@ -847,12 +847,12 @@ function ModerationTab({
 
               {/* Reject reason form */}
               {rejectingId === item.content_id && (
-                <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <div className="mt-4 pt-4 border-t border-brand-border dark:border-earth-700">
                   <textarea
                     placeholder={t('admin.adminSeedLibrary.reasonForRejectionOptional')}
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
-                    className="w-full p-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none"
+                    className="w-full p-3 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream resize-none"
                     rows={2}
                   />
                   <div className="flex justify-end gap-2 mt-2">
@@ -861,7 +861,7 @@ function ModerationTab({
                         setRejectingId(null)
                         setRejectReason('')
                       }}
-                      className="px-3 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                      className="px-3 py-1 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                     >
                       Cancel
                     </button>
@@ -915,7 +915,7 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
         {resources.map((resource) => (
           <div
             key={resource.id}
-            className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4"
+            className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-4"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
@@ -927,11 +927,11 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
                   )}
                 </div>
                 <div>
-                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-medium text-brand-dark dark:text-brand-cream">
                     {resource.title}
                   </h3>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light capitalize">
+                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light capitalize">
                       {resource.topic.replace('_', ' ')}
                     </span>
                     <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-900/30 text-earth-700 dark:text-earth-300 capitalize">
@@ -944,7 +944,7 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
                     )}
                   </div>
                   {resource.summary && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 line-clamp-2">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-2 line-clamp-2">
                       {resource.summary}
                     </p>
                   )}
@@ -956,7 +956,7 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
                     resource.is_published ? 'bg-green-500' : 'bg-yellow-500'
                   }`}
                 />
-                <button className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors">
+                <button className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors">
                   <Edit className="h-4 w-4" />
                 </button>
               </div>
@@ -966,9 +966,9 @@ function EducationTab({ resources, isLoading }: EducationTabProps): React.ReactE
       </div>
 
       {resources.length === 0 && (
-        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+        <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
           <BookOpen className="h-12 w-12 mx-auto mb-4 text-green-600 opacity-50" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             No educational resources found.
           </p>
         </div>
@@ -1006,7 +1006,7 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
         {events.map((event) => (
           <div
             key={event.id}
-            className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4"
+            className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-4"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
@@ -1014,10 +1014,10 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
                   <Calendar className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                 </div>
                 <div>
-                  <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-medium text-brand-dark dark:text-brand-cream">
                     {event.title}
                   </h3>
-                  <div className="flex items-center gap-2 mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-2 mt-1 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     <span>{new Date(event.start_time).toLocaleDateString()}</span>
                     <span>-</span>
                     <span>
@@ -1027,14 +1027,14 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
                       })}
                     </span>
                     {event.is_virtual && (
-                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light">
                         Virtual
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2 mt-2">
-                    <Users className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <Users className="h-4 w-4 text-brand-dark/50 dark:text-brand-cream/70" />
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {event.registration_count} registered
                       {event.max_attendees && ` / ${event.max_attendees} max`}
                     </span>
@@ -1051,7 +1051,7 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
                       : 'bg-yellow-500'
                   }`}
                 />
-                <button className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors">
+                <button className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors">
                   <Edit className="h-4 w-4" />
                 </button>
               </div>
@@ -1061,9 +1061,9 @@ function EventsTab({ events, isLoading }: EventsTabProps): React.ReactElement {
       </div>
 
       {events.length === 0 && (
-        <div className="text-center py-12 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+        <div className="text-center py-12 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
           <Calendar className="h-12 w-12 mx-auto mb-4 text-green-600 opacity-50" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No events scheduled.</p>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">No events scheduled.</p>
         </div>
       )}
     </div>
@@ -1112,9 +1112,9 @@ function StrainFormModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full my-8">
-        <div className="p-6 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full my-8">
+        <div className="p-6 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
             <Leaf className="h-5 w-5 text-green-600" />
             {strain ? 'Edit Strain' : 'Add New Strain'}
           </h2>
@@ -1124,7 +1124,7 @@ function StrainFormModal({
           {/* Basic Info */}
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Strain Name *
               </label>
               <input
@@ -1132,11 +1132,11 @@ function StrainFormModal({
                 required
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Strain Type *
               </label>
               <select
@@ -1144,7 +1144,7 @@ function StrainFormModal({
                 onChange={(e) =>
                   setFormData({ ...formData, strain_type: e.target.value as StrainType })
                 }
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               >
                 {STRAIN_TYPES.map((type) => (
                   <option key={type.value} value={type.value}>
@@ -1157,12 +1157,12 @@ function StrainFormModal({
 
           {/* Cannabinoid Content */}
           <div>
-            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Cannabinoid Content
             </h3>
             <div className="grid gap-4 md:grid-cols-4">
               <div>
-                <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label className="block text-xs text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   THC Min %
                 </label>
                 <input
@@ -1177,11 +1177,11 @@ function StrainFormModal({
                       thc_min: e.target.value ? parseFloat(e.target.value) : null,
                     })
                   }
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div>
-                <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label className="block text-xs text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   THC Max %
                 </label>
                 <input
@@ -1196,11 +1196,11 @@ function StrainFormModal({
                       thc_max: e.target.value ? parseFloat(e.target.value) : null,
                     })
                   }
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div>
-                <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label className="block text-xs text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   CBD Min %
                 </label>
                 <input
@@ -1215,11 +1215,11 @@ function StrainFormModal({
                       cbd_min: e.target.value ? parseFloat(e.target.value) : null,
                     })
                   }
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div>
-                <label className="block text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label className="block text-xs text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   CBD Max %
                 </label>
                 <input
@@ -1234,7 +1234,7 @@ function StrainFormModal({
                       cbd_max: e.target.value ? parseFloat(e.target.value) : null,
                     })
                   }
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                 />
               </div>
             </div>
@@ -1242,7 +1242,7 @@ function StrainFormModal({
 
           {/* Descriptions */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Short Description
             </label>
             <input
@@ -1251,12 +1251,12 @@ function StrainFormModal({
               value={formData.short_description ?? ''}
               onChange={(e) => setFormData({ ...formData, short_description: e.target.value })}
               placeholder={t('admin.adminSeedLibrary.briefDescriptionForListViews')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Full Description
             </label>
             <textarea
@@ -1264,32 +1264,32 @@ function StrainFormModal({
               value={formData.description ?? ''}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
               placeholder={t('admin.adminSeedLibrary.detailedDescriptionIncludingEffectsTaste')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream resize-none"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream resize-none"
             />
           </div>
 
           {/* Genetics */}
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Breeder
               </label>
               <input
                 type="text"
                 value={formData.breeder ?? ''}
                 onChange={(e) => setFormData({ ...formData, breeder: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Origin
               </label>
               <input
                 type="text"
                 value={formData.origin ?? ''}
                 onChange={(e) => setFormData({ ...formData, origin: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               />
             </div>
           </div>
@@ -1297,7 +1297,7 @@ function StrainFormModal({
           {/* Cultivation */}
           <div className="grid gap-4 md:grid-cols-3">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Grow Difficulty
               </label>
               <select
@@ -1308,7 +1308,7 @@ function StrainFormModal({
                     grow_difficulty: e.target.value as any || null,
                   })
                 }
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               >
                 <option value="">Not specified</option>
                 <option value="easy">Easy</option>
@@ -1318,7 +1318,7 @@ function StrainFormModal({
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Flowering Min (days)
               </label>
               <input
@@ -1331,11 +1331,11 @@ function StrainFormModal({
                     flowering_time_min: e.target.value ? parseInt(e.target.value) : null,
                   })
                 }
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Flowering Max (days)
               </label>
               <input
@@ -1348,7 +1348,7 @@ function StrainFormModal({
                     flowering_time_max: e.target.value ? parseInt(e.target.value) : null,
                   })
                 }
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               />
             </div>
           </div>
@@ -1360,23 +1360,23 @@ function StrainFormModal({
               id="is_published"
               checked={formData.is_published}
               onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
-              className="rounded border-lsc-border dark:border-earth-700 text-green-600 focus:ring-green-500"
+              className="rounded border-brand-border dark:border-earth-700 text-green-600 focus:ring-green-500"
             />
             <label
               htmlFor="is_published"
-              className="text-sm text-lsc-dark dark:text-lsc-cream"
+              className="text-sm text-brand-dark dark:text-brand-cream"
             >
               Publish strain (make visible to patrons)
             </label>
           </div>
         </form>
 
-        <div className="p-6 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+        <div className="p-6 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+            className="px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
           >
             Cancel
           </button>

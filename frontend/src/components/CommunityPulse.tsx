@@ -237,7 +237,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
     return (
       <section aria-label={t('home.communityPulse.label') ?? 'Community Pulse'}>
         <div className="flex items-baseline justify-between mb-6">
-          <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-xl md:text-2xl text-brand-dark dark:text-brand-cream">
             {t('home.communityPulse.title') ?? 'Community Pulse'}
           </h2>
         </div>
@@ -258,7 +258,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
           <p className="font-mono text-xs tracking-[0.15em] uppercase text-earth-500 mb-2">
             {t('home.communityPulse.label') ?? 'Right now'}
           </p>
-          <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif text-2xl md:text-3xl text-brand-dark dark:text-brand-cream">
             {t('home.communityPulse.title') ?? 'Community Pulse'}
           </h2>
         </div>
@@ -269,8 +269,8 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
               {t('home.hours.openNow') ?? 'Open now'}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 text-sm text-sage-600 dark:text-lsc-orange">
-              <span className="w-2 h-2 rounded-full bg-lsc-orange" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 text-sm text-sage-600 dark:text-brand-accent">
+              <span className="w-2 h-2 rounded-full bg-brand-accent" aria-hidden="true" />
               {t('home.hours.closed') ?? 'Closed'}
             </span>
           )}
@@ -287,7 +287,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
           className="md:col-span-4 relative rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-8 overflow-hidden group"
         >
           <div className="relative z-10">
-            <div className="font-serif text-5xl md:text-7xl lg:text-8xl text-sage-600 dark:text-lsc-orange tabular-nums leading-none" aria-live="polite">
+            <div className="font-serif text-5xl md:text-7xl lg:text-8xl text-sage-600 dark:text-brand-accent tabular-nums leading-none" aria-live="polite">
               {displayValue.toLocaleString()}
             </div>
             <p className="mt-4 text-sm text-earth-600 dark:text-earth-400">
@@ -295,7 +295,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
             </p>
           </div>
           {/* Subtle decorative gradient */}
-          <div className="absolute -bottom-12 -right-12 w-40 h-40 bg-lsc-orange/5 rounded-full blur-3xl" aria-hidden="true" />
+          <div className="absolute -bottom-12 -right-12 w-40 h-40 bg-brand-accent/5 rounded-full blur-3xl" aria-hidden="true" />
         </div>
 
         {/* Right column — stacked info */}
@@ -303,19 +303,19 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
 
           {/* Next event */}
           {nextEvent && countdown ? (
-            <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6 hover:border-lsc-orange/30 transition-all duration-300">
+            <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6 hover:border-brand-accent/30 transition-all duration-300">
               <div className="flex items-center gap-2 mb-3">
-                <Calendar className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+                <Calendar className="w-4 h-4 text-sage-600 dark:text-brand-accent" aria-hidden="true" />
                 <span className="font-mono text-xs tracking-wider uppercase text-earth-500">
                   {t('home.featured.comingUp') ?? 'Coming up'}
                 </span>
               </div>
-              <p className="font-serif text-lg text-lsc-dark dark:text-lsc-cream">{nextEvent.title}</p>
+              <p className="font-serif text-lg text-brand-dark dark:text-brand-cream">{nextEvent.title}</p>
               <p className="text-sm text-earth-600 dark:text-earth-400 mt-1.5">{countdown}</p>
               {nextEvent.location && (
                 <p className="text-xs text-earth-500 mt-0.5">{nextEvent.location}</p>
               )}
-              <Link to="/events" className="inline-flex items-center gap-1.5 mt-4 text-sm text-sage-600 dark:text-lsc-orange hover:text-sage-600 dark:text-lsc-orange-light transition-colors duration-300">
+              <Link to="/events" className="inline-flex items-center gap-1.5 mt-4 text-sm text-sage-600 dark:text-brand-accent hover:text-sage-600 dark:text-brand-accent-light transition-colors duration-300">
                 {t('home.communityPulse.viewEvents') ?? 'View all events'}
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
@@ -323,11 +323,11 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
           ) : (
             <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6">
               <div className="flex items-center gap-2 mb-3">
-                <Calendar className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+                <Calendar className="w-4 h-4 text-sage-600 dark:text-brand-accent" aria-hidden="true" />
                 <span className="font-mono text-xs tracking-wider uppercase text-earth-500">Events</span>
               </div>
-              <p className="font-serif text-lg text-lsc-dark dark:text-lsc-cream">{t('home.communityPulse.noUpcoming') ?? 'Check our calendar'}</p>
-              <Link to="/events" className="inline-flex items-center gap-1.5 mt-4 text-sm text-sage-600 dark:text-lsc-orange hover:text-sage-600 dark:text-lsc-orange-light transition-colors duration-300">
+              <p className="font-serif text-lg text-brand-dark dark:text-brand-cream">{t('home.communityPulse.noUpcoming') ?? 'Check our calendar'}</p>
+              <Link to="/events" className="inline-flex items-center gap-1.5 mt-4 text-sm text-sage-600 dark:text-brand-accent hover:text-sage-600 dark:text-brand-accent-light transition-colors duration-300">
                 {t('home.communityPulse.viewEvents') ?? 'View all events'}
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
@@ -335,20 +335,20 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
           )}
 
           {/* Popular this week */}
-          <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6 hover:border-lsc-orange/30 transition-all duration-300">
+          <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6 hover:border-brand-accent/30 transition-all duration-300">
             <div className="flex items-center gap-2 mb-3">
-              <BookOpen className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+              <BookOpen className="w-4 h-4 text-sage-600 dark:text-brand-accent" aria-hidden="true" />
               <span className="font-mono text-xs tracking-wider uppercase text-earth-500">
                 {t('home.communityPulse.popularThisWeek') ?? 'Popular this week'}
               </span>
             </div>
             <Link to={`/catalog/${stats.popular_item.id}`} className="block group">
-              <p className="font-serif text-lg text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:text-lsc-orange transition-colors duration-300">
+              <p className="font-serif text-lg text-brand-dark dark:text-brand-cream group-hover:text-sage-600 dark:text-brand-accent transition-colors duration-300">
                 {stats.popular_item.title}
               </p>
               <p className="text-sm text-earth-600 dark:text-earth-400 mt-1">{stats.popular_item.author}</p>
             </Link>
-            <span className="inline-block mt-3 text-xs font-medium text-sage-600 dark:text-lsc-orange/80 bg-lsc-orange/10 px-2.5 py-1 rounded-lg">
+            <span className="inline-block mt-3 text-xs font-medium text-sage-600 dark:text-brand-accent/80 bg-brand-accent/10 px-2.5 py-1 rounded-lg">
               {stats.popular_item.holds} {t('home.communityPulse.holds') ?? 'holds'}
             </span>
           </div>
@@ -357,16 +357,16 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
           <div className="sm:col-span-2 rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
+                <Trophy className="w-4 h-4 text-sage-600 dark:text-brand-accent" aria-hidden="true" />
                 <span className="font-mono text-xs tracking-wider uppercase text-earth-500">
                   {t('home.communityPulse.readingChallenge') ?? 'Reading Challenge'}
                 </span>
               </div>
-              <span className="font-mono text-sm font-medium text-sage-600 dark:text-lsc-orange">{pct}%</span>
+              <span className="font-mono text-sm font-medium text-sage-600 dark:text-brand-accent">{pct}%</span>
             </div>
             <div className="w-full h-2 bg-earth-200 dark:bg-earth-700/50 rounded-full overflow-hidden" role="progressbar" aria-valuenow={stats.reading_challenge.current} aria-valuemin={0} aria-valuemax={stats.reading_challenge.goal}>
               <div
-                className="h-full rounded-full bg-gradient-to-r from-lsc-orange/80 to-forest-500 motion-safe:transition-all motion-safe:duration-700"
+                className="h-full rounded-full bg-gradient-to-r from-brand-accent/80 to-forest-500 motion-safe:transition-all motion-safe:duration-700"
                 style={{ width: `${pct}%` }}
               />
             </div>

@@ -103,7 +103,7 @@ export function ValidatedInput({
     <div className={containerClassName}>
       <label
         htmlFor={id}
-        className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+        className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2"
       >
         {label}
         {required && (
@@ -128,12 +128,12 @@ export function ValidatedInput({
           aria-describedby={describedBy || undefined}
           className={cn(
             'w-full px-4 py-3 text-base border-2 rounded-lg',
-            'bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream',
-            'focus:ring-2 focus:ring-lsc-orange focus:border-transparent',
+            'bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream',
+            'focus:ring-2 focus:ring-brand-accent focus:border-transparent',
             'transition-all duration-200',
             displayError && 'border-red-500 dark:border-red-500 pr-10',
             showSuccess && 'border-green-500 dark:border-green-500 pr-10',
-            !displayError && !showSuccess && 'border-lsc-border dark:border-earth-700',
+            !displayError && !showSuccess && 'border-brand-border dark:border-earth-700',
             disabled && 'opacity-50 cursor-not-allowed',
             isPassword && 'pr-12',
             className
@@ -161,7 +161,7 @@ export function ValidatedInput({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded touch-manipulation focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream rounded touch-manipulation focus:outline-none focus:ring-2 focus:ring-brand-accent"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -181,7 +181,7 @@ export function ValidatedInput({
             'mt-1 text-xs text-right',
             value.length > maxLength * 0.9
               ? 'text-amber-600 dark:text-amber-400 font-medium'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+              : 'text-brand-dark/70 dark:text-brand-cream/70'
           )}
           aria-live="polite"
         >
@@ -206,7 +206,7 @@ export function ValidatedInput({
       {helperText && !displayError && (
         <p
           id={`${id}-helper`}
-          className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70"
+          className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70"
         >
           {helperText}
         </p>

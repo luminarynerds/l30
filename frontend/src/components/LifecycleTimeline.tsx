@@ -67,8 +67,8 @@ const eventTypeLabels: Record<LifecycleEventType, string> = {
 }
 
 const eventTypeColors: Record<LifecycleEventType, string> = {
-  ordered: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
-  received: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
+  ordered: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light',
+  received: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light',
   cataloging_started: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
   cataloged: 'bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300',
   copy_created: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
@@ -80,7 +80,7 @@ const eventTypeColors: Record<LifecycleEventType, string> = {
   hold_filled: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300',
   condition_changed: 'bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100',
   damaged: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
-  repaired: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light',
+  repaired: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light',
   inventoried: 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-800 dark:text-indigo-300',
   missing: 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300',
   found: 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300',
@@ -223,7 +223,7 @@ export function LifecycleTimeline({ events, loading = false }: LifecycleTimeline
                   {hasMetadata && (
                     <button
                       onClick={() => toggleEvent(event.id)}
-                      className="ml-4 text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light dark:hover:text-lsc-orange"
+                      className="ml-4 text-sm text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:text-brand-accent-light dark:hover:text-brand-accent"
                     >
                       {isExpanded ? 'Hide details' : 'Show details'}
                     </button>

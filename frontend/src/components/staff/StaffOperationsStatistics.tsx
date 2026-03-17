@@ -45,15 +45,15 @@ interface StaffOperationsStatisticsProps {
 }
 
 const colorClasses = {
-  orange: "bg-gradient-to-br from-lsc-orange/10 to-lsc-orange/5 border-lsc-orange/20",
+  orange: "bg-gradient-to-br from-brand-accent/10 to-brand-accent/5 border-brand-accent/20",
   blue: "bg-gradient-to-br from-blue-50 to-blue-25 dark:from-blue-900/20 dark:to-blue-800/10 border-earth-200 dark:border-earth-600",
   green: "bg-gradient-to-br from-green-50 to-green-25 dark:from-green-900/20 dark:to-green-800/10 border-green-200 dark:border-green-700",
   red: "bg-gradient-to-br from-red-50 to-red-25 dark:from-red-900/20 dark:to-red-800/10 border-red-200 dark:border-red-700",
 }
 
 const textColors = {
-  orange: "text-lsc-orange",
-  blue: "text-lsc-orange dark:text-lsc-orange-light",
+  orange: "text-brand-accent",
+  blue: "text-brand-accent dark:text-brand-accent-light",
   green: "text-green-700 dark:text-green-400",
   red: "text-red-700 dark:text-red-400",
 }
@@ -121,7 +121,7 @@ export default function StaffOperationsStatistics({
   if (isLoading && !stats) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -187,17 +187,17 @@ export default function StaffOperationsStatistics({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Operations at a Glance
           </h2>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
             Last updated: {lastRefresh.toLocaleTimeString()}
           </p>
         </div>
         <button
           onClick={() => fetchStatistics()}
           disabled={isLoading}
-          className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-lg transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-lg transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           Refresh
@@ -213,7 +213,7 @@ export default function StaffOperationsStatistics({
           >
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                <p className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">
                   {card.title}
                 </p>
                 <p className={`text-3xl font-bold ${textColors[card.color]}`}>
@@ -243,32 +243,32 @@ export default function StaffOperationsStatistics({
       {/* Summary Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Monthly Overview */}
-        <div className="lg:col-span-2 bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="lg:col-span-2 bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
             This Month
           </h3>
           <div className="space-y-4">
-            <div className="flex items-center justify-between py-3 border-b border-lsc-border dark:border-earth-700">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="flex items-center justify-between py-3 border-b border-brand-border dark:border-earth-700">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 Total Checkouts
               </span>
-              <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <span className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {stats.total_checkouts_this_month?.toLocaleString() || '0'}
               </span>
             </div>
-            <div className="flex items-center justify-between py-3 border-b border-lsc-border dark:border-earth-700">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="flex items-center justify-between py-3 border-b border-brand-border dark:border-earth-700">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 New Registrations
               </span>
-              <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <span className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {stats.new_registrations_this_month}
               </span>
             </div>
             <div className="flex items-center justify-between py-3">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 Currently Checked Out
               </span>
-              <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <span className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {stats.items_checked_out?.toLocaleString() || '0'}
               </span>
             </div>
@@ -276,8 +276,8 @@ export default function StaffOperationsStatistics({
         </div>
 
         {/* Alerts & Actions */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
             Attention Needed
           </h3>

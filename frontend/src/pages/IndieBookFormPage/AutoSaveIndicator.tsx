@@ -43,7 +43,7 @@ export default function AutoSaveIndicator({
 
   if (isSaving) {
     return (
-      <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-brand-dark/70 dark:text-brand-cream/70">
         <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
         <span>{t('indieBookForm.saving')}</span>
       </div>
@@ -64,7 +64,7 @@ export default function AutoSaveIndicator({
   }
 
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+    <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-brand-dark/60 dark:text-brand-cream/70">
       <Cloud className="w-3.5 h-3.5" />
       <span>{t('indieBookForm.autoSaveEnabled')}</span>
     </div>

@@ -25,8 +25,10 @@ from reportlab.platypus import (
 from ..models.board.meeting import BoardMeeting
 from ..models.board.agenda import AgendaItem
 from ..models.board.minutes import BoardMinutes
+from ..core.config import get_settings
 from ..models.board.vote import BoardVote, BoardVoteCast
 
+settings = get_settings()
 
 # Library branding colors (consistent with other PDFs)
 LIBRARY_COLORS = {
@@ -44,12 +46,12 @@ LIBRARY_COLORS = {
 
 # Library configuration
 LIBRARY_CONFIG = {
-    "name": "Bébé Memorial Library",
-    "short_name": "LSCRL",
+    "name": settings.library_full_name,
+    "short_name": settings.library_card_prefix,
     "address": "123 Library Lane",
-    "city_state_zip": "Bébé Memorial, NS 12345",
-    "phone": "(555) 123-4567",
-    "email": "board@library2030.org",
+    "city_state_zip": f"{settings.library_city}, NS 12345",
+    "phone": settings.library_phone,
+    "email": settings.library_email,
     "website": "www.library2030.org",
 }
 

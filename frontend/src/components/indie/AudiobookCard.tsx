@@ -71,9 +71,9 @@ export function AudiobookCard({
   }
 
   return (
-    <div className="bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col">
+    <div className="bg-brand-cream dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow h-full flex flex-col">
       {/* Cover Image */}
-      <div className="relative w-full aspect-square bg-lsc-dark/5 dark:bg-earth-700 overflow-hidden">
+      <div className="relative w-full aspect-square bg-brand-dark/5 dark:bg-earth-700 overflow-hidden">
         {cover_url ? (
           <img
             src={cover_url}
@@ -81,8 +81,8 @@ export function AudiobookCard({
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-orange/20 to-lsc-dark/10 dark:from-lsc-orange/10 dark:to-earth-700">
-            <Music className="w-12 h-12 text-lsc-orange/40" />
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-brand-accent/20 to-brand-dark/10 dark:from-brand-accent/10 dark:to-earth-700">
+            <Music className="w-12 h-12 text-brand-accent/40" />
           </div>
         )}
 
@@ -106,11 +106,11 @@ export function AudiobookCard({
       <div className="p-4 flex-1 flex flex-col space-y-3">
         {/* Title */}
         <div>
-          <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2 hover:line-clamp-none">
+          <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream line-clamp-2 hover:line-clamp-none">
             {title}
           </h3>
           {narrator_name && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
               Narrated by {narrator_name}
             </p>
           )}
@@ -119,14 +119,14 @@ export function AudiobookCard({
         {/* Genre Badge */}
         {genre && (
           <div className="inline-block">
-            <span className="inline-block px-2 py-1 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange text-xs font-medium rounded">
+            <span className="inline-block px-2 py-1 bg-brand-accent/10 dark:bg-brand-accent/20 text-brand-accent text-xs font-medium rounded">
               {genre}
             </span>
           </div>
         )}
 
         {/* Stats Row */}
-        <div className="flex items-center justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 pt-2 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex items-center justify-between text-xs text-brand-dark/70 dark:text-brand-cream/70 pt-2 border-t border-brand-border dark:border-earth-700">
           {/* Duration */}
           {duration_seconds && (
             <div className="flex items-center gap-1">
@@ -140,23 +140,23 @@ export function AudiobookCard({
             {average_rating ? (
               <>
                 <Star className="w-3.5 h-3.5 fill-yellow-500 text-yellow-500" />
-                <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <span className="font-semibold text-brand-dark dark:text-brand-cream">
                   {average_rating.toFixed(1)}
                 </span>
                 {rating_count > 0 && (
-                  <span className="text-lsc-dark/50 dark:text-lsc-cream/70">
+                  <span className="text-brand-dark/50 dark:text-brand-cream/70">
                     ({rating_count})
                   </span>
                 )}
               </>
             ) : (
-              <span className="text-lsc-dark/50 dark:text-lsc-cream/70">No ratings</span>
+              <span className="text-brand-dark/50 dark:text-brand-cream/70">No ratings</span>
             )}
           </div>
         </div>
 
         {/* Availability Info */}
-        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
+        <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 flex items-center gap-1">
           <span>
             {available_copies} of {total_copies} available
           </span>
@@ -169,8 +169,8 @@ export function AudiobookCard({
           variant={isAvailable ? 'default' : 'outline'}
           className={`w-full mt-auto ${
             isAvailable
-              ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
-              : 'border-lsc-orange text-lsc-orange hover:bg-lsc-orange/10'
+              ? 'bg-brand-accent hover:bg-brand-accent/90 text-white'
+              : 'border-brand-accent text-brand-accent hover:bg-brand-accent/10'
           }`}
         >
           {actionLoading ? (

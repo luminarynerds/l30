@@ -69,9 +69,9 @@ const typeLabels: Record<AnnouncementType, string> = {
 const typeColors: Record<AnnouncementType, string> = {
   new_course: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   new_feature: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  content_update: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  content_update: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
   tip: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
-  announcement: 'bg-lsc-orange/10 text-lsc-orange',
+  announcement: 'bg-brand-accent/10 text-brand-accent',
 };
 
 function getDismissedIds(storageKey: string): Set<string> {
@@ -143,12 +143,12 @@ export function WhatsNewBanner({
     const announcement = visibleAnnouncements[0]!;
     return (
       <div
-        className="relative bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-4 border border-lsc-orange/20"
+        className="relative bg-gradient-to-r from-brand-accent/10 to-brand-cream dark:from-brand-accent/20 dark:to-earth-800 rounded-xl p-4 border border-brand-accent/20"
         role="region"
         aria-label={t('components.training.whatsNewBanner.whatSNewInTraining')}
       >
         <div className="flex items-start gap-4">
-          <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-lsc-orange/20 flex items-center justify-center text-lsc-orange">
+          <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-brand-accent/20 flex items-center justify-center text-brand-accent">
             {typeIcons[announcement.type]}
           </div>
           <div className="flex-1 min-w-0">
@@ -157,21 +157,21 @@ export function WhatsNewBanner({
                 {typeLabels[announcement.type]}
               </span>
               {visibleAnnouncements.length > 1 && (
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                   +{visibleAnnouncements.length - 1} more
                 </span>
               )}
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream">
               {announcement.title}
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1 line-clamp-2">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1 line-clamp-2">
               {announcement.description}
             </p>
             {announcement.linkUrl && (
               <Link
                 to={announcement.linkUrl}
-                className="inline-flex items-center gap-1 mt-2 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                className="inline-flex items-center gap-1 mt-2 text-sm text-brand-accent hover:text-brand-accent/80 font-medium"
               >
                 {announcement.linkText || 'Learn more'}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -180,7 +180,7 @@ export function WhatsNewBanner({
           </div>
           <button
             onClick={() => handleDismiss(announcement.id)}
-            className="flex-shrink-0 p-1.5 rounded-lg text-lsc-dark/70 hover:text-lsc-dark hover:bg-lsc-dark/10 dark:text-lsc-cream/70 dark:hover:text-lsc-cream dark:hover:bg-lsc-cream/10 transition-colors"
+            className="flex-shrink-0 p-1.5 rounded-lg text-brand-dark/70 hover:text-brand-dark hover:bg-brand-dark/10 dark:text-brand-cream/70 dark:hover:text-brand-cream dark:hover:bg-brand-cream/10 transition-colors"
             aria-label="Dismiss this announcement"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -193,17 +193,17 @@ export function WhatsNewBanner({
   if (variant === 'list') {
     return (
       <div
-        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden"
+        className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 overflow-hidden"
         role="region"
         aria-label={t('components.training.whatsNewBanner.whatSNewInTraining2')}
       >
-        <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+        <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Bell className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <Bell className="w-5 h-5 text-brand-accent" aria-hidden="true" />
+            <h2 className="font-serif font-bold text-brand-dark dark:text-brand-cream">
               What's New
             </h2>
-            <span className="px-2 py-0.5 bg-lsc-orange/10 text-lsc-orange rounded-full text-xs font-medium">
+            <span className="px-2 py-0.5 bg-brand-accent/10 text-brand-accent rounded-full text-xs font-medium">
               {visibleAnnouncements.length}
             </span>
           </div>
@@ -211,22 +211,22 @@ export function WhatsNewBanner({
             {onViewAll && (
               <button
                 onClick={onViewAll}
-                className="text-sm text-lsc-orange hover:text-lsc-orange/80"
+                className="text-sm text-brand-accent hover:text-brand-accent/80"
               >
                 View All
               </button>
             )}
             <button
               onClick={handleDismissAll}
-              className="text-xs text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
+              className="text-xs text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream"
             >
               Dismiss All
             </button>
           </div>
         </div>
-        <ul className="divide-y divide-lsc-border dark:divide-earth-700">
+        <ul className="divide-y divide-brand-border dark:divide-earth-700">
           {visibleAnnouncements.map((announcement) => (
-            <li key={announcement.id} className="p-4 hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors">
+            <li key={announcement.id} className="p-4 hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors">
               <div className="flex items-start gap-3">
                 <div className={`flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center ${typeColors[announcement.type]}`}>
                   {typeIcons[announcement.type]}
@@ -237,16 +237,16 @@ export function WhatsNewBanner({
                       {typeLabels[announcement.type]}
                     </span>
                   </div>
-                  <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-medium text-sm text-brand-dark dark:text-brand-cream">
                     {announcement.title}
                   </h3>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5 line-clamp-2">
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-0.5 line-clamp-2">
                     {announcement.description}
                   </p>
                   {announcement.linkUrl && (
                     <Link
                       to={announcement.linkUrl}
-                      className="inline-flex items-center gap-1 mt-2 text-xs text-lsc-orange hover:text-lsc-orange/80"
+                      className="inline-flex items-center gap-1 mt-2 text-xs text-brand-accent hover:text-brand-accent/80"
                     >
                       {announcement.linkText || 'View'}
                       <ChevronRight className="w-3 h-3" aria-hidden="true" />
@@ -255,7 +255,7 @@ export function WhatsNewBanner({
                 </div>
                 <button
                   onClick={() => handleDismiss(announcement.id)}
-                  className="flex-shrink-0 p-1 rounded text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
+                  className="flex-shrink-0 p-1 rounded text-brand-dark/40 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream transition-colors"
                   aria-label={`Dismiss ${announcement.title}`}
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
@@ -271,7 +271,7 @@ export function WhatsNewBanner({
   // Card variant - compact expandable card
   return (
     <div
-      className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700"
+      className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700"
       role="region"
       aria-label={t('components.training.whatsNewBanner.whatSNewInTraining3')}
     >
@@ -281,20 +281,20 @@ export function WhatsNewBanner({
         aria-expanded={isExpanded}
       >
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-lsc-orange/10 flex items-center justify-center">
-            <Sparkles className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+          <div className="w-8 h-8 rounded-lg bg-brand-accent/10 flex items-center justify-center">
+            <Sparkles className="w-4 h-4 text-brand-accent" aria-hidden="true" />
           </div>
           <div className="text-left">
-            <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-medium text-sm text-brand-dark dark:text-brand-cream">
               What's New
             </h3>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
               {visibleAnnouncements.length} update{visibleAnnouncements.length !== 1 ? 's' : ''}
             </p>
           </div>
         </div>
         <ChevronRight
-          className={`w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+          className={`w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
           aria-hidden="true"
         />
       </button>
@@ -304,16 +304,16 @@ export function WhatsNewBanner({
           {visibleAnnouncements.map((announcement) => (
             <div
               key={announcement.id}
-              className="flex items-start gap-3 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-lg"
+              className="flex items-start gap-3 p-3 bg-brand-cream/50 dark:bg-brand-surface/20 rounded-lg"
             >
               <div className={`flex-shrink-0 w-6 h-6 rounded flex items-center justify-center ${typeColors[announcement.type]}`}>
                 {typeIcons[announcement.type]}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
+                <h4 className="font-medium text-sm text-brand-dark dark:text-brand-cream">
                   {announcement.title}
                 </h4>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+                <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
                   {announcement.description}
                 </p>
               </div>
@@ -322,7 +322,7 @@ export function WhatsNewBanner({
                   e.stopPropagation();
                   handleDismiss(announcement.id);
                 }}
-                className="flex-shrink-0 p-1 rounded text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
+                className="flex-shrink-0 p-1 rounded text-brand-dark/40 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream"
                 aria-label={`Dismiss ${announcement.title}`}
               >
                 <X className="w-4 h-4" aria-hidden="true" />

@@ -33,12 +33,12 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
           className={`h-4 w-4 ${
             i <= rounded
               ? 'text-yellow-400 fill-yellow-400'
-              : 'text-lsc-dark/30 dark:text-lsc-cream/30'
+              : 'text-brand-dark/30 dark:text-brand-cream/30'
           }`}
           aria-hidden="true"
         />
       ))}
-      <span className="ml-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{rating.toFixed(1)}</span>
+      <span className="ml-1 text-sm text-brand-dark/70 dark:text-brand-cream/70">{rating.toFixed(1)}</span>
     </span>
   )
 }
@@ -54,7 +54,7 @@ export default function FeaturedBookHero({
   return (
     <section
       aria-label={`Featured book: ${book.title} by ${book.author_pen_name}`}
-      className="relative mb-8 overflow-hidden rounded-2xl bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700"
+      className="relative mb-8 overflow-hidden rounded-2xl bg-brand-cream dark:bg-earth-800 border border-brand-border dark:border-earth-700"
     >
       {/* Content */}
       <div className="relative z-10 flex flex-col gap-6 p-6 md:flex-row md:items-center md:gap-8 md:p-8 lg:p-10">
@@ -71,7 +71,7 @@ export default function FeaturedBookHero({
                 }}
               />
             ) : (
-              <BookOpen className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/20" aria-hidden="true" />
+              <BookOpen className="w-12 h-12 text-brand-dark/20 dark:text-brand-cream/20" aria-hidden="true" />
             )}
           </div>
         </div>
@@ -81,14 +81,14 @@ export default function FeaturedBookHero({
           {/* Top row: badges */}
           <div className="flex flex-wrap items-center gap-3">
             {/* Featured badge */}
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-lsc-orange px-3 py-1 text-xs font-bold text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-accent px-3 py-1 text-xs font-bold text-white">
               <Star className="h-3.5 w-3.5" aria-hidden="true" />
               Featured
             </span>
 
             {/* Genre badge */}
             {book.genre && (
-              <span className="rounded-full bg-lsc-dark/10 dark:bg-lsc-cream/10 px-3 py-1 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="rounded-full bg-brand-dark/10 dark:bg-brand-cream/10 px-3 py-1 text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
                 {formatGenre(book.genre)}
               </span>
             )}
@@ -101,7 +101,7 @@ export default function FeaturedBookHero({
 
           {/* Title */}
           <h2
-            className="max-w-2xl cursor-pointer text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream md:text-3xl"
+            className="max-w-2xl cursor-pointer text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream md:text-3xl"
             onClick={() => onBookClick(book.slug)}
             onKeyDown={(e: React.KeyboardEvent) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -116,9 +116,9 @@ export default function FeaturedBookHero({
           </h2>
 
           {/* Author */}
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             by{' '}
-            <span className="font-medium text-lsc-orange hover:underline cursor-pointer">
+            <span className="font-medium text-brand-accent hover:underline cursor-pointer">
               {book.author_pen_name}
             </span>
           </p>
@@ -129,8 +129,8 @@ export default function FeaturedBookHero({
               <StarRating rating={book.average_rating} />
             )}
             {!shouldHideFOMO && book.total_borrows > 0 && (
-              <span className="flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-                <Users className="h-4 w-4 text-lsc-dark/40 dark:text-lsc-cream/40" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-sm text-brand-dark/60 dark:text-brand-cream/60">
+                <Users className="h-4 w-4 text-brand-dark/40 dark:text-brand-cream/40" aria-hidden="true" />
                 {book.total_borrows} reader{book.total_borrows === 1 ? '' : 's'}
               </span>
             )}
@@ -138,7 +138,7 @@ export default function FeaturedBookHero({
 
           {/* Description */}
           {book.description && (
-            <p className="max-w-2xl text-sm leading-relaxed text-lsc-dark/60 dark:text-lsc-cream/60 line-clamp-2">
+            <p className="max-w-2xl text-sm leading-relaxed text-brand-dark/60 dark:text-brand-cream/60 line-clamp-2">
               {book.description}
             </p>
           )}
@@ -149,13 +149,13 @@ export default function FeaturedBookHero({
             {isAvailable ? (
               <button
                 onClick={() => onBookClick(book.slug)}
-                className="inline-flex items-center gap-2 rounded-xl bg-lsc-orange px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-accent/90 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
               >
                 <BookMarked className="h-4 w-4" aria-hidden="true" />
                 Borrow
               </button>
             ) : (
-              <span className="inline-flex items-center gap-2 rounded-xl bg-lsc-dark/10 dark:bg-lsc-cream/10 border-2 border-lsc-dark/20 dark:border-lsc-cream/20 px-5 py-2.5 text-sm font-semibold text-lsc-dark/50 dark:text-lsc-cream/50">
+              <span className="inline-flex items-center gap-2 rounded-xl bg-brand-dark/10 dark:bg-brand-cream/10 border-2 border-brand-dark/20 dark:border-brand-cream/20 px-5 py-2.5 text-sm font-semibold text-brand-dark/50 dark:text-brand-cream/50">
                 Unavailable
               </span>
             )}

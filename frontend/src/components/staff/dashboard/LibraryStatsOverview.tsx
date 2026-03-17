@@ -98,7 +98,7 @@ const LibraryStatsOverview: React.FC = () => {
   if (isLoading && !comparison) {
     return (
       <div className="flex items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="h-8 w-8 animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     );
   }
@@ -108,17 +108,17 @@ const LibraryStatsOverview: React.FC = () => {
       {/* Header with refresh */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             Library Status at a Glance
           </h2>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
             Instant situational awareness for the entire team
           </p>
         </div>
         <button
           onClick={fetchData}
           disabled={isLoading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-lg transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-lg transition-colors disabled:opacity-50"
         >
           <RefreshCw
             className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`}
@@ -129,31 +129,31 @@ const LibraryStatsOverview: React.FC = () => {
       {/* Today's Activity Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Checkouts Comparison */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               Today's Checkouts
             </h3>
-            <BookOpen className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <BookOpen className="h-5 w-5 text-brand-accent dark:text-brand-accent-light" />
           </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
             {comparison?.checkouts_today || 0}
           </p>
           <div className="mt-3 space-y-2 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 Last week:
               </span>
               <span className="font-medium">{comparison?.checkouts_last_week}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 Last year:
               </span>
               <span className="font-medium">{comparison?.checkouts_last_year}</span>
             </div>
-            <div className="flex items-center justify-between pt-2 border-t border-lsc-border dark:border-earth-700">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="flex items-center justify-between pt-2 border-t border-brand-border dark:border-earth-700">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 vs last week:
               </span>
               {formatTrendPercent(comparison?.checkout_trend_percent || 0)}
@@ -162,31 +162,31 @@ const LibraryStatsOverview: React.FC = () => {
         </div>
 
         {/* Returns Comparison */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               Today's Returns
             </h3>
-            <BookOpen className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <BookOpen className="h-5 w-5 text-brand-accent dark:text-brand-accent-light" />
           </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
             {comparison?.returns_today || 0}
           </p>
           <div className="mt-3 space-y-2 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 Last week:
               </span>
               <span className="font-medium">{comparison?.returns_last_week}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 Last year:
               </span>
               <span className="font-medium">{comparison?.returns_last_year}</span>
             </div>
-            <div className="flex items-center justify-between pt-2 border-t border-lsc-border dark:border-earth-700">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="flex items-center justify-between pt-2 border-t border-brand-border dark:border-earth-700">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 vs last week:
               </span>
               {formatTrendPercent(comparison?.return_trend_percent || 0)}
@@ -198,9 +198,9 @@ const LibraryStatsOverview: React.FC = () => {
       {/* Operational Status */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Busiest Hour */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               Busiest Hour
             </h3>
             <Zap
@@ -211,12 +211,12 @@ const LibraryStatsOverview: React.FC = () => {
               }`}
             />
           </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
             {getHourFormat(busiest?.hour || 0)}
           </p>
           <div className="mt-3 space-y-2 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 Activity:
               </span>
               <span className="font-medium">{busiest?.activity_count} events</span>
@@ -235,26 +235,26 @@ const LibraryStatsOverview: React.FC = () => {
         </div>
 
         {/* Active Patrons */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               Active Patrons
             </h3>
             <Users className="h-5 w-5 text-green-600 dark:text-green-400" />
           </div>
-          <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
             {activePatrons?.active_today || 0}
           </p>
           <div className="mt-3 space-y-2 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">
                 This hour:
               </span>
               <span className="font-medium">{activePatrons?.active_this_hour}</span>
             </div>
             {activePatrons?.peak_hour_expected && (
               <div className="flex items-center justify-between">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">
                   Peak hour:
                 </span>
                 <span className="font-medium">
@@ -268,10 +268,10 @@ const LibraryStatsOverview: React.FC = () => {
 
       {/* Trending Now */}
       {trending && trending.items.length > 0 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 shadow-sm border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-4">
-            <TrendingUp className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <TrendingUp className="h-5 w-5 text-brand-accent dark:text-brand-accent-light" />
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               Trending Now (This Week)
             </h3>
           </div>
@@ -279,18 +279,18 @@ const LibraryStatsOverview: React.FC = () => {
             {trending.items.slice(0, 4).map((item) => (
               <div
                 key={item.item_id}
-                className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-lg border border-lsc-orange/20 dark:border-lsc-orange/30"
+                className="p-3 bg-brand-cream dark:bg-brand-surface/30 rounded-lg border border-brand-accent/20 dark:border-brand-accent/30"
               >
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream line-clamp-2">
+                <p className="text-sm font-semibold text-brand-dark dark:text-brand-cream line-clamp-2">
                   {item.title}
                 </p>
                 {item.author && (
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-1">
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1 line-clamp-1">
                     by {item.author}
                   </p>
                 )}
                 <div className="mt-2 flex items-center justify-between text-xs">
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <span className="text-brand-dark/70 dark:text-brand-cream/70">
                     {item.checkout_count_week} checkouts
                   </span>
                   {item.hold_count > 0 && (
@@ -307,7 +307,7 @@ const LibraryStatsOverview: React.FC = () => {
 
       {/* Last Updated */}
       {lastUpdated && (
-        <div className="text-center text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+        <div className="text-center text-xs text-brand-dark/60 dark:text-brand-cream/70">
           Updated {lastUpdated.toLocaleTimeString()}
         </div>
       )}

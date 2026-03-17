@@ -9,6 +9,9 @@ from app.models.circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from app.models.fine import Fine, FineType, FineStatus
 from app.models.event_registration import EventRegistration
 from sqlalchemy import text
+from app.core.config import get_settings
+
+settings = get_settings()
 
 utc = timezone.utc
 def past(days_ago): return datetime.now(utc) - timedelta(days=days_ago, hours=random.randint(0,12))
@@ -17,26 +20,26 @@ def future(days_ahead): return datetime.now(utc) + timedelta(days=days_ahead)
 PATRON_HASH = hash_password("Patron@LSC2026!")
 
 PATRONS = [
-    ("Elena", "Vasquez", "elena.vasquez@littleschitt.com", "PATRON"),
-    ("Marcus", "Chen", "marcus.chen@littleschitt.com", "PATRON"),
-    ("Priya", "Sharma", "priya.sharma@littleschitt.com", "PATRON"),
-    ("Jamal", "Washington", "jamal.washington@littleschitt.com", "PATRON"),
-    ("Sophie", "Dubois", "sophie.dubois@littleschitt.com", "PATRON"),
-    ("Kenji", "Tanaka", "kenji.tanaka@littleschitt.com", "PATRON"),
-    ("Fatima", "Al-Rashid", "fatima.alrashid@littleschitt.com", "PATRON"),
-    ("Liam", "O'Brien", "liam.obrien@littleschitt.com", "PATRON"),
-    ("Anika", "Johansson", "anika.johansson@littleschitt.com", "PATRON"),
-    ("Diego", "Morales", "diego.morales@littleschitt.com", "PATRON"),
-    ("Nadia", "Petrov", "nadia.petrov@littleschitt.com", "PATRON"),
-    ("Owen", "Campbell", "owen.campbell@littleschitt.com", "PATRON"),
-    ("Mei", "Lin", "mei.lin@littleschitt.com", "PATRON"),
-    ("Theo", "Anderson", "theo.anderson@littleschitt.com", "PATRON"),
-    ("Zara", "Okafor", "zara.okafor@littleschitt.com", "PATRON"),
-    ("Riley", "MacPherson", "riley.macpherson@littleschitt.com", "PATRON"),
-    ("Yuki", "Sato", "yuki.sato@littleschitt.com", "CHILD"),
-    ("Finn", "O'Brien", "finn.obrien@littleschitt.com", "CHILD"),
-    ("Amara", "Washington", "amara.washington@littleschitt.com", "CHILD"),
-    ("Noah", "Dubois", "noah.dubois@littleschitt.com", "CHILD"),
+    ("Elena", "Vasquez", f"elena.vasquez@{settings.library_domain}", "PATRON"),
+    ("Marcus", "Chen", f"marcus.chen@{settings.library_domain}", "PATRON"),
+    ("Priya", "Sharma", f"priya.sharma@{settings.library_domain}", "PATRON"),
+    ("Jamal", "Washington", f"jamal.washington@{settings.library_domain}", "PATRON"),
+    ("Sophie", "Dubois", f"sophie.dubois@{settings.library_domain}", "PATRON"),
+    ("Kenji", "Tanaka", f"kenji.tanaka@{settings.library_domain}", "PATRON"),
+    ("Fatima", "Al-Rashid", f"fatima.alrashid@{settings.library_domain}", "PATRON"),
+    ("Liam", "O'Brien", f"liam.obrien@{settings.library_domain}", "PATRON"),
+    ("Anika", "Johansson", f"anika.johansson@{settings.library_domain}", "PATRON"),
+    ("Diego", "Morales", f"diego.morales@{settings.library_domain}", "PATRON"),
+    ("Nadia", "Petrov", f"nadia.petrov@{settings.library_domain}", "PATRON"),
+    ("Owen", "Campbell", f"owen.campbell@{settings.library_domain}", "PATRON"),
+    ("Mei", "Lin", f"mei.lin@{settings.library_domain}", "PATRON"),
+    ("Theo", "Anderson", f"theo.anderson@{settings.library_domain}", "PATRON"),
+    ("Zara", "Okafor", f"zara.okafor@{settings.library_domain}", "PATRON"),
+    ("Riley", "MacPherson", f"riley.macpherson@{settings.library_domain}", "PATRON"),
+    ("Yuki", "Sato", f"yuki.sato@{settings.library_domain}", "CHILD"),
+    ("Finn", "O'Brien", f"finn.obrien@{settings.library_domain}", "CHILD"),
+    ("Amara", "Washington", f"amara.washington@{settings.library_domain}", "CHILD"),
+    ("Noah", "Dubois", f"noah.dubois@{settings.library_domain}", "CHILD"),
 ]
 
 async def seed_patrons():

@@ -9,7 +9,7 @@ function setApiBaseFromUrl(url) {
   return API_BASE;
 }
 /**
- * Service Worker for Little Schitt Creek Regional Library
+ * Service Worker for L30 Library
  *
  * Provides offline capability for the circulation desk with:
  * - Cache-first strategy for static assets
@@ -31,9 +31,9 @@ function setApiBaseFromUrl(url) {
 const CACHE_VERSION = 'v1.2.0';
 
 // Cache names
-const STATIC_CACHE = `lsc-static-${CACHE_VERSION}`;
-const API_CACHE = `lsc-api-${CACHE_VERSION}`;
-const FONT_CACHE = `lsc-fonts-${CACHE_VERSION}`;
+const STATIC_CACHE = `l30-static-${CACHE_VERSION}`;
+const API_CACHE = `l30-api-${CACHE_VERSION}`;
+const FONT_CACHE = `l30-fonts-${CACHE_VERSION}`;
 
 // All cache names for cleanup
 const CACHE_NAMES = [STATIC_CACHE, API_CACHE, FONT_CACHE];
@@ -642,7 +642,7 @@ async function saveOfflineQueue(queue) {
  */
 function openDatabase() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('lsc-service-worker', 1);
+    const request = indexedDB.open('l30-service-worker', 1);
 
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
@@ -817,7 +817,7 @@ function createOfflineFallbackResponse() {
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Offline - Little Schitt Creek Library</title>
+      <title>Offline - L30 Library</title>
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {

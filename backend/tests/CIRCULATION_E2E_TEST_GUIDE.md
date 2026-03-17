@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide documents the comprehensive end-to-end circulation workflow tests for the LSC (Little Schitt Creek Library) system. These tests verify the complete lifecycle of library operations including catalog management, holds, checkouts, renewals, returns, and fine generation.
+This guide documents the comprehensive end-to-end circulation workflow tests for the LSC (your library) system. These tests verify the complete lifecycle of library operations including catalog management, holds, checkouts, renewals, returns, and fine generation.
 
 ## Test Suite Location
 

@@ -66,7 +66,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
   return (
     <div
       ref={cardRef}
-      className={`group relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden border-l-4 ${getCategoryBorderClasses(event.category)}`}
+      className={`group relative bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden border-l-4 ${getCategoryBorderClasses(event.category)}`}
       onClick={onClick}
       onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
       onMouseEnter={handleMouseEnter}
@@ -86,10 +86,10 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                 e.stopPropagation()
                 onToggleBookmark(event.id)
               }}
-              className={`p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+              className={`p-2 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent ${
                 isBookmarked
-                  ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-                  : 'bg-lsc-white/80 dark:bg-earth-800/80 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-orange hover:bg-lsc-white dark:hover:bg-earth-800 opacity-0 group-hover:opacity-100 focus:opacity-100'
+                  ? 'bg-brand-accent/20 text-brand-accent hover:bg-brand-accent/30'
+                  : 'bg-brand-white/80 dark:bg-earth-800/80 text-brand-dark/40 dark:text-brand-cream/70 hover:text-brand-accent hover:bg-brand-white dark:hover:bg-earth-800 opacity-0 group-hover:opacity-100 focus:opacity-100'
               }`}
               aria-label={isBookmarked ? t('events.removeFromSaved', { title: event.title }) : t('events.saveForLater', { title: event.title })}
               aria-pressed={isBookmarked}
@@ -136,18 +136,18 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
             {/* Date badge + Content */}
             <div className="flex gap-4 flex-1 min-w-0">
               <div className="text-center flex-shrink-0">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-lsc-cream dark:bg-earth-700 rounded-xl flex flex-col items-center justify-center">
-                  <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 bg-brand-cream dark:bg-earth-700 rounded-xl flex flex-col items-center justify-center">
+                  <span className="text-xs text-brand-accent dark:text-brand-accent-light font-medium">
                     {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
-                  <span className="text-lg sm:text-xl font-bold text-lsc-orange dark:text-lsc-cream">
+                  <span className="text-lg sm:text-xl font-bold text-brand-accent dark:text-brand-cream">
                     {new Date(event.start_time).getDate()}
                   </span>
                 </div>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-start gap-2">
-                  <h3 className="font-serif font-semibold text-base sm:text-lg text-lsc-dark dark:text-lsc-cream line-clamp-2 min-w-0">
+                  <h3 className="font-serif font-semibold text-base sm:text-lg text-brand-dark dark:text-brand-cream line-clamp-2 min-w-0">
                     {event.title}
                   </h3>
                   {/* New This Week Badge */}
@@ -180,7 +180,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs sm:text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <span className="flex items-center gap-1">
                     <Clock aria-hidden="true" className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                     {formatTime(event.start_time)}
@@ -199,7 +199,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   )}
                 </div>
                 {event.description && (
-                  <p className="text-xs sm:text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                  <p className="text-xs sm:text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2 line-clamp-2">
                     {event.description}
                   </p>
                 )}
@@ -232,7 +232,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                         </span>
                       ))}
                       {event.tags.length > 3 && (
-                        <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                           +{event.tags.length - 3} more
                         </span>
                       )}
@@ -249,7 +249,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                           ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 font-semibold'
                           : capacityInfo.level === 'full'
                           ? 'bg-earth-200 dark:bg-earth-700 text-earth-700 dark:text-earth-300 font-semibold'
-                          : 'bg-lsc-cream dark:bg-earth-700/50 text-lsc-dark/70 dark:text-lsc-cream/80'
+                          : 'bg-brand-cream dark:bg-earth-700/50 text-brand-dark/70 dark:text-brand-cream/80'
                       }`}
                       role="status"
                       aria-live="polite"
@@ -263,7 +263,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   )}
 
                   {!settings.noFOMO && event.registration_count > 0 && (
-                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <span className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                       {t('events.registeredCount', { count: event.registration_count })}
                     </span>
                   )}
@@ -285,8 +285,8 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
                   }}
                   className={`flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 sm:py-2 min-h-[44px] rounded-xl text-sm font-semibold shadow-md hover:shadow-lg active:shadow-sm transition-all touch-manipulation ${
                     isFull
-                      ? 'bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
-                      : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                      ? 'bg-brand-cream hover:bg-brand-border dark:bg-brand-dark/30 dark:hover:bg-brand-dark/50 text-brand-accent dark:text-brand-accent-light border-2 border-brand-accent'
+                      : 'bg-brand-accent hover:bg-brand-accent/90 text-white'
                   }`}
                 >
                   <UserPlus aria-hidden="true" className="w-4 h-4" />
@@ -297,7 +297,7 @@ export default function EventCard({ event, onRegister, onClick, isPast = false, 
             {/* Photos/recap indicator for past events */}
             {isPast && event.image_url && (
               <div className="flex-shrink-0 sm:self-start">
-                <div className="flex items-center gap-2 px-3 py-2 bg-lsc-cream dark:bg-earth-700 rounded-xl text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="flex items-center gap-2 px-3 py-2 bg-brand-cream dark:bg-earth-700 rounded-xl text-xs text-brand-dark/70 dark:text-brand-cream/80">
                   <Image aria-hidden="true" className="w-4 h-4" />
                   {t('events.photosAvailable')}
                 </div>

@@ -1125,7 +1125,7 @@ describe('Catalog Search', () => {
 
       await waitFor(() => {
         expect(window.localStorage.setItem).toHaveBeenCalledWith(
-          'lsc-catalog-search-prefs',
+          'l30-catalog-search-prefs',
           expect.any(String),
         )
       })
@@ -1228,7 +1228,7 @@ describe('Catalog helper functions', () => {
   describe('SEARCH_PREFS_KEY', () => {
     it('is defined as the expected localStorage key', async () => {
       const { SEARCH_PREFS_KEY } = await import('../catalog/utils/catalogPageConstants')
-      expect(SEARCH_PREFS_KEY).toBe('lsc-catalog-search-prefs')
+      expect(SEARCH_PREFS_KEY).toBe('l30-catalog-search-prefs')
     })
   })
 })

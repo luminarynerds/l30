@@ -27,7 +27,7 @@ test.describe('Admin Roles & Permissions Management', () => {
       await rolesTab.click()
 
       // Verify the tab is active
-      await expect(rolesTab).toHaveClass(/bg-lsc-orange/)
+      await expect(rolesTab).toHaveClass(/bg-brand-accent/)
 
       // Verify roles sidebar is visible
       const rolesSidebar = page.locator('text=Roles').first()
@@ -115,7 +115,7 @@ test.describe('Admin Roles & Permissions Management', () => {
       await page.locator('button:has-text("Roles & Permissions")').click()
 
       // Look for permission codes (like "circulation.checkout")
-      const permissionCodes = page.locator('[class*="rounded-full"] [class*="text-lsc-orange"]')
+      const permissionCodes = page.locator('[class*="rounded-full"] [class*="text-brand-accent"]')
 
       if (await permissionCodes.first().isVisible()) {
         const codeText = await permissionCodes.first().textContent()

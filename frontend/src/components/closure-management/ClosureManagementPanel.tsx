@@ -202,7 +202,7 @@ export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
               )}
 
               <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-4">
-                <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+                <p className="text-sm text-earth-800 dark:text-brand-accent-light">
                   <strong>Created:</strong>{' '}
                   {new Date(closure.created_at).toLocaleString()}
                 </p>

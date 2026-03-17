@@ -132,19 +132,19 @@ export default function YouthCodingTracksPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Code2 aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+              <Code2 aria-hidden="true" className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+              <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-earth-50">
                 Coding Tracks
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                 Learn to code with guided learning paths from beginner to advanced
               </p>
             </div>
@@ -154,8 +154,8 @@ export default function YouthCodingTracksPage(): React.ReactElement {
 
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Difficulty Filter */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
-          <h2 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4">Filter by Difficulty</h2>
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 mb-8">
+          <h2 className="font-semibold text-brand-dark dark:text-earth-50 mb-4">Filter by Difficulty</h2>
           <div className="flex flex-wrap gap-3">
             {(['all', 'beginner', 'intermediate', 'advanced'] as const).map((level) => (
               <button
@@ -163,8 +163,8 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                 onClick={() => setDifficultyFilter(level)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                   difficultyFilter === level
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 hover:border-earth-400'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-brand-cream dark:bg-earth-800/50 text-brand-dark dark:text-brand-cream/80 border border-brand-border dark:border-earth-700 hover:border-earth-400'
                 }`}
               >
                 {level.charAt(0).toUpperCase() + level.slice(1)}
@@ -180,8 +180,8 @@ export default function YouthCodingTracksPage(): React.ReactElement {
               key={track.id}
               className={`rounded-xl border-2 transition-all cursor-pointer ${
                 selectedTrack === track.id
-                  ? 'bg-lsc-orange text-white border-earth-600'
-                  : 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:shadow-md'
+                  ? 'bg-brand-accent text-white border-earth-600'
+                  : 'bg-brand-white dark:bg-earth-800 border-brand-border dark:border-earth-700 hover:shadow-md'
               }`}
               onClick={() => setSelectedTrack(selectedTrack === track.id ? null : track.id)}
               role="button"
@@ -198,7 +198,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                     className={`p-3 rounded-lg ${
                       selectedTrack === track.id
                         ? 'bg-white dark:bg-earth-800/20 text-white'
-                        : 'bg-lsc-cream dark:bg-earth-800/50 text-lsc-orange dark:text-lsc-orange-light'
+                        : 'bg-brand-cream dark:bg-earth-800/50 text-brand-accent dark:text-brand-accent-light'
                     }`}
                   >
                     {track.icon}
@@ -212,14 +212,14 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   </span>
                 </div>
 
-                <h3 className={`font-semibold text-lg mb-2 ${selectedTrack === track.id ? 'text-white' : 'text-lsc-dark dark:text-earth-50'}`}>
+                <h3 className={`font-semibold text-lg mb-2 ${selectedTrack === track.id ? 'text-white' : 'text-brand-dark dark:text-earth-50'}`}>
                   {track.name}
                 </h3>
-                <p className={`text-sm mb-4 ${selectedTrack === track.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+                <p className={`text-sm mb-4 ${selectedTrack === track.id ? 'text-white/80' : 'text-brand-dark/70 dark:text-brand-cream/80'}`}>
                   {track.description}
                 </p>
 
-                <div className={`flex flex-wrap gap-4 text-sm mb-4 ${selectedTrack === track.id ? 'text-white/80' : 'text-lsc-dark/70 dark:text-lsc-cream/80'}`}>
+                <div className={`flex flex-wrap gap-4 text-sm mb-4 ${selectedTrack === track.id ? 'text-white/80' : 'text-brand-dark/70 dark:text-brand-cream/80'}`}>
                   <div className="flex items-center gap-1">
                     <Clock aria-hidden="true" className="w-4 h-4" />
                     <span>{track.duration}</span>
@@ -241,10 +241,10 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   }}
                   className={`w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                     enrolledTracks.includes(track.id)
-                      ? 'bg-white dark:bg-earth-800 text-lsc-orange hover:bg-lsc-cream'
+                      ? 'bg-white dark:bg-earth-800 text-brand-accent hover:bg-brand-cream'
                       : selectedTrack === track.id
-                        ? 'bg-white dark:bg-earth-800 text-lsc-orange hover:bg-lsc-cream'
-                        : 'bg-lsc-orange text-white hover:bg-lsc-orange dark:hover:bg-lsc-orange'
+                        ? 'bg-white dark:bg-earth-800 text-brand-accent hover:bg-brand-cream'
+                        : 'bg-brand-accent text-white hover:bg-brand-accent dark:hover:bg-brand-accent'
                   }`}
                 >
                   {enrolledTracks.includes(track.id) ? (
@@ -266,12 +266,12 @@ export default function YouthCodingTracksPage(): React.ReactElement {
 
         {/* Track Details */}
         {selectedTrack && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+              <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-earth-50">
                 Lessons in {tracks.find((t) => t.id === selectedTrack)?.name}
               </h2>
-              <Award aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <Award aria-hidden="true" className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
             </div>
 
             <div className="space-y-4">
@@ -279,20 +279,20 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                 trackLessons.map((lesson) => (
                   <div
                     key={lesson.id}
-                    className="flex items-center gap-4 p-4 bg-lsc-cream dark:bg-earth-800/50 rounded-lg border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
+                    className="flex items-center gap-4 p-4 bg-brand-cream dark:bg-earth-800/50 rounded-lg border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow"
                   >
                     <div className="flex-shrink-0">
                       {lesson.completed ? (
                         <CheckCircle aria-hidden="true" className="w-6 h-6 text-green-600 dark:text-green-400" />
                       ) : lesson.locked ? (
-                        <Lock aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                        <Lock aria-hidden="true" className="w-6 h-6 text-brand-dark/50 dark:text-brand-cream/70" />
                       ) : (
-                        <Play aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                        <Play aria-hidden="true" className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
                       )}
                     </div>
                     <div className="flex-1">
-                      <h4 className="font-medium text-lsc-dark dark:text-earth-50">{lesson.title}</h4>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{lesson.duration} minutes</p>
+                      <h4 className="font-medium text-brand-dark dark:text-earth-50">{lesson.title}</h4>
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{lesson.duration} minutes</p>
                     </div>
                     <button
                       disabled={lesson.locked}
@@ -300,8 +300,8 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                         lesson.completed
                           ? 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300'
                           : lesson.locked
-                            ? 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 cursor-not-allowed'
-                            : 'bg-lsc-orange text-white hover:bg-lsc-orange'
+                            ? 'bg-brand-border dark:bg-earth-700 text-brand-dark/50 dark:text-brand-cream/70 cursor-not-allowed'
+                            : 'bg-brand-accent text-white hover:bg-brand-accent'
                       }`}
                     >
                       {lesson.completed ? 'Completed' : lesson.locked ? 'Locked' : 'Start'}
@@ -310,7 +310,7 @@ export default function YouthCodingTracksPage(): React.ReactElement {
                   </div>
                 ))
               ) : (
-                <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">{t('youthCodingTracks.noLessonsAvailableYet')}</p>
+                <p className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/80">{t('youthCodingTracks.noLessonsAvailableYet')}</p>
               )}
             </div>
           </div>

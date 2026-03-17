@@ -92,16 +92,16 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
 
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
         {!focusMode && <LifeBuoy className="w-5 h-5" />}
         {simplifiedView ? 'Backup options' : t('accountSecurity.recovery.title')}
       </h3>
 
       {/* Recovery Email */}
-      <div className="mb-4 p-4 bg-white dark:bg-lsc-brown rounded-xl">
+      <div className="mb-4 p-4 bg-white dark:bg-brand-surface rounded-xl">
         <div className="flex items-center gap-2 mb-2">
-          <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('accountSecurity.recovery.recoveryEmail')}</span>
+          <Mail className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">{t('accountSecurity.recovery.recoveryEmail')}</span>
         </div>
 
         {recoveryEmailSet ? (
@@ -132,13 +132,13 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="backup@example.com"
-              className="flex-1 px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="flex-1 px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               required
             />
             <button
               type="submit"
               disabled={loading}
-              className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="px-3 py-1.5 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
             >
               {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('accountSecurity.recovery.add')}
             </button>
@@ -148,13 +148,13 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
 
       {/* Recovery Codes */}
       {totpEnabled && (
-        <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl">
+        <div className="p-4 bg-white dark:bg-brand-surface rounded-xl">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Key className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{simplifiedView ? 'Backup login codes' : t('accountSecurity.recovery.recoveryCodes')}</span>
+              <Key className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+              <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">{simplifiedView ? 'Backup login codes' : t('accountSecurity.recovery.recoveryCodes')}</span>
             </div>
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {t('accountSecurity.recovery.remaining', { count: recoveryCodesRemaining })}
             </span>
           </div>
@@ -163,7 +163,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
             <div>
               <div className="grid grid-cols-2 gap-1 mb-3">
                 {newCodes.map((code, i) => (
-                  <code key={i} className="px-2 py-1 text-xs font-mono text-center bg-cream dark:bg-earth-800 rounded text-lsc-dark dark:text-lsc-cream">
+                  <code key={i} className="px-2 py-1 text-xs font-mono text-center bg-cream dark:bg-earth-800 rounded text-brand-dark dark:text-brand-cream">
                     {code}
                   </code>
                 ))}
@@ -171,7 +171,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               <button
                 type="button"
                 onClick={() => setNewCodes([])}
-                className="text-xs text-lsc-orange hover:underline"
+                className="text-xs text-brand-accent hover:underline"
               >
                 {t('accountSecurity.recovery.doneSaved')}
               </button>
@@ -183,7 +183,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 value={regenPassword}
                 onChange={e => setRegenPassword(e.target.value)}
                 placeholder={t('accountSecurity.recovery.currentPassword')}
-                className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                 required
               />
               <input
@@ -193,21 +193,21 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                 value={regenCode}
                 onChange={e => setRegenCode(e.target.value.replace(/\D/g, ''))}
                 placeholder={t('accountSecurity.recovery.twoFACode')}
-                className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono"
+                className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream font-mono"
                 required
               />
               <div className="flex gap-2">
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg disabled:opacity-50"
+                  className="px-3 py-1.5 text-sm bg-brand-accent text-white rounded-lg disabled:opacity-50"
                 >
                   {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('accountSecurity.recovery.regenerate')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowRegenerate(false)}
-                  className="px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream"
+                  className="px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream"
                 >
                   {t('accountSecurity.twoFactor.cancel')}
                 </button>
@@ -217,7 +217,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
             <button
               type="button"
               onClick={() => setShowRegenerate(true)}
-              className="text-sm text-lsc-orange hover:underline mt-1"
+              className="text-sm text-brand-accent hover:underline mt-1"
             >
               {t('accountSecurity.recovery.regenerate')}
             </button>

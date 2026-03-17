@@ -75,31 +75,31 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
 
   return (
     <div className="space-y-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
         {/* Calendar Header */}
-        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
+        <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3">
-            <CalendarDays className="w-5 h-5 text-lsc-orange" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <CalendarDays className="w-5 h-5 text-brand-accent" />
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               {MONTH_NAMES[currentMonth]} {currentYear}
             </h3>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={goToToday}
-              className="px-3 py-1 text-sm text-lsc-orange hover:bg-lsc-orange/10 rounded-lg"
+              className="px-3 py-1 text-sm text-brand-accent hover:bg-brand-accent/10 rounded-lg"
             >
               Today
             </button>
             <button
               onClick={goToPrevMonth}
-              className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
+              className="p-1.5 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg text-brand-dark/70 dark:text-brand-cream/70"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
               onClick={goToNextMonth}
-              className="p-1.5 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70"
+              className="p-1.5 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg text-brand-dark/70 dark:text-brand-cream/70"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -113,7 +113,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
             {DAY_NAMES.map((day) => (
               <div
                 key={day}
-                className="text-center text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 py-2"
+                className="text-center text-xs font-medium text-brand-dark/50 dark:text-brand-cream/50 py-2"
               >
                 {day}
               </div>
@@ -144,17 +144,17 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
                   onClick={() => setSelectedDate(dateStr)}
                   className={`h-20 rounded-lg p-1.5 text-left transition-colors border ${
                     isSelected
-                      ? "border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10"
+                      ? "border-brand-accent bg-brand-accent/5 dark:bg-brand-accent/10"
                       : isToday
-                        ? "border-lsc-orange/30 bg-lsc-cream/50 dark:bg-earth-700/30"
-                        : "border-transparent hover:bg-lsc-cream/50 dark:hover:bg-earth-700/30"
+                        ? "border-brand-accent/30 bg-brand-cream/50 dark:bg-earth-700/30"
+                        : "border-transparent hover:bg-brand-cream/50 dark:hover:bg-earth-700/30"
                   }`}
                 >
                   <span
                     className={`text-sm font-medium ${
                       isToday
-                        ? "text-lsc-orange"
-                        : "text-lsc-dark dark:text-lsc-cream"
+                        ? "text-brand-accent"
+                        : "text-brand-dark dark:text-brand-cream"
                     }`}
                   >
                     {day}
@@ -170,7 +170,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
                         </div>
                       ))}
                       {dayReservations.length > 2 && (
-                        <p className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/50 px-1">
+                        <p className="text-[10px] text-brand-dark/50 dark:text-brand-cream/50 px-1">
                           +{dayReservations.length - 2} more
                         </p>
                       )}
@@ -185,8 +185,8 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
 
       {/* Selected Date Details */}
       {selectedDate && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+          <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-3">
             {new Date(selectedDate + "T12:00:00").toLocaleDateString("en-US", {
               weekday: "long",
               month: "long",
@@ -196,7 +196,7 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
           </h4>
 
           {selectedDateReservations.length === 0 ? (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">
               No reservations scheduled for this date.
             </p>
           ) : (
@@ -204,13 +204,13 @@ export function ReservationCalendar({ reservations }: ReservationCalendarProps) 
               {selectedDateReservations.map((res) => (
                 <div
                   key={res.id}
-                  className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg"
+                  className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
+                    <p className="font-medium text-sm text-brand-dark dark:text-brand-cream">
                       {res.room_name || `Room #${res.room_id}`}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60">
                       {new Date(res.start_time).toLocaleTimeString("en-US", {
                         hour: "numeric",
                         minute: "2-digit",

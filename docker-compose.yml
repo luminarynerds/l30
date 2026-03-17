@@ -1,7 +1,7 @@
 name: l30
 
 # Docker Compose configuration for Library 2030 (L/30)
-# Separate from LSC (/opt/l30) — uses l30- prefix, own ports, volumes, and network
+# Uses l30- prefix, own ports, volumes, and network
 
 services:
   database:
@@ -129,7 +129,7 @@ services:
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - SENTRY_DSN=${SENTRY_DSN}
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
-      - FROM_EMAIL=${FROM_EMAIL:-noreply@littleschitt.com}
+      - FROM_EMAIL=${FROM_EMAIL}
       - CORS_ORIGINS=${CORS_ORIGINS}
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://172.18.0.1:11434}
       - EMBEDDING_API_URL=${EMBEDDING_API_URL:-http://172.18.0.1:11434/v1/embeddings}
@@ -238,7 +238,7 @@ services:
     volumes:
       - l30_nginx_cache:/var/cache/nginx
     environment:
-      - DOMAIN=${DOMAIN:-littleschitt.com}
+      - DOMAIN=${DOMAIN:-localhost}
       - API_BACKEND=http://l30-backend:8000
       - FRONTEND_BACKEND=http://l30-frontend:80
     depends_on:

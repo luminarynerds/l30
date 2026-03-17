@@ -93,14 +93,14 @@ export default function GettingStartedChecklist({
   return (
     <div
       className={clsx(
-        'bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden',
+        'bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 overflow-hidden',
         className
       )}
     >
       {/* Header */}
       <div
         className={clsx(
-          'flex items-center justify-between p-4 cursor-pointer hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 transition-colors',
+          'flex items-center justify-between p-4 cursor-pointer hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30 transition-colors',
           isComplete && 'bg-green-50 dark:bg-green-900/20'
         )}
         onClick={() => setIsExpanded(!isExpanded)}
@@ -116,15 +116,15 @@ export default function GettingStartedChecklist({
               <PartyPopper className="w-5 h-5 text-green-600 dark:text-green-400" />
             </div>
           ) : (
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown rounded-full">
-              <CheckCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface rounded-full">
+              <CheckCircle className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
             </div>
           )}
           <div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               {isComplete ? 'All done!' : 'Getting Started'}
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {isComplete
                 ? 'You\'ve completed all the basics'
                 : `${completedCount} of ${totalCount} completed`}
@@ -144,7 +144,7 @@ export default function GettingStartedChecklist({
                   stroke="currentColor"
                   strokeWidth="3"
                   fill="none"
-                  className="text-lsc-cream dark:text-lsc-brown"
+                  className="text-brand-cream dark:text-brand-surface"
                 />
                 <circle
                   cx="20"
@@ -154,30 +154,30 @@ export default function GettingStartedChecklist({
                   strokeWidth="3"
                   fill="none"
                   strokeLinecap="round"
-                  className="text-lsc-orange dark:text-lsc-orange-light"
+                  className="text-brand-accent dark:text-brand-accent-light"
                   strokeDasharray={`${progressPercent} 100`}
                 />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-lsc-dark dark:text-lsc-cream">
+              <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-brand-dark dark:text-brand-cream">
                 {progressPercent}%
               </span>
             </div>
           )}
 
           {isExpanded ? (
-            <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <ChevronUp className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
           ) : (
-            <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <ChevronDown className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
           )}
         </div>
       </div>
 
       {/* Progress bar */}
-      <div className="h-1 bg-lsc-cream dark:bg-lsc-brown">
+      <div className="h-1 bg-brand-cream dark:bg-brand-surface">
         <div
           className={clsx(
             'h-full transition-all duration-500',
-            isComplete ? 'bg-green-500' : 'bg-lsc-orange'
+            isComplete ? 'bg-green-500' : 'bg-brand-accent'
           )}
           style={{ width: `${progressPercent}%` }}
         />
@@ -188,13 +188,13 @@ export default function GettingStartedChecklist({
         <div id="checklist-content" className="p-4 pt-2">
           {isComplete ? (
             <div className="text-center py-4">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-4">
                 Great job! You're ready to make the most of your library membership.
               </p>
               <div className="flex justify-center gap-3">
                 <button
                   onClick={() => resetChecklist()}
-                  className="flex items-center gap-2 px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
                   Start Over
@@ -202,7 +202,7 @@ export default function GettingStartedChecklist({
                 {showDismiss && (
                   <button
                     onClick={dismissChecklist}
-                    className="px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                    className="px-4 py-2 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
                   >
                     Dismiss
                   </button>
@@ -219,7 +219,7 @@ export default function GettingStartedChecklist({
                       'w-full flex items-center gap-3 p-3 rounded-lg text-left transition-colors',
                       item.completed
                         ? 'bg-green-50 dark:bg-green-900/10'
-                        : 'hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                        : 'hover:bg-brand-cream dark:hover:bg-brand-surface'
                     )}
                   >
                     <div
@@ -227,7 +227,7 @@ export default function GettingStartedChecklist({
                         'p-1.5 rounded-full',
                         item.completed
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
-                          : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70'
+                          : 'bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70'
                       )}
                     >
                       {item.completed ? (
@@ -242,17 +242,17 @@ export default function GettingStartedChecklist({
                           'font-medium',
                           item.completed
                             ? 'text-green-700 dark:text-green-400 line-through'
-                            : 'text-lsc-dark dark:text-lsc-cream'
+                            : 'text-brand-dark dark:text-brand-cream'
                         )}
                       >
                         {item.title}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 truncate">
                         {item.description}
                       </p>
                     </div>
                     {!item.completed && item.action && (
-                      <ChevronDown className="w-4 h-4 -rotate-90 text-lsc-dark/30 dark:text-lsc-cream/30" />
+                      <ChevronDown className="w-4 h-4 -rotate-90 text-brand-dark/30 dark:text-brand-cream/30" />
                     )}
                   </button>
                 </li>
@@ -262,10 +262,10 @@ export default function GettingStartedChecklist({
 
           {/* Dismiss button for non-complete state */}
           {!isComplete && showDismiss && (
-            <div className="mt-4 pt-3 border-t border-lsc-border dark:border-earth-700">
+            <div className="mt-4 pt-3 border-t border-brand-border dark:border-earth-700">
               <button
                 onClick={dismissChecklist}
-                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               >
                 <X className="w-4 h-4" />
                 Dismiss checklist
@@ -300,13 +300,13 @@ function InlineChecklist({
   return (
     <div className={clsx('space-y-2', className)}>
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+        <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
           Getting Started ({completedCount}/{totalCount})
         </span>
         {showDismiss && (
           <button
             onClick={onDismiss}
-            className="p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
+            className="p-1 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream"
             aria-label="Dismiss"
           >
             <X className="w-4 h-4" />
@@ -322,7 +322,7 @@ function InlineChecklist({
               'flex-1 h-2 rounded-full transition-colors',
               item.completed
                 ? 'bg-green-500'
-                : 'bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-orange/30'
+                : 'bg-brand-cream dark:bg-brand-surface hover:bg-brand-accent/30'
             )}
             title={item.title}
             aria-label={`${item.title}: ${item.completed ? 'completed' : 'not completed'}`}

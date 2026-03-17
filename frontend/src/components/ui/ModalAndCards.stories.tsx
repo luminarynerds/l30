@@ -78,7 +78,7 @@ export const Default: StoryObj<typeof Modal> = {
           onClose={() => setIsOpen(false)}
           title="Example Modal"
         >
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             This is a basic modal dialog. Click outside or press Escape to close.
           </p>
         </Modal>
@@ -109,7 +109,7 @@ export const WithFooter: StoryObj<typeof Modal> = {
             </>
           }
         >
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             Are you sure you want to proceed with this action?
           </p>
         </Modal>
@@ -131,7 +131,7 @@ export const SmallSize: StoryObj<typeof Modal> = {
           title="Small Modal"
           size="sm"
         >
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             This is a small modal perfect for confirmations.
           </p>
         </Modal>
@@ -153,7 +153,7 @@ export const LargeSize: StoryObj<typeof Modal> = {
           title="Large Modal"
           size="lg"
         >
-          <div className="space-y-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="space-y-4 text-brand-dark/70 dark:text-brand-cream/70">
             <p>This is a larger modal with more content space.</p>
             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
             <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
@@ -177,15 +177,15 @@ export const ExtraLargeSize: StoryObj<typeof Modal> = {
           title="Extra Large Modal"
           size="2xl"
         >
-          <div className="space-y-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="space-y-4 text-brand-dark/70 dark:text-brand-cream/70">
             <p>This is an extra large modal for complex content or forms.</p>
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 bg-lsc-cream dark:bg-earth-700 rounded-lg">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Section 1</h4>
+              <div className="p-4 bg-brand-cream dark:bg-earth-700 rounded-lg">
+                <h4 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">Section 1</h4>
                 <p>Content here...</p>
               </div>
-              <div className="p-4 bg-lsc-cream dark:bg-earth-700 rounded-lg">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Section 2</h4>
+              <div className="p-4 bg-brand-cream dark:bg-earth-700 rounded-lg">
+                <h4 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">Section 2</h4>
                 <p>Content here...</p>
               </div>
             </div>
@@ -214,7 +214,7 @@ export const NotDismissible: StoryObj<typeof Modal> = {
             </Button>
           }
         >
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             This modal requires explicit confirmation. You cannot close it by clicking outside or pressing Escape.
           </p>
         </Modal>
@@ -248,19 +248,19 @@ export const LongContent: StoryObj<typeof Modal> = {
             </Button>
           }
         >
-          <div className="space-y-4 text-lsc-dark/70 dark:text-lsc-cream/70">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Introduction</h3>
+          <div className="space-y-4 text-brand-dark/70 dark:text-brand-cream/70">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Introduction</h3>
             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
 
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Terms</h3>
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Terms</h3>
             <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
             <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
 
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Privacy</h3>
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Privacy</h3>
             <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
             <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>
 
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Additional Information</h3>
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Additional Information</h3>
             <p>Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
             <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
           </div>
@@ -302,32 +302,32 @@ export const FormExample: StoryObj<typeof Modal> = {
         >
           <form className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Title
               </label>
               <input
                 type="text"
-                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 placeholder="Enter book title"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Author
               </label>
               <input
                 type="text"
-                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 placeholder="Enter author name"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 ISBN
               </label>
               <input
                 type="text"
-                className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 border-2 border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 placeholder="Enter ISBN"
               />
             </div>

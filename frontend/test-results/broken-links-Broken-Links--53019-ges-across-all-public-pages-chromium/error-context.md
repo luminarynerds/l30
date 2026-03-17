@@ -14,11 +14,11 @@
     - generic [ref=e9]:
       - banner [ref=e10]:
         - generic [ref=e12]:
-          - link "Little Schitt Creek Regional Library, Somewhere North - Home" [ref=e13] [cursor=pointer]:
+          - link "your library, Somewhere North - Home" [ref=e13] [cursor=pointer]:
             - /url: /
             - img [ref=e14]
             - generic [ref=e15]:
-              - generic [ref=e16]: Little Schitt Creek
+              - generic [ref=e16]: your city
               - generic [ref=e17]: Regional Library
           - navigation "Main navigation" [ref=e18]:
             - link "Catalog" [ref=e19] [cursor=pointer]:
@@ -101,17 +101,17 @@
             - generic "Library Open" [ref=e127]: Open until 8 PM
             - link "(555) 123-4567" [ref=e129] [cursor=pointer]:
               - /url: tel:5551234567
-            - link "howdy@littleschitt.com" [ref=e130] [cursor=pointer]:
-              - /url: mailto:howdy@littleschitt.com
+            - link "your-email@yourdomain.com" [ref=e130] [cursor=pointer]:
+              - /url: mailto:your-email@yourdomain.com
           - generic [ref=e131]:
             - link "Bluesky" [ref=e132] [cursor=pointer]:
-              - /url: https://bsky.app/profile/littleschitt.com
+              - /url: https://bsky.app/profile/yourdomain.com
               - img [ref=e133]
             - link "Mastodon" [ref=e135] [cursor=pointer]:
               - /url: https://mastodon.social/@littleschitt
               - img [ref=e136]
             - link "Email Us" [ref=e138] [cursor=pointer]:
-              - /url: mailto:howdy@littleschitt.com
+              - /url: mailto:your-email@yourdomain.com
               - img [ref=e139]
         - navigation "Footer navigation" [ref=e142]:
           - list [ref=e143]:
@@ -145,7 +145,7 @@
             - listitem [ref=e162]:
               - link "Status" [ref=e163] [cursor=pointer]:
                 - /url: /status
-        - paragraph [ref=e164]: © 2026 Little Schitt Creek Regional Library, Somewhere North
+        - paragraph [ref=e164]: © 2026 your library, Somewhere North
     - button "Back to top":
       - img
     - region "Accessibility quick controls" [ref=e165]:

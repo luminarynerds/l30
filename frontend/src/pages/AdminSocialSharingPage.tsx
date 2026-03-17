@@ -147,7 +147,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -161,10 +161,10 @@ export default function AdminSocialSharingPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Social Sharing Settings
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Configure social media sharing options and tracking
               </p>
             </div>
@@ -173,7 +173,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                 fetchConfig()
                 fetchStats()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -181,15 +181,15 @@ export default function AdminSocialSharingPage(): React.ReactElement {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["config", "stats"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "config" && <Settings className="w-4 h-4" />}
@@ -203,22 +203,22 @@ export default function AdminSocialSharingPage(): React.ReactElement {
             <>
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : config ? (
                 <div className="space-y-6">
                   {/* General Settings */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       General Settings
                     </h3>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Social Sharing Enabled
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Enable or disable all social sharing features
                           </p>
                         </div>
@@ -229,16 +229,16 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, sharing_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
 
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Show Share Buttons
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Display share buttons on catalog items and events
                           </p>
                         </div>
@@ -249,16 +249,16 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, share_buttons_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
 
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Show Share Counts
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Display the number of times content has been shared
                           </p>
                         </div>
@@ -269,24 +269,24 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, share_counts_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
                     </div>
                   </div>
 
                   {/* Platform Settings */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Platform Settings
                     </h3>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                           Bluesky Handle
                         </label>
                         <div className="flex">
-                          <span className="px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-r-0 border-lsc-border dark:border-earth-700 rounded-l-lg text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <span className="px-3 py-2 bg-brand-cream dark:bg-earth-700 border border-r-0 border-brand-border dark:border-earth-700 rounded-l-lg text-brand-dark/70 dark:text-brand-cream/70">
                             @
                           </span>
                           <input
@@ -294,17 +294,17 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             value={config.bluesky_handle || ""}
                             onChange={(e) => setConfig({ ...config, bluesky_handle: e.target.value })}
                             placeholder="yourlibrary.bsky.social"
-                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="flex-1 px-3 py-2 border border-brand-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                           Mastodon Handle
                         </label>
                         <div className="flex">
-                          <span className="px-3 py-2 bg-lsc-cream dark:bg-earth-700 border border-r-0 border-lsc-border dark:border-earth-700 rounded-l-lg text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <span className="px-3 py-2 bg-brand-cream dark:bg-earth-700 border border-r-0 border-brand-border dark:border-earth-700 rounded-l-lg text-brand-dark/70 dark:text-brand-cream/70">
                             @
                           </span>
                           <input
@@ -312,7 +312,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             value={config.mastodon_handle || ""}
                             onChange={(e) => setConfig({ ...config, mastodon_handle: e.target.value })}
                             placeholder="yourlibrary@mastodon.social"
-                            className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="flex-1 px-3 py-2 border border-brand-border dark:border-earth-700 rounded-r-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                       </div>
@@ -324,9 +324,9 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             id="bluesky"
                             checked={config.bluesky_enabled}
                             onChange={(e) => setConfig({ ...config, bluesky_enabled: e.target.checked })}
-                            className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                            className="w-4 h-4 text-brand-accent bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-brand-accent"
                           />
-                          <label htmlFor="bluesky" className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                          <label htmlFor="bluesky" className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
                             <Globe className="w-4 h-4" />
                             Bluesky
                           </label>
@@ -337,9 +337,9 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             id="mastodon"
                             checked={config.mastodon_enabled}
                             onChange={(e) => setConfig({ ...config, mastodon_enabled: e.target.checked })}
-                            className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                            className="w-4 h-4 text-brand-accent bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-brand-accent"
                           />
-                          <label htmlFor="mastodon" className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                          <label htmlFor="mastodon" className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
                             <Globe className="w-4 h-4" />
                             Mastodon
                           </label>
@@ -350,9 +350,9 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             id="pinterest"
                             checked={config.pinterest_enabled}
                             onChange={(e) => setConfig({ ...config, pinterest_enabled: e.target.checked })}
-                            className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                            className="w-4 h-4 text-brand-accent bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-brand-accent"
                           />
-                          <label htmlFor="pinterest" className="text-sm text-lsc-dark dark:text-lsc-cream">
+                          <label htmlFor="pinterest" className="text-sm text-brand-dark dark:text-brand-cream">
                             Pinterest
                           </label>
                         </div>
@@ -362,9 +362,9 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             id="email_share"
                             checked={config.email_enabled}
                             onChange={(e) => setConfig({ ...config, email_enabled: e.target.checked })}
-                            className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                            className="w-4 h-4 text-brand-accent bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-brand-accent"
                           />
-                          <label htmlFor="email_share" className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                          <label htmlFor="email_share" className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
                             <Mail className="w-4 h-4" />
                             Email
                           </label>
@@ -375,9 +375,9 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             id="copy_link"
                             checked={config.copy_link_enabled}
                             onChange={(e) => setConfig({ ...config, copy_link_enabled: e.target.checked })}
-                            className="w-4 h-4 text-lsc-orange bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-lsc-orange"
+                            className="w-4 h-4 text-brand-accent bg-earth-100 dark:bg-earth-700 border-earth-300 dark:border-earth-500 rounded focus:ring-brand-accent"
                           />
-                          <label htmlFor="copy_link" className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
+                          <label htmlFor="copy_link" className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
                             <Link2 className="w-4 h-4" />
                             Copy Link
                           </label>
@@ -387,17 +387,17 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                   </div>
 
                   {/* UTM Tracking */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       UTM Tracking
                     </h3>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Enable UTM Tracking
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Add UTM parameters to shared links
                           </p>
                         </div>
@@ -408,14 +408,14 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, utm_tracking_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
 
                       {config.utm_tracking_enabled && (
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                               UTM Source
                             </label>
                             <input
@@ -423,11 +423,11 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                               value={config.utm_source || ""}
                               onChange={(e) => setConfig({ ...config, utm_source: e.target.value })}
                               placeholder="library_catalog"
-                              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                               UTM Medium
                             </label>
                             <input
@@ -435,18 +435,18 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                               value={config.utm_medium || ""}
                               onChange={(e) => setConfig({ ...config, utm_medium: e.target.value })}
                               placeholder="social"
-                              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                             />
                           </div>
                         </div>
                       )}
                     </div>
 
-                    <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700 flex justify-end">
+                    <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700 flex justify-end">
                       <button
                         onClick={handleSaveConfig}
                         disabled={isSaving}
-                        className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
                       >
                         {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
                         Save Configuration
@@ -464,38 +464,38 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                 <div className="space-y-6">
                   {/* Summary Stats */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Share2 className="w-4 h-4" />
                         <span className="text-xs uppercase">Today</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {stats.total_shares_today}
                       </p>
                     </div>
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Share2 className="w-4 h-4" />
                         <span className="text-xs uppercase">This Week</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {stats.total_shares_week}
                       </p>
                     </div>
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                         <Share2 className="w-4 h-4" />
                         <span className="text-xs uppercase">This Month</span>
                       </div>
-                      <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                         {stats.total_shares_month}
                       </p>
                     </div>
                   </div>
 
                   {/* Shares by Platform */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Shares by Platform
                     </h3>
                     <div className="space-y-3">
@@ -503,11 +503,11 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                         <div key={platform} className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             {getPlatformIcon(platform)}
-                            <span className="text-lsc-dark dark:text-lsc-cream capitalize">
+                            <span className="text-brand-dark dark:text-brand-cream capitalize">
                               {platform.replace("_", " ")}
                             </span>
                           </div>
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">
                             {count}
                           </span>
                         </div>
@@ -516,25 +516,25 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                   </div>
 
                   {/* Most Shared Items */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Most Shared Items
                     </h3>
                     {stats.most_shared_items.length === 0 ? (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminSocialSharing.noSharedItemsYet')}</p>
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('admin.adminSocialSharing.noSharedItemsYet')}</p>
                     ) : (
                       <div className="space-y-3">
                         {stats.most_shared_items.map((item, index) => (
                           <div key={item.item_id} className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="w-6 h-6 flex items-center justify-center rounded-full bg-lsc-cream dark:bg-earth-700 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                              <span className="w-6 h-6 flex items-center justify-center rounded-full bg-brand-cream dark:bg-earth-700 text-sm font-medium text-brand-dark dark:text-brand-cream">
                                 {index + 1}
                               </span>
-                              <span className="text-lsc-dark dark:text-lsc-cream">
+                              <span className="text-brand-dark dark:text-brand-cream">
                                 {item.item_title}
                               </span>
                             </div>
-                            <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="font-medium text-brand-dark dark:text-brand-cream">
                               {item.share_count} shares
                             </span>
                           </div>
@@ -545,7 +545,7 @@ export default function AdminSocialSharingPage(): React.ReactElement {
                 </div>
               ) : (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               )}
             </>

@@ -72,15 +72,15 @@ export default function VotingForm({
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             Create Vote Item
           </h2>
           <button
             onClick={onCancel}
             disabled={isLoading}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50"
           >
-            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
+            <X className="w-6 h-6 text-brand-dark dark:text-brand-cream" />
           </button>
         </div>
 
@@ -88,7 +88,7 @@ export default function VotingForm({
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Title */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Vote Title *
             </label>
             <input
@@ -101,7 +101,7 @@ export default function VotingForm({
                 errors.title
                   ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                   : 'border-earth-200 dark:border-earth-700'
-              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+              } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50`}
               placeholder="e.g., Approve 2026 Budget"
             />
             {errors.title && (
@@ -111,7 +111,7 @@ export default function VotingForm({
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Description
             </label>
             <textarea
@@ -120,14 +120,14 @@ export default function VotingForm({
               onChange={handleChange}
               disabled={isLoading}
               rows={4}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
               placeholder={t('components.board.votingForm.provideDetailsAboutWhatBoard')}
             />
           </div>
 
           {/* Status */}
           <div>
-            <label htmlFor="vote-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="vote-status" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Status
             </label>
             <select
@@ -136,7 +136,7 @@ export default function VotingForm({
               value={formData.status}
               onChange={handleChange}
               disabled={isLoading}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
             >
               <option value="PENDING">Pending</option>
               <option value="OPEN">Open for Voting</option>
@@ -146,7 +146,7 @@ export default function VotingForm({
 
           {/* Due Date */}
           <div>
-            <label htmlFor="vote-due-date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="vote-due-date" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Due Date
             </label>
             <input
@@ -158,9 +158,9 @@ export default function VotingForm({
               disabled={isLoading}
               min={new Date().toISOString().split('T')[0]}
               aria-describedby="vote-due-date-hint"
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
             />
-            <p id="vote-due-date-hint" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p id="vote-due-date-hint" className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               Optional deadline for voting
             </p>
           </div>
@@ -171,14 +171,14 @@ export default function VotingForm({
               type="button"
               onClick={onCancel}
               disabled={isLoading}
-              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               Create Vote

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes the comprehensive test suite for LSC (Little Schitt Creek Library System) catalog search and discovery features. The test suite covers 8 major feature areas with a total of 50+ test cases.
+This document describes the comprehensive test suite for LSC (L30 Library System) catalog search and discovery features. The test suite covers 8 major feature areas with a total of 50+ test cases.
 
 **Test File**: `backend/tests/test_lsc_catalog_search.py`
 

@@ -18,15 +18,15 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
       {showHeader && (
-        <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="px-4 py-3 border-b border-brand-border dark:border-earth-700">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
             {title}
           </h3>
         </div>
       )}
-      <div className="divide-y divide-lsc-border dark:divide-earth-700">
+      <div className="divide-y divide-brand-border dark:divide-earth-700">
         {results.map((result, idx) => (
           <div
             key={result.id || idx}
@@ -55,7 +55,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                 {result.status === "success" ? (
                   <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
                 ) : result.status === "hold_triggered" ? (
-                  <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                  <Users className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
                 ) : result.status === "transit" ? (
                   <ArrowRight className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 ) : (
@@ -63,10 +63,10 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                 )}
               </div>
               <div>
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                <p className="font-medium text-brand-dark dark:text-brand-cream">
                   {result.item_title || result.barcode}
                 </p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {result.barcode}
                   {result.item_author && ` by ${result.item_author}`}
                 </p>
@@ -78,7 +78,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                   result.status === "success"
                     ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400"
                     : result.status === "hold_triggered"
-                    ? "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light"
+                    ? "bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light"
                     : result.status === "transit"
                     ? "bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400"
                     : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400"
@@ -87,7 +87,7 @@ export const BookDropItemsPanel: React.FC<BookDropItemsPanelProps> = ({
                 {getResultStatusLabel(result.status)}
               </span>
               {result.hold_patron_name && (
-                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">
+                <p className="text-xs text-brand-accent dark:text-brand-accent-light mt-1">
                   Hold for: {result.hold_patron_name}
                 </p>
               )}

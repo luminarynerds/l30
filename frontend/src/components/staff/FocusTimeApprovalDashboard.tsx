@@ -156,12 +156,12 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
       ) : (
         <>
           <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">
+              <h3 className="font-semibold text-earth-900 dark:text-brand-accent-light/80">
                 {approvals.length} pending request{approvals.length !== 1 ? 's' : ''}
               </h3>
-              <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+              <p className="text-sm text-earth-800 dark:text-brand-accent-light">
                 Review each request and approve or reject with appropriate feedback
               </p>
             </div>

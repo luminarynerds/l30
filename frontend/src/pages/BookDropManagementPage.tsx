@@ -196,7 +196,7 @@ export default function BookDropManagementPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -211,10 +211,10 @@ export default function BookDropManagementPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Book Drop Operations
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Manage book drops, process returns, and handle exceptions
               </p>
             </div>
@@ -237,7 +237,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                       break
                   }
                 }}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
                 Refresh
@@ -248,7 +248,7 @@ export default function BookDropManagementPage(): React.ReactElement {
                     bookDropsHook.resetForm()
                     setModalType("bookdrop")
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                   New Book Drop
@@ -257,7 +257,7 @@ export default function BookDropManagementPage(): React.ReactElement {
               {(viewMode === "sessions" || viewMode === "process") && (
                 <button
                   onClick={() => setModalType("session")}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
                 >
                   <Play className="w-4 h-4" />
                   Start Session
@@ -276,58 +276,58 @@ export default function BookDropManagementPage(): React.ReactElement {
 
           {/* Quick Stats */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+              <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                 <Inbox className="w-4 h-4" />
                 <span className="text-xs uppercase">Book Drops</span>
               </div>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {bookDropsHook.bookDrops.filter((d) => d.status === "active").length}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Active locations</p>
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Active locations</p>
             </div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+              <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                 <Activity className="w-4 h-4" />
                 <span className="text-xs uppercase">Active Sessions</span>
               </div>
               <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {processingHook.activeSessions.length}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Currently processing</p>
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Currently processing</p>
             </div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+              <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                 <AlertCircle className="w-4 h-4" />
                 <span className="text-xs uppercase">Exceptions</span>
               </div>
               <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {pendingExceptionsCount}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Pending resolution</p>
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Pending resolution</p>
             </div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-              <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+              <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                 <CheckCircle className="w-4 h-4" />
                 <span className="text-xs uppercase">Today's Check-ins</span>
               </div>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {processingHook.currentSession?.total_items ?? "-"}
               </p>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Current session</p>
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Current session</p>
             </div>
           </div>
 
           {/* View Toggle */}
-          <div className="flex flex-wrap items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex flex-wrap items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {viewOptions.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 onClick={() => setViewMode(id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                   viewMode === id
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -375,10 +375,10 @@ export default function BookDropManagementPage(): React.ReactElement {
                         className="bg-white dark:bg-earth-800 rounded-lg p-3 flex items-center justify-between"
                       >
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             {session.session_code}
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             {session.branch_location} | {session.total_items} items
                           </p>
                         </div>
@@ -408,62 +408,62 @@ export default function BookDropManagementPage(): React.ReactElement {
               )}
 
               {/* Sessions Table Component */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                <div className="px-4 py-3 border-b border-brand-border dark:border-earth-700">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     Recent Sessions
                   </h3>
                 </div>
                 {processingHook.isLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
                   </div>
                 ) : processingHook.sessions.length === 0 ? (
                   <div className="p-8 text-center">
-                    <History className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                    <History className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                    <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                       No Sessions Found
                     </h3>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80">
                       Start a new check-in session to begin processing returns
                     </p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full">
-                      <thead className="bg-lsc-cream dark:bg-earth-700">
+                      <thead className="bg-brand-cream dark:bg-earth-700">
                         <tr>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                          <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                             Session
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                          <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                             Branch
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                          <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                             Items
                           </th>
-                          <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">
+                          <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">
                             Status
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                      <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                         {processingHook.sessions.map((session) => (
                           <tr
                             key={session.id}
-                            className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors"
+                            className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors"
                           >
-                            <td className="px-4 py-3 whitespace-nowrap font-medium text-lsc-dark dark:text-lsc-cream">
+                            <td className="px-4 py-3 whitespace-nowrap font-medium text-brand-dark dark:text-brand-cream">
                               {session.session_code}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm text-lsc-dark dark:text-lsc-cream">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-brand-dark dark:text-brand-cream">
                               {session.branch_location}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-sm text-lsc-dark dark:text-lsc-cream">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-brand-dark dark:text-brand-cream">
                               {session.total_items}
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">
-                              <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+                              <span className="px-2 py-1 text-xs font-medium rounded-full bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light">
                                 {session.status}
                               </span>
                             </td>

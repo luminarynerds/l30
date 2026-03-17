@@ -37,7 +37,7 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
 
   return (
     <div
-      className="flex-shrink-0 w-[280px] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
+      className="flex-shrink-0 w-[280px] bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
       role="listitem"
       tabIndex={0}
       aria-label={`View details for ${event.title}`}
@@ -65,10 +65,10 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
 
         {/* Date badge overlay */}
         <div className="absolute top-2 left-2 w-12 h-12 bg-white dark:bg-earth-800 rounded-lg flex flex-col items-center justify-center shadow-sm">
-          <span className="text-[10px] text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
+          <span className="text-[10px] text-brand-accent dark:text-brand-accent-light font-medium leading-none">
             {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
           </span>
-          <span className="text-base font-bold text-lsc-orange dark:text-lsc-cream leading-none mt-0.5">
+          <span className="text-base font-bold text-brand-accent dark:text-brand-cream leading-none mt-0.5">
             {new Date(event.start_time).getDate()}
           </span>
         </div>
@@ -80,10 +80,10 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
               e.stopPropagation()
               onToggleBookmark(event.id)
             }}
-            className={`p-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+            className={`p-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent ${
               bookmarked
-                ? 'bg-lsc-orange/20 text-lsc-orange hover:bg-lsc-orange/30'
-                : 'bg-white/80 dark:bg-earth-800/80 text-lsc-dark/50 dark:text-lsc-cream/70 hover:text-lsc-orange opacity-0 group-hover:opacity-100 focus:opacity-100'
+                ? 'bg-brand-accent/20 text-brand-accent hover:bg-brand-accent/30'
+                : 'bg-white/80 dark:bg-earth-800/80 text-brand-dark/50 dark:text-brand-cream/70 hover:text-brand-accent opacity-0 group-hover:opacity-100 focus:opacity-100'
             }`}
             aria-label={bookmarked ? `Remove ${event.title} from saved events` : `Save ${event.title} for later`}
             aria-pressed={bookmarked}
@@ -111,19 +111,19 @@ function CarouselCard({ event, onEventClick, onToggleBookmark, bookmarked, regis
       {/* Card content */}
       <div className="p-3">
         {/* Time */}
-        <div className="flex items-center gap-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mb-1.5">
+        <div className="flex items-center gap-1 text-xs text-brand-dark/70 dark:text-brand-cream/80 mb-1.5">
           <Clock aria-hidden="true" className="w-3.5 h-3.5" />
           {formatTime(event.start_time)}
         </div>
 
         {/* Title */}
-        <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-1.5">
+        <h3 className="font-serif font-semibold text-sm text-brand-dark dark:text-brand-cream line-clamp-2 leading-snug mb-1.5">
           {event.title}
         </h3>
 
         {/* Location */}
         {event.location && (
-          <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
+          <div className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70 mb-2">
             <MapPin aria-hidden="true" className="w-3 h-3 flex-shrink-0" />
             <span className="truncate">{event.location}</span>
           </div>
@@ -184,7 +184,7 @@ export default function HorizontalEventCarousel({
       {canScrollLeft && (
         <button
           onClick={() => scroll('left')}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
+          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-600 transition-colors -ml-3"
           aria-label="Scroll left"
         >
           <ChevronLeft className="w-5 h-5" aria-hidden="true" />
@@ -195,7 +195,7 @@ export default function HorizontalEventCarousel({
       {canScrollRight && (
         <button
           onClick={() => scroll('right')}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
+          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-600 transition-colors -mr-3"
           aria-label="Scroll right"
         >
           <ChevronRight className="w-5 h-5" aria-hidden="true" />

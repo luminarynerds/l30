@@ -34,7 +34,7 @@ export interface UsePrinterPreferencesReturn {
 
 // ==================== Constants ====================
 
-const STORAGE_KEY = 'lsc-printer-preferences'
+const STORAGE_KEY = 'l30-printer-preferences'
 
 const DEFAULT_PREFERENCES: PrinterPreferences = {
   lastUsedPrinterId: null,

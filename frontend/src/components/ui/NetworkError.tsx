@@ -167,18 +167,18 @@ export function NetworkError({
           </div>
 
           {/* Title */}
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-3">
             {content.title}
           </h2>
 
           {/* Message */}
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-4">
             {content.message}
           </p>
 
           {/* Tip */}
           <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
-            <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
+            <p className="text-sm text-earth-800 dark:text-brand-accent-light/80">
               {content.tip}
             </p>
           </div>
@@ -200,7 +200,7 @@ export function NetworkError({
             <button
               onClick={handleRetry}
               disabled={isRetrying}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
               aria-label="Retry connection"
             >
               <RefreshCw className={`w-5 h-5 ${isRetrying ? 'animate-spin' : ''}`} aria-hidden="true" />

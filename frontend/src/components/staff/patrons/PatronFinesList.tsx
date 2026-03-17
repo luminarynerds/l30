@@ -19,7 +19,7 @@ function fineStatusBadgeClass(status: string): string {
     case 'partial':
       return 'bg-yellow-100 dark:bg-yellow-950 text-yellow-800 dark:text-yellow-200'
     case 'waived':
-      return 'bg-earth-100 dark:bg-earth-900 text-earth-800 dark:text-lsc-orange-light/80'
+      return 'bg-earth-100 dark:bg-earth-900 text-earth-800 dark:text-brand-accent-light/80'
     case 'unpaid':
       return 'bg-red-100 dark:bg-red-950 text-red-800 dark:text-red-200'
     default:
@@ -74,7 +74,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading fines...</p>
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">Loading fines...</p>
       </div>
     )
   }
@@ -94,8 +94,8 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
   if (fines.length === 0) {
     return (
       <div className="text-center py-8">
-        <DollarSign className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-orange-light mx-auto mb-3 opacity-50" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.staff.patronFinesList.noFinesOnRecord')}</p>
+        <DollarSign className="w-12 h-12 text-brand-dark/70 dark:text-brand-accent-light mx-auto mb-3 opacity-50" />
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('components.staff.patronFinesList.noFinesOnRecord')}</p>
       </div>
     )
   }
@@ -108,11 +108,11 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
         const isWaivable = fine.status === 'unpaid' || fine.status === 'partial'
 
         return (
-          <div key={fine.id} className="p-4 border border-lsc-border dark:border-earth-700 rounded-xl hover:bg-lsc-cream/30 dark:hover:bg-lsc-brown/20 transition-colors">
+          <div key={fine.id} className="p-4 border border-brand-border dark:border-earth-700 rounded-xl hover:bg-brand-cream/30 dark:hover:bg-brand-surface/20 transition-colors">
             <div className="flex items-start justify-between mb-3">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  <h4 className="font-medium text-brand-dark dark:text-brand-cream">
                     {fineTypeLabel(fine.fine_type)}
                   </h4>
                   <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${fineStatusBadgeClass(fine.status)}`}>
@@ -120,9 +120,9 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
                   </span>
                 </div>
                 {fine.description && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{fine.description}</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{fine.description}</p>
                 )}
-                <div className="flex items-center gap-3 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                <div className="flex items-center gap-3 mt-2 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                   <span className="flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     {new Date(fine.created_at).toLocaleDateString()}
@@ -131,18 +131,18 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 mb-3 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-lg text-sm">
+            <div className="grid grid-cols-3 gap-2 mb-3 p-3 bg-brand-cream/50 dark:bg-brand-surface/30 rounded-lg text-sm">
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Original</p>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${Number(fine.amount).toFixed(2)}</p>
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Original</p>
+                <p className="font-semibold text-brand-dark dark:text-brand-cream">${Number(fine.amount).toFixed(2)}</p>
               </div>
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Paid</p>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">${Number(fine.amount_paid).toFixed(2)}</p>
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Paid</p>
+                <p className="font-semibold text-brand-dark dark:text-brand-cream">${Number(fine.amount_paid).toFixed(2)}</p>
               </div>
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Balance</p>
-                <p className={`font-semibold ${balance > 0 ? 'text-lsc-orange dark:text-lsc-orange-light' : 'text-green-600 dark:text-green-400'}`}>
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Balance</p>
+                <p className={`font-semibold ${balance > 0 ? 'text-brand-accent dark:text-brand-accent-light' : 'text-green-600 dark:text-green-400'}`}>
                   ${balance.toFixed(2)}
                 </p>
               </div>
@@ -153,7 +153,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
                 {isPayable && (
                   <button
                     onClick={() => onPayClick(fine.id, balance)}
-                    className="flex-1 px-3 py-2 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors font-medium"
+                    className="flex-1 px-3 py-2 text-sm bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg transition-colors font-medium"
                   >
                     Pay ${balance.toFixed(2)}
                   </button>
@@ -161,7 +161,7 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
                 {isWaivable && (
                   <button
                     onClick={() => onWaiveClick(fine.id, balance)}
-                    className="flex-1 px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors font-medium"
+                    className="flex-1 px-3 py-2 text-sm border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors font-medium"
                   >
                     Waive
                   </button>
@@ -171,8 +171,8 @@ export function PatronFinesList({ patronId, onPayClick, onWaiveClick, refreshKey
 
             {/* Payment history for this fine */}
             {Number(fine.amount_paid) > 0 && (
-              <div className="mt-3 pt-3 border-t border-lsc-border/50 dark:border-earth-700/50">
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">Partial payments recorded</p>
+              <div className="mt-3 pt-3 border-t border-brand-border/50 dark:border-earth-700/50">
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mb-2">Partial payments recorded</p>
               </div>
             )}
           </div>

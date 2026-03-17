@@ -126,7 +126,7 @@ export default function VotingSection({
   const getStatusColor = (status: VoteItem['status']) => {
     switch (status) {
       case 'OPEN':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
       case 'CLOSED':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
       case 'PENDING':
@@ -141,7 +141,7 @@ export default function VotingSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -151,10 +151,10 @@ export default function VotingSection({
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-1">
             Board Voting
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {votes.length} vote items on record
           </p>
         </div>
@@ -165,7 +165,7 @@ export default function VotingSection({
               setEditingVote(null)
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Create Vote
@@ -181,8 +181,8 @@ export default function VotingSection({
             onClick={() => setFilterStatus(status)}
             className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
               filterStatus === status
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600'
             }`}
           >
             {status.replace('_', ' ')}
@@ -202,8 +202,8 @@ export default function VotingSection({
       <div className="space-y-4">
         {filteredVotes.length === 0 ? (
           <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-            <Vote className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <Vote className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               {filterStatus !== 'ALL'
                 ? `No ${filterStatus.toLowerCase()} votes`
                 : 'No voting items'}
@@ -224,7 +224,7 @@ export default function VotingSection({
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                         {vote.title}
                       </h3>
                       <span
@@ -236,7 +236,7 @@ export default function VotingSection({
                       </span>
                     </div>
                     {vote.description && (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm">
                         {vote.description}
                       </p>
                     )}
@@ -246,7 +246,7 @@ export default function VotingSection({
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setSelectedVote(vote)}
-                        className="px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
+                        className="px-3 py-1 text-sm bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
                       >
                         Details
                       </button>
@@ -273,7 +273,7 @@ export default function VotingSection({
                       <span className="text-sm font-medium text-green-700 dark:text-green-300">
                         For ({vote.votes_for || 0})
                       </span>
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {forPercent.toFixed(0)}%
                       </span>
                     </div>
@@ -290,7 +290,7 @@ export default function VotingSection({
                       <span className="text-sm font-medium text-red-700 dark:text-red-300">
                         Against ({vote.votes_against || 0})
                       </span>
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {againstPercent.toFixed(0)}%
                       </span>
                     </div>
@@ -307,7 +307,7 @@ export default function VotingSection({
                       <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
                         Abstain ({vote.votes_abstain || 0})
                       </span>
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {abstainPercent.toFixed(0)}%
                       </span>
                     </div>
@@ -347,7 +347,7 @@ export default function VotingSection({
                 {vote.user_vote && (
                   <div className="flex items-center gap-2 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm">
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <span className="text-brand-dark/70 dark:text-brand-cream/70">
                       You voted: <span className="font-medium">{vote.user_vote}</span>
                     </span>
                   </div>

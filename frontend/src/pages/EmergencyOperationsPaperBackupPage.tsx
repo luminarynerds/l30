@@ -145,7 +145,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -170,7 +170,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-brand-accent">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
@@ -185,9 +185,9 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
           <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-earth-200 dark:border-earth-700 p-6">
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-semibold text-earth-900 dark:text-earth-50">Total Submissions</h3>
-              <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <FileText className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
             </div>
-            <div className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light">{stats.total}</div>
+            <div className="text-3xl font-bold text-brand-accent dark:text-brand-accent-light">{stats.total}</div>
           </div>
 
           <div className="bg-white dark:bg-earth-800 rounded-lg border-2 border-yellow-200 dark:border-yellow-800 p-6">
@@ -214,7 +214,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             <select
               value={filterType || ""}
               onChange={(e) => setFilterType(e.target.value || null)}
-              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-lsc-orange outline-none"
+              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-brand-accent outline-none"
             >
               <option value="">All Types</option>
               {formTypes.map((type) => (
@@ -234,7 +234,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                 else if (e.target.value === "synced") setFilterSynced(true)
                 else setFilterSynced(null)
               }}
-              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-lsc-orange outline-none"
+              className="p-2 border-2 border-earth-300 dark:border-earth-500 rounded-lg focus:border-brand-accent outline-none"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -256,7 +256,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
             <button
               onClick={handleBatchSync}
               disabled={isSyncing}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-semibold disabled:opacity-50 flex items-center gap-2 ml-auto"
+              className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors font-semibold disabled:opacity-50 flex items-center gap-2 ml-auto"
             >
               {isSyncing ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
               Sync {selectedSubmissions.size} Items
@@ -401,7 +401,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
                         <button
                           onClick={() => handleSyncSubmission(submission.id)}
                           disabled={isSyncing}
-                          className="w-full mt-3 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                          className="w-full mt-3 px-3 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                         >
                           {isSyncing ? (
                             <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -427,8 +427,8 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
 
         {/* Instructions */}
         <div className="mt-8 bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-6">
-          <h3 className="font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-3">Paper Submission Processing</h3>
-          <ol className="space-y-2 text-sm text-earth-800 dark:text-lsc-orange-light list-decimal list-inside">
+          <h3 className="font-bold text-earth-900 dark:text-brand-accent-light/80 mb-3">Paper Submission Processing</h3>
+          <ol className="space-y-2 text-sm text-earth-800 dark:text-brand-accent-light list-decimal list-inside">
             <li>{t('emergencyOperationsPaperBackup.staffSubmitsPaperFormsDuring')}</li>
             <li>{t('emergencyOperationsPaperBackup.formsAreRecordedWithTransaction')}</li>
             <li>{t('emergencyOperationsPaperBackup.onceSystemComesBackOnline')}</li>

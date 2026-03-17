@@ -62,7 +62,7 @@ export default function FAQPage(): React.ReactElement {
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70"
+            className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70"
           />
           <input
             id="faq-search"
@@ -71,11 +71,11 @@ export default function FAQPage(): React.ReactElement {
             aria-label="Search FAQs"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+            className="w-full pl-12 pr-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent transition-colors"
           />
         </div>
         {searchQuery && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2 text-center" aria-live="polite">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-2 text-center" aria-live="polite">
             Found {filteredCategories.reduce((acc, cat) => acc + cat.items.length, 0)} results for "{searchQuery}"
           </p>
         )}
@@ -88,8 +88,8 @@ export default function FAQPage(): React.ReactElement {
           aria-pressed={activeCategory === null}
           className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
             activeCategory === null
-              ? 'bg-lsc-orange text-white'
-              : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20'
+              ? 'bg-brand-accent text-white'
+              : 'bg-brand-cream dark:bg-earth-800 text-brand-dark dark:text-brand-cream hover:bg-brand-accent/10 dark:hover:bg-brand-accent/20'
           }`}
         >
           All ({totalQuestions})
@@ -101,8 +101,8 @@ export default function FAQPage(): React.ReactElement {
             aria-pressed={activeCategory === category.id}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-2 ${
               activeCategory === category.id
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-cream dark:bg-earth-800 text-brand-dark dark:text-brand-cream hover:bg-brand-accent/10 dark:hover:bg-brand-accent/20'
             }`}
           >
             {category.icon}
@@ -122,10 +122,10 @@ export default function FAQPage(): React.ReactElement {
       <section className="space-y-8">
         {displayCategories.length === 0 ? (
           <div className="text-center py-12">
-            <HelpCircle aria-hidden="true" className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <HelpCircle aria-hidden="true" className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               No FAQs found matching your search. Try different keywords or{' '}
-              <Link to="/contact" className="text-lsc-orange hover:underline">
+              <Link to="/contact" className="text-brand-accent hover:underline">
                 contact us
               </Link>{' '}
               with your question.
@@ -144,28 +144,28 @@ export default function FAQPage(): React.ReactElement {
       </section>
 
       {/* Still Have Questions */}
-      <section className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-8 text-center">
+      <section className="bg-gradient-to-br from-brand-cream to-brand-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-8 text-center">
         <div className="flex items-center justify-center gap-2 mb-4">
-          <Users aria-hidden="true" className="w-6 h-6 text-lsc-orange" />
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+          <Users aria-hidden="true" className="w-6 h-6 text-brand-accent" />
+          <h2 className="font-serif font-bold text-xl text-brand-dark dark:text-brand-cream">
             Still Have Questions?
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-xl mx-auto mb-6">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 max-w-xl mx-auto mb-6">
           Our friendly staff is here to help! Visit us in person, give us a call, or send us a message.
           We typically respond within 1-2 business days.
         </p>
         <div className="flex flex-wrap justify-center gap-4">
           <Link
             to="/contact"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white font-medium rounded-xl transition-colors"
           >
             Contact Us
             <ArrowRight className="w-4 h-4" />
           </Link>
           <a
             href="tel:5558675309"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-white dark:bg-earth-700 hover:bg-lsc-cream dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-white dark:bg-earth-700 hover:bg-brand-cream dark:hover:bg-earth-600 text-brand-dark dark:text-brand-cream font-medium rounded-xl border border-brand-border dark:border-earth-500 transition-colors"
           >
             Call (555) 867-5309
           </a>
@@ -183,16 +183,16 @@ interface FAQCategorySectionProps {
 
 function FAQCategorySection({ category, openItems, toggleFAQ }: FAQCategorySectionProps) {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
       <div className="flex items-center gap-3 mb-2">
-        <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center text-lsc-orange">
+        <div className="w-10 h-10 rounded-xl bg-brand-cream dark:bg-brand-surface/30 flex items-center justify-center text-brand-accent">
           {category.icon}
         </div>
         <div>
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+          <h2 className="font-serif font-bold text-xl text-brand-dark dark:text-brand-cream">
             {category.title}
           </h2>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             {category.description}
           </p>
         </div>
@@ -202,33 +202,33 @@ function FAQCategorySection({ category, openItems, toggleFAQ }: FAQCategorySecti
         {category.items.map((item, index) => (
           <div
             key={index}
-            className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
+            className="border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden"
           >
             <button
               onClick={() => toggleFAQ(category.id, index)}
               aria-expanded={openItems[category.id] === index}
-              className="w-full flex items-center justify-between p-4 text-left bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-white dark:hover:bg-lsc-brown/90 transition-colors"
+              className="w-full flex items-center justify-between p-4 text-left bg-brand-cream dark:bg-brand-surface hover:bg-brand-white dark:hover:bg-brand-surface/90 transition-colors"
             >
               <div className="pr-4">
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream block">
+                <span className="font-medium text-brand-dark dark:text-brand-cream block">
                   {item.question}
                 </span>
                 {item.quickAnswer && (
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 block">
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1 block">
                     {item.quickAnswer}
                   </span>
                 )}
               </div>
               <ChevronDown
                 aria-hidden="true"
-                className={`w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80 transition-transform flex-shrink-0 ${
+                className={`w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80 transition-transform flex-shrink-0 ${
                   openItems[category.id] === index ? 'rotate-180' : ''
                 }`}
               />
             </button>
             {openItems[category.id] === index && (
-              <div className="p-4 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700">
-                <div className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+              <div className="p-4 bg-brand-white dark:bg-earth-800 border-t border-brand-border dark:border-earth-700">
+                <div className="text-brand-dark/70 dark:text-brand-cream/80 leading-relaxed">
                   {item.answer}
                 </div>
               </div>

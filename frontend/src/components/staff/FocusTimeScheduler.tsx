@@ -289,12 +289,12 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
               {/* Info Messages */}
               {settings && (
                 <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-3">
-                  <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+                  <p className="text-sm text-earth-800 dark:text-brand-accent-light">
                     {settings.requires_manager_approval
                       ? '✓ Your focus time will require manager approval'
                       : '✓ Your focus time is automatically approved'}
                   </p>
-                  <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+                  <p className="text-sm text-earth-800 dark:text-brand-accent-light">
                     Min: {settings.min_duration_minutes}min | Max: {settings.max_duration_hours}h
                     | Max {settings.max_blocks_per_week} blocks/week
                   </p>

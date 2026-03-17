@@ -6,7 +6,7 @@
   - generic [ref=e5]:
     - generic [ref=e6]:
       - heading "Welcome Back" [level=1] [ref=e7]
-      - paragraph [ref=e8]: Sign in to your Little Schitt Creek Library account
+      - paragraph [ref=e8]: Sign in to your your library account
     - generic [ref=e10]:
       - tablist "Select login method" [ref=e11]:
         - tab "Email" [selected] [ref=e12] [cursor=pointer]:

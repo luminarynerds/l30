@@ -98,7 +98,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
       case 'failed':
         return 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300';
       case 'active':
-        return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light';
+        return 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light';
       case 'extended':
         return 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300';
       case 'exempted':
@@ -115,7 +115,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
       case 'failed':
         return <AlertCircle className="w-6 h-6 text-red-600" />;
       case 'active':
-        return <AlertCircle className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />;
+        return <AlertCircle className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />;
       default:
         return <FileText className="w-6 h-6 text-earth-600 dark:text-earth-300" />;
     }

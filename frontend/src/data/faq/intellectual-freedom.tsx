@@ -44,7 +44,7 @@ export const intellectualFreedomCategory: FAQCategory = {
             <li>The <strong>Materials Review Committee</strong> reviews the material</li>
             <li>You'll receive a <strong>written response within 30 days</strong></li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Note:</strong> The challenged material remains on shelves and available throughout the review period.
           </p>
         </div>
@@ -58,11 +58,11 @@ export const intellectualFreedomCategory: FAQCategory = {
           <p><strong>Challenged and banned books are available in our regular collection.</strong> We do not remove books simply because they have been challenged elsewhere.</p>
           <p className="font-medium mt-4">How to find them:</p>
           <ul className="list-disc list-inside space-y-2 ml-2">
-            <li>Search our <Link to="/catalog" className="text-lsc-orange hover:underline">catalog</Link> as usual</li>
+            <li>Search our <Link to="/catalog" className="text-brand-accent hover:underline">catalog</Link> as usual</li>
             <li>Look for our <strong>Banned Books display</strong> (especially prominent in September)</li>
             <li>Ask any staff member for recommendations</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
             <strong>Want to learn more?</strong> Our collection includes educational resources on censorship and intellectual freedom from the American Library Association.
           </p>
         </div>

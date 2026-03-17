@@ -7,14 +7,14 @@ export default {
       colors: {
         // L/30 — Nordic Cultural Institution palette
         // Deep plum base with dusty rose accent
-        'lsc-cream': 'rgb(240 236 240 / <alpha-value>)',   // Warm white (light mode base / dark text)
-        'lsc-dark': 'rgb(30 26 36 / <alpha-value>)',     // Deep plum (dark base)
-        'lsc-brown': 'rgb(42 37 48 / <alpha-value>)',    // Surface plum
-        'lsc-orange': 'rgb(200 128 128 / <alpha-value>)',// Deepened rose accent (neuro-friendly)
-        'lsc-orange-light': 'rgb(212 152 152 / <alpha-value>)', // Lighter rose
-        'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
-        'lsc-border': 'var(--border-light)', // Subtle border (theme-aware)
-        'lsc-foundation-green': '#7BA098',  // Muted sage
+        'brand-cream': 'rgb(240 236 240 / <alpha-value>)',   // Warm white (light mode base / dark text)
+        'brand-dark': 'rgb(30 26 36 / <alpha-value>)',     // Deep plum (dark base)
+        'brand-surface': 'rgb(42 37 48 / <alpha-value>)',    // Surface plum
+        'brand-accent': 'rgb(200 128 128 / <alpha-value>)',// Deepened rose accent (neuro-friendly)
+        'brand-accent-light': 'rgb(212 152 152 / <alpha-value>)', // Lighter rose
+        'brand-white': 'var(--card-white)',     // Card surface (theme-aware)
+        'brand-border': 'var(--border-light)', // Subtle border (theme-aware)
+        'brand-foundation': '#7BA098',  // Muted sage
         sage: {
           DEFAULT: '#C88080',
           50: '#FAF3F3',

@@ -106,13 +106,13 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
           Checkout History
         </h2>
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
@@ -124,19 +124,19 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
         <div className="mb-6 space-y-4">
           {/* Search Input */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" />
             <input
               type="text"
               placeholder={t('components.account.historySection.searchByTitleOrAuthor')}
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-sage/20 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/60 dark:placeholder:text-lsc-cream/60 focus:border-sage focus:outline-none transition-colors"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border-2 border-sage/20 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder:text-brand-dark/60 dark:placeholder:text-brand-cream/60 focus:border-sage focus:outline-none transition-colors"
               aria-label="Search checkout history"
             />
             {searchQuery && (
               <button
                 onClick={() => handleSearchChange('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/40 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-brand-dark/40 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream transition-colors"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -146,13 +146,13 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
 
           {/* Sort Controls */}
           <div className="flex items-center gap-2">
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Sort by:</span>
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Sort by:</span>
             <button
               onClick={() => toggleSort('date')}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm transition-colors ${
                 sortField === 'date'
                   ? 'bg-sage text-white'
-                  : 'bg-sage/10 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-sage/20'
+                  : 'bg-sage/10 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-sage/20'
               }`}
             >
               Date
@@ -163,7 +163,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
               className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm transition-colors ${
                 sortField === 'title'
                   ? 'bg-sage text-white'
-                  : 'bg-sage/10 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-sage/20'
+                  : 'bg-sage/10 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-sage/20'
               }`}
             >
               Title
@@ -175,17 +175,17 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
         </div>
       ) : history.length === 0 ? (
         <div className="text-center py-12">
           <History className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No checkout history</p>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">No checkout history</p>
         </div>
       ) : filteredAndSortedHistory.length === 0 ? (
         <div className="text-center py-12">
           <Search className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             No items match "{searchQuery}"
           </p>
           <button
@@ -198,7 +198,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
       ) : (
         <>
           {/* Results count */}
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
             Showing {(currentPage - 1) * ITEMS_PER_PAGE + 1}-
             {Math.min(currentPage * ITEMS_PER_PAGE, filteredAndSortedHistory.length)} of{' '}
             {filteredAndSortedHistory.length} items
@@ -209,15 +209,15 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
           <div className="space-y-3">
             {paginatedHistory.map((item) => (
               <div key={item.id} className="p-4 rounded-xl bg-cream dark:bg-earth-800">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   {item.item_title}
                 </h3>
                 {item.item_author && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                     by {item.item_author}
                   </p>
                 )}
-                <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="flex items-center gap-4 mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   <span>Checked out: {formatDate(item.checked_out_at)}</span>
                   {item.returned_at && <span>Returned: {formatDate(item.returned_at)}</span>}
                 </div>
@@ -234,7 +234,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
                 className="p-2 rounded-full hover:bg-sage/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 aria-label="Previous page"
               >
-                <ChevronLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+                <ChevronLeft className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
               </button>
 
               <div className="flex items-center gap-1">
@@ -250,14 +250,14 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
                   .map((page, index, array) => (
                     <React.Fragment key={page}>
                       {index > 0 && array[index - 1] !== page - 1 && (
-                        <span className="px-2 text-lsc-dark/40 dark:text-lsc-cream/70">...</span>
+                        <span className="px-2 text-brand-dark/40 dark:text-brand-cream/70">...</span>
                       )}
                       <button
                         onClick={() => setCurrentPage(page)}
                         className={`w-10 h-10 rounded-full text-sm font-medium transition-colors ${
                           currentPage === page
                             ? 'bg-sage text-white'
-                            : 'hover:bg-sage/10 text-lsc-dark dark:text-lsc-cream'
+                            : 'hover:bg-sage/10 text-brand-dark dark:text-brand-cream'
                         }`}
                         aria-label={`Page ${page}`}
                         aria-current={currentPage === page ? 'page' : undefined}
@@ -274,7 +274,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
                 className="p-2 rounded-full hover:bg-sage/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 aria-label="Next page"
               >
-                <ChevronRight className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+                <ChevronRight className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
               </button>
             </div>
           )}

@@ -124,12 +124,12 @@ export default function AdminProgramForm({
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Basic Info */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Program Details</h3>
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Program Details</h3>
 
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+          <label htmlFor="name" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
             <div>Program Name *</div>
-            <div className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <div className="text-xs font-normal text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               What is this reading program called?
             </div>
           </label>
@@ -141,15 +141,15 @@ export default function AdminProgramForm({
             onChange={handleChange}
             maxLength={200}
             required
-            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             placeholder="e.g., Summer Reading Challenge 2024"
           />
         </div>
 
         <div>
-          <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+          <label htmlFor="description" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
             <div>Description</div>
-            <div className="text-xs font-normal text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <div className="text-xs font-normal text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               Explain what this program is about (optional)
             </div>
           </label>
@@ -159,14 +159,14 @@ export default function AdminProgramForm({
             value={formData.description || ''}
             onChange={handleChange}
             rows={3}
-            className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
             placeholder="e.g., Join us for an exciting summer reading adventure..."
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="program_type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="program_type" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Program Type
             </label>
             <select
@@ -174,7 +174,7 @@ export default function AdminProgramForm({
               name="program_type"
               value={formData.program_type || 'year_round'}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             >
               <option value="summer">Summer Reading</option>
               <option value="winter">Winter Reading</option>
@@ -184,7 +184,7 @@ export default function AdminProgramForm({
           </div>
 
           <div>
-            <label htmlFor="age_group" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="age_group" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Age Group
             </label>
             <input
@@ -194,7 +194,7 @@ export default function AdminProgramForm({
               value={formData.age_group || ''}
               onChange={handleChange}
               maxLength={50}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               placeholder="e.g., Children, Teens, All Ages"
             />
           </div>
@@ -203,11 +203,11 @@ export default function AdminProgramForm({
 
       {/* Age Range */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Age Range (optional)</h3>
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Age Range (optional)</h3>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="target_age_min" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="target_age_min" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Minimum Age
             </label>
             <input
@@ -218,13 +218,13 @@ export default function AdminProgramForm({
               onChange={handleChange}
               min="0"
               max="150"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               placeholder="5"
             />
           </div>
 
           <div>
-            <label htmlFor="target_age_max" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="target_age_max" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Maximum Age
             </label>
             <input
@@ -235,7 +235,7 @@ export default function AdminProgramForm({
               onChange={handleChange}
               min="0"
               max="150"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               placeholder="12"
             />
           </div>
@@ -244,11 +244,11 @@ export default function AdminProgramForm({
 
       {/* Dates */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Program Dates *</h3>
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Program Dates *</h3>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="start_date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="start_date" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Start Date <span className="text-red-600" aria-label="required">*</span>
             </label>
             <input
@@ -261,13 +261,13 @@ export default function AdminProgramForm({
               min={!program ? new Date().toISOString().split('T')[0] : undefined}
               aria-required="true"
               aria-describedby="start-date-hint"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
             <p id="start-date-hint" className="sr-only">{t('components.adminProgramForm.whenTheReadingProgramBegins')}</p>
           </div>
 
           <div>
-            <label htmlFor="end_date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="end_date" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               End Date <span className="text-red-600" aria-label="required">*</span>
             </label>
             <input
@@ -280,7 +280,7 @@ export default function AdminProgramForm({
               min={formData.start_date || new Date().toISOString().split('T')[0]}
               aria-required="true"
               aria-describedby="end-date-hint"
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
             <p id="end-date-hint" className="sr-only">{t('components.adminProgramForm.whenTheReadingProgramEnds')}</p>
           </div>
@@ -289,11 +289,11 @@ export default function AdminProgramForm({
 
       {/* Reading Goal */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Reading Goal (optional)</h3>
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">Reading Goal (optional)</h3>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="reading_goal_type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="reading_goal_type" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Goal Type
             </label>
             <select
@@ -301,7 +301,7 @@ export default function AdminProgramForm({
               name="reading_goal_type"
               value={formData.reading_goal_type || ''}
               onChange={handleChange}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             >
               <option value="">No goal</option>
               <option value="minutes">Minutes</option>
@@ -311,7 +311,7 @@ export default function AdminProgramForm({
           </div>
 
           <div>
-            <label htmlFor="reading_goal_value" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="reading_goal_value" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Goal Value
             </label>
             <input
@@ -322,7 +322,7 @@ export default function AdminProgramForm({
               onChange={handleChange}
               min="1"
               disabled={!formData.reading_goal_type}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+              className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50"
               placeholder="100"
             />
           </div>
@@ -337,11 +337,11 @@ export default function AdminProgramForm({
             name="is_active"
             checked={typeof formData.is_active === 'boolean' ? formData.is_active : formData.is_active === 'true'}
             onChange={handleChange}
-            className="w-5 h-5 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+            className="w-5 h-5 rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
           />
           <div>
-            <div className="font-medium text-lsc-dark dark:text-lsc-cream">Active</div>
-            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.adminProgramForm.patronsCanRegisterForThis')}</div>
+            <div className="font-medium text-brand-dark dark:text-brand-cream">Active</div>
+            <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{t('components.adminProgramForm.patronsCanRegisterForThis')}</div>
           </div>
         </label>
       </div>
@@ -355,19 +355,19 @@ export default function AdminProgramForm({
       )}
 
       {/* Actions */}
-      <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+      <div className="flex gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
         <button
           type="button"
           onClick={onCancel}
           disabled={isLoading}
-          className="flex-1 px-4 py-3 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+          className="flex-1 px-4 py-3 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isLoading}
-          className="flex-1 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
+          className="flex-1 px-4 py-3 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent disabled:opacity-50 text-white rounded-xl transition-colors flex items-center justify-center gap-2 font-medium"
         >
           {isLoading ? (
             <>

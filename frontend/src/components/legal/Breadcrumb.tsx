@@ -29,7 +29,7 @@ export default function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
       {/* Home link */}
       <button
         onClick={() => navigate('/')}
-        className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+        className="flex items-center gap-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors"
         aria-label="Home"
       >
         <Home className="w-4 h-4" />
@@ -38,16 +38,16 @@ export default function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
       {/* Breadcrumb items */}
       {items.map((item, index) => (
         <div key={`${item.label}-${index}`} className="flex items-center gap-2">
-          <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+          <ChevronRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
 
           {item.isCurrentPage ? (
-            <span className="text-lsc-dark dark:text-earth-50 font-medium">
+            <span className="text-brand-dark dark:text-earth-50 font-medium">
               {item.label}
             </span>
           ) : (
             <button
               onClick={() => handleNavigate(item.href)}
-              className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:underline transition-colors"
+              className="text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream hover:underline transition-colors"
             >
               {item.label}
             </button>

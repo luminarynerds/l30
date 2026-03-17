@@ -118,9 +118,9 @@ export function PreferencesMergeDialog({
           <button
             onClick={handleKeepLocal}
             disabled={isSaving}
-            className="flex-1 px-4 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90
+            className="flex-1 px-4 py-3 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90
                      disabled:opacity-50 disabled:cursor-not-allowed transition-colors
-                     focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+                     focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
             aria-label="Keep settings from this device"
           >
             Keep This Device Settings

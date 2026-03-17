@@ -77,7 +77,7 @@ interface CourseFormData {
 
 // Lesson type configuration with icons and labels
 const lessonTypeConfig = {
-  article: { icon: FileText, label: 'Article', color: 'text-lsc-orange dark:text-lsc-orange-light' },
+  article: { icon: FileText, label: 'Article', color: 'text-brand-accent dark:text-brand-accent-light' },
   video: { icon: Video, label: 'Video', color: 'text-purple-600 dark:text-purple-400' },
   quiz: { icon: HelpCircle, label: 'Quiz', color: 'text-amber-600 dark:text-amber-400' },
   sandbox: { icon: Code, label: 'Sandbox', color: 'text-green-600 dark:text-green-400' },
@@ -501,10 +501,10 @@ export default function AdminCourseFormPage() {
           aria-busy="true"
         >
           <Loader2
-            className="w-10 h-10 motion-safe:animate-spin text-lsc-orange"
+            className="w-10 h-10 motion-safe:animate-spin text-brand-accent"
             aria-hidden="true"
           />
-          <span className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">Loading course...</span>
+          <span className="mt-4 text-brand-dark/70 dark:text-brand-cream/70">Loading course...</span>
         </div>
       </div>
     );
@@ -518,7 +518,7 @@ export default function AdminCourseFormPage() {
           type="button"
           onClick={() => navigate('/staff/admin/courses')}
           className="
-            inline-flex items-center gap-2 text-lsc-orange
+            inline-flex items-center gap-2 text-brand-accent
             hover:underline focus:outline-none focus:underline
             min-h-[44px] px-2
           "
@@ -531,10 +531,10 @@ export default function AdminCourseFormPage() {
 
       {/* Page header */}
       <header className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
           {isEdit ? 'Edit Course' : 'Create Course'}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-2">
           {isEdit
             ? 'Update course details, modules, and lessons.'
             : 'Fill in the details below to create a new course.'}
@@ -545,16 +545,16 @@ export default function AdminCourseFormPage() {
         {/* Course Details Section */}
         <section
           className="
-            bg-lsc-white dark:bg-earth-800
+            bg-brand-white dark:bg-earth-800
             shadow-md rounded-xl p-6 md:p-8
-            border border-lsc-border dark:border-earth-700
+            border border-brand-border dark:border-earth-700
             mb-8
           "
           aria-labelledby="course-details-heading"
         >
           <h2
             id="course-details-heading"
-            className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6"
+            className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-6"
           >
             Course Details
           </h2>
@@ -698,7 +698,7 @@ export default function AdminCourseFormPage() {
             </AccessibleFormField>
 
             {/* Published Toggle */}
-            <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
+            <div className="pt-4 border-t border-brand-border dark:border-earth-700">
               <AccessibleToggle
                 id="is_published"
                 label="Publish Course"
@@ -713,9 +713,9 @@ export default function AdminCourseFormPage() {
         {/* Prerequisites Section */}
         <section
           className="
-            bg-lsc-white dark:bg-earth-800
+            bg-brand-white dark:bg-earth-800
             shadow-md rounded-xl p-6 md:p-8
-            border border-lsc-border dark:border-earth-700
+            border border-brand-border dark:border-earth-700
             mb-8
           "
           aria-labelledby="prerequisites-heading"
@@ -723,12 +723,12 @@ export default function AdminCourseFormPage() {
           <div className="mb-6">
             <h2
               id="prerequisites-heading"
-              className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2"
+              className="text-xl font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2"
             >
               <Link2 className="w-5 h-5" aria-hidden="true" />
               Prerequisites
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               Select courses that learners must complete before enrolling in this course.
               This helps create structured learning paths.
             </p>
@@ -737,15 +737,15 @@ export default function AdminCourseFormPage() {
           {loadingCourses ? (
             <div className="flex items-center justify-center py-8">
               <Loader2
-                className="w-6 h-6 motion-safe:animate-spin text-lsc-orange"
+                className="w-6 h-6 motion-safe:animate-spin text-brand-accent"
                 aria-hidden="true"
               />
-              <span className="ml-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="ml-2 text-brand-dark/70 dark:text-brand-cream/70">
                 Loading courses...
               </span>
             </div>
           ) : availableCourses.length === 0 ? (
-            <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/70">
               No other courses available to set as prerequisites.
               {!isEdit && ' Create this course first, then edit it to add prerequisites.'}
             </p>
@@ -757,7 +757,7 @@ export default function AdminCourseFormPage() {
             >
               {formData.prerequisite_course_ids.length > 0 && (
                 <p
-                  className="text-sm text-lsc-orange font-medium mb-3"
+                  className="text-sm text-brand-accent font-medium mb-3"
                   aria-live="polite"
                 >
                   {formData.prerequisite_course_ids.length} prerequisite
@@ -765,7 +765,7 @@ export default function AdminCourseFormPage() {
                 </p>
               )}
 
-              <ul className="divide-y divide-lsc-border dark:divide-earth-700">
+              <ul className="divide-y divide-brand-border dark:divide-earth-700">
                 {availableCourses.map((course) => {
                   const isSelected = formData.prerequisite_course_ids.includes(course.id);
                   return (
@@ -776,12 +776,12 @@ export default function AdminCourseFormPage() {
                         className={`
                           w-full flex items-center gap-4 p-4 text-left
                           rounded-lg motion-safe:transition-colors
-                          focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-inset
+                          focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-inset
                           min-h-[52px]
                           ${
                             isSelected
-                              ? 'bg-lsc-orange/10 border-2 border-lsc-orange'
-                              : 'hover:bg-lsc-cream dark:hover:bg-earth-700 border-2 border-transparent'
+                              ? 'bg-brand-accent/10 border-2 border-brand-accent'
+                              : 'hover:bg-brand-cream dark:hover:bg-earth-700 border-2 border-transparent'
                           }
                         `}
                         aria-pressed={isSelected}
@@ -795,8 +795,8 @@ export default function AdminCourseFormPage() {
                             motion-safe:transition-all
                             ${
                               isSelected
-                                ? 'bg-lsc-orange border-lsc-orange'
-                                : 'border-lsc-border dark:border-earth-500'
+                                ? 'bg-brand-accent border-brand-accent'
+                                : 'border-brand-border dark:border-earth-500'
                             }
                           `}
                           aria-hidden="true"
@@ -806,10 +806,10 @@ export default function AdminCourseFormPage() {
 
                         {/* Course info */}
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream truncate">
                             {course.title}
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 capitalize">
                             {course.difficulty} level
                           </p>
                         </div>
@@ -841,9 +841,9 @@ export default function AdminCourseFormPage() {
         {/* Modules Section */}
         <section
           className="
-            bg-lsc-white dark:bg-earth-800
+            bg-brand-white dark:bg-earth-800
             shadow-md rounded-xl p-6 md:p-8
-            border border-lsc-border dark:border-earth-700
+            border border-brand-border dark:border-earth-700
             mb-8
           "
           aria-labelledby="modules-heading"
@@ -851,7 +851,7 @@ export default function AdminCourseFormPage() {
           <div className="flex items-center justify-between mb-6">
             <h2
               id="modules-heading"
-              className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream"
+              className="text-xl font-semibold text-brand-dark dark:text-brand-cream"
             >
               Modules & Lessons
             </h2>
@@ -860,10 +860,10 @@ export default function AdminCourseFormPage() {
               onClick={addModule}
               className="
                 inline-flex items-center gap-2
-                bg-lsc-orange/10 text-lsc-orange
+                bg-brand-accent/10 text-brand-accent
                 px-4 py-2 rounded-lg font-medium
-                hover:bg-lsc-orange/20 motion-safe:transition-colors
-                focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                hover:bg-brand-accent/20 motion-safe:transition-colors
+                focus:outline-none focus:ring-2 focus:ring-brand-accent
                 min-h-[44px]
               "
             >
@@ -873,7 +873,7 @@ export default function AdminCourseFormPage() {
           </div>
 
           {visibleModules.length === 0 ? (
-            <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/70">
               <p className="mb-4">{t('admin.adminCourseForm.noModulesYetAddA')}</p>
             </div>
           ) : (
@@ -886,17 +886,17 @@ export default function AdminCourseFormPage() {
                   <div
                     key={module.id || `new-${mIndex}`}
                     className="
-                      border border-lsc-border dark:border-earth-500
+                      border border-brand-border dark:border-earth-500
                       rounded-xl overflow-hidden
                     "
                     role="listitem"
                   >
                     {/* Module header */}
-                    <div className="bg-lsc-cream/50 dark:bg-earth-700/50 p-4">
+                    <div className="bg-brand-cream/50 dark:bg-earth-700/50 p-4">
                       <div className="flex items-center gap-3">
                         {/* Drag handle (visual only for now) */}
                         <span
-                          className="text-lsc-dark/30 dark:text-lsc-cream/30 cursor-move"
+                          className="text-brand-dark/30 dark:text-brand-cream/30 cursor-move"
                           aria-hidden="true"
                         >
                           <GripVertical className="w-5 h-5" />
@@ -915,8 +915,8 @@ export default function AdminCourseFormPage() {
                             placeholder={`Module ${mIndex + 1} title...`}
                             className="
                               w-full bg-transparent border-0 p-0
-                              text-lsc-dark dark:text-lsc-cream font-medium
-                              placeholder:text-lsc-dark/40 dark:text-lsc-cream/40 dark:placeholder:text-lsc-cream/40
+                              text-brand-dark dark:text-brand-cream font-medium
+                              placeholder:text-brand-dark/40 dark:text-brand-cream/40 dark:placeholder:text-brand-cream/40
                               focus:outline-none focus:ring-0
                             "
                           />
@@ -930,10 +930,10 @@ export default function AdminCourseFormPage() {
                             onClick={() => moveModule(actualIndex, 'up')}
                             disabled={mIndex === 0}
                             className="
-                              p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
-                              hover:bg-lsc-cream dark:hover:bg-earth-600
+                              p-2 rounded-lg text-brand-dark/70 dark:text-brand-cream/70
+                              hover:bg-brand-cream dark:hover:bg-earth-600
                               disabled:opacity-50 disabled:cursor-not-allowed
-                              focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                              focus:outline-none focus:ring-2 focus:ring-brand-accent
                               min-w-[44px] min-h-[44px] flex items-center justify-center
                             "
                             aria-label={`Move ${module.title || 'module'} up`}
@@ -947,10 +947,10 @@ export default function AdminCourseFormPage() {
                             onClick={() => moveModule(actualIndex, 'down')}
                             disabled={mIndex === visibleModules.length - 1}
                             className="
-                              p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
-                              hover:bg-lsc-cream dark:hover:bg-earth-600
+                              p-2 rounded-lg text-brand-dark/70 dark:text-brand-cream/70
+                              hover:bg-brand-cream dark:hover:bg-earth-600
                               disabled:opacity-50 disabled:cursor-not-allowed
-                              focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                              focus:outline-none focus:ring-2 focus:ring-brand-accent
                               min-w-[44px] min-h-[44px] flex items-center justify-center
                             "
                             aria-label={`Move ${module.title || 'module'} down`}
@@ -963,9 +963,9 @@ export default function AdminCourseFormPage() {
                             type="button"
                             onClick={() => toggleModule(actualIndex)}
                             className="
-                              p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70
-                              hover:bg-lsc-cream dark:hover:bg-earth-600
-                              focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                              p-2 rounded-lg text-brand-dark/70 dark:text-brand-cream/70
+                              hover:bg-brand-cream dark:hover:bg-earth-600
+                              focus:outline-none focus:ring-2 focus:ring-brand-accent
                               min-w-[44px] min-h-[44px] flex items-center justify-center
                             "
                             aria-expanded={module.isExpanded}
@@ -1015,8 +1015,8 @@ export default function AdminCourseFormPage() {
                             placeholder="Module description (optional)..."
                             className="
                               w-full bg-transparent border-0 p-0
-                              text-sm text-lsc-dark/70 dark:text-lsc-cream/70
-                              placeholder:text-lsc-dark/40 dark:text-lsc-cream/40 dark:placeholder:text-lsc-cream/40
+                              text-sm text-brand-dark/70 dark:text-brand-cream/70
+                              placeholder:text-brand-dark/40 dark:text-brand-cream/40 dark:placeholder:text-brand-cream/40
                               focus:outline-none focus:ring-0
                             "
                           />
@@ -1031,7 +1031,7 @@ export default function AdminCourseFormPage() {
                         className="p-4 space-y-3"
                       >
                         {visibleLessons.length === 0 ? (
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-4">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 text-center py-4">
                             No lessons in this module yet.
                           </p>
                         ) : (
@@ -1044,17 +1044,17 @@ export default function AdminCourseFormPage() {
                                   className="
                                     flex items-center justify-between
                                     p-3 rounded-lg
-                                    bg-lsc-cream/30 dark:bg-earth-700/30
-                                    border border-lsc-border/50 dark:border-earth-500/50
+                                    bg-brand-cream/30 dark:bg-earth-700/30
+                                    border border-brand-border/50 dark:border-earth-500/50
                                   "
                                 >
                                   <div className="flex items-center gap-3">
                                     <LessonTypeBadge type={lesson.lesson_type} />
-                                    <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                                    <span className="text-sm text-brand-dark dark:text-brand-cream">
                                       {lesson.title || 'Untitled lesson'}
                                     </span>
                                     {lesson.estimated_minutes && (
-                                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                                      <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                                         {lesson.estimated_minutes} min
                                       </span>
                                     )}
@@ -1064,9 +1064,9 @@ export default function AdminCourseFormPage() {
                                       type="button"
                                       onClick={() => openLessonForm(actualIndex, actualLessonIndex)}
                                       className="
-                                        p-2 rounded-lg text-lsc-orange
-                                        hover:bg-lsc-orange/10
-                                        focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                                        p-2 rounded-lg text-brand-accent
+                                        hover:bg-brand-accent/10
+                                        focus:outline-none focus:ring-2 focus:ring-brand-accent
                                         min-w-[44px] min-h-[44px] flex items-center justify-center
                                       "
                                       aria-label={`Edit lesson: ${lesson.title}`}
@@ -1106,11 +1106,11 @@ export default function AdminCourseFormPage() {
                           className="
                             w-full flex items-center justify-center gap-2
                             p-3 rounded-lg border-2 border-dashed
-                            border-lsc-border dark:border-earth-500
-                            text-lsc-dark/70 dark:text-lsc-cream/70
-                            hover:border-lsc-orange hover:text-lsc-orange
+                            border-brand-border dark:border-earth-500
+                            text-brand-dark/70 dark:text-brand-cream/70
+                            hover:border-brand-accent hover:text-brand-accent
                             motion-safe:transition-colors
-                            focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                            focus:outline-none focus:ring-2 focus:ring-brand-accent
                             min-h-[44px]
                           "
                         >
@@ -1132,12 +1132,12 @@ export default function AdminCourseFormPage() {
             type="submit"
             disabled={saving}
             className="
-              flex-1 bg-lsc-orange text-white
+              flex-1 bg-brand-accent text-white
               px-6 py-4 rounded-xl font-semibold
-              hover:bg-lsc-orange/90 motion-safe:transition-colors
+              hover:bg-brand-accent/90 motion-safe:transition-colors
               disabled:opacity-50 disabled:cursor-not-allowed
               flex items-center justify-center gap-2
-              focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+              focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
               dark:focus:ring-offset-earth-800
               min-h-[52px]
             "
@@ -1160,12 +1160,12 @@ export default function AdminCourseFormPage() {
             disabled={saving}
             className="
               px-6 py-4 rounded-xl font-semibold
-              border border-lsc-border dark:border-earth-500
-              text-lsc-dark dark:text-lsc-cream
-              hover:bg-lsc-cream dark:hover:bg-earth-700
+              border border-brand-border dark:border-earth-500
+              text-brand-dark dark:text-brand-cream
+              hover:bg-brand-cream dark:hover:bg-earth-700
               motion-safe:transition-colors
               disabled:opacity-50 disabled:cursor-not-allowed
-              focus:outline-none focus:ring-2 focus:ring-lsc-orange
+              focus:outline-none focus:ring-2 focus:ring-brand-accent
               min-h-[52px]
             "
           >
@@ -1193,15 +1193,15 @@ export default function AdminCourseFormPage() {
           {/* Modal content */}
           <div
             className="
-              relative bg-lsc-white dark:bg-earth-800
+              relative bg-brand-white dark:bg-earth-800
               rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto
-              border border-lsc-border dark:border-earth-700
+              border border-brand-border dark:border-earth-700
             "
           >
             <div className="p-6">
               <h3
                 id="lesson-form-title"
-                className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-6"
+                className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-6"
               >
                 {editingLesson.lessonIndex !== null ? 'Edit Lesson' : 'Add Lesson'}
               </h3>
@@ -1308,15 +1308,15 @@ export default function AdminCourseFormPage() {
               </div>
 
               {/* Modal actions */}
-              <div className="flex gap-4 mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex gap-4 mt-8 pt-6 border-t border-brand-border dark:border-earth-700">
                 <button
                   type="button"
                   onClick={saveLesson}
                   className="
-                    flex-1 bg-lsc-orange text-white
+                    flex-1 bg-brand-accent text-white
                     px-4 py-3 rounded-lg font-medium
-                    hover:bg-lsc-orange/90 motion-safe:transition-colors
-                    focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+                    hover:bg-brand-accent/90 motion-safe:transition-colors
+                    focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
                     dark:focus:ring-offset-earth-800
                     min-h-[44px]
                   "
@@ -1328,11 +1328,11 @@ export default function AdminCourseFormPage() {
                   onClick={closeLessonForm}
                   className="
                     px-4 py-3 rounded-lg font-medium
-                    border border-lsc-border dark:border-earth-500
-                    text-lsc-dark dark:text-lsc-cream
-                    hover:bg-lsc-cream dark:hover:bg-earth-700
+                    border border-brand-border dark:border-earth-500
+                    text-brand-dark dark:text-brand-cream
+                    hover:bg-brand-cream dark:hover:bg-earth-700
                     motion-safe:transition-colors
-                    focus:outline-none focus:ring-2 focus:ring-lsc-orange
+                    focus:outline-none focus:ring-2 focus:ring-brand-accent
                     min-h-[44px]
                   "
                 >

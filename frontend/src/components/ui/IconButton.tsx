@@ -34,14 +34,14 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 }
 
 const variantStyles = {
-  default: 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream',
+  default: 'text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream',
   danger: 'text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300',
   success: 'text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300',
-  info: 'text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange',
+  info: 'text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:hover:text-brand-accent',
 }
 
 const backgroundStyles = {
-  default: 'hover:bg-lsc-cream dark:hover:bg-lsc-brown/30',
+  default: 'hover:bg-brand-cream dark:hover:bg-brand-surface/30',
   danger: 'hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20',
   success: 'hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20',
   info: 'hover:bg-earth-50 dark:bg-earth-800/20 dark:hover:bg-earth-800/20',
@@ -67,7 +67,7 @@ export function IconButton({
   return (
     <button
       className={clsx(
-        'inline-flex items-center justify-center rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation',
+        'inline-flex items-center justify-center rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation',
         sizeStyles[size],
         variantStyles[variant],
         showBackground && backgroundStyles[variant],

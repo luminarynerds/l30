@@ -40,11 +40,11 @@ http {
     # Main server (Cloudflare handles SSL)
     server {
         listen 80;
-        server_name littleschitt.com www.littleschitt.com _;
+        server_name yourdomain.com www.yourdomain.com _;
 
         # Redirect www to apex
-        if ($host = www.littleschitt.com) {
-            return 301 https://littleschitt.com$request_uri;
+        if ($host = www.yourdomain.com) {
+            return 301 https://yourdomain.com$request_uri;
         }
 
         # Health check

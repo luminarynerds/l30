@@ -66,7 +66,7 @@ export default function PrintJobStatusBadge({
     },
     released: {
       label: 'Released',
-      color: 'text-lsc-orange dark:text-lsc-orange-light',
+      color: 'text-brand-accent dark:text-brand-accent-light',
       bgColor: 'bg-earth-50 dark:bg-earth-800/20',
       borderColor: 'border-earth-200 dark:border-earth-700',
       icon: '→',

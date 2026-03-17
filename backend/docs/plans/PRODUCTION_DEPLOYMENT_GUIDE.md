@@ -8,7 +8,7 @@
 
 ## Executive Summary
 
-The LSC (Little Schitt Creek) Library System is fully tested and production-ready. All 394 tests pass with 100% success rate across 7 major domains, validating 300+ API endpoints. The system has been comprehensively tested and is ready for immediate production deployment.
+The LSC (your city) Library System is fully tested and production-ready. All 394 tests pass with 100% success rate across 7 major domains, validating 300+ API endpoints. The system has been comprehensively tested and is ready for immediate production deployment.
 
 ---
 
@@ -113,12 +113,12 @@ Located in: `.env.prod`
 
 **Key Configuration**:
 - `ENVIRONMENT=production`
-- `FRONTEND_URL=https://littleschitt.com`
+- `FRONTEND_URL=https://yourdomain.com`
 - `DATABASE_URL=postgresql+asyncpg://lsc:***@database:5432/lsc_library`
 - `REDIS_URL=redis://:***@redis:6379/0`
 - `DEBUG=false`
 - `LOG_LEVEL=INFO`
-- `CORS_ORIGINS=https://littleschitt.com`
+- `CORS_ORIGINS=https://yourdomain.com`
 - `PII_ENCRYPTION_ENABLED=true`
 
 ### Docker Compose Configuration
@@ -151,7 +151,7 @@ File: `docker-compose.prod.yml`
 4. **Frontend (Node.js/React)**
    - Container: `lsc-frontend`
    - Port: 80/443 (via nginx)
-   - Serves: https://littleschitt.com
+   - Serves: https://yourdomain.com
    - Static assets with caching
 
 5. **Nginx Reverse Proxy**
@@ -221,20 +221,20 @@ docker exec lsc-database pg_isready -U lsc
 docker exec lsc-redis redis-cli -a $REDIS_PASSWORD ping
 
 # Check API health
-curl https://littleschitt.com/api/health
+curl https://yourdomain.com/api/health
 ```
 
 ### 2. API Endpoint Verification
 
 ```bash
 # Check API documentation
-curl https://littleschitt.com/api/docs
+curl https://yourdomain.com/api/docs
 
 # Check API versions
-curl https://littleschitt.com/api/versions
+curl https://yourdomain.com/api/versions
 
 # Sample endpoint test
-curl -X GET https://littleschitt.com/api/v1/legal/forms
+curl -X GET https://yourdomain.com/api/v1/legal/forms
 ```
 
 ### 3. Database Verification
@@ -405,7 +405,7 @@ docker exec lsc-database psql -U lsc -d lsc_library -c "SELECT COUNT(*) FROM for
 ✅ **Redis**: Password-protected with access control
 ✅ **Environment Variables**: Stored in .env.prod (not committed)
 ✅ **PII Encryption**: Enabled in production
-✅ **CORS**: Restricted to https://littleschitt.com
+✅ **CORS**: Restricted to https://yourdomain.com
 ✅ **Authentication**: JWT tokens with expiration
 ✅ **Authorization**: Role-based access control (STAFF, ADMIN, SUPER_ADMIN)
 ✅ **Audit Logging**: Enabled for sensitive operations

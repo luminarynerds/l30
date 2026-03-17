@@ -1,6 +1,7 @@
 import {
   PenTool, BookOpen, Cat, Sprout, MapPin, Palette, Headphones,
 } from 'lucide-react'
+import { libraryConfig } from '@/config/library'
 
 export interface AITool {
   name: string
@@ -27,7 +28,7 @@ export const aiTools: AITool[] = [
     description: 'Tell us what you liked (or didn\'t), and we\'ll suggest your next read. No tracking, no ads, just books.',
     icon: BookOpen,
     status: 'available',
-    iconColor: 'text-lsc-orange',
+    iconColor: 'text-brand-accent',
   },
   {
     name: 'Ask Ernie',
@@ -35,7 +36,7 @@ export const aiTools: AITool[] = [
     description: 'Quick answers about library hours, events, your account, and basic reference questions. Ernie judges silently.',
     icon: Cat,
     status: 'available',
-    iconColor: 'text-lsc-orange',
+    iconColor: 'text-brand-accent',
   },
   {
     name: 'Seed Library Helper',
@@ -49,7 +50,7 @@ export const aiTools: AITool[] = [
   {
     name: 'AR Local History Tours',
     tagline: 'See the past come alive.',
-    description: 'Augmented reality walking tours of Little Schitt Creek. Point your device at buildings and landmarks to see how they looked in the past.',
+    description: `Augmented reality walking tours of ${libraryConfig.city}. Point your device at buildings and landmarks to see how they looked in the past.`,
     icon: MapPin,
     status: 'available',
     iconColor: 'text-purple-500 dark:text-purple-400',

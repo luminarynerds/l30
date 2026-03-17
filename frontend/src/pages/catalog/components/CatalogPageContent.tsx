@@ -123,7 +123,7 @@ export default function CatalogPage(): React.ReactElement {
   } = useCatalogSearch()
 
   return (
-    <div className={clsx('bg-lsc-cream dark:bg-lsc-dark min-h-screen', focusMode && 'focus-deep-dive')}>
+    <div className={clsx('bg-brand-cream dark:bg-brand-dark min-h-screen', focusMode && 'focus-deep-dive')}>
 
       <h1 className="sr-only">{t('catalog.title', 'Browse the Catalog')}</h1>
 
@@ -197,7 +197,7 @@ export default function CatalogPage(): React.ReactElement {
 
           {/* Results bar: count + sort + view toggle */}
           <div className="flex justify-between items-center mb-4 gap-3 flex-wrap">
-            <span className="text-sm font-bold text-lsc-dark/80 dark:text-lsc-cream/80">
+            <span className="text-sm font-bold text-brand-dark/80 dark:text-brand-cream/80">
               {data ? formatResultsCount(data.total) : ''}
             </span>
             <div className="flex items-center gap-[10px]">
@@ -206,7 +206,7 @@ export default function CatalogPage(): React.ReactElement {
                 value={currentSortValue}
                 onChange={(e) => handleSortChange(e.target.value)}
                 aria-label="Sort results by"
-                className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange cursor-pointer"
+                className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent cursor-pointer"
               >
                 {SORT_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -230,7 +230,7 @@ export default function CatalogPage(): React.ReactElement {
               ))}
               <button
                 onClick={handleClearFilters}
-                className="text-sm text-lsc-orange hover:underline"
+                className="text-sm text-brand-accent hover:underline"
               >
                 {t('catalog.clearAll')}
               </button>

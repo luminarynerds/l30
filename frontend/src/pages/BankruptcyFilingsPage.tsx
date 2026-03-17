@@ -95,13 +95,13 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
     >
       {/* Controls */}
       <section aria-label="Search controls">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
           <div className="flex flex-col gap-4">
             {/* Search input row */}
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1 relative">
                 <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80"
                   aria-hidden="true"
                 />
                 <input
@@ -111,13 +111,13 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <button
                 onClick={handleSearch}
                 disabled={isLoading}
-                className="px-6 py-2.5 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="px-6 py-2.5 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
@@ -136,7 +136,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                   value={selectedCourt}
                   onChange={(e) => setSelectedCourt(e.target.value)}
                   aria-label="Filter by court"
-                  className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 >
                   <option value="">All Courts</option>
                   {courts.map((court) => (
@@ -158,8 +158,8 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                     }}
                     className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
                       selectedDays === opt.value && !hasSearched
-                        ? 'bg-lsc-orange text-white border-lsc-orange'
-                        : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream/80 border-lsc-border dark:border-earth-700 hover:border-earth-400'
+                        ? 'bg-brand-accent text-white border-brand-accent'
+                        : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream/80 border-brand-border dark:border-earth-700 hover:border-earth-400'
                     }`}
                   >
                     {opt.label}
@@ -175,30 +175,30 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
       <section aria-label="Search results">
         {isLoading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" aria-hidden="true" />
           </div>
         ) : filings.length > 0 ? (
           <div className="space-y-4">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               {filings.length} filing{filings.length !== 1 ? 's' : ''} found
             </p>
             {filings.map((filing) => (
               <div
                 key={filing.docket_id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-lsc-dark dark:text-earth-50 truncate">
+                    <h3 className="font-semibold text-brand-dark dark:text-earth-50 truncate">
                       {filing.case_name}
                     </h3>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       <span>Docket: {filing.docket_number}</span>
                       <span>Filed: {formatDate(filing.date_filed)}</span>
                       <span>{filing.court_name}</span>
                     </div>
                     {filing.trustee && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                         Trustee: {filing.trustee}
                       </p>
                     )}
@@ -213,7 +213,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
                       href={filing.courtlistener_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium whitespace-nowrap"
+                      className="inline-flex items-center gap-1 text-sm text-brand-accent hover:text-brand-accent/80 font-medium whitespace-nowrap"
                     >
                       View on CourtListener
                       <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -226,13 +226,13 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
         ) : (
           <div className="text-center py-16">
             <Landmark
-              className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4"
+              className="w-16 h-16 mx-auto text-brand-border dark:text-brand-cream/70 mb-4"
               aria-hidden="true"
             />
-            <h3 className="text-lg font-medium text-lsc-dark dark:text-earth-50 mb-2">
+            <h3 className="text-lg font-medium text-brand-dark dark:text-earth-50 mb-2">
               No filings found
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
               {hasSearched
                 ? 'Try adjusting your search query or filters.'
                 : 'No recent bankruptcy filings were found for the selected criteria.'}
@@ -242,13 +242,13 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
       </section>
 
       {/* Attribution footer */}
-      <div className="mt-8 text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+      <div className="mt-8 text-center text-sm text-brand-dark/50 dark:text-brand-cream/50">
         Data provided by{' '}
         <a
           href={sourceUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-lsc-orange hover:underline"
+          className="text-brand-accent hover:underline"
         >
           {source}
         </a>
@@ -257,7 +257,7 @@ export default function BankruptcyFilingsPage(): React.ReactElement {
           href="https://free.law/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-lsc-orange hover:underline"
+          className="text-brand-accent hover:underline"
         >
           Free Law Project
         </a>

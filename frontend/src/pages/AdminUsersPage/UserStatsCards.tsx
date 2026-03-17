@@ -15,10 +15,10 @@ interface UserStatsCardsProps {
 const StatCardSkeleton: React.FC = () => (
   <div className="animate-pulse">
     <div className="flex items-center gap-3 mb-3">
-      <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-700 rounded-xl" />
-      <div className="h-4 bg-lsc-cream dark:bg-earth-700 rounded w-20" />
+      <div className="w-10 h-10 bg-brand-cream dark:bg-earth-700 rounded-xl" />
+      <div className="h-4 bg-brand-cream dark:bg-earth-700 rounded w-20" />
     </div>
-    <div className="h-8 bg-lsc-cream dark:bg-earth-700 rounded w-16" />
+    <div className="h-8 bg-brand-cream dark:bg-earth-700 rounded w-16" />
   </div>
 )
 
@@ -33,13 +33,13 @@ const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, statsLoading }) 
           <>
             <div className="flex items-center gap-3 mb-3">
               <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-                <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <Users className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
               </div>
-              <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                 Total Users
               </span>
             </div>
-            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
               {stats?.total_users?.toLocaleString() ?? '0'}
             </p>
           </>
@@ -56,11 +56,11 @@ const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, statsLoading }) 
               <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
                 <UserCheck className="w-5 h-5 text-green-600 dark:text-green-400" />
               </div>
-              <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                 Active Users
               </span>
             </div>
-            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
               {stats?.active_users?.toLocaleString() ?? '0'}
             </p>
           </>
@@ -77,11 +77,11 @@ const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, statsLoading }) 
               <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center">
                 <UserPlus className="w-5 h-5 text-purple-600 dark:text-purple-400" />
               </div>
-              <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                 New This Month
               </span>
             </div>
-            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
               {stats?.new_this_month?.toLocaleString() ?? '0'}
             </p>
           </>
@@ -98,11 +98,11 @@ const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, statsLoading }) 
               <div className="w-10 h-10 bg-amber-100 dark:bg-amber-900/30 rounded-xl flex items-center justify-center">
                 <Lock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
               </div>
-              <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                 Locked Accounts
               </span>
             </div>
-            <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
               {stats?.locked_accounts?.toLocaleString() ?? '0'}
             </p>
           </>

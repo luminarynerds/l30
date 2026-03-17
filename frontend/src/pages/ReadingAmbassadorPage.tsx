@@ -296,7 +296,7 @@ export default function ReadingAmbassadorPage() {
                   </button>
                   <button
                     onClick={() => handleDownloadCertificate(cert.id)}
-                    className="flex-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition text-sm font-medium"
+                    className="flex-1 px-3 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition text-sm font-medium"
                   >
                     Download
                   </button>
@@ -365,7 +365,7 @@ export default function ReadingAmbassadorPage() {
                     handleDownloadCertificate(selectedCert.id)
                     setShowCertModal(false)
                   }}
-                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition"
+                  className="flex-1 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition"
                 >
                   Download PDF
                 </button>

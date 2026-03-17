@@ -200,7 +200,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -214,10 +214,10 @@ export default function AdminStateCompliancePage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 State Compliance Management
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Manage state-specific compliance requirements and regulations
               </p>
             </div>
@@ -227,7 +227,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                 fetchDeadlines()
                 fetchAlerts()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -235,15 +235,15 @@ export default function AdminStateCompliancePage(): React.ReactElement {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["overview", "states", "deadlines", "alerts"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "overview" && <Building2 className="w-4 h-4" />}
@@ -258,17 +258,17 @@ export default function AdminStateCompliancePage(): React.ReactElement {
           {/* Stats Cards */}
           {viewMode === "overview" && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <Building2 className="w-4 h-4" />
                   <span className="text-xs uppercase">States Configured</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                   {states.length}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <Calendar className="w-4 h-4" />
                   <span className="text-xs uppercase">Upcoming Deadlines</span>
                 </div>
@@ -276,8 +276,8 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                   {deadlines.length}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <AlertCircle className="w-4 h-4" />
                   <span className="text-xs uppercase">Unresolved Alerts</span>
                 </div>
@@ -285,8 +285,8 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                   {alerts.length}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <CheckCircle className="w-4 h-4" />
                   <span className="text-xs uppercase">Status</span>
                 </div>
@@ -300,36 +300,36 @@ export default function AdminStateCompliancePage(): React.ReactElement {
           {/* States List */}
           {viewMode === "states" && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     Configured States
                   </h3>
                 </div>
                 {isLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                   </div>
                 ) : states.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Building2 className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No states configured</p>
+                    <Building2 className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80">No states configured</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <div className="divide-y divide-brand-border dark:divide-earth-700">
                     {states.map((state) => (
                       <button
                         key={state.state_code}
                         onClick={() => setSelectedState(state.state_code)}
-                        className={`w-full p-4 flex items-center justify-between hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors ${
-                          selectedState === state.state_code ? "bg-lsc-cream dark:bg-lsc-brown/30" : ""
+                        className={`w-full p-4 flex items-center justify-between hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors ${
+                          selectedState === state.state_code ? "bg-brand-cream dark:bg-brand-surface/30" : ""
                         }`}
                       >
                         <div className="text-left">
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             {state.state_name} ({state.state_code})
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             {state.confidentiality_statute || "No statute specified"}
                           </p>
                         </div>
@@ -337,7 +337,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                           <span className={`px-2 py-1 text-xs font-medium rounded-full ${getConfidentialityColor(state.confidentiality_strength)}`}>
                             {state.confidentiality_strength}
                           </span>
-                          <ChevronRight className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                          <ChevronRight className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
                         </div>
                       </button>
                     ))}
@@ -346,26 +346,26 @@ export default function AdminStateCompliancePage(): React.ReactElement {
               </div>
 
               {/* State Details */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     {selectedState ? `${selectedState} Details` : "Select a State"}
                   </h3>
                 </div>
                 {!selectedState ? (
                   <div className="p-8 text-center">
-                    <Eye className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminStateCompliance.selectAStateToView')}</p>
+                    <Eye className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminStateCompliance.selectAStateToView')}</p>
                   </div>
                 ) : stateDetails ? (
                   <div className="p-4 space-y-4">
                     {stateDetails.confidentiality && (
                       <div>
-                        <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                        <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
                           <Shield className="w-4 h-4" />
                           Confidentiality
                         </h4>
-                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
+                        <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70 space-y-1">
                           <p>Strength: {(stateDetails.confidentiality as Record<string, string>).strength || "N/A"}</p>
                           <p>Statute: {(stateDetails.confidentiality as Record<string, string>).statute || "N/A"}</p>
                         </div>
@@ -373,11 +373,11 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                     )}
                     {stateDetails.retention && (
                       <div>
-                        <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                        <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
                           <Clock className="w-4 h-4" />
                           Data Retention
                         </h4>
-                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
+                        <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70 space-y-1">
                           <p>Checkout Records: {(stateDetails.retention as Record<string, number>).checkout_record_retention_years || "N/A"} years</p>
                           <p>Financial Records: {(stateDetails.retention as Record<string, number>).financial_record_retention_years || "N/A"} years</p>
                         </div>
@@ -385,11 +385,11 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                     )}
                     {stateDetails.law_enforcement && (
                       <div>
-                        <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+                        <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
                           <Scale className="w-4 h-4" />
                           Law Enforcement
                         </h4>
-                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           <p>Requires court order: {(stateDetails.law_enforcement as Record<string, boolean>).requires_court_order ? "Yes" : "No"}</p>
                         </div>
                       </div>
@@ -397,7 +397,7 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                   </div>
                 ) : (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                   </div>
                 )}
               </div>
@@ -406,26 +406,26 @@ export default function AdminStateCompliancePage(): React.ReactElement {
 
           {/* Deadlines */}
           {viewMode === "deadlines" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   Upcoming Report Deadlines
                 </h3>
               </div>
               {deadlines.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Calendar className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No upcoming deadlines</p>
+                  <Calendar className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No upcoming deadlines</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {deadlines.map((deadline, index) => (
                     <div key={index} className="p-4 flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream">
                           {deadline.state_name} ({deadline.state_code})
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           {deadline.state_library_name || "State Library Report"}
                         </p>
                       </div>
@@ -435,11 +435,11 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                             ? "text-red-600 dark:text-red-400"
                             : deadline.days_until_due <= 30
                             ? "text-amber-600 dark:text-amber-400"
-                            : "text-lsc-dark dark:text-lsc-cream"
+                            : "text-brand-dark dark:text-brand-cream"
                         }`}>
                           {deadline.days_until_due} days
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           Due: {new Date(deadline.due_date).toLocaleDateString()}
                         </p>
                       </div>
@@ -452,19 +452,19 @@ export default function AdminStateCompliancePage(): React.ReactElement {
 
           {/* Alerts */}
           {viewMode === "alerts" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   Unresolved Compliance Alerts
                 </h3>
               </div>
               {alerts.length === 0 ? (
                 <div className="p-8 text-center">
                   <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No unresolved alerts</p>
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No unresolved alerts</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {alerts.map((alert) => (
                     <div key={alert.id} className="p-4 flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3">
@@ -477,24 +477,24 @@ export default function AdminStateCompliancePage(): React.ReactElement {
                         }`} />
                         <div>
                           <div className="flex items-center gap-2">
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            <p className="font-medium text-brand-dark dark:text-brand-cream">
                               {alert.title}
                             </p>
                             <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getPriorityColor(alert.priority)}`}>
                               {alert.priority}
                             </span>
                           </div>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                             {alert.description}
                           </p>
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1">
                             Created: {new Date(alert.created_at).toLocaleString()}
                           </p>
                         </div>
                       </div>
                       <button
                         onClick={() => handleResolveAlert(alert.id)}
-                        className="px-3 py-1.5 text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors whitespace-nowrap"
+                        className="px-3 py-1.5 text-sm text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors whitespace-nowrap"
                       >
                         Resolve
                       </button>

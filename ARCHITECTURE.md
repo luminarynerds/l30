@@ -2,7 +2,7 @@
 
 ## What L30 Is
 
-L30 is a free, open-source integrated library system (ILS) built for public libraries. The reference deployment serves "Little Schitt Creek Regional Library." The codebase was co-authored with Claude (Anthropic) as an AI pair programmer.
+L30 is a free, open-source integrated library system (ILS) built for public libraries. The reference deployment serves "your library." The codebase was co-authored with Claude (Anthropic) as an AI pair programmer.
 
 ## Philosophy
 

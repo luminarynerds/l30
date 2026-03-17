@@ -36,7 +36,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
           className={`h-3 w-3 ${
             i <= rounded
               ? 'text-yellow-400 fill-yellow-400'
-              : 'text-lsc-dark/20 dark:text-lsc-cream/20'
+              : 'text-brand-dark/20 dark:text-brand-cream/20'
           }`}
           aria-hidden="true"
         />
@@ -54,7 +54,7 @@ function StaffPickCard({
 }): React.ReactElement {
   return (
     <div
-      className="flex-shrink-0 w-[200px] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
+      className="flex-shrink-0 w-[200px] bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
       role="listitem"
       tabIndex={0}
       aria-label={`${book.title} by ${book.author_pen_name}`}
@@ -67,7 +67,7 @@ function StaffPickCard({
       }}
     >
       {/* Cover image */}
-      <div className="h-52 bg-lsc-cream dark:bg-earth-700 flex items-center justify-center overflow-hidden">
+      <div className="h-52 bg-brand-cream dark:bg-earth-700 flex items-center justify-center overflow-hidden">
         {book.cover_url ? (
           <img
             src={book.cover_url}
@@ -79,19 +79,19 @@ function StaffPickCard({
             }}
           />
         ) : (
-          <BookOpen className="w-10 h-10 text-lsc-orange/40" aria-hidden="true" />
+          <BookOpen className="w-10 h-10 text-brand-accent/40" aria-hidden="true" />
         )}
       </div>
 
       {/* Card content */}
       <div className="p-3">
         {/* Title */}
-        <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-1">
+        <h3 className="font-serif font-semibold text-sm text-brand-dark dark:text-brand-cream line-clamp-2 leading-snug mb-1">
           {book.title}
         </h3>
 
         {/* Author */}
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate mb-1.5">
+        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 truncate mb-1.5">
           by {book.author_pen_name}
         </p>
 
@@ -104,7 +104,7 @@ function StaffPickCard({
 
         {/* Genre badge */}
         {book.genre && (
-          <span className="inline-block text-[11px] px-2 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
+          <span className="inline-block text-[11px] px-2 py-0.5 rounded bg-brand-cream dark:bg-earth-700 text-brand-dark/70 dark:text-brand-cream/80 font-medium">
             {formatGenre(book.genre)}
           </span>
         )}
@@ -145,8 +145,8 @@ export default function StaffPicksSection({
     <section role="region" aria-label="Staff picks">
       {/* Section header */}
       <div className="flex items-center gap-2 mb-4">
-        <Heart className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <Heart className="w-5 h-5 text-brand-accent" aria-hidden="true" />
+        <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           Staff Picks
         </h2>
       </div>
@@ -157,7 +157,7 @@ export default function StaffPicksSection({
         {canScrollLeft && (
           <button
             onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-600 transition-colors -ml-3"
             aria-label="Scroll staff picks left"
           >
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
@@ -168,7 +168,7 @@ export default function StaffPicksSection({
         {canScrollRight && (
           <button
             onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-600 transition-colors -mr-3"
             aria-label="Scroll staff picks right"
           >
             <ChevronRight className="w-5 h-5" aria-hidden="true" />

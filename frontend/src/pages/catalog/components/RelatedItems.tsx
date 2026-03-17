@@ -14,8 +14,8 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
-      <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
+      <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
         Similar available now
       </h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -23,10 +23,10 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
           <Link
             key={candidate.id}
             to={`/catalog/${candidate.id}`}
-            className="flex gap-3 p-4 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange hover:shadow-md transition-all"
+            className="flex gap-3 p-4 rounded-lg border border-brand-border dark:border-earth-700 hover:border-brand-accent hover:shadow-md transition-all"
           >
             {/* Cover image or icon */}
-            <div className="flex-shrink-0 w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center overflow-hidden">
+            <div className="flex-shrink-0 w-16 h-24 bg-brand-cream dark:bg-brand-surface rounded-lg flex items-center justify-center overflow-hidden">
               {candidate.cover_url ? (
                 <img
                   src={candidate.cover_url}
@@ -41,15 +41,15 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
             {/* Content */}
             <div className="flex-1 min-w-0">
               <div className="flex items-start gap-2 mb-1">
-                <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded-full font-medium flex-shrink-0">
+                <span className="text-xs px-2 py-0.5 bg-brand-cream dark:bg-brand-dark text-brand-accent dark:text-earth-300 rounded-full font-medium flex-shrink-0">
                   {formatItemType(candidate.item_type)}
                 </span>
               </div>
-              <p className="text-base font-medium text-lsc-dark dark:text-lsc-cream line-clamp-2 mb-1">
+              <p className="text-base font-medium text-brand-dark dark:text-brand-cream line-clamp-2 mb-1">
                 {candidate.title}
               </p>
               {candidate.author && (
-                <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate mb-2">
+                <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 truncate mb-2">
                   {candidate.author}
                 </p>
               )}

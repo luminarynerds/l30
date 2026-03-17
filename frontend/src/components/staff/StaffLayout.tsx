@@ -25,7 +25,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -60,19 +60,19 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
       {/* Main content area */}
       <div className="flex-1 min-w-0 overflow-auto">
         {/* Mobile header with hamburger toggle */}
-        <div className="lg:hidden sticky top-0 z-20 bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+        <div className="lg:hidden sticky top-0 z-20 bg-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream truncate">
             {title || 'Staff Portal'}
           </h2>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-orange transition-colors"
+            className="p-2 hover:bg-brand-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-brand-accent transition-colors"
             aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
           >
             {sidebarOpen ? (
-              <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+              <X className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
             ) : (
-              <Menu className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+              <Menu className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
             )}
           </button>
         </div>
@@ -84,12 +84,12 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
             <div className="hidden lg:flex items-center justify-between">
               <div>
                 {title && (
-                  <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                  <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                     {title}
                   </h1>
                 )}
                 {subtitle && (
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{subtitle}</p>
+                  <p className="text-brand-dark/70 dark:text-brand-cream/70">{subtitle}</p>
                 )}
               </div>
               {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -100,7 +100,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
           {(subtitle || actions) && (
             <div className="lg:hidden space-y-2">
               {subtitle && (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{subtitle}</p>
+                <p className="text-brand-dark/70 dark:text-brand-cream/70">{subtitle}</p>
               )}
               {actions && <div className="flex items-center gap-2">{actions}</div>}
             </div>
@@ -108,7 +108,7 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
 
           {loading ? (
             <div className="flex items-center justify-center min-h-[400px]">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
             </div>
           ) : (
             children

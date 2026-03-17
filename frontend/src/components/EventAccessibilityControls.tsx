@@ -10,7 +10,7 @@ export interface EventAccessibilitySettings {
   reducedMotion: boolean
 }
 
-const STORAGE_KEY = 'lsc-events-accessibility'
+const STORAGE_KEY = 'l30-events-accessibility'
 const DEFAULT_SETTINGS: EventAccessibilitySettings = {
   highContrast: false,
   largerText: false,
@@ -108,7 +108,7 @@ export default function EventAccessibilityControls({
       <style>{`
         /* High Contrast Mode for Events */
         .events-high-contrast,
-        .events-high-contrast .bg-lsc-white,
+        .events-high-contrast .bg-brand-white,
         .events-high-contrast .bg-white {
           background-color: #ffffff !important;
         }
@@ -118,14 +118,14 @@ export default function EventAccessibilityControls({
           background-color: #000000 !important;
         }
 
-        .events-high-contrast .text-lsc-dark dark:text-lsc-cream,
-        .events-high-contrast .text-lsc-dark dark:text-lsc-cream\/60,
-        .events-high-contrast .text-lsc-dark dark:text-lsc-cream\/70 {
+        .events-high-contrast .text-brand-dark dark:text-brand-cream,
+        .events-high-contrast .text-brand-dark dark:text-brand-cream\/60,
+        .events-high-contrast .text-brand-dark dark:text-brand-cream\/70 {
           color: #000000 !important;
         }
 
-        .dark .events-high-contrast .text-lsc-cream,
-        .dark .events-high-contrast .text-lsc-cream\/80 {
+        .dark .events-high-contrast .text-brand-cream,
+        .dark .events-high-contrast .text-brand-cream\/80 {
           color: #ffffff !important;
         }
 
@@ -135,23 +135,23 @@ export default function EventAccessibilityControls({
           border: 2px solid currentColor !important;
         }
 
-        .events-high-contrast .bg-lsc-orange {
+        .events-high-contrast .bg-brand-accent {
           background-color: #000000 !important;
           color: #ffffff !important;
         }
 
-        .dark .events-high-contrast .bg-lsc-orange {
+        .dark .events-high-contrast .bg-brand-accent {
           background-color: #ffffff !important;
           color: #000000 !important;
         }
 
-        .events-high-contrast .text-lsc-orange {
+        .events-high-contrast .text-brand-accent {
           color: #000000 !important;
           text-decoration: underline !important;
         }
 
-        .dark .events-high-contrast .text-lsc-orange,
-        .dark .events-high-contrast .text-lsc-orange-light {
+        .dark .events-high-contrast .text-brand-accent,
+        .dark .events-high-contrast .text-brand-accent-light {
           color: #ffffff !important;
         }
 
@@ -237,10 +237,10 @@ export default function EventAccessibilityControls({
         {/* Toggle button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className={`flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation ${
+          className={`flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent shadow-sm hover:shadow touch-manipulation ${
             hasActiveSettings
-              ? 'bg-lsc-orange text-white'
-              : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown'
+              ? 'bg-brand-accent text-white'
+              : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 hover:bg-brand-border dark:hover:bg-brand-surface/90 border-2 border-brand-border dark:border-brand-surface'
           }`}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
@@ -266,20 +266,20 @@ export default function EventAccessibilityControls({
 
             {/* Panel */}
             <div
-              className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 z-50 overflow-hidden"
+              className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-brand-border dark:border-earth-700 z-50 overflow-hidden"
               role="dialog"
               aria-modal="true"
               aria-label="Accessibility options"
             >
               {/* Header */}
-              <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <Accessibility className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                  <Accessibility className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                   Accessibility
                 </h3>
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="p-1.5 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   aria-label="Close accessibility panel"
                 >
                   <X className="w-4 h-4" />
@@ -291,10 +291,10 @@ export default function EventAccessibilityControls({
                 {/* High Contrast */}
                 <button
                   onClick={() => toggleSetting('highContrast')}
-                  className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                  className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent ${
                     settings.highContrast
-                      ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 border-2 border-lsc-orange'
-                      : 'bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 border-2 border-transparent'
+                      ? 'bg-brand-accent/10 dark:bg-brand-accent/20 border-2 border-brand-accent'
+                      : 'bg-brand-cream dark:bg-earth-700 hover:bg-brand-border dark:hover:bg-earth-600 border-2 border-transparent'
                   }`}
                   role="switch"
                   aria-checked={settings.highContrast}
@@ -303,20 +303,20 @@ export default function EventAccessibilityControls({
                     <Eye
                       className={`w-5 h-5 ${
                         settings.highContrast
-                          ? 'text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                          ? 'text-brand-accent dark:text-brand-accent-light'
+                          : 'text-brand-dark/70 dark:text-brand-cream/70'
                       }`}
                       aria-hidden="true"
                     />
                     <div className="text-left">
                       <div className={`font-medium ${
                         settings.highContrast
-                          ? 'text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark dark:text-lsc-cream'
+                          ? 'text-brand-accent dark:text-brand-accent-light'
+                          : 'text-brand-dark dark:text-brand-cream'
                       }`}>
                         High Contrast
                       </div>
-                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                         Increase color contrast
                       </div>
                     </div>
@@ -324,8 +324,8 @@ export default function EventAccessibilityControls({
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center ${
                       settings.highContrast
-                        ? 'bg-lsc-orange text-white'
-                        : 'border-2 border-lsc-dark/30 dark:border-lsc-cream/30'
+                        ? 'bg-brand-accent text-white'
+                        : 'border-2 border-brand-dark/30 dark:border-brand-cream/30'
                     }`}
                     aria-hidden="true"
                   >
@@ -336,10 +336,10 @@ export default function EventAccessibilityControls({
                 {/* Larger Text */}
                 <button
                   onClick={() => toggleSetting('largerText')}
-                  className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                  className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent ${
                     settings.largerText
-                      ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 border-2 border-lsc-orange'
-                      : 'bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 border-2 border-transparent'
+                      ? 'bg-brand-accent/10 dark:bg-brand-accent/20 border-2 border-brand-accent'
+                      : 'bg-brand-cream dark:bg-earth-700 hover:bg-brand-border dark:hover:bg-earth-600 border-2 border-transparent'
                   }`}
                   role="switch"
                   aria-checked={settings.largerText}
@@ -348,20 +348,20 @@ export default function EventAccessibilityControls({
                     <Type
                       className={`w-5 h-5 ${
                         settings.largerText
-                          ? 'text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                          ? 'text-brand-accent dark:text-brand-accent-light'
+                          : 'text-brand-dark/70 dark:text-brand-cream/70'
                       }`}
                       aria-hidden="true"
                     />
                     <div className="text-left">
                       <div className={`font-medium ${
                         settings.largerText
-                          ? 'text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark dark:text-lsc-cream'
+                          ? 'text-brand-accent dark:text-brand-accent-light'
+                          : 'text-brand-dark dark:text-brand-cream'
                       }`}>
                         Larger Text
                       </div>
-                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                         Increase text size
                       </div>
                     </div>
@@ -369,8 +369,8 @@ export default function EventAccessibilityControls({
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center ${
                       settings.largerText
-                        ? 'bg-lsc-orange text-white'
-                        : 'border-2 border-lsc-dark/30 dark:border-lsc-cream/30'
+                        ? 'bg-brand-accent text-white'
+                        : 'border-2 border-brand-dark/30 dark:border-brand-cream/30'
                     }`}
                     aria-hidden="true"
                   >
@@ -381,10 +381,10 @@ export default function EventAccessibilityControls({
                 {/* Reduced Motion */}
                 <button
                   onClick={() => toggleSetting('reducedMotion')}
-                  className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                  className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent ${
                     settings.reducedMotion
-                      ? 'bg-lsc-orange/10 dark:bg-lsc-orange/20 border-2 border-lsc-orange'
-                      : 'bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 border-2 border-transparent'
+                      ? 'bg-brand-accent/10 dark:bg-brand-accent/20 border-2 border-brand-accent'
+                      : 'bg-brand-cream dark:bg-earth-700 hover:bg-brand-border dark:hover:bg-earth-600 border-2 border-transparent'
                   }`}
                   role="switch"
                   aria-checked={settings.reducedMotion}
@@ -393,20 +393,20 @@ export default function EventAccessibilityControls({
                     <Zap
                       className={`w-5 h-5 ${
                         settings.reducedMotion
-                          ? 'text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                          ? 'text-brand-accent dark:text-brand-accent-light'
+                          : 'text-brand-dark/70 dark:text-brand-cream/70'
                       }`}
                       aria-hidden="true"
                     />
                     <div className="text-left">
                       <div className={`font-medium ${
                         settings.reducedMotion
-                          ? 'text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark dark:text-lsc-cream'
+                          ? 'text-brand-accent dark:text-brand-accent-light'
+                          : 'text-brand-dark dark:text-brand-cream'
                       }`}>
                         Reduced Motion
                       </div>
-                      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                         Minimize animations
                       </div>
                     </div>
@@ -414,8 +414,8 @@ export default function EventAccessibilityControls({
                   <div
                     className={`w-5 h-5 rounded-full flex items-center justify-center ${
                       settings.reducedMotion
-                        ? 'bg-lsc-orange text-white'
-                        : 'border-2 border-lsc-dark/30 dark:border-lsc-cream/30'
+                        ? 'bg-brand-accent text-white'
+                        : 'border-2 border-brand-dark/30 dark:border-brand-cream/30'
                     }`}
                     aria-hidden="true"
                   >
@@ -429,7 +429,7 @@ export default function EventAccessibilityControls({
                 <div className="p-4 pt-0">
                   <button
                     onClick={resetSettings}
-                    className="w-full py-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full py-2 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   >
                     Reset to defaults
                   </button>
@@ -437,7 +437,7 @@ export default function EventAccessibilityControls({
               )}
 
               {/* Info text */}
-              <div className="px-4 pb-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="px-4 pb-4 text-xs text-brand-dark/70 dark:text-brand-cream/70">
                 <p>{t('components.eventAccessibilityControls.settingsAreSavedAutomaticallyAnd')}</p>
               </div>
             </div>

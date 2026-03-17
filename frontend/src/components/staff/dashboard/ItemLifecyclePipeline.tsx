@@ -45,7 +45,7 @@ const PIPELINE_STAGES: PipelineStage[] = [
     description: 'Order and receive materials',
     icon: ShoppingCart,
     path: "/staff/acquisition",
-    color: "text-lsc-orange dark:text-lsc-orange-light",
+    color: "text-brand-accent dark:text-brand-accent-light",
     bgColor: "bg-earth-50 dark:bg-earth-800/20 hover:bg-earth-100 dark:hover:bg-earth-800/40",
     borderColor: "border-earth-200 dark:border-earth-700",
   },
@@ -95,12 +95,12 @@ export default function ItemLifecyclePipeline() {
   const navigate = useNavigate()
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-soft-sm p-6">
       <div className="mb-4">
-        <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream">
           Item Lifecycle
         </h2>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
           Follow an item's journey through the library — click any stage to go there
         </p>
       </div>
@@ -121,12 +121,12 @@ export default function ItemLifecyclePipeline() {
                 <span className={`text-sm font-semibold ${stage.color}`}>
                   {stage.label}
                 </span>
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 text-center leading-tight">
+                <span className="text-xs text-brand-dark/50 dark:text-brand-cream/60 text-center leading-tight">
                   {stage.description}
                 </span>
               </button>
               {idx < PIPELINE_STAGES.length - 1 && (
-                <ChevronRight className="w-5 h-5 text-lsc-dark/20 dark:text-lsc-cream/30 flex-shrink-0 mx-0.5" />
+                <ChevronRight className="w-5 h-5 text-brand-dark/20 dark:text-brand-cream/30 flex-shrink-0 mx-0.5" />
               )}
             </div>
           )
@@ -150,7 +150,7 @@ export default function ItemLifecyclePipeline() {
                   <span className={`text-sm font-semibold ${stage.color}`}>
                     {stage.label}
                   </span>
-                  <span className="block text-xs text-lsc-dark/50 dark:text-lsc-cream/60 truncate">
+                  <span className="block text-xs text-brand-dark/50 dark:text-brand-cream/60 truncate">
                     {stage.description}
                   </span>
                 </div>
@@ -158,7 +158,7 @@ export default function ItemLifecyclePipeline() {
               </button>
               {idx < PIPELINE_STAGES.length - 1 && (
                 <div className="flex justify-center py-1">
-                  <div className="w-0.5 h-3 bg-lsc-dark/10 dark:bg-lsc-cream/20 rounded-full" />
+                  <div className="w-0.5 h-3 bg-brand-dark/10 dark:bg-brand-cream/20 rounded-full" />
                 </div>
               )}
             </div>

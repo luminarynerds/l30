@@ -120,16 +120,16 @@ export default function LinkedDataViewer({
       // Special styling for JSON-LD keywords
       const keyClass = key.startsWith('@')
         ? 'text-purple-600 dark:text-purple-400'
-        : 'text-lsc-orange dark:text-lsc-orange-light'
+        : 'text-brand-accent dark:text-brand-accent-light'
 
       if (value === null) {
         return (
           <div key={key}>
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
+            <span className="text-brand-dark/70 dark:text-brand-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
-            <span className="text-lsc-dark dark:text-lsc-cream">: </span>
+            <span className="text-brand-dark dark:text-brand-cream">: </span>
             <span className="text-orange-600 dark:text-orange-400">null</span>
-            <span className="text-lsc-dark dark:text-lsc-cream">{comma}</span>
+            <span className="text-brand-dark dark:text-brand-cream">{comma}</span>
           </div>
         )
       }
@@ -139,9 +139,9 @@ export default function LinkedDataViewer({
         const isUri = value.startsWith('http://') || value.startsWith('https://')
         return (
           <div key={key}>
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
+            <span className="text-brand-dark/70 dark:text-brand-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
-            <span className="text-lsc-dark dark:text-lsc-cream">: </span>
+            <span className="text-brand-dark dark:text-brand-cream">: </span>
             {isUri ? (
               <a
                 href={value}
@@ -155,7 +155,7 @@ export default function LinkedDataViewer({
             ) : (
               <span className="text-green-600 dark:text-green-400">"{value}"</span>
             )}
-            <span className="text-lsc-dark dark:text-lsc-cream">{comma}</span>
+            <span className="text-brand-dark dark:text-brand-cream">{comma}</span>
           </div>
         )
       }
@@ -163,11 +163,11 @@ export default function LinkedDataViewer({
       if (typeof value === 'number' || typeof value === 'boolean') {
         return (
           <div key={key}>
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
+            <span className="text-brand-dark/70 dark:text-brand-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
-            <span className="text-lsc-dark dark:text-lsc-cream">: </span>
+            <span className="text-brand-dark dark:text-brand-cream">: </span>
             <span className="text-orange-600 dark:text-orange-400">{String(value)}</span>
-            <span className="text-lsc-dark dark:text-lsc-cream">{comma}</span>
+            <span className="text-brand-dark dark:text-brand-cream">{comma}</span>
           </div>
         )
       }
@@ -176,41 +176,41 @@ export default function LinkedDataViewer({
         if (value.length === 0) {
           return (
             <div key={key}>
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">{indentStr}</span>
               <span className={keyClass}>"{key}"</span>
-              <span className="text-lsc-dark dark:text-lsc-cream">: []</span>
-              <span className="text-lsc-dark dark:text-lsc-cream">{comma}</span>
+              <span className="text-brand-dark dark:text-brand-cream">: []</span>
+              <span className="text-brand-dark dark:text-brand-cream">{comma}</span>
             </div>
           )
         }
         return (
           <div key={key}>
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
+            <span className="text-brand-dark/70 dark:text-brand-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
-            <span className="text-lsc-dark dark:text-lsc-cream">: [</span>
+            <span className="text-brand-dark dark:text-brand-cream">: [</span>
             {value.map((item, i) => {
               const itemComma = i < value.length - 1 ? ',' : ''
               if (typeof item === 'object' && item !== null) {
                 return (
                   <div key={i}>
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{'  '.repeat(indent + 1)}</span>
-                    <span className="text-lsc-dark dark:text-lsc-cream">{'{'}</span>
+                    <span className="text-brand-dark/70 dark:text-brand-cream/70">{'  '.repeat(indent + 1)}</span>
+                    <span className="text-brand-dark dark:text-brand-cream">{'{'}</span>
                     {renderJsonLd(item as Record<string, unknown>, indent + 2)}
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{'  '.repeat(indent + 1)}</span>
-                    <span className="text-lsc-dark dark:text-lsc-cream">{'}'}{itemComma}</span>
+                    <span className="text-brand-dark/70 dark:text-brand-cream/70">{'  '.repeat(indent + 1)}</span>
+                    <span className="text-brand-dark dark:text-brand-cream">{'}'}{itemComma}</span>
                   </div>
                 )
               }
               return (
                 <div key={i}>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{'  '.repeat(indent + 1)}</span>
+                  <span className="text-brand-dark/70 dark:text-brand-cream/70">{'  '.repeat(indent + 1)}</span>
                   <span className="text-green-600 dark:text-green-400">"{String(item)}"</span>
-                  <span className="text-lsc-dark dark:text-lsc-cream">{itemComma}</span>
+                  <span className="text-brand-dark dark:text-brand-cream">{itemComma}</span>
                 </div>
               )
             })}
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
-            <span className="text-lsc-dark dark:text-lsc-cream">]{comma}</span>
+            <span className="text-brand-dark/70 dark:text-brand-cream/70">{indentStr}</span>
+            <span className="text-brand-dark dark:text-brand-cream">]{comma}</span>
           </div>
         )
       }
@@ -218,12 +218,12 @@ export default function LinkedDataViewer({
       if (typeof value === 'object') {
         return (
           <div key={key}>
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
+            <span className="text-brand-dark/70 dark:text-brand-cream/70">{indentStr}</span>
             <span className={keyClass}>"{key}"</span>
-            <span className="text-lsc-dark dark:text-lsc-cream">: {'{'}</span>
+            <span className="text-brand-dark dark:text-brand-cream">: {'{'}</span>
             {renderJsonLd(value as Record<string, unknown>, indent + 1)}
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{indentStr}</span>
-            <span className="text-lsc-dark dark:text-lsc-cream">{'}'}{comma}</span>
+            <span className="text-brand-dark/70 dark:text-brand-cream/70">{indentStr}</span>
+            <span className="text-brand-dark dark:text-brand-cream">{'}'}{comma}</span>
           </div>
         )
       }
@@ -244,11 +244,11 @@ export default function LinkedDataViewer({
           styledLine = (
             <>
               <span className="text-purple-600 dark:text-purple-400">{match[1]}</span>
-              <span className="text-lsc-dark dark:text-lsc-cream"> </span>
-              <span className="text-lsc-orange dark:text-lsc-orange-light">{match[2]}:</span>
-              <span className="text-lsc-dark dark:text-lsc-cream"> </span>
+              <span className="text-brand-dark dark:text-brand-cream"> </span>
+              <span className="text-brand-accent dark:text-brand-accent-light">{match[2]}:</span>
+              <span className="text-brand-dark dark:text-brand-cream"> </span>
               <span className="text-green-600 dark:text-green-400">&lt;{match[3]}&gt;</span>
-              <span className="text-lsc-dark dark:text-lsc-cream"> .</span>
+              <span className="text-brand-dark dark:text-brand-cream"> .</span>
             </>
           )
         }
@@ -275,7 +275,7 @@ export default function LinkedDataViewer({
           if (prefixMatch) {
             return (
               <span key={i}>
-                <span className="text-lsc-orange dark:text-lsc-orange-light">{prefixMatch[1]}:</span>
+                <span className="text-brand-accent dark:text-brand-accent-light">{prefixMatch[1]}:</span>
                 <span className="text-cyan-600 dark:text-cyan-400">{prefixMatch[2]}</span>
               </span>
             )
@@ -294,7 +294,7 @@ export default function LinkedDataViewer({
       }
       // Comments
       else if (line.trim().startsWith('#')) {
-        styledLine = <span className="text-lsc-dark/70 dark:text-lsc-cream/70 italic">{line}</span>
+        styledLine = <span className="text-brand-dark/70 dark:text-brand-cream/70 italic">{line}</span>
       }
 
       return (
@@ -311,23 +311,23 @@ export default function LinkedDataViewer({
   const needsExpansion = lines.length > previewLines
 
   return (
-    <div className={`rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden ${className}`}>
+    <div className={`rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="bg-lsc-cream dark:bg-earth-800 px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+      <div className="bg-brand-cream dark:bg-earth-800 px-4 py-3 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Code className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-          <span className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</span>
+          <Code className="w-4 h-4 text-brand-accent" aria-hidden="true" />
+          <span className="font-medium text-brand-dark dark:text-brand-cream">{title}</span>
         </div>
 
         <div className="flex items-center gap-2">
           {/* Format Switcher */}
-          <div className="flex rounded-lg bg-lsc-white dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 overflow-hidden">
+          <div className="flex rounded-lg bg-brand-white dark:bg-brand-surface border border-brand-border dark:border-earth-700 overflow-hidden">
             <button
               onClick={() => setFormat('jsonld')}
               className={`px-3 py-1 text-sm font-medium transition-colors ${
                 format === 'jsonld'
-                  ? 'bg-lsc-orange text-white'
-                  : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'
+                  ? 'bg-brand-accent text-white'
+                  : 'text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700'
               }`}
             >
               JSON-LD
@@ -336,8 +336,8 @@ export default function LinkedDataViewer({
               onClick={() => setFormat('turtle')}
               className={`px-3 py-1 text-sm font-medium transition-colors ${
                 format === 'turtle'
-                  ? 'bg-lsc-orange text-white'
-                  : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'
+                  ? 'bg-brand-accent text-white'
+                  : 'text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700'
               }`}
             >
               Turtle
@@ -348,7 +348,7 @@ export default function LinkedDataViewer({
           <button
             onClick={handleCopy}
             disabled={loading || !!error}
-            className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70 disabled:opacity-50 transition-colors"
+            className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 text-brand-dark/70 dark:text-brand-cream/70 disabled:opacity-50 transition-colors"
             title="Copy to clipboard"
           >
             {copied ? (
@@ -361,9 +361,9 @@ export default function LinkedDataViewer({
       </div>
 
       {/* Content */}
-      <div className="bg-lsc-white dark:bg-lsc-brown">
+      <div className="bg-brand-white dark:bg-brand-surface">
         {loading ? (
-          <div className="p-4 text-center text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="p-4 text-center text-brand-dark/70 dark:text-brand-cream/70">
             Loading {format === 'jsonld' ? 'JSON-LD' : 'Turtle'} data...
           </div>
         ) : error ? (
@@ -375,9 +375,9 @@ export default function LinkedDataViewer({
             <pre className="p-4 text-sm font-mono overflow-x-auto max-h-96">
               {format === 'jsonld' && jsonLdData ? (
                 <>
-                  <span className="text-lsc-dark dark:text-lsc-cream">{'{'}</span>
+                  <span className="text-brand-dark dark:text-brand-cream">{'{'}</span>
                   {renderJsonLd(jsonLdData, 1)}
-                  <span className="text-lsc-dark dark:text-lsc-cream">{'}'}</span>
+                  <span className="text-brand-dark dark:text-brand-cream">{'}'}</span>
                 </>
               ) : format === 'turtle' && turtleData ? (
                 isExpanded ? renderTurtle(turtleData) : renderTurtle(lines.slice(0, previewLines).join('\n'))
@@ -387,7 +387,7 @@ export default function LinkedDataViewer({
             {needsExpansion && (
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="w-full py-2 px-4 flex items-center justify-center gap-2 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 border-t border-lsc-border dark:border-earth-700 transition-colors"
+                className="w-full py-2 px-4 flex items-center justify-center gap-2 text-sm text-brand-accent hover:bg-brand-cream dark:hover:bg-earth-700 border-t border-brand-border dark:border-earth-700 transition-colors"
               >
                 <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                 {isExpanded ? 'Show less' : `Show all ${lines.length} lines`}

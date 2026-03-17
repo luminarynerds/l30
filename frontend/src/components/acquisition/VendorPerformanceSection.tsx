@@ -54,19 +54,19 @@ function StatCard({ label, value, icon, accent = "default" }: StatCardProps) {
     green: "text-green-600 dark:text-green-400",
     red: "text-red-600 dark:text-red-400",
     amber: "text-amber-600 dark:text-amber-400",
-    blue: "text-lsc-orange dark:text-lsc-orange-light",
-    default: "text-lsc-orange",
+    blue: "text-brand-accent dark:text-brand-accent-light",
+    default: "text-brand-accent",
   }
 
   return (
-    <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-4">
+    <div className="border border-brand-border dark:border-earth-700 rounded-xl p-4">
       <div className="flex items-center gap-2 mb-2">
         <span className={accentStyles[accent]}>{icon}</span>
-        <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 uppercase tracking-wide">
+        <span className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/60 uppercase tracking-wide">
           {label}
         </span>
       </div>
-      <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+      <p className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
         {value}
       </p>
     </div>
@@ -144,15 +144,15 @@ export default function VendorPerformanceSection({
 
   return (
     <div className="space-y-6">
-      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+      <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
         Vendor Performance
       </h3>
 
       {/* Metrics Grid */}
       {loadingStats ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-5 h-5 text-lsc-orange animate-spin" />
-          <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <Loader2 className="w-5 h-5 text-brand-accent animate-spin" />
+          <span className="ml-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Loading metrics...
           </span>
         </div>
@@ -214,14 +214,14 @@ export default function VendorPerformanceSection({
 
       {/* Order Responses Table */}
       <div className="space-y-3">
-        <h4 className="text-sm font-semibold text-lsc-dark/80 dark:text-lsc-cream/80 uppercase tracking-wide">
+        <h4 className="text-sm font-semibold text-brand-dark/80 dark:text-brand-cream/80 uppercase tracking-wide">
           Order Responses
         </h4>
 
         {loadingResponses ? (
           <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-5 h-5 text-lsc-orange animate-spin" />
-            <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <Loader2 className="w-5 h-5 text-brand-accent animate-spin" />
+            <span className="ml-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
               Loading responses...
             </span>
           </div>
@@ -238,51 +238,51 @@ export default function VendorPerformanceSection({
             </div>
           </div>
         ) : responses.length === 0 ? (
-          <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
-            <Package className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-2" />
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="border border-brand-border dark:border-earth-700 rounded-xl p-6 text-center">
+            <Package className="w-8 h-8 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-2" />
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">
               No order responses received yet
             </p>
           </div>
         ) : (
-          <div className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+          <div className="border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+                <thead className="bg-brand-cream dark:bg-brand-surface/50">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80">
                       PO#
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80">
                       Response Date
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80">
                       Accepted
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80">
                       Rejected
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80">
                       Backordered
                     </th>
-                    <th className="px-4 py-3 text-center text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-center text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80">
                       Substituted
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <th className="px-4 py-3 text-left text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/80">
                       Expected Ship
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                   {responses.map((response) => (
                     <tr
                       key={response.id}
-                      className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 transition-colors"
+                      className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30 transition-colors"
                     >
-                      <td className="px-4 py-3 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                      <td className="px-4 py-3 text-sm font-medium text-brand-dark dark:text-brand-cream">
                         {response.po_number ?? "—"}
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {formatDate(response.response_date)}
                       </td>
                       <td className="px-4 py-3 text-center">
@@ -291,7 +291,7 @@ export default function VendorPerformanceSection({
                             {response.items_accepted}
                           </span>
                         ) : (
-                          <span className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40">
+                          <span className="text-sm text-brand-dark/40 dark:text-brand-cream/40">
                             0
                           </span>
                         )}
@@ -302,7 +302,7 @@ export default function VendorPerformanceSection({
                             {response.items_rejected}
                           </span>
                         ) : (
-                          <span className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40">
+                          <span className="text-sm text-brand-dark/40 dark:text-brand-cream/40">
                             0
                           </span>
                         )}
@@ -313,23 +313,23 @@ export default function VendorPerformanceSection({
                             {response.items_backordered}
                           </span>
                         ) : (
-                          <span className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40">
+                          <span className="text-sm text-brand-dark/40 dark:text-brand-cream/40">
                             0
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-3 text-center">
                         {response.items_substituted > 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light text-xs font-medium rounded-full">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light text-xs font-medium rounded-full">
                             {response.items_substituted}
                           </span>
                         ) : (
-                          <span className="text-sm text-lsc-dark/40 dark:text-lsc-cream/40">
+                          <span className="text-sm text-brand-dark/40 dark:text-brand-cream/40">
                             0
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {formatDate(response.expected_ship_date)}
                       </td>
                     </tr>

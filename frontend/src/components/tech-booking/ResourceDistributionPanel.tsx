@@ -295,7 +295,7 @@ export function ResourceDistributionPanel({
             <div className="text-sm font-semibold text-earth-900 dark:text-earth-200 mb-2">
               {selectedResources.length} resource{selectedResources.length !== 1 ? 's' : ''} selected
             </div>
-            <div className="text-xs text-earth-800 dark:text-lsc-orange-light/80">
+            <div className="text-xs text-earth-800 dark:text-brand-accent-light/80">
               These will be sent to {booking.contact_email || 'the patron'} via email
             </div>
           </div>

@@ -62,7 +62,7 @@ function VaultRedirect(): React.ReactElement {
 
   // Still loading subscription status — show nothing briefly
   if (isLoading) {
-    return <div className="flex justify-center py-12"><div className="animate-spin w-8 h-8 border-4 border-lsc-orange border-t-transparent rounded-full" /></div>
+    return <div className="flex justify-center py-12"><div className="animate-spin w-8 h-8 border-4 border-brand-accent border-t-transparent rounded-full" /></div>
   }
 
   // Active subscription — go to management page

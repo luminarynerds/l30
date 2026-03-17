@@ -100,7 +100,7 @@ export default function IndieMyCardsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -112,11 +112,11 @@ export default function IndieMyCardsPage() {
   if (hasNothing) {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
-        <CreditCard className="w-16 h-16 mx-auto mb-4 text-lsc-orange/40" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <CreditCard className="w-16 h-16 mx-auto mb-4 text-brand-accent/40" />
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           {t('indieMyCards.noCards')}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           {t('indieMyCards.noCardsDesc')}
         </p>
       </div>
@@ -130,17 +130,17 @@ export default function IndieMyCardsPage() {
       {/* ------------------------------------------------------------------ */}
       {vaultQuery.isLoading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+          <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
         </div>
       ) : vaultCards.length > 0 && (
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <BookOpen className="w-6 h-6 text-lsc-orange" />
-            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <BookOpen className="w-6 h-6 text-brand-accent" />
+            <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               Your Ebook Access
             </h2>
           </div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-5">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-5">
             Digital access cards from the Indie Vault. Each card grants permanent reading access to a purchased ebook.
           </p>
 
@@ -148,11 +148,11 @@ export default function IndieMyCardsPage() {
             {vaultCards.map((vc) => (
               <div
                 key={vc.id}
-                className="rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-lsc-dark/60 p-4 shadow-sm hover:shadow-md transition-shadow"
+                className="rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-brand-dark/60 p-4 shadow-sm hover:shadow-md transition-shadow"
               >
                 {/* Top row: title + status badge */}
                 <div className="flex items-start justify-between gap-2 mb-3">
-                  <h3 className="text-base font-semibold text-lsc-dark dark:text-lsc-cream leading-tight">
+                  <h3 className="text-base font-semibold text-brand-dark dark:text-brand-cream leading-tight">
                     <VaultCardEbookTitle ebookId={vc.ebook_id} />
                   </h3>
                   <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium uppercase tracking-wide ${statusColor(vc.status)}`}>
@@ -162,19 +162,19 @@ export default function IndieMyCardsPage() {
 
                 {/* Card details */}
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm mb-4">
-                  <dt className="text-lsc-dark/50 dark:text-lsc-cream/50">Card</dt>
-                  <dd className="font-mono text-xs text-lsc-dark dark:text-lsc-cream">{vc.card_number}</dd>
+                  <dt className="text-brand-dark/50 dark:text-brand-cream/50">Card</dt>
+                  <dd className="font-mono text-xs text-brand-dark dark:text-brand-cream">{vc.card_number}</dd>
 
-                  <dt className="text-lsc-dark/50 dark:text-lsc-cream/50">Issued</dt>
-                  <dd className="text-lsc-dark dark:text-lsc-cream">{formatDate(vc.issued_at)}</dd>
+                  <dt className="text-brand-dark/50 dark:text-brand-cream/50">Issued</dt>
+                  <dd className="text-brand-dark dark:text-brand-cream">{formatDate(vc.issued_at)}</dd>
 
-                  <dt className="text-lsc-dark/50 dark:text-lsc-cream/50">Reads</dt>
-                  <dd className="text-lsc-dark dark:text-lsc-cream">{vc.access_count}</dd>
+                  <dt className="text-brand-dark/50 dark:text-brand-cream/50">Reads</dt>
+                  <dd className="text-brand-dark dark:text-brand-cream">{vc.access_count}</dd>
 
                   {vc.expires_at && (
                     <>
-                      <dt className="text-lsc-dark/50 dark:text-lsc-cream/50">Expires</dt>
-                      <dd className="text-lsc-dark dark:text-lsc-cream">{formatDate(vc.expires_at)}</dd>
+                      <dt className="text-brand-dark/50 dark:text-brand-cream/50">Expires</dt>
+                      <dd className="text-brand-dark dark:text-brand-cream">{formatDate(vc.expires_at)}</dd>
                     </>
                   )}
                 </dl>
@@ -185,7 +185,7 @@ export default function IndieMyCardsPage() {
                     href={`${API_BASE}/indie/vault/cards/${vc.id}/download`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-accent text-white text-sm font-medium hover:bg-brand-accent/90 transition-colors"
                   >
                     <BookOpen className="w-4 h-4" />
                     Read
@@ -204,12 +204,12 @@ export default function IndieMyCardsPage() {
       {cards.length > 0 && (
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <CreditCard className="w-6 h-6 text-lsc-orange" />
-            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <CreditCard className="w-6 h-6 text-brand-accent" />
+            <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               {t('indieMyCards.title')}
             </h2>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-5">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-5">
             {t('indieMyCards.subtitle', { count: String(cards.length) })}
           </p>
 

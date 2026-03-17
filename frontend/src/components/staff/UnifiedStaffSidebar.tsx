@@ -278,22 +278,22 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   return (
     <aside
       className={clsx(
-        'bg-lsc-white dark:bg-earth-800 overflow-y-auto',
+        'bg-brand-white dark:bg-earth-800 overflow-y-auto',
         isMobile
           ? 'fixed inset-0 top-0 z-50 w-72 shadow-xl'
           : 'w-64 flex-shrink-0 hidden lg:block',
       )}
     >
       {/* Orange header */}
-      <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
+      <div className="p-4 bg-brand-accent dark:bg-brand-surface text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white dark:bg-earth-800/20 rounded-xl flex items-center justify-center">
-              <Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <Shield aria-hidden="true" className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
               <p className="font-semibold">Staff Portal</p>
-              <p className="text-sm text-lsc-cream">{roleLabel}</p>
+              <p className="text-sm text-brand-cream">{roleLabel}</p>
             </div>
           </div>
           {isMobile && onClose && (
@@ -322,19 +322,19 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                 className={clsx(
                   'w-full flex items-center justify-between px-3 py-2 rounded-xl transition-colors',
                   hasActiveItem
-                    ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15'
-                    : 'hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10',
+                    ? 'bg-brand-accent/10 dark:bg-brand-accent/15'
+                    : 'hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10',
                 )}
                 aria-expanded={isExpanded}
               >
-                <span className="flex items-center gap-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="flex items-center gap-2 text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   <CatIcon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
                   {category.label}
                 </span>
                 {isExpanded ? (
-                  <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                  <ChevronDown aria-hidden="true" className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
                 ) : (
-                  <ChevronRight aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                  <ChevronRight aria-hidden="true" className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
                 )}
               </button>
               <div
@@ -354,8 +354,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                       className={clsx(
                         'flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
                         active
-                          ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10',
+                          ? 'bg-brand-accent/10 dark:bg-brand-accent/15 text-brand-accent dark:text-brand-accent-light'
+                          : 'text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-accent/5 dark:hover:bg-brand-accent/10',
                       )}
                     >
                       <ItemIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />

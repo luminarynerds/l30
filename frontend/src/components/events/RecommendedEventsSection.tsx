@@ -50,17 +50,17 @@ export default function RecommendedEventsSection({
           <div className="flex-1">
             <h2
               id="for-you-heading"
-              className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+              className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream"
             >
               Get Personalized Recommendations
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               Tell us what you're interested in and we'll show you events tailored just for you.
             </p>
           </div>
           <button
             onClick={onOpenPreferences}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors whitespace-nowrap"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors whitespace-nowrap"
           >
             <Settings aria-hidden="true" className="w-4 h-4" />
             Set Preferences
@@ -98,33 +98,33 @@ export default function RecommendedEventsSection({
             <div>
               <h2
                 id="for-you-heading"
-                className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+                className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream"
               >
                 For You
               </h2>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Based on your interests
               </p>
             </div>
           </div>
           <button
             onClick={onOpenPreferences}
-            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
+            className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
             aria-label="Edit preferences"
           >
             <Settings aria-hidden="true" className="w-5 h-5" />
           </button>
         </div>
         <div className="text-center py-6">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             No upcoming events match your preferences right now.
           </p>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-1">
             Check back later or adjust your preferences to see more events.
           </p>
           <button
             onClick={onOpenPreferences}
-            className="mt-4 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+            className="mt-4 text-sm text-brand-accent dark:text-brand-accent-light hover:underline font-medium"
           >
             Update preferences
           </button>
@@ -155,18 +155,18 @@ export default function RecommendedEventsSection({
           <div>
             <h2
               id="for-you-heading"
-              className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+              className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream"
             >
               For You
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {upcomingRecommended.length} event{upcomingRecommended.length !== 1 ? 's' : ''} matching your interests
             </p>
           </div>
         </div>
         <button
           onClick={onOpenPreferences}
-          className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
+          className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-800 rounded-lg transition-colors"
           aria-label="Edit preferences"
         >
           <Settings aria-hidden="true" className="w-5 h-5" />

@@ -82,39 +82,39 @@ function GenreCard({ genre, expanded, onToggle }: {
 }): React.ReactElement {
   const Icon = genre.icon
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
       <button
         onClick={onToggle}
         className="w-full p-5 flex items-start gap-4 text-left"
         aria-expanded={expanded}
         aria-controls={`genre-details-${genre.id}`}
       >
-        <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <Icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <div className="w-12 h-12 rounded-xl bg-brand-cream dark:bg-brand-surface flex items-center justify-center flex-shrink-0">
+          <Icon className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream">
             {genre.name}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             {genre.description}
           </p>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex-shrink-0 text-brand-dark/70 dark:text-brand-cream/80">
           {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
         </div>
       </button>
 
       {expanded && (
         <div id={`genre-details-${genre.id}`} className="px-5 pb-5 pt-0">
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-5">
-            <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-3">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-5">
+            <p className="text-xs font-semibold text-brand-dark dark:text-brand-cream/90 uppercase tracking-wide mb-3">
               Popular Titles
             </p>
             <ul className="space-y-2">
               {genre.sampleTitles.map((title, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                  <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <li key={idx} className="flex items-start gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
+                  <BookOpen className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{title}</span>
                 </li>
               ))}
@@ -123,7 +123,7 @@ function GenreCard({ genre, expanded, onToggle }: {
               href={`https://www.gutenberg.org/ebooks/bookshelf/${genre.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-4 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="inline-flex items-center gap-2 mt-4 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:underline"
             >
               Browse {genre.name} on Gutenberg
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -209,19 +209,19 @@ export default function GutenbergPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Hero Section */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-start gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Library className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+              <Library className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             </div>
             <div className="flex-1">
-              <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h1 className="text-3xl md:text-4xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
                 Project Gutenberg
               </h1>
-              <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80">
                 70,000+ free eBooks. No waitlists. No library card needed. Yours to keep forever.
               </p>
             </div>
@@ -234,11 +234,11 @@ export default function GutenbergPage(): React.ReactElement {
               return (
                 <div
                   key={stat.label}
-                  className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4 text-center"
+                  className="bg-brand-cream dark:bg-brand-surface/30 rounded-xl p-4 text-center"
                 >
-                  <Icon className="w-6 h-6 mx-auto text-lsc-orange dark:text-lsc-orange-light mb-2" aria-hidden="true" />
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stat.value}</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
+                  <Icon className="w-6 h-6 mx-auto text-brand-accent dark:text-brand-accent-light mb-2" aria-hidden="true" />
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{stat.value}</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{stat.label}</p>
                 </div>
               )
             })}
@@ -254,58 +254,58 @@ export default function GutenbergPage(): React.ReactElement {
               <AlertTriangle className="w-6 h-6 text-amber-600 dark:text-amber-400" aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Why We're Canceling OverDrive
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                 And why Project Gutenberg matters more than ever
               </p>
             </div>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
               <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-900/30 flex items-center justify-center mb-3">
                 <TrendingDown className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
               </div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Unsustainable Costs</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">Unsustainable Costs</h3>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 It's impossible to keep up. Each year we spend more and receive less value - the
                 costs are climbing at a pace we simply cannot sustain. It's stressful on staff,
                 stressful on patrons, and the math doesn't work.
               </p>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
               <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center mb-3">
                 <DollarSign className="w-5 h-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
               </div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Classic Enshittification</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">Classic Enshittification</h3>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 OverDrive is owned by a private equity firm. The pattern is textbook: prices go up,
                 licensing terms get worse, and the platform extracts more value from libraries and
                 patrons while delivering less. We refuse to keep feeding that cycle.
               </p>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
                 <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('gutenberg.stewardsOfYourTaxDollars')}</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">{t('gutenberg.stewardsOfYourTaxDollars')}</h3>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 We want to be good stewards of your tax funds, and OverDrive isn't it. Every dollar
                 we send to a private equity firm is a dollar that doesn't go back into
                 our community.
               </p>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-amber-200 dark:border-amber-800/40">
               <div className="w-10 h-10 rounded-xl bg-green-50 dark:bg-green-900/30 flex items-center justify-center mb-3">
                 <Hammer className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
               </div>
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Reinvesting in Ourselves</h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">Reinvesting in Ourselves</h3>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 As a system, a board, and a community, we decided to reinvest those dollars in
                 ourselves - <strong>MakerSpace 3.0</strong>, our <strong>Indie Author</strong> program,
                 and free resources like Project Gutenberg.
@@ -316,7 +316,7 @@ export default function GutenbergPage(): React.ReactElement {
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
             <Link
               to="/makerspace"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent"
             >
               <Hammer className="w-4 h-4" aria-hidden="true" />
               Explore MakerSpace 3.0
@@ -324,7 +324,7 @@ export default function GutenbergPage(): React.ReactElement {
             </Link>
             <Link
               to="/digital"
-              className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:underline"
             >
               View all digital resources
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -336,30 +336,30 @@ export default function GutenbergPage(): React.ReactElement {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
         {/* Search Section */}
         <section>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
               Search Project Gutenberg
             </h2>
             <form onSubmit={handleSearch} className="flex gap-3">
               <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
                 <input
                   type="text"
                   placeholder={t('gutenberg.searchByTitleAuthorOr')}
                   aria-label="Search Project Gutenberg"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <button
                 type="submit"
-                className="px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
+                className="px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent dark:focus:ring-offset-earth-800"
               >
                 Search
               </button>
             </form>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-3">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-3">
               Search opens in a new tab on gutenberg.org
             </p>
           </div>
@@ -367,40 +367,40 @@ export default function GutenbergPage(): React.ReactElement {
 
         {/* Quick Start */}
         <section>
-          <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
               Quick Start Guide
             </h2>
             <div className="grid md:grid-cols-3 gap-6">
               <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-lsc-orange text-white flex items-center justify-center flex-shrink-0 font-bold">
+                <div className="w-8 h-8 rounded-full bg-brand-accent text-white flex items-center justify-center flex-shrink-0 font-bold">
                   1
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Browse or Search</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Browse or Search</h3>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     Use the search above or browse by genre below to find books.
                   </p>
                 </div>
               </div>
               <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-lsc-orange text-white flex items-center justify-center flex-shrink-0 font-bold">
+                <div className="w-8 h-8 rounded-full bg-brand-accent text-white flex items-center justify-center flex-shrink-0 font-bold">
                   2
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Choose Format</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Choose Format</h3>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     Select EPUB for most e-readers, or HTML to read in your browser.
                   </p>
                 </div>
               </div>
               <div className="flex gap-3">
-                <div className="w-8 h-8 rounded-full bg-lsc-orange text-white flex items-center justify-center flex-shrink-0 font-bold">
+                <div className="w-8 h-8 rounded-full bg-brand-accent text-white flex items-center justify-center flex-shrink-0 font-bold">
                   3
                 </div>
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Download & Enjoy</h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Download & Enjoy</h3>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     It's yours to keep forever. No due dates, no fees, no limits.
                   </p>
                 </div>
@@ -412,12 +412,12 @@ export default function GutenbergPage(): React.ReactElement {
         {/* Browse by Genre */}
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <Filter className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <Filter className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               Browse by Genre
             </h2>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
             Explore the classics. Click any genre to see popular titles and browse the collection.
           </p>
           <div className="grid md:grid-cols-2 gap-4">
@@ -434,7 +434,7 @@ export default function GutenbergPage(): React.ReactElement {
 
         {/* Direct Links */}
         <section>
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             Quick Links
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -442,48 +442,48 @@ export default function GutenbergPage(): React.ReactElement {
               href="https://www.gutenberg.org/browse/scores/top"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
+              className="flex items-center gap-3 p-4 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
-              <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Sparkles className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
               <div>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Top 100</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Most downloaded books</p>
+                <p className="font-semibold text-brand-dark dark:text-brand-cream">Top 100</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Most downloaded books</p>
               </div>
             </a>
             <a
               href="https://www.gutenberg.org/browse/recent/last1"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
+              className="flex items-center gap-3 p-4 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
-              <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Clock className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
               <div>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">New Arrivals</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Recently added books</p>
+                <p className="font-semibold text-brand-dark dark:text-brand-cream">New Arrivals</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Recently added books</p>
               </div>
             </a>
             <a
               href="https://www.gutenberg.org/browse/authors/a"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
+              className="flex items-center gap-3 p-4 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
-              <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Users className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
               <div>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">By Author</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.browseAZByAuthor')}</p>
+                <p className="font-semibold text-brand-dark dark:text-brand-cream">By Author</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{t('gutenberg.browseAZByAuthor')}</p>
               </div>
             </a>
             <a
               href="https://www.gutenberg.org/browse/languages/"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-3 p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
+              className="flex items-center gap-3 p-4 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
-              <Globe className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <Globe className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
               <div>
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream">By Language</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Books in 60+ languages</p>
+                <p className="font-semibold text-brand-dark dark:text-brand-cream">By Language</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Books in 60+ languages</p>
               </div>
             </a>
           </div>
@@ -491,10 +491,10 @@ export default function GutenbergPage(): React.ReactElement {
 
         {/* Featured Recommendations */}
         <section>
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             Staff Picks: Where to Start
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
             New to public domain literature? Here are some timeless favorites to get you started.
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -511,13 +511,13 @@ export default function GutenbergPage(): React.ReactElement {
                 href={book.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group p-4 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
+                className="group p-4 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow"
               >
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream group-hover:text-brand-accent dark:group-hover:text-brand-accent-light transition-colors">
                   {book.title}
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{book.author}</p>
-                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-2 italic">{book.why}</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{book.author}</p>
+                <p className="text-xs text-brand-accent dark:text-brand-accent-light mt-2 italic">{book.why}</p>
               </a>
             ))}
           </div>
@@ -525,16 +525,16 @@ export default function GutenbergPage(): React.ReactElement {
 
         {/* Indie Author Selection */}
         <section>
-          <div className="bg-gradient-to-br from-lsc-cream to-lsc-white dark:from-earth-800 dark:to-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-gradient-to-br from-brand-cream to-brand-white dark:from-earth-800 dark:to-brand-surface/20 rounded-xl p-6 border border-brand-border dark:border-earth-700">
             <div className="flex items-start gap-3 mb-2">
-              <div className="p-2 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg flex-shrink-0">
-                <PenLine className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <div className="p-2 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-lg flex-shrink-0">
+                <PenLine className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                   Indie Author Selection
                 </h2>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                   Vetted independent authors, right here in our catalog. This is what reinvesting in ourselves looks like.
                 </p>
               </div>
@@ -542,13 +542,13 @@ export default function GutenbergPage(): React.ReactElement {
 
             <div className="mt-6 grid md:grid-cols-2 gap-6">
               <div>
-                <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed">
+                <p className="text-sm text-brand-dark/80 dark:text-brand-cream/90 leading-relaxed">
                   Instead of sending your tax dollars to a private equity firm for digital content we
                   don't own, we're building something better. Our Indie Author program gives
                   independent writers a platform - and gives you access to fresh, diverse voices
                   that no algorithm at a corporate publisher would greenlight.
                 </p>
-                <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 leading-relaxed mt-3">
+                <p className="text-sm text-brand-dark/80 dark:text-brand-cream/90 leading-relaxed mt-3">
                   Every title is reviewed by library staff before it enters the collection. Between
                   Gutenberg's 70,000 classics, our growing indie catalog, and more resources
                   coming online shortly - we're building a digital collection that actually
@@ -556,34 +556,34 @@ export default function GutenbergPage(): React.ReactElement {
                 </p>
               </div>
               <div className="space-y-3">
-                <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                  <PenLine className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="flex items-start gap-3 p-3 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
+                  <PenLine className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Staff-Vetted Titles</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.everyIndieBookIsReviewed')}</p>
+                    <p className="font-semibold text-sm text-brand-dark dark:text-brand-cream">Staff-Vetted Titles</p>
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">{t('gutenberg.everyIndieBookIsReviewed')}</p>
                   </div>
                 </div>
-                <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                  <Heart className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="flex items-start gap-3 p-3 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
+                  <Heart className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Support Real Authors</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.yourReadsDirectlySupportIndependent')}</p>
+                    <p className="font-semibold text-sm text-brand-dark dark:text-brand-cream">Support Real Authors</p>
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">{t('gutenberg.yourReadsDirectlySupportIndependent')}</p>
                   </div>
                 </div>
-                <div className="flex items-start gap-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
-                  <Sparkles className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="flex items-start gap-3 p-3 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
+                  <Sparkles className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">Fresh Voices</p>
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{t('gutenberg.discoverGenresPerspectivesAndStories')}</p>
+                    <p className="font-semibold text-sm text-brand-dark dark:text-brand-cream">Fresh Voices</p>
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">{t('gutenberg.discoverGenresPerspectivesAndStories')}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center mt-6 pt-6 border-t border-brand-border dark:border-earth-700">
               <Link
                 to="/indie/discover"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent"
               >
                 <PenLine className="w-4 h-4" aria-hidden="true" />
                 Browse Indie Authors
@@ -591,7 +591,7 @@ export default function GutenbergPage(): React.ReactElement {
               </Link>
               <Link
                 to="/indie"
-                className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="inline-flex items-center gap-2 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:underline"
               >
                 View full indie catalog
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -602,107 +602,107 @@ export default function GutenbergPage(): React.ReactElement {
 
         {/* What Replaces OverDrive */}
         <section>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
               Life After OverDrive: Where to Find What You Need
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-6">
               With OverDrive ending, here's how to keep reading digitally - without the enshittification.
             </p>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
+              <div className="p-4 bg-brand-cream dark:bg-brand-surface/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
-                  <Library className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Project Gutenberg</h3>
+                  <Library className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Project Gutenberg</h3>
                 </div>
                 <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">FREE FOREVER</p>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <ul className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <li className="flex items-start gap-2">
-                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Download className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>70,000+ classic eBooks you own forever</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Download className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.noWaitlistsNoDueDates')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Download className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Download className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.perfectForClassicsAndSchool')}</span>
                   </li>
                 </ul>
               </div>
-              <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
+              <div className="p-4 bg-brand-cream dark:bg-brand-surface/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
-                  <PenLine className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Indie Authors</h3>
+                  <PenLine className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Indie Authors</h3>
                 </div>
                 <p className="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-2">STAFF-VETTED</p>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <ul className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <li className="flex items-start gap-2">
-                    <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <PenLine className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.freshTitlesFromIndependentWriters')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <PenLine className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.everyBookReviewedByLibrary')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <PenLine className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <PenLine className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.supportAuthorsDirectlyNotMiddlemen')}</span>
                   </li>
                 </ul>
                 <Link
                   to="/indie/discover"
-                  className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:underline"
                 >
                   Browse indie catalog
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
               </div>
-              <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
+              <div className="p-4 bg-brand-cream dark:bg-brand-surface/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
-                  <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Palace Project</h3>
+                  <BookOpen className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Palace Project</h3>
                 </div>
                 <p className="text-xs font-semibold text-green-600 dark:text-green-400 mb-2">{t('gutenberg.freeAmpOpenSource')}</p>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <ul className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <li className="flex items-start gap-2">
-                    <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <BookOpen className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>eBooks and audiobooks, built by libraries</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <BookOpen className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.noWaitlistsInstantBorrowing')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <BookOpen className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.noCorporateMiddlemenOrTracking')}</span>
                   </li>
                 </ul>
               </div>
-              <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
+              <div className="p-4 bg-brand-cream dark:bg-brand-surface/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
-                  <Hammer className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">MakerSpace 3.0</h3>
+                  <Hammer className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">MakerSpace 3.0</h3>
                 </div>
-                <p className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light mb-2">{t('gutenberg.whereTheMoneyGoes')}</p>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-xs font-semibold text-brand-accent dark:text-brand-accent-light mb-2">{t('gutenberg.whereTheMoneyGoes')}</p>
+                <ul className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <li className="flex items-start gap-2">
-                    <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Hammer className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>3D printing, laser cutting, electronics</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Hammer className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('gutenberg.mediaStudioAndRecording')}</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Hammer className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <Hammer className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>Workshops and training</span>
                   </li>
                 </ul>
                 <Link
                   to="/makerspace"
-                  className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:underline"
                 >
                   Explore MakerSpace 3.0
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -714,19 +714,19 @@ export default function GutenbergPage(): React.ReactElement {
 
         {/* FAQ Section */}
         <section>
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             Common Questions
           </h2>
           <div className="grid md:grid-cols-2 gap-4">
             {faqs.map((faq) => (
               <div
                 key={faq.question}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700"
               >
-                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">
                   {faq.question}
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   {faq.answer}
                 </p>
               </div>
@@ -740,13 +740,13 @@ export default function GutenbergPage(): React.ReactElement {
             href="https://www.gutenberg.org/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-lsc-dark"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent dark:focus:ring-offset-brand-dark"
           >
             <Library className="w-5 h-5" aria-hidden="true" />
             Visit Project Gutenberg
             <ExternalLink className="w-4 h-4" aria-hidden="true" />
           </a>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4 italic">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-4 italic">
             "A library, to modify the famous metaphor of Socrates, should be the delivery room for the birth of ideas."
             <br />
             - Norman Cousins

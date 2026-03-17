@@ -40,8 +40,8 @@ export default function ToggleSwitch({
       aria-checked={checked}
       aria-label={ariaLabel}
       onClick={() => onChange(!checked)}
-      className={`relative ${classes.container} rounded-full transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-lsc-orange/50 ${
-        checked ? 'bg-lsc-orange' : 'bg-earth-300 dark:bg-earth-600'
+      className={`relative ${classes.container} rounded-full transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-accent/50 ${
+        checked ? 'bg-brand-accent' : 'bg-earth-300 dark:bg-earth-600'
       }`}
     >
       <span

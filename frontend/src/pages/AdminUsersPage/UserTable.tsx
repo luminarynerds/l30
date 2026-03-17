@@ -65,8 +65,8 @@ const UserTable: React.FC<UserTableProps> = ({
     return (
       <div className="flex justify-center items-center py-16">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-lsc-orange motion-safe:animate-spin mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <Loader2 className="w-12 h-12 text-brand-accent motion-safe:animate-spin mx-auto mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             Loading users...
           </p>
         </div>
@@ -79,11 +79,11 @@ const UserTable: React.FC<UserTableProps> = ({
     return (
       <div className="text-center py-20 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
         <div className="relative inline-block mb-6">
-          <div className="w-24 h-24 bg-lsc-cream dark:bg-earth-700 rounded-full flex items-center justify-center">
+          <div className="w-24 h-24 bg-brand-cream dark:bg-earth-700 rounded-full flex items-center justify-center">
             {searchQuery ? (
-              <UserX className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70" />
+              <UserX className="w-12 h-12 text-brand-dark/40 dark:text-brand-cream/70" />
             ) : (
-              <Users className="w-12 h-12 text-lsc-dark/40 dark:text-lsc-cream/70" />
+              <Users className="w-12 h-12 text-brand-dark/40 dark:text-brand-cream/70" />
             )}
           </div>
           {searchQuery && (
@@ -92,10 +92,10 @@ const UserTable: React.FC<UserTableProps> = ({
             </div>
           )}
         </div>
-        <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h3 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-2">
           {searchQuery ? 'No matching users found' : 'No users yet'}
         </h3>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6 max-w-md mx-auto">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-6 max-w-md mx-auto">
           {searchQuery
             ? `We could not find any users matching "${searchQuery}". Try adjusting your search terms or clearing the filter.`
             : 'Get started by adding your first user to the system. Users can be patrons, staff members, or administrators.'}
@@ -103,7 +103,7 @@ const UserTable: React.FC<UserTableProps> = ({
         {searchQuery ? (
           <button
             onClick={onClearSearch}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold rounded-xl transition-colors duration-200"
           >
             <Search className="w-5 h-5" />
             Clear search
@@ -111,7 +111,7 @@ const UserTable: React.FC<UserTableProps> = ({
         ) : (
           <button
             onClick={onAddUser}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold rounded-xl transition-colors duration-200"
           >
             <Plus className="w-5 h-5" />
             Add first user
@@ -129,20 +129,20 @@ const UserTable: React.FC<UserTableProps> = ({
         <div className="hidden md:block overflow-x-auto overflow-y-auto max-h-[calc(100vh-200px)]">
           <table className="w-full" aria-label="User accounts management">
             <thead className="sticky top-0 z-10">
-              <tr className="bg-lsc-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-earth-200 dark:border-earth-700 shadow-sm">
-                <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+              <tr className="bg-brand-cream/95 dark:bg-earth-700/95 backdrop-blur-sm border-b border-earth-200 dark:border-earth-700 shadow-sm">
+                <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   User
                 </th>
-                <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   Role
                 </th>
-                <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   Status
                 </th>
-                <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <th scope="col" className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   Created
                 </th>
-                <th scope="col" className="px-6 py-4 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <th scope="col" className="px-6 py-4 text-right text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   Actions
                 </th>
               </tr>
@@ -151,22 +151,22 @@ const UserTable: React.FC<UserTableProps> = ({
               {users.map((user, idx) => (
                 <tr
                   key={user.id}
-                  className={`border-b border-earth-200 dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
+                  className={`border-b border-earth-200 dark:border-earth-700 hover:bg-brand-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
                     idx % 2 === 0
                       ? 'bg-white dark:bg-earth-800'
-                      : 'bg-lsc-cream/20 dark:bg-earth-700/30'
+                      : 'bg-brand-cream/20 dark:bg-earth-700/30'
                   }`}
                 >
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <UserAvatar user={user} />
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                        <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">
                           {user.first_name || user.last_name
                             ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
                             : user.email}
                         </p>
-                        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                        <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 truncate">
                           {user.email}
                         </p>
                       </div>
@@ -202,14 +202,14 @@ const UserTable: React.FC<UserTableProps> = ({
                       )}
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <td className="px-6 py-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     {new Date(user.created_at).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex justify-end gap-2">
                       <button
                         onClick={() => onEdit(user)}
-                        className="p-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange"
+                        className="p-2 hover:bg-brand-accent/20 rounded-lg transition-colors text-brand-accent"
                         aria-label={`Edit user ${user.first_name || ''} ${user.last_name || user.email}`.trim()}
                       >
                         <Edit className="w-5 h-5" aria-hidden="true" />
@@ -248,8 +248,8 @@ const UserTable: React.FC<UserTableProps> = ({
                         disabled={user.is_locked}
                         className={`p-2 rounded-lg transition-colors ${
                           user.is_locked
-                            ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/70'
-                            : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                            ? 'opacity-50 cursor-not-allowed text-brand-dark/40 dark:text-brand-cream/70'
+                            : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
                         }`}
                         aria-label={
                           user.is_locked
@@ -285,19 +285,19 @@ const UserTable: React.FC<UserTableProps> = ({
           {users.map((user) => (
             <div
               key={user.id}
-              className="p-4 space-y-3 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors"
+              className="p-4 space-y-3 hover:bg-brand-cream/30 dark:hover:bg-earth-700/50 transition-colors"
             >
               <div className="flex items-start gap-3">
                 <UserAvatar user={user} size="sm" />
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-start gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+                      <p className="font-semibold text-brand-dark dark:text-brand-cream truncate">
                         {user.first_name || user.last_name
                           ? `${user.first_name || ''} ${user.last_name || ''}`.trim()
                           : user.email}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 truncate">
                         {user.email}
                       </p>
                     </div>
@@ -324,7 +324,7 @@ const UserTable: React.FC<UserTableProps> = ({
                     {user.is_locked && ' (Locked)'}
                   </span>
                 </div>
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">
                   {new Date(user.created_at).toLocaleDateString()}
                 </span>
               </div>
@@ -332,7 +332,7 @@ const UserTable: React.FC<UserTableProps> = ({
               <div className="flex flex-wrap gap-2 pt-2 border-t border-earth-200 dark:border-earth-700">
                 <button
                   onClick={() => onEdit(user)}
-                  className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-lsc-orange/20 rounded-lg transition-colors text-lsc-orange text-sm font-medium flex items-center justify-center gap-2"
+                  className="flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 hover:bg-brand-accent/20 rounded-lg transition-colors text-brand-accent text-sm font-medium flex items-center justify-center gap-2"
                 >
                   <Edit className="w-4 h-4" />
                   Edit
@@ -374,8 +374,8 @@ const UserTable: React.FC<UserTableProps> = ({
                   disabled={user.is_locked}
                   className={`flex-1 min-w-[calc(50%-0.25rem)] px-3 py-2 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2 ${
                     user.is_locked
-                      ? 'opacity-50 cursor-not-allowed text-lsc-dark/40 dark:text-lsc-cream/70'
-                      : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                      ? 'opacity-50 cursor-not-allowed text-brand-dark/40 dark:text-brand-cream/70'
+                      : 'hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
                   }`}
                   title={
                     user.is_locked
@@ -406,7 +406,7 @@ const UserTable: React.FC<UserTableProps> = ({
 
       {/* Pagination */}
       <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-4 bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
           Showing {startItem} to {endItem} of {totalUsers} users
         </p>
 
@@ -414,14 +414,14 @@ const UserTable: React.FC<UserTableProps> = ({
           <button
             onClick={onPrevPage}
             disabled={!hasPrevPage}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronLeft className="w-5 h-5" />
             <span className="hidden sm:inline">Previous</span>
           </button>
 
           <div className="flex items-center gap-2 px-4">
-            <span className="text-sm text-lsc-dark dark:text-lsc-cream font-medium">
+            <span className="text-sm text-brand-dark dark:text-brand-cream font-medium">
               Page {currentPage} of {totalPages}
             </span>
           </div>
@@ -429,7 +429,7 @@ const UserTable: React.FC<UserTableProps> = ({
           <button
             onClick={onNextPage}
             disabled={!hasNextPage}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="w-5 h-5" />

@@ -6,6 +6,7 @@ import { searchMeetings } from "../../api/board-api";
 import type { MeetingSearchParams } from "../../api/board-api";
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 
 interface BoardMeeting {
   id: number;
@@ -200,25 +201,25 @@ export default function BoardMeetingsPage() {
   };
 
   const MeetingCard = ({ meeting }: { meeting: BoardMeeting }) => (
-    <div className={"bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 " + (meeting.is_cancelled ? "opacity-60" : "")}>
+    <div className={"bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6 " + (meeting.is_cancelled ? "opacity-60" : "")}>
       <div className="pb-2">
         <div className="flex justify-between items-start">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{meeting.title}</h3>
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">{meeting.title}</h3>
           {meeting.is_cancelled && (
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">Cancelled</span>
           )}
         </div>
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-cream text-lsc-dark dark:text-lsc-cream mt-2">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-cream text-brand-dark dark:text-brand-cream mt-2">
           {meetingTypeLabels[meeting.meeting_type] || meeting.meeting_type}
         </span>
       </div>
       <div className="space-y-2 text-sm mt-4">
-        <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/90">
+        <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/90">
           <Calendar className="h-4 w-4" />
           <span>{formatDate(meeting.scheduled_date)}</span>
         </div>
         {meeting.start_time && (
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/90">
+          <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/90">
             <Clock className="h-4 w-4" />
             <span>
               {formatTime(meeting.start_time)}
@@ -227,13 +228,13 @@ export default function BoardMeetingsPage() {
           </div>
         )}
         {meeting.location && (
-          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/90">
+          <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/90">
             <MapPin className="h-4 w-4" />
             <span>{meeting.location}</span>
           </div>
         )}
         {meeting.is_virtual && meeting.virtual_meeting_url && (
-          <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light">
+          <div className="flex items-center gap-2 text-brand-accent dark:text-brand-accent-light">
             <Video className="h-4 w-4" />
             <a
               href={meeting.virtual_meeting_url}
@@ -246,9 +247,9 @@ export default function BoardMeetingsPage() {
           </div>
         )}
         {meeting.description && (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">{meeting.description}</p>
+          <p className="text-brand-dark/70 dark:text-brand-cream/90 mt-2">{meeting.description}</p>
         )}
-        <a href={"/board/meetings/" + meeting.id} className="inline-block mt-2 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown">View Details</a>
+        <a href={"/board/meetings/" + meeting.id} className="inline-block mt-2 px-4 py-2 border border-brand-border dark:border-earth-700 rounded text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface">View Details</a>
       </div>
     </div>
   );
@@ -257,10 +258,10 @@ export default function BoardMeetingsPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
+          <div className="h-8 bg-brand-cream dark:bg-brand-surface rounded w-1/3"></div>
           <div className="space-y-4">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-48 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+              <div key={i} className="h-48 bg-brand-cream dark:bg-brand-surface rounded"></div>
             ))}
           </div>
         </div>
@@ -271,30 +272,30 @@ export default function BoardMeetingsPage() {
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Meetings</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mt-2">
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Board Meetings</h1>
+        <p className="text-brand-dark/70 dark:text-brand-cream/90 mt-2">
           All board meetings are open to the public. Community members are
           welcome to attend and participate during the public comment period.
         </p>
       </div>
 
       {/* Search & Filter Panel */}
-      <div className="mb-8 bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-5 space-y-4">
+      <div className="mb-8 bg-brand-white dark:bg-earth-800 rounded-xl shadow p-5 space-y-4">
         {/* Text search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/40 dark:text-lsc-cream/70 pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-brand-dark/40 dark:text-brand-cream/70 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('boardMeetings.searchMeetingsByTitleDescription')}
             aria-label={t('boardMeetings.searchMeetingsByTitleDescription2')}
-            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-lsc-border bg-transparent text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-brown"
+            className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-brand-border bg-transparent text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-surface"
           />
           {query && (
             <button
               onClick={() => setQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-dark/40 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
               aria-label="Clear search text"
             >
               <X className="h-4 w-4" />
@@ -306,13 +307,13 @@ export default function BoardMeetingsPage() {
         <div className="flex flex-wrap gap-3 items-end">
           {/* Meeting type */}
           <div className="flex flex-col gap-1 min-w-[160px]">
-            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 flex items-center gap-1">
+            <label className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 flex items-center gap-1">
               <Filter className="h-3 w-3" /> Type
             </label>
             <select
               value={meetingType}
               onChange={(e) => setMeetingType(e.target.value)}
-              className="rounded-lg border border-lsc-border bg-transparent px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-brown dark:bg-earth-800"
+              className="rounded-lg border border-brand-border bg-transparent px-3 py-2 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-surface dark:bg-earth-800"
             >
               {MEETING_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -322,11 +323,11 @@ export default function BoardMeetingsPage() {
 
           {/* Status */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">Status</label>
+            <label className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70">Status</label>
             <select
               value={meetingStatus}
               onChange={(e) => setMeetingStatus(e.target.value)}
-              className="rounded-lg border border-lsc-border bg-transparent px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-brown dark:bg-earth-800"
+              className="rounded-lg border border-brand-border bg-transparent px-3 py-2 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-surface dark:bg-earth-800"
             >
               {MEETING_STATUSES.map((s) => (
                 <option key={s.value} value={s.value}>{s.label}</option>
@@ -336,33 +337,33 @@ export default function BoardMeetingsPage() {
 
           {/* Date from */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">From</label>
+            <label className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70">From</label>
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="rounded-lg border border-lsc-border bg-transparent px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-brown dark:bg-earth-800"
+              className="rounded-lg border border-brand-border bg-transparent px-3 py-2 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-surface dark:bg-earth-800"
             />
           </div>
 
           {/* Date to */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70">To</label>
+            <label className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70">To</label>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="rounded-lg border border-lsc-border bg-transparent px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-brown dark:bg-earth-800"
+              className="rounded-lg border border-brand-border bg-transparent px-3 py-2 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-surface dark:bg-earth-800"
             />
           </div>
 
           {/* Has recording */}
-          <label className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer self-end pb-2">
+          <label className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream cursor-pointer self-end pb-2">
             <input
               type="checkbox"
               checked={hasRecording}
               onChange={(e) => setHasRecording(e.target.checked)}
-              className="rounded border-lsc-border accent-lsc-brown h-4 w-4"
+              className="rounded border-brand-border accent-brand-surface h-4 w-4"
             />
             Has Recording
           </label>
@@ -371,7 +372,7 @@ export default function BoardMeetingsPage() {
           {isSearchActive && (
             <button
               onClick={clearFilters}
-              className="self-end pb-2 flex items-center gap-1.5 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream underline underline-offset-2"
+              className="self-end pb-2 flex items-center gap-1.5 text-sm text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream underline underline-offset-2"
             >
               <X className="h-3.5 w-3.5" />
               Clear filters
@@ -382,35 +383,35 @@ export default function BoardMeetingsPage() {
 
       {error ? (
         <div className="text-center py-12">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/90">{error}</p>
+          <p className="text-brand-dark/70 dark:text-brand-cream/90">{error}</p>
         </div>
       ) : isSearchActive ? (
         /* Search results view */
         <section>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-2xl font-semibold text-brand-dark dark:text-brand-cream">
               Search Results
               {!searchLoading && (
-                <span className="ml-2 text-base font-normal text-lsc-dark/60 dark:text-lsc-cream/70">
+                <span className="ml-2 text-base font-normal text-brand-dark/60 dark:text-brand-cream/70">
                   ({searchTotal} {searchTotal === 1 ? "meeting" : "meetings"})
                 </span>
               )}
             </h2>
             {searchLoading && (
-              <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 animate-pulse">Searching...</span>
+              <span className="text-sm text-brand-dark/50 dark:text-brand-cream/70 animate-pulse">Searching...</span>
             )}
           </div>
 
           {!searchLoading && searchResults.length === 0 ? (
-            <div className="text-center py-16 bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
-              <Search className="mx-auto h-10 w-10 text-lsc-dark/20 dark:text-lsc-cream/20 mb-3" />
-              <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-1">No meetings found</p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+            <div className="text-center py-16 bg-brand-white dark:bg-earth-800 rounded-xl shadow">
+              <Search className="mx-auto h-10 w-10 text-brand-dark/20 dark:text-brand-cream/20 mb-3" />
+              <p className="text-lg font-medium text-brand-dark dark:text-brand-cream mb-1">No meetings found</p>
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-4">
                 Try adjusting your search terms or filters.
               </p>
               <button
                 onClick={clearFilters}
-                className="px-4 py-2 rounded-lg border border-lsc-border text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                className="px-4 py-2 rounded-lg border border-brand-border text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface"
               >
                 Clear all filters
               </button>
@@ -427,9 +428,9 @@ export default function BoardMeetingsPage() {
         /* Default view: upcoming + past */
         <>
           <section className="mb-12">
-            <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Upcoming Meetings</h2>
+            <h2 className="text-2xl font-semibold mb-4 text-brand-dark dark:text-brand-cream">Upcoming Meetings</h2>
             {upcomingMeetings.length === 0 ? (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
+              <p className="text-brand-dark/70 dark:text-brand-cream/90">
                 No upcoming meetings scheduled. Check back soon.
               </p>
             ) : (
@@ -443,7 +444,7 @@ export default function BoardMeetingsPage() {
 
           {pastMeetings.length > 0 && (
             <section>
-              <h2 className="text-2xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">Past Meetings</h2>
+              <h2 className="text-2xl font-semibold mb-4 text-brand-dark dark:text-brand-cream">Past Meetings</h2>
               <div className="grid gap-4">
                 {pastMeetings.map((meeting) => (
                   <MeetingCard key={meeting.id} meeting={meeting} />
@@ -454,13 +455,13 @@ export default function BoardMeetingsPage() {
         </>
       )}
 
-      <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-lsc-cream">Meeting Information</h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-2">
+      <div className="mt-12 bg-brand-cream dark:bg-earth-800 rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-brand-cream">Meeting Information</h2>
+        <p className="text-brand-dark/70 dark:text-brand-cream/90 mb-2">
           Regular board meetings are held on the second Tuesday of each month at
-          6:00 PM at the Little Schitt Creek, 123 Main Street.
+          6:00 PM at the {libraryConfig.city}, 123 Main Street.
         </p>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/90">
+        <p className="text-brand-dark/70 dark:text-brand-cream/90">
           Meeting agendas are posted 72 hours before each meeting. Meeting
           minutes are available after approval by the board.
         </p>

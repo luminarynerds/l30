@@ -350,7 +350,7 @@ export default function TeacherReadingListsPage() {
                           setSelectedList(list)
                           setShowRequestModal(true)
                         }}
-                        className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition text-sm font-medium"
+                        className="flex-1 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition text-sm font-medium"
                       >
                         Request
                       </button>
@@ -409,7 +409,7 @@ export default function TeacherReadingListsPage() {
                               request.status === 'fulfilled'
                                 ? 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200'
                                 : request.status === 'approved'
-                                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80'
+                                  ? 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-brand-accent-light/80'
                                   : request.status === 'pending'
                                     ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-900 dark:text-yellow-200'
                                     : 'bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-200'
@@ -498,7 +498,7 @@ export default function TeacherReadingListsPage() {
                     setShowListModal(false)
                     setShowRequestModal(true)
                   }}
-                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition"
+                  className="flex-1 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition"
                 >
                   Request This List
                 </button>
@@ -545,7 +545,7 @@ export default function TeacherReadingListsPage() {
                 </button>
                 <button
                   onClick={handleRequestList}
-                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition"
+                  className="flex-1 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition"
                 >
                   Request
                 </button>

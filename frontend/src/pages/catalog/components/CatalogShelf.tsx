@@ -32,9 +32,9 @@ function ShelfCard({ item }: { item: ShelfItem }) {
   return (
     <Link
       to={catalogItemLink(item.id, item.title, item.source)}
-      className="flex-shrink-0 w-[160px] group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-xl"
+      className="flex-shrink-0 w-[160px] group focus:outline-none focus:ring-2 focus:ring-brand-accent rounded-xl"
     >
-      <div className="w-[160px] h-[220px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2 relative">
+      <div className="w-[160px] h-[220px] rounded-xl overflow-hidden bg-brand-border dark:bg-earth-700 shadow-sm mb-2 relative">
         {coverSrc ? (
           <img src={coverSrc} alt="" className="w-full h-full object-cover" loading="lazy" />
         ) : (
@@ -53,11 +53,11 @@ function ShelfCard({ item }: { item: ShelfItem }) {
           </span>
         )}
       </div>
-      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-orange transition-colors">
+      <h3 className="text-sm font-bold text-brand-dark dark:text-brand-cream leading-snug line-clamp-2 group-hover:text-brand-accent transition-colors">
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 truncate">{item.author}</p>
+        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 truncate">{item.author}</p>
       )}
       {shortTime && (
         <p className="text-xs text-earth-500 dark:text-earth-400 mt-0.5">{shortTime}</p>
@@ -80,13 +80,13 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
   if (quietMode) {
     return (
       <div className="mb-8">
-        <h2 className="text-base font-bold text-lsc-dark dark:text-lsc-cream mb-3">{title}</h2>
+        <h2 className="text-base font-bold text-brand-dark dark:text-brand-cream mb-3">{title}</h2>
         <div className="space-y-1">
           {items.map(item => (
             <Link
               key={item.id}
               to={catalogItemLink(item.id, item.title, item.source)}
-              className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-800 text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
             >
               {item.status === 'available' ? (
                 <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
@@ -98,8 +98,8 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
                   Indie
                 </span>
               )}
-              <span className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</span>
-              {item.author && <span className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate hidden sm:inline">— {item.author}</span>}
+              <span className="font-semibold text-brand-dark dark:text-brand-cream truncate">{item.title}</span>
+              {item.author && <span className="text-brand-dark/50 dark:text-brand-cream/50 truncate hidden sm:inline">— {item.author}</span>}
             </Link>
           ))}
         </div>
@@ -110,12 +110,12 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
   return (
     <div className="mb-8">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">{title}</h2>
+        <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream">{title}</h2>
         <div className="flex gap-1">
-          <button onClick={() => scroll('left')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollLeft', { title })}>
+          <button onClick={() => scroll('left')} className="w-8 h-8 rounded-lg flex items-center justify-center text-brand-dark/50 dark:text-brand-cream/50 hover:bg-brand-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollLeft', { title })}>
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <button onClick={() => scroll('right')} className="w-8 h-8 rounded-lg flex items-center justify-center text-lsc-dark/50 dark:text-lsc-cream/50 hover:bg-lsc-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollRight', { title })}>
+          <button onClick={() => scroll('right')} className="w-8 h-8 rounded-lg flex items-center justify-center text-brand-dark/50 dark:text-brand-cream/50 hover:bg-brand-cream dark:hover:bg-earth-800" aria-label={t('catalog.shelf.scrollRight', { title })}>
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>

@@ -4,6 +4,7 @@
 import { Link } from 'react-router-dom'
 import { Building } from 'lucide-react'
 import type { FAQCategory } from './types'
+import { libraryConfig } from '@/config/library'
 
 export const facilitiesCategory: FAQCategory = {
   id: 'facilities',
@@ -18,8 +19,8 @@ export const facilitiesCategory: FAQCategory = {
         <div className="space-y-3">
           <p className="font-medium">How to book:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>Online through our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link></li>
-            <li>Call <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a></li>
+            <li>Online through our <Link to="/events" className="text-brand-accent hover:underline">Events page</Link></li>
+            <li>Call <a href="tel:5558675309" className="text-brand-accent hover:underline">{libraryConfig.phone}</a></li>
           </ul>
           <p className="font-medium mt-4">Cost:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
@@ -36,13 +37,13 @@ export const facilitiesCategory: FAQCategory = {
       answer: (
         <div className="space-y-3">
           <div className="grid gap-2 text-sm">
-            <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <p className="font-medium">Network: LSC-Library-Guest</p>
-              <p className="text-lsc-orange font-bold">No password needed</p>
+              <p className="text-brand-accent font-bold">No password needed</p>
             </div>
-            <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <p className="font-medium">Network: LSC-Library-Plus (faster)</p>
-              <p className="text-lsc-orange font-bold">Password: Your library card number</p>
+              <p className="text-brand-accent font-bold">Password: Your library card number</p>
             </div>
           </div>
           <p className="text-sm mt-3">Free WiFi during all open hours.</p>
@@ -72,21 +73,21 @@ export const facilitiesCategory: FAQCategory = {
       answer: (
         <div className="space-y-3">
           <div className="grid gap-2 text-sm">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg flex justify-between">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg flex justify-between">
               <span>Black & white printing/copying</span>
               <span className="font-bold">$0.10/page</span>
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg flex justify-between">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg flex justify-between">
               <span>Color printing/copying</span>
               <span className="font-bold">$0.25/page</span>
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg flex justify-between">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg flex justify-between">
               <span>Scanning</span>
               <span className="font-bold text-green-600 dark:text-green-400">Free</span>
             </div>
           </div>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
-            <strong>Print from your phone/laptop:</strong> Email your document to <a href="mailto:print@littleschitt.com" className="text-lsc-orange hover:underline">print@littleschitt.com</a>
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
+            <strong>Print from your phone/laptop:</strong> Email your document to <a href={`mailto:print@${libraryConfig.domain}`} className="text-brand-accent hover:underline">{`print@${libraryConfig.domain}`}</a>
           </p>
         </div>
       ),
@@ -116,18 +117,18 @@ export const facilitiesCategory: FAQCategory = {
         <div className="space-y-3">
           <p>Our <strong>Library of Things</strong> includes:</p>
           <div className="grid grid-cols-2 gap-2 text-sm mt-2">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Portable WiFi hotspots</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">E-readers</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Board games</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Lawn games</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Tools</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Baking pans</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Museum passes</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Fishing rods</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">Telescopes</div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">And more!</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Portable WiFi hotspots</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">E-readers</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Board games</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Lawn games</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Tools</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Baking pans</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Museum passes</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Fishing rods</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">Telescopes</div>
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">And more!</div>
           </div>
-          <p className="text-sm mt-3">Check our <Link to="/catalog" className="text-lsc-orange hover:underline">catalog</Link> for the full list.</p>
+          <p className="text-sm mt-3">Check our <Link to="/catalog" className="text-brand-accent hover:underline">catalog</Link> for the full list.</p>
         </div>
       ),
     },
@@ -145,11 +146,11 @@ export const facilitiesCategory: FAQCategory = {
             <li>Cricut machines</li>
             <li>And more!</li>
           </ul>
-          <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm space-y-1">
+          <div className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm space-y-1">
             <p><strong>Cost:</strong> Free with your library card</p>
             <p><strong>Orientations:</strong> Every Saturday at 10 AM</p>
           </div>
-          <p className="text-sm mt-3">Learn more on our <Link to="/makerspace" className="text-lsc-orange hover:underline">Makerspace page</Link>.</p>
+          <p className="text-sm mt-3">Learn more on our <Link to="/makerspace" className="text-brand-accent hover:underline">Makerspace page</Link>.</p>
         </div>
       ),
     },
@@ -170,7 +171,7 @@ export const facilitiesCategory: FAQCategory = {
             <li>Sewing machines</li>
             <li>General craft tools</li>
           </ul>
-          <div className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm space-y-1">
+          <div className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm space-y-1">
             <p><strong>Free orientations:</strong> Every Saturday at 10 AM</p>
             <p><strong>Private sessions:</strong> Book at the Makerspace desk</p>
             <p><strong>Certification validity:</strong> One year from completion</p>
@@ -191,7 +192,7 @@ export const facilitiesCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">How to submit:</p>
           <ol className="list-decimal list-inside space-y-2 ml-2">
-            <li>Bring your file on a USB drive, or email it to <a href="mailto:makerspace@littleschitt.com" className="text-lsc-orange hover:underline">makerspace@littleschitt.com</a></li>
+            <li>Bring your file on a USB drive, or email it to <a href={`mailto:makerspace@${libraryConfig.domain}`} className="text-brand-accent hover:underline">{`makerspace@${libraryConfig.domain}`}</a></li>
             <li>Staff review your file and add it to the print queue</li>
             <li>You'll be notified when your print is ready for pickup</li>
           </ol>
@@ -221,7 +222,7 @@ export const facilitiesCategory: FAQCategory = {
             <li><strong>Study rooms</strong> - snacks allowed</li>
             <li><strong>Main library floor</strong> - no food please</li>
           </ul>
-          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-brand-accent-light/80 text-sm">
             <strong>Medical needs:</strong> If you need to eat for medical reasons (diabetes, etc.), please do so! Your health comes first. Let staff know if you need a quiet spot.
           </p>
         </div>
@@ -243,7 +244,7 @@ export const facilitiesCategory: FAQCategory = {
           <ul className="list-disc list-inside space-y-1 ml-2">
             <li>Keep noise to a reasonable level</li>
             <li>Leave spaces tidy for others</li>
-            <li>Follow our <Link to="/contact" className="text-lsc-orange hover:underline">code of conduct</Link></li>
+            <li>Follow our <Link to="/contact" className="text-brand-accent hover:underline">code of conduct</Link></li>
           </ul>
         </div>
       ),
@@ -311,7 +312,7 @@ export const facilitiesCategory: FAQCategory = {
             <li><strong>Elevator</strong> to second floor</li>
             <li><strong>Stroller parking</strong> near the children's area</li>
           </ul>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Tip:</strong> Story Time can get busy! Arrive early for the best stroller parking spots.
           </p>
         </div>

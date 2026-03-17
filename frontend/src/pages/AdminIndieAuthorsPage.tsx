@@ -75,7 +75,7 @@ export default function AdminIndieAuthorsPage() {
     <StaffLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-earth-50 flex items-center gap-2">
             <Users className="h-6 w-6" /> Indie Author Management
           </h1>
           <span className="text-sm text-earth-500">{data?.total ?? 0} authors</span>

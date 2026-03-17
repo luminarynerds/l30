@@ -58,8 +58,8 @@ export default function YouthPage(): React.ReactElement {
       icon={Baby}
     >
       <section>
-        <h2 className="text-xl md:text-2xl font-semibold text-earth-700 dark:text-lsc-cream">Featured youth pathways</h2>
-        <p className="mt-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+        <h2 className="text-xl md:text-2xl font-semibold text-earth-700 dark:text-brand-cream">Featured youth pathways</h2>
+        <p className="mt-2 text-brand-dark/70 dark:text-brand-cream/70">
           Every program is free with a library card and led by staff who specialize in youth learning.
         </p>
 
@@ -68,21 +68,21 @@ export default function YouthPage(): React.ReactElement {
             <Link
               key={program.href}
               to={program.href}
-              className="group rounded-xl border border-lsc-border bg-lsc-white p-5 transition hover:border-earth-400 hover:shadow-sm dark:border-earth-700 dark:bg-earth-800"
+              className="group rounded-xl border border-brand-border bg-brand-white p-5 transition hover:border-earth-400 hover:shadow-sm dark:border-earth-700 dark:bg-earth-800"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex rounded-lg bg-lsc-cream p-2 text-lsc-orange dark:bg-lsc-brown/40 dark:text-lsc-orange-light">
+                <span className="inline-flex rounded-lg bg-brand-cream p-2 text-brand-accent dark:bg-brand-surface/40 dark:text-brand-accent-light">
                   {program.icon}
                 </span>
-                <span className="rounded-full bg-lsc-cream px-2.5 py-1 text-xs font-medium text-lsc-dark dark:bg-lsc-brown/50 dark:text-lsc-cream">
+                <span className="rounded-full bg-brand-cream px-2.5 py-1 text-xs font-medium text-brand-dark dark:bg-brand-surface/50 dark:text-brand-cream">
                   {program.ageGroup}
                 </span>
               </div>
 
-              <h3 className="mt-4 text-lg font-semibold text-lsc-dark dark:text-earth-50">{program.title}</h3>
-              <p className="mt-2 text-sm text-lsc-dark/75 dark:text-lsc-cream/75">{program.description}</p>
+              <h3 className="mt-4 text-lg font-semibold text-brand-dark dark:text-earth-50">{program.title}</h3>
+              <p className="mt-2 text-sm text-brand-dark/75 dark:text-brand-cream/75">{program.description}</p>
 
-              <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+              <div className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brand-accent dark:text-brand-accent-light">
                 Explore program
                 <ArrowRight aria-hidden="true" className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </div>

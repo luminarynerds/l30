@@ -40,22 +40,22 @@ export function BookingForm({ roomId, roomName, startTime, endTime, onSuccess }:
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium mb-1">Start Time</label>
-            <input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} required className="w-full p-2 border border-lsc-border dark:border-earth-600 rounded" />
+            <input type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} required className="w-full p-2 border border-brand-border dark:border-earth-600 rounded" />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">End Time</label>
-            <input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} required className="w-full p-2 border border-lsc-border dark:border-earth-600 rounded" />
+            <input type="datetime-local" value={end} onChange={(e) => setEnd(e.target.value)} required className="w-full p-2 border border-brand-border dark:border-earth-600 rounded" />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Purpose</label>
-            <input type="text" value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="Meeting purpose" maxLength={500} className="w-full p-2 border border-lsc-border dark:border-earth-600 rounded" />
+            <input type="text" value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="Meeting purpose" maxLength={500} className="w-full p-2 border border-brand-border dark:border-earth-600 rounded" />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Number of Attendees</label>
-            <input type="number" min="1" value={attendees} onChange={(e) => setAttendees(parseInt(e.target.value) || 1)} className="w-full p-2 border border-lsc-border dark:border-earth-600 rounded" />
+            <input type="number" min="1" value={attendees} onChange={(e) => setAttendees(parseInt(e.target.value) || 1)} className="w-full p-2 border border-brand-border dark:border-earth-600 rounded" />
           </div>
           {error && <div className="text-red-600 text-sm">{error}</div>}
-          <button type="submit" disabled={submitting} className="w-full py-2 bg-lsc-orange text-white rounded hover:bg-lsc-orange/90 disabled:opacity-50">
+          <button type="submit" disabled={submitting} className="w-full py-2 bg-brand-accent text-white rounded hover:bg-brand-accent/90 disabled:opacity-50">
             {submitting ? 'Booking...' : 'Request Booking'}
           </button>
         </form>

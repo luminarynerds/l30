@@ -423,18 +423,18 @@ export default function RegisterPage(): React.ReactElement {
     } else if (isValid) {
       return `${baseClass} border-green-500 dark:border-green-500`
     }
-    return `${baseClass} border-lsc-border dark:border-earth-700`
+    return `${baseClass} border-brand-border dark:border-earth-700`
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h1 className="text-4xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-3">
             {success ? t('auth.welcome') : t('auth.joinOurLibrary')}
           </h1>
-          <p className="text-lg text-lsc-dark/70 dark:text-earth-300">
+          <p className="text-lg text-brand-dark/70 dark:text-earth-300">
             {success ? t('auth.accountCreated') : registrationStep === 1 ? t('auth.createFreeAccount') : 'Almost done! Set your preferences.'}
           </p>
         </div>
@@ -444,14 +444,14 @@ export default function RegisterPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8 text-center space-y-6">
             <CheckCircle className="w-20 h-20 text-green-600 mx-auto" aria-hidden="true" />
             <div className="space-y-3">
-              <p className="text-xl text-lsc-dark dark:text-lsc-cream/70">
+              <p className="text-xl text-brand-dark dark:text-brand-cream/70">
                 {t('auth.youreAllSet')}
               </p>
-              <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-6 rounded-lg border-2 border-earth-500">
-                <p className="text-sm text-lsc-dark/70 dark:text-earth-300 mb-2">
+              <div className="bg-brand-cream dark:bg-brand-dark/20 p-6 rounded-lg border-2 border-earth-500">
+                <p className="text-sm text-brand-dark/70 dark:text-earth-300 mb-2">
                   {t('auth.yourLibraryCardNumber')}
                 </p>
-                <p className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono tracking-wider">
+                <p className="text-3xl font-bold text-brand-accent dark:text-brand-accent-light font-mono tracking-wider">
                   {libraryCard}
                 </p>
               </div>
@@ -459,15 +459,15 @@ export default function RegisterPage(): React.ReactElement {
               {/* Email verification notice */}
               <div className="bg-earth-50 dark:bg-earth-800/20 p-4 rounded-lg border border-earth-200 dark:border-earth-700">
                 <div className="flex items-center justify-center gap-2 mb-2">
-                  <Mail className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-                  <p className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">
+                  <Mail className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+                  <p className="text-sm font-medium text-earth-800 dark:text-brand-accent-light/80">
                     Check your email
                   </p>
                 </div>
-                <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mb-2">
+                <p className="text-sm text-brand-accent dark:text-brand-accent-light mb-2">
                   We've sent a verification link to <strong>{formData.email}</strong>
                 </p>
-                <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mb-3">
+                <p className="text-xs text-brand-accent dark:text-brand-accent-light mb-3">
                   Can't find it? Check your spam or junk folder.
                 </p>
                 {resendSuccess ? (
@@ -479,14 +479,14 @@ export default function RegisterPage(): React.ReactElement {
                     type="button"
                     onClick={handleResendVerification}
                     disabled={resendingEmail}
-                    className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline disabled:opacity-50"
+                    className="text-sm text-brand-accent dark:text-brand-accent-light hover:underline disabled:opacity-50"
                   >
                     {resendingEmail ? 'Sending...' : "Didn't receive it? Resend verification email"}
                   </button>
                 )}
               </div>
 
-              <p className="text-sm text-lsc-dark/70 dark:text-earth-300">
+              <p className="text-sm text-brand-dark/70 dark:text-earth-300">
                 {showWelcomeWizard ? t('auth.startingWelcomeTour') : t('auth.preparingWelcomeTour')}
               </p>
             </div>
@@ -496,15 +496,15 @@ export default function RegisterPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
             {/* Step Indicator */}
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className={`flex items-center gap-2 ${registrationStep === 1 ? 'text-lsc-orange font-medium' : 'text-green-600'}`}>
-                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 1 ? 'bg-lsc-orange text-white' : 'bg-green-600 text-white'}`}>
+              <div className={`flex items-center gap-2 ${registrationStep === 1 ? 'text-brand-accent font-medium' : 'text-green-600'}`}>
+                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 1 ? 'bg-brand-accent text-white' : 'bg-green-600 text-white'}`}>
                   {registrationStep > 1 ? <Check className="w-4 h-4" /> : '1'}
                 </div>
                 <span className="text-sm hidden sm:inline">Account</span>
               </div>
-              <div className={`w-8 h-0.5 ${registrationStep >= 2 ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700'}`} />
-              <div className={`flex items-center gap-2 ${registrationStep === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/70'}`}>
-                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 2 ? 'bg-lsc-orange text-white' : 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70'}`}>
+              <div className={`w-8 h-0.5 ${registrationStep >= 2 ? 'bg-brand-accent' : 'bg-brand-border dark:bg-earth-700'}`} />
+              <div className={`flex items-center gap-2 ${registrationStep === 2 ? 'text-brand-accent font-medium' : 'text-brand-dark/40 dark:text-brand-cream/70'}`}>
+                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 2 ? 'bg-brand-accent text-white' : 'bg-brand-border dark:bg-earth-700 text-brand-dark/50 dark:text-brand-cream/70'}`}>
                   2
                 </div>
                 <span className="text-sm hidden sm:inline">Preferences</span>
@@ -515,7 +515,7 @@ export default function RegisterPage(): React.ReactElement {
               {/* Cross-link: card application */}
               <div className="bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-700 rounded-lg p-3 text-sm text-earth-600 dark:text-earth-300 mb-4">
                 Looking for a library card?{' '}
-                <Link to="/card-application" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+                <Link to="/card-application" className="text-brand-accent hover:text-brand-accent/80 font-medium underline">
                   Apply for a library card
                 </Link>
               </div>
@@ -525,7 +525,7 @@ export default function RegisterPage(): React.ReactElement {
               {/* Name Fields */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="first-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
+                  <label htmlFor="first-name" className="block text-base font-medium text-brand-dark dark:text-brand-cream/70 mb-2">
                     {t('auth.firstName')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <div className="relative">
@@ -541,7 +541,7 @@ export default function RegisterPage(): React.ReactElement {
                       value={formData.first_name}
                       onChange={(e) => handleChange('first_name', e.target.value)}
                       onBlur={() => handleBlur('first_name')}
-                      className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('first_name')}`}
+                      className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream ${getFieldClassName('first_name')}`}
                       placeholder={t('auth.firstNamePlaceholder')}
                       maxLength={100}
                     />
@@ -557,7 +557,7 @@ export default function RegisterPage(): React.ReactElement {
                 </div>
 
                 <div>
-                  <label htmlFor="last-name" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
+                  <label htmlFor="last-name" className="block text-base font-medium text-brand-dark dark:text-brand-cream/70 mb-2">
                     {t('auth.lastName')} <span className="text-red-600" aria-label="required">*</span>
                   </label>
                   <div className="relative">
@@ -572,7 +572,7 @@ export default function RegisterPage(): React.ReactElement {
                       value={formData.last_name}
                       onChange={(e) => handleChange('last_name', e.target.value)}
                       onBlur={() => handleBlur('last_name')}
-                      className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('last_name')}`}
+                      className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream ${getFieldClassName('last_name')}`}
                       placeholder={t('auth.lastNamePlaceholder')}
                       maxLength={100}
                     />
@@ -590,7 +590,7 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Email */}
               <div>
-                <label htmlFor="email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
+                <label htmlFor="email" className="block text-base font-medium text-brand-dark dark:text-brand-cream/70 mb-2">
                   {t('auth.emailAddress')} <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
@@ -606,7 +606,7 @@ export default function RegisterPage(): React.ReactElement {
                     value={formData.email}
                     onChange={(e) => handleChange('email', e.target.value)}
                     onBlur={() => handleBlur('email')}
-                    className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('email')}`}
+                    className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream ${getFieldClassName('email')}`}
                     placeholder={t('auth.emailPlaceholder')}
                     maxLength={254}
                   />
@@ -629,7 +629,7 @@ export default function RegisterPage(): React.ReactElement {
                     </div>
                   </div>
                 ) : duplicateChecking ? (
-                  <p className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1">
+                  <p className="mt-2 text-sm text-brand-accent dark:text-brand-accent-light flex items-center gap-1">
                     <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                     Checking availability...
                   </p>
@@ -648,7 +648,7 @@ export default function RegisterPage(): React.ReactElement {
                     </p>
                   </div>
                 ) : (
-                  <p id="email-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <p id="email-hint" className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     {t('auth.emailHint')}
                   </p>
                 )}
@@ -656,7 +656,7 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Password */}
               <div>
-                <label htmlFor="password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
+                <label htmlFor="password" className="block text-base font-medium text-brand-dark dark:text-brand-cream/70 mb-2">
                   {t('auth.createPassword')} <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <div className="relative">
@@ -672,14 +672,14 @@ export default function RegisterPage(): React.ReactElement {
                     value={formData.password}
                     onChange={(e) => handleChange('password', e.target.value)}
                     onBlur={() => handleBlur('password')}
-                    className={`w-full px-4 py-3 pr-12 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('password')}`}
+                    className={`w-full px-4 py-3 pr-12 text-base border-2 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream ${getFieldClassName('password')}`}
                     placeholder={t('auth.passwordPlaceholder')}
                     minLength={8}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream"
                     aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -716,7 +716,7 @@ export default function RegisterPage(): React.ReactElement {
                     {fieldErrors.password}
                   </p>
                 ) : !formData.password && (
-                  <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <p id="password-hint" className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     {t('auth.passwordHint')}
                   </p>
                 )}
@@ -737,16 +737,16 @@ export default function RegisterPage(): React.ReactElement {
               <button
                 type="button"
                 onClick={handleStepContinue}
-                className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                className="w-full py-4 px-6 bg-brand-accent hover:bg-brand-accent/90 text-white font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-brand-border"
               >
                 Continue
               </button>
 
               {/* Switch to Login */}
-              <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
-                <p className="text-lsc-dark/70 dark:text-earth-300">
+              <div className="text-center pt-4 border-t border-brand-border dark:border-earth-700">
+                <p className="text-brand-dark/70 dark:text-earth-300">
                   {t('auth.alreadyHaveAccount')}{' '}
-                  <a href="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
+                  <a href="/login" className="text-brand-accent dark:text-brand-accent-light font-medium hover:underline">
                     {t('auth.login')}
                   </a>
                 </p>
@@ -757,12 +757,12 @@ export default function RegisterPage(): React.ReactElement {
               {registrationStep === 2 && (<>
 
               {/* Card Delivery Preference */}
-              <div className="bg-lsc-cream/30 dark:bg-lsc-dark/50 p-4 rounded-lg border border-lsc-border dark:border-earth-700">
-                <label className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-3">
-                  How would you like your library card? <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(Optional)</span>
+              <div className="bg-brand-cream/30 dark:bg-brand-dark/50 p-4 rounded-lg border border-brand-border dark:border-earth-700">
+                <label className="block text-base font-medium text-brand-dark dark:text-brand-cream/70 mb-3">
+                  How would you like your library card? <span className="text-brand-dark/70 dark:text-brand-cream/70 text-sm">(Optional)</span>
                 </label>
                 <div className="space-y-2">
-                  <label className="flex items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-lsc-cream dark:hover:bg-lsc-dark/70 transition-colors"
+                  <label className="flex items-center p-3 border border-brand-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-brand-cream dark:hover:bg-brand-dark/70 transition-colors"
                     onClick={() => setCardDelivery('print')}>
                     <input
                       type="radio"
@@ -770,11 +770,11 @@ export default function RegisterPage(): React.ReactElement {
                       value="print"
                       checked={cardDelivery === 'print'}
                       onChange={() => setCardDelivery('print')}
-                      className="w-4 h-4 text-lsc-orange"
+                      className="w-4 h-4 text-brand-accent"
                     />
-                    <span className="ml-3 text-lsc-dark dark:text-lsc-cream">{t('register.printPhysicalCardReadyToday')}</span>
+                    <span className="ml-3 text-brand-dark dark:text-brand-cream">{t('register.printPhysicalCardReadyToday')}</span>
                   </label>
-                  <label className="flex items-center p-3 border border-lsc-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-lsc-cream dark:hover:bg-lsc-dark/70 transition-colors"
+                  <label className="flex items-center p-3 border border-brand-border dark:border-earth-700 rounded-lg cursor-pointer hover:bg-brand-cream dark:hover:bg-brand-dark/70 transition-colors"
                     onClick={() => setCardDelivery('text')}>
                     <input
                       type="radio"
@@ -782,23 +782,23 @@ export default function RegisterPage(): React.ReactElement {
                       value="text"
                       checked={cardDelivery === 'text'}
                       onChange={() => setCardDelivery('text')}
-                      className="w-4 h-4 text-lsc-orange"
+                      className="w-4 h-4 text-brand-accent"
                     />
-                    <span className="ml-3 text-lsc-dark dark:text-lsc-cream">{t('register.textDigitalCardInstant')}</span>
+                    <span className="ml-3 text-brand-dark dark:text-brand-cream">{t('register.textDigitalCardInstant')}</span>
                   </label>
                 </div>
               </div>
 
               {/* Optional Fields */}
               <details className="group">
-                <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline list-none">
+                <summary className="cursor-pointer text-brand-accent dark:text-brand-accent-light font-medium hover:underline list-none">
                   <span className="group-open:hidden">+ Add optional information (complete later)</span>
                   <span className="hidden group-open:inline">- Hide optional information</span>
                 </summary>
                 <div className="mt-4 space-y-4">
                   <div>
-                    <label htmlFor="phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-                      {t('auth.phoneNumber')} <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">({t('common.optional')})</span>
+                    <label htmlFor="phone" className="block text-base font-medium text-brand-dark dark:text-brand-cream/70 mb-2">
+                      {t('auth.phoneNumber')} <span className="text-brand-dark/70 dark:text-brand-cream/70 text-sm">({t('common.optional')})</span>
                     </label>
                     <div className="relative">
                       <input
@@ -810,7 +810,7 @@ export default function RegisterPage(): React.ReactElement {
                         value={formData.phone}
                         onChange={(e) => handleChange('phone', e.target.value)}
                         onBlur={() => handleBlur('phone')}
-                        className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream ${getFieldClassName('phone')}`}
+                        className={`w-full px-4 py-3 pr-10 text-base border-2 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream ${getFieldClassName('phone')}`}
                         placeholder={t('auth.phonePlaceholder')}
                       />
                       {validFields.phone && touchedFields.phone && (
@@ -825,8 +825,8 @@ export default function RegisterPage(): React.ReactElement {
                   </div>
 
                   <div className="relative">
-                    <label htmlFor="address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream/70 mb-2">
-                      {t('auth.address')} <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">({t('common.optional')})</span>
+                    <label htmlFor="address" className="block text-base font-medium text-brand-dark dark:text-brand-cream/70 mb-2">
+                      {t('auth.address')} <span className="text-brand-dark/70 dark:text-brand-cream/70 text-sm">({t('common.optional')})</span>
                     </label>
                     <input
                       id="address"
@@ -835,11 +835,11 @@ export default function RegisterPage(): React.ReactElement {
                       value={formData.address}
                       onChange={(e) => handleChange('address', e.target.value)}
                       onFocus={() => formData.address.length >= 3 && setShowAddressSuggestions(true)}
-                      className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-4 py-3 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                       placeholder={t('auth.addressPlaceholder')}
                     />
                     {showAddressSuggestions && addressSuggestions.length > 0 && (
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-lsc-dark border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg z-10">
+                      <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-brand-dark border border-brand-border dark:border-earth-700 rounded-lg shadow-lg z-10">
                         {addressSuggestions.map((suggestion, idx) => (
                           <button
                             key={idx}
@@ -848,11 +848,11 @@ export default function RegisterPage(): React.ReactElement {
                               setFormData(prev => ({ ...prev, address: suggestion.address }))
                               setShowAddressSuggestions(false)
                             }}
-                            className="w-full text-left px-4 py-2 hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream border-b border-lsc-border dark:border-earth-700 last:border-b-0"
+                            className="w-full text-left px-4 py-2 hover:bg-brand-cream dark:hover:bg-earth-800 text-sm text-brand-dark dark:text-brand-cream border-b border-brand-border dark:border-earth-700 last:border-b-0"
                           >
                             <div className="font-medium">{suggestion.address}</div>
                             {suggestion.city && (
-                              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                              <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                                 {suggestion.city}, {suggestion.state} {suggestion.zip_code}
                               </div>
                             )}
@@ -898,14 +898,14 @@ export default function RegisterPage(): React.ReactElement {
                 <button
                   type="button"
                   onClick={() => { setRegistrationStep(1); setError('') }}
-                  className="px-6 py-4 border-2 border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream font-medium text-lg rounded-lg transition-colors hover:bg-lsc-cream dark:hover:bg-earth-700 focus:ring-4 focus:ring-lsc-border"
+                  className="px-6 py-4 border-2 border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream font-medium text-lg rounded-lg transition-colors hover:bg-brand-cream dark:hover:bg-earth-700 focus:ring-4 focus:ring-brand-border"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="flex-1 py-4 px-6 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-border text-white disabled:text-brand-dark/60 dark:text-brand-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-brand-border"
                 >
                   {isLoading ? (
                     <>
@@ -918,7 +918,7 @@ export default function RegisterPage(): React.ReactElement {
                 </button>
               </div>
 
-              <p className="text-center text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
+              <p className="text-center text-sm text-brand-dark/50 dark:text-brand-cream/70">
                 You can update these preferences anytime in your account settings.
               </p>
               </>)}
@@ -927,9 +927,9 @@ export default function RegisterPage(): React.ReactElement {
         )}
 
         {/* Footer */}
-        <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-center mt-6 text-sm text-brand-dark/70 dark:text-brand-cream/70">
           {t('auth.byCreatingAccount')}{' '}
-          <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">{t('auth.privacyPolicy')}</a>
+          <a href="/privacy" className="hover:underline text-brand-accent dark:text-brand-accent-light">{t('auth.privacyPolicy')}</a>
         </p>
       </div>
 

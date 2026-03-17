@@ -67,19 +67,19 @@ export const IndieRecommendationsSection: React.FC = () => {
       title: 'Recommended For You',
       description: t('components.indie.indieRecommendationsSection.basedOnYourReadingHistory'),
       endpoint: 'recommendations',
-      icon: <Heart className="w-5 h-5 text-lsc-orange" />,
+      icon: <Heart className="w-5 h-5 text-brand-accent" />,
     },
     {
       title: 'Trending Now',
       description: t('components.indie.indieRecommendationsSection.popularIndieBooksThisWeek'),
       endpoint: 'trending',
-      icon: <TrendingUp className="w-5 h-5 text-lsc-orange" />,
+      icon: <TrendingUp className="w-5 h-5 text-brand-accent" />,
     },
     {
       title: 'Top Rated',
       description: t('components.indie.indieRecommendationsSection.highestRatedIndieEbooksBy'),
       endpoint: 'topRated',
-      icon: <Star className="w-5 h-5 text-lsc-orange" />,
+      icon: <Star className="w-5 h-5 text-brand-accent" />,
     },
   ];
 
@@ -88,9 +88,9 @@ export const IndieRecommendationsSection: React.FC = () => {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="motion-safe:animate-spin inline-block">
-            <Flame className="w-8 h-8 text-lsc-orange" />
+            <Flame className="w-8 h-8 text-brand-accent" />
           </div>
-          <p className="mt-3 text-lsc-dark dark:text-lsc-cream">Loading indie recommendations...</p>
+          <p className="mt-3 text-brand-dark dark:text-brand-cream">Loading indie recommendations...</p>
         </div>
       </div>
     );
@@ -112,12 +112,12 @@ export const IndieRecommendationsSection: React.FC = () => {
       {/* Recommended For You */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Heart className="w-5 h-5 text-lsc-orange" />
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <Heart className="w-5 h-5 text-brand-accent" />
+          <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Recommended For You
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-4">
           Based on your reading history and followed authors
         </p>
         {recommendations.length > 0 ? (
@@ -127,8 +127,8 @@ export const IndieRecommendationsSection: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="bg-brand-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               Borrow some indie books to get personalized recommendations!
             </p>
           </div>
@@ -138,12 +138,12 @@ export const IndieRecommendationsSection: React.FC = () => {
       {/* Trending Now */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <TrendingUp className="w-5 h-5 text-lsc-orange" />
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <TrendingUp className="w-5 h-5 text-brand-accent" />
+          <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Trending Now
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-4">
           Popular indie books this week
         </p>
         {trending.length > 0 ? (
@@ -153,8 +153,8 @@ export const IndieRecommendationsSection: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.indie.indieRecommendationsSection.noTrendingBooksAtThe')}</p>
+          <div className="bg-brand-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('components.indie.indieRecommendationsSection.noTrendingBooksAtThe')}</p>
           </div>
         )}
       </section>
@@ -162,12 +162,12 @@ export const IndieRecommendationsSection: React.FC = () => {
       {/* Top Rated */}
       <section>
         <div className="flex items-center gap-2 mb-4">
-          <Star className="w-5 h-5 text-lsc-orange" />
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <Star className="w-5 h-5 text-brand-accent" />
+          <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Top Rated
           </h2>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-4">
           Highest-rated indie ebooks by the community
         </p>
         {topRated.length > 0 ? (
@@ -177,8 +177,8 @@ export const IndieRecommendationsSection: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="bg-lsc-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.indie.indieRecommendationsSection.noRatedBooksYet')}</p>
+          <div className="bg-brand-cream/50 dark:bg-earth-800/50 rounded-lg p-6 text-center">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('components.indie.indieRecommendationsSection.noRatedBooksYet')}</p>
           </div>
         )}
       </section>
@@ -197,7 +197,7 @@ interface IndieBookCardProps {
 const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
   return (
     <Card className="group hover:shadow-lg transition-shadow">
-      <div className="relative aspect-[3/4] bg-lsc-cream dark:bg-earth-700 overflow-hidden rounded-t-lg">
+      <div className="relative aspect-[3/4] bg-brand-cream dark:bg-earth-700 overflow-hidden rounded-t-lg">
         {book.cover_url ? (
           <img
             src={book.cover_url}
@@ -205,8 +205,8 @@ const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
             className="w-full h-full object-cover group-hover:scale-105 transition-transform"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-orange/20 to-lsc-brown/20">
-            <span className="text-lsc-dark/60 dark:text-lsc-cream/70 text-center px-2">
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-brand-accent/20 to-brand-surface/20">
+            <span className="text-brand-dark/60 dark:text-brand-cream/70 text-center px-2">
               No cover
             </span>
           </div>
@@ -214,12 +214,12 @@ const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
       </div>
 
       <CardContent className="p-3 space-y-2">
-        <h3 className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+        <h3 className="font-semibold text-sm text-brand-dark dark:text-brand-cream truncate">
           {book.title}
         </h3>
 
         {book.genre && (
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 truncate">
             {book.genre}
           </p>
         )}
@@ -237,14 +237,14 @@ const IndieBookCard: React.FC<IndieBookCardProps> = ({ book }) => {
                 />
               ))}
             </div>
-            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
               {book.average_rating.toFixed(1)} ({book.rating_count})
             </span>
           </div>
         )}
 
         {/* Borrow Count */}
-        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+        <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
           {book.total_borrows} borrows
         </div>
 

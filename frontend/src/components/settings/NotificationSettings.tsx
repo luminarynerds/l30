@@ -71,7 +71,7 @@ export function NotificationSettings() {
                     | 'monthly',
                 })
               }
-              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+              className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light"
             >
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
@@ -136,7 +136,7 @@ export function NotificationSettings() {
                     ...(value && { quiet_hours_start: value }),
                   });
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light"
               />
             </div>
             <div>
@@ -153,7 +153,7 @@ export function NotificationSettings() {
                     ...(value && { quiet_hours_end: value }),
                   });
                 }}
-                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+                className="w-full px-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg dark:bg-earth-700 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light"
               />
             </div>
           </div>

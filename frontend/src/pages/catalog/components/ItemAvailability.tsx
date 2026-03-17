@@ -68,18 +68,18 @@ export function ItemAvailability({
     <>
       {/* Location section -- only shown for physical (local) items */}
       {!digital && (
-        <div className="mb-6 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+        <div className="mb-6 p-4 bg-brand-cream/60 dark:bg-brand-dark/60 border border-brand-border dark:border-earth-700 rounded-xl">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-3">
             Location
           </h2>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
             <div>
-              <dt className="font-medium text-lsc-dark dark:text-lsc-cream">Branch</dt>
-              <dd className="text-lsc-dark/80 dark:text-lsc-cream/80">{branchName}</dd>
+              <dt className="font-medium text-brand-dark dark:text-brand-cream">Branch</dt>
+              <dd className="text-brand-dark/80 dark:text-brand-cream/80">{branchName}</dd>
             </div>
             <div>
-              <dt className="font-medium text-lsc-dark dark:text-lsc-cream">Shelf location</dt>
-              <dd className="text-lsc-dark/80 dark:text-lsc-cream/80">{shelfLocation}</dd>
+              <dt className="font-medium text-brand-dark dark:text-brand-cream">Shelf location</dt>
+              <dd className="text-brand-dark/80 dark:text-brand-cream/80">{shelfLocation}</dd>
             </div>
           </dl>
 
@@ -98,11 +98,11 @@ export function ItemAvailability({
 
       {/* Digital source info -- shown for non-local items */}
       {digital && (
-        <div className="mb-6 p-4 bg-lsc-cream/60 dark:bg-lsc-dark/60 border border-lsc-border dark:border-earth-700 rounded-xl">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+        <div className="mb-6 p-4 bg-brand-cream/60 dark:bg-brand-dark/60 border border-brand-border dark:border-earth-700 rounded-xl">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-3">
             Source
           </h2>
-          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+          <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">
             Available digitally via <strong>{getSourceLabel(source!)}</strong>.
           </p>
         </div>
@@ -110,7 +110,7 @@ export function ItemAvailability({
 
       {/* Availability table */}
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
           Availability
         </h2>
         <div className="overflow-x-auto">
@@ -118,7 +118,7 @@ export function ItemAvailability({
             <caption className="sr-only">
               Availability details for this item
             </caption>
-            <thead className="text-sm uppercase text-lsc-dark/80 dark:text-lsc-cream/80">
+            <thead className="text-sm uppercase text-brand-dark/80 dark:text-brand-cream/80">
               <tr>
                 <th scope="col" className="px-3 py-2">{digital ? 'Source' : 'Location'}</th>
                 <th scope="col" className="px-3 py-2">Status</th>
@@ -126,7 +126,7 @@ export function ItemAvailability({
               </tr>
             </thead>
             <tbody>
-              <tr className="border-t border-lsc-border dark:border-earth-700">
+              <tr className="border-t border-brand-border dark:border-earth-700">
                 <td className="px-3 py-2">
                   {digital ? getSourceLabel(source!) : (item.location?.trim() || UNKNOWN_VALUE)}
                 </td>

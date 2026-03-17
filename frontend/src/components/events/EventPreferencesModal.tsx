@@ -36,10 +36,10 @@ function PreferenceChip({
     <button
       type="button"
       onClick={onToggle}
-      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+      className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent ${
         isSelected
-          ? 'bg-lsc-orange text-white shadow-md'
-          : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-600'
+          ? 'bg-brand-accent text-white shadow-md'
+          : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-border dark:hover:bg-earth-600'
       }`}
       aria-pressed={isSelected}
       title={description}
@@ -90,32 +90,32 @@ export default function EventPreferencesModal({
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}
-          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto"
+          className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full max-h-[90vh] overflow-y-auto"
         >
           {/* Header */}
-          <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700 z-10">
+          <div className="sticky top-0 bg-brand-white dark:bg-earth-800 flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700 z-10">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-lsc-orange/20 rounded-xl">
-                <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <div className="p-2 bg-brand-accent/20 rounded-xl">
+                <Sparkles aria-hidden="true" className="w-5 h-5 text-brand-accent" />
               </div>
               <div>
                 <h2
                   id={titleId}
-                  className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+                  className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream"
                 >
                   Event Preferences
                 </h2>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   Tell us what you're interested in
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
               aria-label="Close preferences"
             >
-              <X aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              <X aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
             </button>
           </div>
 
@@ -123,10 +123,10 @@ export default function EventPreferencesModal({
           <div className="p-4 space-y-6">
             {/* Categories Section */}
             <div>
-              <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+              <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream mb-3">
                 Event Categories
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
                 Select the types of events you're most interested in:
               </p>
               <div className="flex flex-wrap gap-2">
@@ -144,10 +144,10 @@ export default function EventPreferencesModal({
 
             {/* Audiences Section */}
             <div>
-              <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+              <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream mb-3">
                 Age Groups & Audiences
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
                 Who will be attending? Select all that apply:
               </p>
               <div className="flex flex-wrap gap-2">
@@ -165,11 +165,11 @@ export default function EventPreferencesModal({
 
             {/* Summary */}
             {hasPreferences && (
-              <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-xl">
-                <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-xl">
+                <h3 className="text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
                   Your Preferences
                 </h3>
-                <div className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="space-y-1 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   {preferences.categories.length > 0 && (
                     <p>
                       <span className="font-medium">Categories:</span>{' '}
@@ -187,13 +187,13 @@ export default function EventPreferencesModal({
             )}
 
             {/* Info text */}
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
               Your preferences are saved locally on this device and help us show you relevant events in the "For You" section.
             </p>
           </div>
 
           {/* Footer */}
-          <div className="sticky bottom-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="sticky bottom-0 bg-brand-white dark:bg-earth-800 flex items-center justify-between p-4 border-t border-brand-border dark:border-earth-700">
             {hasPreferences ? (
               <button
                 onClick={onClearPreferences}
@@ -206,7 +206,7 @@ export default function EventPreferencesModal({
             )}
             <button
               onClick={onClose}
-              className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+              className="px-6 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
             >
               Done
             </button>

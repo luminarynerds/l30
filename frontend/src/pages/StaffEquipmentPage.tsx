@@ -382,7 +382,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -395,21 +395,21 @@ export default function StaffEquipmentPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-                <Laptop className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <div className="p-2 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+                <Laptop className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
               </div>
               <div>
-                <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                   Equipment Management
                 </h1>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   Manage equipment lending, maintenance, and reservations
                 </p>
               </div>
             </div>
             <button
               onClick={() => refetchEquipment()}
-              className="flex items-center gap-2 px-4 py-2 text-sm bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-brand-cream dark:bg-earth-800 hover:bg-brand-border dark:hover:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-lg transition-colors"
             >
               <RefreshCw className="w-4 h-4" /> Refresh
             </button>
@@ -418,35 +418,35 @@ export default function StaffEquipmentPage(): React.ReactElement {
           {/* Summary Stats */}
           {summaryData && activeTab === "equipment" && (
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{summaryData.total_equipment}</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Equipment</p>
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+                <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{summaryData.total_equipment}</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Total Equipment</p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">{summaryData.available_count}</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Available</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Available</p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{summaryData.checked_out_count}</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Checked Out</p>
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+                <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">{summaryData.checked_out_count}</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Checked Out</p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
                 <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{summaryData.maintenance_count}</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">In Maintenance</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">In Maintenance</p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
                 <p className="text-2xl font-bold text-red-600 dark:text-red-400">{summaryData.overdue_checkouts}</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overdue</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Overdue</p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
                 <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{summaryData.active_reservations}</p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Reservations</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Reservations</p>
               </div>
             </div>
           )}
 
           {/* Tabs */}
-          <div className="border-b border-lsc-border dark:border-earth-700">
+          <div className="border-b border-brand-border dark:border-earth-700">
             <nav className="flex gap-4 overflow-x-auto">
               {tabs.map((tab) => (
                 <button
@@ -454,8 +454,8 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   onClick={() => handleTabChange(tab.id)}
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? "border-lsc-orange text-lsc-orange dark:text-lsc-orange-light"
-                      : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                      ? "border-brand-accent text-brand-accent dark:text-brand-accent-light"
+                      : "border-transparent text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream"
                   }`}
                 >
                   {tab.icon}
@@ -475,20 +475,20 @@ export default function StaffEquipmentPage(): React.ReactElement {
               <div className="flex flex-wrap gap-4 items-center justify-between">
                 <div className="flex flex-wrap gap-2 items-center">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search equipment..."
                       aria-label="Search equipment"
-                      className="pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm w-64"
+                      className="pl-10 pr-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-sm w-64"
                     />
                   </div>
                   <select
                     value={typeFilter}
                     onChange={(e) => setTypeFilter(e.target.value as EquipmentType | "")}
-                    className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
+                    className="px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-sm"
                   >
                     <option value="">All Types</option>
                     {EQUIPMENT_TYPES.map((type) => (
@@ -498,7 +498,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as EquipmentStatus | "")}
-                    className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
+                    className="px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-sm"
                   >
                     <option value="">All Statuses</option>
                     {EQUIPMENT_STATUSES.map((status) => (
@@ -508,7 +508,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   <select
                     value={conditionFilter}
                     onChange={(e) => setConditionFilter(e.target.value as EquipmentCondition | "")}
-                    className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream text-sm"
+                    className="px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream text-sm"
                   >
                     <option value="">All Conditions</option>
                     {EQUIPMENT_CONDITIONS.map((cond) => (
@@ -522,7 +522,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     resetEquipmentForm()
                     setShowEquipmentForm(true)
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm font-medium"
                 >
                   <Plus className="w-4 h-4" /> Add Equipment
                 </button>
@@ -549,16 +549,16 @@ export default function StaffEquipmentPage(): React.ReactElement {
               )}
 
               {/* Equipment List */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
                 {equipmentLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                   </div>
                 ) : equipmentData?.items && equipmentData.items.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="w-full">
-                      <thead className="bg-lsc-cream/50 dark:bg-earth-900/50">
-                        <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <thead className="bg-brand-cream/50 dark:bg-earth-900/50">
+                        <tr className="text-left text-sm text-brand-dark/70 dark:text-brand-cream/80">
                           <th className="px-4 py-3 font-medium">Equipment</th>
                           <th className="px-4 py-3 font-medium">Type</th>
                           <th className="px-4 py-3 font-medium">Barcode</th>
@@ -568,28 +568,28 @@ export default function StaffEquipmentPage(): React.ReactElement {
                           <th className="px-4 py-3 font-medium text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                      <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                         {equipmentData.items.map((equipment) => (
-                          <tr key={equipment.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
+                          <tr key={equipment.id} className="hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors">
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-700 rounded-lg flex items-center justify-center text-lsc-orange dark:text-lsc-orange-light">
+                                <div className="w-10 h-10 bg-brand-cream dark:bg-earth-700 rounded-lg flex items-center justify-center text-brand-accent dark:text-brand-accent-light">
                                   {getEquipmentIcon(equipment.equipment_type)}
                                 </div>
                                 <div>
-                                  <p className="font-medium text-lsc-dark dark:text-lsc-cream">{equipment.name}</p>
+                                  <p className="font-medium text-brand-dark dark:text-brand-cream">{equipment.name}</p>
                                   {equipment.manufacturer && (
-                                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                       {equipment.manufacturer} {equipment.model}
                                     </p>
                                   )}
                                 </div>
                               </div>
                             </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                            <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                               {formatEquipmentType(equipment.equipment_type)}
                             </td>
-                            <td className="px-4 py-3 font-mono text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                            <td className="px-4 py-3 font-mono text-sm text-brand-dark/80 dark:text-brand-cream/80">
                               {equipment.barcode}
                             </td>
                             <td className="px-4 py-3">
@@ -602,7 +602,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                                 {formatCondition(equipment.condition)}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                            <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                               {equipment.location || "-"}
                             </td>
                             <td className="px-4 py-3">
@@ -621,7 +621,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                                 )}
                                 <button
                                   onClick={() => handleEditEquipment(equipment)}
-                                  className="p-1.5 text-lsc-dark/70 hover:bg-lsc-cream dark:text-lsc-cream/70 dark:hover:bg-earth-700 rounded"
+                                  className="p-1.5 text-brand-dark/70 hover:bg-brand-cream dark:text-brand-cream/70 dark:hover:bg-earth-700 rounded"
                                   title="Edit"
                                 >
                                   <Edit2 className="w-4 h-4" />
@@ -662,12 +662,12 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/80">
                     <Laptop className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No equipment found</p>
                     <button
                       onClick={() => setShowEquipmentForm(true)}
-                      className="mt-4 text-lsc-orange hover:underline"
+                      className="mt-4 text-brand-accent hover:underline"
                     >
                       Add your first equipment item
                     </button>
@@ -678,12 +678,12 @@ export default function StaffEquipmentPage(): React.ReactElement {
           )}
 
           {activeTab === "checkouts" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Active Checkouts</h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Active Checkouts</h3>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 View and manage equipment checkouts. Use the Circulation page to process returns.
               </p>
-              <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="mt-4 text-center py-8 text-brand-dark/70 dark:text-brand-cream/80">
                 <ArrowLeftRight className="w-12 h-12 mx-auto mb-3 opacity-50" />
                 <p>{t('staffEquipment.searchForAPatronTo')}</p>
               </div>
@@ -691,12 +691,12 @@ export default function StaffEquipmentPage(): React.ReactElement {
           )}
 
           {activeTab === "reservations" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Equipment Reservations</h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Equipment Reservations</h3>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 View and manage equipment reservations from patrons.
               </p>
-              <div className="mt-4 text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="mt-4 text-center py-8 text-brand-dark/70 dark:text-brand-cream/80">
                 <Calendar className="w-12 h-12 mx-auto mb-3 opacity-50" />
                 <p>{t('staffEquipment.selectAnEquipmentItemTo')}</p>
               </div>
@@ -706,7 +706,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
           {activeTab === "maintenance" && (
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Maintenance Schedule</h3>
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Maintenance Schedule</h3>
                 <button
                   onClick={() => {
                     setMaintenanceForm({
@@ -717,17 +717,17 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     })
                     setShowMaintenanceForm(true)
                   }}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm font-medium"
                 >
                   <Plus className="w-4 h-4" /> Schedule Maintenance
                 </button>
               </div>
 
               {maintenanceDueData && maintenanceDueData.length > 0 ? (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
                   <table className="w-full">
-                    <thead className="bg-lsc-cream/50 dark:bg-earth-900/50">
-                      <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <thead className="bg-brand-cream/50 dark:bg-earth-900/50">
+                      <tr className="text-left text-sm text-brand-dark/70 dark:text-brand-cream/80">
                         <th className="px-4 py-3 font-medium">Equipment</th>
                         <th className="px-4 py-3 font-medium">Type</th>
                         <th className="px-4 py-3 font-medium">Barcode</th>
@@ -735,11 +735,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
                         <th className="px-4 py-3 font-medium text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                    <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                       {maintenanceDueData.map((eq) => (
-                        <tr key={eq.id} className="hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30">
-                          <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream">{eq.name}</td>
-                          <td className="px-4 py-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{formatEquipmentType(eq.equipment_type)}</td>
+                        <tr key={eq.id} className="hover:bg-brand-cream/30 dark:hover:bg-earth-700/30">
+                          <td className="px-4 py-3 font-medium text-brand-dark dark:text-brand-cream">{eq.name}</td>
+                          <td className="px-4 py-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">{formatEquipmentType(eq.equipment_type)}</td>
                           <td className="px-4 py-3 font-mono text-sm">{eq.barcode}</td>
                           <td className="px-4 py-3">
                             <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${getConditionColor(eq.condition)}`}>
@@ -763,9 +763,9 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   </table>
                 </div>
               ) : (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center">
-                  <Wrench className="w-12 h-12 mx-auto mb-3 opacity-50 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffEquipment.noEquipmentCurrentlyDueFor')}</p>
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 text-center">
+                  <Wrench className="w-12 h-12 mx-auto mb-3 opacity-50 text-brand-dark/70 dark:text-brand-cream/70" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('staffEquipment.noEquipmentCurrentlyDueFor')}</p>
                 </div>
               )}
             </div>
@@ -774,19 +774,19 @@ export default function StaffEquipmentPage(): React.ReactElement {
           {activeTab === "alerts" && (
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Alerts</h3>
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Equipment Alerts</h3>
                 <div className="flex gap-2">
                   <button
                     onClick={() => processOverdueMutation.mutate()}
                     disabled={processOverdueMutation.isPending}
-                    className="flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg text-sm"
+                    className="flex items-center gap-2 px-4 py-2 bg-brand-cream dark:bg-earth-700 hover:bg-brand-border dark:hover:bg-earth-600 text-brand-dark dark:text-brand-cream rounded-lg text-sm"
                   >
                     <RefreshCw className={`w-4 h-4 ${processOverdueMutation.isPending ? "motion-safe:animate-spin" : ""}`} />
                     Process Overdues
                   </button>
                   <button
                     onClick={() => refetchAlerts()}
-                    className="flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg text-sm"
+                    className="flex items-center gap-2 px-4 py-2 bg-brand-cream dark:bg-earth-700 hover:bg-brand-border dark:hover:bg-earth-600 text-brand-dark dark:text-brand-cream rounded-lg text-sm"
                   >
                     <RefreshCw className="w-4 h-4" /> Refresh
                   </button>
@@ -795,7 +795,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
 
               {alertsLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : alertsData?.items && alertsData.items.length > 0 ? (
                 <div className="space-y-3">
@@ -820,13 +820,13 @@ export default function StaffEquipmentPage(): React.ReactElement {
                             <AlertCircle className={`w-5 h-5 ${
                               alert.priority === "high" ? "text-red-600 dark:text-red-400" :
                               alert.priority === "medium" ? "text-yellow-600 dark:text-yellow-400" :
-                              "text-lsc-orange dark:text-lsc-orange-light"
+                              "text-brand-accent dark:text-brand-accent-light"
                             }`} />
                           </div>
                           <div>
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream">{alert.title}</p>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{alert.message}</p>
-                            <div className="flex flex-wrap gap-2 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                            <p className="font-medium text-brand-dark dark:text-brand-cream">{alert.title}</p>
+                            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{alert.message}</p>
+                            <div className="flex flex-wrap gap-2 mt-2 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                               {alert.equipment_name && <span>Equipment: {alert.equipment_name}</span>}
                               {alert.patron_name && <span>Patron: {alert.patron_name}</span>}
                               {alert.days_overdue && <span>Days overdue: {alert.days_overdue}</span>}
@@ -864,9 +864,9 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 text-center">
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 text-center">
                   <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-green-500 opacity-70" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No active alerts</p>
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">No active alerts</p>
                 </div>
               )}
             </div>
@@ -874,58 +874,58 @@ export default function StaffEquipmentPage(): React.ReactElement {
 
           {activeTab === "reports" && (
             <div className="space-y-4">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Equipment Reports</h3>
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Equipment Reports</h3>
 
               {summaryData && (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Equipment by Type</h4>
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+                    <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-4">Equipment by Type</h4>
                     <div className="space-y-2">
                       {summaryData.types_breakdown && Object.entries(summaryData.types_breakdown).map(([type, count]) => (
                         <div key={type} className="flex items-center justify-between">
-                          <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{formatEquipmentType(type as EquipmentType)}</span>
-                          <span className="font-medium text-lsc-dark dark:text-lsc-cream">{count}</span>
+                          <span className="text-sm text-brand-dark/80 dark:text-brand-cream/80">{formatEquipmentType(type as EquipmentType)}</span>
+                          <span className="font-medium text-brand-dark dark:text-brand-cream">{count}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Quick Stats</h4>
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+                    <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-4">Quick Stats</h4>
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Total Value</span>
-                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">${Number(summaryData.total_value || 0).toLocaleString()}</span>
+                        <span className="text-sm text-brand-dark/80 dark:text-brand-cream/80">Total Value</span>
+                        <span className="font-medium text-brand-dark dark:text-brand-cream">${Number(summaryData.total_value || 0).toLocaleString()}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Pending Maintenance</span>
+                        <span className="text-sm text-brand-dark/80 dark:text-brand-cream/80">Pending Maintenance</span>
                         <span className="font-medium text-yellow-600 dark:text-yellow-400">{summaryData.pending_maintenance}</span>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">Retired Items</span>
-                        <span className="font-medium text-lsc-dark/60 dark:text-lsc-cream/70">{summaryData.retired_count}</span>
+                        <span className="text-sm text-brand-dark/80 dark:text-brand-cream/80">Retired Items</span>
+                        <span className="font-medium text-brand-dark/60 dark:text-brand-cream/70">{summaryData.retired_count}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Generate Reports</h4>
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+                    <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-4">Generate Reports</h4>
                     <div className="space-y-2">
-                      <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Utilization Report</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <button className="w-full flex items-center justify-between p-3 bg-brand-cream dark:bg-earth-700/50 rounded-lg hover:bg-brand-border dark:hover:bg-earth-700 transition-colors text-left">
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">Utilization Report</span>
+                        <ChevronRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
                       </button>
-                      <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Popular Equipment</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <button className="w-full flex items-center justify-between p-3 bg-brand-cream dark:bg-earth-700/50 rounded-lg hover:bg-brand-border dark:hover:bg-earth-700 transition-colors text-left">
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">Popular Equipment</span>
+                        <ChevronRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
                       </button>
-                      <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Maintenance History</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <button className="w-full flex items-center justify-between p-3 bg-brand-cream dark:bg-earth-700/50 rounded-lg hover:bg-brand-border dark:hover:bg-earth-700 transition-colors text-left">
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">Maintenance History</span>
+                        <ChevronRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
                       </button>
-                      <button className="w-full flex items-center justify-between p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors text-left">
-                        <span className="text-sm text-lsc-dark dark:text-lsc-cream">Overdue Report</span>
-                        <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <button className="w-full flex items-center justify-between p-3 bg-brand-cream dark:bg-earth-700/50 rounded-lg hover:bg-brand-border dark:hover:bg-earth-700 transition-colors text-left">
+                        <span className="text-sm text-brand-dark dark:text-brand-cream">Overdue Report</span>
+                        <ChevronRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
                       </button>
                     </div>
                   </div>
@@ -937,9 +937,9 @@ export default function StaffEquipmentPage(): React.ReactElement {
       {/* Equipment Form Modal */}
       {showEquipmentForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl my-8">
-            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl my-8">
+            <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-brand-dark dark:text-brand-cream">
                 {editingEquipment ? "Edit Equipment" : "Add New Equipment"}
               </h2>
               <button
@@ -947,7 +947,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   setShowEquipmentForm(false)
                   setEditingEquipment(null)
                 }}
-                className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg"
+                className="p-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -955,21 +955,21 @@ export default function StaffEquipmentPage(): React.ReactElement {
             <form onSubmit={handleSubmitEquipmentForm} className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name *</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Name *</label>
                   <input
                     type="text"
                     value={equipmentForm.name}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, name: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Type *</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Type *</label>
                   <select
                     value={equipmentForm.equipment_type}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, equipment_type: e.target.value as EquipmentType })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     required
                   >
                     {EQUIPMENT_TYPES.map((type) => (
@@ -978,11 +978,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Condition</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Condition</label>
                   <select
                     value={equipmentForm.condition}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, condition: e.target.value as EquipmentCondition })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   >
                     {EQUIPMENT_CONDITIONS.map((cond) => (
                       <option key={cond} value={cond}>{formatCondition(cond)}</option>
@@ -990,136 +990,136 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Barcode</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Barcode</label>
                   <input
                     type="text"
                     value={equipmentForm.barcode}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, barcode: e.target.value })}
                     placeholder="Auto-generated if empty"
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream font-mono"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream font-mono"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Serial Number</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Serial Number</label>
                   <input
                     type="text"
                     value={equipmentForm.serial_number}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, serial_number: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Manufacturer</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Manufacturer</label>
                   <input
                     type="text"
                     value={equipmentForm.manufacturer}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, manufacturer: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Model</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Model</label>
                   <input
                     type="text"
                     value={equipmentForm.model}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, model: e.target.value })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Location</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Location</label>
                   <input
                     type="text"
                     value={equipmentForm.location}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, location: e.target.value })}
                     placeholder="e.g., Tech Desk"
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Loan Period (days)</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Loan Period (days)</label>
                   <input
                     type="number"
                     value={equipmentForm.loan_period_days}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, loan_period_days: parseInt(e.target.value) || 14 })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     min={1}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Max Renewals</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Max Renewals</label>
                   <input
                     type="number"
                     value={equipmentForm.max_renewals}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, max_renewals: parseInt(e.target.value) || 0 })}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                     min={0}
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Deposit Required ($)</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Deposit Required ($)</label>
                   <input
                     type="text"
                     value={equipmentForm.deposit_required}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, deposit_required: e.target.value })}
                     placeholder="0.00"
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Description</label>
                   <textarea
                     value={equipmentForm.description}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, description: e.target.value })}
                     rows={2}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream resize-none"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream resize-none"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Included Accessories</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Included Accessories</label>
                   <input
                     type="text"
                     value={equipmentForm.included_accessories}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, included_accessories: e.target.value })}
                     placeholder="e.g., Charger, case, mouse"
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Return Instructions</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Return Instructions</label>
                   <textarea
                     value={equipmentForm.return_instructions}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, return_instructions: e.target.value })}
                     rows={2}
                     placeholder={t('staffEquipment.specialInstructionsForReturningThis')}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream resize-none"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream resize-none"
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Notes</label>
                   <textarea
                     value={equipmentForm.notes}
                     onChange={(e) => setEquipmentForm({ ...equipmentForm, notes: e.target.value })}
                     rows={2}
-                    className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream resize-none"
+                    className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream resize-none"
                   />
                 </div>
               </div>
-              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex justify-end gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
                 <button
                   type="button"
                   onClick={() => {
                     setShowEquipmentForm(false)
                     setEditingEquipment(null)
                   }}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createEquipmentMutation.isPending || updateEquipmentMutation.isPending}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium flex items-center gap-2"
+                  className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium flex items-center gap-2"
                 >
                   {(createEquipmentMutation.isPending || updateEquipmentMutation.isPending) && (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -1135,9 +1135,9 @@ export default function StaffEquipmentPage(): React.ReactElement {
       {/* Checkout Modal */}
       {showCheckoutModal && selectedEquipment && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
-            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
+            <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-brand-dark dark:text-brand-cream">
                 Checkout Equipment
               </h2>
               <button
@@ -1145,7 +1145,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   setShowCheckoutModal(false)
                   setSelectedEquipment(null)
                 }}
-                className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg"
+                className="p-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1166,32 +1166,32 @@ export default function StaffEquipmentPage(): React.ReactElement {
               }}
               className="p-6 space-y-4"
             >
-              <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
+              <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
                 <div className="flex items-center gap-3">
                   {getEquipmentIcon(selectedEquipment.equipment_type)}
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{selectedEquipment.name}</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{selectedEquipment.barcode}</p>
+                    <p className="font-medium text-brand-dark dark:text-brand-cream">{selectedEquipment.name}</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{selectedEquipment.barcode}</p>
                   </div>
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Patron ID *</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Patron ID *</label>
                 <input
                   type="number"
                   value={checkoutPatronId}
                   onChange={(e) => setCheckoutPatronId(e.target.value)}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Notes</label>
                 <textarea
                   value={checkoutNotes}
                   onChange={(e) => setCheckoutNotes(e.target.value)}
                   rows={2}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream resize-none"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream resize-none"
                 />
               </div>
               {selectedEquipment.deposit_required && Number(selectedEquipment.deposit_required) > 0 && (
@@ -1200,21 +1200,21 @@ export default function StaffEquipmentPage(): React.ReactElement {
                     type="checkbox"
                     checked={depositCollected}
                     onChange={(e) => setDepositCollected(e.target.checked)}
-                    className="rounded border-lsc-border"
+                    className="rounded border-brand-border"
                   />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">
                     Deposit collected (${selectedEquipment.deposit_required})
                   </span>
                 </label>
               )}
-              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex justify-end gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
                 <button
                   type="button"
                   onClick={() => {
                     setShowCheckoutModal(false)
                     setSelectedEquipment(null)
                   }}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
                 >
                   Cancel
                 </button>
@@ -1235,14 +1235,14 @@ export default function StaffEquipmentPage(): React.ReactElement {
       {/* Maintenance Form Modal */}
       {showMaintenanceForm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
-            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
+            <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-brand-dark dark:text-brand-cream">
                 Schedule Maintenance
               </h2>
               <button
                 onClick={() => setShowMaintenanceForm(false)}
-                className="p-2 text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg"
+                className="p-2 text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1255,11 +1255,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
               className="p-6 space-y-4"
             >
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Equipment *</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Equipment *</label>
                 <select
                   value={maintenanceForm.equipment_id}
                   onChange={(e) => setMaintenanceForm({ ...maintenanceForm, equipment_id: parseInt(e.target.value) })}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   required
                 >
                   <option value={0}>Select equipment...</option>
@@ -1269,11 +1269,11 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Maintenance Type *</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Maintenance Type *</label>
                 <select
                   value={maintenanceForm.maintenance_type}
                   onChange={(e) => setMaintenanceForm({ ...maintenanceForm, maintenance_type: e.target.value as MaintenanceType })}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   required
                 >
                   {MAINTENANCE_TYPES.map((type) => (
@@ -1282,28 +1282,28 @@ export default function StaffEquipmentPage(): React.ReactElement {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Scheduled Date</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Scheduled Date</label>
                 <input
                   type="date"
                   value={maintenanceForm.scheduled_date}
                   onChange={(e) => setMaintenanceForm({ ...maintenanceForm, scheduled_date: e.target.value })}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Description</label>
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Description</label>
                 <textarea
                   value={maintenanceForm.description}
                   onChange={(e) => setMaintenanceForm({ ...maintenanceForm, description: e.target.value })}
                   rows={3}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream resize-none"
+                  className="w-full px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream resize-none"
                 />
               </div>
-              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex justify-end gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
                 <button
                   type="button"
                   onClick={() => setShowMaintenanceForm(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
                 >
                   Cancel
                 </button>

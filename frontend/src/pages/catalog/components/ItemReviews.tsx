@@ -38,9 +38,9 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
   ]
 
   const renderSettingsPanel = () => (
-    <div className="mb-4 p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl border border-lsc-border dark:border-earth-700">
+    <div className="mb-4 p-4 bg-brand-cream dark:bg-brand-dark rounded-xl border border-brand-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{t('catalog.similarItems.similarItemsSettings')}</h3>
+        <h3 className="font-medium text-brand-dark dark:text-brand-cream">{t('catalog.similarItems.similarItemsSettings')}</h3>
         <Button variant="tertiary" size="sm"
           onClick={() => setShowSettings(false)}
           aria-label={t('catalog.closeFilters')}
@@ -52,7 +52,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
       <div className="space-y-4">
         {/* Number of items */}
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             {t('catalog.similarItems.numberOfItems')}
           </label>
           <div className="flex gap-2">
@@ -69,7 +69,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
 
         {/* Matching strategy */}
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             {t('catalog.similarItems.matchingStrategy')}
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -83,7 +83,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
                   'text-sm mt-1',
                   preferences.strategy === strategy.value
                     ? 'text-white/90'
-                    : 'text-lsc-dark/80 dark:text-lsc-cream/80'
+                    : 'text-brand-dark/80 dark:text-brand-cream/80'
                 )}>
                   {strategy.desc}
                 </div>
@@ -93,7 +93,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
         </div>
 
         {/* Toggle similar items */}
-        <div className="pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="pt-4 border-t border-brand-border dark:border-earth-700">
           <Button variant="danger"
             onClick={() => handlePreferenceChange({ enabled: false })}
           >
@@ -109,7 +109,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
       <div className="text-center py-4">
         <button
           onClick={() => handlePreferenceChange({ enabled: true })}
-          className="text-sm text-earth-500 dark:text-earth-400 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors underline underline-offset-2"
+          className="text-sm text-earth-500 dark:text-earth-400 hover:text-brand-accent dark:hover:text-brand-accent transition-colors underline underline-offset-2"
         >
           {t('catalog.similarItems.showSimilarItems')}
         </button>
@@ -120,7 +120,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-8">
-        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-label={t('catalogItem.loadingSimilarItems')} />
+        <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" aria-label={t('catalogItem.loadingSimilarItems')} />
       </div>
     )
   }
@@ -129,14 +129,14 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
     return (
       <div>
         <div className="flex items-center justify-between mb-4">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             {t('catalog.similarItems.noSimilarItems')}
           </p>
           <Button variant="secondary" size="sm"
             onClick={() => setShowSettings(!showSettings)}
             aria-label={t('catalog.similarItems.similarItemsSettings')}
           >
-            <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <Settings className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
           </Button>
         </div>
         {showSettings && renderSettingsPanel()}
@@ -147,14 +147,14 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+        <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80">
           {t('catalog.similarItems.foundSimilar', { count: similarItems.length })}
         </p>
         <Button variant="secondary" size="sm"
           onClick={() => setShowSettings(!showSettings)}
           aria-label={t('catalog.similarItems.similarItemsSettings')}
         >
-          <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Settings className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
         </Button>
       </div>
 
@@ -170,24 +170,24 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           <Link
             key={similarItem.id}
             to={`/catalog/${similarItem.id}`}
-            className="block p-4 bg-lsc-cream dark:bg-lsc-dark rounded-xl hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="block p-4 bg-brand-cream dark:bg-brand-dark rounded-xl hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-accent"
           >
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 bg-lsc-white dark:bg-earth-800 rounded flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 bg-brand-white dark:bg-earth-800 rounded flex items-center justify-center flex-shrink-0">
                 {FORMAT_ICONS[similarItem.item_type] ? (
-                  <span className="text-lsc-orange scale-[0.4]">
+                  <span className="text-brand-accent scale-[0.4]">
                     {FORMAT_ICONS[similarItem.item_type]?.icon}
                   </span>
                 ) : (
-                  <BookOpen className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+                  <BookOpen className="w-5 h-5 text-brand-accent" aria-hidden="true" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-medium text-base text-lsc-dark dark:text-lsc-cream truncate">
+                <h3 className="font-medium text-base text-brand-dark dark:text-brand-cream truncate">
                   {similarItem.title}
                 </h3>
                 {similarItem.author && (
-                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate">
+                  <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 truncate">
                     {similarItem.author}
                   </p>
                 )}
@@ -195,7 +195,7 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
                   'inline-block mt-1 text-sm px-2 py-0.5 rounded',
                   similarItem.status === 'available'
                     ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
-                    : 'bg-lsc-cream text-lsc-orange dark:bg-lsc-brown dark:text-lsc-orange-light'
+                    : 'bg-brand-cream text-brand-accent dark:bg-brand-surface dark:text-brand-accent-light'
                 )}>
                   {similarItem.status === 'available' ? t('catalog.available') : similarItem.status.replace('_', ' ')}
                 </span>

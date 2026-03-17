@@ -110,10 +110,10 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     >
       <div className="flex items-center gap-3">
         {icon}
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{title}</h3>
         {statusBadge[status]}
       </div>
-      {collapsed ? <ChevronDown className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" /> : <ChevronUp className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/50" />}
+      {collapsed ? <ChevronDown className="w-5 h-5 text-brand-dark/50 dark:text-brand-cream/50" /> : <ChevronUp className="w-5 h-5 text-brand-dark/50 dark:text-brand-cream/50" />}
     </button>
     <div
       id={`section-${id}`}
@@ -223,10 +223,10 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+      <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-6">
         Security Settings
       </h2>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+      <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
         Manage your password and account security.
       </p>
 
@@ -275,7 +275,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         >
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Current Password
               </label>
               <div className="relative">
@@ -285,13 +285,13 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, currentPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400 focus:border-transparent"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 >
                   {showCurrentPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -299,7 +299,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 New Password
               </label>
               <div className="relative">
@@ -309,13 +309,13 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, newPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400 focus:border-transparent"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 >
                   {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -329,24 +329,24 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                         style={{ width: `${(calculatePasswordStrength(passwordData.newPassword).score + 1) * 20}%` }}
                       />
                     </div>
-                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 min-w-[70px]">
+                    <span className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 min-w-[70px]">
                       {calculatePasswordStrength(passwordData.newPassword).label}
                     </span>
                   </div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                     Use 12+ characters with uppercase, lowercase, numbers, and symbols for best security
                   </p>
                 </div>
               )}
               {!passwordData.newPassword && (
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                   Password must be at least 8 characters long
                 </p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Confirm New Password
               </label>
               <div className="relative">
@@ -356,13 +356,13 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, confirmPassword: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400 focus:border-transparent"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 >
                   {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
@@ -372,7 +372,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
             <button
               type="submit"
               disabled={isChangingPassword}
-              className="w-full bg-lsc-orange text-white py-2 rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full bg-brand-accent text-white py-2 rounded-xl hover:bg-brand-accent/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isChangingPassword ? (
                 <>
@@ -453,25 +453,25 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
               <button
                 onClick={onSessionRefresh}
                 disabled={sessionsLoading}
-                className="flex items-center gap-2 px-3 py-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-1 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${sessionsLoading ? 'motion-safe:animate-spin' : ''}`} />
                 Refresh
               </button>
             </div>
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
             These are the devices currently logged into your account. If you see a session you
             don't recognize, revoke it immediately and change your password.
           </p>
 
           {/* Revoke All Other Sessions Button */}
           {sessions.filter(s => !s.is_current).length > 0 && onRevokeAllOtherSessions && (
-            <div className="mb-4 p-3 bg-white dark:bg-lsc-brown rounded-xl border border-sage/20 dark:border-earth-700">
+            <div className="mb-4 p-3 bg-white dark:bg-brand-surface rounded-xl border border-sage/20 dark:border-earth-700">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <LogOut className="w-5 h-5 text-red-600" />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">
                     {sessions.filter(s => !s.is_current).length} other active session{sessions.filter(s => !s.is_current).length !== 1 ? 's' : ''}
                   </span>
                 </div>
@@ -493,12 +493,12 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
           {sessionsLoading ? (
             <div className="flex justify-center py-8">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
             </div>
           ) : sessions.length === 0 ? (
             <div className="text-center py-8">
               <Monitor className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active sessions</p>
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">No active sessions</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -507,24 +507,24 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                   key={session.id}
                   className={`p-4 rounded-xl border-2 ${
                     session.is_current
-                      ? 'border-lsc-orange/30 bg-lsc-orange/5'
-                      : 'border-sage/20 dark:border-earth-500 bg-white dark:bg-lsc-brown'
+                      ? 'border-brand-accent/30 bg-brand-accent/5'
+                      : 'border-sage/20 dark:border-earth-500 bg-white dark:bg-brand-surface'
                   }`}
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <Monitor className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <Monitor className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
+                        <p className="font-medium text-brand-dark dark:text-brand-cream">
                           {session.device_info || 'Unknown Device'}
                         </p>
                         {session.is_current && (
-                          <span className="px-2 py-0.5 text-xs bg-lsc-orange text-white rounded-full">
+                          <span className="px-2 py-0.5 text-xs bg-brand-accent text-white rounded-full">
                             Current
                           </span>
                         )}
                       </div>
-                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1">
+                      <div className="text-sm text-brand-dark/70 dark:text-brand-cream/80 space-y-1">
                         {session.ip_address && <p>IP: {session.ip_address}</p>}
                         <p>Signed in: {new Date(session.created_at).toLocaleString()}</p>
                         {session.last_active_at && (

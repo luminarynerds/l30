@@ -9,7 +9,7 @@
 
 ## What's Included
 
-This backup contains the complete Little Schitt Creek Library database including:
+This backup contains the complete your library database including:
 
 ### Core Data (85+ records enriched on 2026-02-06)
 - **27 event registrations** - Across 14 events (book clubs, tech help, story time, etc.)

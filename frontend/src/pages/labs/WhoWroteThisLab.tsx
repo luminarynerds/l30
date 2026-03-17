@@ -126,17 +126,17 @@ export default function WhoWroteThisLab() {
   if (gameComplete) {
     const percentage = Math.round((score.correct / score.total) * 100);
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-teal-500 mb-4" />
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-2">
               {percentage >= 80 ? 'Sharp Eye!' : percentage >= 50 ? 'Not Bad!' : 'Tricky, Right?'}
             </h1>
             <p className="text-5xl font-bold text-teal-600 dark:text-teal-400 mb-4">
               {score.correct} / {score.total}
             </p>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
               {percentage >= 80 ? 'You can spot AI writing like a pro!' :
                percentage >= 50 ? 'AI is getting better, but you\'ve got good instincts.' :
                'Don\'t feel bad - AI writing is designed to fool us!'}
@@ -151,7 +151,7 @@ export default function WhoWroteThisLab() {
               </ul>
             </div>
             <div className="flex gap-4 justify-center">
-              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90">
+              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface/90">
                 <RotateCcw aria-hidden="true" className="w-5 h-5" /> Play Again
               </button>
               <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-teal-600 text-white rounded-xl hover:bg-teal-700">
@@ -165,13 +165,13 @@ export default function WhoWroteThisLab() {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-teal-600 hover:underline mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-teal-600 hover:underline mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-teal-500 to-cyan-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="text-xl font-bold">Who Wrote This?</h1>
@@ -184,9 +184,9 @@ export default function WhoWroteThisLab() {
 
           <div className="p-6">
             <div className="text-center mb-6">
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">Topic:</p>
-              <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{round.topic}</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm">Topic:</p>
+              <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{round.topic}</h2>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">
                 One of these was written by AI. Which one?
               </p>
             </div>
@@ -205,10 +205,10 @@ export default function WhoWroteThisLab() {
                         : 'border-green-400 dark:border-green-600 bg-green-50 dark:bg-green-900/20'
                       : selected === i
                         ? 'border-teal-400 dark:border-teal-500 bg-teal-50 dark:bg-teal-900/20'
-                        : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border dark:hover:border-earth-500 bg-lsc-cream dark:bg-lsc-brown/50'
+                        : 'border-brand-border dark:border-earth-700 hover:border-brand-border dark:hover:border-earth-500 bg-brand-cream dark:bg-brand-surface/50'
                   )}
                 >
-                  <p className="text-lsc-dark dark:text-lsc-cream italic">"{sample.text}"</p>
+                  <p className="text-brand-dark dark:text-brand-cream italic">"{sample.text}"</p>
                   
                   {revealed && (
                     <div className="mt-3 flex items-start gap-2">
@@ -221,7 +221,7 @@ export default function WhoWroteThisLab() {
                         <p className={clsx('font-medium text-sm', sample.isAI ? 'text-red-700 dark:text-red-300' : 'text-green-700 dark:text-green-300')}>
                           {sample.isAI ? 'AI wrote this!' : 'Human wrote this'}
                         </p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{sample.tell}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{sample.tell}</p>
                       </div>
                     </div>
                   )}
@@ -236,7 +236,7 @@ export default function WhoWroteThisLab() {
                   disabled={selected === null}
                   className={clsx(
                     'px-8 py-3 rounded-xl font-medium transition-colors',
-                    selected !== null ? 'bg-teal-600 text-white hover:bg-teal-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
+                    selected !== null ? 'bg-teal-600 text-white hover:bg-teal-700' : 'bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70 cursor-not-allowed'
                   )}
                 >
                   Check My Answer

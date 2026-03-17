@@ -479,9 +479,9 @@ export default function StrategicAdminPage() {
   if (!isAdmin) {
     return (
       <div className="container mx-auto py-8 px-4 text-center">
-        <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">Admin access required.</p>
+        <Target className="h-16 w-16 text-brand-border mx-auto mb-4" />
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">Staff-Only Area</h1>
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">Admin access required.</p>
       </div>
     );
   }
@@ -490,8 +490,8 @@ export default function StrategicAdminPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
-          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+          <div className="h-8 bg-brand-cream dark:bg-brand-surface rounded w-1/3"></div>
+          <div className="h-64 bg-brand-cream dark:bg-brand-surface rounded"></div>
         </div>
       </div>
     );
@@ -502,11 +502,11 @@ export default function StrategicAdminPage() {
       {/* Header */}
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-            <Target className="h-8 w-8 text-lsc-orange" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
+            <Target className="h-8 w-8 text-brand-accent" />
             Strategic Plan Management
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             Create and manage your library's strategic plan
           </p>
         </div>
@@ -514,7 +514,7 @@ export default function StrategicAdminPage() {
           <select
             value={selectedPlanId || ""}
             onChange={(e) => setSelectedPlanId(Number(e.target.value))}
-            className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+            className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
           >
             {plans.map((p) => (
               <option key={p.id} value={p.id}>
@@ -524,7 +524,7 @@ export default function StrategicAdminPage() {
           </select>
           <button
             onClick={createNewPlan}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent"
           >
             <Plus className="h-5 w-5" /> New Plan
           </button>
@@ -532,15 +532,15 @@ export default function StrategicAdminPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700 mb-6 overflow-x-auto">
+      <div className="flex gap-1 border-b border-brand-border dark:border-earth-700 mb-6 overflow-x-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors ${
               activeTab === tab.id
-                ? "text-lsc-orange border-b-2 border-earth-600"
-                : "text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border"
+                ? "text-brand-accent border-b-2 border-earth-600"
+                : "text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-border"
             }`}
           >
             <tab.icon className="h-4 w-4" />
@@ -551,28 +551,28 @@ export default function StrategicAdminPage() {
 
       {/* Plan Details Tab */}
       {activeTab === "plan" && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 space-y-6">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6 space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                 Plan Title *
               </label>
               <input
                 type="text"
                 value={planForm.title}
                 onChange={(e) => setPlanForm({ ...planForm, title: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                 placeholder="2025-2028 Strategic Plan"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                 Status
               </label>
               <select
                 value={planForm.status}
                 onChange={(e) => setPlanForm({ ...planForm, status: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               >
                 {statusOptions.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -583,44 +583,44 @@ export default function StrategicAdminPage() {
 
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                 Period Start *
               </label>
               <input
                 type="date"
                 value={planForm.period_start}
                 onChange={(e) => setPlanForm({ ...planForm, period_start: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                 Period End *
               </label>
               <input
                 type="date"
                 value={planForm.period_end}
                 onChange={(e) => setPlanForm({ ...planForm, period_end: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
               Description
             </label>
             <textarea
               value={planForm.description || ""}
               onChange={(e) => setPlanForm({ ...planForm, description: e.target.value })}
               rows={2}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               placeholder={t('strategicAdmin.briefDescriptionOfThisStrategic')}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
               <Building2 className="h-4 w-4 inline mr-1" />
               Mission Statement
             </label>
@@ -628,13 +628,13 @@ export default function StrategicAdminPage() {
               value={planForm.mission || ""}
               onChange={(e) => setPlanForm({ ...planForm, mission: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               placeholder={t('strategicAdmin.theLibrarySPurposeAnd')}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
               <Sparkles className="h-4 w-4 inline mr-1" />
               Vision Statement
             </label>
@@ -642,24 +642,24 @@ export default function StrategicAdminPage() {
               value={planForm.vision || ""}
               onChange={(e) => setPlanForm({ ...planForm, vision: e.target.value })}
               rows={3}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               placeholder={t('strategicAdmin.whereTheLibraryIsHeading')}
             />
           </div>
 
           {/* Core Values */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Core Values
             </label>
             <div className="flex flex-wrap gap-2 mb-2">
               {planForm.values.map((value, i) => (
                 <span
                   key={i}
-                  className="px-3 py-1 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-orange-light/50 rounded-full flex items-center gap-2"
+                  className="px-3 py-1 bg-brand-cream dark:bg-brand-dark/30 text-brand-dark dark:text-brand-accent-light/50 rounded-full flex items-center gap-2"
                 >
                   {value}
-                  <button onClick={() => removeValue(i)} className="text-lsc-orange hover:text-lsc-orange800">
+                  <button onClick={() => removeValue(i)} className="text-brand-accent hover:text-brand-accent800">
                     <X className="h-4 w-4" />
                   </button>
                 </span>
@@ -672,11 +672,11 @@ export default function StrategicAdminPage() {
                 onChange={(e) => setNewValue(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addValue()}
                 placeholder="Add a value..."
-                className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                className="flex-1 px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
               />
               <button
                 onClick={addValue}
-                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl hover:bg-lsc-border dark:hover:bg-earth-600"
+                className="px-4 py-2 bg-brand-cream dark:bg-brand-surface rounded-xl hover:bg-brand-border dark:hover:bg-earth-600"
               >
                 Add
               </button>
@@ -684,15 +684,15 @@ export default function StrategicAdminPage() {
           </div>
 
           {/* Public Display Settings */}
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
-            <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-6">
+            <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <Eye className="h-5 w-5" />
               Public Display Settings
             </h3>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                   <Image className="h-4 w-4 inline mr-1" />
                   Hero Image URL
                 </label>
@@ -700,13 +700,13 @@ export default function StrategicAdminPage() {
                   type="text"
                   value={planForm.hero_image_url || ""}
                   onChange={(e) => setPlanForm({ ...planForm, hero_image_url: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                   placeholder="/images/history/library-modern.jpg"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-1">
                   <FileText className="h-4 w-4 inline mr-1" />
                   Story Introduction
                 </label>
@@ -714,7 +714,7 @@ export default function StrategicAdminPage() {
                   value={planForm.story_intro || ""}
                   onChange={(e) => setPlanForm({ ...planForm, story_intro: e.target.value })}
                   rows={4}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                   placeholder={t('strategicAdmin.tellTheStoryOfYour')}
                 />
               </div>
@@ -725,7 +725,7 @@ export default function StrategicAdminPage() {
             <button
               onClick={savePlan}
               disabled={saving || !planForm.title || !planForm.period_start || !planForm.period_end}
-              className="flex items-center gap-2 px-6 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent disabled:opacity-50"
             >
               <Save className="h-5 w-5" />
               {saving ? "Saving..." : "Save Plan"}
@@ -736,26 +736,26 @@ export default function StrategicAdminPage() {
 
       {/* Goals Tab */}
       {activeTab === "goals" && plan?.id && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
-          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow">
+          <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700 flex justify-between items-center">
             <div>
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h2>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+              <h2 className="font-semibold text-brand-dark dark:text-brand-cream">Strategic Goals</h2>
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
                 Drag goals to reorder them
               </p>
             </div>
             <div className="flex gap-2">
               <button
                 onClick={() => openGoalModal()}
-                className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
+                className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent text-white rounded-xl text-sm hover:bg-brand-accent"
               >
                 <Plus className="h-4 w-4" /> Add Goal
               </button>
             </div>
           </div>
-          <div className="divide-y divide-lsc-border dark:divide-earth-700">
+          <div className="divide-y divide-brand-border dark:divide-earth-700">
             {goals.length === 0 ? (
-              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="p-8 text-center text-brand-dark/70 dark:text-brand-cream/80">
                 No goals yet. Add your first strategic goal.
               </div>
             ) : (
@@ -769,45 +769,45 @@ export default function StrategicAdminPage() {
                   onDrop={(e) => handleDrop(e, goal.id!)}
                   onDragEnd={handleDragEnd}
                   className={`p-4 flex items-start gap-3 transition-colors ${
-                    draggedGoalId === goal.id ? "opacity-50 bg-lsc-cream/50 dark:bg-earth-700/50" : ""
+                    draggedGoalId === goal.id ? "opacity-50 bg-brand-cream/50 dark:bg-earth-700/50" : ""
                   } ${
-                    dragOverGoalId === goal.id ? "bg-lsc-orange/10 border-l-4 border-lsc-orange" : ""
+                    dragOverGoalId === goal.id ? "bg-brand-accent/10 border-l-4 border-brand-accent" : ""
                   }`}
                 >
                   {/* Drag Handle */}
                   <div className="flex-shrink-0 pt-1 cursor-grab active:cursor-grabbing">
-                    <GripVertical className="h-5 w-5 text-lsc-dark/30 dark:text-lsc-cream/30 hover:text-lsc-dark/70 dark:hover:text-lsc-cream/70" />
+                    <GripVertical className="h-5 w-5 text-brand-dark/30 dark:text-brand-cream/30 hover:text-brand-dark/70 dark:hover:text-brand-cream/70" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{goal.title}</h3>
+                      <h3 className="font-medium text-brand-dark dark:text-brand-cream">{goal.title}</h3>
                       {goal.is_public ? (
                         <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
                       ) : (
-                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" /></span>
+                        <span title="Private"><EyeOff className="h-4 w-4 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" /></span>
                       )}
                       {goal.staff_can_update && (
-                        <span title="Staff can update"><Users className="h-4 w-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" /></span>
+                        <span title="Staff can update"><Users className="h-4 w-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" /></span>
                       )}
                       <CommentCountBadge count={goal.comment_count || 0} />
                     </div>
                     {goal.description && (
-                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2">
+                      <div className="text-sm text-brand-dark/70 dark:text-brand-cream/80 line-clamp-2">
                         <RichTextDisplay content={goal.description} />
                       </div>
                     )}
                     <div className="flex gap-2 mt-2 text-xs flex-wrap">
                       {goal.category && (
-                        <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">
+                        <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface rounded">
                           {goal.category}
                         </span>
                       )}
                       {goal.department && (
-                        <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                        <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded">
                           {goal.department}
                         </span>
                       )}
-                      <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                      <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-dark/30 text-brand-accent dark:text-brand-accent-light rounded">
                         {goal.progress}%
                       </span>
                     </div>
@@ -815,14 +815,14 @@ export default function StrategicAdminPage() {
                   <div className="flex gap-1 flex-shrink-0">
                     <button
                       onClick={() => setViewingGoalId(viewingGoalId === goal.id ? null : goal.id!)}
-                      className={`p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded ${viewingGoalId === goal.id ? "text-lsc-orange bg-lsc-cream dark:bg-lsc-brown" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`}
+                      className={`p-2 hover:bg-brand-cream dark:hover:bg-brand-surface rounded ${viewingGoalId === goal.id ? "text-brand-accent bg-brand-cream dark:bg-brand-surface" : "text-brand-dark/70 dark:text-brand-cream/70"}`}
                       aria-label={`${viewingGoalId === goal.id ? "Hide" : "View"} comments for ${goal.title}`}
                     >
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button
                       onClick={() => openGoalModal(goal)}
-                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                      className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded"
                       aria-label={`Edit goal ${goal.title}`}
                     >
                       <Edit2 className="h-4 w-4" aria-hidden="true" />
@@ -844,19 +844,19 @@ export default function StrategicAdminPage() {
 
       {/* Milestones Tab */}
       {activeTab === "milestones" && plan?.id && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
-          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Milestones & Achievements</h2>
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow">
+          <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700 flex justify-between items-center">
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream">Milestones & Achievements</h2>
             <button
               onClick={() => openMilestoneModal()}
-              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
+              className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent text-white rounded-xl text-sm hover:bg-brand-accent"
             >
               <Plus className="h-4 w-4" /> Add Milestone
             </button>
           </div>
-          <div className="divide-y divide-lsc-border dark:divide-earth-700">
+          <div className="divide-y divide-brand-border dark:divide-earth-700">
             {milestones.length === 0 ? (
-              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="p-8 text-center text-brand-dark/70 dark:text-brand-cream/80">
                 No milestones yet. Celebrate your achievements!
               </div>
             ) : (
@@ -864,20 +864,20 @@ export default function StrategicAdminPage() {
                 <div key={milestone.id} className="p-4 flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <Award className={`h-5 w-5 ${milestone.is_featured ? "text-lsc-orange" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{milestone.title}</h3>
-                      {milestone.is_featured && <Star className="h-4 w-4 text-lsc-orange" aria-hidden="true" />}
+                      <Award className={`h-5 w-5 ${milestone.is_featured ? "text-brand-accent" : "text-brand-dark/70 dark:text-brand-cream/70"}`} />
+                      <h3 className="font-medium text-brand-dark dark:text-brand-cream">{milestone.title}</h3>
+                      {milestone.is_featured && <Star className="h-4 w-4 text-brand-accent" aria-hidden="true" />}
                       {milestone.is_public ? (
                         <span title="Public"><Eye className="h-4 w-4 text-green-600" aria-hidden="true" /></span>
                       ) : (
-                        <span title="Private"><EyeOff className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" /></span>
+                        <span title="Private"><EyeOff className="h-4 w-4 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" /></span>
                       )}
                     </div>
                     {milestone.celebration_text && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{milestone.celebration_text}</p>
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{milestone.celebration_text}</p>
                     )}
                     <div className="flex gap-2 mt-2 text-xs">
-                      <span className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">
+                      <span className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface rounded">
                         {milestone.milestone_type}
                       </span>
                       {milestone.achieved_date && (
@@ -890,7 +890,7 @@ export default function StrategicAdminPage() {
                   <div className="flex gap-1">
                     <button
                       onClick={() => openMilestoneModal(milestone)}
-                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                      className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded"
                       aria-label={`Edit milestone ${milestone.title}`}
                     >
                       <Edit2 className="h-4 w-4" aria-hidden="true" />
@@ -912,57 +912,57 @@ export default function StrategicAdminPage() {
 
       {/* History Timeline Tab */}
       {activeTab === "history" && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
-          <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Library History Timeline</h2>
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow">
+          <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700 flex justify-between items-center">
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream">Library History Timeline</h2>
             <button
               onClick={addTimelineEvent}
-              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
+              className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent text-white rounded-xl text-sm hover:bg-brand-accent"
             >
               <Plus className="h-4 w-4" /> Add Event
             </button>
           </div>
 
           {editingEvent && (
-            <div className="p-4 bg-lsc-cream dark:bg-lsc-dark/20 border-b border-lsc-border dark:border-earth-700">
+            <div className="p-4 bg-brand-cream dark:bg-brand-dark/20 border-b border-brand-border dark:border-earth-700">
               <div className="grid md:grid-cols-4 gap-4 mb-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Year</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Year</label>
                   <input
                     type="number"
                     value={editingEvent.year}
                     onChange={(e) => setEditingEvent({ ...editingEvent, year: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div className="md:col-span-3">
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Title</label>
                   <input
                     type="text"
                     value={editingEvent.title}
                     onChange={(e) => setEditingEvent({ ...editingEvent, title: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                     placeholder="e.g., Library Founded"
                   />
                 </div>
               </div>
               <div className="grid md:grid-cols-2 gap-4 mb-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Description</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Description</label>
                   <textarea
                     value={editingEvent.description || ""}
                     onChange={(e) => setEditingEvent({ ...editingEvent, description: e.target.value })}
                     rows={2}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Image URL</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Image URL</label>
                   <input
                     type="text"
                     value={editingEvent.image_url || ""}
                     onChange={(e) => setEditingEvent({ ...editingEvent, image_url: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                     placeholder="/images/history/..."
                   />
                 </div>
@@ -970,13 +970,13 @@ export default function StrategicAdminPage() {
               <div className="flex gap-2">
                 <button
                   onClick={saveTimelineEvent}
-                  className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+                  className="px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent"
                 >
                   Save Event
                 </button>
                 <button
                   onClick={() => { setEditingEvent(null); setEditingEventIndex(null); }}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-xl"
                 >
                   Cancel
                 </button>
@@ -984,22 +984,22 @@ export default function StrategicAdminPage() {
             </div>
           )}
 
-          <div className="divide-y divide-lsc-border dark:divide-earth-700">
+          <div className="divide-y divide-brand-border dark:divide-earth-700">
             {planForm.history_timeline.length === 0 ? (
-              <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="p-8 text-center text-brand-dark/70 dark:text-brand-cream/80">
                 No timeline events yet. Add your library's history.
               </div>
             ) : (
               planForm.history_timeline.map((event, i) => (
                 <div key={i} className="p-4 flex items-start gap-4">
-                  <div className="text-2xl font-bold text-lsc-orange w-16">{event.year}</div>
+                  <div className="text-2xl font-bold text-brand-accent w-16">{event.year}</div>
                   <div className="flex-1">
-                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{event.title}</h3>
+                    <h3 className="font-medium text-brand-dark dark:text-brand-cream">{event.title}</h3>
                     {event.description && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">{event.description}</p>
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">{event.description}</p>
                     )}
                     {event.image_url && (
-                      <span className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1 flex items-center gap-1">
+                      <span className="text-xs text-brand-accent dark:text-brand-accent-light mt-1 flex items-center gap-1">
                         <Image className="h-3 w-3" /> {event.image_url}
                       </span>
                     )}
@@ -1007,7 +1007,7 @@ export default function StrategicAdminPage() {
                   <div className="flex gap-1">
                     <button
                       onClick={() => editTimelineEvent(i)}
-                      className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded"
+                      className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded"
                     >
                       <Edit2 className="h-4 w-4" />
                     </button>
@@ -1024,11 +1024,11 @@ export default function StrategicAdminPage() {
           </div>
 
           {planForm.history_timeline.length > 0 && (
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700">
               <button
                 onClick={savePlan}
                 disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent"
               >
                 <Save className="h-4 w-4" /> Save Timeline Changes
               </button>
@@ -1041,12 +1041,12 @@ export default function StrategicAdminPage() {
       {activeTab === "import" && (
         <div className="space-y-6">
           {/* Export */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <Download className="h-5 w-5" />
               Export Plan
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               Download the current strategic plan as a JSON file for backup or transfer.
             </p>
             <button
@@ -1059,25 +1059,25 @@ export default function StrategicAdminPage() {
           </div>
 
           {/* Import */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <Upload className="h-5 w-5" />
               Import Plan
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               Import a strategic plan from a JSON file. This will create a new plan.
             </p>
             <textarea
               value={importJson}
               onChange={(e) => setImportJson(e.target.value)}
               rows={10}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream font-mono text-sm mb-4"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream font-mono text-sm mb-4"
               placeholder='Paste your JSON here...\n{\n  "title": "2025-2028 Strategic Plan",\n  "period_start": "2025-01-01",\n  "period_end": "2028-12-31",\n  ...\n}'
             />
             <button
               onClick={importPlan}
               disabled={!importJson.trim()}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 disabled:opacity-50"
             >
               <Upload className="h-4 w-4" /> Import Plan
             </button>
@@ -1088,19 +1088,19 @@ export default function StrategicAdminPage() {
       {/* Goal Edit Modal */}
       {showGoalModal && editingGoal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="p-6">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
                 {editingGoal.id ? "Edit Goal" : "Add Goal"}
               </h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title *</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Title *</label>
                   <input
                     type="text"
                     value={editingGoal.title}
                     onChange={(e) => setEditingGoal({ ...editingGoal, title: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
@@ -1123,42 +1123,42 @@ export default function StrategicAdminPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Category</label>
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Category</label>
                     <input
                       type="text"
                       value={editingGoal.category || ""}
                       onChange={(e) => setEditingGoal({ ...editingGoal, category: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                       placeholder="Community, Technology, etc."
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Department</label>
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Department</label>
                     <input
                       type="text"
                       value={editingGoal.department || ""}
                       onChange={(e) => setEditingGoal({ ...editingGoal, department: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                       placeholder={t('strategicAdmin.youthServicesTechnicalEtc')}
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Target Date</label>
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Target Date</label>
                     <input
                       type="date"
                       value={editingGoal.target_date?.split("T")[0] || ""}
                       onChange={(e) => setEditingGoal({ ...editingGoal, target_date: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Priority</label>
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Priority</label>
                     <select
                       value={editingGoal.priority}
                       onChange={(e) => setEditingGoal({ ...editingGoal, priority: parseInt(e.target.value) })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                     >
                       <option value={1}>1 - Highest</option>
                       <option value={2}>2 - High</option>
@@ -1174,32 +1174,32 @@ export default function StrategicAdminPage() {
                       type="checkbox"
                       checked={editingGoal.is_public}
                       onChange={(e) => setEditingGoal({ ...editingGoal, is_public: e.target.checked })}
-                      className="w-4 h-4 rounded border-lsc-border"
+                      className="w-4 h-4 rounded border-brand-border"
                     />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.showOnPublicPage')}</span>
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{t('strategicAdmin.showOnPublicPage')}</span>
                   </label>
                   <label className="flex items-center gap-2">
                     <input
                       type="checkbox"
                       checked={editingGoal.staff_can_update}
                       onChange={(e) => setEditingGoal({ ...editingGoal, staff_can_update: e.target.checked })}
-                      className="w-4 h-4 rounded border-lsc-border"
+                      className="w-4 h-4 rounded border-brand-border"
                     />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.staffCanUpdateProgress')}</span>
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{t('strategicAdmin.staffCanUpdateProgress')}</span>
                   </label>
                 </div>
               </div>
               <div className="flex justify-end gap-2 mt-6">
                 <button
                   onClick={() => setShowGoalModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-xl"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={saveGoal}
                   disabled={!editingGoal.title}
-                  className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange disabled:opacity-50"
+                  className="px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent disabled:opacity-50"
                 >
                   Save Goal
                 </button>
@@ -1212,19 +1212,19 @@ export default function StrategicAdminPage() {
       {/* Milestone Edit Modal */}
       {showMilestoneModal && editingMilestone && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <div className="p-6">
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
                 {editingMilestone.id ? "Edit Milestone" : "Add Milestone"}
               </h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title *</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Title *</label>
                   <input
                     type="text"
                     value={editingMilestone.title}
                     onChange={(e) => setEditingMilestone({ ...editingMilestone, title: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                     placeholder="e.g., 1000 New Library Cards!"
                   />
                 </div>
@@ -1248,11 +1248,11 @@ export default function StrategicAdminPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Type</label>
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Type</label>
                     <select
                       value={editingMilestone.milestone_type}
                       onChange={(e) => setEditingMilestone({ ...editingMilestone, milestone_type: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                     >
                       {milestoneTypes.map((t) => (
                         <option key={t.value} value={t.value}>{t.label}</option>
@@ -1260,22 +1260,22 @@ export default function StrategicAdminPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Achieved Date</label>
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Achieved Date</label>
                     <input
                       type="date"
                       value={editingMilestone.achieved_date?.split("T")[0] || ""}
                       onChange={(e) => setEditingMilestone({ ...editingMilestone, achieved_date: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Photo URL</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Photo URL</label>
                   <input
                     type="text"
                     value={editingMilestone.photo_url || ""}
                     onChange={(e) => setEditingMilestone({ ...editingMilestone, photo_url: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                     placeholder="/images/milestones/..."
                   />
                 </div>
@@ -1285,32 +1285,32 @@ export default function StrategicAdminPage() {
                       type="checkbox"
                       checked={editingMilestone.is_public}
                       onChange={(e) => setEditingMilestone({ ...editingMilestone, is_public: e.target.checked })}
-                      className="w-4 h-4 rounded border-lsc-border"
+                      className="w-4 h-4 rounded border-brand-border"
                     />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.showOnPublicPage2')}</span>
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{t('strategicAdmin.showOnPublicPage2')}</span>
                   </label>
                   <label className="flex items-center gap-2">
                     <input
                       type="checkbox"
                       checked={editingMilestone.is_featured}
                       onChange={(e) => setEditingMilestone({ ...editingMilestone, is_featured: e.target.checked })}
-                      className="w-4 h-4 rounded border-lsc-border"
+                      className="w-4 h-4 rounded border-brand-border"
                     />
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicAdmin.featuredHighlightOnHome')}</span>
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{t('strategicAdmin.featuredHighlightOnHome')}</span>
                   </label>
                 </div>
               </div>
               <div className="flex justify-end gap-2 mt-6">
                 <button
                   onClick={() => setShowMilestoneModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-xl"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={saveMilestone}
                   disabled={!editingMilestone.title}
-                  className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange disabled:opacity-50"
+                  className="px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent disabled:opacity-50"
                 >
                   Save Milestone
                 </button>

@@ -48,7 +48,7 @@ export function PatronHistoryTab({
   const getActivityIcon = (activityType: PatronActivityType) => {
     switch (activityType) {
       case "checkout":
-        return <BookOpen aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+        return <BookOpen aria-hidden="true" className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
       case "return":
         return <Undo2 aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "renewal":
@@ -60,7 +60,7 @@ export function PatronHistoryTab({
       case "fine_waived":
         return <XCircle aria-hidden="true" className="w-4 h-4 text-orange-600 dark:text-orange-400" />
       case "hold_placed":
-        return <Bookmark aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+        return <Bookmark aria-hidden="true" className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
       case "hold_fulfilled":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "hold_cancelled":
@@ -72,7 +72,7 @@ export function PatronHistoryTab({
       case "account_unblocked":
         return <CheckCircle aria-hidden="true" className="w-4 h-4 text-green-600 dark:text-green-400" />
       case "account_created":
-        return <UserPlus aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+        return <UserPlus aria-hidden="true" className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
       case "profile_updated":
         return <Edit3 aria-hidden="true" className="w-4 h-4 text-earth-600 dark:text-earth-300" />
       default:
@@ -109,20 +109,20 @@ export function PatronHistoryTab({
     <div>
       {/* Header with filter */}
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="font-serif text-lg font-semibold text-brand-dark dark:text-brand-cream">
           Activity History
           {activityData && (
-            <span className="ml-2 text-sm font-normal text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="ml-2 text-sm font-normal text-brand-dark/70 dark:text-brand-cream/70">
               ({activityData.total} total)
             </span>
           )}
         </h3>
         <div className="flex items-center gap-2">
-          <Filter aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Filter aria-hidden="true" className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
           <select
             value={activityTypeFilter}
             onChange={(e) => onActivityTypeFilterChange(e.target.value as PatronActivityType | "")}
-            className="text-sm border border-lsc-border dark:border-earth-500 rounded-lg px-2 py-1 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange"
+            className="text-sm border border-brand-border dark:border-earth-500 rounded-lg px-2 py-1 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent"
           >
             <option value="">All Activities</option>
             <option value="checkout">Checkouts</option>
@@ -146,14 +146,14 @@ export function PatronHistoryTab({
       {/* Loading state */}
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
         </div>
       ) : !activityData || activityData.activities.length === 0 ? (
         /* Empty state */
         <div className="text-center py-8">
-          <History aria-hidden="true" className="w-12 h-12 text-lsc-border dark:text-lsc-cream/70 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No activity found</p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+          <History aria-hidden="true" className="w-12 h-12 text-brand-border dark:text-brand-cream/70 mx-auto mb-3" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">No activity found</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
             {activityTypeFilter ? "Try changing the filter" : "This patron has no recorded activity"}
           </p>
         </div>
@@ -164,7 +164,7 @@ export function PatronHistoryTab({
             {activityData.activities.map((activity) => (
               <div
                 key={activity.id}
-                className="flex items-start gap-3 p-3 rounded-lg border border-lsc-border/50 dark:border-earth-500/50 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors"
+                className="flex items-start gap-3 p-3 rounded-lg border border-brand-border/50 dark:border-earth-500/50 hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors"
               >
                 {/* Icon */}
                 <div className={`p-2 rounded-full ${getBgColor(activity.activity_type)}`}>
@@ -173,25 +173,25 @@ export function PatronHistoryTab({
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-sm text-brand-dark dark:text-brand-cream">
                     {activity.description}
                   </p>
                   {(activity.item_title || activity.item_author) && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
                       {activity.item_title}
                       {activity.item_author && (
-                        <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <span className="text-brand-dark/70 dark:text-brand-cream/70">
                           {" "}by {activity.item_author}
                         </span>
                       )}
                     </p>
                   )}
                   {activity.fine_amount && (
-                    <p className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mt-0.5">
+                    <p className="text-sm font-medium text-brand-accent dark:text-brand-accent-light mt-0.5">
                       ${activity.fine_amount}
                     </p>
                   )}
-                  <div className="flex items-center gap-2 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="flex items-center gap-2 mt-1 text-xs text-brand-dark/70 dark:text-brand-cream/70">
                     <Clock aria-hidden="true" className="w-3 h-3" />
                     <span>
                       {new Date(activity.created_at).toLocaleDateString("en-US", {
@@ -204,7 +204,7 @@ export function PatronHistoryTab({
                     </span>
                     {activity.staff_name && (
                       <>
-                        <span className="text-lsc-dark/30 dark:text-lsc-cream/30">|</span>
+                        <span className="text-brand-dark/30 dark:text-brand-cream/30">|</span>
                         <User aria-hidden="true" className="w-3 h-3" />
                         <span>{activity.staff_name}</span>
                       </>
@@ -217,22 +217,22 @@ export function PatronHistoryTab({
 
           {/* Pagination */}
           {activityData.total > perPage && (
-            <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
+            <div className="mt-4 pt-4 border-t border-brand-border dark:border-earth-700 flex items-center justify-between">
               <button
                 onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1}
-                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-3 py-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ChevronLeft aria-hidden="true" className="w-4 h-4" />
                 Prev
               </button>
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Page {currentPage} of {Math.ceil(activityData.total / perPage)}
               </span>
               <button
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={!activityData.has_more}
-                className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 px-3 py-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Next
                 <ChevronRight aria-hidden="true" className="w-4 h-4" />

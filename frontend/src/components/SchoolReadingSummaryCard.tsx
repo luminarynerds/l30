@@ -25,7 +25,7 @@ interface SchoolReadingSummaryCardProps {
 
 const statusConfig = {
   ahead: { label: 'Ahead', color: 'text-green-700 dark:text-green-400', bg: 'bg-green-100 dark:bg-green-900/30', icon: TrendingUp },
-  on_track: { label: 'On Track', color: 'text-lsc-orange dark:text-lsc-orange-light', bg: 'bg-earth-100 dark:bg-earth-800/30', icon: Minus },
+  on_track: { label: 'On Track', color: 'text-brand-accent dark:text-brand-accent-light', bg: 'bg-earth-100 dark:bg-earth-800/30', icon: Minus },
   behind: { label: 'Behind', color: 'text-amber-700 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-900/30', icon: TrendingDown },
   no_partnership: { label: '', color: '', bg: '', icon: Minus },
 }

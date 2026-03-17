@@ -210,7 +210,7 @@ function banTypeBadgeClasses(type: string): string {
 function targetLevelBadgeClasses(level: string): string {
   switch (level) {
     case 'federal':
-      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
     case 'state':
       return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
     case 'local':
@@ -533,7 +533,7 @@ export default function AdminBanTrackerPage() {
     return (
       <StaffLayout title="Ban Tracker">
         <div className="flex items-center justify-center h-64">
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             You do not have permission to view this page.
           </p>
         </div>
@@ -550,12 +550,12 @@ export default function AdminBanTrackerPage() {
       <div className="p-6 max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-3">
-          <ShieldAlert className="h-7 w-7 text-lsc-orange" />
+          <ShieldAlert className="h-7 w-7 text-brand-accent" />
           <div>
-            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
               Ban Tracker
             </h1>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               Monitor book bans, challenges, and restrictions across the US
             </p>
           </div>
@@ -585,13 +585,13 @@ export default function AdminBanTrackerPage() {
                 icon={MapPin}
                 label="States Affected"
                 value={String(stats.states_affected)}
-                color="text-lsc-orange dark:text-lsc-orange-light"
+                color="text-brand-accent dark:text-brand-accent-light"
               />
               <StatCard
                 icon={BookOpen}
                 label="Catalog Matches"
                 value={String(stats.catalog_matches)}
-                color="text-lsc-orange"
+                color="text-brand-accent"
               />
               <StatCard
                 icon={AlertTriangle}
@@ -601,7 +601,7 @@ export default function AdminBanTrackerPage() {
               />
             </>
           ) : (
-            <div className="col-span-full text-center py-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="col-span-full text-center py-4 text-brand-dark/70 dark:text-brand-cream/70">
               Unable to load statistics
             </div>
           )}
@@ -702,12 +702,12 @@ export default function AdminBanTrackerPage() {
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
                   <RefreshCw className="w-5 h-5" />
                   Data Sync
                 </h3>
                 {syncStatus && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                     Last sync: {syncStatus.last_sync_at ? formatDate(syncStatus.last_sync_at) : 'Never'}
                     {syncStatus.status === 'completed' && (
                       <span className="ml-2 text-green-600 dark:text-green-400">
@@ -720,7 +720,7 @@ export default function AdminBanTrackerPage() {
                       </span>
                     )}
                     {syncStatus.status === 'running' && (
-                      <span className="ml-2 text-lsc-orange">Running...</span>
+                      <span className="ml-2 text-brand-accent">Running...</span>
                     )}
                   </p>
                 )}
@@ -728,7 +728,7 @@ export default function AdminBanTrackerPage() {
               <button
                 onClick={handleSync}
                 disabled={syncing}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 transition-colors"
               >
                 {syncing ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -764,7 +764,7 @@ function StatCard({
     <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
       <div className="flex items-center gap-2 mb-1">
         <Icon className={`w-4 h-4 ${color}`} />
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{label}</span>
+        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{label}</span>
       </div>
       <p className={`text-2xl font-bold ${color}`}>{value}</p>
     </div>
@@ -787,8 +787,8 @@ function TabButton({
       onClick={onClick}
       className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors relative ${
         active
-          ? 'bg-lsc-orange text-white shadow-md'
-          : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700'
+          ? 'bg-brand-accent text-white shadow-md'
+          : 'text-brand-dark/70 dark:text-brand-cream/70 hover:bg-earth-100 dark:hover:bg-earth-700'
       }`}
     >
       {children}
@@ -821,7 +821,7 @@ function MatchesTab({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-48">
-        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
       </div>
     )
   }
@@ -830,14 +830,14 @@ function MatchesTab({
     <div className="space-y-4">
       {/* Actions row */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
           {matches.length} book{matches.length !== 1 ? 's' : ''} in your catalog have been challenged elsewhere
         </p>
         <div className="flex items-center gap-2">
           {alertCount > 0 && (
             <button
               onClick={onMarkAllSeen}
-              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+              className="flex items-center gap-2 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
             >
               <Eye className="w-4 h-4" />
               Mark All Seen
@@ -845,7 +845,7 @@ function MatchesTab({
           )}
           <button
             onClick={onRefresh}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 text-sm bg-earth-100 dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
@@ -857,10 +857,10 @@ function MatchesTab({
       {matches.length === 0 ? (
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 text-center">
           <BookOpen className="w-8 h-8 text-earth-500 mx-auto mb-2" />
-          <p className="text-earth-800 dark:text-lsc-orange-light font-medium">
+          <p className="text-earth-800 dark:text-brand-accent-light font-medium">
             No books in your catalog have been challenged elsewhere
           </p>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
+          <p className="text-sm text-brand-accent dark:text-brand-accent-light mt-1">
             This is good news! We will alert you if any matches are found.
           </p>
         </div>
@@ -872,15 +872,15 @@ function MatchesTab({
               className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 flex flex-col sm:flex-row sm:items-center gap-3"
             >
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+                <h4 className="font-semibold text-brand-dark dark:text-brand-cream truncate">
                   {match.title}
                 </h4>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   by {match.author}
                 </p>
               </div>
               <div className="flex items-center gap-3 flex-shrink-0 flex-wrap">
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-1">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70 flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5" />
                   {match.state}
                 </span>
@@ -892,11 +892,11 @@ function MatchesTab({
                   {match.ban_type}
                 </span>
                 {match.reason_category && (
-                  <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded-full">
+                  <span className="text-xs text-brand-dark/60 dark:text-brand-cream/60 bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded-full">
                     {formatReason(match.reason_category)}
                   </span>
                 )}
-                <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                <span className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                   {formatDate(match.date_reported)}
                 </span>
               </div>
@@ -958,7 +958,7 @@ function AllReportsTab({
         <div className="flex flex-wrap gap-2 items-center">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
             <input
               type="text"
               placeholder={t('admin.adminBanTracker.searchTitleOrAuthor')}
@@ -967,7 +967,7 @@ function AllReportsTab({
                 onSearchChange(e.target.value)
                 onPageChange(1)
               }}
-              className="pl-9 pr-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 w-56"
+              className="pl-9 pr-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-brand-dark/40 dark:placeholder-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-accent/50 w-56"
             />
           </div>
           {/* State filter */}
@@ -977,7 +977,7 @@ function AllReportsTab({
               onStateFilterChange(e.target.value)
               onPageChange(1)
             }}
-            className="px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent/50"
           >
             <option value="">All States</option>
             {US_STATES.map((s) => (
@@ -993,7 +993,7 @@ function AllReportsTab({
               onTypeFilterChange(e.target.value)
               onPageChange(1)
             }}
-            className="px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+            className="px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent/50"
           >
             <option value="">All Types</option>
             {BAN_TYPES.map((t) => (
@@ -1005,7 +1005,7 @@ function AllReportsTab({
         </div>
         <button
           onClick={onToggleForm}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors text-sm font-medium"
         >
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? 'Cancel' : 'Add Report'}
@@ -1015,7 +1015,7 @@ function AllReportsTab({
       {/* Add Report Form */}
       {showForm && (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Add Ban Report
           </h3>
           <form onSubmit={onSubmitReport} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1090,21 +1090,21 @@ function AllReportsTab({
               type="date"
             />
             <div className="sm:col-span-2 lg:col-span-3">
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                 Notes
               </label>
               <textarea
                 value={form.notes}
                 onChange={(e) => onFormChange({ ...form, notes: e.target.value })}
                 rows={3}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 resize-y"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent/50 resize-y"
               />
             </div>
             <div className="sm:col-span-2 lg:col-span-3 flex justify-end">
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 transition-colors text-sm font-medium"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -1119,19 +1119,19 @@ function AllReportsTab({
       )}
 
       {/* Results count */}
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
         {total.toLocaleString()} report{total !== 1 ? 's' : ''} found
       </p>
 
       {/* Reports Table */}
       {loading ? (
         <div className="flex items-center justify-center h-48">
-          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Loader2 className="h-8 w-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
         </div>
       ) : reports.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
-          <ShieldAlert className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-2" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <ShieldAlert className="w-8 h-8 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-2" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             No reports match your filters
           </p>
         </div>
@@ -1141,25 +1141,25 @@ function AllReportsTab({
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800/50">
-                  <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">
                     Title
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">
                     Author
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">
                     State
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">
                     District
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">
                     Type
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">
                     Source
                   </th>
-                  <th className="text-left px-4 py-3 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <th className="text-left px-4 py-3 font-medium text-brand-dark/70 dark:text-brand-cream/70">
                     Date Reported
                   </th>
                 </tr>
@@ -1170,16 +1170,16 @@ function AllReportsTab({
                     key={report.id}
                     className="hover:bg-earth-50 dark:hover:bg-earth-700/30 transition-colors"
                   >
-                    <td className="px-4 py-3 font-medium text-lsc-dark dark:text-lsc-cream max-w-[200px] truncate">
+                    <td className="px-4 py-3 font-medium text-brand-dark dark:text-brand-cream max-w-[200px] truncate">
                       {report.title}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[150px] truncate">
+                    <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70 max-w-[150px] truncate">
                       {report.author}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70">
                       {report.state}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[150px] truncate">
+                    <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70 max-w-[150px] truncate">
                       {report.district || '--'}
                     </td>
                     <td className="px-4 py-3">
@@ -1191,13 +1191,13 @@ function AllReportsTab({
                         {report.ban_type}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70 max-w-[120px] truncate">
+                    <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70 max-w-[120px] truncate">
                       {report.source_url ? (
                         <a
                           href={report.source_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-lsc-orange hover:underline"
+                          className="text-brand-accent hover:underline"
                         >
                           {formatSource(report.source) || 'Link'}
                         </a>
@@ -1205,7 +1205,7 @@ function AllReportsTab({
                         formatSource(report.source)
                       )}
                     </td>
-                    <td className="px-4 py-3 text-lsc-dark/50 dark:text-lsc-cream/50 whitespace-nowrap">
+                    <td className="px-4 py-3 text-brand-dark/50 dark:text-brand-cream/50 whitespace-nowrap">
                       {formatDate(report.date_reported)}
                     </td>
                   </tr>
@@ -1222,17 +1222,17 @@ function AllReportsTab({
           <button
             onClick={() => onPageChange(Math.max(1, page - 1))}
             disabled={page <= 1}
-            className="px-3 py-1.5 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream disabled:opacity-40 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+            className="px-3 py-1.5 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream disabled:opacity-40 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
           >
             Previous
           </button>
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Page {page} of {totalPages}
           </span>
           <button
             onClick={() => onPageChange(Math.min(totalPages, page + 1))}
             disabled={page >= totalPages}
-            className="px-3 py-1.5 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream disabled:opacity-40 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+            className="px-3 py-1.5 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream disabled:opacity-40 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
           >
             Next
           </button>
@@ -1280,7 +1280,7 @@ function LetterTemplatesTab({
   if (loading) {
     return (
       <div className="flex items-center justify-center h-48">
-        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <Loader2 className="h-8 w-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
       </div>
     )
   }
@@ -1289,12 +1289,12 @@ function LetterTemplatesTab({
     <div className="space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
           {templates.length} template{templates.length !== 1 ? 's' : ''}
         </p>
         <button
           onClick={onToggleForm}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors text-sm font-medium"
         >
           {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showForm ? 'Cancel' : 'Add Template'}
@@ -1304,7 +1304,7 @@ function LetterTemplatesTab({
       {/* Template Form */}
       {showForm && (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
             {editingId ? 'Edit Template' : 'New Letter Template'}
           </h3>
           <form onSubmit={onSubmit} className="space-y-4">
@@ -1320,7 +1320,7 @@ function LetterTemplatesTab({
               onChange={(v) => onFormChange({ ...form, subject_line: v })}
             />
             <div>
-              <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                 Body Template *
               </label>
               <textarea
@@ -1328,7 +1328,7 @@ function LetterTemplatesTab({
                 onChange={(e) => onFormChange({ ...form, body_template: e.target.value })}
                 rows={8}
                 required
-                className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50 resize-y font-mono"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent/50 resize-y font-mono"
                 placeholder={t('admin.adminBanTracker.dearRecipientNameIAm')}
               />
             </div>
@@ -1347,11 +1347,11 @@ function LetterTemplatesTab({
                   id="template-active"
                   checked={form.is_active}
                   onChange={(e) => onFormChange({ ...form, is_active: e.target.checked })}
-                  className="rounded border-earth-300 dark:border-earth-600 text-lsc-orange focus:ring-lsc-orange"
+                  className="rounded border-earth-300 dark:border-earth-600 text-brand-accent focus:ring-brand-accent"
                 />
                 <label
                   htmlFor="template-active"
-                  className="text-sm text-lsc-dark dark:text-lsc-cream"
+                  className="text-sm text-brand-dark dark:text-brand-cream"
                 >
                   Active
                 </label>
@@ -1361,7 +1361,7 @@ function LetterTemplatesTab({
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 transition-colors text-sm font-medium"
               >
                 {submitting ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -1378,8 +1378,8 @@ function LetterTemplatesTab({
       {/* Template List */}
       {templates.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-8 text-center">
-          <FileText className="w-8 h-8 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-2" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <FileText className="w-8 h-8 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-2" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             No letter templates yet. Create one to get started with advocacy.
           </p>
         </div>
@@ -1396,8 +1396,8 @@ function LetterTemplatesTab({
                 onClick={() => onToggleExpand(template.id)}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <FileText className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
-                  <span className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                  <FileText className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/50 flex-shrink-0" />
+                  <span className="font-medium text-brand-dark dark:text-brand-cream truncate">
                     {template.title}
                   </span>
                   <span
@@ -1420,7 +1420,7 @@ function LetterTemplatesTab({
                     {template.is_active ? (
                       <Eye className="w-4 h-4 text-green-600 dark:text-green-400" />
                     ) : (
-                      <EyeOff className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                      <EyeOff className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
                     )}
                   </button>
                   <button
@@ -1431,7 +1431,7 @@ function LetterTemplatesTab({
                     className="p-1.5 rounded-lg hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
                     title="Edit"
                   >
-                    <Edit className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/60" />
+                    <Edit className="w-4 h-4 text-brand-dark/60 dark:text-brand-cream/60" />
                   </button>
                   <button
                     onClick={(e) => {
@@ -1449,14 +1449,14 @@ function LetterTemplatesTab({
               {expandedId === template.id && (
                 <div className="border-t border-earth-200 dark:border-earth-700 p-4 bg-earth-50/50 dark:bg-earth-800/50">
                   {template.subject_line && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-2">
                       <span className="font-medium">Subject:</span> {template.subject_line}
                     </p>
                   )}
-                  <pre className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap font-mono bg-white dark:bg-earth-800 p-3 rounded-lg border border-earth-200 dark:border-earth-700 max-h-64 overflow-y-auto">
+                  <pre className="text-sm text-brand-dark/80 dark:text-brand-cream/80 whitespace-pre-wrap font-mono bg-white dark:bg-earth-800 p-3 rounded-lg border border-earth-200 dark:border-earth-700 max-h-64 overflow-y-auto">
                     {template.body_template}
                   </pre>
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">
+                  <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mt-2">
                     Updated {formatDate(template.updated_at)}
                   </p>
                 </div>
@@ -1490,7 +1490,7 @@ function FormInput({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+      <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
         {label}
       </label>
       <input
@@ -1499,7 +1499,7 @@ function FormInput({
         onChange={(e) => onChange(e.target.value)}
         required={required}
         placeholder={placeholder}
-        className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/40 dark:placeholder-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-brand-dark/40 dark:placeholder-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-accent/50"
       />
     </div>
   )
@@ -1518,13 +1518,13 @@ function FormSelect({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+      <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
         {label}
       </label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        className="w-full px-3 py-2 text-sm rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent/50"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>

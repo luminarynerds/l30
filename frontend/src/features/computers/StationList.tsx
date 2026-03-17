@@ -38,7 +38,7 @@ export function StationList() {
                 {station.status === 'available' && (
                   <button
                     onClick={() => startSession(station.id)}
-                    className="px-3 py-1 bg-lsc-orange text-white text-sm rounded hover:bg-lsc-orange/90"
+                    className="px-3 py-1 bg-brand-accent text-white text-sm rounded hover:bg-brand-accent/90"
                   >
                     Start Session
                   </button>

@@ -14,7 +14,7 @@ export function getStatusBadge(status: string): React.ReactElement | null {
     case 'in_use':
       return React.createElement(
         'span',
-        { className: 'px-2 py-0.5 rounded text-xs font-medium bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-orange dark:text-lsc-orange-light' },
+        { className: 'px-2 py-0.5 rounded text-xs font-medium bg-brand-cream dark:bg-brand-dark/30 text-brand-accent dark:text-brand-accent-light' },
         'In Use'
       )
     case 'maintenance':
@@ -36,7 +36,7 @@ export function getStatusBadge(status: string): React.ReactElement | null {
 
 const JOB_STATUS_MAP: Record<string, { bg: string; text: string; label: string }> = {
   pending_review: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-700 dark:text-yellow-400', label: 'Pending Review' },
-  approved: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-lsc-orange dark:text-lsc-orange-light', label: 'Approved' },
+  approved: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-brand-accent dark:text-brand-accent-light', label: 'Approved' },
   queued: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-400', label: 'In Queue' },
   in_progress: { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-400', label: 'Printing' },
   completed: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400', label: 'Completed' },

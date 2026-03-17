@@ -51,9 +51,9 @@ export default function RelatedGuides({ currentGuideId }: RelatedGuidesProps): R
   }
 
   return (
-    <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mt-8">
-      <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-4 flex items-center gap-2">
-        <BookOpen className="w-5 h-5 text-lsc-orange" />
+    <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-6 border border-brand-border dark:border-earth-700 mt-8">
+      <h3 className="font-semibold text-brand-dark dark:text-earth-50 mb-4 flex items-center gap-2">
+        <BookOpen className="w-5 h-5 text-brand-accent" />
         You Might Also Need
       </h3>
       <div className="space-y-2">
@@ -61,12 +61,12 @@ export default function RelatedGuides({ currentGuideId }: RelatedGuidesProps): R
           <Link
             key={guide.id}
             to={guide.route}
-            className="flex items-center justify-between p-3 rounded-lg bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors group"
+            className="flex items-center justify-between p-3 rounded-lg bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent-light hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors group"
           >
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light">
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream group-hover:text-brand-accent dark:group-hover:text-brand-accent-light">
               {guide.title}
             </span>
-            <ChevronRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light" />
+            <ChevronRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70 group-hover:text-brand-accent dark:group-hover:text-brand-accent-light" />
           </Link>
         ))}
       </div>

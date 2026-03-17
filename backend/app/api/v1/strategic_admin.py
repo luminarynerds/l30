@@ -9,11 +9,12 @@ from datetime import datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.strategic import (
@@ -24,6 +25,7 @@ from ...models.user import User
 from .auth import get_current_user, get_current_user_optional
 
 router = APIRouter(prefix="/strategic", tags=["strategic-admin"])
+settings = get_settings()
 
 
 # ============================================================================
@@ -93,7 +95,7 @@ class PublicMilestone(BaseModel):
 
 class OurStoryResponse(BaseModel):
     has_plan: bool
-    library_name: str = "Bébé Memorial Library"
+    library_name: str = Field(default_factory=lambda: get_settings().library_full_name)
     mission: Optional[str] = None
     vision: Optional[str] = None
     values: List[str] = []

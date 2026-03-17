@@ -201,19 +201,19 @@ export default function YouthMakerspacePage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 py-8">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Hammer aria-hidden="true" className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="p-3 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+              <Hammer aria-hidden="true" className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50">
+              <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-earth-50">
                 Youth Makerspace
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                 Create, build, and innovate with our equipment and tools
               </p>
             </div>
@@ -225,10 +225,10 @@ export default function YouthMakerspacePage(): React.ReactElement {
         {/* Info Banner */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6 mb-8">
           <div className="flex gap-3">
-            <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+            <AlertCircle aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="font-semibold text-earth-900 dark:text-earth-200 mb-1">Youth Makerspace Hours</h3>
-              <p className="text-earth-800 dark:text-lsc-orange-light text-sm">
+              <p className="text-earth-800 dark:text-brand-accent-light text-sm">
                 Open Monday-Friday: 3 PM - 7 PM | Saturday: 10 AM - 4 PM | Closed Sundays. Most equipment requires certification. Sessions are free for library members!
               </p>
             </div>
@@ -236,7 +236,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
         </div>
 
         {/* Tabs */}
-        <div className="border-b border-lsc-border dark:border-earth-700 mb-8">
+        <div className="border-b border-brand-border dark:border-earth-700 mb-8">
           <nav className="flex gap-6">
             {[
               { id: 'equipment', label: 'Equipment', icon: <Hammer aria-hidden="true" className="w-4 h-4" /> },
@@ -248,8 +248,8 @@ export default function YouthMakerspacePage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id as 'equipment' | 'certifications' | 'reservations')}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
-                    : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
+                    ? 'border-earth-600 text-brand-accent dark:text-brand-accent-light'
+                    : 'border-transparent text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-border'
                 }`}
               >
                 {tab.icon}
@@ -265,10 +265,10 @@ export default function YouthMakerspacePage(): React.ReactElement {
             {equipment.map((item) => (
               <div
                 key={item.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow"
               >
                 <div className="flex items-start justify-between mb-4">
-                  <div className="p-3 bg-lsc-cream dark:bg-earth-800/50 rounded-lg text-lsc-orange dark:text-lsc-orange-light">
+                  <div className="p-3 bg-brand-cream dark:bg-earth-800/50 rounded-lg text-brand-accent dark:text-brand-accent-light">
                     {item.icon}
                   </div>
                   {item.certificationRequired && (
@@ -279,25 +279,25 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   )}
                 </div>
 
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-2">{item.name}</h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{item.description}</p>
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-earth-50 mb-2">{item.name}</h3>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">{item.description}</p>
 
                 <div className="space-y-3 mb-4">
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="text-xs font-medium bg-lsc-cream dark:bg-earth-800/50 text-lsc-orange dark:text-lsc-orange-light px-2 py-1 rounded">
+                    <span className="text-xs font-medium bg-brand-cream dark:bg-earth-800/50 text-brand-accent dark:text-brand-accent-light px-2 py-1 rounded">
                       {item.category}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-2">
-                      <Users aria-hidden="true" className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/80" />
-                      <span className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <Users aria-hidden="true" className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/80" />
+                      <span className="text-brand-dark/70 dark:text-brand-cream/80">
                         {item.available}/{item.total} available
                       </span>
                     </div>
-                    <div className="w-24 bg-lsc-cream dark:bg-earth-800/50 rounded-full h-2">
+                    <div className="w-24 bg-brand-cream dark:bg-earth-800/50 rounded-full h-2">
                       <div
-                        className="bg-lsc-orange rounded-full h-2 transition-all"
+                        className="bg-brand-accent rounded-full h-2 transition-all"
                         style={{ width: `${(item.available / item.total) * 100}%` }}
                       />
                     </div>
@@ -309,8 +309,8 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   disabled={item.available === 0}
                   className={`w-full py-2 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                     item.available === 0
-                      ? 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 cursor-not-allowed'
-                      : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                      ? 'bg-brand-border dark:bg-earth-700 text-brand-dark/50 dark:text-brand-cream/70 cursor-not-allowed'
+                      : 'bg-brand-accent hover:bg-brand-accent/90 text-white'
                   }`}
                 >
                   {item.available === 0 ? (
@@ -336,7 +336,7 @@ export default function YouthMakerspacePage(): React.ReactElement {
             {mockCertifications.map((cert) => (
               <div
                 key={cert.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-start gap-4">
@@ -346,13 +346,13 @@ export default function YouthMakerspacePage(): React.ReactElement {
                       ) : cert.status === 'in_progress' ? (
                         <Clock aria-hidden="true" className="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
                       ) : (
-                        <Lock aria-hidden="true" className="w-6 h-6 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                        <Lock aria-hidden="true" className="w-6 h-6 text-brand-dark/50 dark:text-brand-cream/70" />
                       )}
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50">{cert.type}</h3>
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-2">{cert.description}</p>
-                      <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">Duration: {cert.duration}</p>
+                      <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50">{cert.type}</h3>
+                      <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm mb-2">{cert.description}</p>
+                      <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80">Duration: {cert.duration}</p>
                       {cert.completedDate && (
                         <p className="text-xs text-green-600 dark:text-green-400 mt-1">
                           Completed: {cert.completedDate}
@@ -369,20 +369,20 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   </span>
                 </div>
 
-                <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <div className="flex gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
                   {cert.status === 'not_started' && (
-                    <button className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
+                    <button className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
                       <Plus aria-hidden="true" className="w-4 h-4" />
                       Enroll
                     </button>
                   )}
                   {cert.status === 'in_progress' && (
-                    <button className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
+                    <button className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2">
                       <ArrowRight aria-hidden="true" className="w-4 h-4" />
                       Continue
                     </button>
                   )}
-                  <button className="flex-1 px-4 py-2 bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 rounded-lg font-medium hover:bg-lsc-cream transition-colors">
+                  <button className="flex-1 px-4 py-2 bg-brand-cream dark:bg-earth-800/50 text-brand-dark dark:text-brand-cream/80 border border-brand-border dark:border-earth-700 rounded-lg font-medium hover:bg-brand-cream transition-colors">
                     Learn More
                   </button>
                 </div>
@@ -396,8 +396,8 @@ export default function YouthMakerspacePage(): React.ReactElement {
           <div className="space-y-6">
             {!showReservationForm ? (
               <>
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+                  <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-earth-50 mb-4">
                     Your Reservations ({reservations.length})
                   </h2>
 
@@ -406,11 +406,11 @@ export default function YouthMakerspacePage(): React.ReactElement {
                       {reservations.map((reservation) => (
                         <div
                           key={reservation.id}
-                          className="p-4 bg-lsc-cream dark:bg-earth-800/50 rounded-lg border border-lsc-border dark:border-earth-700 flex items-start justify-between"
+                          className="p-4 bg-brand-cream dark:bg-earth-800/50 rounded-lg border border-brand-border dark:border-earth-700 flex items-start justify-between"
                         >
                           <div className="flex-1">
-                            <h3 className="font-semibold text-lsc-dark dark:text-earth-50">{reservation.equipmentName}</h3>
-                            <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                            <h3 className="font-semibold text-brand-dark dark:text-earth-50">{reservation.equipmentName}</h3>
+                            <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2">
                               <div className="flex items-center gap-2">
                                 <Calendar aria-hidden="true" className="w-4 h-4" />
                                 <span>{reservation.date}</span>
@@ -428,33 +428,33 @@ export default function YouthMakerspacePage(): React.ReactElement {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/80">
                       You haven't made any reservations yet
                     </p>
                   )}
                 </div>
               </>
             ) : (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-4">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+                <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-earth-50 mb-4">
                   Reserve {equipment.find((e) => e.id === selectedEquipment)?.name}
                 </h2>
                 <form onSubmit={handleReservationSubmit} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Date</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-2">Date</label>
                     <input
                       type="date"
                       name="date"
                       required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-earth-50 mb-2">Time Slot</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-earth-50 mb-2">Time Slot</label>
                     <select
                       name="timeSlot"
                       required
-                      className="w-full px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-4 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     >
                       <option>3:00 PM - 5:00 PM</option>
                       <option>5:00 PM - 7:00 PM</option>
@@ -465,14 +465,14 @@ export default function YouthMakerspacePage(): React.ReactElement {
                   <div className="flex gap-3">
                     <button
                       type="submit"
-                      className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+                      className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
                     >
                       Confirm Reservation
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowReservationForm(false)}
-                      className="flex-1 px-4 py-2 bg-lsc-cream dark:bg-earth-800/50 text-lsc-dark dark:text-lsc-cream/80 border border-lsc-border dark:border-earth-700 rounded-lg font-medium hover:bg-lsc-cream transition-colors"
+                      className="flex-1 px-4 py-2 bg-brand-cream dark:bg-earth-800/50 text-brand-dark dark:text-brand-cream/80 border border-brand-border dark:border-earth-700 rounded-lg font-medium hover:bg-brand-cream transition-colors"
                     >
                       Cancel
                     </button>

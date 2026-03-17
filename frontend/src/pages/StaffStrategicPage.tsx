@@ -35,7 +35,7 @@ const statusColors: Record<string, string> = {
   on_track: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
   at_risk: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300",
   delayed: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
-  completed: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+  completed: "bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light",
 };
 
 const statusLabels: Record<string, string> = {
@@ -48,12 +48,12 @@ const statusLabels: Record<string, string> = {
 
 const departmentColors: Record<string, string> = {
   "Youth Services": "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300",
-  "Adult Services": "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+  "Adult Services": "bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light",
   "Technical Services": "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
   "Circulation": "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-  "Administration": "bg-lsc-cream text-lsc-orange dark:bg-lsc-dark/30 dark:text-lsc-orange-light",
+  "Administration": "bg-brand-cream text-brand-accent dark:bg-brand-dark/30 dark:text-brand-accent-light",
   "Outreach": "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300",
-  default: "bg-lsc-cream text-lsc-dark dark:bg-lsc-brown dark:text-lsc-cream/80",
+  default: "bg-brand-cream text-brand-dark dark:bg-brand-surface dark:text-brand-cream/80",
 };
 
 export default function StaffStrategicPage() {
@@ -114,9 +114,9 @@ export default function StaffStrategicPage() {
     return (
       <StaffLayout title="Strategic Planning">
             <div className="py-8 px-4 text-center">
-              <Users className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Staff Access Required</h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              <Users className="h-16 w-16 text-brand-border mx-auto mb-4" />
+              <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">Staff Access Required</h1>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">
                 This page is available to library staff members.
               </p>
             </div>
@@ -129,8 +129,8 @@ export default function StaffStrategicPage() {
       <StaffLayout title="Strategic Planning">
             <div className="py-8 px-4">
               <div className="motion-safe:animate-pulse space-y-4">
-                <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
-                <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+                <div className="h-8 bg-brand-cream dark:bg-brand-surface rounded w-1/3"></div>
+                <div className="h-64 bg-brand-cream dark:bg-brand-surface rounded"></div>
               </div>
             </div>
       </StaffLayout>
@@ -141,9 +141,9 @@ export default function StaffStrategicPage() {
     return (
       <StaffLayout title="Strategic Planning">
             <div className="py-8 px-4 text-center">
-              <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+              <Target className="h-16 w-16 text-brand-border mx-auto mb-4" />
+              <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">Strategic Goals</h1>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">
                 No active strategic plan is currently in place.
               </p>
             </div>
@@ -166,12 +166,12 @@ export default function StaffStrategicPage() {
     <StaffLayout title="Strategic Planning">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-          <Target className="h-7 w-7 text-lsc-orange" />
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
+          <Target className="h-7 w-7 text-brand-accent" />
           My Goals
         </h1>
         {data.plan_title && (
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             {data.plan_title}
           </p>
         )}
@@ -179,14 +179,14 @@ export default function StaffStrategicPage() {
 
       {/* Mission Reminder */}
       {data.mission && (
-        <div className="bg-gradient-to-r from-amber-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-800 rounded-xl p-6 mb-8 border border-earth-100 dark:border-earth-900/30">
+        <div className="bg-gradient-to-r from-amber-50 to-cream-100 dark:from-brand-dark/20 dark:to-earth-800 rounded-xl p-6 mb-8 border border-earth-100 dark:border-earth-900/30">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 bg-brand-accent rounded-xl flex items-center justify-center shrink-0">
               <Lightbulb className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">Our Mission</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{data.mission}</p>
+              <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-1">Our Mission</h2>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">{data.mission}</p>
             </div>
           </div>
         </div>
@@ -194,47 +194,47 @@ export default function StaffStrategicPage() {
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
-              <BarChart3 className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="w-10 h-10 bg-brand-cream dark:bg-brand-dark/30 rounded-xl flex items-center justify-center">
+              <BarChart3 className="h-5 w-5 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{totalProgress}%</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Overall Progress</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{totalProgress}%</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Overall Progress</p>
             </div>
           </div>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
               <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{completedGoals}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Completed</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{completedGoals}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Completed</p>
             </div>
           </div>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-earth-100 dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-              <Target className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" />
+              <Target className="h-5 w-5 text-brand-accent dark:text-brand-accent-light" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{data.goals.length}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Goals</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{data.goals.length}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Total Goals</p>
             </div>
           </div>
         </div>
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-xl flex items-center justify-center">
               <TrendingUp className="h-5 w-5 text-purple-600 dark:text-purple-400" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{myGoals.length}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">You Can Update</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{myGoals.length}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">You Can Update</p>
             </div>
           </div>
         </div>
@@ -243,17 +243,17 @@ export default function StaffStrategicPage() {
       {/* Goals I Can Update */}
       {myGoals.length > 0 && (
         <div className="mb-8">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-green-600" />
             Goals You Can Contribute To
           </h2>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm divide-y divide-lsc-border dark:divide-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm divide-y divide-brand-border dark:divide-earth-700">
             {myGoals.map((goal) => (
               <div key={goal.id} className="p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-medium text-brand-dark dark:text-brand-cream">
                         {goal.title}
                       </h3>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[goal.status]}`}>
@@ -267,18 +267,18 @@ export default function StaffStrategicPage() {
                     </div>
 
                     {goal.description && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                         {goal.description}
                       </p>
                     )}
 
                     {/* Progress */}
                     <div className="mb-3">
-                      <div className="flex justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                      <div className="flex justify-between text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">
                         <span>Progress</span>
                         <span>{goal.progress}%</span>
                       </div>
-                      <div className="h-2.5 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                      <div className="h-2.5 bg-brand-cream dark:bg-brand-surface rounded-full overflow-hidden">
                         <div
                           className={`h-full transition-all ${
                             goal.progress >= 100
@@ -286,7 +286,7 @@ export default function StaffStrategicPage() {
                               : goal.progress >= 75
                               ? "bg-green-500"
                               : goal.progress >= 50
-                              ? "bg-lsc-orange"
+                              ? "bg-brand-accent"
                               : "bg-earth-400"
                           }`}
                           style={{ width: `${goal.progress}%` }}
@@ -300,10 +300,10 @@ export default function StaffStrategicPage() {
                         {goal.metrics.slice(0, 2).map((metric, i) => (
                           <div
                             key={i}
-                            className="px-3 py-1.5 bg-lsc-cream dark:bg-lsc-brown rounded-xl text-sm"
+                            className="px-3 py-1.5 bg-brand-cream dark:bg-brand-surface rounded-xl text-sm"
                           >
-                            <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{metric.name}:</span>{" "}
-                            <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="text-brand-dark/70 dark:text-brand-cream/80">{metric.name}:</span>{" "}
+                            <span className="font-medium text-brand-dark dark:text-brand-cream">
                               {metric.current}/{metric.target} {metric.unit}
                             </span>
                           </div>
@@ -312,7 +312,7 @@ export default function StaffStrategicPage() {
                     )}
 
                     {goal.target_date && (
-                      <div className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <div className="flex items-center gap-1 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                         <Clock className="h-4 w-4" />
                         Target: {new Date(goal.target_date).toLocaleDateString()}
                       </div>
@@ -336,41 +336,41 @@ export default function StaffStrategicPage() {
       {/* Other Strategic Goals */}
       {otherGoals.length > 0 && (
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+            <Building2 className="h-5 w-5 text-brand-dark/70 dark:text-brand-cream/70" />
             Other Library Goals
           </h2>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm divide-y divide-lsc-border dark:divide-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm divide-y divide-brand-border dark:divide-earth-700">
             {otherGoals.map((goal) => (
               <div key={goal.id} className="p-5">
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-medium text-brand-dark dark:text-brand-cream">
                         {goal.title}
                       </h3>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[goal.status]}`}>
                         {statusLabels[goal.status]}
                       </span>
                       {goal.category && (
-                        <span className="px-2 py-0.5 rounded text-xs bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <span className="px-2 py-0.5 rounded text-xs bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80">
                           {goal.category}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-4">
-                      <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                      <div className="flex-1 h-2 bg-brand-cream dark:bg-brand-surface rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-lsc-orange"
+                          className="h-full bg-brand-accent"
                           style={{ width: `${goal.progress}%` }}
                         />
                       </div>
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 w-12">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80 w-12">
                         {goal.progress}%
                       </span>
                     </div>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                  <ChevronRight className="h-5 w-5 text-brand-dark/70 dark:text-brand-cream/70" />
                 </div>
               </div>
             ))}
@@ -380,8 +380,8 @@ export default function StaffStrategicPage() {
 
       {/* Departments Overview */}
       {departments.length > 0 && (
-        <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="mt-8 bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Departments Contributing
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -405,17 +405,17 @@ export default function StaffStrategicPage() {
       {/* Progress Update Modal */}
       {showUpdateModal && selectedGoal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
             <div className="p-6">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-xl flex items-center justify-center">
                   <TrendingUp className="h-6 w-6 text-green-600 dark:text-green-400" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                     Update Progress
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     {selectedGoal.title}
                   </p>
                 </div>
@@ -423,7 +423,7 @@ export default function StaffStrategicPage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                     Progress: {updateForm.progress}%
                   </label>
                   <input
@@ -432,9 +432,9 @@ export default function StaffStrategicPage() {
                     max="100"
                     value={updateForm.progress}
                     onChange={(e) => setUpdateForm({ ...updateForm, progress: parseInt(e.target.value) })}
-                    className="w-full h-2 bg-lsc-cream dark:bg-lsc-brown rounded-xl appearance-none cursor-pointer accent-green-600"
+                    className="w-full h-2 bg-brand-cream dark:bg-brand-surface rounded-xl appearance-none cursor-pointer accent-green-600"
                   />
-                  <div className="flex justify-between text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                  <div className="flex justify-between text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                     <span>0%</span>
                     <span>50%</span>
                     <span>100%</span>
@@ -442,14 +442,14 @@ export default function StaffStrategicPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                     What did you accomplish? (optional)
                   </label>
                   <textarea
                     value={updateForm.note}
                     onChange={(e) => setUpdateForm({ ...updateForm, note: e.target.value })}
                     rows={3}
-                    className="w-full px-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                     placeholder={t('staffStrategic.shareWhatProgressWasMade')}
                   />
                 </div>
@@ -458,7 +458,7 @@ export default function StaffStrategicPage() {
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setShowUpdateModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl transition-colors"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-xl transition-colors"
                 >
                   Cancel
                 </button>

@@ -24,14 +24,14 @@ export default function VotingDetailModal({
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             Vote Details
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
           >
-            <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" />
+            <X className="w-6 h-6 text-brand-dark dark:text-brand-cream" />
           </button>
         </div>
 
@@ -40,7 +40,7 @@ export default function VotingDetailModal({
           {/* Title and Status */}
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <h3 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {vote.title}
               </h3>
               <span
@@ -52,7 +52,7 @@ export default function VotingDetailModal({
               </span>
             </div>
             {vote.description && (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{vote.description}</p>
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">{vote.description}</p>
             )}
           </div>
 
@@ -98,14 +98,14 @@ export default function VotingDetailModal({
 
           {/* Vote Results */}
           <div className="space-y-4">
-            <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">Vote Results</h4>
+            <h4 className="font-semibold text-brand-dark dark:text-brand-cream">Vote Results</h4>
 
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-medium text-green-700 dark:text-green-300">
                   For ({vote.votes_for || 0})
                 </span>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {forPercent.toFixed(1)}%
                 </span>
               </div>
@@ -122,7 +122,7 @@ export default function VotingDetailModal({
                 <span className="text-sm font-medium text-red-700 dark:text-red-300">
                   Against ({vote.votes_against || 0})
                 </span>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {againstPercent.toFixed(1)}%
                 </span>
               </div>
@@ -139,7 +139,7 @@ export default function VotingDetailModal({
                 <span className="text-sm font-medium text-amber-700 dark:text-amber-300">
                   Abstain ({vote.votes_abstain || 0})
                 </span>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {abstainPercent.toFixed(1)}%
                 </span>
               </div>
@@ -152,7 +152,7 @@ export default function VotingDetailModal({
             </div>
 
             <div className="pt-2 border-t border-earth-200 dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Total Votes: <span className="font-semibold">{totalVotes}</span>
               </p>
             </div>
@@ -161,19 +161,19 @@ export default function VotingDetailModal({
           {/* Dates */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-earth-200 dark:border-earth-700">
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                 Created
               </p>
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+              <p className="font-medium text-brand-dark dark:text-brand-cream">
                 {new Date(vote.created_date).toLocaleDateString()}
               </p>
             </div>
             {vote.due_date && (
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   Due Date
                 </p>
-                <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                <p className="font-medium text-brand-dark dark:text-brand-cream">
                   {new Date(vote.due_date).toLocaleDateString()}
                 </p>
               </div>
@@ -184,7 +184,7 @@ export default function VotingDetailModal({
           <div className="pt-4 border-t border-earth-200 dark:border-earth-700">
             <button
               onClick={onClose}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors font-medium"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors font-medium"
             >
               Close
             </button>
@@ -198,7 +198,7 @@ export default function VotingDetailModal({
 function getStatusColor(status: string) {
   switch (status) {
     case 'OPEN':
-      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+      return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
     case 'CLOSED':
       return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
     case 'PENDING':

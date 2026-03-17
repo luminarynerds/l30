@@ -31,6 +31,7 @@ import {
   type StrainSearchParams,
 } from '../api/cannabis-api'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 
 interface FAQ {
   question: string
@@ -129,27 +130,27 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
         <div className="text-center mb-6">
           <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto mb-4">
             <Shield className="w-8 h-8 text-amber-600 dark:text-amber-400" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Age Verification Required
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">
             This content is available to users 21 and older.
           </p>
         </div>
 
         <form onSubmit={handleVerify} className="space-y-4">
           <div>
-            <label htmlFor="birthdate" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="birthdate" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Date of Birth
             </label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
               <input
                 type="date"
                 id="birthdate"
@@ -157,7 +158,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
                 onChange={(e) => setBirthDate(e.target.value)}
                 max={new Date().toISOString().split('T')[0]}
                 disabled={isSubmitting}
-                className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                className="w-full pl-10 pr-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50"
               />
             </div>
           </div>
@@ -169,9 +170,9 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
               disabled={isSubmitting}
-              className="mt-1 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+              className="mt-1 rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
             />
-            <label htmlFor="agree" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <label htmlFor="agree" className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               I confirm I am 21 years of age or older and understand this is an educational resource. I agree to the library's terms of use and privacy policy.
             </label>
           </div>
@@ -186,7 +187,7 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isSubmitting ? (
               <>
@@ -199,8 +200,8 @@ function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificati
           </button>
         </form>
 
-        <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-          <div className="flex items-start gap-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700">
+          <div className="flex items-start gap-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
             <Lock className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
             <p>
               Your age verification is stored securely and protected under our privacy policy.
@@ -219,7 +220,7 @@ function StrainTypeCard({ strain, expanded, onToggle }: {
   onToggle: () => void
 }): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
       <button
         onClick={onToggle}
         className="w-full p-5 flex items-start gap-4 text-left"
@@ -230,22 +231,22 @@ function StrainTypeCard({ strain, expanded, onToggle }: {
           <Leaf className="w-6 h-6 text-green-600 dark:text-green-400" aria-hidden="true" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream">
             {strain.name}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             {strain.description}
           </p>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="flex-shrink-0 text-brand-dark/70 dark:text-brand-cream/80">
           {expanded ? <ChevronUp aria-hidden="true" className="w-5 h-5" /> : <ChevronDown aria-hidden="true" className="w-5 h-5" />}
         </div>
       </button>
 
       {expanded && (
         <div id={`strain-details-${strain.id}`} className="px-5 pb-5 pt-0">
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-5">
-            <p className="text-xs font-semibold text-lsc-dark dark:text-lsc-cream/90 uppercase tracking-wide mb-3">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-5">
+            <p className="text-xs font-semibold text-brand-dark dark:text-brand-cream/90 uppercase tracking-wide mb-3">
               Common Effects
             </p>
             <div className="flex flex-wrap gap-2">
@@ -273,21 +274,21 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between gap-3 mb-3">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{strain.name}</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{strain.name}</h3>
         <span className={clsx('px-2 py-1 text-xs font-medium rounded-full capitalize', strainTypeColors[strain.strain_type] || strainTypeColors.hybrid)}>
           {strain.strain_type}
         </span>
       </div>
 
       {strain.short_description && (
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3 line-clamp-2">
           {strain.short_description}
         </p>
       )}
 
-      <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="flex items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
         {strain.thc_max && (
           <span>THC: {strain.thc_min ?? 0}-{strain.thc_max}%</span>
         )}
@@ -299,20 +300,20 @@ function StrainCard({ strain }: { strain: CannabisStrainSummary }): React.ReactE
       {strain.avg_rating && (
         <div className="flex items-center gap-1 mt-3">
           <Star className="w-4 h-4 text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400" aria-hidden="true" />
-          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{strain.avg_rating.toFixed(1)}</span>
-          <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">({strain.review_count} reviews)</span>
+          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">{strain.avg_rating.toFixed(1)}</span>
+          <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">({strain.review_count} reviews)</span>
         </div>
       )}
 
       {strain.effects.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-3">
           {strain.effects.slice(0, 3).map((effect) => (
-            <span key={effect} className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-xs rounded-full text-lsc-dark/70 dark:text-lsc-cream/80 capitalize">
+            <span key={effect} className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface text-xs rounded-full text-brand-dark/70 dark:text-brand-cream/80 capitalize">
               {effect.replace('_', ' ')}
             </span>
           ))}
           {strain.effects.length > 3 && (
-            <span className="px-2 py-0.5 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="px-2 py-0.5 text-xs text-brand-dark/70 dark:text-brand-cream/70">
               +{strain.effects.length - 3} more
             </span>
           )}
@@ -433,9 +434,9 @@ function SeedLibraryContent(): React.ReactElement {
   }, [handleSearch, searchParams])
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Hero Section */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="flex items-start gap-4">
             <div className="p-3 bg-green-100 dark:bg-green-900/30 rounded-xl">
@@ -443,14 +444,14 @@ function SeedLibraryContent(): React.ReactElement {
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
-                <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                <h1 className="text-3xl md:text-4xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                   Seed Library Cannabis Collection
                 </h1>
                 <span className="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs font-medium rounded-full">
                   21+
                 </span>
               </div>
-              <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80">
                 Educational cannabis strain information, research resources, and community discussions.
               </p>
             </div>
@@ -474,11 +475,11 @@ function SeedLibraryContent(): React.ReactElement {
               return (
                 <div
                   key={stat.label}
-                  className="bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl p-4 text-center"
+                  className="bg-brand-cream dark:bg-brand-surface/30 rounded-xl p-4 text-center"
                 >
                   <Icon className="w-6 h-6 mx-auto text-green-600 dark:text-green-400 mb-2" aria-hidden="true" />
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stat.value}</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{stat.label}</p>
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{stat.value}</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{stat.label}</p>
                 </div>
               )
             })}
@@ -489,21 +490,21 @@ function SeedLibraryContent(): React.ReactElement {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
         {/* Search Section */}
         <section>
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
               Search Strains
             </h2>
             <form onSubmit={handleSearch} className="space-y-4">
               <div className="flex gap-3">
                 <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
                   <input
                     type="text"
                     placeholder={t('seedLibrary.searchByStrainNameEffects')}
                     aria-label="Search cannabis strains"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-3 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   />
                 </div>
                 <button
@@ -520,11 +521,11 @@ function SeedLibraryContent(): React.ReactElement {
                 </button>
               </div>
               <div className="flex items-center gap-3">
-                <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                <Filter className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
                 <select
                   value={selectedType}
                   onChange={(e) => setSelectedType(e.target.value as ApiStrainType | '')}
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent"
                   aria-label={t('seedLibrary.filterByStrainType')}
                 >
                   <option value="">All Types</option>
@@ -540,7 +541,7 @@ function SeedLibraryContent(): React.ReactElement {
         {/* Search Results */}
         {hasSearched && (
           <section>
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
               Search Results
             </h2>
             {searchError && (
@@ -562,7 +563,7 @@ function SeedLibraryContent(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">
                 <Leaf className="w-12 h-12 mx-auto mb-4 opacity-50" aria-hidden="true" />
                 <p>{t('seedLibrary.noStrainsFoundMatchingYour')}</p>
                 <p className="text-sm mt-2">{t('seedLibrary.tryAdjustingYourSearchTerms')}</p>
@@ -574,7 +575,7 @@ function SeedLibraryContent(): React.ReactElement {
         {/* Popular Strains */}
         {!hasSearched && (
           <section>
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
               Popular Strains
             </h2>
             {popularError && (
@@ -596,7 +597,7 @@ function SeedLibraryContent(): React.ReactElement {
                 ))}
               </div>
             ) : (
-              <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/70">
                 No popular strains available yet.
               </p>
             )}
@@ -607,11 +608,11 @@ function SeedLibraryContent(): React.ReactElement {
         <section>
           <div className="flex items-center gap-2 mb-4">
             <Leaf className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               Understanding Strain Types
             </h2>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
             Learn about the three main categories of cannabis strains and their typical effects.
           </p>
           <div className="grid gap-4">
@@ -628,16 +629,16 @@ function SeedLibraryContent(): React.ReactElement {
 
         {/* Educational Resources */}
         <section>
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             Educational Resources
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div className="p-5 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+            <div className="p-5 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
               <GraduationCap className="w-8 h-8 text-green-600 dark:text-green-400 mb-3" aria-hidden="true" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 Cannabis 101
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                 Beginner-friendly guides to understanding cannabis, the endocannabinoid system, and responsible use.
               </p>
               <button className="text-sm font-medium text-green-600 dark:text-green-400 hover:underline">
@@ -645,12 +646,12 @@ function SeedLibraryContent(): React.ReactElement {
               </button>
             </div>
 
-            <div className="p-5 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+            <div className="p-5 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
               <BookOpen className="w-8 h-8 text-green-600 dark:text-green-400 mb-3" aria-hidden="true" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 Terpene Guide
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                 Learn about terpenes - the aromatic compounds that influence cannabis effects and flavors.
               </p>
               <button className="text-sm font-medium text-green-600 dark:text-green-400 hover:underline">
@@ -658,12 +659,12 @@ function SeedLibraryContent(): React.ReactElement {
               </button>
             </div>
 
-            <div className="p-5 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700">
+            <div className="p-5 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700">
               <Users className="w-8 h-8 text-green-600 dark:text-green-400 mb-3" aria-hidden="true" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 Community Discussions
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                 Join conversations with other patrons about strains, experiences, and educational topics.
               </p>
               <button className="text-sm font-medium text-green-600 dark:text-green-400 hover:underline">
@@ -676,14 +677,14 @@ function SeedLibraryContent(): React.ReactElement {
         {/* Responsible Use */}
         <section>
           <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-6 border border-green-200 dark:border-green-700">
-            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <Shield className="w-5 h-5 text-green-600 dark:text-green-400" aria-hidden="true" />
               Responsible Use Guidelines
             </h2>
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Do</h3>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3">Do</h3>
+                <ul className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <li className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('seedLibrary.startWithLowDosesAnd')}</span>
@@ -703,8 +704,8 @@ function SeedLibraryContent(): React.ReactElement {
                 </ul>
               </div>
               <div>
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Don't</h3>
-                <ul className="space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3">Don't</h3>
+                <ul className="space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   <li className="flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{t('seedLibrary.driveOrOperateMachineryWhile')}</span>
@@ -729,19 +730,19 @@ function SeedLibraryContent(): React.ReactElement {
 
         {/* FAQ Section */}
         <section>
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             Frequently Asked Questions
           </h2>
           <div className="grid md:grid-cols-2 gap-4">
             {faqs.map((faq) => (
               <div
                 key={faq.question}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700"
               >
-                <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">
                   {faq.question}
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   {faq.answer}
                 </p>
               </div>
@@ -751,10 +752,10 @@ function SeedLibraryContent(): React.ReactElement {
 
         {/* Footer CTA */}
         <section className="text-center py-8">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 italic">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 italic">
             "Knowledge is the seed of liberation."
             <br />
-            - Little Schitt Creek
+            - {libraryConfig.city}
           </p>
         </section>
       </div>
@@ -821,7 +822,7 @@ export default function SeedLibraryPage(): React.ReactElement {
   // Show loading while checking status
   if (isCheckingStatus) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark flex items-center justify-center">
         <Loader className="w-8 h-8 motion-safe:animate-spin text-green-600 dark:text-green-400" aria-hidden="true" />
       </div>
     )

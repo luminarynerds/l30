@@ -131,7 +131,7 @@ export default function LocImport({
   const currentSearchType = SEARCH_TYPES.find((t) => t.value === searchType)!
 
   return (
-    <div className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden ${className}`}>
+    <div className={`bg-brand-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden ${className}`}>
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-4">
         <h2 className="text-lg font-serif font-semibold text-white flex items-center gap-2">
@@ -144,14 +144,14 @@ export default function LocImport({
       </div>
 
       {/* Search Form */}
-      <form onSubmit={handleSearch} className="p-4 border-b border-lsc-border dark:border-earth-700">
+      <form onSubmit={handleSearch} className="p-4 border-b border-brand-border dark:border-earth-700">
         <div className="flex gap-2">
           {/* Search Type Selector */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setShowSearchOptions(!showSearchOptions)}
-              className="h-full px-4 py-2 flex items-center gap-2 rounded-l-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-700 transition-colors"
+              className="h-full px-4 py-2 flex items-center gap-2 rounded-l-lg border border-brand-border dark:border-earth-700 bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-700 transition-colors"
             >
               <currentSearchType.icon className="w-4 h-4" />
               <span className="hidden sm:inline">{currentSearchType.label}</span>
@@ -159,7 +159,7 @@ export default function LocImport({
             </button>
 
             {showSearchOptions && (
-              <div className="absolute top-full left-0 mt-1 w-48 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg border border-lsc-border dark:border-earth-700 z-20">
+              <div className="absolute top-full left-0 mt-1 w-48 bg-brand-white dark:bg-earth-800 rounded-lg shadow-lg border border-brand-border dark:border-earth-700 z-20">
                 {SEARCH_TYPES.map((type) => (
                   <button
                     key={type.value}
@@ -168,12 +168,12 @@ export default function LocImport({
                       setSearchType(type.value)
                       setShowSearchOptions(false)
                     }}
-                    className={`w-full px-4 py-2 flex items-center gap-2 text-left hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors ${
-                      searchType === type.value ? 'bg-lsc-cream dark:bg-lsc-brown' : ''
+                    className={`w-full px-4 py-2 flex items-center gap-2 text-left hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors ${
+                      searchType === type.value ? 'bg-brand-cream dark:bg-brand-surface' : ''
                     }`}
                   >
-                    <type.icon className="w-4 h-4 text-lsc-orange" />
-                    <span className="text-lsc-dark dark:text-lsc-cream">{type.label}</span>
+                    <type.icon className="w-4 h-4 text-brand-accent" />
+                    <span className="text-brand-dark dark:text-brand-cream">{type.label}</span>
                   </button>
                 ))}
               </div>
@@ -186,14 +186,14 @@ export default function LocImport({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search by ${currentSearchType.label.toLowerCase()}...`}
-            className="flex-1 px-4 py-2 border border-l-0 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            className="flex-1 px-4 py-2 border border-l-0 border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
           />
 
           {/* Search Button */}
           <button
             type="submit"
             disabled={loading || !query.trim()}
-            className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 disabled:cursor-not-allowed text-white rounded-r-lg font-medium flex items-center gap-2 transition-colors"
+            className="px-6 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 disabled:cursor-not-allowed text-white rounded-r-lg font-medium flex items-center gap-2 transition-colors"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -206,33 +206,33 @@ export default function LocImport({
 
         {/* Import Options */}
         <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
-          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('linkedData.importOptions')}</span>
+          <span className="text-brand-dark/70 dark:text-brand-cream/70">{t('linkedData.importOptions')}</span>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={importOptions.createWork}
               onChange={(e) => setImportOptions((prev) => ({ ...prev, createWork: e.target.checked }))}
-              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+              className="w-4 h-4 rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
             />
-            <span className="text-lsc-dark dark:text-lsc-cream">{t('linkedData.work')}</span>
+            <span className="text-brand-dark dark:text-brand-cream">{t('linkedData.work')}</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={importOptions.createInstance}
               onChange={(e) => setImportOptions((prev) => ({ ...prev, createInstance: e.target.checked }))}
-              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+              className="w-4 h-4 rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
             />
-            <span className="text-lsc-dark dark:text-lsc-cream">{t('linkedData.instance')}</span>
+            <span className="text-brand-dark dark:text-brand-cream">{t('linkedData.instance')}</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={importOptions.linkAuthorities}
               onChange={(e) => setImportOptions((prev) => ({ ...prev, linkAuthorities: e.target.checked }))}
-              className="w-4 h-4 rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+              className="w-4 h-4 rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
             />
-            <span className="text-lsc-dark dark:text-lsc-cream">{t('linkedData.linkAuthorities')}</span>
+            <span className="text-brand-dark dark:text-brand-cream">{t('linkedData.linkAuthorities')}</span>
           </label>
         </div>
       </form>
@@ -248,7 +248,7 @@ export default function LocImport({
       {/* Results */}
       <div className="p-4">
         {results.length > 0 && (
-          <div className="mb-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="mb-3 text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Showing {results.length} of {totalResults} results
           </div>
         )}
@@ -258,22 +258,22 @@ export default function LocImport({
             {results.map((result) => (
               <div
                 key={result.uri}
-                className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-earth-300 dark:hover:border-earth-600 transition-colors"
+                className="p-4 border border-brand-border dark:border-earth-700 rounded-lg hover:border-earth-300 dark:hover:border-earth-600 transition-colors"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    <h3 className="font-medium text-brand-dark dark:text-brand-cream truncate">
                       {result.title}
                     </h3>
 
                     {result.contributors.length > 0 && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                         {result.contributors.join('; ')}
                       </p>
                     )}
 
                     {result.publication_info && (
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                         {result.publication_info}
                       </p>
                     )}
@@ -283,7 +283,7 @@ export default function LocImport({
                       {Object.entries(result.identifiers).map(([type, value]) => (
                         <span
                           key={type}
-                          className="px-2 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded"
+                          className="px-2 py-0.5 text-xs font-mono bg-brand-cream dark:bg-brand-surface rounded"
                         >
                           {type.toUpperCase()}: {value}
                         </span>
@@ -300,7 +300,7 @@ export default function LocImport({
                       href={result.uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 mt-2 text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                      className="inline-flex items-center gap-1 mt-2 text-xs text-brand-accent dark:text-brand-accent-light hover:underline"
                     >
                       {result.uri}
                       <ExternalLink className="w-3 h-3" />
@@ -314,7 +314,7 @@ export default function LocImport({
                     className={`px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors flex-shrink-0 ${
                       imported.has(result.uri)
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-default'
-                        : 'bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white'
+                        : 'bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white'
                     }`}
                   >
                     {importing === result.uri ? (
@@ -339,11 +339,11 @@ export default function LocImport({
             ))}
           </div>
         ) : !loading && query ? (
-          <div className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+          <div className="text-center text-brand-dark/70 dark:text-brand-cream/70 py-8">
             {t('linkedData.noResults')}
           </div>
         ) : !loading ? (
-          <div className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+          <div className="text-center text-brand-dark/70 dark:text-brand-cream/70 py-8">
             <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
             <p>{t('linkedData.searchPrompt')}</p>
             <p className="text-sm mt-2">

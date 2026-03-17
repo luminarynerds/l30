@@ -67,24 +67,24 @@ export default function MyEventsSection({
   return (
     <section
       aria-labelledby="my-events-heading"
-      className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-4 sm:p-6"
+      className="bg-gradient-to-r from-brand-accent/10 to-brand-cream dark:from-brand-accent/20 dark:to-earth-800 rounded-xl p-4 sm:p-6"
     >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-lsc-orange/20 dark:bg-lsc-orange/30 rounded-xl">
+          <div className="p-2 bg-brand-accent/20 dark:bg-brand-accent/30 rounded-xl">
             <CalendarCheck
               aria-hidden="true"
-              className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light"
+              className="w-5 h-5 text-brand-accent dark:text-brand-accent-light"
             />
           </div>
           <div>
             <h2
               id="my-events-heading"
-              className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream"
+              className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream"
             >
               My Upcoming Events
             </h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {upcomingRegistrations.length} event{upcomingRegistrations.length !== 1 ? 's' : ''} you're registered for
             </p>
           </div>
@@ -101,24 +101,24 @@ export default function MyEventsSection({
           return (
             <div
               key={registration.registrationId}
-              className={`group bg-lsc-white dark:bg-earth-800 rounded-xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all ${
-                isToday ? 'ring-2 ring-lsc-orange' : ''
+              className={`group bg-brand-white dark:bg-earth-800 rounded-xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all ${
+                isToday ? 'ring-2 ring-brand-accent' : ''
               }`}
             >
               <div className="flex items-start gap-3 sm:gap-4">
                 {/* Date badge */}
                 <div className={`text-center flex-shrink-0 ${
-                  isToday ? 'bg-lsc-orange text-white' :
-                  isTomorrow ? 'bg-lsc-orange/20 dark:bg-lsc-orange/30' :
-                  'bg-lsc-cream dark:bg-earth-700'
+                  isToday ? 'bg-brand-accent text-white' :
+                  isTomorrow ? 'bg-brand-accent/20 dark:bg-brand-accent/30' :
+                  'bg-brand-cream dark:bg-earth-700'
                 } rounded-xl p-2 min-w-[48px]`}>
                   <span className={`text-xs font-medium ${
-                    isToday ? 'text-white/90' : 'text-lsc-orange dark:text-lsc-orange-light'
+                    isToday ? 'text-white/90' : 'text-brand-accent dark:text-brand-accent-light'
                   }`}>
                     {new Date(registration.eventStartTime).toLocaleDateString('en-US', { month: 'short' })}
                   </span>
                   <span className={`block text-lg font-bold ${
-                    isToday ? 'text-white' : 'text-lsc-dark dark:text-lsc-cream'
+                    isToday ? 'text-white' : 'text-brand-dark dark:text-brand-cream'
                   }`}>
                     {new Date(registration.eventStartTime).getDate()}
                   </span>
@@ -130,16 +130,16 @@ export default function MyEventsSection({
                     <div className="min-w-0">
                       <button
                         onClick={() => event && onViewEvent(event)}
-                        className="text-left font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors line-clamp-1"
+                        className="text-left font-medium text-brand-dark dark:text-brand-cream hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors line-clamp-1"
                       >
                         {registration.eventTitle}
                       </button>
 
-                      <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-brand-dark/70 dark:text-brand-cream/70">
                         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium ${
-                          isToday ? 'bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light' :
-                          isTomorrow ? 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80' :
-                          'bg-lsc-cream/50 dark:bg-earth-700/50'
+                          isToday ? 'bg-brand-accent/20 text-brand-accent dark:text-brand-accent-light' :
+                          isTomorrow ? 'bg-brand-cream dark:bg-earth-700 text-brand-dark/80 dark:text-brand-cream/80' :
+                          'bg-brand-cream/50 dark:bg-earth-700/50'
                         }`}>
                           <Calendar aria-hidden="true" className="w-3 h-3" />
                           {relativeDate}
@@ -169,7 +169,7 @@ export default function MyEventsSection({
                           </span>
                         )}
                         {registration.reminderRequested && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light">
                             Reminder set
                           </span>
                         )}
@@ -180,7 +180,7 @@ export default function MyEventsSection({
                     <div className="flex items-center gap-1 flex-shrink-0">
                       <button
                         onClick={() => event && onViewEvent(event)}
-                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+                        className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
                         aria-label={`View details for ${registration.eventTitle}`}
                       >
                         <ChevronRight aria-hidden="true" className="w-4 h-4" />
@@ -191,7 +191,7 @@ export default function MyEventsSection({
                             onCancelRegistration(registration.eventId, registration.registrationId)
                           }
                         }}
-                        className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                        className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:bg-red-900/20 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                         aria-label={`Cancel registration for ${registration.eventTitle}`}
                       >
                         <X aria-hidden="true" className="w-4 h-4" />
@@ -206,7 +206,7 @@ export default function MyEventsSection({
       </div>
 
       {upcomingRegistrations.length > 5 && (
-        <p className="text-sm text-center text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
+        <p className="text-sm text-center text-brand-dark/70 dark:text-brand-cream/70 mt-4">
           And {upcomingRegistrations.length - 5} more event{upcomingRegistrations.length - 5 !== 1 ? 's' : ''}...
         </p>
       )}

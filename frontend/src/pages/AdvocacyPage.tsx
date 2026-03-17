@@ -151,7 +151,7 @@ const RESOURCES: ResourceItem[] = [
 
 function getPartyColor(party: string): string {
   const p = party?.toLowerCase() ?? ''
-  if (p.startsWith('d') || p.includes('democrat')) return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+  if (p.startsWith('d') || p.includes('democrat')) return 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
   if (p.startsWith('r') || p.includes('republican')) return 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300'
   return 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
 }
@@ -171,7 +171,7 @@ function getLevelLabel(level: string): string {
 }
 
 function getTargetLevelBadge(level: string): string {
-  if (level === 'federal') return 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+  if (level === 'federal') return 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
   if (level === 'state') return 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
   if (level === 'local') return 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300'
   return 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
@@ -206,7 +206,7 @@ function RepCard({
     <div
       className={`bg-white dark:bg-earth-800 rounded-xl border p-5 cursor-pointer transition-shadow hover:shadow-md ${
         isSelected
-          ? 'border-lsc-orange dark:border-lsc-orange ring-2 ring-lsc-orange/30'
+          ? 'border-brand-accent dark:border-brand-accent ring-2 ring-brand-accent/30'
           : 'border-earth-200 dark:border-earth-700'
       }`}
       onClick={() => onSelect(rep)}
@@ -234,7 +234,7 @@ function RepCard({
             />
           ) : null}
           <div
-            className={`w-12 h-12 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 items-center justify-center text-lsc-orange dark:text-lsc-orange-light font-bold text-sm ${
+            className={`w-12 h-12 rounded-full bg-brand-accent/10 dark:bg-brand-accent/20 items-center justify-center text-brand-accent dark:text-brand-accent-light font-bold text-sm ${
               rep.photoUrl ? 'hidden' : 'flex'
             }`}
             aria-hidden="true"
@@ -246,7 +246,7 @@ function RepCard({
         {/* Info */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2 flex-wrap">
-            <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-base leading-tight">
+            <h3 className="font-bold text-brand-dark dark:text-brand-cream text-base leading-tight">
               {rep.name}
             </h3>
             {rep.party && (
@@ -255,14 +255,14 @@ function RepCard({
               </span>
             )}
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">{rep.office}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">{rep.office}</p>
 
           {/* Contact grid */}
           <div className="mt-3 flex flex-col gap-1.5">
             {phone && (
               <a
                 href={`tel:${phone}`}
-                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors"
                 onClick={(e) => e.stopPropagation()}
                 aria-label={`Call ${rep.name} at ${phone}`}
               >
@@ -273,7 +273,7 @@ function RepCard({
             {email && (
               <a
                 href={`mailto:${email}`}
-                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors"
                 onClick={(e) => e.stopPropagation()}
                 aria-label={`Email ${rep.name}`}
               >
@@ -286,7 +286,7 @@ function RepCard({
                 href={website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors"
                 onClick={(e) => e.stopPropagation()}
                 aria-label={`Visit ${rep.name}'s website`}
               >
@@ -299,7 +299,7 @@ function RepCard({
       </div>
 
       {isSelected && (
-        <p className="mt-3 text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+        <p className="mt-3 text-xs text-brand-accent dark:text-brand-accent-light font-medium">
           Selected for letter composition
         </p>
       )}
@@ -322,11 +322,11 @@ function RepLevelSection({
   return (
     <div className="mb-8">
       <div className="flex items-center gap-2 mb-4">
-        <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+        <Users className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+        <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream">
           {getLevelLabel(level)}
         </h3>
-        <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">({reps.length})</span>
+        <span className="text-sm text-brand-dark/50 dark:text-brand-cream/50">({reps.length})</span>
       </div>
       <div className="grid sm:grid-cols-2 gap-4">
         {reps.map((rep) => (
@@ -484,7 +484,7 @@ export default function AdvocacyPage(): React.ReactElement {
       icon={Megaphone}
     >
       {/* Hero gradient banner */}
-      <div className="bg-gradient-to-r from-lsc-orange to-lsc-brown rounded-xl p-8 text-white mb-8 -mt-4">
+      <div className="bg-gradient-to-r from-brand-accent to-brand-surface rounded-xl p-8 text-white mb-8 -mt-4">
         <div className="flex items-start gap-4">
           <Megaphone className="w-10 h-10 flex-shrink-0 mt-0.5 opacity-90" aria-hidden="true" />
           <div>
@@ -499,10 +499,10 @@ export default function AdvocacyPage(): React.ReactElement {
 
       {/* Cross-link to ban tracker */}
       <div className="flex items-center gap-2 -mt-4 mb-2">
-        <BookOpen className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <BookOpen className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
         <Link
           to="/ban-tracker"
-          className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium flex items-center gap-1"
+          className="text-sm text-brand-accent dark:text-brand-accent-light hover:underline font-medium flex items-center gap-1"
         >
           See what books are being banned
           <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -519,7 +519,7 @@ export default function AdvocacyPage(): React.ReactElement {
             <ShieldAlert className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
             <h2
               id="ban-stats-heading"
-              className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="text-xl font-bold text-brand-dark dark:text-brand-cream"
             >
               The Scale of the Problem
             </h2>
@@ -531,10 +531,10 @@ export default function AdvocacyPage(): React.ReactElement {
                   <ShieldAlert className="w-5 h-5" aria-hidden="true" />
                 </div>
               </div>
-              <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+              <div className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-1">
                 {banStats.total_reports.toLocaleString()}
               </div>
-              <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Ban Reports</div>
+              <div className="text-sm text-brand-dark/60 dark:text-brand-cream/60">Ban Reports</div>
             </div>
             <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 text-center">
               <div className="flex justify-center mb-2">
@@ -542,21 +542,21 @@ export default function AdvocacyPage(): React.ReactElement {
                   <BarChart3 className="w-5 h-5" aria-hidden="true" />
                 </div>
               </div>
-              <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+              <div className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-1">
                 {banStats.total_states}
               </div>
-              <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">States Affected</div>
+              <div className="text-sm text-brand-dark/60 dark:text-brand-cream/60">States Affected</div>
             </div>
             <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 text-center">
               <div className="flex justify-center mb-2">
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center bg-brand-accent/10 dark:bg-brand-accent/20 text-brand-accent dark:text-brand-accent-light">
                   <Library className="w-5 h-5" aria-hidden="true" />
                 </div>
               </div>
-              <div className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+              <div className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-1">
                 {banStats.total_catalog_matches}
               </div>
-              <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">In Our Catalog</div>
+              <div className="text-sm text-brand-dark/60 dark:text-brand-cream/60">In Our Catalog</div>
             </div>
           </div>
         </section>
@@ -572,14 +572,14 @@ export default function AdvocacyPage(): React.ReactElement {
               <Flame className="w-5 h-5 text-red-500 dark:text-red-400" aria-hidden="true" />
               <h2
                 id="most-targeted-heading"
-                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+                className="text-xl font-bold text-brand-dark dark:text-brand-cream"
               >
                 Most Targeted Books
               </h2>
             </div>
             <Link
               to="/ban-tracker"
-              className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium flex items-center gap-1"
+              className="text-sm text-brand-accent dark:text-brand-accent-light hover:underline font-medium flex items-center gap-1"
             >
               View full tracker
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -596,10 +596,10 @@ export default function AdvocacyPage(): React.ReactElement {
                     {idx + 1}
                   </span>
                   <div className="min-w-0">
-                    <p className="font-bold text-sm text-lsc-dark dark:text-lsc-cream leading-tight truncate" title={book.title}>
+                    <p className="font-bold text-sm text-brand-dark dark:text-brand-cream leading-tight truncate" title={book.title}>
                       {book.title}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate" title={book.author}>
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-0.5 truncate" title={book.author}>
                       {book.author}
                     </p>
                     <p className="text-xs text-red-600 dark:text-red-400 font-semibold mt-1.5">
@@ -620,17 +620,17 @@ export default function AdvocacyPage(): React.ReactElement {
         <section aria-labelledby="state-bans-heading" className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <BarChart3 className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
               <h2
                 id="state-bans-heading"
-                className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+                className="text-xl font-bold text-brand-dark dark:text-brand-cream"
               >
                 Where to Focus Your Letters
               </h2>
             </div>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5">
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-4">
               States with the most ban activity — your letters matter most here.
             </p>
             <div className="space-y-2.5">
@@ -639,19 +639,19 @@ export default function AdvocacyPage(): React.ReactElement {
                 const pct = Math.round((entry.count / maxCount) * 100)
                 return (
                   <div key={entry.state} className="flex items-center gap-3">
-                    <span className="w-8 text-sm font-bold text-lsc-dark dark:text-lsc-cream text-right flex-shrink-0">
+                    <span className="w-8 text-sm font-bold text-brand-dark dark:text-brand-cream text-right flex-shrink-0">
                       {entry.state}
                     </span>
                     <div className="flex-1 h-5 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-lsc-orange to-red-500 rounded-full transition-all"
+                        className="h-full bg-gradient-to-r from-brand-accent to-red-500 rounded-full transition-all"
                         style={{ width: `${Math.max(pct, 8)}%` }}
                       />
                     </div>
-                    <span className="w-8 text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 text-right flex-shrink-0">
+                    <span className="w-8 text-sm font-semibold text-brand-dark/70 dark:text-brand-cream/70 text-right flex-shrink-0">
                       {entry.count}
                     </span>
-                    <span className="hidden sm:inline text-xs text-lsc-dark/40 dark:text-lsc-cream/40 w-28 truncate">
+                    <span className="hidden sm:inline text-xs text-brand-dark/40 dark:text-brand-cream/40 w-28 truncate">
                       {US_STATE_NAMES[entry.state] ?? entry.state}
                     </span>
                   </div>
@@ -667,10 +667,10 @@ export default function AdvocacyPage(): React.ReactElement {
       ============================================================ */}
       <section aria-labelledby="reps-heading">
         <div className="flex items-center gap-2 mb-4">
-          <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <MapPin className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
           <h2
             id="reps-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="text-xl font-bold text-brand-dark dark:text-brand-cream"
           >
             Find Your Representatives
           </h2>
@@ -681,7 +681,7 @@ export default function AdvocacyPage(): React.ReactElement {
           <form onSubmit={handleLookup} className="flex gap-3 flex-col sm:flex-row">
             <div className="flex-1 relative">
               <MapPin
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/40 dark:text-brand-cream/40"
                 aria-hidden="true"
               />
               <input
@@ -689,7 +689,7 @@ export default function AdvocacyPage(): React.ReactElement {
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder={t('advocacy.enterYourFullStreetAddress')}
-                className="w-full pl-10 pr-4 py-3 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-10 pr-4 py-3 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 aria-label={t('advocacy.streetAddressForRepresentativeLookup')}
                 disabled={isLookingUp}
               />
@@ -697,7 +697,7 @@ export default function AdvocacyPage(): React.ReactElement {
             <button
               type="submit"
               disabled={isLookingUp || !address.trim()}
-              className="px-6 py-3 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center gap-2 justify-center whitespace-nowrap"
+              className="px-6 py-3 bg-brand-accent text-white font-semibold rounded-xl hover:bg-brand-accent/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent dark:focus:ring-offset-earth-800 disabled:opacity-50 flex items-center gap-2 justify-center whitespace-nowrap"
             >
               {isLookingUp ? (
                 <>
@@ -716,7 +716,7 @@ export default function AdvocacyPage(): React.ReactElement {
 
         {/* Results area */}
         {!repResults && !isLookingUp && (
-          <div className="text-center py-10 text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="text-center py-10 text-brand-dark/60 dark:text-brand-cream/60">
             <MapPin className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
             <p>{t('advocacy.enterYourAddressAboveTo')}</p>
           </div>
@@ -757,7 +757,7 @@ export default function AdvocacyPage(): React.ReactElement {
         )}
 
         {hasNoResults && (
-          <div className="text-center py-10 text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="text-center py-10 text-brand-dark/60 dark:text-brand-cream/60">
             <MapPin className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
             <p>{t('advocacy.weCouldnTFindRepresentatives')}</p>
             <p className="text-sm mt-1">{t('advocacy.pleaseTryAMoreComplete')}</p>
@@ -767,14 +767,14 @@ export default function AdvocacyPage(): React.ReactElement {
         {hasResults && (
           <div>
             {selectedRep && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4 flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                 Click a representative to select them for the letter composer below.
               </p>
             )}
             {!selectedRep && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4 flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                 Click a representative card to select them for the letter composer.
               </p>
             )}
@@ -796,10 +796,10 @@ export default function AdvocacyPage(): React.ReactElement {
       ============================================================ */}
       <section aria-labelledby="letter-heading">
         <div className="flex items-center gap-2 mb-4">
-          <FileText className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <FileText className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
           <h2
             id="letter-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="text-xl font-bold text-brand-dark dark:text-brand-cream"
           >
             Write a Letter
           </h2>
@@ -807,13 +807,13 @@ export default function AdvocacyPage(): React.ReactElement {
 
         {/* Template picker */}
         {templatesLoading ? (
-          <div className="flex items-center gap-2 py-6 text-lsc-dark/60 dark:text-lsc-cream/60">
+          <div className="flex items-center gap-2 py-6 text-brand-dark/60 dark:text-brand-cream/60">
             <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
             <span className="text-sm">Loading templates...</span>
           </div>
         ) : templates.length > 0 ? (
           <div className="mb-6">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
               Choose a template to get started:
             </p>
             <div className="flex flex-wrap gap-3">
@@ -824,13 +824,13 @@ export default function AdvocacyPage(): React.ReactElement {
                     setSelectedTemplate(tpl)
                     setTimeout(() => document.getElementById('letter-body')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100)
                   }}
-                  className={`px-4 py-3 rounded-xl border text-left transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+                  className={`px-4 py-3 rounded-xl border text-left transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent ${
                     selectedTemplate?.id === tpl.id
-                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                      ? 'border-brand-accent bg-brand-accent/5 dark:bg-brand-accent/10'
+                      : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-brand-accent/50'
                   }`}
                 >
-                  <p className="font-semibold text-sm text-lsc-dark dark:text-lsc-cream">{tpl.title}</p>
+                  <p className="font-semibold text-sm text-brand-dark dark:text-brand-cream">{tpl.title}</p>
                   <span
                     className={`mt-1 inline-block px-2 py-0.5 text-xs font-medium rounded-full ${getTargetLevelBadge(tpl.target_level)}`}
                   >
@@ -842,7 +842,7 @@ export default function AdvocacyPage(): React.ReactElement {
           </div>
         ) : (
           <div className="mb-6 p-4 bg-earth-50 dark:bg-earth-800/50 rounded-xl border border-earth-200 dark:border-earth-700">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               No letter templates are available yet. You can still compose your own letter using the form below.
             </p>
           </div>
@@ -853,8 +853,8 @@ export default function AdvocacyPage(): React.ReactElement {
           <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
             {/* Recipient line */}
             {selectedRep && (
-              <div className="flex items-center gap-2 mb-4 text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                <Send className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+              <div className="flex items-center gap-2 mb-4 text-sm font-medium text-brand-dark dark:text-brand-cream">
+                <Send className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                 <span>
                   To: {selectedRep.name}, {selectedRep.office}
                 </span>
@@ -864,17 +864,17 @@ export default function AdvocacyPage(): React.ReactElement {
             {/* Subject line */}
             {selectedTemplate && (
               <div className="mb-4">
-                <label className="block text-xs font-semibold uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50 mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wide text-brand-dark/50 dark:text-brand-cream/50 mb-1">
                   Subject
                 </label>
-                <div className="px-4 py-2 bg-earth-50 dark:bg-earth-900/50 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream">
+                <div className="px-4 py-2 bg-earth-50 dark:bg-earth-900/50 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-brand-dark dark:text-brand-cream">
                   {selectedTemplate.subject_line}
                 </div>
               </div>
             )}
 
             {/* Placeholder hint */}
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg px-3 py-2">
+            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mb-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg px-3 py-2">
               Placeholder fields like{' '}
               <code className="font-mono text-amber-700 dark:text-amber-300">{'{your_name}'}</code>,{' '}
               <code className="font-mono text-amber-700 dark:text-amber-300">{'{your_address}'}</code>,{' '}
@@ -885,7 +885,7 @@ export default function AdvocacyPage(): React.ReactElement {
 
             {/* Body textarea */}
             <div className="mb-4">
-              <label htmlFor="letter-body" className="block text-xs font-semibold uppercase tracking-wide text-lsc-dark/50 dark:text-lsc-cream/50 mb-1">
+              <label htmlFor="letter-body" className="block text-xs font-semibold uppercase tracking-wide text-brand-dark/50 dark:text-brand-cream/50 mb-1">
                 Letter Body
               </label>
               <textarea
@@ -893,7 +893,7 @@ export default function AdvocacyPage(): React.ReactElement {
                 value={letterBody}
                 onChange={(e) => setLetterBody(e.target.value)}
                 rows={12}
-                className="w-full px-4 py-3 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y text-sm leading-relaxed"
+                className="w-full px-4 py-3 border border-earth-200 dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream placeholder-earth-400 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-y text-sm leading-relaxed"
                 placeholder={
                   selectedTemplate
                     ? ''
@@ -902,7 +902,7 @@ export default function AdvocacyPage(): React.ReactElement {
               />
             </div>
 
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-4 italic">
+            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 mb-4 italic">
               Customize the letter below to add your personal perspective — personalized letters are more impactful.
             </p>
 
@@ -911,7 +911,7 @@ export default function AdvocacyPage(): React.ReactElement {
               <button
                 onClick={handleCopyLetter}
                 disabled={!letterBody.trim()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent text-white font-semibold rounded-xl hover:bg-brand-accent/90 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
               >
                 <Copy className="w-4 h-4" aria-hidden="true" />
                 Copy to Clipboard
@@ -920,7 +920,7 @@ export default function AdvocacyPage(): React.ReactElement {
               <button
                 onClick={handleEmailLetter}
                 disabled={!letterBody.trim()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 border border-earth-300 dark:border-earth-600 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 border border-earth-300 dark:border-earth-600 text-brand-dark dark:text-brand-cream font-semibold rounded-xl hover:border-brand-accent hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent dark:focus:ring-offset-earth-800 disabled:opacity-50 text-sm"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
                 Open in Email
@@ -935,10 +935,10 @@ export default function AdvocacyPage(): React.ReactElement {
       ============================================================ */}
       <section aria-labelledby="resources-heading">
         <div className="flex items-center gap-2 mb-4">
-          <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <BookOpen className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
           <h2
             id="resources-heading"
-            className="text-xl font-bold text-lsc-dark dark:text-lsc-cream"
+            className="text-xl font-bold text-brand-dark dark:text-brand-cream"
           >
             Advocacy Resources
           </h2>
@@ -951,21 +951,21 @@ export default function AdvocacyPage(): React.ReactElement {
               href={resource.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md hover:border-lsc-orange/50 dark:hover:border-lsc-orange/50 transition-all flex flex-col gap-2"
+              className="group bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-5 hover:shadow-md hover:border-brand-accent/50 dark:hover:border-brand-accent/50 transition-all flex flex-col gap-2"
             >
               <div className="flex items-start justify-between gap-2">
                 <ExternalLink
-                  className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5"
+                  className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors ml-auto">
+                <span className="text-xs text-brand-dark/40 dark:text-brand-cream/40 group-hover:text-brand-accent dark:group-hover:text-brand-accent-light transition-colors ml-auto">
                   Visit →
                 </span>
               </div>
-              <h3 className="font-bold text-lsc-dark dark:text-lsc-cream text-sm leading-snug">
+              <h3 className="font-bold text-brand-dark dark:text-brand-cream text-sm leading-snug">
                 {resource.name}
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 {resource.description}
               </p>
             </a>

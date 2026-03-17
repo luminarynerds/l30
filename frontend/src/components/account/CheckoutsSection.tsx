@@ -50,13 +50,13 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
           My Checkouts
         </h2>
         <button
           onClick={onRefresh}
           disabled={loading}
-          className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-3 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-5 h-5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
           Refresh
@@ -65,13 +65,13 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
         </div>
       ) : checkouts.length === 0 ? (
         <div className="text-center py-12">
           <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 mt-2 max-w-sm mx-auto">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">No active checkouts</p>
+          <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70 mt-2 max-w-sm mx-auto">
             When you check out items, due dates appear here. Most items can be renewed up to 2 times if no one else is waiting.
           </p>
         </div>
@@ -88,16 +88,16 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream text-lg">
                     {checkout.item_title}
                   </h3>
                   {checkout.item_author && (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">
+                    <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mt-1">
                       by {checkout.item_author}
                     </p>
                   )}
                   <div className="flex items-center gap-4 mt-3 text-sm">
-                    <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <div className="flex items-center gap-1 text-brand-dark/70 dark:text-brand-cream/70">
                       <Calendar className="w-4 h-4" />
                       <span>Checked out: {formatDate(checkout.checked_out_at)}</span>
                     </div>
@@ -105,7 +105,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
                       className={`flex items-center gap-1 ${
                         isOverdue(checkout.due_date)
                           ? 'text-red-600 font-semibold'
-                          : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                          : 'text-brand-dark/70 dark:text-brand-cream/70'
                       }`}
                     >
                       <Clock className="w-4 h-4" />
@@ -123,7 +123,7 @@ export const CheckoutsSection: React.FC<CheckoutsSectionProps> = ({
                 <button
                   onClick={() => onRenew(checkout.id)}
                   disabled={renewingId === checkout.id}
-                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
+                  className="ml-4 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {renewingId === checkout.id ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

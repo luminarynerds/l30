@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { CreditCard, CheckCircle, AlertCircle, Clock, ArrowRight, User, Mail, Phone, MapPin, Calendar, IdCard } from 'lucide-react'
 import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 
 const US_STATES = [
   { value: 'AL', label: 'Alabama' }, { value: 'AK', label: 'Alaska' }, { value: 'AZ', label: 'Arizona' },
@@ -36,7 +37,7 @@ function StatusBadge({ status }: { status: string }) {
   const { t } = useTranslation()
   const styles = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   }
@@ -155,14 +156,14 @@ export default function CardApplicationPage(): React.ReactElement {
       {/* Header */}
       <section className="text-center py-6">
         <div className="flex items-center justify-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
-            <CreditCard aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="w-12 h-12 rounded-xl bg-brand-cream dark:bg-earth-800/30 flex items-center justify-center">
+            <CreditCard aria-hidden="true" className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
           </div>
-          <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-3xl md:text-4xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Library Card Application
           </h1>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 max-w-2xl mx-auto">
           Apply for a free library card and unlock access to our entire collection, digital resources, and programs.
         </p>
       </section>
@@ -171,11 +172,11 @@ export default function CardApplicationPage(): React.ReactElement {
       <section className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-full bg-earth-100 dark:bg-earth-800/50 flex items-center justify-center flex-shrink-0">
-            <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <Clock aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           </div>
           <div>
-            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Application Review Process</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <h2 className="font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Application Review Process</h2>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               Applications are reviewed by our staff within 1-2 business days. Once approved, you will receive your library card number via email and can pick up your physical card at any branch.
             </p>
           </div>
@@ -185,24 +186,24 @@ export default function CardApplicationPage(): React.ReactElement {
       {/* Cross-link: account login/register */}
       <div className="bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-sm text-earth-600 dark:text-earth-300">
         Already have an account?{' '}
-        <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+        <Link to="/login" className="text-brand-accent hover:text-brand-accent/80 font-medium underline">
           Sign in
         </Link>
         {' | '}
         Need to create an account first?{' '}
-        <Link to="/register" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+        <Link to="/register" className="text-brand-accent hover:text-brand-accent/80 font-medium underline">
           Register
         </Link>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-lsc-border dark:border-earth-700">
+      <div className="flex border-b border-brand-border dark:border-earth-700">
         <button
           onClick={() => setActiveTab('apply')}
           className={`px-6 py-3 font-medium text-sm transition-colors ${
             activeTab === 'apply'
-              ? 'border-b-2 border-lsc-orange text-lsc-orange'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'border-b-2 border-brand-accent text-brand-accent'
+              : 'text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           }`}
         >
           Apply for a Card
@@ -211,8 +212,8 @@ export default function CardApplicationPage(): React.ReactElement {
           onClick={() => setActiveTab('check')}
           className={`px-6 py-3 font-medium text-sm transition-colors ${
             activeTab === 'check'
-              ? 'border-b-2 border-lsc-orange text-lsc-orange'
-              : 'text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'border-b-2 border-brand-accent text-brand-accent'
+              : 'text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           }`}
         >
           Check Application Status
@@ -227,13 +228,13 @@ export default function CardApplicationPage(): React.ReactElement {
               <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-800/50 flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
-              <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
                 Application Submitted!
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
                 Thank you, {submittedApplication.first_name}! Your library card application has been received. We will review it and notify you at <strong>{submittedApplication.email}</strong> within 1-2 business days.
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-6">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-6">
                 Application ID: #{submittedApplication.id}
               </p>
               <button
@@ -241,26 +242,26 @@ export default function CardApplicationPage(): React.ReactElement {
                   setSubmitStatus('idle')
                   setSubmittedApplication(null)
                 }}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white font-medium rounded-xl transition-colors"
               >
                 Submit Another Application
               </button>
             </section>
           ) : (
-            <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-              <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
+            <section className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+              <h2 className="font-serif font-bold text-xl text-brand-dark dark:text-brand-cream mb-6">
                 Application Form
               </h2>
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Personal Information */}
                 <div>
-                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-brand-dark dark:text-brand-cream mb-4">
                     <User className="w-5 h-5" />
                     Personal Information
                   </h3>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="first_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="first_name" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                         First Name <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -270,12 +271,12 @@ export default function CardApplicationPage(): React.ReactElement {
                         required
                         value={formData.first_name}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                         placeholder="Mei"
                       />
                     </div>
                     <div>
-                      <label htmlFor="last_name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="last_name" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                         Last Name <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -285,7 +286,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         required
                         value={formData.last_name}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                         placeholder="Chen"
                       />
                     </div>
@@ -294,13 +295,13 @@ export default function CardApplicationPage(): React.ReactElement {
 
                 {/* Contact Information */}
                 <div>
-                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-brand-dark dark:text-brand-cream mb-4">
                     <Mail className="w-5 h-5" />
                     Contact Information
                   </h3>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="email" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                         Email <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -310,12 +311,12 @@ export default function CardApplicationPage(): React.ReactElement {
                         required
                         value={formData.email}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                         placeholder="mei.chen@email.com"
                       />
                     </div>
                     <div>
-                      <label htmlFor="phone" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="phone" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                         Phone
                       </label>
                       <input
@@ -324,12 +325,12 @@ export default function CardApplicationPage(): React.ReactElement {
                         name="phone"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                        placeholder="(555) 867-5309"
+                        className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                        placeholder={libraryConfig.phone}
                       />
                     </div>
                     <div>
-                      <label htmlFor="date_of_birth" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="date_of_birth" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                         Date of Birth
                       </label>
                       <input
@@ -338,7 +339,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         name="date_of_birth"
                         value={formData.date_of_birth}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -346,13 +347,13 @@ export default function CardApplicationPage(): React.ReactElement {
 
                 {/* Address */}
                 <div>
-                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-brand-dark dark:text-brand-cream mb-4">
                     <MapPin className="w-5 h-5" />
                     Address
                   </h3>
                   <div className="space-y-4">
                     <div>
-                      <label htmlFor="address_line1" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="address_line1" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                         Street Address <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -362,12 +363,12 @@ export default function CardApplicationPage(): React.ReactElement {
                         required
                         value={formData.address_line1}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                         placeholder="123 Main Street"
                       />
                     </div>
                     <div>
-                      <label htmlFor="address_line2" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="address_line2" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                         Apt, Suite, Unit (Optional)
                       </label>
                       <input
@@ -376,13 +377,13 @@ export default function CardApplicationPage(): React.ReactElement {
                         name="address_line2"
                         value={formData.address_line2}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                         placeholder="Apt 4B"
                       />
                     </div>
                     <div className="grid md:grid-cols-3 gap-4">
                       <div>
-                        <label htmlFor="city" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        <label htmlFor="city" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                           City <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -392,12 +393,12 @@ export default function CardApplicationPage(): React.ReactElement {
                           required
                           value={formData.city}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
-                          placeholder="Little Schitt Creek"
+                          className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                          placeholder={libraryConfig.city}
                         />
                       </div>
                       <div>
-                        <label htmlFor="state" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        <label htmlFor="state" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                           State <span className="text-red-500">*</span>
                         </label>
                         <select
@@ -406,7 +407,7 @@ export default function CardApplicationPage(): React.ReactElement {
                           required
                           value={formData.state}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                          className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                         >
                           <option value="">Select...</option>
                           {US_STATES.map((s) => (
@@ -415,7 +416,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         </select>
                       </div>
                       <div>
-                        <label htmlFor="zip_code" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                        <label htmlFor="zip_code" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                           ZIP Code <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -425,7 +426,7 @@ export default function CardApplicationPage(): React.ReactElement {
                           required
                           value={formData.zip_code}
                           onChange={handleInputChange}
-                          className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                          className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                           placeholder="12345"
                         />
                       </div>
@@ -435,16 +436,16 @@ export default function CardApplicationPage(): React.ReactElement {
 
                 {/* ID Verification (Optional) */}
                 <div>
-                  <h3 className="flex items-center gap-2 text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                  <h3 className="flex items-center gap-2 text-lg font-medium text-brand-dark dark:text-brand-cream mb-4">
                     <IdCard className="w-5 h-5" />
                     ID Verification (Optional)
                   </h3>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+                  <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-4">
                     Providing ID information can speed up your application review.
                   </p>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="id_type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="id_type" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                         ID Type
                       </label>
                       <select
@@ -452,7 +453,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         name="id_type"
                         value={formData.id_type}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                       >
                         <option value="">Select...</option>
                         {ID_TYPES.map((t) => (
@@ -461,7 +462,7 @@ export default function CardApplicationPage(): React.ReactElement {
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="id_number_last4" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="id_number_last4" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                         Last 4 Digits of ID
                       </label>
                       <input
@@ -471,7 +472,7 @@ export default function CardApplicationPage(): React.ReactElement {
                         maxLength={4}
                         value={formData.id_number_last4}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                        className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                         placeholder="1234"
                       />
                     </div>
@@ -490,7 +491,7 @@ export default function CardApplicationPage(): React.ReactElement {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white font-medium rounded-xl transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white font-medium rounded-xl transition-colors"
                 >
                   {isSubmitting ? (
                     <>
@@ -512,13 +513,13 @@ export default function CardApplicationPage(): React.ReactElement {
 
       {/* Check Status Tab */}
       {activeTab === 'check' && (
-        <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
+        <section className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <h2 className="font-serif font-bold text-xl text-brand-dark dark:text-brand-cream mb-6">
             Check Your Application Status
           </h2>
           <form onSubmit={handleCheckStatus} className="space-y-6">
             <div>
-              <label htmlFor="check_email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+              <label htmlFor="check_email" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                 Email Address
               </label>
               <input
@@ -527,7 +528,7 @@ export default function CardApplicationPage(): React.ReactElement {
                 value={checkEmail}
                 onChange={(e) => setCheckEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 placeholder={t('cardApplication.enterTheEmailUsedIn')}
               />
             </div>
@@ -542,7 +543,7 @@ export default function CardApplicationPage(): React.ReactElement {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white font-medium rounded-xl transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white font-medium rounded-xl transition-colors"
             >
               {isSubmitting ? (
                 <>
@@ -557,36 +558,36 @@ export default function CardApplicationPage(): React.ReactElement {
 
           {/* Application Status Result */}
           {checkedApplication && (
-            <div className="mt-8 p-6 bg-lsc-cream dark:bg-lsc-brown rounded-xl">
+            <div className="mt-8 p-6 bg-brand-cream dark:bg-brand-surface rounded-xl">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+                <h3 className="font-serif font-bold text-lg text-brand-dark dark:text-brand-cream">
                   Application #{checkedApplication.id}
                 </h3>
                 <StatusBadge status={checkedApplication.status} />
               </div>
               <dl className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Applicant</dt>
-                  <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{checkedApplication.full_name}</dd>
+                  <dt className="text-brand-dark/60 dark:text-brand-cream/70">Applicant</dt>
+                  <dd className="text-brand-dark dark:text-brand-cream font-medium">{checkedApplication.full_name}</dd>
                 </div>
                 <div>
-                  <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Submitted</dt>
-                  <dd className="text-lsc-dark dark:text-lsc-cream font-medium">
+                  <dt className="text-brand-dark/60 dark:text-brand-cream/70">Submitted</dt>
+                  <dd className="text-brand-dark dark:text-brand-cream font-medium">
                     {new Date(checkedApplication.submitted_at).toLocaleDateString()}
                   </dd>
                 </div>
                 {checkedApplication.reviewed_at && (
                   <>
                     <div>
-                      <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Reviewed</dt>
-                      <dd className="text-lsc-dark dark:text-lsc-cream font-medium">
+                      <dt className="text-brand-dark/60 dark:text-brand-cream/70">Reviewed</dt>
+                      <dd className="text-brand-dark dark:text-brand-cream font-medium">
                         {new Date(checkedApplication.reviewed_at).toLocaleDateString()}
                       </dd>
                     </div>
                     {checkedApplication.reviewed_by_name && (
                       <div>
-                        <dt className="text-lsc-dark/60 dark:text-lsc-cream/70">Reviewed By</dt>
-                        <dd className="text-lsc-dark dark:text-lsc-cream font-medium">{checkedApplication.reviewed_by_name}</dd>
+                        <dt className="text-brand-dark/60 dark:text-brand-cream/70">Reviewed By</dt>
+                        <dd className="text-brand-dark dark:text-brand-cream font-medium">{checkedApplication.reviewed_by_name}</dd>
                       </div>
                     )}
                   </>
@@ -616,9 +617,9 @@ export default function CardApplicationPage(): React.ReactElement {
 
       {/* Already have an account? */}
       <section className="text-center py-4">
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-brand-dark/60 dark:text-brand-cream/70">
           Already have an account?{' '}
-          <Link to="/login" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline decoration-lsc-orange/30 hover:decoration-lsc-orange transition-colors">
+          <Link to="/login" className="text-brand-accent hover:text-brand-accent/80 font-medium underline decoration-brand-accent/30 hover:decoration-brand-accent transition-colors">
             Sign in here
           </Link>
         </p>

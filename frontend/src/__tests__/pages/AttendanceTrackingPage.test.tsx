@@ -263,7 +263,7 @@ describe('AttendanceTrackingPage', () => {
 
       // Dashboard tab should be active (blue)
       const dashboardTab = screen.getByText('Dashboard')
-      expect(dashboardTab.closest('button')).toHaveClass('border-lsc-orange')
+      expect(dashboardTab.closest('button')).toHaveClass('border-brand-accent')
     })
   })
 

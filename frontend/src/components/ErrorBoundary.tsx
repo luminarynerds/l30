@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { Component, ReactNode } from 'react'
+import { libraryConfig } from '../config/library'
 import { RefreshCw, Home, Info, Shield, BookOpen } from 'lucide-react'
 
 interface Props {
@@ -23,17 +24,17 @@ interface State {
 // so we can't use useTranslation(). Use plain English strings instead.
 function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Error | null; onReset: () => void; onRefresh: () => void }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-8 max-w-2xl w-full">
+    <div className="min-h-screen flex items-center justify-center bg-brand-cream dark:bg-brand-dark p-4">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg p-8 max-w-2xl w-full">
         {/* Icon and Title */}
         <div className="text-center mb-6">
           <div className="mb-4 flex justify-center">
-            <BookOpen className="w-16 h-16 text-lsc-orange" aria-hidden="true" />
+            <BookOpen className="w-16 h-16 text-brand-accent" aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
+          <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-3">
             Something unexpected happened
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 text-lg">
             Don't worry - this happens sometimes, and we're here to help you get back on track.
           </p>
         </div>
@@ -52,12 +53,12 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
         </div>
 
         {/* Recovery Steps */}
-        <div className="bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl p-5 mb-6">
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
+        <div className="bg-brand-cream dark:bg-brand-dark/50 rounded-xl p-5 mb-6">
+          <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
             <Info className="w-5 h-5" aria-hidden="true" />
             Here's what you can try:
           </h2>
-          <ol className="space-y-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80 list-decimal list-inside">
+          <ol className="space-y-2 text-sm text-brand-dark/80 dark:text-brand-cream/80 list-decimal list-inside">
             <li className="pl-2">
               <strong>Try again</strong> - Click the "Try Again" button below. This often fixes temporary glitches.
             </li>
@@ -73,10 +74,10 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
             <li className="pl-2">
               <strong>Contact us</strong> - If the problem continues, please email{' '}
               <a
-                href="mailto:howdy@littleschitt.com"
-                className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                href={`mailto:${libraryConfig.email}`}
+                className="text-brand-accent dark:text-brand-accent-light hover:underline font-medium"
               >
-                howdy@littleschitt.com
+                {libraryConfig.email}
               </a>
             </li>
           </ol>
@@ -85,7 +86,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
         {/* Common Causes */}
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4 mb-6">
           <h2 className="font-semibold text-earth-900 dark:text-earth-200 mb-2">Common causes:</h2>
-          <ul className="text-sm text-earth-800 dark:text-lsc-orange-light/80 space-y-1 list-disc list-inside">
+          <ul className="text-sm text-earth-800 dark:text-brand-accent-light/80 space-y-1 list-disc list-inside">
             <li>Your internet connection was interrupted</li>
             <li>The page took too long to load</li>
             <li>Your browser needs to be updated</li>
@@ -95,8 +96,8 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
 
         {/* Error Details (Expandable) */}
         {error && (
-          <details className="mb-6 p-4 bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl text-sm">
-            <summary className="cursor-pointer text-lsc-dark/70 dark:text-lsc-cream/70 font-medium hover:text-lsc-orange dark:hover:text-lsc-orange">
+          <details className="mb-6 p-4 bg-brand-cream dark:bg-brand-dark/50 rounded-xl text-sm">
+            <summary className="cursor-pointer text-brand-dark/70 dark:text-brand-cream/70 font-medium hover:text-brand-accent dark:hover:text-brand-accent">
               Technical details (for advanced users)
             </summary>
             <pre className="mt-3 text-red-600 dark:text-red-400 whitespace-pre-wrap break-words p-3 bg-white dark:bg-earth-900 rounded border border-red-200 dark:border-red-800">
@@ -109,7 +110,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={onReset}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
             aria-label="Try again to recover from the error"
           >
             <RefreshCw className="w-5 h-5" aria-hidden="true" />
@@ -125,7 +126,7 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           </button>
           <button
             onClick={() => { window.location.href = '/' }}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-lsc-brown text-lsc-brown dark:text-lsc-orange-light dark:border-lsc-orange-light hover:bg-lsc-brown/5 dark:hover:bg-lsc-orange/10 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-brown"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-brand-surface text-brand-surface dark:text-brand-accent-light dark:border-brand-accent-light hover:bg-brand-surface/5 dark:hover:bg-brand-accent/10 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-surface"
             aria-label="Return to home page"
           >
             <Home className="w-5 h-5" aria-hidden="true" />

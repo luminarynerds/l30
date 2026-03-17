@@ -186,20 +186,20 @@ function WhosGoing({ count }: { count: number }) {
           {Array.from({ length: displayCount }).map((_, i) => (
             <div
               key={i}
-              className={`w-8 h-8 rounded-full ${avatarColors[i % avatarColors.length]} border-2 border-lsc-cream dark:border-lsc-dark flex items-center justify-center`}
+              className={`w-8 h-8 rounded-full ${avatarColors[i % avatarColors.length]} border-2 border-brand-cream dark:border-brand-dark flex items-center justify-center`}
             >
               <Users className="w-4 h-4 text-white" />
             </div>
           ))}
           {remaining > 0 && (
-            <div className="w-8 h-8 rounded-full bg-lsc-dark dark:bg-lsc-cream border-2 border-lsc-cream dark:border-lsc-dark flex items-center justify-center">
-              <span className="text-xs font-medium text-lsc-cream dark:text-lsc-dark">+{remaining}</span>
+            <div className="w-8 h-8 rounded-full bg-brand-dark dark:bg-brand-cream border-2 border-brand-cream dark:border-brand-dark flex items-center justify-center">
+              <span className="text-xs font-medium text-brand-cream dark:text-brand-dark">+{remaining}</span>
             </div>
           )}
         </div>
       )}
       {/* Message */}
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
         {getWhosGoingMessage(count, t)}
       </p>
     </div>
@@ -226,7 +226,7 @@ function StarRating({ rating, reviewCount }: { rating: number | null; reviewCoun
           />
         ))}
       </div>
-      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
         {rating.toFixed(1)} ({t('events.rating.reviewCount', { count: reviewCount })})
       </span>
     </div>
@@ -250,15 +250,15 @@ function RelatedEventsSection({
 
   if (isLoading) {
     return (
-      <div className="border-t border-lsc-border dark:border-earth-700 pt-6" role="status" aria-live="polite" aria-label={t('events.detail.loadingRelatedEvents')}>
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('events.detail.youMayAlsoLike')}</h3>
+      <div className="border-t border-brand-border dark:border-earth-700 pt-6" role="status" aria-live="polite" aria-label={t('events.detail.loadingRelatedEvents')}>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">{t('events.detail.youMayAlsoLike')}</h3>
         <div className="space-y-3" aria-hidden="true">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="motion-safe:animate-pulse motion-reduce:animate-none flex gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl">
-              <div className="w-12 h-12 bg-lsc-border dark:bg-earth-700 rounded-lg" />
+            <div key={i} className="motion-safe:animate-pulse motion-reduce:animate-none flex gap-3 p-3 bg-brand-cream/50 dark:bg-earth-800/50 rounded-xl">
+              <div className="w-12 h-12 bg-brand-border dark:bg-earth-700 rounded-lg" />
               <div className="flex-1 space-y-2">
-                <div className="h-4 bg-lsc-border dark:bg-earth-700 rounded w-3/4" />
-                <div className="h-3 bg-lsc-border dark:bg-earth-700 rounded w-1/2" />
+                <div className="h-4 bg-brand-border dark:bg-earth-700 rounded w-3/4" />
+                <div className="h-3 bg-brand-border dark:bg-earth-700 rounded w-1/2" />
               </div>
             </div>
           ))}
@@ -275,16 +275,16 @@ function RelatedEventsSection({
   }
 
   return (
-    <section className="border-t border-lsc-border dark:border-earth-700 pt-6" aria-label="Related Events">
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        <Star className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+    <section className="border-t border-brand-border dark:border-earth-700 pt-6" aria-label="Related Events">
+      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+        <Star className="w-5 h-5 text-brand-accent" aria-hidden="true" />
         {t('events.detail.youMayAlsoLike')}
       </h3>
       <div className="space-y-3">
         {data.items.map((relatedEvent) => (
           <div
             key={relatedEvent.id}
-            className="flex items-center gap-3 p-3 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl hover:bg-lsc-cream dark:hover:bg-earth-800 cursor-pointer transition-colors group"
+            className="flex items-center gap-3 p-3 bg-brand-cream/50 dark:bg-earth-800/50 rounded-xl hover:bg-brand-cream dark:hover:bg-earth-800 cursor-pointer transition-colors group"
             onClick={() => onEventClick(relatedEvent)}
             tabIndex={0}
             onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(relatedEvent); } }}
@@ -292,21 +292,21 @@ function RelatedEventsSection({
             aria-label={t('events.detail.relatedEventLabel', { title: relatedEvent.title })}
           >
             {/* Date badge */}
-            <div className="w-12 h-12 flex-shrink-0 bg-lsc-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
-              <span className="text-[10px] text-lsc-orange dark:text-lsc-orange-light font-medium leading-none">
+            <div className="w-12 h-12 flex-shrink-0 bg-brand-white dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
+              <span className="text-[10px] text-brand-accent dark:text-brand-accent-light font-medium leading-none">
                 {new Date(relatedEvent.start_time).toLocaleDateString('en-US', { month: 'short' })}
               </span>
-              <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream leading-none">
+              <span className="text-lg font-bold text-brand-dark dark:text-brand-cream leading-none">
                 {new Date(relatedEvent.start_time).getDate()}
               </span>
             </div>
 
             {/* Event info */}
             <div className="flex-1 min-w-0">
-              <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">
+              <h4 className="font-medium text-sm text-brand-dark dark:text-brand-cream line-clamp-1 group-hover:text-brand-accent dark:group-hover:text-brand-accent-light transition-colors">
                 {relatedEvent.title}
               </h4>
-              <div className="flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-2 text-xs text-brand-dark/70 dark:text-brand-cream/70">
                 <span className="flex items-center gap-1">
                   <Clock aria-hidden="true" className="w-3 h-3" />
                   {formatRelatedTime(relatedEvent.start_time)}
@@ -320,7 +320,7 @@ function RelatedEventsSection({
             </div>
 
             {/* Arrow indicator */}
-            <ArrowRight className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70 group-hover:text-brand-accent dark:group-hover:text-brand-accent-light transition-colors" aria-hidden="true" />
           </div>
         ))}
       </div>
@@ -422,7 +422,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         onClick={handleBackdropClick}
       >
-        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="bg-brand-cream dark:bg-brand-dark rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
           {/* Event Image Banner */}
           {event.image_url && !imageError ? (
             <div className="relative h-48 sm:h-64 rounded-t-2xl overflow-hidden">
@@ -462,17 +462,17 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {event.category && (
-                    <span className="text-xs px-3 py-1 rounded-full font-medium bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm">
+                    <span className="text-xs px-3 py-1 rounded-full font-medium bg-white/90 dark:bg-earth-800/70 text-brand-dark dark:text-brand-cream backdrop-blur-sm">
                       {getCategoryDisplayName(event.category)}
                     </span>
                   )}
                   {event.audience && (
-                    <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full backdrop-blur-sm font-medium">
+                    <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-brand-dark dark:text-brand-cream rounded-full backdrop-blur-sm font-medium">
                       {event.audience}
                     </span>
                   )}
                   {isPastEvent && (
-                    <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full backdrop-blur-sm font-medium">
+                    <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-brand-dark dark:text-brand-cream rounded-full backdrop-blur-sm font-medium">
                       {t('events.pastEvent')}
                     </span>
                   )}
@@ -480,7 +480,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream backdrop-blur-sm font-medium"
+                      className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-white/90 dark:bg-earth-800/70 text-brand-dark dark:text-brand-cream backdrop-blur-sm font-medium"
                     >
                       <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                       {tag}
@@ -512,17 +512,17 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {event.category && (
-                      <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
+                      <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-brand-dark dark:text-brand-cream rounded-full font-medium">
                         {getCategoryDisplayName(event.category)}
                       </span>
                     )}
                     {event.audience && (
-                      <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
+                      <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-brand-dark dark:text-brand-cream rounded-full font-medium">
                         {event.audience}
                       </span>
                     )}
                     {isPastEvent && (
-                      <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream rounded-full font-medium">
+                      <span className="text-xs px-3 py-1 bg-white/90 dark:bg-earth-800/70 text-brand-dark dark:text-brand-cream rounded-full font-medium">
                         {t('events.pastEvent')}
                       </span>
                     )}
@@ -530,7 +530,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                     {event.tags && event.tags.length > 0 && event.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-white/90 dark:bg-earth-800/70 text-lsc-dark dark:text-lsc-cream font-medium"
+                        className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full bg-white/90 dark:bg-earth-800/70 text-brand-dark dark:text-brand-cream font-medium"
                       >
                         <Tag className="w-2.5 h-2.5" aria-hidden="true" />
                         {tag}
@@ -558,7 +558,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
 
             {/* Who's Going section for upcoming events */}
             {!isPastEvent && event.registration_count > 0 && (
-              <div className="p-4 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl">
+              <div className="p-4 bg-brand-cream/50 dark:bg-earth-800/50 rounded-xl">
                 <WhosGoing count={event.registration_count} />
               </div>
             )}
@@ -599,12 +599,12 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
             {/* Date & Time */}
             <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <Calendar className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" aria-hidden="true" />
+                <Calendar className="w-5 h-5 text-brand-accent dark:text-brand-accent-light mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <p className="font-semibold text-brand-dark dark:text-brand-cream">
                     {formatDate(event.start_time)}
                   </p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     {formatTime(event.start_time)}
                     {event.end_time && ` - ${formatTime(event.end_time)}`}
                   </p>
@@ -614,12 +614,12 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               {/* Location */}
               {event.location && (
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" aria-hidden="true" />
+                  <MapPin className="w-5 h-5 text-brand-accent dark:text-brand-accent-light mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.location')}</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{event.location}</p>
+                    <p className="font-semibold text-brand-dark dark:text-brand-cream">{t('events.detail.location')}</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{event.location}</p>
                     {event.is_virtual && (
-                      <span className="inline-block mt-1 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded">
+                      <span className="inline-block mt-1 text-xs px-2 py-1 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded">
                         {t('events.detail.virtualEvent')}
                       </span>
                     )}
@@ -630,9 +630,9 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               {/* Capacity */}
               {event.max_attendees !== null && (
                 <div className="flex items-start gap-3">
-                  <Users className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" aria-hidden="true" />
+                  <Users className="w-5 h-5 text-brand-accent dark:text-brand-accent-light mt-0.5" aria-hidden="true" />
                   <div>
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('events.detail.capacity')}</p>
+                    <p className="font-semibold text-brand-dark dark:text-brand-cream">{t('events.detail.capacity')}</p>
                     <p className={`text-sm ${
                       !isPastEvent && (capacityInfo.level === 'critical' || capacityInfo.level === 'urgent')
                         ? capacityInfo.level === 'critical'
@@ -640,7 +640,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                           : 'text-orange-600 dark:text-orange-400 font-medium'
                         : capacityInfo.level === 'full'
                         ? 'text-earth-600 dark:text-earth-300 font-medium'
-                        : 'text-lsc-dark/70 dark:text-lsc-cream/80'
+                        : 'text-brand-dark/70 dark:text-brand-cream/80'
                     }`}>
                       {spotsInfo}
                     </p>
@@ -651,9 +651,9 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
 
             {/* Description */}
             {event.description && (
-              <div className="border-t border-lsc-border dark:border-earth-700 pt-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('events.detail.aboutThisEvent')}</h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 whitespace-pre-wrap">
+              <div className="border-t border-brand-border dark:border-earth-700 pt-6">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">{t('events.detail.aboutThisEvent')}</h3>
+                <p className="text-brand-dark/70 dark:text-brand-cream/80 whitespace-pre-wrap">
                   {event.description}
                 </p>
               </div>
@@ -668,15 +668,15 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
             )}
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap gap-3 border-t border-lsc-border dark:border-earth-700 pt-6">
+            <div className="flex flex-wrap gap-3 border-t border-brand-border dark:border-earth-700 pt-6">
               {canRegister && !isPastEvent && (
                 <button
                   onClick={() => onRegister(event)}
                   aria-label={isFull ? t('events.detail.joinEventWaitlist') : t('events.detail.registerForThisEvent')}
                   className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-colors ${
                     isFull
-                      ? 'bg-lsc-cream hover:bg-lsc-cream/90 dark:bg-lsc-dark/30 dark:hover:bg-lsc-dark/50 text-lsc-orange dark:text-lsc-orange-light border-2 border-lsc-orange'
-                      : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                      ? 'bg-brand-cream hover:bg-brand-cream/90 dark:bg-brand-dark/30 dark:hover:bg-brand-dark/50 text-brand-accent dark:text-brand-accent-light border-2 border-brand-accent'
+                      : 'bg-brand-accent hover:bg-brand-accent/90 text-white'
                   }`}
                 >
                   <UserPlus className="w-5 h-5" aria-hidden="true" />
@@ -689,7 +689,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                   <button
                     ref={calendarButtonRef}
                     onClick={() => setShowCalendarMenu(!showCalendarMenu)}
-                    className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-lsc-cream hover:bg-lsc-border dark:bg-lsc-brown dark:hover:bg-lsc-brown/90 text-lsc-dark dark:text-lsc-cream transition-colors"
+                    className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-brand-cream hover:bg-brand-border dark:bg-brand-surface dark:hover:bg-brand-surface/90 text-brand-dark dark:text-brand-cream transition-colors"
                     aria-expanded={showCalendarMenu}
                     aria-haspopup="menu"
                     aria-label={t('events.detail.addToCalendarAriaLabel')}
@@ -708,14 +708,14 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                       />
                       <div
                         ref={calendarMenuRef}
-                        className="absolute left-0 bottom-full mb-2 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-lsc-border dark:border-earth-700 p-1 z-20 min-w-[200px]"
+                        className="absolute left-0 bottom-full mb-2 bg-white dark:bg-earth-800 rounded-xl shadow-lg border border-brand-border dark:border-earth-700 p-1 z-20 min-w-[200px]"
                         role="menu"
                         aria-label={t('events.agenda.calendarOptions')}
                         onKeyDown={handleCalendarMenuKeyDown}
                       >
                         <button
                           onClick={() => handleAddToCalendar('google')}
-                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+                          className="w-full text-left px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-brand-accent/10"
                           role="menuitem"
                           tabIndex={-1}
                           aria-label={t('events.detail.addToGoogleCalendar')}
@@ -725,7 +725,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                         </button>
                         <button
                           onClick={() => handleAddToCalendar('outlook')}
-                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+                          className="w-full text-left px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-brand-accent/10"
                           role="menuitem"
                           tabIndex={-1}
                           aria-label={t('events.detail.addToOutlookCalendar')}
@@ -735,7 +735,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                         </button>
                         <button
                           onClick={() => handleAddToCalendar('ical')}
-                          className="w-full text-left px-3 py-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+                          className="w-full text-left px-3 py-2 text-sm text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:bg-brand-accent/10"
                           role="menuitem"
                           tabIndex={-1}
                           aria-label={t('events.detail.downloadICalFile')}
@@ -753,7 +753,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               {isPastEvent && (
                 <button
                   onClick={() => setShowReviewForm(true)}
-                  className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-lsc-orange hover:bg-lsc-orange/90 text-white transition-colors"
+                  className="flex items-center gap-2 px-6 py-3 rounded-xl font-medium bg-brand-accent hover:bg-brand-accent/90 text-white transition-colors"
                   aria-label={t('events.detail.leaveReviewForEvent')}
                 >
                   <MessageSquare className="w-5 h-5" aria-hidden="true" />

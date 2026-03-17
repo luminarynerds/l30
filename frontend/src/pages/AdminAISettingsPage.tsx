@@ -155,7 +155,7 @@ const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
 function SectionCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   const { t } = useTranslation()
   return (
-    <div className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 ${className}`}>
+    <div className={`bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6 ${className}`}>
       {children}
     </div>
   );
@@ -163,7 +163,7 @@ function SectionCard({ children, className = "" }: { children: React.ReactNode; 
 
 function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+    <label htmlFor={htmlFor} className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">
       {children}
     </label>
   );
@@ -176,7 +176,7 @@ function InputField({ value, onChange, type = "text", placeholder, className = "
       value={value}
       onChange={onChange}
       placeholder={placeholder}
-      className={`w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 ${className}`}
+      className={`w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-100 ${className}`}
       {...rest}
     />
   );
@@ -189,7 +189,7 @@ function TextArea({ value, onChange, rows = 3, placeholder, className = "" }: { 
       onChange={onChange}
       rows={rows}
       placeholder={placeholder}
-      className={`w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100 ${className}`}
+      className={`w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-100 ${className}`}
     />
   );
 }
@@ -199,7 +199,7 @@ function PrimaryButton({ children, onClick, disabled, className = "" }: { childr
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2 ${className}`}
+      className={`px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 disabled:opacity-50 flex items-center gap-2 ${className}`}
     >
       {children}
     </button>
@@ -211,7 +211,7 @@ function SecondaryButton({ children, onClick, disabled, className = "" }: { chil
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`px-4 py-2 bg-lsc-brown text-white rounded-xl hover:bg-lsc-brown/90 disabled:opacity-50 flex items-center gap-2 ${className}`}
+      className={`px-4 py-2 bg-brand-surface text-white rounded-xl hover:bg-brand-surface/90 disabled:opacity-50 flex items-center gap-2 ${className}`}
     >
       {children}
     </button>
@@ -232,10 +232,10 @@ function DangerButton({ children, onClick, disabled }: { children: React.ReactNo
 
 function StatCard({ value, label, color }: { value: string | number; label: string; color: string }) {
   const colorClasses: Record<string, string> = {
-    default: "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream",
+    default: "bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream",
     green: "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300",
     red: "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300",
-    blue: "bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light",
+    blue: "bg-earth-50 dark:bg-earth-800/20 text-brand-accent dark:text-brand-accent-light",
     orange: "bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300",
   };
   return (
@@ -550,8 +550,8 @@ export default function AdminAISettingsPage() {
     <div className="space-y-6">
       <SectionCard>
         <div className="flex items-center gap-3 mb-4">
-          <Cpu className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Ollama Server Status</h3>
+          <Cpu className="h-5 w-5 text-brand-dark/70 dark:text-brand-cream/80" />
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Ollama Server Status</h3>
           {ollamaStatus?.connected ? (
             <span className="flex items-center gap-1 text-green-600 text-sm"><CheckCircle className="h-4 w-4" /> Connected</span>
           ) : (
@@ -561,8 +561,8 @@ export default function AdminAISettingsPage() {
 
         <div className="grid md:grid-cols-2 gap-6">
           <div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Server URL</p>
-            <p className="font-mono text-lsc-dark dark:text-earth-300">{ollamaStatus?.base_url}</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Server URL</p>
+            <p className="font-mono text-brand-dark dark:text-earth-300">{ollamaStatus?.base_url}</p>
             {ollamaStatus?.error && (
               <p className="text-red-600 text-sm mt-2 flex items-center gap-1">
                 <AlertCircle className="h-4 w-4" /> {ollamaStatus.error}
@@ -570,24 +570,24 @@ export default function AdminAISettingsPage() {
             )}
           </div>
           <div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">Available Models</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-2">Available Models</p>
             {ollamaStatus?.models && ollamaStatus.models.length > 0 ? (
               <ul className="space-y-1">
                 {ollamaStatus.models.map((model) => (
                   <li key={model.name} className="flex items-center justify-between text-sm">
-                    <span className="font-mono text-lsc-dark dark:text-lsc-cream/80">{model.name}</span>
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{formatBytes(model.size)}</span>
+                    <span className="font-mono text-brand-dark dark:text-brand-cream/80">{model.name}</span>
+                    <span className="text-brand-dark/70 dark:text-brand-cream/70">{formatBytes(model.size)}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">No models installed</p>
+              <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm">No models installed</p>
             )}
           </div>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">Pull New Model</p>
+        <div className="mt-4 pt-4 border-t border-brand-border dark:border-earth-700">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-2">Pull New Model</p>
           <div className="flex gap-2">
             <InputField
               value={pullModelName}
@@ -601,7 +601,7 @@ export default function AdminAISettingsPage() {
           </div>
         </div>
 
-        <button onClick={fetchCoreData} className="mt-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark flex items-center gap-1">
+        <button onClick={fetchCoreData} className="mt-4 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark flex items-center gap-1">
           <RefreshCw className="h-4 w-4" /> Refresh status
         </button>
       </SectionCard>
@@ -609,7 +609,7 @@ export default function AdminAISettingsPage() {
       {/* Stats */}
       {stats && (
         <SectionCard>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
             <BarChart3 className="h-5 w-5 text-earth-500" /> Usage Statistics
           </h3>
           <div className="grid md:grid-cols-4 gap-4">
@@ -620,20 +620,20 @@ export default function AdminAISettingsPage() {
           </div>
           <div className="mt-4 grid md:grid-cols-2 gap-4">
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Avg Generation Time</p>
-              <p className="font-semibold text-lsc-dark dark:text-earth-300">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Avg Generation Time</p>
+              <p className="font-semibold text-brand-dark dark:text-earth-300">
                 {stats.average_generation_time_ms > 0 ? `${(stats.average_generation_time_ms / 1000).toFixed(1)}s` : "No data"}
               </p>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Models Used</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Models Used</p>
               {Object.keys(stats.models_used).length > 0 ? (
-                <ul className="text-sm text-lsc-dark dark:text-lsc-cream/80">
+                <ul className="text-sm text-brand-dark dark:text-brand-cream/80">
                   {Object.entries(stats.models_used).map(([model, count]) => (
                     <li key={model}><span className="font-mono">{model}</span>: {count} times</li>
                   ))}
                 </ul>
-              ) : (<p className="text-lsc-dark/70 dark:text-lsc-cream/70">No data</p>)}
+              ) : (<p className="text-brand-dark/70 dark:text-brand-cream/70">No data</p>)}
             </div>
           </div>
         </SectionCard>
@@ -641,7 +641,7 @@ export default function AdminAISettingsPage() {
 
       {/* Server Config */}
       <SectionCard>
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
           <Settings className="h-5 w-5" /> Server Configuration
         </h3>
         <div className="grid md:grid-cols-3 gap-4 mb-4">
@@ -669,13 +669,13 @@ export default function AdminAISettingsPage() {
   const renderToolsTab = () => (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">AI Tool Personalities</h3>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.managePromptsModelsAndAccess')}</p>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">AI Tool Personalities</h3>
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{t('admin.adminAISettings.managePromptsModelsAndAccess')}</p>
       </div>
 
       {editingTool && (
-        <SectionCard className="border-2 border-lsc-orange">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Editing: {editingTool.name}</h4>
+        <SectionCard className="border-2 border-brand-accent">
+          <h4 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Editing: {editingTool.name}</h4>
           <div className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
@@ -727,7 +727,7 @@ export default function AdminAISettingsPage() {
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 Save Tool
               </PrimaryButton>
-              <button onClick={() => setEditingTool(null)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">Cancel</button>
+              <button onClick={() => setEditingTool(null)} className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark">Cancel</button>
             </div>
           </div>
         </SectionCard>
@@ -737,10 +737,10 @@ export default function AdminAISettingsPage() {
         <SectionCard key={tool.tool_id}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Bot className="h-5 w-5 text-lsc-orange" />
+              <Bot className="h-5 w-5 text-brand-accent" />
               <div>
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{tool.name}</h4>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 font-mono">{tool.tool_id}</p>
+                <h4 className="font-semibold text-brand-dark dark:text-brand-cream">{tool.name}</h4>
+                <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 font-mono">{tool.tool_id}</p>
               </div>
               <span className={`px-2 py-0.5 rounded-full text-xs ${tool.enabled ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300" : "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300"}`}>
                 {tool.enabled ? "Active" : "Disabled"}
@@ -749,35 +749,35 @@ export default function AdminAISettingsPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => toggleTool(tool.tool_id, !tool.enabled)}
-                className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700"
                 title={tool.enabled ? "Disable" : "Enable"}
               >
-                {tool.enabled ? <ToggleRight className="h-5 w-5 text-green-600" /> : <ToggleLeft className="h-5 w-5 text-lsc-dark/40 dark:text-lsc-cream/40" />}
+                {tool.enabled ? <ToggleRight className="h-5 w-5 text-green-600" /> : <ToggleLeft className="h-5 w-5 text-brand-dark/40 dark:text-brand-cream/40" />}
               </button>
               <button
                 onClick={() => setEditingTool(tool)}
-                className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700"
+                className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700"
                 title="Edit"
               >
-                <Edit3 className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <Edit3 className="h-4 w-4 text-brand-dark/70 dark:text-brand-cream/70" />
               </button>
             </div>
           </div>
-          <div className="mt-2 grid md:grid-cols-4 gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="mt-2 grid md:grid-cols-4 gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
             <div><span className="font-medium">Model:</span> <span className="font-mono">{tool.model}</span></div>
             <div><span className="font-medium">Temp:</span> {tool.temperature}</div>
             <div><span className="font-medium">Max Tokens:</span> {tool.max_tokens}</div>
             <div><span className="font-medium">Usage:</span> {tool.usage_count} chats</div>
           </div>
           {tool.description && (
-            <p className="mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{tool.description}</p>
+            <p className="mt-2 text-sm text-brand-dark/60 dark:text-brand-cream/60">{tool.description}</p>
           )}
         </SectionCard>
       ))}
 
       {aiTools.length === 0 && (
         <SectionCard>
-          <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
+          <p className="text-center text-brand-dark/50 dark:text-brand-cream/50 py-8">
             No AI tools configured yet. Create tools using the AI Tools API.
           </p>
         </SectionCard>
@@ -789,8 +789,8 @@ export default function AdminAISettingsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Content Guardrails</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.setBoundariesForWhatAi')}</p>
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Content Guardrails</h3>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{t('admin.adminAISettings.setBoundariesForWhatAi')}</p>
         </div>
         <PrimaryButton onClick={() => setEditingGuardrail({ name: "", rule_type: "blocked_topic", rule_config: { keywords: [], message: "I'm not able to discuss that topic." }, applies_to_tools: [], priority: 0, enabled: true })}>
           <Plus className="h-4 w-4" /> Add Guardrail
@@ -798,8 +798,8 @@ export default function AdminAISettingsPage() {
       </div>
 
       {editingGuardrail && (
-        <SectionCard className="border-2 border-lsc-orange">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <SectionCard className="border-2 border-brand-accent">
+          <h4 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
             {editingGuardrail.id ? "Edit Guardrail" : "New Guardrail"}
           </h4>
           <div className="space-y-4">
@@ -822,7 +822,7 @@ export default function AdminAISettingsPage() {
                     };
                     setEditingGuardrail({ ...editingGuardrail, rule_type: newType, rule_config: defaults[newType] || {} });
                   }}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-100"
                 >
                   <option value="blocked_topic">Blocked Topic</option>
                   <option value="required_disclaimer">Required Disclaimer</option>
@@ -874,7 +874,7 @@ export default function AdminAISettingsPage() {
                   <select
                     value={String((editingGuardrail.rule_config as Record<string, unknown>)?.position || "append")}
                     onChange={(e) => setEditingGuardrail({ ...editingGuardrail, rule_config: { ...editingGuardrail.rule_config, position: e.target.value } })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-100"
                   >
                     <option value="prepend">Before response</option>
                     <option value="append">After response</option>
@@ -931,7 +931,7 @@ export default function AdminAISettingsPage() {
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 {editingGuardrail.id ? "Update" : "Create"}
               </PrimaryButton>
-              <button onClick={() => setEditingGuardrail(null)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">Cancel</button>
+              <button onClick={() => setEditingGuardrail(null)} className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark">Cancel</button>
             </div>
           </div>
         </SectionCard>
@@ -941,26 +941,26 @@ export default function AdminAISettingsPage() {
         <SectionCard key={g.id}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <Shield className={`h-5 w-5 ${g.enabled ? "text-green-600" : "text-lsc-dark/30 dark:text-lsc-cream/30"}`} />
+              <Shield className={`h-5 w-5 ${g.enabled ? "text-green-600" : "text-brand-dark/30 dark:text-brand-cream/30"}`} />
               <div>
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{g.name}</h4>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                <h4 className="font-semibold text-brand-dark dark:text-brand-cream">{g.name}</h4>
+                <span className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark/70 dark:text-brand-cream/70">
                   {ruleTypeLabels[g.rule_type] || g.rule_type}
                 </span>
               </div>
               {!g.enabled && <span className="text-xs text-red-500">Disabled</span>}
             </div>
             <div className="flex items-center gap-1">
-              <button onClick={() => setEditingGuardrail(g)} className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700">
-                <Edit3 className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+              <button onClick={() => setEditingGuardrail(g)} className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700">
+                <Edit3 className="h-4 w-4 text-brand-dark/70 dark:text-brand-cream/70" />
               </button>
               <DangerButton onClick={() => deleteGuardrail(g.id)}>
                 <Trash2 className="h-4 w-4" />
               </DangerButton>
             </div>
           </div>
-          {g.description && <p className="mt-2 text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{g.description}</p>}
-          <div className="mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 font-mono">
+          {g.description && <p className="mt-2 text-sm text-brand-dark/60 dark:text-brand-cream/60">{g.description}</p>}
+          <div className="mt-2 text-xs text-brand-dark/50 dark:text-brand-cream/50 font-mono">
             Priority: {g.priority} | Config: {JSON.stringify(g.rule_config).slice(0, 100)}...
           </div>
         </SectionCard>
@@ -968,7 +968,7 @@ export default function AdminAISettingsPage() {
 
       {guardrails.length === 0 && !editingGuardrail && (
         <SectionCard>
-          <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
+          <p className="text-center text-brand-dark/50 dark:text-brand-cream/50 py-8">
             No guardrails configured. Add guardrails to control AI behavior and protect patrons.
           </p>
         </SectionCard>
@@ -980,8 +980,8 @@ export default function AdminAISettingsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Model Allowlist</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.controlWhichModelsLibrariansCan')}</p>
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Model Allowlist</h3>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{t('admin.adminAISettings.controlWhichModelsLibrariansCan')}</p>
         </div>
         <PrimaryButton onClick={() => setEditingModel({ model_name: "", display_name: "", max_tokens_limit: 4000, allowed_temperature_min: 0, allowed_temperature_max: 1.5, enabled: true })}>
           <Plus className="h-4 w-4" /> Add Model
@@ -989,8 +989,8 @@ export default function AdminAISettingsPage() {
       </div>
 
       {editingModel && (
-        <SectionCard className="border-2 border-lsc-orange">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <SectionCard className="border-2 border-brand-accent">
+          <h4 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
             {editingModel.id ? "Edit Model" : "Add Model to Allowlist"}
           </h4>
           <div className="space-y-4">
@@ -1027,7 +1027,7 @@ export default function AdminAISettingsPage() {
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 {editingModel.id ? "Update" : "Add"}
               </PrimaryButton>
-              <button onClick={() => setEditingModel(null)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">Cancel</button>
+              <button onClick={() => setEditingModel(null)} className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark">Cancel</button>
             </div>
           </div>
         </SectionCard>
@@ -1038,17 +1038,17 @@ export default function AdminAISettingsPage() {
           <SectionCard key={m.id}>
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-semibold font-mono text-lsc-dark dark:text-lsc-cream">{m.model_name}</h4>
-                {m.display_name && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{m.display_name}</p>}
+                <h4 className="font-semibold font-mono text-brand-dark dark:text-brand-cream">{m.model_name}</h4>
+                {m.display_name && <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{m.display_name}</p>}
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => setEditingModel(m)} className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700">
-                  <Edit3 className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <button onClick={() => setEditingModel(m)} className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700">
+                  <Edit3 className="h-4 w-4 text-brand-dark/70 dark:text-brand-cream/70" />
                 </button>
                 <DangerButton onClick={() => deleteAllowedModel(m.id)}><Trash2 className="h-4 w-4" /></DangerButton>
               </div>
             </div>
-            <div className="mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+            <div className="mt-2 text-xs text-brand-dark/50 dark:text-brand-cream/50">
               Max tokens: {m.max_tokens_limit} | Temperature: {m.allowed_temperature_min} - {m.allowed_temperature_max}
               {m.description && ` | ${m.description}`}
             </div>
@@ -1058,7 +1058,7 @@ export default function AdminAISettingsPage() {
 
       {allowedModels.length === 0 && !editingModel && (
         <SectionCard>
-          <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
+          <p className="text-center text-brand-dark/50 dark:text-brand-cream/50 py-8">
             No model allowlist configured. All installed Ollama models are currently available.
             Add models here to restrict which ones can be used.
           </p>
@@ -1071,8 +1071,8 @@ export default function AdminAISettingsPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('admin.adminAISettings.usageLimitsByRole')}</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminAISettings.setDailyHourlyRequestLimits')}</p>
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{t('admin.adminAISettings.usageLimitsByRole')}</h3>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{t('admin.adminAISettings.setDailyHourlyRequestLimits')}</p>
         </div>
         <PrimaryButton onClick={() => setEditingLimit({ role: "", daily_limit: 50, hourly_limit: 10, max_tokens_per_request: 2000, enabled: true })}>
           <Plus className="h-4 w-4" /> Add Limit
@@ -1080,8 +1080,8 @@ export default function AdminAISettingsPage() {
       </div>
 
       {editingLimit && (
-        <SectionCard className="border-2 border-lsc-orange">
-          <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <SectionCard className="border-2 border-brand-accent">
+          <h4 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
             {editingLimit.id ? "Edit Limit" : "New Usage Limit"}
           </h4>
           <div className="space-y-4">
@@ -1092,7 +1092,7 @@ export default function AdminAISettingsPage() {
                   value={editingLimit.role || ""}
                   onChange={(e) => setEditingLimit({ ...editingLimit, role: e.target.value })}
                   disabled={!!editingLimit.id}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-100"
                 >
                   <option value="">Select role...</option>
                   <option value="PATRON">Patron</option>
@@ -1124,7 +1124,7 @@ export default function AdminAISettingsPage() {
                 {saving ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" /> : <Save className="h-4 w-4" />}
                 {editingLimit.id ? "Update" : "Create"}
               </PrimaryButton>
-              <button onClick={() => setEditingLimit(null)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark">Cancel</button>
+              <button onClick={() => setEditingLimit(null)} className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark">Cancel</button>
             </div>
           </div>
         </SectionCard>
@@ -1135,14 +1135,14 @@ export default function AdminAISettingsPage() {
           <SectionCard key={l.id}>
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-semibold text-lsc-dark dark:text-lsc-cream">{l.role}</h4>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <h4 className="font-semibold text-brand-dark dark:text-brand-cream">{l.role}</h4>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {l.daily_limit} requests/day | {l.hourly_limit} requests/hour | {l.max_tokens_per_request} max tokens
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => setEditingLimit(l)} className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700">
-                  <Edit3 className="h-4 w-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <button onClick={() => setEditingLimit(l)} className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700">
+                  <Edit3 className="h-4 w-4 text-brand-dark/70 dark:text-brand-cream/70" />
                 </button>
                 <DangerButton onClick={() => deleteUsageLimit(l.id)}><Trash2 className="h-4 w-4" /></DangerButton>
               </div>
@@ -1153,7 +1153,7 @@ export default function AdminAISettingsPage() {
 
       {usageLimits.length === 0 && !editingLimit && (
         <SectionCard>
-          <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">
+          <p className="text-center text-brand-dark/50 dark:text-brand-cream/50 py-8">
             No usage limits configured. All roles have unlimited AI access.
             Add limits to control costs and prevent abuse.
           </p>
@@ -1165,8 +1165,8 @@ export default function AdminAISettingsPage() {
   const renderConfigTab = () => (
     <div className="space-y-6">
       <SectionCard>
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-lsc-orange" /> Meeting Brief Configuration
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+          <Sparkles className="h-5 w-5 text-brand-accent" /> Meeting Brief Configuration
         </h3>
         <div className="space-y-4">
           <div className="grid md:grid-cols-3 gap-4">
@@ -1176,7 +1176,7 @@ export default function AdminAISettingsPage() {
                 id="ai-model-select"
                 value={String(briefConfig.model || "")}
                 onChange={(e) => setBriefConfig({ ...briefConfig, model: e.target.value })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-100"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-100"
               >
                 {ollamaStatus?.models?.map((m) => (<option key={m.name} value={m.name}>{m.name}</option>))}
                 <option value="llama3.2:3b">llama3.2:3b (default)</option>
@@ -1200,7 +1200,7 @@ export default function AdminAISettingsPage() {
           <div>
             <Label>Brief Prompt Template</Label>
             <TextArea value={String(briefConfig.brief_prompt_template || "")} onChange={(e) => setBriefConfig({ ...briefConfig, brief_prompt_template: e.target.value })} rows={5} className="font-mono text-sm" />
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               Available placeholders: {"{title}"}, {"{meeting_type}"}, {"{date}"}, {"{description}"}, {"{agenda_items}"}
             </p>
           </div>
@@ -1219,7 +1219,7 @@ export default function AdminAISettingsPage() {
 
   const renderTestTab = () => (
     <SectionCard>
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
         <TestTube className="h-5 w-5 text-purple-500" /> Test Generation
       </h3>
       <div className="space-y-4">
@@ -1248,7 +1248,7 @@ export default function AdminAISettingsPage() {
                   <span className="font-medium">Generation successful</span>
                   <span className="text-sm text-green-600 dark:text-green-400">({testResult.model}, {testResult.generation_time_ms}ms)</span>
                 </div>
-                <p className="text-lsc-dark dark:text-lsc-cream/80 whitespace-pre-wrap text-sm">{testResult.response}</p>
+                <p className="text-brand-dark dark:text-brand-cream/80 whitespace-pre-wrap text-sm">{testResult.response}</p>
               </>
             ) : (
               <div className="flex items-center gap-2 text-red-700 dark:text-red-300">
@@ -1266,7 +1266,7 @@ export default function AdminAISettingsPage() {
     <div className="space-y-6">
       {usageSummary && (
         <SectionCard>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Last {usageSummary.period_days} Days Summary</h3>
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Last {usageSummary.period_days} Days Summary</h3>
           <div className="grid md:grid-cols-5 gap-3">
             <StatCard value={usageSummary.total_requests} label="Total Requests" color="default" />
             <StatCard value={usageSummary.successful} label="Successful" color="green" />
@@ -1276,12 +1276,12 @@ export default function AdminAISettingsPage() {
           </div>
           {Object.keys(usageSummary.tool_usage).length > 0 && (
             <div className="mt-4">
-              <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Per-Tool Breakdown</p>
+              <p className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">Per-Tool Breakdown</p>
               <div className="grid md:grid-cols-3 gap-2">
                 {Object.entries(usageSummary.tool_usage).map(([tid, data]) => (
-                  <div key={tid} className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-3 text-sm">
-                    <p className="font-mono font-semibold text-lsc-dark dark:text-lsc-cream">{tid}</p>
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{data.total} requests | {data.blocked} blocked | {data.tokens} tokens</p>
+                  <div key={tid} className="bg-brand-cream dark:bg-earth-700 rounded-lg p-3 text-sm">
+                    <p className="font-mono font-semibold text-brand-dark dark:text-brand-cream">{tid}</p>
+                    <p className="text-brand-dark/70 dark:text-brand-cream/70">{data.total} requests | {data.blocked} blocked | {data.tokens} tokens</p>
                   </div>
                 ))}
               </div>
@@ -1292,31 +1292,31 @@ export default function AdminAISettingsPage() {
 
       <SectionCard>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Recent AI Usage</h3>
-          <button onClick={fetchAuditData} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark flex items-center gap-1">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Recent AI Usage</h3>
+          <button onClick={fetchAuditData} className="text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark flex items-center gap-1">
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-lsc-border dark:border-earth-700 text-left">
-                <th className="pb-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Time</th>
-                <th className="pb-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Tool</th>
-                <th className="pb-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Model</th>
-                <th className="pb-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Status</th>
-                <th className="pb-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Speed</th>
-                <th className="pb-2 font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Prompt</th>
+              <tr className="border-b border-brand-border dark:border-earth-700 text-left">
+                <th className="pb-2 font-medium text-brand-dark/70 dark:text-brand-cream/70">Time</th>
+                <th className="pb-2 font-medium text-brand-dark/70 dark:text-brand-cream/70">Tool</th>
+                <th className="pb-2 font-medium text-brand-dark/70 dark:text-brand-cream/70">Model</th>
+                <th className="pb-2 font-medium text-brand-dark/70 dark:text-brand-cream/70">Status</th>
+                <th className="pb-2 font-medium text-brand-dark/70 dark:text-brand-cream/70">Speed</th>
+                <th className="pb-2 font-medium text-brand-dark/70 dark:text-brand-cream/70">Prompt</th>
               </tr>
             </thead>
             <tbody>
               {usageLogs.map((log) => (
-                <tr key={log.id} className="border-b border-lsc-border/50 dark:border-earth-700/50">
-                  <td className="py-2 text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+                <tr key={log.id} className="border-b border-brand-border/50 dark:border-earth-700/50">
+                  <td className="py-2 text-brand-dark/70 dark:text-brand-cream/70 whitespace-nowrap">
                     {log.created_at ? new Date(log.created_at).toLocaleString() : "—"}
                   </td>
-                  <td className="py-2 font-mono text-lsc-dark dark:text-lsc-cream">{log.tool_id || "—"}</td>
-                  <td className="py-2 font-mono text-lsc-dark/70 dark:text-lsc-cream/70">{log.model_used || "—"}</td>
+                  <td className="py-2 font-mono text-brand-dark dark:text-brand-cream">{log.tool_id || "—"}</td>
+                  <td className="py-2 font-mono text-brand-dark/70 dark:text-brand-cream/70">{log.model_used || "—"}</td>
                   <td className="py-2">
                     {log.was_blocked ? (
                       <span className="px-2 py-0.5 rounded-full text-xs bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300">Blocked</span>
@@ -1326,10 +1326,10 @@ export default function AdminAISettingsPage() {
                       <span className="px-2 py-0.5 rounded-full text-xs bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300">Error</span>
                     )}
                   </td>
-                  <td className="py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <td className="py-2 text-brand-dark/70 dark:text-brand-cream/70">
                     {log.generation_time_ms ? `${(log.generation_time_ms / 1000).toFixed(1)}s` : "—"}
                   </td>
-                  <td className="py-2 text-lsc-dark/60 dark:text-lsc-cream/60 max-w-xs truncate">
+                  <td className="py-2 text-brand-dark/60 dark:text-brand-cream/60 max-w-xs truncate">
                     {log.prompt_preview || "—"}
                   </td>
                 </tr>
@@ -1337,7 +1337,7 @@ export default function AdminAISettingsPage() {
             </tbody>
           </table>
           {usageLogs.length === 0 && (
-            <p className="text-center text-lsc-dark/50 dark:text-lsc-cream/50 py-8">{t('admin.adminAISettings.noAiUsageLoggedYet')}</p>
+            <p className="text-center text-brand-dark/50 dark:text-brand-cream/50 py-8">{t('admin.adminAISettings.noAiUsageLoggedYet')}</p>
           )}
         </div>
       </SectionCard>
@@ -1364,7 +1364,7 @@ export default function AdminAISettingsPage() {
       maxWidth="max-w-6xl"
     >
       {/* Tab Navigation */}
-      <div className="mb-6 border-b border-lsc-border dark:border-earth-700 overflow-x-auto">
+      <div className="mb-6 border-b border-brand-border dark:border-earth-700 overflow-x-auto">
         <div className="flex gap-1 min-w-max">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
@@ -1372,8 +1372,8 @@ export default function AdminAISettingsPage() {
               onClick={() => setActiveTab(id)}
               className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === id
-                  ? "border-lsc-orange text-lsc-orange"
-                  : "border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border"
+                  ? "border-brand-accent text-brand-accent"
+                  : "border-transparent text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-dark dark:hover:text-brand-cream hover:border-brand-border"
               }`}
             >
               <Icon className="h-4 w-4" />

@@ -130,7 +130,7 @@ export function useDestructiveAction(): UseDestructiveActionReturn {
                     ? 'bg-red-600'
                     : config.type === 'important'
                       ? 'bg-amber-600'
-                      : 'bg-lsc-dark'
+                      : 'bg-brand-dark'
                 } text-white`}
               >
                 <div className="flex-1">

@@ -6,6 +6,7 @@ import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 
 interface PublishedSubmission {
   id: number
@@ -31,7 +32,7 @@ interface Step {
 function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: boolean; onToggle: () => void }) {
   const { t } = useTranslation()
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
       <Button variant="secondary"
         onClick={onToggle}
         aria-expanded={isExpanded}
@@ -58,18 +59,18 @@ function StepCard({ step, isExpanded, onToggle }: { step: Step; isExpanded: bool
       </Button>
 
       {isExpanded && (
-        <div id={`step-${step.id}`} className="px-5 pb-5 border-t border-lsc-border dark:border-earth-700 space-y-4">
-          <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
+        <div id={`step-${step.id}`} className="px-5 pb-5 border-t border-brand-border dark:border-earth-700 space-y-4">
+          <p className="text-brand-dark/80 dark:text-brand-cream/80">
             {step.details}
           </p>
 
           <div>
-            <p className="text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider mb-2">
+            <p className="text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider mb-2">
               Examples:
             </p>
             <ul className="space-y-2">
               {step.examples.map((example, idx) => (
-                <li key={idx} className="flex items-start gap-2 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+                <li key={idx} className="flex items-start gap-2 text-sm text-brand-dark/80 dark:text-brand-cream/80">
                   <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{example}</span>
                 </li>
@@ -210,27 +211,27 @@ export default function CommunityArchivesPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center space-y-3">
         <div className="flex justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-lsc-orange/10 flex items-center justify-center">
-            <Upload className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+          <div className="w-16 h-16 rounded-full bg-brand-accent/10 flex items-center justify-center">
+            <Upload className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
           </div>
         </div>
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h1 className="text-3xl md:text-4xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           Community Archives
         </h1>
-        <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80">
           Help preserve our community's history. Share photographs, documents, and memories from local life.
         </p>
       </div>
 
       {/* What Are Community Archives? */}
-      <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-3">
-        <h2 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream text-lg">
+      <div className="bg-brand-cream dark:bg-earth-700/50 rounded-xl p-6 border border-brand-border dark:border-earth-700 space-y-3">
+        <h2 className="font-serif font-semibold text-brand-dark dark:text-brand-cream text-lg">
           What Are Community Archives?
         </h2>
-        <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/80 dark:text-brand-cream/80">
           Community archives are collections created and preserved by people like you. They're a way to keep local stories alive-photographs of old buildings, memories of community events, documents from local businesses, family histories, and more.
         </p>
-        <p className="text-lsc-dark/80 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/80 dark:text-brand-cream/80">
           Your contribution helps future generations understand what life was like in our community.
         </p>
       </div>
@@ -244,12 +245,12 @@ export default function CommunityArchivesPage(): React.ReactElement {
         ].map((item, idx) => {
           const Icon = item.icon
           return (
-            <div key={idx} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-4 border border-lsc-border dark:border-earth-700 text-center">
-              <Icon className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" aria-hidden="true" />
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <div key={idx} className="bg-brand-white dark:bg-earth-800 rounded-lg p-4 border border-brand-border dark:border-earth-700 text-center">
+              <Icon className="w-8 h-8 text-brand-accent dark:text-brand-accent-light mx-auto mb-3" aria-hidden="true" />
+              <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-1">
                 {item.title}
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 {item.desc}
               </p>
             </div>
@@ -259,10 +260,10 @@ export default function CommunityArchivesPage(): React.ReactElement {
 
       {/* How It Works - Submission Steps */}
       <div className="space-y-4">
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           How to Submit Your Materials
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           The process is straightforward. Click each step below to learn more.
         </p>
 
@@ -280,7 +281,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
 
       {/* What We Accept */}
       <div className="space-y-4">
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           What We Accept
         </h2>
         <div className="grid md:grid-cols-2 gap-4">
@@ -294,9 +295,9 @@ export default function CommunityArchivesPage(): React.ReactElement {
             ['Personal Items', 'Diaries, journals, scrapbooks'],
             ['Audio & Video', 'Recordings, oral histories, films'],
           ].map((item, idx) => (
-            <div key={idx} className="p-4 bg-lsc-cream/50 dark:bg-earth-700/30 rounded-lg">
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream">{item[0]}</p>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{item[1]}</p>
+            <div key={idx} className="p-4 bg-brand-cream/50 dark:bg-earth-700/30 rounded-lg">
+              <p className="font-medium text-brand-dark dark:text-brand-cream">{item[0]}</p>
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">{item[1]}</p>
             </div>
           ))}
         </div>
@@ -304,7 +305,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
 
       {/* FAQ - Progressive Disclosure */}
       <div className="space-y-4">
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+        <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream flex items-center gap-2">
           <HelpCircle className="w-6 h-6" aria-hidden="true" />
           Common Questions
         </h2>
@@ -313,7 +314,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           {faqs.map(faq => (
             <div
               key={faq.id}
-              className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden"
+              className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 overflow-hidden"
             >
               <Button variant="secondary"
                 onClick={() => setFaqOpen(prev => ({ ...prev, [faq.id]: !prev[faq.id] }))}
@@ -332,7 +333,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
               </Button>
 
               {faqOpen[faq.id] && (
-                <div className="px-4 pb-4 border-t border-lsc-border dark:border-earth-700 text-lsc-dark/80 dark:text-lsc-cream/80">
+                <div className="px-4 pb-4 border-t border-brand-border dark:border-earth-700 text-brand-dark/80 dark:text-brand-cream/80">
                   {faq.answer}
                 </div>
               )}
@@ -344,40 +345,40 @@ export default function CommunityArchivesPage(): React.ReactElement {
       {/* Published Submissions */}
       {submissions.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Recently Published
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             Browse items our community has shared. {stats.published_submissions} items published so far.
           </p>
           {isLoadingSubmissions ? (
             <div className="flex items-center justify-center py-8">
-              <Loader className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" aria-hidden="true" />
-              <span className="ml-3 text-lsc-dark/70 dark:text-lsc-cream/70">Loading items...</span>
+              <Loader className="w-6 h-6 motion-safe:animate-spin text-brand-accent" aria-hidden="true" />
+              <span className="ml-3 text-brand-dark/70 dark:text-brand-cream/70">Loading items...</span>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-4">
               {submissions.map(submission => (
-                <div key={submission.id} className="bg-lsc-white dark:bg-earth-800 rounded-lg p-5 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow">
+                <div key={submission.id} className="bg-brand-white dark:bg-earth-800 rounded-lg p-5 border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow">
                   <div className="flex items-start gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-lg bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-                      <BookOpen className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                    <div className="w-10 h-10 rounded-lg bg-brand-accent/10 flex items-center justify-center flex-shrink-0">
+                      <BookOpen className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+                      <h3 className="font-semibold text-brand-dark dark:text-brand-cream truncate">
                         {submission.title}
                       </h3>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         {submission.material_type}
                       </p>
                     </div>
                   </div>
 
-                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+                  <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 mb-3 line-clamp-2">
                     {submission.description}
                   </p>
 
-                  <div className="space-y-1 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="space-y-1 text-xs text-brand-dark/70 dark:text-brand-cream/70">
                     {submission.date_or_period && (
                       <p><strong>Date:</strong> {submission.date_or_period}</p>
                     )}
@@ -386,8 +387,8 @@ export default function CommunityArchivesPage(): React.ReactElement {
                     )}
                   </div>
 
-                  <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="mt-3 pt-3 border-t border-brand-border dark:border-earth-700">
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                       Shared by <strong>{submission.submitter_name}</strong>
                     </p>
                   </div>
@@ -399,11 +400,11 @@ export default function CommunityArchivesPage(): React.ReactElement {
       )}
 
       {/* Call to Action */}
-      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-lsc-orange/20 dark:to-lsc-orange/10 border-2 border-lsc-orange/30 dark:border-lsc-orange/40 rounded-xl p-8 text-center space-y-4">
-        <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+      <div className="bg-gradient-to-r from-brand-accent/10 to-brand-accent/5 dark:from-brand-accent/20 dark:to-brand-accent/10 border-2 border-brand-accent/30 dark:border-brand-accent/40 rounded-xl p-8 text-center space-y-4">
+        <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           Ready to Share Your History?
         </h2>
-        <p className="text-lsc-dark/80 dark:text-lsc-cream/80 max-w-xl mx-auto">
+        <p className="text-brand-dark/80 dark:text-brand-cream/80 max-w-xl mx-auto">
           Bring your items to the library, or start an online submission. Our team will help you prepare your contribution.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -417,7 +418,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           </Button>
           <a
             href="/genealogy/ask-genealogist"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium transition-colors border border-lsc-border dark:border-earth-700 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-brand-cream dark:bg-earth-800 hover:bg-brand-border dark:hover:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-lg font-medium transition-colors border border-brand-border dark:border-earth-700 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-earth-800"
           >
             Ask a Question
           </a>
@@ -431,7 +432,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           Questions?
         </h3>
         <p className="text-earth-900 dark:text-earth-200">
-          Contact Patricia Williams at <strong>howdy@littleschitt.com</strong> or call the library with questions about submitting items.
+          Contact Patricia Williams at <strong>{libraryConfig.email}</strong> or call the library with questions about submitting items.
         </p>
       </div>
     </div>

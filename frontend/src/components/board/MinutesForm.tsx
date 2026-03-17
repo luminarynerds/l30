@@ -145,7 +145,7 @@ export default function MinutesForm({
           <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
             <h2
               id={dialogTitleId}
-              className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="text-2xl font-bold text-brand-dark dark:text-brand-cream"
             >
               {minutes ? 'Edit Meeting Minutes' : 'Create Meeting Minutes'}
             </h2>
@@ -153,10 +153,10 @@ export default function MinutesForm({
               ref={closeButtonRef}
               onClick={onCancel}
               disabled={isLoading}
-              className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-accent"
               aria-label="Close form"
             >
-              <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
+              <X className="w-6 h-6 text-brand-dark dark:text-brand-cream" aria-hidden="true" />
             </button>
           </div>
 
@@ -165,7 +165,7 @@ export default function MinutesForm({
             {/* Meeting Selection */}
             {!minutes && (
               <div>
-                <label htmlFor="minutes-meeting-id" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label htmlFor="minutes-meeting-id" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Meeting <span className="text-red-600" aria-label="required">*</span>
                 </label>
                 <select
@@ -182,7 +182,7 @@ export default function MinutesForm({
                     errors.meeting_id
                       ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                       : 'border-earth-200 dark:border-earth-700'
-                  } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                  } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50`}
                 >
                   <option value="">Select a meeting...</option>
                   {meetings.map((meeting) => (
@@ -199,7 +199,7 @@ export default function MinutesForm({
 
             {/* Status */}
             <div>
-              <label htmlFor="minutes-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="minutes-status" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Status
               </label>
               <select
@@ -208,7 +208,7 @@ export default function MinutesForm({
                 value={formData.status}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
               >
                 <option value="not_started">Not Started</option>
                 <option value="in_progress">In Progress</option>
@@ -227,14 +227,14 @@ export default function MinutesForm({
                   checked={formData.quorum_met}
                   onChange={handleChange}
                   disabled={isLoading}
-                  className="w-4 h-4 text-lsc-orange rounded focus:ring-lsc-orange"
+                  className="w-4 h-4 text-brand-accent rounded focus:ring-brand-accent"
                 />
-                <label htmlFor="quorum_met" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <label htmlFor="quorum_met" className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   Quorum Met
                 </label>
               </div>
               <div>
-                <label htmlFor="quorum-count" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label htmlFor="quorum-count" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Quorum Count
                 </label>
                 <input
@@ -244,7 +244,7 @@ export default function MinutesForm({
                   value={formData.quorum_count}
                   onChange={handleChange}
                   disabled={isLoading}
-                  className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                  className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                   placeholder="e.g., 5 of 7"
                 />
               </div>
@@ -252,7 +252,7 @@ export default function MinutesForm({
 
             {/* Members Present */}
             <div>
-              <label htmlFor="members-present" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="members-present" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Members Present (one per line)
               </label>
               <textarea
@@ -261,14 +261,14 @@ export default function MinutesForm({
                 onChange={(e) => setMembersPresentText(e.target.value)}
                 disabled={isLoading}
                 rows={4}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                 placeholder={t('components.board.minutesForm.johnSmithJaneDoeBob')}
               />
             </div>
 
             {/* Members Absent */}
             <div>
-              <label htmlFor="members-absent" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="members-absent" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Members Absent (one per line)
               </label>
               <textarea
@@ -277,14 +277,14 @@ export default function MinutesForm({
                 onChange={(e) => setMembersAbsentText(e.target.value)}
                 disabled={isLoading}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                 placeholder={t('components.board.minutesForm.listAnyAbsentMembers')}
               />
             </div>
 
             {/* Guests Present */}
             <div>
-              <label htmlFor="guests-present" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="guests-present" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Guests Present (one per line)
               </label>
               <textarea
@@ -293,14 +293,14 @@ export default function MinutesForm({
                 onChange={(e) => setGuestsPresentText(e.target.value)}
                 disabled={isLoading}
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                 placeholder="List any guests"
               />
             </div>
 
             {/* Notes */}
             <div>
-              <label htmlFor="minutes-notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="minutes-notes" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Notes
               </label>
               <textarea
@@ -310,7 +310,7 @@ export default function MinutesForm({
                 onChange={handleChange}
                 disabled={isLoading}
                 rows={6}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                 placeholder={t('components.board.minutesForm.generalNotesAboutTheMeeting')}
               />
             </div>
@@ -321,7 +321,7 @@ export default function MinutesForm({
                 type="button"
                 onClick={onCancel}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
               >
                 Cancel
               </button>
@@ -329,7 +329,7 @@ export default function MinutesForm({
                 type="submit"
                 disabled={isLoading}
                 aria-busy={isLoading}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
               >
                 {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
                 {minutes ? 'Update Minutes' : 'Create Minutes'}

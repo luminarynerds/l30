@@ -121,7 +121,7 @@ export default function CatalogListCard({
   return (
     <Link
       to={catalogItemLink(item.id, item.title, source)}
-      className="block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+      className="block bg-brand-white dark:bg-earth-800 rounded-2xl border border-brand-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-brand-dark"
       aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${statusText}`}
     >
       <div className="flex gap-[18px] items-start">
@@ -144,23 +144,23 @@ export default function CatalogListCard({
 
         {/* Body */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-serif text-[17px] font-bold text-lsc-dark dark:text-lsc-cream leading-tight">
+          <h3 className="font-serif text-[17px] font-bold text-brand-dark dark:text-brand-cream leading-tight">
             {item.title}
           </h3>
-          <p className="text-[13px] font-bold text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+          <p className="text-[13px] font-bold text-brand-dark/70 dark:text-brand-cream/70 mb-2">
             {item.author || '\u2014'}
           </p>
 
           {/* Description - hidden in quiet mode */}
           {!quietMode && item.description && (
-            <p className="text-[13px] text-lsc-dark/75 dark:text-lsc-cream/75 line-clamp-2 mb-3">
+            <p className="text-[13px] text-brand-dark/75 dark:text-brand-cream/75 line-clamp-2 mb-3">
               {item.description}
             </p>
           )}
 
           {/* Traffic-light format + status row */}
-          <div className="flex flex-wrap gap-x-4 gap-y-[6px] pt-[10px] border-t border-lsc-border dark:border-earth-700">
-            <div className="flex items-center gap-[6px] text-sm text-lsc-dark/80 dark:text-lsc-cream/80 font-semibold">
+          <div className="flex flex-wrap gap-x-4 gap-y-[6px] pt-[10px] border-t border-brand-border dark:border-earth-700">
+            <div className="flex items-center gap-[6px] text-sm text-brand-dark/80 dark:text-brand-cream/80 font-semibold">
               {FORMAT_ICONS[item.item_type] || FORMAT_ICONS.other}
               <span>
                 {formatLabel}
@@ -168,7 +168,7 @@ export default function CatalogListCard({
               </span>
               <StatusIndicator status={item.status} />
               {!quietMode && (
-                <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 font-medium">
+                <span className="text-sm text-brand-dark/80 dark:text-brand-cream/80 font-medium">
                   {statusText}
                 </span>
               )}
@@ -200,7 +200,7 @@ export default function CatalogListCard({
         {/* Read-aloud icon button - hidden in quiet mode and simplified view */}
         {!quietMode && !simplifiedView && (
           <button
-            className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors flex-shrink-0 self-start mt-[2px]"
+            className="w-9 h-9 min-w-[36px] flex items-center justify-center rounded-lg text-brand-dark/40 dark:text-brand-cream/40 hover:text-brand-accent hover:bg-brand-accent/10 transition-colors flex-shrink-0 self-start mt-[2px]"
             onClick={(e) => {
               e.preventDefault()
               e.stopPropagation()

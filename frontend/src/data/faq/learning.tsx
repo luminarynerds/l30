@@ -30,7 +30,7 @@ export const learningCategory: FAQCategory = {
             <li><strong>Mango Languages</strong> - learn 70+ languages</li>
           </ul>
           <p className="text-sm mt-3">
-            Visit our <Link to="/learn" className="text-lsc-orange hover:underline">Learn page</Link> to browse courses.
+            Visit our <Link to="/learn" className="text-brand-accent hover:underline">Learn page</Link> to browse courses.
           </p>
         </div>
       ),
@@ -46,7 +46,7 @@ export const learningCategory: FAQCategory = {
             <li>Complete all lessons and quizzes</li>
             <li>Download your certificate</li>
           </ol>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Certificates are verifiable!</strong> Share your certificate link with employers or schools.
           </p>
         </div>
@@ -59,21 +59,21 @@ export const learningCategory: FAQCategory = {
         <div className="space-y-3">
           <p>Our <strong>AI Labs</strong> are interactive learning experiences:</p>
           <div className="grid gap-2 text-sm mt-2">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>"AI Said What"</strong> - Learn how AI generates text
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>"Who Wrote This"</strong> - Guess if text is AI or human
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>"Real or Fake"</strong> - Spot misinformation
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>"Fix This Prompt"</strong> - Learn prompt engineering
             </div>
           </div>
           <p className="text-sm mt-3">
-            Try them in our <Link to="/learn" className="text-lsc-orange hover:underline">Learn section</Link>!
+            Try them in our <Link to="/learn" className="text-brand-accent hover:underline">Learn section</Link>!
           </p>
         </div>
       ),

@@ -47,21 +47,21 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
   return (
     <div>
       {/* Submit New Job */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 mb-8">
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-6">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 mb-8">
+        <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50 mb-6">
           Submit a New Print Job
         </h3>
 
         <div className="space-y-6">
           {/* Resource Selection */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Select Machine
             </label>
             <select
               value={selectedJobResource}
               onChange={(e) => setSelectedJobResource(e.target.value ? Number(e.target.value) : '')}
-              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             >
               <option value="">Choose a printer...</option>
               {jobCapableResources.map((resource) => (
@@ -73,7 +73,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Project Name
             </label>
             <input
@@ -81,16 +81,16 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
               value={jobProjectName}
               onChange={(e) => setJobProjectName(e.target.value)}
               placeholder={t('makerspace.enterAProjectName')}
-              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
           </div>
 
           {/* File Upload */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Upload File (STL, OBJ, GCODE)
             </label>
-            <div className="border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-xl p-6 text-center">
+            <div className="border-2 border-dashed border-brand-border dark:border-earth-700 rounded-xl p-6 text-center">
               <input
                 type="file"
                 accept=".stl,.obj,.gcode,.3mf"
@@ -102,13 +102,13 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
                 htmlFor="job-file-upload"
                 className="cursor-pointer flex flex-col items-center"
               >
-                <Upload className="w-8 h-8 text-lsc-border dark:text-lsc-cream/70 mb-2" />
+                <Upload className="w-8 h-8 text-brand-border dark:text-brand-cream/70 mb-2" />
                 {jobFile ? (
-                  <span className="text-sm text-lsc-dark dark:text-earth-50 font-medium">
+                  <span className="text-sm text-brand-dark dark:text-earth-50 font-medium">
                     {jobFile.name}
                   </span>
                 ) : (
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     Click to upload or drag and drop
                   </span>
                 )}
@@ -118,7 +118,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
 
           {/* Notes */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Notes (optional)
             </label>
             <textarea
@@ -126,7 +126,7 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
               onChange={(e) => setJobNotes(e.target.value)}
               placeholder={t('makerspace.anySpecialInstructionsMaterialPreferences')}
               rows={3}
-              className="w-full px-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-4 py-2.5 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
             />
           </div>
 
@@ -136,8 +136,8 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
             disabled={!selectedJobResource || !jobFile || !jobProjectName || submitJobMutation.isPending}
             className={`w-full px-6 py-3 rounded-xl font-medium transition-colors flex items-center justify-center gap-2 ${
               selectedJobResource && jobFile && jobProjectName && !submitJobMutation.isPending
-                ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
-                : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
+                ? 'bg-brand-accent hover:bg-brand-accent/90 text-white'
+                : 'bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70 cursor-not-allowed'
             }`}
           >
             {submitJobMutation.isPending ? (
@@ -157,39 +157,39 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
 
       {/* My Jobs List */}
       <div>
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+        <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50 mb-4">
           Your Print Jobs
         </h3>
         {jobsLoading ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading jobs...</p>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-brand-accent mb-2" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">Loading jobs...</p>
           </div>
         ) : myJobsData?.items && myJobsData.items.length > 0 ? (
           <div className="space-y-3">
             {myJobsData.items.map((job) => (
               <div
                 key={job.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex justify-between items-start mb-2">
                   <div>
-                    <h4 className="font-medium text-lsc-dark dark:text-earth-50">
+                    <h4 className="font-medium text-brand-dark dark:text-earth-50">
                       {job.job_number}
                     </h4>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       {job.resource_name || 'Printer'} - Submitted {new Date(job.created_at).toLocaleDateString()}
                     </p>
                   </div>
                   {getJobStatusBadge(job.status)}
                 </div>
                 {job.notes && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2">
                     Notes: {job.notes}
                   </p>
                 )}
                 {job.estimated_cost && (
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                     Estimated cost: ${Number(job.estimated_cost).toFixed(2)}
                   </p>
                 )}
@@ -205,9 +205,9 @@ const PrintJobsTab: React.FC<PrintJobsTabProps> = ({
             ))}
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <FileText className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+            <FileText className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
               No print jobs yet. Submit a job above to get started!
             </p>
           </div>

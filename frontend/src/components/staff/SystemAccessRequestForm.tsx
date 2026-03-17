@@ -90,7 +90,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
       case 'provisioned':
         return <CheckCircle2 className="w-5 h-5 text-green-600" />;
       case 'requested':
-        return <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />;
+        return <Clock className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />;
       default:
         return <AlertCircle className="w-5 h-5 text-orange-600" />;
     }
@@ -101,7 +101,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
       case 'provisioned':
         return 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-300';
       case 'requested':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/20 dark:text-lsc-orange-light';
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/20 dark:text-brand-accent-light';
       case 'pending_approval':
         return 'bg-orange-100 text-orange-800 dark:bg-orange-900/20 dark:text-orange-300';
       default:
@@ -230,7 +230,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
 
                 {prov.system_access?.provisioning_instructions && (
                   <details className="mt-3">
-                    <summary className="text-sm font-medium cursor-pointer text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light">
+                    <summary className="text-sm font-medium cursor-pointer text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:text-brand-accent-light">
                       View Setup Instructions
                     </summary>
                     <div className="mt-2 p-3 bg-earth-50 dark:bg-earth-900 rounded text-xs text-earth-700 dark:text-earth-200 whitespace-pre-wrap">

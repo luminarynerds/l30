@@ -18,10 +18,10 @@ export const programsCategory: FAQCategory = {
         <div className="space-y-3">
           <p className="font-medium">Two types of programs:</p>
           <ul className="list-disc list-inside space-y-2 ml-2">
-            <li><strong>Registration required:</strong> Sign up on our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link></li>
+            <li><strong>Registration required:</strong> Sign up on our <Link to="/events" className="text-brand-accent hover:underline">Events page</Link></li>
             <li><strong>Drop-in:</strong> Just show up! (Story Time, etc.)</li>
           </ul>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Tip:</strong> Programs fill up fast! Register as soon as registration opens.
           </p>
         </div>
@@ -49,23 +49,23 @@ export const programsCategory: FAQCategory = {
         <div className="space-y-3">
           <p><strong>Yes!</strong> Programs for every age:</p>
           <div className="grid gap-2 text-sm mt-2">
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Baby Bounce</strong> - Ages 0-18 months
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Toddler Time</strong> - Ages 18 months - 3 years
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Preschool Story Time</strong> - Ages 3-5 years
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Kids' Crafternoons</strong> - School-age
             </div>
-            <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
+            <div className="p-2 bg-brand-cream dark:bg-brand-surface/50 rounded-lg">
               <strong>Summer Reading Club</strong> - All ages
             </div>
           </div>
-          <p className="text-sm mt-3">Check our <Link to="/events" className="text-lsc-orange hover:underline">Events page</Link> for the current schedule.</p>
+          <p className="text-sm mt-3">Check our <Link to="/events" className="text-brand-accent hover:underline">Events page</Link> for the current schedule.</p>
         </div>
       ),
     },
@@ -83,7 +83,7 @@ export const programsCategory: FAQCategory = {
             <li>Genealogy assistance</li>
             <li>Job search help</li>
           </ul>
-          <p className="mt-4 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg text-sm">
+          <p className="mt-4 p-3 bg-brand-cream dark:bg-brand-surface/50 rounded-lg text-sm">
             <strong>Popular:</strong> Tech Tuesday - learn about smartphones and computers
           </p>
         </div>
@@ -97,7 +97,7 @@ export const programsCategory: FAQCategory = {
           <p><strong>We love suggestions!</strong></p>
           <p className="font-medium mt-3">How to suggest:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li>Submit an idea on our <Link to="/contact" className="text-lsc-orange hover:underline">Contact page</Link></li>
+            <li>Submit an idea on our <Link to="/contact" className="text-brand-accent hover:underline">Contact page</Link></li>
             <li>Talk to any staff member</li>
           </ul>
           <p className="text-sm mt-3">We plan programming based on what the community wants!</p>

@@ -51,7 +51,7 @@ export default function WalkInRoomAvailabilityDisplay() {
           </h2>
           <button
             onClick={() => refetch()}
-            className="p-2 hover:bg-lsc-orange/80 rounded-full transition"
+            className="p-2 hover:bg-brand-accent/80 rounded-full transition"
             title="Refresh"
           >
             <RefreshCw className={`w-6 h-6 ${isLoading ? 'animate-spin' : ''}`} />

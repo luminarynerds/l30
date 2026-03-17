@@ -170,7 +170,7 @@ export default function MigrationWizardPage() {
               onClick={() => setSourceSystem(sys.value)}
               className={`p-4 border-2 rounded-lg transition ${
                 sourceSystem === sys.value
-                  ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950'
+                  ? 'border-brand-accent bg-orange-50 dark:bg-orange-950'
                   : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
               }`}
             >
@@ -190,7 +190,7 @@ export default function MigrationWizardPage() {
       <button
         onClick={handleUpload}
         disabled={!file}
-        className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="bg-brand-accent text-white px-6 py-2 rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Upload & Analyze
       </button>
@@ -199,7 +199,7 @@ export default function MigrationWizardPage() {
 
   const renderAnalyzingStep = () => (
     <div className="flex flex-col items-center justify-center py-12">
-      <RefreshCw className="w-12 h-12 text-lsc-orange animate-spin mb-4" />
+      <RefreshCw className="w-12 h-12 text-brand-accent animate-spin mb-4" />
       <p className="text-gray-700 dark:text-gray-300">Analyzing your file...</p>
       <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
         {job && `File: ${job.original_filename}`}
@@ -212,7 +212,7 @@ export default function MigrationWizardPage() {
       {analysis && (
         <>
           <div className="bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-600 p-4 rounded-lg">
-            <p className="text-sm text-earth-800 dark:text-lsc-orange-light/80">
+            <p className="text-sm text-earth-800 dark:text-brand-accent-light/80">
               Found <strong>{analysis.detected_columns.length}</strong> columns across{' '}
               <strong>{analysis.total_rows}</strong> rows
             </p>
@@ -240,7 +240,7 @@ export default function MigrationWizardPage() {
 
           <button
             onClick={handleContinueMapping}
-            className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+            className="bg-brand-accent text-white px-6 py-2 rounded-lg hover:bg-orange-600"
           >
             Continue to Preview
           </button>
@@ -284,7 +284,7 @@ export default function MigrationWizardPage() {
 
           <button
             onClick={handleDryRun}
-            className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+            className="bg-brand-accent text-white px-6 py-2 rounded-lg hover:bg-orange-600"
           >
             Run Dry-Run Test
           </button>
@@ -305,10 +305,10 @@ export default function MigrationWizardPage() {
               <div className="text-sm text-green-600 dark:text-green-400">Would create</div>
             </div>
             <div className="bg-earth-50 dark:bg-earth-900 p-4 rounded-lg">
-              <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                 {dryRunResult.would_update}
               </div>
-              <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">Would update</div>
+              <div className="text-sm text-brand-accent dark:text-brand-accent-light">Would update</div>
             </div>
             <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
               <div className="text-2xl font-bold text-gray-700 dark:text-gray-300">
@@ -332,7 +332,7 @@ export default function MigrationWizardPage() {
 
           <button
             onClick={handleExecute}
-            className="bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+            className="bg-brand-accent text-white px-6 py-2 rounded-lg hover:bg-orange-600"
           >
             Execute Import
           </button>
@@ -352,7 +352,7 @@ export default function MigrationWizardPage() {
             </div>
             <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
               <div
-                className="bg-lsc-orange h-full transition-all duration-300"
+                className="bg-brand-accent h-full transition-all duration-300"
                 style={{ width: `${job.progress_percent}%` }}
               />
             </div>
@@ -372,7 +372,7 @@ export default function MigrationWizardPage() {
           </div>
 
           <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-            <RefreshCw className="w-4 h-4 animate-spin text-lsc-orange" />
+            <RefreshCw className="w-4 h-4 animate-spin text-brand-accent" />
             Import in progress...
           </div>
         </>
@@ -409,7 +409,7 @@ export default function MigrationWizardPage() {
 
           <button
             onClick={() => window.location.href = '/staff/admin'}
-            className="w-full bg-lsc-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+            className="w-full bg-brand-accent text-white px-6 py-2 rounded-lg hover:bg-orange-600"
           >
             Return to Admin Dashboard
           </button>
@@ -435,7 +435,7 @@ export default function MigrationWizardPage() {
                 key={s}
                 className={`text-center text-sm font-medium ${
                   STEP_SEQUENCE.indexOf(step) >= i
-                    ? 'text-lsc-orange'
+                    ? 'text-brand-accent'
                     : 'text-gray-400 dark:text-gray-600'
                 }`}
               >
@@ -445,7 +445,7 @@ export default function MigrationWizardPage() {
           </div>
           <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
             <div
-              className="bg-lsc-orange h-full rounded-full transition-all duration-300"
+              className="bg-brand-accent h-full rounded-full transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -531,7 +531,7 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
       onDrop={handleDrop}
       className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition ${
         dragActive
-          ? 'border-lsc-orange bg-orange-50 dark:bg-orange-950'
+          ? 'border-brand-accent bg-orange-50 dark:bg-orange-950'
           : 'border-gray-300 dark:border-gray-600 hover:border-gray-400'
       }`}
       onClick={() => inputRef.current?.click()}
@@ -556,7 +556,7 @@ function FileUploadZone({ file, onFileSelect }: FileUploadZoneProps) {
               e.stopPropagation()
               onFileSelect(null)
             }}
-            className="text-sm text-lsc-orange hover:underline"
+            className="text-sm text-brand-accent hover:underline"
           >
             Choose different file
           </button>

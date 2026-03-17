@@ -62,8 +62,8 @@ const SEVERITY_COLORS: Record<string, string> = {
   major: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
   high: 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200',
   medium: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200',
-  minor: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80',
-  low: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80',
+  minor: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light/80',
+  low: 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light/80',
   near_miss: 'bg-earth-100 dark:bg-earth-900/30 text-earth-800 dark:text-earth-200',
 };
 
@@ -82,7 +82,7 @@ function ScoreRing({ score }: { score: number }): React.ReactElement {
           stroke="currentColor"
           strokeWidth="8"
           fill="none"
-          className="text-lsc-border dark:text-earth-700"
+          className="text-brand-border dark:text-earth-700"
         />
         <circle
           cx="50" cy="50" r={radius}
@@ -96,7 +96,7 @@ function ScoreRing({ score }: { score: number }): React.ReactElement {
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <span className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
           {score}%
         </span>
       </div>
@@ -147,8 +147,8 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange mx-auto mb-4" />
-          <p className="text-lsc-dark dark:text-lsc-cream">
+          <Loader2 className="w-12 h-12 motion-safe:animate-spin text-brand-accent mx-auto mb-4" />
+          <p className="text-brand-dark dark:text-brand-cream">
             Loading unified compliance dashboard...
           </p>
         </div>
@@ -187,16 +187,16 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
   const pendingNotifications = dashboard?.incidents.pending_notifications ?? 0;
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
+    <div className="min-h-screen bg-brand-cream dark:bg-earth-900">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-40">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Unified Compliance Audit
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+              <p className="text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                 Consolidated compliance monitoring, audit trails, and regulatory reporting
               </p>
             </div>
@@ -216,7 +216,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               <button
                 onClick={fetchDashboard}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:opacity-50 text-white rounded-lg transition-colors"
               >
                 <RefreshCw className={clsx('w-4 h-4', isLoading && 'motion-safe:animate-spin')} />
                 Refresh
@@ -241,8 +241,8 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                 className={clsx(
                   'flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors',
                   activeTab === key
-                    ? 'border-lsc-orange text-lsc-orange bg-lsc-cream/50 dark:bg-earth-700/50'
-                    : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                    ? 'border-brand-accent text-brand-accent bg-brand-cream/50 dark:bg-earth-700/50'
+                    : 'border-transparent text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
                 )}
               >
                 <Icon className="w-4 h-4" />
@@ -269,24 +269,24 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
             {/* Top KPI Row */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
               {/* Compliance Score */}
-              <div className="lg:col-span-1 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6 flex flex-col items-center">
-                <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+              <div className="lg:col-span-1 bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6 flex flex-col items-center">
+                <p className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-3">
                   Compliance Score
                 </p>
                 <ScoreRing score={dashboard.compliance_score} />
               </div>
 
               {/* Requirements */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
                     <ClipboardCheck className="w-5 h-5 text-green-600 dark:text-green-400" />
                   </div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70">
                     Requirements
                   </p>
                 </div>
-                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                   {dashboard.requirements.total}
                 </p>
                 <div className="flex gap-2 mt-2 text-xs">
@@ -302,16 +302,16 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               </div>
 
               {/* Open Violations */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
                     <ShieldAlert className="w-5 h-5 text-red-600 dark:text-red-400" />
                   </div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70">
                     Open Violations
                   </p>
                 </div>
-                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                   {totalViolations}
                 </p>
                 <div className="flex gap-2 mt-2 text-xs">
@@ -332,16 +332,16 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               </div>
 
               {/* Open Incidents */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center">
                     <AlertTriangle className="w-5 h-5 text-orange-600 dark:text-orange-400" />
                   </div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70">
                     Open Incidents
                   </p>
                 </div>
-                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                   {totalIncidents}
                 </p>
                 {pendingNotifications > 0 && (
@@ -352,16 +352,16 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               </div>
 
               {/* Flagged Access */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
                     <Users className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                   </div>
-                  <p className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70">
                     Flagged Access (30d)
                   </p>
                 </div>
-                <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                   {dashboard.staff_access.flagged_last_30_days}
                 </p>
                 {dashboard.law_enforcement.pending_requests > 0 && (
@@ -374,9 +374,9 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
 
             {/* Regulation Breakdown */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                  <Shield className="w-5 h-5 text-brand-accent" />
                   Compliance by Regulation
                 </h2>
                 <div className="space-y-3">
@@ -384,14 +384,14 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                     ([reg, data]) => (
                       <div key={reg}>
                         <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                             {REGULATION_LABELS[reg] ?? reg.toUpperCase()}
                           </span>
-                          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                             {data.compliant}/{data.total} ({data.score}%)
                           </span>
                         </div>
-                        <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-2">
+                        <div className="w-full bg-brand-border dark:bg-earth-700 rounded-full h-2">
                           <div
                             className={clsx(
                               'h-2 rounded-full transition-all',
@@ -408,7 +408,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                     )
                   )}
                   {Object.keys(dashboard.requirements.by_regulation).length === 0 && (
-                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 text-center py-4">
+                    <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70 text-center py-4">
                       No requirements registered yet
                     </p>
                   )}
@@ -416,15 +416,15 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
               </div>
 
               {/* Upcoming Deadlines */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                  <CalendarDays className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                  <CalendarDays className="w-5 h-5 text-brand-accent" />
                   Upcoming Deadlines
                 </h2>
                 {dashboard.upcoming_deadlines.length === 0 ? (
                   <div className="text-center py-8">
                     <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">
+                    <p className="text-sm text-brand-dark/50 dark:text-brand-cream/70">
                       No upcoming deadlines
                     </p>
                   </div>
@@ -437,14 +437,14 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                           'flex items-center justify-between p-3 rounded-lg',
                           dl.overdue
                             ? 'bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800'
-                            : 'bg-lsc-cream/50 dark:bg-earth-700/50'
+                            : 'bg-brand-cream/50 dark:bg-earth-700/50'
                         )}
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">
                             {dl.title}
                           </p>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                             {REGULATION_LABELS[dl.regulation] ?? dl.regulation}
                           </p>
                         </div>
@@ -454,11 +454,11 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                               {Math.abs(dl.days_until)}d overdue
                             </span>
                           ) : (
-                            <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="text-xs font-medium text-brand-dark dark:text-brand-cream">
                               {dl.days_until}d
                             </span>
                           )}
-                          <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
+                          <p className="text-xs text-brand-dark/40 dark:text-brand-cream/70">
                             {dl.due_date}
                           </p>
                         </div>
@@ -477,7 +477,7 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                   icon: Shield,
                   label: 'CIPA Compliance',
                   color: 'bg-earth-100 dark:bg-earth-800/30',
-                  iconColor: 'text-lsc-orange dark:text-lsc-orange-light',
+                  iconColor: 'text-brand-accent dark:text-brand-accent-light',
                 },
                 {
                   to: '/staff/admin/law-enforcement',
@@ -504,18 +504,18 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                 <Link
                   key={to}
                   to={to}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 hover:shadow-md hover:border-lsc-orange/50 transition-all group"
+                  className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-4 hover:shadow-md hover:border-brand-accent/50 transition-all group"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className={clsx('w-10 h-10 rounded-lg flex items-center justify-center', color)}>
                         <Icon className={clsx('w-5 h-5', iconColor)} />
                       </div>
-                      <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <span className="font-medium text-brand-dark dark:text-brand-cream">
                         {label}
                       </span>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+                    <ChevronRight className="w-5 h-5 text-brand-dark/40 dark:text-brand-cream/40 group-hover:text-brand-accent transition-colors" />
                   </div>
                 </Link>
               ))}
@@ -524,27 +524,27 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
         )}
 
         {activeTab === 'violations' && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <ShieldAlert className="w-5 h-5 text-red-500" />
               Compliance Violations
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-4">
               View and manage detected compliance violations. Run a scan to detect new violations.
             </p>
-            <span className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg">
+            <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent/60 text-white rounded-lg">
               View All Violations <ChevronRight className="w-4 h-4" />
             </span>
           </div>
         )}
 
         {activeTab === 'incidents' && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-orange-500" />
               Incident Reporting
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-4">
               Report, track, and manage compliance incidents through their full lifecycle.
               {pendingNotifications > 0 && (
                 <span className="ml-2 font-medium text-red-600 dark:text-red-400">
@@ -552,24 +552,24 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
                 </span>
               )}
             </p>
-            <span className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg">
+            <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent/60 text-white rounded-lg">
               View All Incidents <ChevronRight className="w-4 h-4" />
             </span>
           </div>
         )}
 
         {activeTab === 'audit-trail' && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <Eye className="w-5 h-5 text-indigo-500" />
               Immutable Audit Trail
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-4">
               Tamper-evident, hash-chained audit log. Query who accessed what, when, and why.
               Verify chain integrity to detect any unauthorized modifications.
             </p>
             <div className="flex gap-3">
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg">
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent/60 text-white rounded-lg">
                 Browse Audit Trail <ChevronRight className="w-4 h-4" />
               </span>
               <span className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600/60 text-white rounded-lg">
@@ -580,16 +580,16 @@ export default function UnifiedComplianceAuditPage(): React.ReactElement {
         )}
 
         {activeTab === 'reports' && (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
               <FileBarChart className="w-5 h-5 text-teal-500" />
               Compliance Reports
             </h2>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-4">
               Generate reports for regulators and board: CIPA E-Rate, law enforcement transparency,
               board executive summary, staff access review, incident/violation summaries, and more.
             </p>
-            <span className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange/60 text-white rounded-lg">
+            <span className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent/60 text-white rounded-lg">
               View & Generate Reports <ChevronRight className="w-4 h-4" />
             </span>
           </div>

@@ -66,19 +66,19 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
   const badge = STATUS_BADGES[item.status]
 
   return (
-    <div className="border border-lsc-border dark:border-earth-700 rounded-lg overflow-hidden">
+    <div className="border border-brand-border dark:border-earth-700 rounded-lg overflow-hidden">
       {/* Row header */}
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors"
+        className="w-full flex items-center justify-between px-4 py-3 text-left hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <UserCheck className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/50 flex-shrink-0" />
+          <UserCheck className="w-4 h-4 text-brand-dark/50 dark:text-brand-cream/50 flex-shrink-0" />
           <div className="min-w-0">
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+            <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">
               {item.author_pen_name}
             </p>
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
               {EVIDENCE_TYPE_LABELS[item.evidence_type]}
             </p>
           </div>
@@ -87,21 +87,21 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
           <span className={clsx('inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium', badge.color)}>
             {badge.label}
           </span>
-          <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40">
+          <span className="text-xs text-brand-dark/40 dark:text-brand-cream/40">
             {new Date(item.created_at).toLocaleDateString()}
           </span>
-          {expanded ? <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" /> : <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />}
+          {expanded ? <ChevronUp className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" /> : <ChevronDown className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />}
         </div>
       </button>
 
       {/* Expanded details */}
       {expanded && (
-        <div className="px-4 pb-4 border-t border-lsc-border dark:border-earth-700 space-y-3 pt-3">
+        <div className="px-4 pb-4 border-t border-brand-border dark:border-earth-700 space-y-3 pt-3">
           {/* Evidence details */}
           {item.url && (
             <div className="flex items-center gap-2">
-              <ExternalLink className="w-4 h-4 text-lsc-blue flex-shrink-0" />
-              <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm text-lsc-blue hover:underline truncate">
+              <ExternalLink className="w-4 h-4 text-brand-accent flex-shrink-0" />
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-sm text-brand-accent hover:underline truncate">
                 {item.url}
               </a>
             </div>
@@ -111,14 +111,14 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
               href={`${API_BASE}/indie/verification/staff/evidence/${item.id}/file`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-sm text-lsc-blue hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm text-brand-accent hover:underline"
             >
               <Download className="w-4 h-4" />
               {t('verification.downloadFile', 'Download File')}
             </a>
           )}
           {item.notes && (
-            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               <span className="font-medium">{t('verification.authorNotes', 'Author notes')}:</span> {item.notes}
             </div>
           )}
@@ -141,7 +141,7 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
                 onChange={(e) => setReviewNotes(e.target.value)}
                 rows={2}
                 placeholder={t('verification.reviewNotesPlaceholder', 'Add review notes (optional)...')}
-                className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm placeholder:text-lsc-dark/30 dark:placeholder:text-lsc-cream/30"
+                className="w-full rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream px-3 py-2 text-sm placeholder:text-brand-dark/30 dark:placeholder:text-brand-cream/30"
               />
               <div className="flex items-center gap-2 flex-wrap">
                 <button
@@ -193,28 +193,28 @@ export default function StaffVerificationReviewPage(): React.ReactElement {
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <ShieldCheck className="w-6 h-6 text-lsc-green" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <ShieldCheck className="w-6 h-6 text-brand-foundation" />
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
           {t('verification.staffQueueTitle', 'Verification Review Queue')}
         </h1>
       </div>
 
-      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+      <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">
         {t('verification.staffQueueDesc', 'Review author identity evidence submissions. Expand a row to view details and take action.')}
       </p>
 
       {/* Loading */}
       {queueQuery.isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-dark/50 dark:text-brand-cream/50" />
         </div>
       )}
 
       {/* Empty state */}
       {!queueQuery.isLoading && queue.length === 0 && (
         <div className="text-center py-16">
-          <FileText className="w-10 h-10 mx-auto text-lsc-dark/20 dark:text-lsc-cream/20 mb-3" />
-          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
+          <FileText className="w-10 h-10 mx-auto text-brand-dark/20 dark:text-brand-cream/20 mb-3" />
+          <p className="text-sm text-brand-dark/50 dark:text-brand-cream/50">
             {t('verification.queueEmpty', 'No pending verification evidence to review.')}
           </p>
         </div>

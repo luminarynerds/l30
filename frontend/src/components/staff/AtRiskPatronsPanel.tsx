@@ -219,28 +219,28 @@ export default function AtRiskPatronsPanel({
   if (isLoading && patrons.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-accent" />
       </div>
     )
   }
 
   return (
-    <div className="space-y-6 bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
+    <div className="space-y-6 bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+          <h2 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream flex items-center gap-2">
             <AlertTriangle className="w-6 h-6 text-red-600 dark:text-red-400" />
             At-Risk Patrons
           </h2>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
             {filteredPatrons.length} patron{filteredPatrons.length !== 1 ? "s" : ""} need attention
           </p>
         </div>
         <button
           onClick={() => fetchAtRiskPatrons()}
           disabled={isLoading}
-          className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-lg transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-lg transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           Refresh
@@ -251,22 +251,22 @@ export default function AtRiskPatronsPanel({
       <div className="space-y-3">
         <button
           onClick={() => setShowFilters(!showFilters)}
-          className="flex items-center gap-2 px-3 py-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-lg transition-colors"
+          className="flex items-center gap-2 px-3 py-2 text-sm text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-lg transition-colors"
         >
           <Filter className="w-4 h-4" />
           Filters
         </button>
 
         {showFilters && (
-          <div className="flex gap-2 p-3 rounded-lg bg-lsc-cream/30 dark:bg-lsc-brown/20">
+          <div className="flex gap-2 p-3 rounded-lg bg-brand-cream/30 dark:bg-brand-surface/20">
             {["all", "high", "medium", "low"].map((level) => (
               <button
                 key={level}
                 onClick={() => setFilterLevel(level as any)}
                 className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                   filterLevel === level
-                    ? "bg-lsc-orange text-white"
-                    : "bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20"
+                    ? "bg-brand-accent text-white"
+                    : "bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-accent/20"
                 }`}
               >
                 {level.charAt(0).toUpperCase() + level.slice(1)}
@@ -287,7 +287,7 @@ export default function AtRiskPatronsPanel({
               <button
                 onClick={sendNotices}
                 disabled={isProcessing}
-                className="flex items-center gap-2 px-3 py-1 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-1 text-sm bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg transition-colors disabled:opacity-50"
               >
                 <Mail className="w-4 h-4" />
                 Send Notices
@@ -313,14 +313,14 @@ export default function AtRiskPatronsPanel({
       )}
 
       {/* Select All */}
-      <div className="flex items-center gap-2 py-2 border-b border-lsc-border dark:border-earth-700">
+      <div className="flex items-center gap-2 py-2 border-b border-brand-border dark:border-earth-700">
         <input
           type="checkbox"
           checked={selectedPatrons.size > 0 && selectedPatrons.size === filteredPatrons.length}
           onChange={selectAll}
           className="w-4 h-4 rounded"
         />
-        <label className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <label className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
           Select all ({filteredPatrons.length})
         </label>
       </div>
@@ -329,7 +329,7 @@ export default function AtRiskPatronsPanel({
       <div className="space-y-3 max-h-[600px] overflow-y-auto">
         {filteredPatrons.length === 0 ? (
           <div className="text-center py-8">
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               No patrons match the selected filter
             </p>
           </div>
@@ -349,10 +349,10 @@ export default function AtRiskPatronsPanel({
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-2">
                     <div>
-                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <p className="font-semibold text-brand-dark dark:text-brand-cream">
                         {patron.name}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {patron.email}
                       </p>
                     </div>
@@ -365,26 +365,26 @@ export default function AtRiskPatronsPanel({
 
                   <div className="grid grid-cols-3 gap-4 text-sm mt-3">
                     <div>
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Items</p>
-                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70">Overdue Items</p>
+                      <p className="font-semibold text-brand-dark dark:text-brand-cream">
                         {patron.overdue_items}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Days Overdue</p>
-                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70">Days Overdue</p>
+                      <p className="font-semibold text-brand-dark dark:text-brand-cream">
                         {patron.days_overdue}
                       </p>
                     </div>
                     <div>
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Fines Owed</p>
-                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70">Fines Owed</p>
+                      <p className="font-semibold text-brand-dark dark:text-brand-cream">
                         ${patron.fine_amount.toFixed(2)}
                       </p>
                     </div>
                   </div>
 
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-2">
                     {patron.reason}
                   </p>
                 </div>

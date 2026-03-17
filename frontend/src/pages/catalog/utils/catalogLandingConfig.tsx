@@ -16,7 +16,7 @@ const EXPLORE_ICONS = { Smartphone, Trophy, PenTool, Calendar, GraduationCap, Wr
 export function ExploreIcon({ name }: { name: string }) {
   const Icon = EXPLORE_ICONS[name as keyof typeof EXPLORE_ICONS]
   if (!Icon) return null
-  return <Icon className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" aria-hidden="true" />
+  return <Icon className="w-5 h-5 text-brand-accent flex-shrink-0 mt-0.5" aria-hidden="true" />
 }
 
 export const EXPLORE_CARDS = [

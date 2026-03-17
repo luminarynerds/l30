@@ -1,5 +1,5 @@
 """
-Inventory API routes for Bébé Memorial Library.
+Inventory API routes.
 Handles item copies, condition tracking, and inventory audits.
 """
 
@@ -12,6 +12,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem
@@ -31,6 +32,7 @@ from .dependencies import require_staff
 from .lifecycle import create_lifecycle_event
 
 router = APIRouter(prefix="/inventory", tags=["inventory"])
+settings = get_settings()
 
 # Valid condition transitions (from -> allowed to states)
 # WITHDRAWN is a terminal state - items cannot be un-withdrawn
@@ -107,7 +109,7 @@ def validate_condition_transition(
 
 def generate_barcode() -> str:
     """Generate a unique barcode"""
-    return f"LSC-{uuid.uuid4().hex[:8].upper()}"
+    return f"{settings.library_code}-{uuid.uuid4().hex[:8].upper()}"
 
 
 # ============ Item Copies ============

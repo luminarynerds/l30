@@ -19,23 +19,23 @@ export default function SeriesEventGroup({
   const displayedEvents = isExpanded ? group.events : group.events.slice(0, 2)
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border-2 border-dashed border-lsc-orange/30 dark:border-lsc-orange/40 overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border-2 border-dashed border-brand-accent/30 dark:border-brand-accent/40 overflow-hidden">
       {/* Series Header */}
-      <div className="bg-gradient-to-r from-lsc-orange/5 to-amber-50/50 dark:from-lsc-orange/10 dark:to-earth-700/50 px-5 py-3 border-b border-lsc-border dark:border-earth-500">
+      <div className="bg-gradient-to-r from-brand-accent/5 to-amber-50/50 dark:from-brand-accent/10 dark:to-earth-700/50 px-5 py-3 border-b border-brand-border dark:border-earth-500">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Repeat className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+            <Repeat className="w-5 h-5 text-brand-accent" aria-hidden="true" />
+            <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream">
               {group.series_name}
             </h3>
-            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-orange/20 text-lsc-orange dark:bg-lsc-orange/30 dark:text-lsc-orange-light">
+            <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-brand-accent/20 text-brand-accent dark:bg-brand-accent/30 dark:text-brand-accent-light">
               {t('events.eventsInSeries', { count: group.events.length })}
             </span>
           </div>
           {group.events.length > 2 && (
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+              className="text-sm text-brand-accent hover:text-brand-accent/80 font-medium"
             >
               {isExpanded ? t('events.showLess') : t('events.showAll', { count: group.events.length })}
             </button>
@@ -44,29 +44,29 @@ export default function SeriesEventGroup({
       </div>
 
       {/* Series Events */}
-      <div className="divide-y divide-lsc-border/50 dark:divide-earth-600/50">
+      <div className="divide-y divide-brand-border/50 dark:divide-earth-600/50">
         {displayedEvents.map((event) => (
           <div
             key={event.id}
-            className="flex items-center gap-4 p-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/30 cursor-pointer transition-colors"
+            className="flex items-center gap-4 p-4 hover:bg-brand-cream/50 dark:hover:bg-earth-700/30 cursor-pointer transition-colors"
             onClick={() => onEventClick(event)}
             tabIndex={0}
             onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onEventClick(event); } }}
             role="article"
           >
-            <div className="w-12 h-12 flex-shrink-0 bg-lsc-cream dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
-              <span className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium">
+            <div className="w-12 h-12 flex-shrink-0 bg-brand-cream dark:bg-earth-700 rounded-lg flex flex-col items-center justify-center">
+              <span className="text-xs text-brand-accent dark:text-brand-accent-light font-medium">
                 {new Date(event.start_time).toLocaleDateString('en-US', { month: 'short' })}
               </span>
-              <span className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+              <span className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                 {new Date(event.start_time).getDate()}
               </span>
             </div>
             <div className="flex-1 min-w-0">
-              <h4 className="font-medium text-lsc-dark dark:text-lsc-cream line-clamp-1">
+              <h4 className="font-medium text-brand-dark dark:text-brand-cream line-clamp-1">
                 {event.title}
               </h4>
-              <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-3 text-xs text-brand-dark/70 dark:text-brand-cream/70">
                 <span className="flex items-center gap-1">
                   <Clock aria-hidden="true" className="w-3 h-3" />
                   {formatTime(event.start_time)}
@@ -85,7 +85,7 @@ export default function SeriesEventGroup({
                   e.stopPropagation()
                   onRegister(event)
                 }}
-                className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-brand-accent text-white hover:bg-brand-accent/90"
               >
                 {event.spots_remaining === 0 ? t('events.waitlist') : t('events.register')}
               </button>

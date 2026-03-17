@@ -450,7 +450,7 @@ export default function BulkPatronOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="waive-fines-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
+            className="relative bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-amber-100 dark:bg-amber-900/30">
@@ -459,11 +459,11 @@ export default function BulkPatronOperations({
               <div>
                 <h3
                   id="waive-fines-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="text-lg font-bold text-brand-dark dark:text-brand-cream"
                 >
                   Waive Fines
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   For {selectedCount} selected patrons
                 </p>
               </div>
@@ -473,7 +473,7 @@ export default function BulkPatronOperations({
               <div>
                 <label
                   htmlFor="waive-reason"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Reason for waiving fines
                 </label>
@@ -483,7 +483,7 @@ export default function BulkPatronOperations({
                   value={waiveFinesReason}
                   onChange={(e) => setWaiveFinesReason(e.target.value)}
                   placeholder="e.g., Amnesty Day, System error, etc."
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
 
@@ -504,7 +504,7 @@ export default function BulkPatronOperations({
                     waiveFinesResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
                     waiveFinesResolverRef.current = null
                   }}
-                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream rounded-xl font-medium transition-colors"
                 >
                   Cancel
                 </button>
@@ -539,20 +539,20 @@ export default function BulkPatronOperations({
             role="dialog"
             aria-modal="true"
             aria-labelledby="notification-title"
-            className="relative bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full p-6"
+            className="relative bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full p-6"
           >
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 rounded-full bg-earth-100 dark:bg-earth-800/30">
-                <Bell className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                <Bell className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
               </div>
               <div>
                 <h3
                   id="notification-title"
-                  className="text-lg font-bold text-lsc-dark dark:text-lsc-cream"
+                  className="text-lg font-bold text-brand-dark dark:text-brand-cream"
                 >
                   Send Notification
                 </h3>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   To {selectedCount} selected patrons
                 </p>
               </div>
@@ -561,7 +561,7 @@ export default function BulkPatronOperations({
             <div className="space-y-4">
               {/* Notification Type */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Notification Type
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -572,8 +572,8 @@ export default function BulkPatronOperations({
                       onClick={() => setNotificationData(prev => ({ ...prev, notificationType: type }))}
                       className={`px-3 py-2 rounded-xl border text-sm font-medium capitalize transition-colors ${
                         notificationData.notificationType === type
-                          ? 'bg-lsc-orange text-white border-lsc-orange'
-                          : 'bg-lsc-white dark:bg-lsc-brown border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange'
+                          ? 'bg-brand-accent text-white border-brand-accent'
+                          : 'bg-brand-white dark:bg-brand-surface border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:border-brand-accent'
                       }`}
                     >
                       {type}
@@ -586,7 +586,7 @@ export default function BulkPatronOperations({
               <div>
                 <label
                   htmlFor="notification-subject"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Subject
                 </label>
@@ -596,7 +596,7 @@ export default function BulkPatronOperations({
                   value={notificationData.subject}
                   onChange={(e) => setNotificationData(prev => ({ ...prev, subject: e.target.value }))}
                   placeholder="Notification subject..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
 
@@ -604,7 +604,7 @@ export default function BulkPatronOperations({
               <div>
                 <label
                   htmlFor="notification-message"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Message
                 </label>
@@ -614,7 +614,7 @@ export default function BulkPatronOperations({
                   onChange={(e) => setNotificationData(prev => ({ ...prev, message: e.target.value }))}
                   placeholder="Enter your message..."
                   rows={4}
-                  className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
                 />
               </div>
 
@@ -626,14 +626,14 @@ export default function BulkPatronOperations({
                     notificationResolverRef.current?.({ success: true, successCount: 0, failureCount: 0, message: 'Cancelled' })
                     notificationResolverRef.current = null
                   }}
-                  className="flex-1 px-4 py-2.5 bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-border dark:hover:bg-lsc-brown/80 text-lsc-dark dark:text-lsc-cream rounded-xl font-medium transition-colors"
+                  className="flex-1 px-4 py-2.5 bg-brand-cream dark:bg-brand-surface hover:bg-brand-border dark:hover:bg-brand-surface/80 text-brand-dark dark:text-brand-cream rounded-xl font-medium transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={() => handleBulkNotify(selectedIds)}
                   disabled={!notificationData.subject.trim() || !notificationData.message.trim()}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
                 >
                   <Mail className="w-4 h-4" aria-hidden="true" />
                   Send

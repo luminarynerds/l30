@@ -86,7 +86,7 @@ export default function StaffKnowledgeBase() {
         <div className="max-w-7xl mx-auto px-4 py-6">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-3">
-              <BookOpen className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <BookOpen className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" />
               <div>
                 <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">
                   Staff Knowledge Base
@@ -103,7 +103,7 @@ export default function StaffKnowledgeBase() {
                 {stats.unansweredQuestions > 0 && (
                   <button
                     onClick={() => setActiveTab('qa')}
-                    className="flex items-center gap-2 px-3 py-1.5 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-100 dark:hover:bg-earth-800/30 transition"
+                    className="flex items-center gap-2 px-3 py-1.5 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg text-sm text-brand-accent dark:text-brand-accent-light hover:bg-earth-100 dark:hover:bg-earth-800/30 transition"
                   >
                     <MessageSquare className="w-4 h-4" />
                     {stats.unansweredQuestions} unanswered
@@ -149,7 +149,7 @@ export default function StaffKnowledgeBase() {
                   }}
                   className={`flex items-center gap-2 px-4 py-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
                     activeTab === tab.id
-                      ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
+                      ? 'border-brand-accent text-brand-accent dark:text-brand-accent-light'
                       : 'border-transparent text-earth-600 hover:text-earth-900 dark:text-earth-300 dark:hover:text-earth-100 hover:border-earth-300 dark:hover:border-earth-600'
                   }`}
                   aria-current={activeTab === tab.id ? 'page' : undefined}

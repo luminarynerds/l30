@@ -109,7 +109,7 @@ export default function AttendanceTrackingPage() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab.id
-                ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light dark:border-earth-400 dark:text-lsc-orange-light'
+                ? 'border-brand-accent text-brand-accent dark:text-brand-accent-light dark:border-earth-400 dark:text-brand-accent-light'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
             }`}
           >
@@ -169,7 +169,7 @@ function DashboardTab() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="animate-spin text-lsc-orange dark:text-lsc-orange-light" size={32} />
+        <Loader2 className="animate-spin text-brand-accent dark:text-brand-accent-light" size={32} />
       </div>
     )
   }
@@ -358,7 +358,7 @@ function SessionsTab({
         </div>
         <button
           onClick={onCreateSession}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium"
         >
           <Plus size={16} /> New Session
         </button>
@@ -366,7 +366,7 @@ function SessionsTab({
 
       {isLoading ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
+          <Loader2 className="animate-spin text-brand-accent dark:text-brand-accent-light" size={24} />
         </div>
       ) : data?.data && data.data.length > 0 ? (
         <>
@@ -402,7 +402,7 @@ function SessionsTab({
                     <td className="py-3 px-4 text-right">
                       <button
                         onClick={() => onSelectSession(session.id)}
-                        className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light text-sm font-medium"
+                        className="text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:text-brand-accent-light text-sm font-medium"
                       >
                         {session.status === 'open' ? 'Check In' : 'View'}
                         <ArrowRight size={14} className="inline ml-1" />
@@ -443,7 +443,7 @@ function SessionsTab({
           <p className="text-gray-500 dark:text-gray-400">{t('attendanceTracking.noAttendanceSessionsYet')}</p>
           <button
             onClick={onCreateSession}
-            className="mt-3 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange text-sm font-medium"
+            className="mt-3 text-brand-accent dark:text-brand-accent-light hover:text-brand-accent text-sm font-medium"
           >
             Create your first session
           </button>
@@ -553,7 +553,7 @@ function CheckInTab({
   if (sessionLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
+        <Loader2 className="animate-spin text-brand-accent dark:text-brand-accent-light" size={24} />
       </div>
     )
   }
@@ -611,14 +611,14 @@ function CheckInTab({
         {/* QR Code Token Display */}
         {isOpen && (
           <div className="mt-4 p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
-            <div className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light text-sm">
+            <div className="flex items-center gap-2 text-brand-accent dark:text-brand-accent-light text-sm">
               <QrCode size={16} />
               <span className="font-medium">Self-Service QR Token:</span>
               <code className="bg-earth-100 dark:bg-earth-800 px-2 py-0.5 rounded text-xs font-mono">
                 {session.qr_code_token}
               </code>
             </div>
-            <p className="text-xs text-lsc-orange dark:text-lsc-orange-light mt-1">
+            <p className="text-xs text-brand-accent dark:text-brand-accent-light mt-1">
               Display this token as a QR code at your event for attendees to self-check-in via the patron app.
             </p>
           </div>
@@ -639,7 +639,7 @@ function CheckInTab({
                 onClick={() => setCheckInMode(mode.id)}
                 className={`flex items-center gap-1.5 px-3 py-2 text-sm rounded-lg border ${
                   checkInMode === mode.id
-                    ? 'bg-earth-50 border-earth-300 text-lsc-orange dark:bg-earth-800/30 dark:border-earth-600 dark:text-lsc-orange-light'
+                    ? 'bg-earth-50 border-earth-300 text-brand-accent dark:bg-earth-800/30 dark:border-earth-600 dark:text-brand-accent-light'
                     : 'border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-400'
                 }`}
               >
@@ -836,7 +836,7 @@ function TrendsTab() {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin text-lsc-orange dark:text-lsc-orange-light" size={24} />
+        <Loader2 className="animate-spin text-brand-accent dark:text-brand-accent-light" size={24} />
       </div>
     )
   }
@@ -1024,7 +1024,7 @@ function CreateSessionModal({
             <button
               type="submit"
               disabled={!name.trim() || createMutation.isPending}
-              className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1"
+              className="flex-1 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1"
             >
               {createMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
               Create Session

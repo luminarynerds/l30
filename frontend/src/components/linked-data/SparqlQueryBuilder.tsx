@@ -197,7 +197,7 @@ export default function SparqlQueryBuilder({
           href={binding.value}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-lsc-orange dark:text-lsc-orange-light hover:underline break-all"
+          className="text-brand-accent dark:text-brand-accent-light hover:underline break-all"
         >
           {binding.value}
         </a>
@@ -208,7 +208,7 @@ export default function SparqlQueryBuilder({
       return (
         <span>
           {binding.value}
-          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-1">
+          <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70 ml-1">
             @{binding['xml:lang']}
           </span>
         </span>
@@ -219,7 +219,7 @@ export default function SparqlQueryBuilder({
       return (
         <span>
           {binding.value}
-          <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-1">
+          <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70 ml-1">
             ^^{binding.datatype.split('#').pop()}
           </span>
         </span>
@@ -230,11 +230,11 @@ export default function SparqlQueryBuilder({
   }
 
   return (
-    <div className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden ${className}`}>
+    <div className={`bg-brand-white dark:bg-earth-800 rounded-xl shadow-md overflow-hidden ${className}`}>
       {/* Header */}
-      <div className="bg-lsc-cream dark:bg-earth-900 px-4 py-3 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-        <h2 className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-          <Code className="w-5 h-5 text-lsc-orange" />
+      <div className="bg-brand-cream dark:bg-earth-900 px-4 py-3 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+        <h2 className="font-medium text-brand-dark dark:text-brand-cream flex items-center gap-2">
+          <Code className="w-5 h-5 text-brand-accent" />
           SPARQL Query Builder
         </h2>
 
@@ -243,22 +243,22 @@ export default function SparqlQueryBuilder({
           <div className="relative">
             <button
               onClick={() => setShowPrefixes(!showPrefixes)}
-              className="px-3 py-1.5 text-sm flex items-center gap-1 rounded-lg hover:bg-lsc-white dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
+              className="px-3 py-1.5 text-sm flex items-center gap-1 rounded-lg hover:bg-brand-white dark:hover:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70 transition-colors"
             >
               Prefixes
               <ChevronDown className={`w-4 h-4 transition-transform ${showPrefixes ? 'rotate-180' : ''}`} />
             </button>
 
             {showPrefixes && (
-              <div className="absolute right-0 mt-1 w-80 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg border border-lsc-border dark:border-earth-700 z-20 max-h-64 overflow-auto">
+              <div className="absolute right-0 mt-1 w-80 bg-brand-white dark:bg-earth-800 rounded-lg shadow-lg border border-brand-border dark:border-earth-700 z-20 max-h-64 overflow-auto">
                 {Object.entries(prefixes).map(([prefix, uri]) => (
                   <button
                     key={prefix}
                     onClick={() => insertPrefix(prefix, uri)}
-                    className="w-full px-3 py-2 text-left hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                    className="w-full px-3 py-2 text-left hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors"
                   >
-                    <span className="font-mono text-sm text-lsc-orange">{prefix}:</span>
-                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 ml-2 break-all">
+                    <span className="font-mono text-sm text-brand-accent">{prefix}:</span>
+                    <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70 ml-2 break-all">
                       {uri}
                     </span>
                   </button>
@@ -271,7 +271,7 @@ export default function SparqlQueryBuilder({
           <div className="relative">
             <button
               onClick={() => setShowExamples(!showExamples)}
-              className="px-3 py-1.5 text-sm flex items-center gap-1 rounded-lg hover:bg-lsc-white dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
+              className="px-3 py-1.5 text-sm flex items-center gap-1 rounded-lg hover:bg-brand-white dark:hover:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70 transition-colors"
             >
               <HelpCircle className="w-4 h-4" />
               Examples
@@ -279,17 +279,17 @@ export default function SparqlQueryBuilder({
             </button>
 
             {showExamples && (
-              <div className="absolute right-0 mt-1 w-80 bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg border border-lsc-border dark:border-earth-700 z-20">
+              <div className="absolute right-0 mt-1 w-80 bg-brand-white dark:bg-earth-800 rounded-lg shadow-lg border border-brand-border dark:border-earth-700 z-20">
                 {examples.map((example, idx) => (
                   <button
                     key={idx}
                     onClick={() => loadExample(example)}
-                    className="w-full px-4 py-3 text-left hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors border-b border-lsc-border dark:border-earth-700 last:border-b-0"
+                    className="w-full px-4 py-3 text-left hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors border-b border-brand-border dark:border-earth-700 last:border-b-0"
                   >
-                    <div className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">
+                    <div className="font-medium text-brand-dark dark:text-brand-cream text-sm">
                       {example.name}
                     </div>
-                    <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+                    <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
                       {example.description}
                     </div>
                   </button>
@@ -301,19 +301,19 @@ export default function SparqlQueryBuilder({
       </div>
 
       {/* Query Editor */}
-      <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+      <div className="p-4 border-b border-brand-border dark:border-earth-700">
         <div className="relative">
           <textarea
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={t('components.linkedData.sparqlQueryBuilder.enterYourSparqlQueryHere')}
-            className="w-full h-48 font-mono text-sm p-4 bg-lsc-cream/50 dark:bg-lsc-brown rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            className="w-full h-48 font-mono text-sm p-4 bg-brand-cream/50 dark:bg-brand-surface rounded-lg border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
             spellCheck={false}
           />
 
           {/* Keyboard hint */}
-          <div className="absolute bottom-2 right-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+          <div className="absolute bottom-2 right-2 text-xs text-brand-dark/60 dark:text-brand-cream/70">
             Press Ctrl+Enter to execute
           </div>
         </div>
@@ -324,7 +324,7 @@ export default function SparqlQueryBuilder({
             <button
               onClick={executeQuery}
               disabled={loading || !query.trim()}
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 disabled:cursor-not-allowed text-white rounded-lg font-medium flex items-center gap-2 transition-colors"
+              className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 disabled:cursor-not-allowed text-white rounded-lg font-medium flex items-center gap-2 transition-colors"
             >
               {loading ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -336,7 +336,7 @@ export default function SparqlQueryBuilder({
 
             <button
               onClick={copyQuery}
-              className="px-3 py-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 transition-colors"
+              className="px-3 py-2 rounded-lg hover:bg-brand-cream dark:hover:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70 transition-colors"
               title="Copy query"
             >
               {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
@@ -358,19 +358,19 @@ export default function SparqlQueryBuilder({
           <>
             {/* Results header */}
             <div className="flex items-center justify-between mb-3">
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 {results.results.bindings.length} results
               </div>
 
               <div className="flex items-center gap-2">
                 {/* View toggle */}
-                <div className="flex rounded-lg bg-lsc-cream dark:bg-lsc-brown border border-lsc-border dark:border-earth-700 overflow-hidden">
+                <div className="flex rounded-lg bg-brand-cream dark:bg-brand-surface border border-brand-border dark:border-earth-700 overflow-hidden">
                   <button
                     onClick={() => setResultFormat('table')}
                     className={`px-3 py-1 text-sm flex items-center gap-1 transition-colors ${
                       resultFormat === 'table'
-                        ? 'bg-lsc-orange text-white'
-                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-white dark:hover:bg-earth-700'
+                        ? 'bg-brand-accent text-white'
+                        : 'text-brand-dark dark:text-brand-cream hover:bg-brand-white dark:hover:bg-earth-700'
                     }`}
                   >
                     <Table className="w-3 h-3" />
@@ -380,8 +380,8 @@ export default function SparqlQueryBuilder({
                     onClick={() => setResultFormat('json')}
                     className={`px-3 py-1 text-sm flex items-center gap-1 transition-colors ${
                       resultFormat === 'json'
-                        ? 'bg-lsc-orange text-white'
-                        : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-white dark:hover:bg-earth-700'
+                        ? 'bg-brand-accent text-white'
+                        : 'text-brand-dark dark:text-brand-cream hover:bg-brand-white dark:hover:bg-earth-700'
                     }`}
                   >
                     <Code className="w-3 h-3" />
@@ -394,14 +394,14 @@ export default function SparqlQueryBuilder({
                   <select
                     value={downloadFormat}
                     onChange={(e) => setDownloadFormat(e.target.value as 'json' | 'csv')}
-                    className="px-2 py-1 text-sm rounded-l-lg border border-r-0 border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream"
+                    className="px-2 py-1 text-sm rounded-l-lg border border-r-0 border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream"
                   >
                     <option value="json">JSON</option>
                     <option value="csv">CSV</option>
                   </select>
                   <button
                     onClick={downloadResults}
-                    className="px-3 py-1 text-sm rounded-r-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors flex items-center gap-1"
+                    className="px-3 py-1 text-sm rounded-r-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors flex items-center gap-1"
                   >
                     <Download className="w-3 h-3" />
                     Download
@@ -412,14 +412,14 @@ export default function SparqlQueryBuilder({
 
             {/* Results content */}
             {resultFormat === 'table' ? (
-              <div className="overflow-x-auto border border-lsc-border dark:border-earth-700 rounded-lg">
+              <div className="overflow-x-auto border border-brand-border dark:border-earth-700 rounded-lg">
                 <table className="w-full text-sm">
-                  <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                  <thead className="bg-brand-cream dark:bg-brand-surface">
                     <tr>
                       {results.head.vars.map((v) => (
                         <th
                           key={v}
-                          className="px-4 py-2 text-left font-medium text-lsc-dark dark:text-lsc-cream border-b border-lsc-border dark:border-earth-700"
+                          className="px-4 py-2 text-left font-medium text-brand-dark dark:text-brand-cream border-b border-brand-border dark:border-earth-700"
                         >
                           ?{v}
                         </th>
@@ -430,12 +430,12 @@ export default function SparqlQueryBuilder({
                     {results.results.bindings.map((binding, idx) => (
                       <tr
                         key={idx}
-                        className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50"
+                        className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/50"
                       >
                         {results.head.vars.map((v) => (
                           <td
                             key={v}
-                            className="px-4 py-2 text-lsc-dark dark:text-lsc-cream border-b border-lsc-border dark:border-earth-700"
+                            className="px-4 py-2 text-brand-dark dark:text-brand-cream border-b border-brand-border dark:border-earth-700"
                           >
                             {binding[v] ? renderValue(binding[v]) : '-'}
                           </td>
@@ -446,7 +446,7 @@ export default function SparqlQueryBuilder({
                 </table>
               </div>
             ) : (
-              <pre className="p-4 bg-lsc-cream/50 dark:bg-lsc-brown rounded-lg overflow-x-auto text-sm font-mono text-lsc-dark dark:text-lsc-cream">
+              <pre className="p-4 bg-brand-cream/50 dark:bg-brand-surface rounded-lg overflow-x-auto text-sm font-mono text-brand-dark dark:text-brand-cream">
                 {JSON.stringify(results, null, 2)}
               </pre>
             )}
@@ -454,7 +454,7 @@ export default function SparqlQueryBuilder({
         )}
 
         {!results && !error && !loading && (
-          <div className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+          <div className="text-center text-brand-dark/70 dark:text-brand-cream/70 py-8">
             Enter a SPARQL query and click Execute to see results
           </div>
         )}

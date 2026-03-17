@@ -30,6 +30,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.core.database import AsyncSessionLocal
+from app.core.config import get_settings
 from app.models.multi_branch import (
     LibrarySystem,
     SystemSettings,
@@ -44,6 +45,8 @@ from app.models.multi_branch import (
     FloatingCollectionType,
     BranchStatistics,
 )
+
+settings = get_settings()
 
 
 async def create_library_system(db):
@@ -65,8 +68,8 @@ async def create_library_system(db):
     # Create new system
     system = LibrarySystem(
         code="LSC",
-        name="Bébé Memorial Library System",
-        legal_name="Bébé Memorial Library System",
+        name=f"{settings.library_full_name} System",
+        legal_name=f"{settings.library_full_name} System",
         website="https://library.lsc.example.com",
         email="info@lsc.example.com",
         phone="(555) 123-4567",

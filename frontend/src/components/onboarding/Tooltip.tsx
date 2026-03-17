@@ -100,10 +100,10 @@ export default function Tooltip({
   };
 
   const arrowClasses: Record<TooltipPosition, string> = {
-    top: 'top-full left-1/2 -translate-x-1/2 border-t-lsc-orange border-x-transparent border-b-transparent',
-    bottom: 'bottom-full left-1/2 -translate-x-1/2 border-b-lsc-orange border-x-transparent border-t-transparent',
-    left: 'left-full top-1/2 -translate-y-1/2 border-l-lsc-orange border-y-transparent border-r-transparent',
-    right: 'right-full top-1/2 -translate-y-1/2 border-r-lsc-orange border-y-transparent border-l-transparent',
+    top: 'top-full left-1/2 -translate-x-1/2 border-t-brand-accent border-x-transparent border-b-transparent',
+    bottom: 'bottom-full left-1/2 -translate-x-1/2 border-b-brand-accent border-x-transparent border-t-transparent',
+    left: 'left-full top-1/2 -translate-y-1/2 border-l-brand-accent border-y-transparent border-r-transparent',
+    right: 'right-full top-1/2 -translate-y-1/2 border-r-brand-accent border-y-transparent border-l-transparent',
   };
 
   return (
@@ -124,7 +124,7 @@ export default function Tooltip({
           role="tooltip"
           aria-live="polite"
         >
-          <div className="relative bg-lsc-orange dark:bg-lsc-orange text-white rounded-xl shadow-lg overflow-hidden">
+          <div className="relative bg-brand-accent dark:bg-brand-accent text-white rounded-xl shadow-lg overflow-hidden">
             {/* Header with dismiss */}
             <div className="flex items-start gap-2 p-3 pb-0">
               <Lightbulb className="w-5 h-5 flex-shrink-0 mt-0.5" />

@@ -38,9 +38,9 @@ function PriorityBadge({
   }
 
   return (
-    <div className="flex items-center gap-1 px-3 py-1 bg-lsc-orange/20 dark:bg-lsc-orange/30 rounded-full">
-      <Star className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light fill-current" aria-hidden="true" />
-      <span className="text-xs font-semibold text-lsc-orange dark:text-lsc-orange-light uppercase tracking-wide">
+    <div className="flex items-center gap-1 px-3 py-1 bg-brand-accent/20 dark:bg-brand-accent/30 rounded-full">
+      <Star className="w-4 h-4 text-brand-accent dark:text-brand-accent-light fill-current" aria-hidden="true" />
+      <span className="text-xs font-semibold text-brand-accent dark:text-brand-accent-light uppercase tracking-wide">
         Start Here
       </span>
     </div>
@@ -71,10 +71,10 @@ function WorkflowHeader({
     <button
       onClick={onToggle}
       className={clsx(
-        'w-full px-6 py-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange rounded-t-2xl hover:bg-lsc-brown/5 dark:hover:bg-lsc-brown/50',
+        'w-full px-6 py-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-accent rounded-t-2xl hover:bg-brand-surface/5 dark:hover:bg-brand-surface/50',
         isEssential
-          ? 'border-b-4 border-lsc-orange bg-lsc-cream dark:bg-lsc-brown/40'
-          : 'border-b border-lsc-border dark:border-lsc-brown/50'
+          ? 'border-b-4 border-brand-accent bg-brand-cream dark:bg-brand-surface/40'
+          : 'border-b border-brand-border dark:border-brand-surface/50'
       )}
       aria-expanded={isExpanded}
       aria-controls={`workflow-steps-${title.replace(/\+/g, '-').toLowerCase()}`}
@@ -83,20 +83,20 @@ function WorkflowHeader({
         {/* Header content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
               {title}
             </h2>
             <PriorityBadge priority={priority} />
           </div>
 
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3 line-clamp-2">
             {description}
           </p>
 
           {/* Time estimate */}
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
-            <span className="text-xs font-medium text-lsc-dark dark:text-lsc-cream">
+            <Clock className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0" aria-hidden="true" />
+            <span className="text-xs font-medium text-brand-dark dark:text-brand-cream">
               {estimatedTime}
             </span>
           </div>
@@ -106,7 +106,7 @@ function WorkflowHeader({
         <div className="flex-shrink-0 pt-1">
           <ChevronDown
             className={clsx(
-              'w-6 h-6 text-lsc-dark dark:text-lsc-cream transition-transform duration-200',
+              'w-6 h-6 text-brand-dark dark:text-brand-cream transition-transform duration-200',
               isExpanded && 'rotate-180'
             )}
             aria-hidden="true"
@@ -147,8 +147,8 @@ export function WorkflowCard({
   return (
     <article
       className={clsx(
-        'rounded-xl shadow-sm transition-all duration-200 overflow-hidden border border-lsc-border dark:border-lsc-brown/50',
-        'bg-lsc-white dark:bg-earth-800 hover:shadow-md'
+        'rounded-xl shadow-sm transition-all duration-200 overflow-hidden border border-brand-border dark:border-brand-surface/50',
+        'bg-brand-white dark:bg-earth-800 hover:shadow-md'
       )}
       id={cardId}
     >
@@ -166,7 +166,7 @@ export function WorkflowCard({
       {localExpanded && (
         <div
           id={`workflow-steps-${cardId}`}
-          className="px-6 py-4 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-lsc-brown/50 animate-in fade-in duration-200"
+          className="px-6 py-4 bg-brand-white dark:bg-earth-800 border-t border-brand-border dark:border-brand-surface/50 animate-in fade-in duration-200"
           role="region"
           aria-label={`Steps for ${title}`}
         >

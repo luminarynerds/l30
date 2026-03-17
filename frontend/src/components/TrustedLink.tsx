@@ -65,11 +65,11 @@ interface TrustedLinkProps {
  * Badge color to Tailwind class mapping
  */
 const badgeColorStyles: Record<TrustBadgeColor, string> = {
-  orange: 'bg-lsc-orange/15 text-lsc-orange dark:bg-lsc-orange-light/20 dark:text-lsc-orange-light border-lsc-orange/30 dark:border-lsc-orange-light/40',
-  blue: 'bg-earth-50 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light border-earth-200 dark:border-earth-700',
+  orange: 'bg-brand-accent/15 text-brand-accent dark:bg-brand-accent-light/20 dark:text-brand-accent-light border-brand-accent/30 dark:border-brand-accent-light/40',
+  blue: 'bg-earth-50 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light border-earth-200 dark:border-earth-700',
   green: 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300 border-green-200 dark:border-green-800',
   purple: 'bg-purple-50 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 border-purple-200 dark:border-purple-800',
-  gray: 'bg-lsc-cream text-lsc-dark dark:bg-earth-700 dark:text-lsc-cream border-lsc-border dark:border-earth-500',
+  gray: 'bg-brand-cream text-brand-dark dark:bg-earth-700 dark:text-brand-cream border-brand-border dark:border-earth-500',
 }
 
 /**
@@ -119,12 +119,12 @@ const TrustedLink = React.forwardRef<HTMLAnchorElement, TrustedLinkProps>(
         <article
           className={`
             bg-white dark:bg-earth-800
-            border-2 border-lsc-border dark:border-earth-700
+            border-2 border-brand-border dark:border-earth-700
             rounded-xl p-5 sm:p-6
-            hover:border-lsc-orange dark:hover:border-lsc-orange-light
+            hover:border-brand-accent dark:hover:border-brand-accent-light
             hover:shadow-md dark:hover:shadow-lg
             transition-all duration-200
-            focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-900
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-900
           `}
         >
           {/* Header with icon and badge */}
@@ -132,9 +132,9 @@ const TrustedLink = React.forwardRef<HTMLAnchorElement, TrustedLinkProps>(
             {/* Icon section */}
             <div className="flex-shrink-0">
               {Icon ? (
-                <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-lsc-orange dark:text-lsc-orange-light transition-transform duration-200 group-hover:scale-110" />
+                <Icon className="w-6 h-6 sm:w-8 sm:h-8 text-brand-accent dark:text-brand-accent-light transition-transform duration-200 group-hover:scale-110" />
               ) : (
-                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange-light/20" />
+                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-brand-accent/10 dark:bg-brand-accent-light/20" />
               )}
             </div>
 
@@ -154,17 +154,17 @@ const TrustedLink = React.forwardRef<HTMLAnchorElement, TrustedLinkProps>(
           </div>
 
           {/* Title */}
-          <h3 className="text-lg sm:text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-2 group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors duration-200 line-clamp-2">
+          <h3 className="text-lg sm:text-xl font-bold text-brand-dark dark:text-brand-cream mb-2 group-hover:text-brand-accent dark:group-hover:text-brand-accent-light transition-colors duration-200 line-clamp-2">
             {title}
           </h3>
 
           {/* Description */}
-          <p className="text-sm sm:text-base text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 line-clamp-2">
+          <p className="text-sm sm:text-base text-brand-dark/70 dark:text-brand-cream/70 mb-4 line-clamp-2">
             {description}
           </p>
 
           {/* Footer with domain and external link indicator */}
-          <div className="flex items-center justify-between pt-3 border-t border-lsc-border dark:border-earth-700">
+          <div className="flex items-center justify-between pt-3 border-t border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 min-w-0">
               {isVerified && (
                 <span
@@ -175,14 +175,14 @@ const TrustedLink = React.forwardRef<HTMLAnchorElement, TrustedLinkProps>(
                   <span>Verified</span>
                 </span>
               )}
-              <code className="text-xs sm:text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+              <code className="text-xs sm:text-sm font-mono text-brand-dark/70 dark:text-brand-cream/70 truncate">
                 {displayDomain}
               </code>
             </div>
 
             {/* External link icon with sr-only label */}
             <ExternalLink
-              className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="w-4 h-4 text-brand-accent dark:text-brand-accent-light flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
           </div>

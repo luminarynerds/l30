@@ -34,11 +34,11 @@ export default function ConsortiumManagementPage(): React.ReactElement {
   // Check admin access
   if (!user || !['ADMIN', 'SUPER_ADMIN'].includes(user.role)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-20">
+      <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-brand-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+          <Shield className="w-16 h-16 text-brand-dark/70 dark:text-brand-cream/70 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Staff-Only Area</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-2">
             Admin access required to manage consortiums
           </p>
         </div>
@@ -59,28 +59,28 @@ export default function ConsortiumManagementPage(): React.ReactElement {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark">
+    <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-brand-dark">
       {/* Header */}
       <div className="bg-white dark:bg-earth-800 shadow-sm border-b border-earth-200 dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-lsc-orange/10 rounded-lg">
-              <Building2 className="w-8 h-8 text-lsc-orange" />
+            <div className="p-2 bg-brand-accent/10 rounded-lg">
+              <Building2 className="w-8 h-8 text-brand-accent" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                 Consortium Management
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                 {selectedConsortium ? (
                   <>
                     Managing:{' '}
-                    <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                    <span className="font-medium text-brand-dark dark:text-brand-cream">
                       {selectedConsortium.name}
                     </span>
                     <button
                       onClick={() => setSelectedConsortium(null)}
-                      className="ml-2 text-lsc-orange hover:underline text-sm"
+                      className="ml-2 text-brand-accent hover:underline text-sm"
                     >
                       (change)
                     </button>
@@ -106,8 +106,8 @@ export default function ConsortiumManagementPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                   isActive
-                    ? 'bg-lsc-orange text-white'
-                    : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700'
+                    ? 'bg-brand-accent text-white'
+                    : 'text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700'
                 }`}
               >
                 <Icon className="w-4 h-4" />

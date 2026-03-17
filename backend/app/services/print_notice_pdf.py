@@ -21,8 +21,10 @@ from reportlab.platypus import (
     Spacer, Table, TableStyle
 )
 
+from ..core.config import get_settings
 from ..models.print_notice import PrintNotice, PrintNoticeBatch, PrintNoticeType
 
+settings = get_settings()
 
 # Library branding colors
 LIBRARY_COLORS = {
@@ -38,13 +40,13 @@ LIBRARY_COLORS = {
     "muted": colors.HexColor("#666666"),        # Medium gray
 }
 
-# Library configuration (would come from settings in production)
+# Library configuration
 LIBRARY_CONFIG = {
-    "name": "Bébé Memorial Library",
+    "name": settings.library_full_name,
     "address": "123 Library Lane",
     "city_state_zip": "Library 2030, NS 12345",
-    "phone": "(555) 123-4567",
-    "email": "library@library2030.org",
+    "phone": settings.library_phone,
+    "email": settings.library_email,
     "website": "www.library2030.org",
     "hours": "Mon-Thu 9AM-8PM, Fri-Sat 9AM-5PM, Sun 1PM-5PM",
     "since": "1952",

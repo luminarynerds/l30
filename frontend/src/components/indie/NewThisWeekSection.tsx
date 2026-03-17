@@ -27,7 +27,7 @@ function NewBookCard({
 }): React.ReactElement {
   return (
     <div
-      className="flex-shrink-0 w-[180px] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
+      className="flex-shrink-0 w-[180px] bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
       role="listitem"
       tabIndex={0}
       aria-label={`${book.title} by ${book.author_pen_name} — new this week`}
@@ -40,7 +40,7 @@ function NewBookCard({
       }}
     >
       {/* Cover image with "New" badge overlay */}
-      <div className="h-48 bg-lsc-cream dark:bg-earth-700 flex items-center justify-center overflow-hidden relative">
+      <div className="h-48 bg-brand-cream dark:bg-earth-700 flex items-center justify-center overflow-hidden relative">
         {book.cover_url ? (
           <img
             src={book.cover_url}
@@ -52,11 +52,11 @@ function NewBookCard({
             }}
           />
         ) : (
-          <BookOpen className="w-10 h-10 text-lsc-orange/40" aria-hidden="true" />
+          <BookOpen className="w-10 h-10 text-brand-accent/40" aria-hidden="true" />
         )}
 
         {/* "New" badge */}
-        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-lsc-orange px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-brand-accent px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
           <Sparkles className="h-3 w-3" aria-hidden="true" />
           New
         </span>
@@ -65,12 +65,12 @@ function NewBookCard({
       {/* Card content — compact */}
       <div className="p-2.5">
         {/* Title */}
-        <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-0.5">
+        <h3 className="font-serif font-semibold text-sm text-brand-dark dark:text-brand-cream line-clamp-2 leading-snug mb-0.5">
           {book.title}
         </h3>
 
         {/* Author */}
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 truncate">
           {book.author_pen_name}
         </p>
       </div>
@@ -110,8 +110,8 @@ export default function NewThisWeekSection({
     <section role="region" aria-label="New this week">
       {/* Section header */}
       <div className="flex items-center gap-2 mb-4">
-        <Sparkles className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+        <Sparkles className="w-5 h-5 text-brand-accent" aria-hidden="true" />
+        <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
           New This Week
         </h2>
       </div>
@@ -122,7 +122,7 @@ export default function NewThisWeekSection({
         {canScrollLeft && (
           <button
             onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -ml-3"
+            className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-600 transition-colors -ml-3"
             aria-label="Scroll new books left"
           >
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
@@ -133,7 +133,7 @@ export default function NewThisWeekSection({
         {canScrollRight && (
           <button
             onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors -mr-3"
+            className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white dark:bg-earth-700 shadow-md text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-600 transition-colors -mr-3"
             aria-label="Scroll new books right"
           >
             <ChevronRight className="w-5 h-5" aria-hidden="true" />

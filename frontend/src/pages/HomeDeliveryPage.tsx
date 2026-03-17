@@ -46,7 +46,7 @@ type Tab = 'schedule' | 'deliveries' | 'routes';
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  items_selected: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  items_selected: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
   packed: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400',
   out_for_delivery: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
   delivered: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
@@ -55,7 +55,7 @@ const STATUS_COLORS: Record<string, string> = {
   cancelled: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   draft: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
   planned: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-  in_progress: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  in_progress: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
   completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
 };
 
@@ -93,12 +93,12 @@ function DeliveryProgressBar({ status }: { status: DeliveryStatus }) {
           <div
             className={`h-2 flex-1 rounded-full transition-colors ${
               idx <= currentIndex
-                ? 'bg-lsc-orange'
-                : 'bg-lsc-border dark:bg-earth-700'
+                ? 'bg-brand-accent'
+                : 'bg-brand-border dark:bg-earth-700'
             }`}
           />
           {idx < steps.length - 1 && (
-            <div className={`w-2 h-2 rounded-full mx-0.5 ${idx < currentIndex ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700'}`} />
+            <div className={`w-2 h-2 rounded-full mx-0.5 ${idx < currentIndex ? 'bg-brand-accent' : 'bg-brand-border dark:bg-earth-700'}`} />
           )}
         </div>
       ))}
@@ -290,7 +290,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     );
   }
@@ -308,14 +308,14 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-                <Truck className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+              <div className="p-2 bg-brand-cream dark:bg-earth-800/30 rounded-xl">
+                <Truck className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
               </div>
               <div>
-                <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                   Delivery Management
                 </h1>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   Schedule, track, and manage home deliveries
                 </p>
               </div>
@@ -323,13 +323,13 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => { refetchDeliveries(); refetchRoutes(); }}
-                className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-800 hover:bg-lsc-border dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg transition-colors"
+                className="flex items-center gap-2 px-3 py-2 text-sm bg-brand-cream dark:bg-earth-800 hover:bg-brand-border dark:hover:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-lg transition-colors"
               >
                 <RefreshCw className="w-4 h-4" />
               </button>
               <button
                 onClick={() => setShowCreateDeliveryModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm font-medium"
               >
                 <Plus className="w-4 h-4" /> Schedule Delivery
               </button>
@@ -337,7 +337,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
           </div>
 
           {/* Tabs */}
-          <div className="border-b border-lsc-border dark:border-earth-700">
+          <div className="border-b border-brand-border dark:border-earth-700">
             <nav className="flex gap-4 overflow-x-auto">
               {tabs.map((tab) => (
                 <button
@@ -345,8 +345,8 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                   onClick={() => setActiveTab(tab.id)}
                   className={`flex items-center gap-2 pb-3 px-1 border-b-2 transition-colors whitespace-nowrap ${
                     activeTab === tab.id
-                      ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                      : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                      ? 'border-brand-accent text-brand-accent dark:text-brand-accent-light'
+                      : 'border-transparent text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream'
                   }`}
                 >
                   {tab.icon}
@@ -361,14 +361,14 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
             <div className="space-y-6">
               {/* Date picker */}
               <div className="flex items-center gap-4">
-                <label className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Viewing date:</label>
+                <label className="text-sm font-medium text-brand-dark dark:text-brand-cream">Viewing date:</label>
                 <input
                   type="date"
                   value={selectedDate}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="px-3 py-2 bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   {todayDeliveries.length} deliveries scheduled
                 </span>
               </div>
@@ -376,53 +376,53 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
               {/* Stats for the day */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
-                  { label: 'Total', count: todayDeliveries.length, color: 'text-lsc-dark dark:text-lsc-cream', bg: 'bg-lsc-white dark:bg-earth-800' },
+                  { label: 'Total', count: todayDeliveries.length, color: 'text-brand-dark dark:text-brand-cream', bg: 'bg-brand-white dark:bg-earth-800' },
                   { label: 'Scheduled', count: todayDeliveries.filter((d) => d.status === 'scheduled').length, color: 'text-yellow-700 dark:text-yellow-400', bg: 'bg-yellow-50 dark:bg-yellow-900/20' },
                   { label: 'Out for Delivery', count: todayDeliveries.filter((d) => d.status === 'out_for_delivery').length, color: 'text-purple-700 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-900/20' },
                   { label: 'Delivered', count: todayDeliveries.filter((d) => d.status === 'delivered').length, color: 'text-green-700 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20' },
                 ].map((stat) => (
-                  <div key={stat.label} className={`${stat.bg} rounded-xl p-4 border border-lsc-border dark:border-earth-700`}>
+                  <div key={stat.label} className={`${stat.bg} rounded-xl p-4 border border-brand-border dark:border-earth-700`}>
                     <p className={`text-2xl font-bold ${stat.color}`}>{stat.count}</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{stat.label}</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{stat.label}</p>
                   </div>
                 ))}
               </div>
 
               {/* Delivery list for selected date */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
-                <div className="px-4 py-3 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
+                <div className="px-4 py-3 border-b border-brand-border dark:border-earth-700 bg-brand-cream/50 dark:bg-earth-700/50">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     Deliveries for {new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
                   </h3>
                 </div>
                 {deliveriesLoading ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
                   </div>
                 ) : todayDeliveries.length === 0 ? (
-                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/80">
                     <Truck className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>{t('homeDelivery.noDeliveriesScheduledForThis')}</p>
                     <button
                       onClick={() => { setNewDeliveryDate(selectedDate); setShowCreateDeliveryModal(true); }}
-                      className="mt-3 text-lsc-orange hover:text-lsc-orange/80 text-sm font-medium"
+                      className="mt-3 text-brand-accent hover:text-brand-accent/80 text-sm font-medium"
                     >
                       Schedule a delivery for this date
                     </button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <div className="divide-y divide-brand-border dark:divide-earth-700">
                     {todayDeliveries.map((delivery) => (
-                      <div key={delivery.id} className="p-4 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors">
+                      <div key={delivery.id} className="p-4 hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors">
                         <div className="flex items-start justify-between gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{delivery.patron_name}</p>
+                              <p className="font-semibold text-brand-dark dark:text-brand-cream">{delivery.patron_name}</p>
                               <DeliveryStatusBadge status={delivery.status} />
                             </div>
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2 truncate">{delivery.delivery_address}</p>
+                            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-2 truncate">{delivery.delivery_address}</p>
                             {(delivery.scheduled_time_start || delivery.scheduled_time_end) && (
-                              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
+                              <div className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70 mb-2">
                                 <Clock className="w-3 h-3" />
                                 <span>
                                   {delivery.scheduled_time_start && delivery.scheduled_time_end
@@ -438,19 +438,19 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                             )}
                           </div>
                           <div className="flex items-center gap-2 flex-shrink-0">
-                            <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                            <div className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                               <Package className="w-3 h-3" />
                               <span>{delivery.items_count}</span>
                             </div>
                             {delivery.route_name && (
-                              <div className="flex items-center gap-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                              <div className="flex items-center gap-1 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                 <MapPin className="w-3 h-3" />
                                 <span>{delivery.route_name}</span>
                               </div>
                             )}
                             <button
                               onClick={() => { setSelectedDelivery(delivery); setShowDeliveryDetailModal(true); }}
-                              className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange rounded"
+                              className="p-1.5 text-brand-dark/50 dark:text-brand-cream/50 hover:text-brand-accent rounded"
                               title="View details"
                             >
                               <Eye className="w-4 h-4" />
@@ -459,7 +459,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                               <button
                                 onClick={() => handleAdvanceStatus(delivery)}
                                 disabled={updateDeliveryStatusMutation.isPending}
-                                className="flex items-center gap-1 px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded font-medium"
+                                className="flex items-center gap-1 px-2 py-1 text-xs bg-brand-accent hover:bg-brand-accent/90 text-white rounded font-medium"
                               >
                                 <ChevronRight className="w-3 h-3" />
                                 Advance
@@ -481,21 +481,21 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-3 flex-wrap flex-1">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
                     <input
                       type="text"
                       placeholder="Search patron..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       aria-label={t('homeDelivery.searchDeliveriesByPatron')}
-                      className="pl-10 pr-4 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange text-lsc-dark dark:text-lsc-cream text-sm"
+                      className="pl-10 pr-4 py-2 bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent text-brand-dark dark:text-brand-cream text-sm"
                     />
                   </div>
                   <select
                     value={deliveryStatusFilter}
                     onChange={(e) => setDeliveryStatusFilter(e.target.value as DeliveryStatus | '')}
                     aria-label={t('homeDelivery.filterByDeliveryStatus')}
-                    className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="px-3 py-2 bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   >
                     <option value="">All Statuses</option>
                     <option value="scheduled">Scheduled</option>
@@ -508,7 +508,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                   </select>
                   {selectedDeliveryIds.length > 0 && (
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {selectedDeliveryIds.length} selected
                       </span>
                       <select
@@ -519,7 +519,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                             e.target.value = '';
                           }
                         }}
-                        className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg"
+                        className="px-3 py-1.5 text-sm bg-brand-accent text-white rounded-lg"
                       >
                         <option value="">Assign to Route...</option>
                         {routesData?.routes?.filter((r) => ['draft', 'planned'].includes(r.status)).map((r) => (
@@ -531,16 +531,16 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                 </div>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
                 {deliveriesLoading ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
                   </div>
                 ) : deliveriesData?.deliveries && deliveriesData.deliveries.length > 0 ? (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-left text-lsc-dark/70 dark:text-lsc-cream/80 border-b border-lsc-border dark:border-earth-700 bg-lsc-cream/50 dark:bg-earth-700/50">
+                        <tr className="text-left text-brand-dark/70 dark:text-brand-cream/80 border-b border-brand-border dark:border-earth-700 bg-brand-cream/50 dark:bg-earth-700/50">
                           <th className="px-4 py-3">
                             <span className="sr-only">Select</span>
                           </th>
@@ -553,12 +553,12 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                           <th className="px-4 py-3 font-medium">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                      <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                         {deliveriesData.deliveries.map((delivery) => (
                           <tr
                             key={delivery.id}
-                            className={`hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors ${
-                              selectedDeliveryIds.includes(delivery.id) ? 'bg-lsc-orange/5' : ''
+                            className={`hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors ${
+                              selectedDeliveryIds.includes(delivery.id) ? 'bg-brand-accent/5' : ''
                             }`}
                           >
                             <td className="px-4 py-3">
@@ -567,39 +567,39 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                                   type="checkbox"
                                   checked={selectedDeliveryIds.includes(delivery.id)}
                                   onChange={() => toggleDeliverySelection(delivery.id)}
-                                  className="w-4 h-4 text-lsc-orange rounded border-lsc-border"
+                                  className="w-4 h-4 text-brand-accent rounded border-brand-border"
                                   aria-label={`Select delivery for ${delivery.patron_name}`}
                                 />
                               )}
                             </td>
                             <td className="px-4 py-3">
                               <div>
-                                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{delivery.patron_name}</p>
-                                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">{delivery.patron_library_card}</p>
+                                <p className="font-medium text-brand-dark dark:text-brand-cream">{delivery.patron_name}</p>
+                                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">{delivery.patron_library_card}</p>
                               </div>
                             </td>
                             <td className="px-4 py-3">
                               <DeliveryStatusBadge status={delivery.status} />
                             </td>
-                            <td className="px-4 py-3 text-lsc-dark/80 dark:text-lsc-cream/80">
+                            <td className="px-4 py-3 text-brand-dark/80 dark:text-brand-cream/80">
                               {formatDate(delivery.scheduled_date)}
                             </td>
-                            <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70">
                               {delivery.scheduled_time_start
                                 ? `${delivery.scheduled_time_start}${delivery.scheduled_time_end ? ` – ${delivery.scheduled_time_end}` : ''}`
                                 : '—'}
                             </td>
-                            <td className="px-4 py-3 text-lsc-dark/80 dark:text-lsc-cream/80">
+                            <td className="px-4 py-3 text-brand-dark/80 dark:text-brand-cream/80">
                               {delivery.items_count ?? 0}
                             </td>
-                            <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <td className="px-4 py-3 text-brand-dark/70 dark:text-brand-cream/70">
                               {delivery.route_name ?? '—'}
                             </td>
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-1">
                                 <button
                                   onClick={() => { setSelectedDelivery(delivery); setShowDeliveryDetailModal(true); }}
-                                  className="p-1.5 text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange rounded"
+                                  className="p-1.5 text-brand-dark/50 dark:text-brand-cream/50 hover:text-brand-accent rounded"
                                   title="View details"
                                 >
                                   <Eye className="w-4 h-4" />
@@ -607,7 +607,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                                 {delivery.status === 'scheduled' && (
                                   <button
                                     onClick={() => updateDeliveryStatusMutation.mutate({ id: delivery.id, status: 'items_selected' })}
-                                    className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
+                                    className="px-2 py-1 text-xs bg-brand-accent hover:bg-brand-accent/90 text-white rounded"
                                   >
                                     Select Items
                                   </button>
@@ -657,7 +657,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     </table>
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <div className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/80">
                     <Truck className="w-12 h-12 mx-auto mb-3 opacity-50" />
                     <p>No deliveries found</p>
                   </div>
@@ -674,7 +674,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                   value={routeStatusFilter}
                   onChange={(e) => setRouteStatusFilter(e.target.value as RouteStatus | '')}
                   aria-label={t('homeDelivery.filterRoutesByStatus')}
-                  className="px-3 py-2 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="px-3 py-2 bg-brand-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-lg text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 >
                   <option value="">All Statuses</option>
                   <option value="draft">Draft</option>
@@ -685,7 +685,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                 </select>
                 <button
                   onClick={() => setShowCreateRouteModal(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm font-medium"
                 >
                   <Plus className="w-4 h-4" /> Create Route
                 </button>
@@ -693,31 +693,31 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
 
               {routesLoading ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : routesData?.routes && routesData.routes.length > 0 ? (
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {routesData.routes.map((route) => (
                     <div
                       key={route.id}
-                      className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4"
+                      className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-4"
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div>
-                          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{route.name}</h3>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{formatDate(route.date)}</p>
+                          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{route.name}</h3>
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{formatDate(route.date)}</p>
                         </div>
                         <DeliveryStatusBadge status={route.status} />
                       </div>
 
                       <div className="space-y-2 text-sm mb-4">
                         {route.volunteer_name && (
-                          <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70">
                             <span className="font-medium">Volunteer:</span>
                             <span>{route.volunteer_name}</span>
                           </div>
                         )}
-                        <div className="flex items-center justify-between text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <div className="flex items-center justify-between text-brand-dark/70 dark:text-brand-cream/70">
                           <div className="flex items-center gap-1">
                             <Truck className="w-4 h-4" />
                             <span>{route.completed_stops}/{route.total_stops} stops</span>
@@ -728,13 +728,13 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                           </div>
                         </div>
                         {route.estimated_duration_minutes && (
-                          <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <div className="flex items-center gap-2 text-brand-dark/60 dark:text-brand-cream/70">
                             <Clock className="w-4 h-4" />
                             <span>~{route.estimated_duration_minutes} min</span>
                           </div>
                         )}
                         {route.planned_start_time && (
-                          <div className="flex items-center gap-2 text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <div className="flex items-center gap-2 text-brand-dark/60 dark:text-brand-cream/70">
                             <Clock className="w-4 h-4" />
                             <span>
                               {route.planned_start_time}
@@ -743,19 +743,19 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                           </div>
                         )}
                         {route.total_stops > 0 && (
-                          <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-1.5">
+                          <div className="w-full bg-brand-border dark:bg-earth-700 rounded-full h-1.5">
                             <div
-                              className="bg-lsc-orange h-1.5 rounded-full"
+                              className="bg-brand-accent h-1.5 rounded-full"
                               style={{ width: `${Math.round((route.completed_stops / route.total_stops) * 100)}%` }}
                             />
                           </div>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap gap-2 pt-3 border-t border-lsc-border dark:border-earth-700">
+                      <div className="flex flex-wrap gap-2 pt-3 border-t border-brand-border dark:border-earth-700">
                         <button
                           onClick={() => { setSelectedRoute(route); setShowRouteDetailModal(true); }}
-                          className="flex items-center gap-1 px-2 py-1 text-xs border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded hover:bg-lsc-cream dark:hover:bg-earth-700"
+                          className="flex items-center gap-1 px-2 py-1 text-xs border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream rounded hover:bg-brand-cream dark:hover:bg-earth-700"
                         >
                           <Eye className="w-3 h-3" /> View
                         </button>
@@ -764,7 +764,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                             <button
                               onClick={() => optimizeRouteMutation.mutate(route.id)}
                               disabled={optimizeRouteMutation.isPending}
-                              className="px-2 py-1 text-xs bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded"
+                              className="px-2 py-1 text-xs bg-brand-accent hover:bg-brand-accent/90 text-white rounded"
                             >
                               Optimize
                             </button>
@@ -797,12 +797,12 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-center py-8 text-brand-dark/70 dark:text-brand-cream/80">
                   <MapPin className="w-12 h-12 mx-auto mb-3 opacity-50" />
                   <p>No routes found</p>
                   <button
                     onClick={() => setShowCreateRouteModal(true)}
-                    className="mt-3 text-lsc-orange hover:text-lsc-orange/80 text-sm font-medium"
+                    className="mt-3 text-brand-accent hover:text-brand-accent/80 text-sm font-medium"
                   >
                     Create your first route
                   </button>
@@ -815,24 +815,24 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
       {/* Schedule Delivery Modal */}
       {showCreateDeliveryModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Schedule Delivery</h2>
-                <button onClick={() => setShowCreateDeliveryModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
+                <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream">Schedule Delivery</h2>
+                <button onClick={() => setShowCreateDeliveryModal(false)} className="text-brand-dark/50 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Patron <span className="text-red-500">*</span>
                   </label>
                   <select
                     value={newDeliveryEnrollmentId ?? ''}
                     onChange={(e) => setNewDeliveryEnrollmentId(Number(e.target.value) || null)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   >
                     <option value="">Select patron...</option>
                     {enrollmentsData?.enrollments?.filter((e) => e.status === 'active').map((e) => (
@@ -842,44 +842,44 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Delivery Date <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="date"
                     value={newDeliveryDate}
                     onChange={(e) => setNewDeliveryDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Time Start</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Time Start</label>
                     <input
                       type="time"
                       value={newDeliveryTimeStart}
                       onChange={(e) => setNewDeliveryTimeStart(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Time End</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Time End</label>
                     <input
                       type="time"
                       value={newDeliveryTimeEnd}
                       onChange={(e) => setNewDeliveryTimeEnd(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('homeDelivery.assignToRouteOptional')}</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">{t('homeDelivery.assignToRouteOptional')}</label>
                   <select
                     value={newDeliveryRouteId ?? ''}
                     onChange={(e) => setNewDeliveryRouteId(Number(e.target.value) || null)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   >
                     <option value="">No route</option>
                     {routesData?.routes?.filter((r) => ['draft', 'planned'].includes(r.status)).map((r) => (
@@ -889,13 +889,13 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Staff Notes</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Staff Notes</label>
                   <textarea
                     value={newDeliveryNotes}
                     onChange={(e) => setNewDeliveryNotes(e.target.value)}
                     rows={2}
                     placeholder={t('homeDelivery.internalNotesForStaff')}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                    className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent resize-none"
                   />
                 </div>
               </div>
@@ -903,7 +903,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setShowCreateDeliveryModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream"
                 >
                   Cancel
                 </button>
@@ -916,7 +916,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     createDeliveryMutation.mutate();
                   }}
                   disabled={createDeliveryMutation.isPending}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium"
                 >
                   {createDeliveryMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                   Schedule
@@ -930,18 +930,18 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
       {/* Create Route Modal */}
       {showCreateRouteModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Create Delivery Route</h2>
-                <button onClick={() => setShowCreateRouteModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
+                <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream">Create Delivery Route</h2>
+                <button onClick={() => setShowCreateRouteModal(false)} className="text-brand-dark/50 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Route Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -949,28 +949,28 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     value={newRouteName}
                     onChange={(e) => setNewRouteName(e.target.value)}
                     placeholder="e.g., North District Route"
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Date <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="date"
                     value={newRouteDate}
                     onChange={(e) => setNewRouteDate(e.target.value)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Assigned Volunteer</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Assigned Volunteer</label>
                   <select
                     value={newRouteVolunteerId ?? ''}
                     onChange={(e) => setNewRouteVolunteerId(Number(e.target.value) || null)}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   >
                     <option value="">Unassigned</option>
                     {volunteersData?.volunteers?.filter((v) => v.status === 'active').map((v) => (
@@ -981,33 +981,33 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Planned Start</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Planned Start</label>
                     <input
                       type="time"
                       value={newRoutePlannedStart}
                       onChange={(e) => setNewRoutePlannedStart(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Planned End</label>
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Planned End</label>
                     <input
                       type="time"
                       value={newRoutePlannedEnd}
                       onChange={(e) => setNewRoutePlannedEnd(e.target.value)}
-                      className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                      className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Notes</label>
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">Notes</label>
                   <textarea
                     value={newRouteNotes}
                     onChange={(e) => setNewRouteNotes(e.target.value)}
                     rows={2}
                     placeholder={t('homeDelivery.routeNotesOrSpecialInstructions')}
-                    className="w-full px-3 py-2 bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none"
+                    className="w-full px-3 py-2 bg-brand-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent resize-none"
                   />
                 </div>
               </div>
@@ -1015,7 +1015,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
               <div className="flex justify-end gap-3 mt-6">
                 <button
                   onClick={() => setShowCreateRouteModal(false)}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream"
                 >
                   Cancel
                 </button>
@@ -1028,7 +1028,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
                     createRouteMutation.mutate();
                   }}
                   disabled={createRouteMutation.isPending}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium"
                 >
                   {createRouteMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                   Create Route
@@ -1042,11 +1042,11 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
       {/* Delivery Detail Modal */}
       {showDeliveryDetailModal && selectedDelivery && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">Delivery Details</h2>
-                <button onClick={() => setShowDeliveryDetailModal(false)} className="text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream">
+                <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream">Delivery Details</h2>
+                <button onClick={() => setShowDeliveryDetailModal(false)} className="text-brand-dark/50 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -1054,56 +1054,56 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{selectedDelivery.patron_name}</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{selectedDelivery.patron_library_card}</p>
+                    <p className="font-semibold text-brand-dark dark:text-brand-cream">{selectedDelivery.patron_name}</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{selectedDelivery.patron_library_card}</p>
                   </div>
                   <DeliveryStatusBadge status={selectedDelivery.status} />
                 </div>
 
-                <div className="p-3 bg-lsc-cream dark:bg-earth-700/50 rounded-lg space-y-2 text-sm">
+                <div className="p-3 bg-brand-cream dark:bg-earth-700/50 rounded-lg space-y-2 text-sm">
                   <div className="flex items-start gap-2">
-                    <MapPin className="w-4 h-4 mt-0.5 text-lsc-orange flex-shrink-0" />
-                    <span className="text-lsc-dark dark:text-lsc-cream">{selectedDelivery.delivery_address}</span>
+                    <MapPin className="w-4 h-4 mt-0.5 text-brand-accent flex-shrink-0" />
+                    <span className="text-brand-dark dark:text-brand-cream">{selectedDelivery.delivery_address}</span>
                   </div>
                   {selectedDelivery.delivery_instructions && (
-                    <div className="text-lsc-dark/70 dark:text-lsc-cream/70 italic ml-6">
+                    <div className="text-brand-dark/70 dark:text-brand-cream/70 italic ml-6">
                       {selectedDelivery.delivery_instructions}
                     </div>
                   )}
                   <div className="flex items-center gap-2 ml-0">
-                    <Calendar className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
-                    <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{formatDate(selectedDelivery.scheduled_date)}</span>
+                    <Calendar className="w-4 h-4 text-brand-dark/60 dark:text-brand-cream/70" />
+                    <span className="text-brand-dark/80 dark:text-brand-cream/80">{formatDate(selectedDelivery.scheduled_date)}</span>
                   </div>
                   {selectedDelivery.scheduled_time_start && (
                     <div className="flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
-                      <span className="text-lsc-dark/80 dark:text-lsc-cream/80">
+                      <Clock className="w-4 h-4 text-brand-dark/60 dark:text-brand-cream/70" />
+                      <span className="text-brand-dark/80 dark:text-brand-cream/80">
                         {selectedDelivery.scheduled_time_start}
                         {selectedDelivery.scheduled_time_end && ` – ${selectedDelivery.scheduled_time_end}`}
                       </span>
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <Package className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
-                    <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{selectedDelivery.items_count} items</span>
+                    <Package className="w-4 h-4 text-brand-dark/60 dark:text-brand-cream/70" />
+                    <span className="text-brand-dark/80 dark:text-brand-cream/80">{selectedDelivery.items_count} items</span>
                   </div>
                 </div>
 
                 <div>
-                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Delivery Progress</p>
+                  <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Delivery Progress</p>
                   <DeliveryProgressBar status={selectedDelivery.status} />
                 </div>
 
                 {selectedDelivery.staff_notes && (
                   <div>
-                    <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Staff Notes</p>
-                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">{selectedDelivery.staff_notes}</p>
+                    <p className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">Staff Notes</p>
+                    <p className="text-sm text-brand-dark dark:text-brand-cream">{selectedDelivery.staff_notes}</p>
                   </div>
                 )}
                 {selectedDelivery.patron_notes && (
                   <div>
-                    <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Patron Notes</p>
-                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">{selectedDelivery.patron_notes}</p>
+                    <p className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">Patron Notes</p>
+                    <p className="text-sm text-brand-dark dark:text-brand-cream">{selectedDelivery.patron_notes}</p>
                   </div>
                 )}
                 {selectedDelivery.failure_reason && (
@@ -1117,7 +1117,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
               <div className="flex justify-end mt-6">
                 <button
                   onClick={() => setShowDeliveryDetailModal(false)}
-                  className="px-4 py-2 bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-border dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg"
+                  className="px-4 py-2 bg-brand-cream dark:bg-earth-700 hover:bg-brand-border dark:hover:bg-earth-600 text-brand-dark dark:text-brand-cream rounded-lg"
                 >
                   Close
                 </button>

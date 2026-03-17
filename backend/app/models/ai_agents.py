@@ -1,4 +1,4 @@
-"""AI Agent models for Bébé Memorial Library staff personas."""
+"""AI Agent models for library staff personas."""
 
 from app.models.mixins import TimestampMixin
 import enum

@@ -88,7 +88,7 @@ export default function BoardReportTemplatesPage() {
       {/* Header */}
       <div className="mb-8 flex justify-between items-start">
         <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Report Templates</h1>
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Report Templates</h1>
           <p className="text-earth-600 dark:text-earth-200 mt-2">
             Customize templates for board report generation, including branding, sections, and layout.
           </p>
@@ -98,7 +98,7 @@ export default function BoardReportTemplatesPage() {
             setEditingId(null);
             setShowForm(true);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
         >
           <Plus className="w-4 h-4" />
           New Template
@@ -111,7 +111,7 @@ export default function BoardReportTemplatesPage() {
           <p className="text-earth-600 dark:text-earth-300 mb-4">{t('boardReportTemplates.noTemplatesCreatedYet')}</p>
           <button
             onClick={() => setShowForm(true)}
-            className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90"
+            className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
           >
             Create First Template
           </button>
@@ -125,7 +125,7 @@ export default function BoardReportTemplatesPage() {
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                     {template.name}
                   </h3>
                   {template.description && (
@@ -150,7 +150,7 @@ export default function BoardReportTemplatesPage() {
                       included && (
                         <span
                           key={section}
-                          className="px-2 py-1 bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-lsc-orange-light/80 rounded text-xs"
+                          className="px-2 py-1 bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-brand-accent-light/80 rounded text-xs"
                         >
                           {section.charAt(0).toUpperCase() + section.slice(1)}
                         </span>
@@ -179,7 +179,7 @@ export default function BoardReportTemplatesPage() {
                     setEditingId(template.id);
                     setShowForm(true);
                   }}
-                  className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-lsc-orange transition-colors"
+                  className="flex items-center gap-1 px-3 py-2 text-sm bg-earth-500 text-white rounded hover:bg-brand-accent transition-colors"
                 >
                   <Edit2 className="w-3 h-3" />
                   Edit
@@ -285,7 +285,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
-          <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream mb-4">
             {templateId ? "Edit Template" : "New Template"}
           </h2>
 
@@ -365,7 +365,7 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
               <button
                 type="submit"
                 disabled={loading}
-                className="px-4 py-2 bg-lsc-primary text-white rounded-lg hover:bg-lsc-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
               >
                 {loading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 {templateId ? "Update" : "Create"} Template

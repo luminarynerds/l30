@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 interface MailchimpConfig {
   mailchimp_api_key: string;
   mailchimp_server_prefix: string;
@@ -30,9 +31,9 @@ const DEFAULT_MAILCHIMP_CONFIG: MailchimpConfig = {
   mailchimp_api_key: '',
   mailchimp_server_prefix: '',
   mailchimp_list_id: '',
-  email_domain: 'littleschitt.com',
+  email_domain: libraryConfig.domain,
   sendgrid_api_key: '',
-  from_email: 'noreply@littleschitt.com',
+  from_email: `noreply@${libraryConfig.domain}`,
   email_daily_send_cap: 500,
   email_dedup_window_hours: 24,
   email_alert_threshold: 100,

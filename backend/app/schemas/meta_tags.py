@@ -7,6 +7,8 @@ Supports social sharing for books, events, authors, and reading lists.
 from typing import Optional
 from pydantic import BaseModel, Field
 
+from app.core.config import get_settings
+
 
 class OpenGraphTags(BaseModel):
     """Open Graph meta tags for social sharing."""
@@ -16,7 +18,7 @@ class OpenGraphTags(BaseModel):
     og_image: str = Field(..., description="URL to the image/cover for the resource")
     og_url: str = Field(..., description="The canonical URL of the resource")
     og_type: str = Field(default="website", description="Type: website, book, profile, etc.")
-    og_site_name: str = Field(default="Bébé Memorial Library", description="Site name")
+    og_site_name: str = Field(default_factory=lambda: get_settings().library_full_name, description="Site name")
 
 
 class TwitterCardTags(BaseModel):
@@ -42,7 +44,7 @@ class MetaTagsResponse(BaseModel):
     og_image: str
     og_url: str
     og_type: str = Field(default="website")
-    og_site_name: str = Field(default="Bébé Memorial Library")
+    og_site_name: str = Field(default_factory=lambda: get_settings().library_full_name)
 
     # Twitter Card tags
     twitter_card: str = Field(default="summary_large_image")
@@ -70,7 +72,7 @@ class MetaTagsResponse(BaseModel):
                 "og_image": "https://example.com/covers/great-gatsby.jpg",
                 "og_url": "https://library.example.com/books/123",
                 "og_type": "book",
-                "og_site_name": "Bébé Memorial Library",
+                "og_site_name": "Example Library",
                 "twitter_card": "summary_large_image",
                 "twitter_title": "The Great Gatsby",
                 "twitter_description": "A classic novel about wealth, love, and the American Dream",
@@ -90,15 +92,15 @@ class MetaTagsNotFoundResponse(BaseModel):
 
     resource_type: str
     resource_id: int
-    og_title: str = Field(default="Bébé Memorial Library")
-    og_description: str = Field(default="Discover books, events, and more at Bébé Memorial Library")
+    og_title: str = Field(default_factory=lambda: get_settings().library_full_name)
+    og_description: str = Field(default_factory=lambda: f"Discover books, events, and more at {get_settings().library_full_name}")
     og_image: str = Field(default="https://library.example.com/default-og-image.jpg")
     og_url: str
     og_type: str = Field(default="website")
-    og_site_name: str = Field(default="Bébé Memorial Library")
+    og_site_name: str = Field(default_factory=lambda: get_settings().library_full_name)
     twitter_card: str = Field(default="summary_large_image")
-    twitter_title: str = Field(default="Bébé Memorial Library")
-    twitter_description: str = Field(default="Discover books, events, and more at Bébé Memorial Library")
+    twitter_title: str = Field(default_factory=lambda: get_settings().library_full_name)
+    twitter_description: str = Field(default_factory=lambda: f"Discover books, events, and more at {get_settings().library_full_name}")
     twitter_image: str = Field(default="https://library.example.com/default-og-image.jpg")
     twitter_site: Optional[str] = None
     resource_found: bool = Field(default=False, description="Whether the resource was found")

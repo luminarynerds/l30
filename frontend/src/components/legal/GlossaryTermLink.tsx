@@ -40,7 +40,7 @@ export default function GlossaryTermLink({
         onMouseEnter={() => setIsOpen(true)}
         onMouseLeave={() => setIsOpen(false)}
         onClick={() => setIsOpen(!isOpen)}
-        className={`inline-flex items-center gap-1 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium cursor-help ${className}`}
+        className={`inline-flex items-center gap-1 text-brand-accent dark:text-brand-accent-light hover:underline font-medium cursor-help ${className}`}
         title={`Definition: ${definition}`}
         aria-label={`${term}: ${definition}`}
       >
@@ -51,18 +51,18 @@ export default function GlossaryTermLink({
       {isOpen && (
         <div
           ref={popoverRef}
-          className={`absolute z-50 w-64 p-3 bg-lsc-dark dark:bg-earth-900 text-lsc-cream dark:text-earth-50 rounded-lg shadow-lg border border-lsc-orange/20 ${
+          className={`absolute z-50 w-64 p-3 bg-brand-dark dark:bg-earth-900 text-brand-cream dark:text-earth-50 rounded-lg shadow-lg border border-brand-accent/20 ${
             position === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
           } left-1/2 -translate-x-1/2 text-sm`}
           role="tooltip"
         >
-          <div className="font-semibold text-lsc-orange dark:text-lsc-orange-light mb-1">
+          <div className="font-semibold text-brand-accent dark:text-brand-accent-light mb-1">
             {term}
           </div>
           <p className="text-xs leading-relaxed">{definition}</p>
           {/* Arrow pointer */}
           <div
-            className={`absolute w-2 h-2 bg-lsc-dark dark:bg-earth-900 border border-lsc-orange/20 transform rotate-45 ${
+            className={`absolute w-2 h-2 bg-brand-dark dark:bg-earth-900 border border-brand-accent/20 transform rotate-45 ${
               position === 'top' ? 'bottom-[-5px]' : 'top-[-5px]'
             } left-1/2 -translate-x-1/2`}
           />

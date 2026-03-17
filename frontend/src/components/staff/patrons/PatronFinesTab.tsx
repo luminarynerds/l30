@@ -49,16 +49,16 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="font-serif text-lg font-semibold text-brand-dark dark:text-brand-cream">
           Fines & Fees
         </h3>
         <div className="text-right">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Balance</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Balance</p>
           <p
             className={`text-xl font-bold ${
               Number(selectedPatron.fines_balance) > 0
-                ? "text-lsc-orange dark:text-lsc-orange-light"
-                : "text-lsc-orange dark:text-lsc-orange-light"
+                ? "text-brand-accent dark:text-brand-accent-light"
+                : "text-brand-accent dark:text-brand-accent-light"
             }`}
           >
             ${Number(selectedPatron.fines_balance ?? 0).toFixed(2)}
@@ -67,8 +67,8 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
       </div>
       {Number(selectedPatron.fines_balance) === 0 ? (
         <div className="text-center py-8">
-          <DollarSign aria-hidden="true" className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-orange-light mx-auto mb-3" />
-          <p className="text-lsc-orange dark:text-lsc-orange-light">No outstanding fines</p>
+          <DollarSign aria-hidden="true" className="w-12 h-12 text-brand-dark/70 dark:text-brand-accent-light mx-auto mb-3" />
+          <p className="text-brand-accent dark:text-brand-accent-light">No outstanding fines</p>
         </div>
       ) : (
         <PatronFinesList

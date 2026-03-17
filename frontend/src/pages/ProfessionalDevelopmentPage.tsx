@@ -39,7 +39,7 @@ interface Certificate {
 }
 
 const CATEGORY_COLORS: { [key: string]: string } = {
-  'reading-strategies': 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-lsc-orange-light/80',
+  'reading-strategies': 'bg-earth-100 dark:bg-earth-800/30 text-earth-900 dark:text-brand-accent-light/80',
   'engagement': 'bg-green-100 dark:bg-green-900/30 text-green-900 dark:text-green-200',
   'assessment': 'bg-purple-100 dark:bg-purple-900/30 text-purple-900 dark:text-purple-200',
   'technology': 'bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:text-orange-200',

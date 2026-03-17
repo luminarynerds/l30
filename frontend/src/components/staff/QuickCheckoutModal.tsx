@@ -117,23 +117,23 @@ export default function QuickCheckoutModal({
       {/* Content */}
       <div>
               {/* Patron Info */}
-              <div className="mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl">
+              <div className="mb-4 p-3 bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Library Card:</span>
-                  <span className="font-mono text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-brand-dark/70 dark:text-brand-cream/70">Library Card:</span>
+                  <span className="font-mono text-brand-dark dark:text-brand-cream">
                     {patron.library_card || 'N/A'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-sm mt-1">
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Current Checkouts:</span>
-                  <span className="text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-brand-dark/70 dark:text-brand-cream/70">Current Checkouts:</span>
+                  <span className="text-brand-dark dark:text-brand-cream">
                     {patron.current_checkouts || 0}
                   </span>
                 </div>
                 {patron.fines_balance > 0 && (
                   <div className="flex items-center justify-between text-sm mt-1">
-                    <span className="text-lsc-orange dark:text-lsc-orange-light">Outstanding Fines:</span>
-                    <span className="font-medium text-lsc-orange dark:text-lsc-orange-light">
+                    <span className="text-brand-accent dark:text-brand-accent-light">Outstanding Fines:</span>
+                    <span className="font-medium text-brand-accent dark:text-brand-accent-light">
                       ${patron.fines_balance.toFixed(2)}
                     </span>
                   </div>
@@ -144,12 +144,12 @@ export default function QuickCheckoutModal({
               <form onSubmit={handleCheckout} className="mb-4">
                 <label
                   htmlFor="checkout-barcode"
-                  className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+                  className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
                 >
                   Scan or enter item barcode
                 </label>
                 <div className="relative">
-                  <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
+                  <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" aria-hidden="true" />
                   <input
                     ref={inputRef}
                     id="checkout-barcode"
@@ -159,13 +159,13 @@ export default function QuickCheckoutModal({
                     placeholder="Enter barcode..."
                     autoComplete="off"
                     disabled={isLoading}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent disabled:opacity-50"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent disabled:opacity-50"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={!barcode.trim() || isLoading}
-                  className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+                  className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-3 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <>
@@ -184,7 +184,7 @@ export default function QuickCheckoutModal({
               {/* Recent Checkouts */}
               {recentCheckouts.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Recent
                   </h3>
                   <div className="space-y-2 max-h-40 overflow-y-auto">
@@ -215,7 +215,7 @@ export default function QuickCheckoutModal({
             </div>
 
       {/* Footer */}
-      <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center pt-4 border-t border-lsc-border dark:border-earth-700">
+      <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70 text-center pt-4 border-t border-brand-border dark:border-earth-700">
         <p>{t('components.staff.quickCheckout.tipAfterCheckoutFocusReturns')}</p>
       </div>
     </Modal>

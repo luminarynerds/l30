@@ -65,7 +65,7 @@ const statusLabels: Record<string, string> = {
 const statusColors: Record<string, string> = {
   draft: "bg-earth-100 text-earth-700 dark:bg-earth-700 dark:text-earth-300",
   pending: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400",
-  seconded: "bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light",
+  seconded: "bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light",
   under_discussion: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
   called_to_vote: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
   passed: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
@@ -238,11 +238,11 @@ export default function BoardMotionsPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
-          <div className="h-12 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+          <div className="h-8 bg-brand-cream dark:bg-brand-surface rounded w-1/3"></div>
+          <div className="h-12 bg-brand-cream dark:bg-brand-surface rounded"></div>
           <div className="space-y-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-32 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+              <div key={i} className="h-32 bg-brand-cream dark:bg-brand-surface rounded"></div>
             ))}
           </div>
         </div>
@@ -255,10 +255,10 @@ export default function BoardMotionsPage() {
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
-          <Gavel className="h-8 w-8 text-lsc-orange" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Board Motions</h1>
+          <Gavel className="h-8 w-8 text-brand-accent" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Board Motions</h1>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           View and track motions from board meetings. Motions follow parliamentary procedure
           and progress through various stages before final resolution.
         </p>
@@ -278,9 +278,9 @@ export default function BoardMotionsPage() {
         <>
           {/* Summary Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow">
-              <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{motions.length}</div>
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Total Motions</div>
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow">
+              <div className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{motions.length}</div>
+              <div className="text-sm text-brand-dark/70 dark:text-brand-cream/80">Total Motions</div>
             </div>
             <div className="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 shadow">
               <div className="text-2xl font-bold text-green-700 dark:text-green-400">{statusCounts.passed || 0}</div>
@@ -307,30 +307,30 @@ export default function BoardMotionsPage() {
           </div>
 
           {/* Filters */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-4 mb-6">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-4 mb-6">
             <div className="flex flex-wrap gap-4">
               {/* Search */}
               <div className="flex-1 min-w-[200px]">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-brand-dark/50 dark:text-brand-cream/50" />
                   <input
                     type="text"
                     placeholder="Search motions..."
                     aria-label="Search motions"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/50 dark:placeholder:text-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full pl-10 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream placeholder:text-brand-dark/50 dark:placeholder:text-brand-cream/50 focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   />
                 </div>
               </div>
 
               {/* Status Filter */}
               <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-lsc-dark/50 dark:text-lsc-cream/50" />
+                <Filter className="h-4 w-4 text-brand-dark/50 dark:text-brand-cream/50" />
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 >
                   <option value="all">All Statuses</option>
                   {Object.entries(statusLabels).map(([value, label]) => (
@@ -345,7 +345,7 @@ export default function BoardMotionsPage() {
               <select
                 value={meetingFilter}
                 onChange={(e) => setMeetingFilter(e.target.value)}
-                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
                 <option value="all">All Meetings</option>
                 {meetings.map((meeting) => (
@@ -359,7 +359,7 @@ export default function BoardMotionsPage() {
               <select
                 value={typeFilter}
                 onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
                 <option value="all">All Types</option>
                 {Object.entries(motionTypeLabels).map(([value, label]) => (
@@ -373,7 +373,7 @@ export default function BoardMotionsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as "date" | "status" | "meeting")}
-                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
                 <option value="date">Sort by Date</option>
                 <option value="status">Sort by Status</option>
@@ -384,10 +384,10 @@ export default function BoardMotionsPage() {
 
           {/* Motions List */}
           {filteredMotions.length === 0 ? (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-12 text-center">
-              <Gavel className="h-12 w-12 text-lsc-border mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">No Motions Found</h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-12 text-center">
+              <Gavel className="h-12 w-12 text-brand-border mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">No Motions Found</h3>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 {searchQuery || statusFilter !== "all" || meetingFilter !== "all" || typeFilter !== "all"
                   ? "Try adjusting your filters to see more results."
                   : "No motions have been recorded yet."}
@@ -399,13 +399,13 @@ export default function BoardMotionsPage() {
                 <Link
                   key={motion.id}
                   to={`/board/motions/${motion.id}`}
-                  className="block bg-lsc-white dark:bg-earth-800 rounded-xl shadow hover:shadow-md transition-shadow"
+                  className="block bg-brand-white dark:bg-earth-800 rounded-xl shadow hover:shadow-md transition-shadow"
                 >
                   <div className="p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3 mb-2 flex-wrap">
-                          <span className="text-sm font-mono text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <span className="text-sm font-mono text-brand-dark/70 dark:text-brand-cream/70">
                             {motion.motion_number}
                           </span>
                           <span
@@ -416,24 +416,24 @@ export default function BoardMotionsPage() {
                             <StatusIcon status={motion.status} />
                             {statusLabels[motion.status] || motion.status}
                           </span>
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs bg-brand-cream dark:bg-earth-700 text-brand-dark/70 dark:text-brand-cream/70">
                             {motionTypeLabels[motion.motion_type] || motion.motion_type}
                           </span>
                         </div>
-                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 line-clamp-1">
+                        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2 line-clamp-1">
                           {motion.title}
                         </h3>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 line-clamp-2 mb-3">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 line-clamp-2 mb-3">
                           {motion.motion_text}
                         </p>
-                        <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 flex-wrap">
+                        <div className="flex items-center gap-4 text-sm text-brand-dark/60 dark:text-brand-cream/70 flex-wrap">
                           <span>Meeting: {getMeetingTitle(motion.meeting_id)}</span>
                           {motion.moved_by_name && <span>Moved by: {motion.moved_by_name}</span>}
                           {motion.seconded_by_name && <span>Seconded by: {motion.seconded_by_name}</span>}
                           <span>{formatDate(motion.created_at)}</span>
                         </div>
                       </div>
-                      <ChevronRight className="h-5 w-5 text-lsc-dark/30 dark:text-lsc-cream/30 shrink-0 mt-2" />
+                      <ChevronRight className="h-5 w-5 text-brand-dark/30 dark:text-brand-cream/30 shrink-0 mt-2" />
                     </div>
                   </div>
                 </Link>
@@ -444,11 +444,11 @@ export default function BoardMotionsPage() {
       )}
 
       {/* Info Section */}
-      <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
-        <h2 className="text-xl font-semibold mb-4 text-lsc-dark dark:text-lsc-cream">About Board Motions</h2>
-        <div className="grid md:grid-cols-2 gap-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+      <div className="mt-12 bg-brand-cream dark:bg-earth-800 rounded-xl p-6">
+        <h2 className="text-xl font-semibold mb-4 text-brand-dark dark:text-brand-cream">About Board Motions</h2>
+        <div className="grid md:grid-cols-2 gap-6 text-sm text-brand-dark/70 dark:text-brand-cream/80">
           <div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Motion Process</h3>
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-2">Motion Process</h3>
             <ol className="list-decimal list-inside space-y-1">
               <li>{t('boardMotions.aBoardMemberMovesProposes')}</li>
               <li>{t('boardMotions.anotherMemberSecondsTheMotion')}</li>
@@ -458,7 +458,7 @@ export default function BoardMotionsPage() {
             </ol>
           </div>
           <div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Other Outcomes</h3>
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-2">Other Outcomes</h3>
             <ul className="list-disc list-inside space-y-1">
               <li><strong>Tabled:</strong> {t('boardMotions.postponedForLaterConsideration')}</li>
               <li><strong>Referred:</strong> {t('boardMotions.sentToACommitteeFor')}</li>

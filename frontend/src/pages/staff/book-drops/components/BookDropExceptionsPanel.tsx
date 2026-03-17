@@ -33,7 +33,7 @@ export const BookDropExceptionsPanel: React.FC<BookDropExceptionsPanelProps> = (
         <select
           value={filter}
           onChange={(e) => onFilterChange(e.target.value)}
-          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
         >
           <option value="all">All Exception Types</option>
           {EXCEPTION_TYPES.map((t) => (
@@ -44,47 +44,47 @@ export const BookDropExceptionsPanel: React.FC<BookDropExceptionsPanelProps> = (
         </select>
       </div>
 
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
           </div>
         ) : exceptions.length === 0 ? (
           <div className="p-8 text-center">
             <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
               No Pending Exceptions
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
               All check-in exceptions have been resolved
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-lsc-border dark:divide-earth-700">
+          <div className="divide-y divide-brand-border dark:divide-earth-700">
             {exceptions.map((exception) => (
               <div
                 key={exception.id}
-                className="p-4 flex items-center justify-between hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors"
+                className="p-4 flex items-center justify-between hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors"
               >
                 <div className="flex items-center gap-4">
                   <div className="p-2 rounded-lg bg-red-100 dark:bg-red-900/30">
                     <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
                   </div>
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                    <p className="font-medium text-brand-dark dark:text-brand-cream">
                       {exception.barcode}
                     </p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {getExceptionTypeLabel(exception.exception_type)}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                       {exception.message} | {formatDate(exception.created_at)}
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => onResolve(exception)}
-                  className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
                 >
                   <CheckCircle className="w-4 h-4" />
                   Resolve

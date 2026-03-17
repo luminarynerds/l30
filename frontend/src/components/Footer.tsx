@@ -14,6 +14,7 @@ const MastodonIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) =>
   </svg>
 )
 import { useTranslation } from '../i18n/I18nContext'
+import { libraryConfig } from '../config/library'
 
 // Library hours configuration
 const LIBRARY_HOURS = {
@@ -102,7 +103,7 @@ export default function Footer() {
   const socialLinks = [
     { href: 'https://bsky.app/profile/library2030.org', label: 'Bluesky', icon: BlueskyIcon },
     { href: 'https://mastodon.social/@library2030', label: 'Mastodon', icon: MastodonIcon },
-    { href: 'mailto:howdy@littleschitt.com', label: t('footer.emailUs'), icon: Mail },
+    { href: `mailto:${libraryConfig.email}`, label: t('footer.emailUs'), icon: Mail },
   ]
 
   return (
@@ -222,7 +223,7 @@ export default function Footer() {
       {/* Back to Top */}
       <button
         onClick={scrollToTop}
-        className={`fixed bottom-20 right-4 p-2.5 rounded-lg bg-lsc-white dark:bg-[#111111] text-lsc-dark dark:text-white border border-lsc-border dark:border-[#333330] hover:border-lsc-orange dark:hover:border-[#A86060] shadow-md z-30 transition-all duration-200 ${
+        className={`fixed bottom-20 right-4 p-2.5 rounded-lg bg-brand-white dark:bg-[#111111] text-brand-dark dark:text-white border border-brand-border dark:border-[#333330] hover:border-brand-accent dark:hover:border-[#A86060] shadow-md z-30 transition-all duration-200 ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-4 pointer-events-none'

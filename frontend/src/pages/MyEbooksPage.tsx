@@ -26,9 +26,9 @@ function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibC
     : null
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 flex gap-4">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-4 flex gap-4">
       {/* Cover */}
-      <div className="w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+      <div className="w-16 h-24 bg-brand-cream dark:bg-brand-surface rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
         {checkout.cover_url && !coverFailed ? (
           <img
             src={checkout.cover_url}
@@ -37,14 +37,14 @@ function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibC
             onError={() => setCoverFailed(true)}
           />
         ) : (
-          <BookOpen className="w-6 h-6 text-lsc-orange/30" aria-hidden="true" />
+          <BookOpen className="w-6 h-6 text-brand-accent/30" aria-hidden="true" />
         )}
       </div>
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <Link to={`/ebooks/${checkout.ebook_id}`} className="hover:text-lsc-orange transition-colors">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+        <Link to={`/ebooks/${checkout.ebook_id}`} className="hover:text-brand-accent transition-colors">
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream truncate">
             {checkout.title}
           </h3>
         </Link>
@@ -73,7 +73,7 @@ function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibC
         {checkout.download_url && (
           <a
             href={checkout.download_url}
-            className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-brand-accent text-white rounded-lg text-sm font-medium hover:bg-brand-accent/90 transition-colors"
           >
             <Download className="w-4 h-4" />
             Read
@@ -116,13 +116,13 @@ export default function MyEbooksPage(): React.ReactElement {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <BookOpen className="w-16 h-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-        <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="font-serif text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">
           My Ebooks
         </h1>
         <p className="text-earth-500 dark:text-earth-400 mb-4">
           Sign in to view your borrowed ebooks.
         </p>
-        <Link to="/login" className="text-lsc-orange hover:underline">
+        <Link to="/login" className="text-brand-accent hover:underline">
           Sign in
         </Link>
       </div>
@@ -135,21 +135,21 @@ export default function MyEbooksPage(): React.ReactElement {
       <div className="flex items-center justify-between mb-6">
         <div>
           <nav className="text-sm text-earth-500 dark:text-earth-400 mb-2">
-            <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-orange transition-colors">
+            <Link to="/ebooks" className="flex items-center gap-1 hover:text-brand-accent transition-colors">
               <ArrowLeft className="w-4 h-4" />
               Ebooks
             </Link>
           </nav>
           <div className="flex items-center gap-3">
-            <Library className="w-7 h-7 text-lsc-orange" />
-            <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <Library className="w-7 h-7 text-brand-accent" />
+            <h1 className="font-serif text-2xl font-bold text-brand-dark dark:text-brand-cream">
               My Ebooks
             </h1>
           </div>
         </div>
         <Link
           to="/ebooks"
-          className="text-sm text-lsc-orange hover:underline"
+          className="text-sm text-brand-accent hover:underline"
         >
           Browse more
         </Link>
@@ -158,7 +158,7 @@ export default function MyEbooksPage(): React.ReactElement {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+          <Loader2 className="w-8 h-8 text-brand-accent animate-spin" />
         </div>
       )}
 
@@ -189,7 +189,7 @@ export default function MyEbooksPage(): React.ReactElement {
       {checkouts && checkouts.length === 0 && (
         <div className="text-center py-20">
           <BookOpen className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-          <h3 className="font-serif text-lg text-lsc-dark dark:text-lsc-cream mb-1">
+          <h3 className="font-serif text-lg text-brand-dark dark:text-brand-cream mb-1">
             No ebooks checked out
           </h3>
           <p className="text-earth-500 dark:text-earth-400 mb-4">
@@ -197,7 +197,7 @@ export default function MyEbooksPage(): React.ReactElement {
           </p>
           <Link
             to="/ebooks"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
           >
             <BookOpen className="w-4 h-4" />
             Browse Ebooks

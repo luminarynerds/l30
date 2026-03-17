@@ -77,25 +77,25 @@ export default function MarketingCampaignsPage(): React.ReactElement {
   // Check authorization
   if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+      <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('marketingCampaigns.staffOrAdminAccessRequired')}</p>
+          <AlertCircle className="w-16 h-16 text-brand-dark/70 dark:text-brand-cream/80 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Staff-Only Area</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">{t('marketingCampaigns.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+    <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-8">
       <div className="max-w-7xl mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
             Marketing Campaigns
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             Manage newsletters, campaigns, subscribers, and marketing analytics
           </p>
         </div>
@@ -108,8 +108,8 @@ export default function MarketingCampaignsPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-white dark:bg-earth-800 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface'
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -243,20 +243,20 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
       <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
         <div className="flex flex-1 gap-3 w-full md:w-auto">
           <div className="relative flex-1 md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
             <input
               type="text"
               placeholder="Search campaigns..."
               aria-label="Search campaigns"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
           </div>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
           >
             <option value="all">All Statuses</option>
             <option value="draft">Draft</option>
@@ -267,7 +267,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
+          className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl flex items-center gap-2 transition-colors"
         >
           <Plus className="w-5 h-5" />
           Create Campaign
@@ -277,42 +277,42 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
       {/* Campaigns List */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : filteredCampaigns.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
-          <Mail className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <Mail className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             {searchQuery ? 'No campaigns found matching your search' : 'No campaigns yet. Create your first campaign!'}
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-brand-border dark:border-earth-700">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-lsc-cream dark:bg-lsc-brown">
+              <thead className="bg-brand-cream dark:bg-brand-surface">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Campaign</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Type</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Status</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Scheduled</th>
-                  <th className="px-4 py-3 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Open Rate</th>
-                  <th className="px-4 py-3 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Actions</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Campaign</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Type</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Status</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Scheduled</th>
+                  <th className="px-4 py-3 text-center text-sm font-semibold text-brand-dark dark:text-brand-cream">Open Rate</th>
+                  <th className="px-4 py-3 text-right text-sm font-semibold text-brand-dark dark:text-brand-cream">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {filteredCampaigns.map((campaign) => {
                   const TypeIcon = getCampaignTypeIcon(campaign.campaign_type)
                   return (
-                    <tr key={campaign.id} className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 transition-colors">
+                    <tr key={campaign.id} className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30 transition-colors">
                       <td className="px-4 py-3">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">{campaign.name}</p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 line-clamp-1">{campaign.subject}</p>
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">{campaign.name}</p>
+                          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 line-clamp-1">{campaign.subject}</p>
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                        <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                           <TypeIcon className="w-4 h-4" />
                           {getCampaignTypeLabel(campaign.campaign_type)}
                         </div>
@@ -322,7 +322,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
                           {getCampaignStatusLabel(campaign.status)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                         {campaign.scheduled_at
                           ? new Date(campaign.scheduled_at).toLocaleDateString('en-US', {
                               month: 'short',
@@ -335,18 +335,18 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
                       </td>
                       <td className="px-4 py-3 text-center">
                         {campaign.stats ? (
-                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                             {campaign.stats.open_rate.toFixed(1)}%
                           </span>
                         ) : (
-                          <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70">-</span>
+                          <span className="text-sm text-brand-dark/50 dark:text-brand-cream/70">-</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => setViewCampaign(campaign)}
-                            className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                            className="p-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                             title="View campaign"
                           >
                             <Eye className="w-4 h-4" />
@@ -358,7 +358,7 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
                                   setEditingCampaign(campaign)
                                   setShowForm(true)
                                 }}
-                                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                                className="p-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                                 title="Edit campaign"
                               >
                                 <Edit2 className="w-4 h-4" />
@@ -403,15 +403,15 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
-            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Delete Campaign?</h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">Delete Campaign?</h2>
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               Are you sure you want to delete "{deleteConfirm.name}"? This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 disabled={deleteMutation.isPending}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -481,23 +481,23 @@ function CampaignForm({
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-xl font-serif font-semibold text-brand-dark dark:text-brand-cream">
           {campaign ? 'Edit Campaign' : 'Create Campaign'}
         </h2>
         <button
           onClick={onCancel}
-          className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+          className="p-2 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors"
         >
-          <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <X className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </button>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Campaign Name *
             </label>
             <input
@@ -505,13 +505,13 @@ function CampaignForm({
               required
               value={formData.name}
               onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               placeholder="January Newsletter"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Campaign Type *
             </label>
             <select
@@ -523,7 +523,7 @@ function CampaignForm({
                   campaign_type: e.target.value as MarketingCampaign['campaign_type'],
                 }))
               }
-              className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             >
               <option value="newsletter">Newsletter</option>
               <option value="promotion">Promotion</option>
@@ -535,20 +535,20 @@ function CampaignForm({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Description
           </label>
           <input
             type="text"
             value={formData.description}
             onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             placeholder={t('marketingCampaigns.briefDescriptionOfThisCampaign')}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Email Subject *
           </label>
           <input
@@ -556,13 +556,13 @@ function CampaignForm({
             required
             value={formData.subject}
             onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             placeholder={t('marketingCampaigns.whatSNewAtYour')}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Email Content *
           </label>
           <textarea
@@ -570,16 +570,16 @@ function CampaignForm({
             rows={8}
             value={formData.content}
             onChange={(e) => setFormData((prev) => ({ ...prev, content: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
             placeholder={t('marketingCampaigns.enterEmailContentHtmlSupported')}
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Target Interests
           </label>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-3">
             Select which interest categories to target. Leave empty to send to all subscribers.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -590,8 +590,8 @@ function CampaignForm({
                 onClick={() => toggleInterest(interest.id)}
                 className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
                   formData.target_interests?.includes(interest.id)
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/20'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-accent/20'
                 }`}
               >
                 {interest.name}
@@ -601,16 +601,16 @@ function CampaignForm({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
             Schedule Send Time
           </label>
           <input
             type="datetime-local"
             value={formData.scheduled_at}
             onChange={(e) => setFormData((prev) => ({ ...prev, scheduled_at: e.target.value }))}
-            className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-1">
             Leave empty to save as draft
           </p>
         </div>
@@ -620,14 +620,14 @@ function CampaignForm({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+            className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isLoading}
-            className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+            className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -658,15 +658,15 @@ function CampaignViewModal({
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-3xl w-full max-h-[90vh] overflow-hidden">
-        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
             {campaign.name}
           </h2>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors"
+            className="p-1 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors"
           >
-            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
           </button>
         </div>
 
@@ -674,28 +674,28 @@ function CampaignViewModal({
           {/* Campaign Info */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Type</p>
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Type</p>
+              <p className="font-medium text-brand-dark dark:text-brand-cream">
                 {getCampaignTypeLabel(campaign.campaign_type)}
               </p>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Status</p>
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Status</p>
               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCampaignStatusColor(campaign.status)}`}>
                 {getCampaignStatusLabel(campaign.status)}
               </span>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Created</p>
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Created</p>
+              <p className="font-medium text-brand-dark dark:text-brand-cream">
                 {new Date(campaign.created_at).toLocaleDateString()}
               </p>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                 {campaign.sent_at ? 'Sent' : 'Scheduled'}
               </p>
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+              <p className="font-medium text-brand-dark dark:text-brand-cream">
                 {campaign.sent_at
                   ? new Date(campaign.sent_at).toLocaleDateString()
                   : campaign.scheduled_at
@@ -707,32 +707,32 @@ function CampaignViewModal({
 
           {/* Stats */}
           {campaign.stats && (
-            <div className="bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl p-4 mb-6">
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Campaign Performance</h3>
+            <div className="bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl p-4 mb-6">
+              <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-4">Campaign Performance</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {campaign.stats.total_recipients.toLocaleString()}
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Recipients</p>
+                  <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Recipients</p>
                 </div>
                 <div className="text-center">
                   <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                     {campaign.stats.open_rate.toFixed(1)}%
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Open Rate</p>
+                  <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Open Rate</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                     {campaign.stats.click_rate.toFixed(1)}%
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Click Rate</p>
+                  <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Click Rate</p>
                 </div>
                 <div className="text-center">
                   <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                     {campaign.stats.unsubscribe_rate.toFixed(2)}%
                   </p>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Unsubscribe</p>
+                  <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Unsubscribe</p>
                 </div>
               </div>
             </div>
@@ -741,13 +741,13 @@ function CampaignViewModal({
           {/* Subject & Content */}
           <div className="space-y-4">
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Subject</p>
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream">{campaign.subject}</p>
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-1">Subject</p>
+              <p className="font-medium text-brand-dark dark:text-brand-cream">{campaign.subject}</p>
             </div>
             <div>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Content Preview</p>
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-1">Content Preview</p>
               <div
-                className="bg-white dark:bg-earth-700 border border-lsc-border dark:border-earth-500 rounded-lg p-4 prose dark:prose-invert max-w-none"
+                className="bg-white dark:bg-earth-700 border border-brand-border dark:border-earth-500 rounded-lg p-4 prose dark:prose-invert max-w-none"
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(campaign.content) }}
               />
             </div>
@@ -780,20 +780,20 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
       {/* Search & Filter */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/50 dark:text-brand-cream/70" />
           <input
             type="text"
             placeholder={t('marketingCampaigns.searchByEmailOrName')}
             aria-label={t('marketingCampaigns.searchByEmailOrName2')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
         </div>
         <select
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
-          className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
         >
           <option value="all">All Statuses</option>
           <option value="active">Active</option>
@@ -805,26 +805,26 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Total Subscribers</p>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Total Subscribers</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             {subscriberData?.total.toLocaleString() ?? '-'}
           </p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Active</p>
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Active</p>
           <p className="text-2xl font-bold text-green-600 dark:text-green-400">
             {subscribers.filter((s) => s.status === 'active').length}
           </p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Pending</p>
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Pending</p>
           <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
             {subscribers.filter((s) => s.status === 'pending').length}
           </p>
         </div>
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">Unsubscribed</p>
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">Unsubscribed</p>
           <p className="text-2xl font-bold text-earth-600 dark:text-earth-300">
             {subscribers.filter((s) => s.status === 'unsubscribed').length}
           </p>
@@ -834,35 +834,35 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
       {/* Subscribers Table */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : subscribers.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
-          <Users className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No subscribers found</p>
+          <Users className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">No subscribers found</p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-lsc-border dark:border-earth-700">
+        <div className="bg-white dark:bg-earth-800 rounded-xl overflow-hidden border border-brand-border dark:border-earth-700">
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-lsc-cream dark:bg-lsc-brown">
+              <thead className="bg-brand-cream dark:bg-brand-surface">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Subscriber</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Status</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Frequency</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Subscribed</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">Interests</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Subscriber</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Status</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Frequency</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Subscribed</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">Interests</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+              <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                 {subscribers.map((subscriber) => (
-                  <tr key={subscriber.id} className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 transition-colors">
+                  <tr key={subscriber.id} className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/30 transition-colors">
                     <td className="px-4 py-3">
                       <div>
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream">
                           {subscriber.first_name} {subscriber.last_name}
                         </p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{subscriber.email}</p>
+                        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">{subscriber.email}</p>
                       </div>
                     </td>
                     <td className="px-4 py-3">
@@ -870,10 +870,10 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
                         {getStatusLabel(subscriber.status)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       {getFrequencyLabel(subscriber.frequency)}
                     </td>
-                    <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <td className="px-4 py-3 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       {new Date(subscriber.created_at).toLocaleDateString()}
                     </td>
                     <td className="px-4 py-3">
@@ -881,13 +881,13 @@ function SubscribersTab({ token }: { token: string }): React.ReactElement {
                         {subscriber.interests.slice(0, 3).map((interest) => (
                           <span
                             key={interest.id}
-                            className="px-2 py-0.5 bg-lsc-cream dark:bg-lsc-brown text-xs rounded-full text-lsc-dark dark:text-lsc-cream"
+                            className="px-2 py-0.5 bg-brand-cream dark:bg-brand-surface text-xs rounded-full text-brand-dark dark:text-brand-cream"
                           >
                             {interest.name}
                           </span>
                         ))}
                         {subscriber.interests.length > 3 && (
-                          <span className="px-2 py-0.5 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="px-2 py-0.5 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                             +{subscriber.interests.length - 3} more
                           </span>
                         )}
@@ -918,7 +918,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -926,8 +926,8 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
   if (!analytics) {
     return (
       <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
-        <BarChart3 className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('marketingCampaigns.noAnalyticsDataAvailable')}</p>
+        <BarChart3 className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('marketingCampaigns.noAnalyticsDataAvailable')}</p>
       </div>
     )
   }
@@ -939,7 +939,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
         <select
           value={dateRange}
           onChange={(e) => setDateRange(Number(e.target.value))}
-          className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+          className="px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
         >
           <option value={7}>Last 7 days</option>
           <option value={30}>Last 30 days</option>
@@ -979,28 +979,28 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
 
       {/* Performance Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Email Performance</h3>
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+          <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-4">Email Performance</h3>
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Average Open Rate</span>
+              <span className="text-brand-dark/70 dark:text-brand-cream/80">Average Open Rate</span>
               <span className="text-xl font-bold text-green-600 dark:text-green-400">
                 {analytics.average_open_rate.toFixed(1)}%
               </span>
             </div>
-            <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
+            <div className="w-full bg-brand-cream dark:bg-brand-surface rounded-full h-2">
               <div
                 className="bg-green-500 h-2 rounded-full"
                 style={{ width: `${Math.min(100, analytics.average_open_rate)}%` }}
               />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">Average Click Rate</span>
-              <span className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <span className="text-brand-dark/70 dark:text-brand-cream/80">Average Click Rate</span>
+              <span className="text-xl font-bold text-brand-accent dark:text-brand-accent-light">
                 {analytics.average_click_rate.toFixed(1)}%
               </span>
             </div>
-            <div className="w-full bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
+            <div className="w-full bg-brand-cream dark:bg-brand-surface rounded-full h-2">
               <div
                 className="bg-earth-500 h-2 rounded-full"
                 style={{ width: `${Math.min(100, analytics.average_click_rate * 5)}%` }}
@@ -1009,22 +1009,22 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
           </div>
         </div>
 
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscribers by Frequency</h3>
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+          <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-4">Subscribers by Frequency</h3>
           <div className="space-y-3">
             {Object.entries(analytics.subscribers_by_frequency).map(([freq, count]) => (
               <div key={freq} className="flex items-center justify-between">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/80 capitalize">{freq}</span>
+                <span className="text-brand-dark/70 dark:text-brand-cream/80 capitalize">{freq}</span>
                 <div className="flex items-center gap-3">
-                  <div className="w-24 bg-lsc-cream dark:bg-lsc-brown rounded-full h-2">
+                  <div className="w-24 bg-brand-cream dark:bg-brand-surface rounded-full h-2">
                     <div
-                      className="bg-lsc-orange h-2 rounded-full"
+                      className="bg-brand-accent h-2 rounded-full"
                       style={{
                         width: `${(count / analytics.active_subscribers) * 100}%`,
                       }}
                     />
                   </div>
-                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream w-12 text-right">
+                  <span className="text-sm font-medium text-brand-dark dark:text-brand-cream w-12 text-right">
                     {count.toLocaleString()}
                   </span>
                 </div>
@@ -1035,23 +1035,23 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
       </div>
 
       {/* Interest Distribution */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscribers by Interest</h3>
+      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+        <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-4">Subscribers by Interest</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {analytics.subscribers_by_interest.map((item, index) => (
-            <div key={item.interest} className="text-center p-4 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl">
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <div key={item.interest} className="text-center p-4 bg-brand-cream/50 dark:bg-brand-surface/30 rounded-xl">
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {item.count.toLocaleString()}
               </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{item.interest}</p>
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">{item.interest}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* Subscriber Trend */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscriber Growth Trend</h3>
+      <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+        <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-4">Subscriber Growth Trend</h3>
         <div className="h-48 flex items-end gap-1">
           {analytics.subscriber_trend.slice(-30).map((point, index) => {
             const maxCount = Math.max(...analytics.subscriber_trend.map((p) => p.count))
@@ -1061,14 +1061,14 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
             return (
               <div
                 key={point.date}
-                className="flex-1 bg-lsc-orange/70 hover:bg-lsc-orange rounded-t transition-colors"
+                className="flex-1 bg-brand-accent/70 hover:bg-brand-accent rounded-t transition-colors"
                 style={{ height: `${height}%` }}
                 title={`${point.date}: ${point.count.toLocaleString()} subscribers`}
               />
             )
           })}
         </div>
-        <div className="flex justify-between mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+        <div className="flex justify-between mt-2 text-xs text-brand-dark/50 dark:text-brand-cream/70">
           <span>30 days ago</span>
           <span>Today</span>
         </div>
@@ -1123,12 +1123,12 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
     <div className="space-y-6">
       {/* Actions */}
       <div className="flex justify-between items-center">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">
           Manage interest categories for subscriber segmentation
         </p>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl flex items-center gap-2 transition-colors"
+          className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl flex items-center gap-2 transition-colors"
         >
           <Plus className="w-5 h-5" />
           Add Category
@@ -1137,12 +1137,12 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
 
       {/* Add Form */}
       {showForm && (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">New Interest Category</h3>
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+          <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-4">New Interest Category</h3>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Name *
                 </label>
                 <input
@@ -1156,12 +1156,12 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
                       slug: generateSlug(e.target.value),
                     }))
                   }}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   placeholder="Fiction"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Slug *
                 </label>
                 <input
@@ -1169,45 +1169,45 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
                   required
                   value={formData.slug}
                   onChange={(e) => setFormData((prev) => ({ ...prev, slug: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   placeholder="fiction"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Description
               </label>
               <input
                 type="text"
                 value={formData.description}
                 onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 placeholder={t('marketingCampaigns.novelsShortStoriesAndLiterary')}
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Icon (emoji or icon name)
                 </label>
                 <input
                   type="text"
                   value={formData.icon}
                   onChange={(e) => setFormData((prev) => ({ ...prev, icon: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   placeholder="book"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Color (hex)
                 </label>
                 <input
                   type="text"
                   value={formData.color}
                   onChange={(e) => setFormData((prev) => ({ ...prev, color: e.target.value }))}
-                  className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   placeholder="#3B82F6"
                 />
               </div>
@@ -1216,14 +1216,14 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                className="px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={createMutation.isPending}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl transition-colors flex items-center gap-2"
               >
                 {createMutation.isPending ? (
                   <>
@@ -1242,30 +1242,30 @@ function InterestsTab({ token }: { token: string }): React.ReactElement {
       {/* Categories Grid */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : interests.length === 0 ? (
         <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center">
-          <Tag className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('marketingCampaigns.noInterestCategoriesYet')}</p>
+          <Tag className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('marketingCampaigns.noInterestCategoriesYet')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {interests.map((interest) => (
             <div
               key={interest.id}
-              className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:shadow-md transition-shadow"
+              className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700 hover:shadow-md transition-shadow"
             >
               <div className="flex items-start justify-between">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     {interest.icon && <span className="text-lg">{interest.icon}</span>}
-                    <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">{interest.name}</h4>
+                    <h4 className="font-medium text-brand-dark dark:text-brand-cream">{interest.name}</h4>
                   </div>
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
+                  <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-2">
                     {interest.description || 'No description'}
                   </p>
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                  <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                     Slug: {interest.slug}
                   </p>
                 </div>
@@ -1300,18 +1300,18 @@ function StatCard({
   trend?: number
 }): React.ReactElement {
   const colorClasses = {
-    blue: 'bg-earth-100 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    blue: 'bg-earth-100 text-brand-accent dark:text-brand-accent-light dark:bg-earth-800/30 dark:text-brand-accent-light',
     green: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400',
     orange: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400',
     red: 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400',
   }
 
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{title}</p>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{value}</p>
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">{title}</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream mt-1">{value}</p>
           {trend !== undefined && (
             <p className={`text-xs mt-1 ${trend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
               {trend >= 0 ? '+' : ''}{trend.toFixed(1)}% from last month

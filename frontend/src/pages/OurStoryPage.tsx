@@ -60,7 +60,7 @@ const valueIcons: Record<string, typeof Heart> = {
 const categoryColors: Record<string, string> = {
   "Community": "from-rose-500 to-pink-500",
   "Technology": "from-blue-500 to-cyan-500",
-  "Collections": "from-lsc-orange to-orange-500",
+  "Collections": "from-brand-accent to-orange-500",
   "Programs": "from-green-500 to-emerald-500",
   "Facilities": "from-purple-500 to-violet-500",
   default: "from-earth-500 to-earth-600",
@@ -87,11 +87,11 @@ export default function OurStoryPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
         <div className="container mx-auto py-16 px-4">
           <div className="motion-safe:animate-pulse space-y-8">
-            <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
-            <div className="h-32 bg-lsc-cream dark:bg-lsc-brown rounded-xl"></div>
+            <div className="h-64 bg-brand-cream dark:bg-brand-surface rounded-xl"></div>
+            <div className="h-32 bg-brand-cream dark:bg-brand-surface rounded-xl"></div>
           </div>
         </div>
       </div>
@@ -100,13 +100,13 @@ export default function OurStoryPage() {
 
   if (!data?.has_plan) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
         <div className="container mx-auto py-16 px-4 text-center">
-          <BookOpen className="h-20 w-20 text-lsc-border mx-auto mb-6" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <BookOpen className="h-20 w-20 text-brand-border mx-auto mb-6" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-4">
             Our Story
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 text-lg">
             The story of {data?.library_name || "our library"} is being written...
           </p>
         </div>
@@ -115,7 +115,7 @@ export default function OurStoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       {/* Hero Section */}
       <div className="relative overflow-hidden">
         <div
@@ -134,12 +134,12 @@ export default function OurStoryPage() {
               Our Story
             </h1>
             {data.story_intro && (
-              <p className="text-xl md:text-2xl text-lsc-cream leading-relaxed">
+              <p className="text-xl md:text-2xl text-brand-cream leading-relaxed">
                 {data.story_intro}
               </p>
             )}
             {data.plan_period && (
-              <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 backdrop-blur rounded-full text-lsc-cream">
+              <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 backdrop-blur rounded-full text-brand-cream">
                 <Calendar className="h-5 w-5" />
                 <span>Strategic Plan {data.plan_period}</span>
               </div>
@@ -150,14 +150,14 @@ export default function OurStoryPage() {
 
       {/* Mission Section */}
       {data.mission && (
-        <section className="py-16 bg-lsc-white dark:bg-earth-800">
+        <section className="py-16 bg-brand-white dark:bg-earth-800">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-orange/50 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-brand-cream dark:bg-brand-dark/30 text-brand-dark dark:text-brand-accent/50 rounded-full mb-6">
                 <Target className="h-5 w-5" />
                 <span className="font-medium">Our Mission</span>
               </div>
-              <p className="text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream leading-relaxed font-serif italic">
+              <p className="text-2xl md:text-3xl text-brand-dark dark:text-brand-cream leading-relaxed font-serif italic">
                 "{data.mission}"
               </p>
             </div>
@@ -167,9 +167,9 @@ export default function OurStoryPage() {
 
       {/* Values Section */}
       {data.values && data.values.length > 0 && (
-        <section className="py-16 bg-lsc-white dark:bg-earth-850">
+        <section className="py-16 bg-brand-white dark:bg-earth-850">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-12">
+            <h2 className="text-3xl font-bold text-brand-dark dark:text-brand-cream text-center mb-12">
               Our Core Values
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
@@ -178,12 +178,12 @@ export default function OurStoryPage() {
                 return (
                   <div
                     key={i}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow"
+                    className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow"
                   >
-                    <div className="w-12 h-12 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center mb-4">
-                      <IconComponent className="h-6 w-6 text-lsc-orange dark:text-lsc-orange" aria-hidden="true" />
+                    <div className="w-12 h-12 bg-brand-cream dark:bg-brand-dark/30 rounded-xl flex items-center justify-center mb-4">
+                      <IconComponent className="h-6 w-6 text-brand-accent dark:text-brand-accent" aria-hidden="true" />
                     </div>
-                    <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
                       {value}
                     </h3>
                   </div>
@@ -196,19 +196,19 @@ export default function OurStoryPage() {
 
       {/* Timeline Section */}
       {data.history_timeline && data.history_timeline.length > 0 && (
-        <section className="py-16 bg-lsc-white dark:bg-earth-800">
+        <section className="py-16 bg-brand-white dark:bg-earth-800">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
+            <h2 className="text-3xl font-bold text-brand-dark dark:text-brand-cream text-center mb-4">
               Our Journey
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-12 max-w-2xl mx-auto">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 text-center mb-12 max-w-2xl mx-auto">
               From humble beginnings to a community cornerstone, explore the moments that shaped our library.
             </p>
 
             <div className="max-w-4xl mx-auto">
               <div className="relative">
                 {/* Timeline line */}
-                <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-0.5 bg-lsc-cream dark:bg-lsc-dark/50 transform md:-translate-x-1/2" />
+                <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-0.5 bg-brand-cream dark:bg-brand-dark/50 transform md:-translate-x-1/2" />
 
                 {data.history_timeline.map((event, i) => (
                   <div
@@ -218,26 +218,26 @@ export default function OurStoryPage() {
                     }`}
                   >
                     {/* Timeline dot */}
-                    <div className="absolute left-8 md:left-1/2 w-4 h-4 bg-lsc-orange rounded-full border-4 border-white dark:border-earth-800 transform -translate-x-1/2 z-10" />
+                    <div className="absolute left-8 md:left-1/2 w-4 h-4 bg-brand-accent rounded-full border-4 border-white dark:border-earth-800 transform -translate-x-1/2 z-10" />
 
                     {/* Year badge */}
                     <div className={`hidden md:block w-1/2 ${i % 2 === 0 ? "text-right pr-12" : "text-left pl-12"}`}>
-                      <span className="text-3xl font-bold text-lsc-orange dark:text-lsc-orange">
+                      <span className="text-3xl font-bold text-brand-accent dark:text-brand-accent">
                         {event.year}
                       </span>
                     </div>
 
                     {/* Content card */}
                     <div className={`ml-16 md:ml-0 md:w-1/2 ${i % 2 === 0 ? "md:pl-12" : "md:pr-12"}`}>
-                      <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-6 shadow-sm">
-                        <span className="md:hidden text-2xl font-bold text-lsc-orange dark:text-lsc-orange block mb-2">
+                      <div className="bg-brand-cream dark:bg-brand-surface rounded-xl p-6 shadow-sm">
+                        <span className="md:hidden text-2xl font-bold text-brand-accent dark:text-brand-accent block mb-2">
                           {event.year}
                         </span>
-                        <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                        <h3 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-2">
                           {event.title}
                         </h3>
                         {event.description && (
-                          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                          <p className="text-brand-dark/70 dark:text-brand-cream/80">
                             {event.description}
                           </p>
                         )}
@@ -260,12 +260,12 @@ export default function OurStoryPage() {
 
       {/* Goals Progress Section */}
       {data.goals && data.goals.length > 0 && (
-        <section className="py-16 bg-lsc-white dark:bg-earth-850">
+        <section className="py-16 bg-brand-white dark:bg-earth-850">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
+            <h2 className="text-3xl font-bold text-brand-dark dark:text-brand-cream text-center mb-4">
               What We're Working On
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-12 max-w-2xl mx-auto">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 text-center mb-12 max-w-2xl mx-auto">
               Our strategic goals guide everything we do. Here's our progress toward building a better library for you.
             </p>
 
@@ -275,36 +275,36 @@ export default function OurStoryPage() {
                 return (
                   <div
                     key={goal.id}
-                    className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-md transition-all"
+                    className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm hover:shadow-md transition-all"
                   >
                     <div className="flex items-start gap-4">
                       <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${colorClass} flex items-center justify-center shrink-0`}>
                         <Target className="h-6 w-6 text-white" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-1">
                           {goal.title}
                         </h3>
                         {goal.description && (
-                          <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3 line-clamp-2">
+                          <div className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3 line-clamp-2">
                             <RichTextDisplay content={goal.description} />
                           </div>
                         )}
 
                         {/* Progress bar */}
                         <div className="relative">
-                          <div className="h-3 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                          <div className="h-3 bg-brand-cream dark:bg-brand-surface rounded-full overflow-hidden">
                             <div
                               className={`h-full bg-gradient-to-r ${colorClass} transition-all duration-500`}
                               style={{ width: `${goal.progress}%` }}
                             />
                           </div>
                           <div className="flex justify-between mt-1">
-                            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                            <span className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                               {goal.status === "completed" ? "Complete!" : `${goal.progress}% progress`}
                             </span>
                             {goal.category && (
-                              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                              <span className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                                 {goal.category}
                               </span>
                             )}
@@ -322,12 +322,12 @@ export default function OurStoryPage() {
 
       {/* Milestones/Achievements Section */}
       {data.milestones && data.milestones.length > 0 && (
-        <section className="py-16 bg-lsc-white dark:bg-earth-800">
+        <section className="py-16 bg-brand-white dark:bg-earth-800">
           <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-4">
+            <h2 className="text-3xl font-bold text-brand-dark dark:text-brand-cream text-center mb-4">
               Celebrating Our Achievements
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center mb-12 max-w-2xl mx-auto">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 text-center mb-12 max-w-2xl mx-auto">
               Every milestone is made possible by our community. Here are some moments we're proud of.
             </p>
 
@@ -335,7 +335,7 @@ export default function OurStoryPage() {
               {data.milestones.map((milestone) => (
                 <div
                   key={milestone.id}
-                  className="bg-gradient-to-br from-amber-50 to-cream-100 dark:from-lsc-dark/20 dark:to-earth-700 rounded-xl p-6 shadow-sm hover:shadow-md transition-all border border-earth-100 dark:border-earth-900/30"
+                  className="bg-gradient-to-br from-amber-50 to-cream-100 dark:from-brand-dark/20 dark:to-earth-700 rounded-xl p-6 shadow-sm hover:shadow-md transition-all border border-earth-100 dark:border-earth-900/30"
                 >
                   {milestone.photo_url && (
                     <img
@@ -346,30 +346,30 @@ export default function OurStoryPage() {
                   )}
 
                   <div className="flex items-center gap-2 mb-3">
-                    <Award className="h-5 w-5 text-lsc-orange dark:text-lsc-orange" />
-                    <span className="text-xs uppercase tracking-wider text-lsc-orange dark:text-lsc-orange font-medium">
+                    <Award className="h-5 w-5 text-brand-accent dark:text-brand-accent" />
+                    <span className="text-xs uppercase tracking-wider text-brand-accent dark:text-brand-accent font-medium">
                       {milestone.milestone_type}
                     </span>
                   </div>
 
-                  <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                  <h3 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-2">
                     {milestone.title}
                   </h3>
 
                   {milestone.celebration_text && (
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-3">
                       {milestone.celebration_text}
                     </p>
                   )}
 
                   {milestone.impact_story && (
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 italic">
                       {milestone.impact_story}
                     </p>
                   )}
 
                   {milestone.achieved_date && (
-                    <div className="mt-4 pt-4 border-t border-earth-200 dark:border-earth-900/30 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <div className="mt-4 pt-4 border-t border-earth-200 dark:border-earth-900/30 flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       <Clock className="h-4 w-4" />
                       {new Date(milestone.achieved_date).toLocaleDateString("en-US", {
                         month: "long",
@@ -386,23 +386,23 @@ export default function OurStoryPage() {
 
       {/* Vision Section */}
       {data.vision && (
-        <section className="py-20 bg-gradient-to-br from-earth-800 to-lsc-dark">
+        <section className="py-20 bg-gradient-to-br from-earth-800 to-brand-dark">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 text-lsc-dark/70 dark:text-lsc-cream/70 rounded-full mb-6">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-earth-800/10 text-brand-dark/70 dark:text-brand-cream/70 rounded-full mb-6">
                 <Sparkles className="h-5 w-5" />
                 <span className="font-medium">Our Vision</span>
               </div>
               <h2 className="text-3xl md:text-4xl font-bold text-white mb-6">
                 Where We're Going
               </h2>
-              <p className="text-xl md:text-2xl text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed font-serif italic">
+              <p className="text-xl md:text-2xl text-brand-dark/70 dark:text-brand-cream/70 leading-relaxed font-serif italic">
                 "{data.vision}"
               </p>
               <div className="mt-10">
                 <a
                   href="/contact"
-                  className="inline-flex items-center gap-2 px-8 py-4 bg-lsc-orange hover:bg-lsc-orange text-white rounded-xl font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-8 py-4 bg-brand-accent hover:bg-brand-accent text-white rounded-xl font-semibold transition-colors"
                 >
                   Join Our Journey
                   <ArrowRight className="h-5 w-5" />

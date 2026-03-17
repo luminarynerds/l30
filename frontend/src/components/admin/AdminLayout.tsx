@@ -35,18 +35,18 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, title }) => 
       {/* Main content */}
       <div className="flex-1 overflow-auto">
         {/* Mobile header with toggle */}
-        <div className="lg:hidden sticky top-0 z-20 bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="lg:hidden sticky top-0 z-20 bg-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 px-4 py-3 flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
             {title || 'Administration'}
           </h2>
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-lsc-orange"
+            className="p-2 hover:bg-brand-cream/50 dark:hover:bg-earth-700 rounded-lg focus-visible:ring-2 focus-visible:ring-brand-accent"
           >
             {sidebarOpen ? (
-              <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+              <X className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
             ) : (
-              <Menu className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+              <Menu className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
             )}
           </button>
         </div>

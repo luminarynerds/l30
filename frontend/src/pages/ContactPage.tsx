@@ -16,6 +16,7 @@ import {
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { libraryConfig } from '@/config/library'
 
 interface FAQItem {
   question: string
@@ -25,7 +26,7 @@ interface FAQItem {
 const faqItems: FAQItem[] = [
   {
     question: 'How do I get a library card?',
-    answer: 'Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all Little Schitt Creek residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.',
+    answer: `Visit us with proof of address (utility bill, lease, or government ID) and a photo ID. Cards are free for all ${libraryConfig.city} residents. Non-residents can purchase a card for $50/year. You can also start the process online through our Account page.`,
   },
   {
     question: 'What are the loan periods?',
@@ -53,7 +54,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'Something seems broken. Where do I report it?',
-    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (555) 123-4567 or email howdy@littleschitt.com. Please describe what you were trying to do - that helps us fix it faster.',
+    answer: `First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn't working, call us at (555) 123-4567 or email ${libraryConfig.email}. Please describe what you were trying to do - that helps us fix it faster.`,
   },
 ]
 
@@ -117,14 +118,14 @@ export default function ContactPage(): React.ReactElement {
       <section className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-6">
         <div className="flex items-start gap-4">
           <div className="w-10 h-10 rounded-full bg-earth-100 dark:bg-earth-800/50 flex items-center justify-center flex-shrink-0">
-            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <HelpCircle aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           </div>
           <div>
-            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">System Status</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-              Before contacting us, check if the system is working. Our <a href="/status" className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium">System Status page</a> shows if services are up or down in real-time. No login needed.
+            <h2 className="font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">System Status</h2>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-3">
+              Before contacting us, check if the system is working. Our <a href="/status" className="text-brand-accent dark:text-brand-accent-light hover:underline font-medium">System Status page</a> shows if services are up or down in real-time. No login needed.
             </p>
-            <a href="/status" className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium text-sm">
+            <a href="/status" className="inline-flex items-center gap-2 text-brand-accent dark:text-brand-accent-light hover:underline font-medium text-sm">
               View System Status <ArrowRight aria-hidden="true" className="w-4 h-4" />
             </a>
           </div>
@@ -134,18 +135,18 @@ export default function ContactPage(): React.ReactElement {
       {/* Contact Info Cards */}
       <section className="grid md:grid-cols-3 gap-6">
         {/* Phone */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-          <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 flex items-center justify-center mb-4">
-            <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <div className="w-10 h-10 rounded-xl bg-brand-cream dark:bg-brand-surface/30 flex items-center justify-center mb-4">
+            <Phone aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light dark:text-brand-cream/70" />
           </div>
-          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Phone</h2>
+          <h2 className="font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Phone</h2>
           <a
             href="tel:5551234567"
-            className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
+            className="text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:hover:text-brand-accent300 font-medium"
           >
             (555) 123-4567
           </a>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             Mon-Thu: 9 AM - 8 PM<br />
             Fri-Sat: 10 AM - 6 PM<br />
             Sun: 9 AM - 8 PM
@@ -153,81 +154,81 @@ export default function ContactPage(): React.ReactElement {
         </div>
 
         {/* Email */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-          <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center mb-4">
-            <Mail aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <div className="w-10 h-10 rounded-xl bg-brand-cream dark:bg-brand-surface flex items-center justify-center mb-4">
+            <Mail aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
           </div>
-          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Email</h2>
+          <h2 className="font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Email</h2>
           <a
-            href="mailto:howdy@littleschitt.com"
-            className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
+            href={`mailto:${libraryConfig.email}`}
+            className="text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:hover:text-brand-accent300 font-medium"
           >
-            howdy@littleschitt.com
+            {libraryConfig.email}
           </a>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             We respond within 1-2 business days (Monday through Friday)
           </p>
         </div>
 
         {/* Address with Map */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-          <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center mb-4">
-            <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <div className="w-10 h-10 rounded-xl bg-brand-cream dark:bg-earth-800/30 flex items-center justify-center mb-4">
+            <MapPin aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           </div>
-          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Address</h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <h2 className="font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">Address</h2>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             123 Main Street<br />
-            Little Schitt Creek, SN<br />
+            {libraryConfig.city}, SN<br />
             12345
           </p>
           {/* Map Placeholder */}
-          <div className="mt-4 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center border-2 border-dashed border-lsc-border dark:border-earth-700">
+          <div className="mt-4 h-24 bg-brand-cream dark:bg-brand-surface rounded-xl flex items-center justify-center border-2 border-dashed border-brand-border dark:border-earth-700">
             <div className="text-center">
-              <MapPin aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-cream/70 mx-auto mb-1" />
-              <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Map</span>
+              <MapPin aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-cream/70 mx-auto mb-1" />
+              <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Map</span>
             </div>
           </div>
         </div>
       </section>
 
       {/* Hours of Operation */}
-      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+      <section className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center gap-2 mb-6">
-          <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+          <Clock aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light dark:text-brand-cream/70" />
+          <h2 className="font-serif font-bold text-xl text-brand-dark dark:text-brand-cream">
             Hours of Operation
           </h2>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Monday - Thursday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">9:00 AM - 8:00 PM</p>
+          <div className="bg-brand-cream dark:bg-brand-surface rounded-xl p-4">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-2">Monday - Thursday</h3>
+            <p className="text-brand-accent dark:text-brand-accent-light font-semibold">9:00 AM - 8:00 PM</p>
           </div>
-          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Friday - Saturday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">10:00 AM - 6:00 PM</p>
+          <div className="bg-brand-cream dark:bg-brand-surface rounded-xl p-4">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-2">Friday - Saturday</h3>
+            <p className="text-brand-accent dark:text-brand-accent-light font-semibold">10:00 AM - 6:00 PM</p>
           </div>
-          <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Sunday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">9:00 AM - 8:00 PM</p>
+          <div className="bg-brand-cream dark:bg-brand-surface rounded-xl p-4">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-2">Sunday</h3>
+            <p className="text-brand-accent dark:text-brand-accent-light font-semibold">9:00 AM - 8:00 PM</p>
           </div>
-          <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-4">
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Holidays</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold text-sm">{t('contact.closedOnStatutoryHolidaysCheck')}</p>
+          <div className="bg-brand-cream dark:bg-brand-dark/20 rounded-xl p-4">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-2">Holidays</h3>
+            <p className="text-brand-accent dark:text-brand-accent-light font-semibold text-sm">{t('contact.closedOnStatutoryHolidaysCheck')}</p>
           </div>
         </div>
       </section>
 
       {/* Contact Form */}
-      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-        <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream mb-6">
+      <section className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <h2 className="font-serif font-bold text-xl text-brand-dark dark:text-brand-cream mb-6">
           Send Us a Message
         </h2>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid md:grid-cols-2 gap-6">
             {/* Name */}
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+              <label htmlFor="name" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                 Name <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
               </label>
               <input
@@ -237,14 +238,14 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.name}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+                className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent transition-colors"
                 placeholder="Your name"
               />
             </div>
 
             {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+              <label htmlFor="email" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                 Email <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
               </label>
               <input
@@ -254,7 +255,7 @@ export default function ContactPage(): React.ReactElement {
                 required
                 value={formData.email}
                 onChange={handleInputChange}
-                className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+                className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent transition-colors"
                 placeholder="your.email@example.com"
               />
             </div>
@@ -262,7 +263,7 @@ export default function ContactPage(): React.ReactElement {
 
           {/* Subject */}
           <div>
-            <label htmlFor="subject" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="subject" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Subject <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
             </label>
             <select
@@ -271,7 +272,7 @@ export default function ContactPage(): React.ReactElement {
               required
               value={formData.subject}
               onChange={handleInputChange}
-              className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors"
+              className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent transition-colors"
             >
               <option value="">Select a subject...</option>
               {subjectOptions.map((option) => (
@@ -284,7 +285,7 @@ export default function ContactPage(): React.ReactElement {
 
           {/* Message */}
           <div>
-            <label htmlFor="message" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+            <label htmlFor="message" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
               Message <span className="text-red-500 dark:text-red-400 dark:text-red-400">*</span>
             </label>
             <textarea
@@ -294,7 +295,7 @@ export default function ContactPage(): React.ReactElement {
               rows={5}
               value={formData.message}
               onChange={handleInputChange}
-              className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent transition-colors resize-none"
+              className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent transition-colors resize-none"
               placeholder={t('contact.howCanWeHelpYou')}
             />
           </div>
@@ -319,7 +320,7 @@ export default function ContactPage(): React.ReactElement {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white font-medium rounded-xl transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent text-white font-medium rounded-xl transition-colors"
           >
             {isSubmitting ? (
               <>
@@ -337,17 +338,17 @@ export default function ContactPage(): React.ReactElement {
       </section>
 
       {/* FAQ Section */}
-      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+      <section className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <HelpCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light dark:text-lsc-cream/70" />
-            <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+            <HelpCircle aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light dark:text-brand-cream/70" />
+            <h2 className="font-serif font-bold text-xl text-brand-dark dark:text-brand-cream">
               Frequently Asked Questions
             </h2>
           </div>
           <Link
             to="/faq"
-            className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium flex items-center gap-1"
+            className="text-sm text-brand-accent hover:text-brand-accent/80 font-medium flex items-center gap-1"
           >
             View All FAQs
             <ArrowRight className="w-4 h-4" />
@@ -357,26 +358,26 @@ export default function ContactPage(): React.ReactElement {
           {faqItems.map((item, index) => (
             <div
               key={index}
-              className="border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
+              className="border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden"
             >
               <button
                 onClick={() => toggleFAQ(index)}
                 aria-expanded={openFAQ === index}
                 aria-label={`Toggle FAQ: ${item.question}`}
-                className="w-full flex items-center justify-between p-4 text-left bg-lsc-cream dark:bg-lsc-brown hover:bg-lsc-white dark:hover:bg-lsc-brown/90 transition-colors"
+                className="w-full flex items-center justify-between p-4 text-left bg-brand-cream dark:bg-brand-surface hover:bg-brand-white dark:hover:bg-brand-surface/90 transition-colors"
               >
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                <span className="font-medium text-brand-dark dark:text-brand-cream">
                   {item.question}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80 transition-transform ${
+                  className={`w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80 transition-transform ${
                     openFAQ === index ? 'rotate-180' : ''
                   }`}
                 />
               </button>
               {openFAQ === index && (
-                <div className="p-4 bg-lsc-white dark:bg-earth-800 border-t border-lsc-border dark:border-earth-700">
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+                <div className="p-4 bg-brand-white dark:bg-earth-800 border-t border-brand-border dark:border-earth-700">
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80 leading-relaxed">
                     {item.answer}
                   </p>
                 </div>
@@ -387,23 +388,23 @@ export default function ContactPage(): React.ReactElement {
       </section>
 
       {/* Directions Section */}
-      <section className="bg-gradient-to-br from-lsc-cream to-lsc-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-6">
+      <section className="bg-gradient-to-br from-brand-cream to-brand-cream dark:from-earth-800 dark:to-earth-800 rounded-xl p-6">
         <div className="flex items-center gap-2 mb-6">
-          <Navigation aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+          <Navigation aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
+          <h2 className="font-serif font-bold text-xl text-brand-dark dark:text-brand-cream">
             Getting Here
           </h2>
         </div>
         <div className="grid md:grid-cols-2 gap-6">
           {/* Directions */}
           <div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Directions</h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-              The library is located in downtown Little Schitt Creek, on the corner of Main Street and Library Lane,
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mb-3">Directions</h3>
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
+              The library is located in downtown {libraryConfig.city}, on the corner of Main Street and Library Lane,
               directly across from the Town Hall. Look for the historic brick building with the green awning.
             </p>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              <strong>From Highway 7:</strong> Take Exit 42 toward Little Schitt Creek. Continue on County Road 15
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
+              <strong>From Highway 7:</strong> Take Exit 42 toward {libraryConfig.city}. Continue on County Road 15
               for 3 km, then turn left onto Main Street. The library is 200 meters on your right.
             </p>
           </div>
@@ -411,24 +412,24 @@ export default function ContactPage(): React.ReactElement {
           {/* Parking Info */}
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <Car aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
-              <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Parking</h3>
+              <Car aria-hidden="true" className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
+              <h3 className="font-medium text-brand-dark dark:text-brand-cream">Parking</h3>
             </div>
-            <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80">
+            <ul className="space-y-2 text-brand-dark/70 dark:text-brand-cream/80">
               <li className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-brand-accent mt-2 flex-shrink-0" />
                 <span><strong>Free parking lot</strong> behind the library (enter via Library Lane) - 45 spaces including 4 accessible spots</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-brand-accent mt-2 flex-shrink-0" />
                 <span><strong>Street parking</strong> on Main Street - 2-hour limit, free</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-brand-accent mt-2 flex-shrink-0" />
                 <span><strong>Bike racks</strong> available at the front entrance</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="w-2 h-2 rounded-full bg-lsc-orange mt-2 flex-shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-brand-accent mt-2 flex-shrink-0" />
                 <span><strong>Bus Stop</strong> - Route 12 stops directly in front of the library</span>
               </li>
             </ul>

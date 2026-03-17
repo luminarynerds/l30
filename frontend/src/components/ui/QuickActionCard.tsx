@@ -17,28 +17,28 @@ export function QuickActionCard({
   description,
   icon: Icon,
   to,
-  iconBgColor = 'bg-lsc-orange',
+  iconBgColor = 'bg-brand-accent',
   badge,
   className = '',
 }: QuickActionCardProps) {
   return (
     <Link
       to={to}
-      className={`flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors relative ${className}`}
+      className={`flex items-center gap-3 p-4 bg-brand-cream dark:bg-brand-surface/20 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-xl transition-colors relative ${className}`}
     >
       <div className={`w-12 h-12 ${iconBgColor} rounded-2xl flex items-center justify-center flex-shrink-0`}>
         <Icon className="w-6 h-6 text-white" />
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</p>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{description}</p>
+        <p className="font-semibold text-brand-dark dark:text-brand-cream">{title}</p>
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{description}</p>
       </div>
       {badge != null && (
         <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
           {badge}
         </span>
       )}
-      <ChevronRight className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70 ml-auto flex-shrink-0" />
+      <ChevronRight className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70 ml-auto flex-shrink-0" />
     </Link>
   )
 }

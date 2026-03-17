@@ -87,7 +87,7 @@ export default function AdminIndieFinancialsPage() {
   return (
     <StaffLayout>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-earth-50 flex items-center gap-2">
           <DollarSign className="h-6 w-6" /> Indie Financials
         </h1>
 
@@ -100,7 +100,7 @@ export default function AdminIndieFinancialsPage() {
                 <div className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
                   <s.icon className="h-4 w-4" /> {s.label}
                 </div>
-                <div className="text-xl font-bold text-lsc-header dark:text-earth-50 mt-1">{s.value}</div>
+                <div className="text-xl font-bold text-brand-dark dark:text-earth-50 mt-1">{s.value}</div>
               </div>
             ))}
           </div>

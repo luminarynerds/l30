@@ -107,12 +107,12 @@ export default function AnnualReportsPage(): React.ReactElement {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
-              <FileText className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <FileText className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" />
               <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-50">State Annual Reports</h1>
             </div>
             <button
               onClick={() => setShowGenerateModal(true)}
-              className="flex items-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition"
+              className="flex items-center gap-2 bg-brand-accent text-white px-4 py-2 rounded-lg hover:bg-brand-accent/90 transition"
             >
               <Plus className="w-5 h-5" />
               Generate Report
@@ -131,7 +131,7 @@ export default function AnnualReportsPage(): React.ReactElement {
                 <p className="text-sm text-earth-600 dark:text-earth-300">Total Reports</p>
                 <p className="text-3xl font-bold text-earth-900 dark:text-earth-50">{reports.length}</p>
               </div>
-              <FileText className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />
+              <FileText className="w-8 h-8 text-brand-accent dark:text-brand-accent-light" />
             </div>
           </div>
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6">
@@ -170,7 +170,7 @@ export default function AnnualReportsPage(): React.ReactElement {
                 onChange={(e) => {
                   setFilterFiscalYear(e.target.value ? parseInt(e.target.value) : undefined)
                 }}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
                 <option value="">All Years</option>
                 {FISCAL_YEARS.map((year) => (
@@ -185,7 +185,7 @@ export default function AnnualReportsPage(): React.ReactElement {
               <select
                 value={filterStateCode || ''}
                 onChange={(e) => setFilterStateCode(e.target.value || undefined)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
                 <option value="">All States</option>
                 {STATES.map((state) => (
@@ -210,7 +210,7 @@ export default function AnnualReportsPage(): React.ReactElement {
         {/* Reports List */}
         {isLoading ? (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-8 text-center">
-            <Loader2 className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light motion-safe:animate-spin mx-auto mb-4" />
+            <Loader2 className="w-8 h-8 text-brand-accent dark:text-brand-accent-light motion-safe:animate-spin mx-auto mb-4" />
             <p className="text-earth-600 dark:text-earth-300">Loading reports...</p>
           </div>
         ) : reports.length > 0 ? (
@@ -221,7 +221,7 @@ export default function AnnualReportsPage(): React.ReactElement {
             <p className="text-earth-600 dark:text-earth-300 mb-4">{t('annualReports.noAnnualReportsFound')}</p>
             <button
               onClick={() => setShowGenerateModal(true)}
-              className="inline-flex items-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition"
+              className="inline-flex items-center gap-2 bg-brand-accent text-white px-4 py-2 rounded-lg hover:bg-brand-accent/90 transition"
             >
               <Plus className="w-4 h-4" />
               Create First Report

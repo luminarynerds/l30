@@ -91,7 +91,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
         if (config.autoClose !== false) {
           toastIdRef.current = toast.custom(
             (t) => (
-              <div className="flex items-center gap-3 bg-lsc-dark text-lsc-cream px-4 py-3 rounded-xl shadow-lg max-w-sm">
+              <div className="flex items-center gap-3 bg-brand-dark text-brand-cream px-4 py-3 rounded-xl shadow-lg max-w-sm">
                 <div className="flex-1">
                   <p className="text-sm font-medium">{config.description}</p>
                 </div>
@@ -100,7 +100,7 @@ export function useUndoableAction(): UseUndoableActionReturn {
                     toast.dismiss(t.id)
                     await executeUndo(config)
                   }}
-                  className="px-3 py-1 bg-lsc-orange text-lsc-dark dark:text-lsc-cream rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors flex-shrink-0"
+                  className="px-3 py-1 bg-brand-accent text-brand-dark dark:text-brand-cream rounded-lg text-sm font-medium hover:bg-brand-accent/90 transition-colors flex-shrink-0"
                 >
                   Undo
                 </button>

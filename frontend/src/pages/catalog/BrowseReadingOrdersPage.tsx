@@ -103,7 +103,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
   }
 
   const eventTypeColors: Record<string, string> = {
-    crossover: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    crossover: 'bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light',
     mega_event: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
     mini_event: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
     annual_crossover: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
@@ -116,27 +116,27 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
   }
 
   return (
-    <div className={clsx('space-y-8 px-4 py-8 bg-lsc-cream dark:bg-lsc-dark min-h-screen')}>
+    <div className={clsx('space-y-8 px-4 py-8 bg-brand-cream dark:bg-brand-dark min-h-screen')}>
       <div className="text-center space-y-4 max-w-4xl mx-auto">
-        <p className="inline-flex items-center rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-lsc-cream/80">
+        <p className="inline-flex items-center rounded-full bg-brand-accent/10 dark:bg-brand-accent/20 px-4 py-1.5 text-xs font-semibold tracking-wide text-earth-600 dark:text-brand-cream/80">
           Reading orders
         </p>
-        <h1 className="text-5xl font-serif font-bold text-lsc-dark dark:text-lsc-cream leading-relaxed">
+        <h1 className="text-5xl font-serif font-bold text-brand-dark dark:text-brand-cream leading-relaxed">
           Crossover & Event Reading Orders
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 text-lg leading-relaxed max-w-3xl mx-auto">
           Use this page to find where to start and then open matching items in the catalog.
         </p>
       </div>
 
       {/* Search Bar */}
       <form className="max-w-3xl mx-auto w-full" onSubmit={(e) => e.preventDefault()}>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-2">
           How to use this page: search by event or series, then open results in the main catalog.
         </p>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" aria-hidden="true" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" aria-hidden="true" />
             <input
               type="text"
               value={searchQuery}
@@ -144,7 +144,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
               maxLength={1000}
               placeholder="Search by event name, series, or type..."
               aria-label="Search reading orders"
-              className="w-full pl-10 pr-10 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-10 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
             {searchQuery && (
               <Button variant="secondary" size="sm"
@@ -162,8 +162,8 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
       {/* Results */}
       {filteredOrders.length > 0 ? (
         <div className="max-w-5xl mx-auto">
-          <div className="bg-lsc-cream/50 dark:bg-lsc-dark/30 rounded-lg p-4 mb-6">
-            <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/90 font-medium">
+          <div className="bg-brand-cream/50 dark:bg-brand-dark/30 rounded-lg p-4 mb-6">
+            <p className="text-sm text-brand-dark/80 dark:text-brand-cream/90 font-medium">
               Found {filteredOrders.length} reading order{filteredOrders.length === 1 ? '' : 's'}
             </p>
           </div>
@@ -173,15 +173,15 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
               <Link
                 key={order.id}
                 to={`/catalog?q=${encodeURIComponent(order.eventName)}`}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-brand-dark"
               >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div className="flex-1">
-                    <h3 className="font-serif text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="font-serif text-2xl font-semibold text-brand-dark dark:text-brand-cream">
                       {order.eventName}
                     </h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                       {order.startDate} – {order.endDate}
                     </p>
                   </div>
@@ -197,7 +197,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
                 </div>
 
                 {/* Description */}
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                   {order.description}
                 </p>
 
@@ -205,14 +205,14 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
                 <div className="grid gap-4 md:grid-cols-2 mb-4">
                   {/* Primary Series */}
                   <div>
-                    <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
+                    <h4 className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide mb-2">
                       Primary Series
                     </h4>
                     <div className="flex flex-wrap gap-1">
                       {order.primarySeries.map(series => (
                         <span
                           key={series}
-                          className="inline-flex items-center gap-1 px-2 py-1 bg-lsc-orange/10 text-lsc-orange rounded text-xs"
+                          className="inline-flex items-center gap-1 px-2 py-1 bg-brand-accent/10 text-brand-accent rounded text-xs"
                         >
                           <BookMarked className="w-3 h-3" aria-hidden="true" />
                           {series}
@@ -223,20 +223,20 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
 
                   {/* Crossover Series */}
                   <div>
-                    <h4 className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide mb-2">
+                    <h4 className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/70 uppercase tracking-wide mb-2">
                       Crossover Series ({order.crossoverSeries.length})
                     </h4>
                     <div className="flex flex-wrap gap-1">
                       {order.crossoverSeries.slice(0, 3).map(series => (
                         <span
                           key={series}
-                          className="inline-flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded text-xs"
+                          className="inline-flex items-center gap-1 px-2 py-1 bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded text-xs"
                         >
                           {series}
                         </span>
                       ))}
                       {order.crossoverSeries.length > 3 && (
-                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded text-xs">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded text-xs">
                           +{order.crossoverSeries.length - 3} more
                         </span>
                       )}
@@ -245,7 +245,7 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
                 </div>
 
                 {/* Stats */}
-                <div className="flex items-center gap-4 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <div className="flex items-center gap-4 text-sm text-brand-dark/60 dark:text-brand-cream/70 pt-4 border-t border-brand-border dark:border-earth-700">
                   <span className="flex items-center gap-1">
                     <BookMarked className="w-4 h-4" aria-hidden="true" />
                     {order.totalIssues} Issues
@@ -256,11 +256,11 @@ export default function BrowseReadingOrdersPage(): React.ReactElement {
           </div>
         </div>
       ) : (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">No reading orders found</p>
           <p className="text-sm mb-3">Try adjusting your search terms.</p>
-          <Link to="/catalog" className="text-sm font-medium text-lsc-orange hover:underline">
+          <Link to="/catalog" className="text-sm font-medium text-brand-accent hover:underline">
             Browse all comics in catalog
           </Link>
         </div>

@@ -150,14 +150,14 @@ export function IndieAudiobookFormPage() {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-white dark:bg-brand-dark">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="text-4xl font-bold text-brand-dark dark:text-brand-cream mb-2">
             Upload Audiobook
           </h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/60 dark:text-brand-cream/70">
             Share your audiobook with our community
           </p>
         </div>
@@ -167,28 +167,28 @@ export function IndieAudiobookFormPage() {
           <div
             className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold ${
               ['metadata', 'file', 'success'].indexOf(step) >= 0
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-dark/10 dark:bg-earth-700 text-brand-dark/60 dark:text-brand-cream/70'
             }`}
           >
             1
           </div>
-          <div className="flex-1 h-1 bg-lsc-dark/10 dark:bg-earth-700" />
+          <div className="flex-1 h-1 bg-brand-dark/10 dark:bg-earth-700" />
           <div
             className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold ${
               ['file', 'success'].indexOf(step) >= 0
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-dark/10 dark:bg-earth-700 text-brand-dark/60 dark:text-brand-cream/70'
             }`}
           >
             2
           </div>
-          <div className="flex-1 h-1 bg-lsc-dark/10 dark:bg-earth-700" />
+          <div className="flex-1 h-1 bg-brand-dark/10 dark:bg-earth-700" />
           <div
             className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold ${
               step === 'success'
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-dark/10 dark:bg-earth-700 text-brand-dark/60 dark:text-brand-cream/70'
             }`}
           >
             3
@@ -204,7 +204,7 @@ export function IndieAudiobookFormPage() {
             <CardContent className="space-y-6">
               {/* Title */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Title *
                 </label>
                 <input
@@ -212,13 +212,13 @@ export function IndieAudiobookFormPage() {
                   value={formData.title}
                   onChange={(e) => handleMetadataChange('title', e.target.value)}
                   placeholder="Enter audiobook title"
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Description *
                 </label>
                 <textarea
@@ -226,16 +226,16 @@ export function IndieAudiobookFormPage() {
                   onChange={(e) => handleMetadataChange('description', e.target.value)}
                   placeholder="Describe your audiobook"
                   maxLength={1000}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange resize-none h-32"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent resize-none h-32"
                 />
-                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                   {formData.description.length} / 1000
                 </div>
               </div>
 
               {/* Narrator */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Narrator Name
                 </label>
                 <input
@@ -243,14 +243,14 @@ export function IndieAudiobookFormPage() {
                   value={formData.narrator_name}
                   onChange={(e) => handleMetadataChange('narrator_name', e.target.value)}
                   placeholder={t('indieAudiobookForm.professionalVoiceActorName')}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
 
               {/* Genre and Language */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Genre
                   </label>
                   <input
@@ -258,17 +258,17 @@ export function IndieAudiobookFormPage() {
                     value={formData.genre}
                     onChange={(e) => handleMetadataChange('genre', e.target.value)}
                     placeholder="Fiction, Non-fiction, etc."
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Language
                   </label>
                   <select
                     value={formData.language}
                     onChange={(e) => handleMetadataChange('language', e.target.value)}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   >
                     <option value="en">English</option>
                     <option value="es">Spanish</option>
@@ -281,13 +281,13 @@ export function IndieAudiobookFormPage() {
 
               {/* Content Rating */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Content Rating
                 </label>
                 <select
                   value={formData.content_rating}
                   onChange={(e) => handleMetadataChange('content_rating', e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 >
                   <option value="general">General (All ages)</option>
                   <option value="teen">Teen (13+)</option>
@@ -297,7 +297,7 @@ export function IndieAudiobookFormPage() {
 
               {/* Content Warnings */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Content Warnings
                 </label>
                 <div className="flex gap-2 mb-3">
@@ -306,7 +306,7 @@ export function IndieAudiobookFormPage() {
                     value={newWarning}
                     onChange={(e) => setNewWarning(e.target.value)}
                     placeholder="e.g., Violence, Adult language"
-                    className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="flex-1 px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   />
                   <Button
                     onClick={addWarning}
@@ -333,9 +333,9 @@ export function IndieAudiobookFormPage() {
               </div>
 
               {/* Lending Config */}
-              <div className="grid grid-cols-2 gap-4 p-4 bg-lsc-cream dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700">
+              <div className="grid grid-cols-2 gap-4 p-4 bg-brand-cream dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Total Copies
                   </label>
                   <input
@@ -344,11 +344,11 @@ export function IndieAudiobookFormPage() {
                     max="100"
                     value={formData.total_copies}
                     onChange={(e) => handleMetadataChange('total_copies', parseInt(e.target.value))}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Borrow Period (days)
                   </label>
                   <input
@@ -359,23 +359,23 @@ export function IndieAudiobookFormPage() {
                     onChange={(e) =>
                       handleMetadataChange('borrow_duration_days', parseInt(e.target.value))
                     }
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   />
                 </div>
               </div>
 
               {/* Actions */}
-              <div className="flex gap-3 pt-6 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex gap-3 pt-6 border-t border-brand-border dark:border-earth-700">
                 <a
                   href="/indie/dashboard"
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-center hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors text-lsc-dark dark:text-lsc-cream"
+                  className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg text-center hover:bg-brand-cream dark:hover:bg-earth-800 transition-colors text-brand-dark dark:text-brand-cream"
                 >
                   Cancel
                 </a>
                 <Button
                   onClick={handleMetadataSubmit}
                   disabled={createMutation.isPending}
-                  className="flex-1 bg-lsc-orange hover:bg-lsc-orange/90 text-white"
+                  className="flex-1 bg-brand-accent hover:bg-brand-accent/90 text-white"
                 >
                   {createMutation.isPending ? (
                     <>
@@ -400,17 +400,17 @@ export function IndieAudiobookFormPage() {
             <CardContent className="space-y-6">
               {/* Audio File */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-4">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-4">
                   Audio File (Max 500MB) *
                 </label>
-                <div className="border-2 border-dashed border-lsc-orange/30 dark:border-lsc-orange/20 rounded-lg p-8">
+                <div className="border-2 border-dashed border-brand-accent/30 dark:border-brand-accent/20 rounded-lg p-8">
                   <div className="flex flex-col items-center gap-4">
-                    <Upload className="w-12 h-12 text-lsc-orange/60" />
+                    <Upload className="w-12 h-12 text-brand-accent/60" />
                     <div className="text-center">
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <p className="font-medium text-brand-dark dark:text-brand-cream">
                         {audioFile ? audioFile.name : 'Choose audio file or drag and drop'}
                       </p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                      <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                         Supported: MP3, M4A, M4B, AAC, OGG, FLAC, Opus
                       </p>
                     </div>
@@ -447,7 +447,7 @@ export function IndieAudiobookFormPage() {
               )}
 
               {/* Actions */}
-              <div className="flex gap-3 pt-6 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex gap-3 pt-6 border-t border-brand-border dark:border-earth-700">
                 <Button
                   onClick={() => setStep('metadata')}
                   variant="outline"
@@ -458,7 +458,7 @@ export function IndieAudiobookFormPage() {
                 <Button
                   onClick={handleFileSubmit}
                   disabled={uploadFileMutation.isPending}
-                  className="flex-1 bg-lsc-orange hover:bg-lsc-orange/90 text-white"
+                  className="flex-1 bg-brand-accent hover:bg-brand-accent/90 text-white"
                 >
                   {uploadFileMutation.isPending ? (
                     <>
@@ -482,15 +482,15 @@ export function IndieAudiobookFormPage() {
                 <CheckCircle className="w-16 h-16 text-green-600 dark:text-green-400" />
               </div>
               <div>
-                <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">
                   Upload Complete!
                 </h2>
-                <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-brand-dark/60 dark:text-brand-cream/70">
                   Your audiobook has been uploaded successfully. It's now submitted for review.
                 </p>
               </div>
-              <div className="bg-lsc-cream dark:bg-earth-800 p-4 rounded-lg border border-lsc-border dark:border-earth-700">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="bg-brand-cream dark:bg-earth-800 p-4 rounded-lg border border-brand-border dark:border-earth-700">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   <strong>Next steps:</strong> Our team will review your audiobook for quality and
                   compliance. This typically takes 1-2 days. You'll be notified when it's approved.
                 </p>
@@ -498,7 +498,7 @@ export function IndieAudiobookFormPage() {
               <div className="flex gap-3">
                 <a
                   href="/indie/dashboard"
-                  className="flex-1 px-6 py-3 border border-lsc-border dark:border-earth-700 rounded-lg text-center hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors font-medium text-lsc-dark dark:text-lsc-cream"
+                  className="flex-1 px-6 py-3 border border-brand-border dark:border-earth-700 rounded-lg text-center hover:bg-brand-cream dark:hover:bg-earth-800 transition-colors font-medium text-brand-dark dark:text-brand-cream"
                 >
                   Go to Dashboard
                 </a>
@@ -509,7 +509,7 @@ export function IndieAudiobookFormPage() {
                     setAudioFile(null)
                     setAudiobookId(null)
                   }}
-                  className="flex-1 bg-lsc-orange hover:bg-lsc-orange/90 text-white"
+                  className="flex-1 bg-brand-accent hover:bg-brand-accent/90 text-white"
                 >
                   Upload Another
                 </Button>

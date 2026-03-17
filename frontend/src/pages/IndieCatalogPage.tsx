@@ -76,10 +76,10 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
   const ratingInfo = getRatingInfo(ebook.content_rating)
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow">
       <div className="flex gap-4">
         {/* Cover Image */}
-        <div className="w-20 h-28 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+        <div className="w-20 h-28 bg-brand-cream dark:bg-brand-surface rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
           {ebook.cover_url ? (
             <img
               src={ebook.cover_url}
@@ -90,7 +90,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
               }}
             />
           ) : (
-            <BookOpen className="w-8 h-8 text-lsc-orange/50" aria-hidden="true" />
+            <BookOpen className="w-8 h-8 text-brand-accent/50" aria-hidden="true" />
           )}
         </div>
 
@@ -98,12 +98,12 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+              <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream truncate">
                 {ebook.title}
               </h3>
               <Link
                 to={`/indie/author/${generateSlug(ebook.author_pen_name, ebook.author_id)}`}
-                className="text-sm text-lsc-orange hover:underline"
+                className="text-sm text-brand-accent hover:underline"
               >
                 by {ebook.author_pen_name}
               </Link>
@@ -113,7 +113,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
           {/* Badges */}
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {ebook.genre && (
-              <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded">
+              <span className="text-xs px-2 py-1 bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 rounded">
                 {formatGenre(ebook.genre)}
               </span>
             )}
@@ -134,7 +134,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
           </div>
 
           {/* Stats */}
-          <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="flex items-center gap-4 mt-2 text-xs text-brand-dark/70 dark:text-brand-cream/70">
             {ebook.average_rating && (
               <span className="flex items-center gap-1">
                 <Star className="w-3 h-3 text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400" />
@@ -154,7 +154,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
           </div>
 
           {/* Description */}
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-2 line-clamp-2">
             {ebook.description}
           </p>
 
@@ -170,7 +170,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
           <div className="mt-3 flex items-center gap-2">
             <Link
               to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
-              className="text-sm text-lsc-orange hover:underline"
+              className="text-sm text-brand-accent hover:underline"
             >
               View Details
             </Link>
@@ -189,7 +189,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
                   <button
                     onClick={() => onBorrow(ebook.id)}
                     disabled={isBorrowing}
-                    className="ml-auto px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-1"
+                    className="ml-auto px-3 py-1.5 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 flex items-center gap-1"
                   >
                     {isBorrowing ? (
                       <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
@@ -202,7 +202,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
                   <button
                     onClick={() => onJoinWaitlist(ebook.id)}
                     disabled={isBorrowing}
-                    className="ml-auto px-3 py-1.5 text-sm border border-lsc-orange text-lsc-orange rounded-lg hover:bg-lsc-orange/10 disabled:opacity-50"
+                    className="ml-auto px-3 py-1.5 text-sm border border-brand-accent text-brand-accent rounded-lg hover:bg-brand-accent/10 disabled:opacity-50"
                   >
                     Join Waitlist
                   </button>
@@ -288,17 +288,17 @@ export default function IndieCatalogPage(): React.ReactElement {
       {/* Header */}
       <div className="text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
-          <Heart className="w-6 h-6 text-lsc-orange" />
-          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <Heart className="w-6 h-6 text-brand-accent" />
+          <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Local Authors, Local Stories
           </h1>
         </div>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 max-w-2xl mx-auto">
           Ebooks written by people from around here. Your neighbor might be a novelist.
           (Okay, probably not Greg from the hardware store. But you never know.)
         </p>
         {!user && (
-          <p className="mt-2 text-sm text-lsc-orange">
+          <p className="mt-2 text-sm text-brand-accent">
             <Link to="/login" className="underline">Sign in</Link> to borrow - it's free, always has been
           </p>
         )}
@@ -325,21 +325,21 @@ export default function IndieCatalogPage(): React.ReactElement {
       />
 
       {/* Become an Author CTA */}
-      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-brand-accent/10 to-brand-cream dark:from-brand-accent/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-lsc-orange/20 rounded-full">
-            <User className="w-6 h-6 text-lsc-orange" />
+          <div className="p-3 bg-brand-accent/20 rounded-full">
+            <User className="w-6 h-6 text-brand-accent" />
           </div>
           <div>
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Got a book in you?</h2>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <h2 className="font-semibold text-brand-dark dark:text-brand-cream">Got a book in you?</h2>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               Share your stories with folks who actually know your name
             </p>
           </div>
         </div>
         <Link
           to="/indie/author/register"
-          className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 flex items-center gap-2"
+          className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 flex items-center gap-2"
         >
           <ShieldCheck className="w-4 h-4" />
           Join Our Authors
@@ -350,19 +350,19 @@ export default function IndieCatalogPage(): React.ReactElement {
       <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search indie ebooks..."
               aria-label="Search indie ebooks"
-              className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="w-full pl-10 pr-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
             />
           </div>
           <button
             type="submit"
-            className="px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
+            className="px-6 py-3 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90"
           >
             Search
           </button>
@@ -372,13 +372,13 @@ export default function IndieCatalogPage(): React.ReactElement {
             className={clsx(
               'px-4 py-3 rounded-xl border flex items-center gap-2',
               showFilters
-                ? 'bg-lsc-orange text-white border-lsc-orange'
-                : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream'
+                ? 'bg-brand-accent text-white border-brand-accent'
+                : 'border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream'
             )}
           >
             <Filter className="w-5 h-5" />
             {hasFilters && (
-              <span className="bg-white dark:bg-earth-800 text-lsc-orange text-xs px-1.5 rounded-full">
+              <span className="bg-white dark:bg-earth-800 text-brand-accent text-xs px-1.5 rounded-full">
                 {(selectedGenre ? 1 : 0) + (selectedRating ? 1 : 0)}
               </span>
             )}
@@ -388,13 +388,13 @@ export default function IndieCatalogPage(): React.ReactElement {
 
       {/* Filters */}
       {showFilters && (
-        <div className="max-w-2xl mx-auto bg-lsc-cream dark:bg-earth-800 rounded-xl p-4">
+        <div className="max-w-2xl mx-auto bg-brand-cream dark:bg-earth-800 rounded-xl p-4">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Filters</h3>
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Filters</h3>
             {hasFilters && (
               <button
                 onClick={handleClearFilters}
-                className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+                className="text-sm text-brand-accent hover:underline flex items-center gap-1"
               >
                 <X className="w-4 h-4" /> Clear
               </button>
@@ -402,7 +402,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-2 text-lsc-dark dark:text-lsc-cream">
+              <label className="block text-sm font-medium mb-2 text-brand-dark dark:text-brand-cream">
                 Genre
               </label>
               <select
@@ -411,7 +411,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                   setSelectedGenre(e.target.value)
                   setPage(1)
                 }}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800"
               >
                 <option value="">All Genres</option>
                 {GENRES.map((genre) => (
@@ -420,7 +420,7 @@ export default function IndieCatalogPage(): React.ReactElement {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2 text-lsc-dark dark:text-lsc-cream">
+              <label className="block text-sm font-medium mb-2 text-brand-dark dark:text-brand-cream">
                 Content Rating
               </label>
               <select
@@ -429,7 +429,7 @@ export default function IndieCatalogPage(): React.ReactElement {
                   setSelectedRating(e.target.value as ContentRating | '')
                   setPage(1)
                 }}
-                className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
+                className="w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800"
               >
                 <option value="">All Ratings</option>
                 <option value="general">All Ages</option>
@@ -444,17 +444,17 @@ export default function IndieCatalogPage(): React.ReactElement {
       {/* Results */}
       {isLoading && (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       )}
 
       {error && (
         <div className="text-center py-8">
           <AlertCircle className="w-12 h-12 mx-auto mb-4 text-red-500" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-2">
             Unable to load ebooks right now.
           </p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Please refresh the page or try again in a few minutes. If the problem continues, call (555) 867-5309.
           </p>
         </div>
@@ -463,7 +463,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       {data && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
               {data.total === 0
                 ? 'No ebooks found'
                 : `Showing ${data.items.length} of ${data.total} ebooks`}
@@ -484,8 +484,8 @@ export default function IndieCatalogPage(): React.ReactElement {
             </div>
           ) : (
             <div className="text-center py-12">
-              <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <BookOpen className="w-16 h-16 mx-auto mb-4 text-brand-dark/30 dark:text-brand-cream/30" />
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 No indie ebooks found. Try adjusting your filters.
               </p>
             </div>
@@ -497,17 +497,17 @@ export default function IndieCatalogPage(): React.ReactElement {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 disabled:opacity-50"
               >
                 Previous
               </button>
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 Page {page} of {data.pages}
               </span>
               <button
                 onClick={() => setPage((p) => Math.min(data.pages, p + 1))}
                 disabled={page === data.pages}
-                className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 disabled:opacity-50"
               >
                 Next
               </button>

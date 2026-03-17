@@ -91,7 +91,7 @@ export default function CatalogResultsList({
   const renderListItems = () => {
     if (effectiveQuietMode) {
       return (
-        <div className="divide-y divide-lsc-border dark:divide-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+        <div className="divide-y divide-brand-border dark:divide-earth-700 border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden">
           {filteredItems.map((item: CatalogDisplayItem) => (
             <CatalogListCard
               key={`${item.source}-${item.id}`}
@@ -193,7 +193,7 @@ export default function CatalogResultsList({
       {/* Loading state */}
       {isLoading && (
         <div className="space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">{t('catalog.loadingItems')}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">{t('catalog.loadingItems')}</p>
           {viewMode === 'grid' ? <CatalogItemSkeletonGrid count={8} /> : <CatalogItemSkeletonList count={5} />}
         </div>
       )}
@@ -202,15 +202,15 @@ export default function CatalogResultsList({
       {error && (
         <div className="text-center py-8" role="alert">
           <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-amber-500" aria-hidden="true" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-2">
             {t('catalog.unableToLoad')}
           </p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
             {t('catalog.temporaryIssue', { phone: '(555) 867-5309' })}
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+            className="mt-4 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
           >
             {t('catalog.refreshPage')}
           </button>
@@ -224,7 +224,7 @@ export default function CatalogResultsList({
 
           {/* Pagination + back to top */}
           <div className="mt-8 text-center space-y-5">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 font-medium">
               {t('catalog.results.showingOf', { showing: filteredItems.length, total: data.total })}
             </p>
 
@@ -232,7 +232,7 @@ export default function CatalogResultsList({
             {!preferPagination && filteredItems.length < data.total && (
               <a
                 href={`/catalog?q=${encodeURIComponent(activeQuery || '')}&page=2`}
-                className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-lsc-orange rounded-lg text-lsc-orange text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-lsc-orange/10"
+                className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-brand-accent rounded-lg text-brand-accent text-sm font-bold bg-brand-white dark:bg-earth-800 hover:bg-brand-accent/10"
               >
                 {t('catalog.results.viewAllResults', { total: data.total })}
               </a>
@@ -244,18 +244,18 @@ export default function CatalogResultsList({
                 <button
                   onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
-                  className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                  className="px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-cream dark:hover:bg-brand-surface"
                   aria-label={t('common.previous')}
                 >
                   {t('common.previous')}
                 </button>
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   {t('catalog.pageOf', { current: currentPage, total: data.pages })}
                 </span>
                 <button
                   onClick={() => onPageChange(Math.min(data.pages, currentPage + 1))}
                   disabled={currentPage === data.pages}
-                  className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lsc-cream dark:hover:bg-lsc-brown"
+                  className="px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-cream dark:hover:bg-brand-surface"
                   aria-label={t('common.next')}
                 >
                   {t('common.next')}
@@ -263,10 +263,10 @@ export default function CatalogResultsList({
               </div>
             )}
 
-            <div className="pt-3 border-t border-dashed border-lsc-border dark:border-earth-700">
+            <div className="pt-3 border-t border-dashed border-brand-border dark:border-earth-700">
               <a
                 href="#results-top"
-                className="inline-block text-[13px] font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange transition-colors"
+                className="inline-block text-[13px] font-semibold text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent transition-colors"
               >
                 &uarr; {t('catalog.results.backToTop')}
               </a>
@@ -277,7 +277,7 @@ export default function CatalogResultsList({
 
       {/* Empty state: search / filters active but no results */}
       {data && filteredItems.length === 0 && (activeQuery || hasActiveFilters) && (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-4 text-lg">{getEmptyStateHeadline(activeQuery, hasActiveFilters)}</p>
 
@@ -292,7 +292,7 @@ export default function CatalogResultsList({
               {t('catalog.results.didYouMean')}{' '}
               <button
                 onClick={() => onDidYouMeanClick(didYouMean)}
-                className="text-lsc-orange font-semibold hover:underline"
+                className="text-brand-accent font-semibold hover:underline"
               >
                 &ldquo;{didYouMean}&rdquo;
               </button>
@@ -302,12 +302,12 @@ export default function CatalogResultsList({
 
           <button
             onClick={onClearFilters}
-            className="mb-6 px-4 py-2 text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+            className="mb-6 px-4 py-2 text-brand-accent hover:bg-brand-accent/10 rounded-lg transition-colors"
           >
             {CATALOG_COPY.clearFiltersCta}
           </button>
 
-          <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
+          <div className="pt-6 border-t border-brand-border dark:border-earth-700">
             <p className="text-sm mb-4 font-medium">{t('catalog.results.exploreByType')}</p>
             <div className="flex flex-wrap justify-center gap-3">
               {[
@@ -319,7 +319,7 @@ export default function CatalogResultsList({
                 <button
                   key={type}
                   onClick={() => onBrowseFormat(type)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-orange/30 hover:border-lsc-orange hover:bg-lsc-orange/10 text-lsc-dark dark:text-lsc-cream transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-brand-accent/30 hover:border-brand-accent hover:bg-brand-accent/10 text-brand-dark dark:text-brand-cream transition-colors"
                 >
                   {icon}
                   <span>{FORMAT_LABELS[type]}</span>

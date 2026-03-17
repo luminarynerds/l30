@@ -58,14 +58,14 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
       <div className="flex flex-col sm:flex-row gap-4 mb-8">
         {/* Search */}
         <div className="flex-1 relative">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
           <input
             type="text"
             placeholder={t('admin.adminUsers.searchByEmailOrName')}
             aria-label={t('admin.adminUsers.searchByEmailOrName2')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+            className="w-full pl-12 pr-4 py-3 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
           />
         </div>
 
@@ -73,7 +73,7 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
         <button
           onClick={handleExport}
           disabled={exportLoading}
-          className="flex items-center gap-2 px-6 py-3 border border-earth-200 dark:border-earth-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-6 py-3 border border-earth-200 dark:border-earth-700 hover:bg-brand-cream/50 dark:hover:bg-earth-700 text-brand-dark dark:text-brand-cream font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
           title={selectedUserIds.size > 0 ? `Export ${selectedUserIds.size} selected user(s)` : 'Export all users matching current filters'}
         >
           {exportLoading ? (
@@ -93,7 +93,7 @@ const UsersTab: React.FC<UsersTabProps> = ({ usersAdmin }) => {
         {/* Add User Button */}
         <button
           onClick={() => setShowAddModal(true)}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap"
+          className="flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold rounded-xl transition-colors duration-200 whitespace-nowrap"
         >
           <Plus className="w-5 h-5" />
           <span className="hidden sm:inline">Add User</span>

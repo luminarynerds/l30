@@ -32,7 +32,7 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 const PLAN_STATUS_COLORS: Record<string, string> = {
-  active: "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light",
+  active: "bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light",
   completed: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   cancelled: "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-200",
   defaulted: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
@@ -163,7 +163,7 @@ function ActiveFinesTab({ token }: { token: string }) {
       {/* Table */}
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+          <Loader2 className="animate-spin h-8 w-8 text-brand-foundation" />
         </div>
       ) : fines.length === 0 ? (
         <div className="text-center py-12 text-earth-400">
@@ -371,7 +371,7 @@ function PaymentModal({ fine, token, onClose, onSuccess }: {
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-4 py-2 text-sm bg-lsc-green text-white rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 text-sm bg-brand-foundation text-white rounded-lg hover:bg-brand-foundation/90 disabled:opacity-50 flex items-center gap-2"
           >
             {submitting && <Loader2 className="animate-spin h-4 w-4" />}
             {isPartial ? "Record Partial Payment" : "Record Full Payment"}
@@ -462,7 +462,7 @@ function PaymentPlansTab({ token }: { token: string }) {
     <div>
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
         <div className="flex items-center gap-3 mb-4">
-          <Calendar className="h-5 w-5 text-lsc-green" />
+          <Calendar className="h-5 w-5 text-brand-foundation" />
           <h3 className="font-semibold text-earth-800 dark:text-earth-100">Payment Plans</h3>
         </div>
         <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
@@ -512,7 +512,7 @@ function PatronPlanSearch({ token }: { token: string }) {
         <button
           onClick={search}
           disabled={loading}
-          className="px-4 py-2 text-sm bg-lsc-green text-white rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 flex items-center gap-2"
+          className="px-4 py-2 text-sm bg-brand-foundation text-white rounded-lg hover:bg-brand-foundation/90 disabled:opacity-50 flex items-center gap-2"
         >
           {loading ? <Loader2 className="animate-spin h-4 w-4" /> : <Search className="h-4 w-4" />}
           Search
@@ -543,7 +543,7 @@ function PatronPlanSearch({ token }: { token: string }) {
           {/* Progress bar */}
           <div className="w-full bg-earth-200 dark:bg-earth-700 rounded-full h-2">
             <div
-              className="bg-lsc-green h-2 rounded-full transition-all"
+              className="bg-brand-foundation h-2 rounded-full transition-all"
               style={{ width: `${plan.progress_percentage}%` }}
             />
           </div>
@@ -616,7 +616,7 @@ function PendingChecksTab({ token }: { token: string }) {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+        <Loader2 className="animate-spin h-8 w-8 text-brand-foundation" />
       </div>
     )
   }
@@ -725,7 +725,7 @@ function AnalyticsTab({ token }: { token: string }) {
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+        <Loader2 className="animate-spin h-8 w-8 text-brand-foundation" />
       </div>
     )
   }
@@ -810,7 +810,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
   if (authLoading || !token) {
     return (
       <div className="flex justify-center items-center min-h-[60vh]">
-        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+        <Loader2 className="animate-spin h-8 w-8 text-brand-foundation" />
       </div>
     )
   }
@@ -820,8 +820,8 @@ export default function StaffFineManagementPage(): React.ReactElement {
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 bg-lsc-green/10 rounded-lg">
-              <DollarSign className="h-6 w-6 text-lsc-green" />
+            <div className="p-2 bg-brand-foundation/10 rounded-lg">
+              <DollarSign className="h-6 w-6 text-brand-foundation" />
             </div>
             <h1 className="text-2xl font-bold text-earth-800 dark:text-earth-100">Fine Management</h1>
           </div>
@@ -841,7 +841,7 @@ export default function StaffFineManagementPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   isActive
-                    ? "bg-lsc-green text-white shadow-sm"
+                    ? "bg-brand-foundation text-white shadow-sm"
                     : "text-earth-500 dark:text-earth-400 hover:text-earth-700 dark:hover:text-earth-200 hover:bg-earth-50 dark:hover:bg-earth-700"
                 }`}
               >

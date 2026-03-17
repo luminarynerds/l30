@@ -277,7 +277,7 @@ export const ThreatResponseCenter: React.FC = () => {
             <h3>EVACUATION</h3>
             <p className="text-2xl mt-2">{activeAlert.evacuation_initiated ? '🚪 ACTIVE' : '⭕ INACTIVE'}</p>
           </div>
-          <div className={`rounded-lg p-4 text-white font-bold text-center ${activeAlert.dispatch_called ? 'bg-lsc-orange' : 'bg-earth-400 dark:bg-earth-600'}`}>
+          <div className={`rounded-lg p-4 text-white font-bold text-center ${activeAlert.dispatch_called ? 'bg-brand-accent' : 'bg-earth-400 dark:bg-earth-600'}`}>
             <h3>911 DISPATCH</h3>
             <p className="text-2xl mt-2">{activeAlert.dispatch_called ? '📞 CALLED' : '⭕ NOT CALLED'}</p>
           </div>
@@ -293,7 +293,7 @@ export const ThreatResponseCenter: React.FC = () => {
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center">
                 <p className="text-earth-600 dark:text-earth-300">Total Checked In</p>
-                <p className="text-4xl font-bold text-lsc-orange dark:text-lsc-orange-light">{threatStatus.staff_checked_in}</p>
+                <p className="text-4xl font-bold text-brand-accent dark:text-brand-accent-light">{threatStatus.staff_checked_in}</p>
               </div>
               <div className="text-center">
                 <p className="text-earth-600 dark:text-earth-300">Safe</p>
@@ -357,21 +357,21 @@ export const ThreatResponseCenter: React.FC = () => {
 
         {/* Reunification Info */}
         {threatStatus && threatStatus.children_reunified > 0 && (
-          <div className="bg-earth-100 dark:bg-earth-800/30 border-2 border-lsc-orange rounded-lg p-4">
-            <h3 className="font-bold text-earth-900 dark:text-lsc-orange-light/80 mb-2">Children Reunified: {threatStatus.children_reunified}</h3>
-            <p className="text-earth-800 dark:text-lsc-orange-light">{t('components.threatResponseCenter.reunificationProceduresAreActive')}</p>
+          <div className="bg-earth-100 dark:bg-earth-800/30 border-2 border-brand-accent rounded-lg p-4">
+            <h3 className="font-bold text-earth-900 dark:text-brand-accent-light/80 mb-2">Children Reunified: {threatStatus.children_reunified}</h3>
+            <p className="text-earth-800 dark:text-brand-accent-light">{t('components.threatResponseCenter.reunificationProceduresAreActive')}</p>
           </div>
         )}
 
         {/* All-Clear Button (Director Only) */}
-        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6 border-2 border-lsc-orange">
+        <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg p-6 border-2 border-brand-accent">
           <h2 className="text-2xl font-bold text-earth-900 dark:text-earth-50 mb-4">All-Clear Announcement</h2>
           <p className="text-earth-600 dark:text-earth-300 mb-4">
             Once law enforcement confirms the threat has been resolved, issue all-clear announcement.
           </p>
           <button
             onClick={handleAllClear}
-            className="bg-lsc-orange hover:bg-lsc-orange/90 text-white font-bold py-3 px-6 rounded-lg text-lg"
+            className="bg-brand-accent hover:bg-brand-accent/90 text-white font-bold py-3 px-6 rounded-lg text-lg"
           >
             ISSUE ALL-CLEAR (DIRECTOR ONLY)
           </button>

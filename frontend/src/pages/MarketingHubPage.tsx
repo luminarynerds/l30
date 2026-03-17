@@ -49,28 +49,28 @@ export default function MarketingHubPage(): React.ReactElement {
 
   if (!user || !['ADMIN', 'SUPER_ADMIN', 'STAFF'].includes(user.role)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-20">
+      <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <AlertCircle className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/80 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Staff-Only Area</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-2">{t('marketingHub.staffOrAdminAccessRequired')}</p>
+          <AlertCircle className="w-16 h-16 text-brand-dark/70 dark:text-brand-cream/80 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Staff-Only Area</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-2">{t('marketingHub.staffOrAdminAccessRequired')}</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-lsc-dark dark:via-earth-800 dark:to-lsc-dark py-8">
+    <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-brand-dark dark:via-earth-800 dark:to-brand-dark py-8">
       <div className="max-w-7xl mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <Sparkles className="w-8 h-8 text-lsc-orange" />
-            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <Sparkles className="w-8 h-8 text-brand-accent" />
+            <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               Marketing Hub
             </h1>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             Create marketing materials with AI assistance using your library programs, events, and campaigns
           </p>
         </div>
@@ -83,8 +83,8 @@ export default function MarketingHubPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-white dark:bg-earth-800 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface'
               }`}
             >
               <tab.icon className="w-4 h-4" />
@@ -95,7 +95,7 @@ export default function MarketingHubPage(): React.ReactElement {
 
         {/* Tab Content */}
         {activeTab === 'create' && (
-          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
             <AIContentGenerator />
           </div>
         )}
@@ -163,7 +163,7 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+            className="px-4 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
           >
             <option value="all">All Types</option>
             {CONTENT_TYPE_OPTIONS.map((opt) => (
@@ -177,14 +177,14 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
             className={`flex items-center gap-2 px-4 py-2 rounded-xl border transition-colors ${
               favoritesOnly
                 ? 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-700 dark:text-yellow-400'
-                : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80'
+                : 'border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark/70 dark:text-brand-cream/80'
             }`}
           >
             <Star className={`w-4 h-4 ${favoritesOnly ? 'fill-current' : ''}`} />
             Favorites
           </button>
         </div>
-        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
           {data?.total ?? 0} saved items
         </p>
       </div>
@@ -192,12 +192,12 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
       {/* Content List */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
         </div>
       ) : items.length === 0 ? (
-        <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center border border-lsc-border dark:border-earth-700">
-          <Clock className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div className="bg-white dark:bg-earth-800 rounded-xl p-8 text-center border border-brand-border dark:border-earth-700">
+          <Clock className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             {favoritesOnly ? 'No favorite content yet' : 'No saved content yet. Generate some content and save it!'}
           </p>
         </div>
@@ -206,19 +206,19 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
           {items.map((item) => (
             <div
               key={item.id}
-              className="bg-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden"
+              className="bg-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden"
             >
-              <div className="flex items-center justify-between px-4 py-3 bg-lsc-cream/50 dark:bg-lsc-brown/30 border-b border-lsc-border dark:border-earth-700">
+              <div className="flex items-center justify-between px-4 py-3 bg-brand-cream/50 dark:bg-brand-surface/30 border-b border-brand-border dark:border-earth-700">
                 <div className="flex items-center gap-3">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-lsc-orange/10 text-lsc-orange">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-accent/10 text-brand-accent">
                     {getContentTypeLabel(item.content_type)}
                   </span>
                   {item.title && (
-                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                       {item.title}
                     </span>
                   )}
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                  <span className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                     {new Date(item.created_at).toLocaleDateString('en-US', {
                       month: 'short',
                       day: 'numeric',
@@ -230,20 +230,20 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => favoriteMutation.mutate(item.id)}
-                    className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                    className="p-2 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                     title={item.is_favorite ? 'Remove from favorites' : 'Add to favorites'}
                   >
                     <Star
                       className={`w-4 h-4 ${
                         item.is_favorite
                           ? 'text-yellow-500 fill-current'
-                          : 'text-lsc-dark/40 dark:text-lsc-cream/70'
+                          : 'text-brand-dark/40 dark:text-brand-cream/70'
                       }`}
                     />
                   </button>
                   <button
                     onClick={() => handleCopy(item.generated_text)}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                    className="p-2 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                     title="Copy to clipboard"
                   >
                     <Copy className="w-4 h-4" />
@@ -258,10 +258,10 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
                 </div>
               </div>
               <div className="p-4">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-2">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-2">
                   Prompt: {item.user_prompt.length > 120 ? item.user_prompt.slice(0, 120) + '...' : item.user_prompt}
                 </p>
-                <div className="whitespace-pre-wrap text-lsc-dark dark:text-lsc-cream leading-relaxed text-sm">
+                <div className="whitespace-pre-wrap text-brand-dark dark:text-brand-cream leading-relaxed text-sm">
                   {item.generated_text}
                 </div>
               </div>
@@ -274,17 +274,17 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
       {deleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full p-6">
-            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">
               Delete Content?
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               This will permanently delete this saved content. This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setDeleteConfirm(null)}
                 disabled={deleteMutation.isPending}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -314,18 +314,18 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
 
 function CampaignsLinkTab(): React.ReactElement {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-      <Mail className="w-12 h-12 text-lsc-orange mx-auto mb-4" />
-      <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+      <Mail className="w-12 h-12 text-brand-accent mx-auto mb-4" />
+      <h2 className="text-xl font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">
         Campaign Management
       </h2>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-md mx-auto">
+      <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6 max-w-md mx-auto">
         Create and manage email campaigns, track subscribers, and view campaign analytics.
         Generate content in the Create tab, then use it in your campaigns.
       </p>
       <Link
         to="/staff/marketing"
-        className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+        className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors"
       >
         <Mail className="w-5 h-5" />
         Open Campaign Manager
@@ -339,18 +339,18 @@ function CampaignsLinkTab(): React.ReactElement {
 
 function AnalyticsLinkTab(): React.ReactElement {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-      <BarChart3 className="w-12 h-12 text-lsc-orange mx-auto mb-4" />
-      <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+    <div className="bg-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+      <BarChart3 className="w-12 h-12 text-brand-accent mx-auto mb-4" />
+      <h2 className="text-xl font-serif font-semibold text-brand-dark dark:text-brand-cream mb-2">
         Marketing Analytics
       </h2>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6 max-w-md mx-auto">
+      <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6 max-w-md mx-auto">
         View subscriber growth, email performance metrics, interest distribution, and sharing analytics.
       </p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <Link
           to="/staff/marketing"
-          className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors"
         >
           <BarChart3 className="w-5 h-5" />
           Campaign Analytics

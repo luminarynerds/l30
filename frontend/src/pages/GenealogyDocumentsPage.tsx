@@ -30,7 +30,7 @@ const DOCUMENT_TYPES = [
 
 const STATUS_COLORS: Record<string, string> = {
   pending: 'bg-earth-100 text-earth-600 dark:bg-earth-700 dark:text-earth-300',
-  processing: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  processing: 'bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light',
   ocr_complete: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
   verified: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
   needs_review: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
@@ -417,7 +417,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
       {processing.length > 0 && (
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 flex items-center gap-3">
           <Loader className="w-4 h-4 animate-spin text-earth-500 flex-shrink-0" />
-          <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+          <p className="text-sm text-earth-800 dark:text-brand-accent-light">
             {processing.length} document{processing.length !== 1 ? 's are' : ' is'} currently being processed by OCR. Results will appear shortly.
           </p>
         </div>
@@ -446,7 +446,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
                   <button
                     onClick={() => onTriggerOCR(doc.id)}
                     disabled={ocrLoading === doc.id}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm disabled:opacity-50"
                   >
                     {ocrLoading === doc.id ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                     Run OCR
@@ -504,7 +504,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
 function StatusSummary({ label, count, color }: { label: string; count: number; color: string }) {
   const colorClasses: Record<string, string> = {
     amber: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300',
-    blue: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-brand-accent dark:text-brand-accent-light',
     green: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800 text-green-700 dark:text-green-300',
   }
   return (
@@ -841,7 +841,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
           </span>
           {doc.status === 'pending' && (
             <button onClick={onOCR} disabled={ocrLoading}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 text-sm disabled:opacity-50">
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 text-sm disabled:opacity-50">
               {ocrLoading ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               Run OCR
             </button>
@@ -877,7 +877,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
           <div className="mb-4">
             <button
               onClick={() => setShowOCR(!showOCR)}
-              className="flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light mb-2"
+              className="flex items-center gap-2 text-sm font-medium text-brand-accent dark:text-brand-accent-light mb-2"
             >
               <Eye className="w-4 h-4" />
               {showOCR ? 'Hide' : 'View'} OCR Text

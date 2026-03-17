@@ -129,11 +129,11 @@ export default function IndieVerificationPage(): React.ReactElement {
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <Link to="/indie/dashboard" className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream">
+        <Link to="/indie/dashboard" className="text-brand-dark/50 dark:text-brand-cream/50 hover:text-brand-dark dark:hover:text-brand-cream">
           <ChevronLeft className="w-5 h-5" />
         </Link>
-        <ShieldCheck className="w-6 h-6 text-lsc-green dark:text-lsc-green" />
-        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+        <ShieldCheck className="w-6 h-6 text-brand-foundation dark:text-brand-foundation" />
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
           {t('verification.title', 'Identity Verification')}
         </h1>
       </div>
@@ -151,17 +151,17 @@ export default function IndieVerificationPage(): React.ReactElement {
       {/* Loading */}
       {levelQuery.isLoading && (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+          <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-dark/50 dark:text-brand-cream/50" />
         </div>
       )}
 
       {level && (
         <>
           {/* Level Progress */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-4">
-              <Shield className="w-5 h-5 text-lsc-green" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <Shield className="w-5 h-5 text-brand-foundation" />
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {t('verification.currentLevel', 'Current Level')}: {level.level_name}
               </h2>
             </div>
@@ -173,7 +173,7 @@ export default function IndieVerificationPage(): React.ReactElement {
                   <div className={clsx(
                     'h-2 flex-1 rounded-full',
                     i <= level.current_level
-                      ? 'bg-lsc-green'
+                      ? 'bg-brand-foundation'
                       : 'bg-earth-200 dark:bg-earth-600',
                   )} />
                 </div>
@@ -181,15 +181,15 @@ export default function IndieVerificationPage(): React.ReactElement {
             </div>
 
             {/* Level labels */}
-            <div className="flex justify-between text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mb-6">
+            <div className="flex justify-between text-xs text-brand-dark/60 dark:text-brand-cream/60 mb-6">
               {LEVEL_NAMES.map((name, i) => (
-                <span key={i} className={clsx(i === level.current_level && 'font-bold text-lsc-dark dark:text-lsc-cream')}>
+                <span key={i} className={clsx(i === level.current_level && 'font-bold text-brand-dark dark:text-brand-cream')}>
                   {name}
                 </span>
               ))}
             </div>
 
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
               {LEVEL_DESCRIPTIONS[level.current_level]}
             </p>
 
@@ -198,34 +198,34 @@ export default function IndieVerificationPage(): React.ReactElement {
               {level.requirements_met.map((req, i) => (
                 <div key={`met-${i}`} className="flex items-center gap-2 text-sm">
                   <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />
-                  <span className="text-lsc-dark/80 dark:text-lsc-cream/80">{req}</span>
+                  <span className="text-brand-dark/80 dark:text-brand-cream/80">{req}</span>
                 </div>
               ))}
               {level.requirements_remaining.map((req, i) => (
                 <div key={`rem-${i}`} className="flex items-center gap-2 text-sm">
                   <Circle className="w-4 h-4 text-earth-300 dark:text-earth-600 flex-shrink-0" />
-                  <span className="text-lsc-dark/50 dark:text-lsc-cream/50">{req}</span>
+                  <span className="text-brand-dark/50 dark:text-brand-cream/50">{req}</span>
                 </div>
               ))}
             </div>
 
             {level.next_level_requirements.length > 0 && (
-              <div className="mt-4 p-3 bg-lsc-cream/50 dark:bg-earth-700 rounded-lg">
-                <p className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">
+              <div className="mt-4 p-3 bg-brand-cream/50 dark:bg-earth-700 rounded-lg">
+                <p className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/60 mb-1">
                   {t('verification.nextLevelNeeds', 'To reach the next level:')}
                 </p>
                 {level.next_level_requirements.map((req, i) => (
-                  <p key={i} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">- {req}</p>
+                  <p key={i} className="text-sm text-brand-dark/70 dark:text-brand-cream/70">- {req}</p>
                 ))}
               </div>
             )}
           </div>
 
           {/* What each level unlocks */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-4">
-              <Info className="w-5 h-5 text-lsc-blue dark:text-lsc-blue" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <Info className="w-5 h-5 text-brand-accent dark:text-brand-accent" />
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {t('verification.whatLevelsUnlock', 'What Each Level Unlocks')}
               </h2>
             </div>
@@ -235,11 +235,11 @@ export default function IndieVerificationPage(): React.ReactElement {
                 { level: 2, label: 'Payment Ready', desc: 'Receive payouts, set custom pricing, access sales analytics.' },
                 { level: 3, label: 'Trusted Author', desc: 'Expedited content review, higher upload limits, featured placement eligibility.' },
               ].map((item) => (
-                <div key={item.level} className="p-3 rounded-lg bg-lsc-cream/30 dark:bg-earth-700/50">
-                  <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <div key={item.level} className="p-3 rounded-lg bg-brand-cream/30 dark:bg-earth-700/50">
+                  <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                     {t(`verification.level${item.level}Label`, `Level ${item.level}: ${item.label}`)}
                   </p>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1">
                     {t(`verification.level${item.level}Desc`, item.desc)}
                   </p>
                 </div>
@@ -248,10 +248,10 @@ export default function IndieVerificationPage(): React.ReactElement {
           </div>
 
           {/* Submit Evidence */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-4">
-              <Upload className="w-5 h-5 text-lsc-orange" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <Upload className="w-5 h-5 text-brand-accent" />
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {t('verification.submitEvidence', 'Submit Evidence')}
               </h2>
             </div>
@@ -259,7 +259,7 @@ export default function IndieVerificationPage(): React.ReactElement {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Evidence type */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   {t('verification.evidenceType', 'Evidence Type')}
                 </label>
                 <select
@@ -270,7 +270,7 @@ export default function IndieVerificationPage(): React.ReactElement {
                     setSelectedFile(null)
                     if (fileInputRef.current) fileInputRef.current.value = ''
                   }}
-                  className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream px-3 py-2 text-sm"
                 >
                   <option value="social_profile">{EVIDENCE_TYPE_LABELS.social_profile}</option>
                   <option value="publication_link">{EVIDENCE_TYPE_LABELS.publication_link}</option>
@@ -281,7 +281,7 @@ export default function IndieVerificationPage(): React.ReactElement {
               {/* URL or file input */}
               {isFileType ? (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     {t('verification.uploadFile', 'Upload File')}
                   </label>
                   <input
@@ -289,17 +289,17 @@ export default function IndieVerificationPage(): React.ReactElement {
                     type="file"
                     accept="image/*,.pdf"
                     onChange={(e) => setSelectedFile(e.target.files?.[0] ?? null)}
-                    className="w-full text-sm text-lsc-dark dark:text-lsc-cream file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-lsc-cream file:text-lsc-dark dark:file:bg-earth-700 dark:file:text-lsc-cream"
+                    className="w-full text-sm text-brand-dark dark:text-brand-cream file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-brand-cream file:text-brand-dark dark:file:bg-earth-700 dark:file:text-brand-cream"
                   />
                   {selectedFile && (
-                    <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/60 flex items-center gap-1">
+                    <p className="mt-1 text-xs text-brand-dark/60 dark:text-brand-cream/60 flex items-center gap-1">
                       <File className="w-3 h-3" /> {selectedFile.name}
                     </p>
                   )}
                 </div>
               ) : (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     {t('verification.url', 'URL')}
                   </label>
                   <input
@@ -307,7 +307,7 @@ export default function IndieVerificationPage(): React.ReactElement {
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
                     placeholder={evidenceType === 'social_profile' ? 'https://twitter.com/yourname' : 'https://publisher.com/your-book'}
-                    className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm placeholder:text-lsc-dark/30 dark:placeholder:text-lsc-cream/30"
+                    className="w-full rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream px-3 py-2 text-sm placeholder:text-brand-dark/30 dark:placeholder:text-brand-cream/30"
                     required
                   />
                 </div>
@@ -315,14 +315,14 @@ export default function IndieVerificationPage(): React.ReactElement {
 
               {/* Notes */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
-                  {t('verification.notes', 'Notes')} <span className="text-lsc-dark/40 dark:text-lsc-cream/40">({t('common.optional', 'optional')})</span>
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
+                  {t('verification.notes', 'Notes')} <span className="text-brand-dark/40 dark:text-brand-cream/40">({t('common.optional', 'optional')})</span>
                 </label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
-                  className="w-full rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream px-3 py-2 text-sm placeholder:text-lsc-dark/30 dark:placeholder:text-lsc-cream/30"
+                  className="w-full rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream px-3 py-2 text-sm placeholder:text-brand-dark/30 dark:placeholder:text-brand-cream/30"
                   placeholder={t('verification.notesPlaceholder', 'Any additional context for reviewers...')}
                 />
               </div>
@@ -332,7 +332,7 @@ export default function IndieVerificationPage(): React.ReactElement {
                 disabled={isSubmitting || (isFileType ? !selectedFile : !url.trim())}
                 className={clsx(
                   'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
-                  'bg-lsc-green text-white hover:bg-lsc-green/90',
+                  'bg-brand-foundation text-white hover:bg-brand-foundation/90',
                   'disabled:opacity-50 disabled:cursor-not-allowed',
                 )}
               >
@@ -343,20 +343,20 @@ export default function IndieVerificationPage(): React.ReactElement {
           </div>
 
           {/* Submitted Evidence */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
             <div className="flex items-center gap-2 mb-4">
-              <FileCheck className="w-5 h-5 text-lsc-blue dark:text-lsc-blue" />
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <FileCheck className="w-5 h-5 text-brand-accent dark:text-brand-accent" />
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {t('verification.submittedEvidence', 'Submitted Evidence')}
               </h2>
             </div>
 
             {evidenceQuery.isLoading ? (
               <div className="flex justify-center py-8">
-                <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+                <Loader2 className="w-5 h-5 motion-safe:animate-spin text-brand-dark/50 dark:text-brand-cream/50" />
               </div>
             ) : evidence.length === 0 ? (
-              <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 py-4 text-center">
+              <p className="text-sm text-brand-dark/50 dark:text-brand-cream/50 py-4 text-center">
                 {t('verification.noEvidence', 'No evidence submitted yet. Use the form above to get started.')}
               </p>
             ) : (
@@ -364,35 +364,35 @@ export default function IndieVerificationPage(): React.ReactElement {
                 {evidence.map((item: EvidenceResponse) => {
                   const statusCfg = STATUS_CONFIG[item.status]
                   return (
-                    <div key={item.id} className="p-3 rounded-lg border border-lsc-border dark:border-earth-700">
+                    <div key={item.id} className="p-3 rounded-lg border border-brand-border dark:border-earth-700">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                          <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                             {EVIDENCE_TYPE_LABELS[item.evidence_type]}
                           </span>
                           <span className={clsx('inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium', statusCfg.color)}>
                             {statusCfg.icon} {statusCfg.label}
                           </span>
                         </div>
-                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        <span className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                           {new Date(item.created_at).toLocaleDateString()}
                         </span>
                       </div>
                       {item.url && (
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-xs text-lsc-blue hover:underline flex items-center gap-1 mt-1">
+                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-accent hover:underline flex items-center gap-1 mt-1">
                           <ExternalLink className="w-3 h-3" /> {item.url}
                         </a>
                       )}
                       {item.has_file && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1 flex items-center gap-1">
+                        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1 flex items-center gap-1">
                           <File className="w-3 h-3" /> {t('verification.fileAttached', 'File attached')}
                         </p>
                       )}
                       {item.notes && (
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{item.notes}</p>
+                        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1">{item.notes}</p>
                       )}
                       {item.reviewer_notes && (
-                        <div className="mt-2 p-2 bg-lsc-cream/30 dark:bg-earth-700/50 rounded text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <div className="mt-2 p-2 bg-brand-cream/30 dark:bg-earth-700/50 rounded text-xs text-brand-dark/70 dark:text-brand-cream/70">
                           <span className="font-medium">{t('verification.reviewerNotes', 'Reviewer')}:</span> {item.reviewer_notes}
                         </div>
                       )}

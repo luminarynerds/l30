@@ -16,6 +16,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sqlalchemy import text
 from app.core.database import AsyncSessionLocal
+from app.core.config import get_settings
+
+settings = get_settings()
 
 random.seed(42)
 
@@ -239,7 +242,7 @@ def gen_value(col, enums, fks, tbl, idx):
     if name in ("address", "street", "location"):
         return esc(f"{100 + idx} Main St", ml)
     if name in ("city",):
-        return esc("Little Schitt Creek", ml)
+        return esc(settings.library_city, ml)
     if name in ("state", "province"):
         return esc("ON", ml)
     if name in ("zip", "zip_code", "postal_code"):

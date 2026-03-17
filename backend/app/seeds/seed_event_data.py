@@ -1,5 +1,5 @@
 """
-Comprehensive event seed data for Bébé Memorial Library.
+Comprehensive event seed data for the library system.
 
 Covers:
 - Event timing: past, today, this week, this month, future

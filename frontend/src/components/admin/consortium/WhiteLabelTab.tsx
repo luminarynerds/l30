@@ -75,11 +75,11 @@ function WhiteLabelTab({
   if (!selectedConsortium) {
     return (
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-12 text-center">
-        <Palette className="w-16 h-16 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-4" />
-        <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+        <Palette className="w-16 h-16 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-4" />
+        <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream mb-2">
           Select a consortium
         </h3>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">
           Go to the Consortiums tab and select a consortium to configure white labeling.
         </p>
       </div>
@@ -90,10 +90,10 @@ function WhiteLabelTab({
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             White Label Configuration
           </h2>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Customize branding for member libraries in {selectedConsortium.name}
           </p>
         </div>
@@ -103,7 +103,7 @@ function WhiteLabelTab({
       <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
         <label
           htmlFor="member-select"
-          className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2"
+          className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2"
         >
           Select Member Library
         </label>
@@ -111,7 +111,7 @@ function WhiteLabelTab({
           id="member-select"
           value={selectedMemberId || ''}
           onChange={(e) => setSelectedMemberId(e.target.value ? parseInt(e.target.value) : null)}
-          className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+          className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
         >
           <option value="">Choose a member...</option>
           {members.map((member) => (
@@ -126,13 +126,13 @@ function WhiteLabelTab({
         <>
           {loading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+              <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2">
               {/* Branding Colors */}
               <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                   Branding Colors
                 </h3>
                 <div className="space-y-4">
@@ -142,7 +142,7 @@ function WhiteLabelTab({
                     { key: 'accent_color', label: 'Accent Color' },
                   ].map(({ key, label }) => (
                     <div key={key} className="flex items-center gap-4">
-                      <label className="flex-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <label className="flex-1 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {label}
                       </label>
                       {isEditing ? (
@@ -171,12 +171,12 @@ function WhiteLabelTab({
 
               {/* Domain & URLs */}
               <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                   Domain Settings
                 </h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       Custom Domain
                     </label>
                     {isEditing ? (
@@ -187,16 +187,16 @@ function WhiteLabelTab({
                           setFormData({ ...formData, custom_domain: e.target.value || null })
                         }
                         placeholder="library.example.com"
-                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                       />
                     ) : (
-                      <p className="text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-brand-dark dark:text-brand-cream">
                         {whiteLabel?.custom_domain || 'Not configured'}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       Subdomain
                     </label>
                     {isEditing ? (
@@ -207,10 +207,10 @@ function WhiteLabelTab({
                           setFormData({ ...formData, subdomain: e.target.value || null })
                         }
                         placeholder="mylibrary"
-                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                       />
                     ) : (
-                      <p className="text-lsc-dark dark:text-lsc-cream">
+                      <p className="text-brand-dark dark:text-brand-cream">
                         {whiteLabel?.subdomain || 'Not configured'}
                       </p>
                     )}
@@ -220,12 +220,12 @@ function WhiteLabelTab({
 
               {/* Logos & Images */}
               <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                   Logos & Images
                 </h3>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       Logo URL
                     </label>
                     {isEditing ? (
@@ -236,23 +236,23 @@ function WhiteLabelTab({
                           setFormData({ ...formData, logo_url: e.target.value || null })
                         }
                         placeholder="https://..."
-                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                       />
                     ) : whiteLabel?.logo_url ? (
                       <a
                         href={whiteLabel.logo_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-lsc-orange hover:underline flex items-center gap-1"
+                        className="text-brand-accent hover:underline flex items-center gap-1"
                       >
                         View Logo <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Not configured</p>
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70">Not configured</p>
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                    <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       Banner URL
                     </label>
                     {isEditing ? (
@@ -263,19 +263,19 @@ function WhiteLabelTab({
                           setFormData({ ...formData, banner_url: e.target.value || null })
                         }
                         placeholder="https://..."
-                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-2 rounded-xl border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                       />
                     ) : whiteLabel?.banner_url ? (
                       <a
                         href={whiteLabel.banner_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-lsc-orange hover:underline flex items-center gap-1"
+                        className="text-brand-accent hover:underline flex items-center gap-1"
                       >
                         View Banner <ExternalLink className="w-3 h-3" />
                       </a>
                     ) : (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Not configured</p>
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70">Not configured</p>
                     )}
                   </div>
                 </div>
@@ -283,7 +283,7 @@ function WhiteLabelTab({
 
               {/* Display Options */}
               <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                   Display Options
                 </h3>
                 <div className="space-y-3">
@@ -293,7 +293,7 @@ function WhiteLabelTab({
                     { key: 'show_consortium_events', label: 'Show Consortium Events' },
                   ].map(({ key, label }) => (
                     <div key={key} className="flex items-center justify-between">
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {label}
                       </span>
                       {isEditing ? (
@@ -308,7 +308,7 @@ function WhiteLabelTab({
                             }
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:ring-2 peer-focus:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:bg-brand-accent"></div>
                         </label>
                       ) : (
                         <span
@@ -336,14 +336,14 @@ function WhiteLabelTab({
                     setFormData(whiteLabel || {})
                   }}
                   disabled={isSubmitting}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl font-medium disabled:opacity-50"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-xl font-medium disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSave}
                   disabled={isSubmitting}
-                  className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
+                  className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium flex items-center gap-2 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -356,7 +356,7 @@ function WhiteLabelTab({
             ) : (
               <button
                 onClick={() => setIsEditing(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-medium transition-colors"
               >
                 <Edit2 className="w-4 h-4" />
                 Edit Settings

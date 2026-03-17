@@ -65,13 +65,13 @@ export default function BetaFeedbackPage() {
           <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
           </div>
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Feedback received!</h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-3">Feedback received!</h2>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 mb-6">
             We read every piece of feedback. If you included your email, we may follow up with questions.
           </p>
           <button
             onClick={() => { setSubmitted(false); setType(''); setSubject(''); setDescription(''); }}
-            className="px-6 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="px-6 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
           >
             Submit Another
           </button>
@@ -85,7 +85,7 @@ export default function BetaFeedbackPage() {
       <form onSubmit={handleSubmit} className="max-w-2xl mx-auto space-y-8 py-4">
         {/* Type Selection */}
         <fieldset>
-          <legend className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">{t('betaFeedback.whatKindOfFeedback')}</legend>
+          <legend className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">{t('betaFeedback.whatKindOfFeedback')}</legend>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {FEEDBACK_TYPES.map((ft) => {
               const Icon = ft.icon
@@ -97,15 +97,15 @@ export default function BetaFeedbackPage() {
                   onClick={() => setType(ft.value)}
                   className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center ${
                     selected
-                      ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                      : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                      ? 'border-brand-accent bg-brand-accent/5 dark:bg-brand-accent/10'
+                      : 'border-brand-border dark:border-earth-700 hover:border-brand-accent/50'
                   }`}
                 >
-                  <Icon className={`w-6 h-6 ${selected ? 'text-lsc-orange' : 'text-lsc-dark/50 dark:text-lsc-cream/50'}`} />
-                  <span className={`text-sm font-medium ${selected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream'}`}>
+                  <Icon className={`w-6 h-6 ${selected ? 'text-brand-accent' : 'text-brand-dark/50 dark:text-brand-cream/50'}`} />
+                  <span className={`text-sm font-medium ${selected ? 'text-brand-accent' : 'text-brand-dark dark:text-brand-cream'}`}>
                     {ft.label}
                   </span>
-                  <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{ft.description}</span>
+                  <span className="text-xs text-brand-dark/50 dark:text-brand-cream/50">{ft.description}</span>
                 </button>
               )
             })}
@@ -114,7 +114,7 @@ export default function BetaFeedbackPage() {
 
         {/* Subject */}
         <div>
-          <label htmlFor="subject" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+          <label htmlFor="subject" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
             Subject <span className="text-red-500">*</span>
           </label>
           <input
@@ -125,13 +125,13 @@ export default function BetaFeedbackPage() {
             placeholder="Brief summary..."
             maxLength={200}
             required
-            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full px-4 py-3 border-2 border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
         </div>
 
         {/* Description */}
         <div>
-          <label htmlFor="description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+          <label htmlFor="description" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
             Details <span className="text-red-500">*</span>
           </label>
           <textarea
@@ -142,14 +142,14 @@ export default function BetaFeedbackPage() {
             rows={5}
             required
             minLength={10}
-            className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-y"
+            className="w-full px-4 py-3 border-2 border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-y"
           />
         </div>
 
         {/* Email (shown only if not logged in) */}
         {!localStorage.getItem('access_token') && (
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Email (optional, for follow-up)
             </label>
             <input
@@ -158,7 +158,7 @@ export default function BetaFeedbackPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="your@email.com"
-              className="w-full px-4 py-3 border-2 border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full px-4 py-3 border-2 border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
           </div>
         )}
@@ -172,7 +172,7 @@ export default function BetaFeedbackPage() {
         <button
           type="submit"
           disabled={!type || !subject || !description || submitting}
-          className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+          className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
         >
           <Send className="w-4 h-4" />
           {submitting ? 'Submitting...' : 'Send Feedback'}

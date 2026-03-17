@@ -165,7 +165,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -177,7 +177,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-brand-accent">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
@@ -320,7 +320,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                             handleNotifyPatrons(closure.id)
                           }}
                           disabled={isSaving}
-                          className="w-full px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 mb-3"
+                          className="w-full px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors font-semibold disabled:opacity-50 flex items-center justify-center gap-2 mb-3"
                         >
                           {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Mail className="w-4 h-4" />}
                           Notify All Patrons
@@ -348,7 +348,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
           </div>
         ) : (
           <div className="bg-earth-50 dark:bg-earth-800/20 border-2 border-earth-200 dark:border-earth-700 rounded-lg p-8 text-center mb-8">
-            <Building2 className="w-12 h-12 text-lsc-orange dark:text-lsc-orange-light mx-auto mb-3" />
+            <Building2 className="w-12 h-12 text-brand-accent dark:text-brand-accent-light mx-auto mb-3" />
             <p className="text-earth-700 dark:text-earth-200">{t('emergencyOperationsClosure.noActiveBuildingClosures')}</p>
           </div>
         )}

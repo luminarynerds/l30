@@ -114,7 +114,7 @@ export default function StaffQA() {
   if (isLoading) {
     return (
       <div className="text-center py-12">
-        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-lsc-orange"></div>
+        <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-brand-accent"></div>
       </div>
     );
   }
@@ -125,7 +125,7 @@ export default function StaffQA() {
       <div className="mb-6 flex flex-col sm:flex-row gap-4">
         <button
           onClick={() => setShowNewQuestion(!showNewQuestion)}
-          className="px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition flex items-center gap-2"
+          className="px-6 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition flex items-center gap-2"
         >
           <MessageSquare className="w-4 h-4" />
           Ask a Question
@@ -139,7 +139,7 @@ export default function StaffQA() {
             onChange={e => setSearchQuery(e.target.value)}
             placeholder={t('components.knowledgeBase.staffQA.searchQuestionsAndAnswers')}
             aria-label="Search questions"
-            className="w-full pl-9 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light"
+            className="w-full pl-9 pr-4 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50 text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light"
           />
         </div>
 
@@ -148,7 +148,7 @@ export default function StaffQA() {
             onClick={() => setFilterAnswered(false)}
             className={`px-4 py-2 rounded-lg font-medium text-sm transition ${
               !filterAnswered
-                ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light border border-earth-200 dark:border-earth-700'
+                ? 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light border border-earth-200 dark:border-earth-700'
                 : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200 border border-earth-200 dark:border-earth-700'
             }`}
           >
@@ -188,7 +188,7 @@ export default function StaffQA() {
               <select
                 value={newCategory}
                 onChange={e => setNewCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
               >
                 {categories.map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -204,14 +204,14 @@ export default function StaffQA() {
                 onChange={e => setNewQuestion(e.target.value)}
                 placeholder={t('components.knowledgeBase.staffQA.whatDoYouNeedHelp')}
                 rows={4}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50"
               />
             </div>
             <div className="flex gap-3">
               <button
                 onClick={() => createMutation.mutate()}
                 disabled={!newQuestion.trim() || newQuestion.trim().length < 10 || createMutation.isPending}
-                className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
+                className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-earth-400 text-white rounded-lg font-medium transition"
               >
                 Post Question
               </button>
@@ -281,7 +281,7 @@ export default function StaffQA() {
                   )}
                   <button
                     onClick={() => upvoteMutation.mutate(q.id)}
-                    className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:text-lsc-orange-light font-medium text-sm"
+                    className="flex items-center gap-2 text-brand-accent dark:text-brand-accent-light hover:text-brand-accent dark:text-brand-accent-light font-medium text-sm"
                   >
                     <ThumbsUp className="w-4 h-4" />
                     Helpful ({q.answer_upvotes})
@@ -333,7 +333,7 @@ export default function StaffQA() {
               )}
 
               {!q.is_answered && !isStaff && (
-                <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-center text-earth-800 dark:text-lsc-orange-light">
+                <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-center text-earth-800 dark:text-brand-accent-light">
                   <p className="text-sm font-medium">{t('components.knowledgeBase.staffQA.awaitingAnswerFromAColleague')}</p>
                 </div>
               )}

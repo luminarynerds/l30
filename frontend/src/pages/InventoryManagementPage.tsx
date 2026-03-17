@@ -183,7 +183,7 @@ export default function InventoryManagementPage(): React.ReactElement {
   const getStatusBadge = (status: string) => {
     const colors: Record<string, string> = {
       available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      checked_out: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      checked_out: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
       on_hold: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
       in_transit: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
       in_repair: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
@@ -196,7 +196,7 @@ export default function InventoryManagementPage(): React.ReactElement {
   const getConditionBadge = (condition: string) => {
     const colors: Record<string, string> = {
       new: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      good: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      good: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
       fair: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
       poor: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       damaged: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
@@ -216,7 +216,7 @@ export default function InventoryManagementPage(): React.ReactElement {
           </div>
           <a
             href="/staff/inventory/scan"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 font-medium"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 font-medium"
           >
             <ScanBarcode className="w-4 h-4" />
             Mobile Scan
@@ -235,7 +235,7 @@ export default function InventoryManagementPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-brand-accent text-white'
                   : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
               }`}
             >
@@ -294,7 +294,7 @@ export default function InventoryManagementPage(): React.ReactElement {
             {/* Table */}
             {loadingCopies ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -451,7 +451,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                       <button
                         type="submit"
                         disabled={scanAuditMutation.isPending}
-                        className="px-6 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                        className="px-6 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                       >
                         {scanAuditMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Scan'}
                       </button>
@@ -466,7 +466,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                   <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100">Inventory Audits</h2>
                   <button
                     onClick={() => setShowNewAuditModal(true)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90"
                   >
                     <Plus className="w-4 h-4" />
                     New Audit
@@ -475,7 +475,7 @@ export default function InventoryManagementPage(): React.ReactElement {
 
                 {loadingAudits ? (
                   <div className="flex items-center justify-center h-64">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                   </div>
                 ) : (
                   <div className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -494,7 +494,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                           </div>
                           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
                             audit.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
-                            audit.status === 'in_progress' ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light' :
+                            audit.status === 'in_progress' ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light' :
                             'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
                           }`}>
                             {audit.status.replace('_', ' ')}
@@ -533,7 +533,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                 <button
                   type="submit"
                   disabled={lookupMutation.isPending}
-                  className="px-6 py-3 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-6 py-3 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                 >
                   {lookupMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Search className="w-5 h-5" />}
                 </button>
@@ -591,7 +591,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                       </button>
                       <button
                         onClick={() => { setSelectedCopy(lookupResult); setNewCondition(lookupResult.condition); setShowConditionModal(true) }}
-                        className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+                        className="px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90"
                       >
                         Update Condition
                       </button>
@@ -681,7 +681,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                 <button
                   onClick={() => conditionMutation.mutate({ copyId: selectedCopy.id, data: { new_condition: newCondition, ...(conditionNotes ? { notes: conditionNotes } : {}),} })}
                   disabled={conditionMutation.isPending || newCondition === selectedCopy.condition}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                 >
                   {conditionMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Update'}
                 </button>
@@ -729,7 +729,7 @@ export default function InventoryManagementPage(): React.ReactElement {
                 <button
                   onClick={() => startAuditMutation.mutate({ name: newAuditName, ...(newAuditLocation ? { location: newAuditLocation } : {}),})}
                   disabled={startAuditMutation.isPending || !newAuditName.trim()}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                 >
                   {startAuditMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Start Audit'}
                 </button>

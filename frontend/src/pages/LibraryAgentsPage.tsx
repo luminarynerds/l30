@@ -18,6 +18,7 @@ import type {
 } from '../api/library-agents-api'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
+import { libraryConfig } from '@/config/library'
 
 // ==================== Types ====================
 
@@ -75,11 +76,11 @@ const LIBRARY_ZONES: LibraryZone[] = [
     icon: Cpu,
     description: '3D printing, digital tools & innovation',
     colors: {
-      accent: 'border-lsc-orange/50 dark:border-earth-400',
+      accent: 'border-brand-accent/50 dark:border-earth-400',
       bg: 'bg-earth-50/50 dark:bg-earth-800/10',
       iconBg: 'bg-earth-100 dark:bg-earth-800/30',
-      iconText: 'text-lsc-orange dark:text-lsc-orange-light',
-      text: 'text-lsc-orange dark:text-lsc-orange-light',
+      iconText: 'text-brand-accent dark:text-brand-accent-light',
+      text: 'text-brand-accent dark:text-brand-accent-light',
     },
     gridClass: 'md:col-span-2',
     matchAgent: (a) => a.department === 'Technology',
@@ -90,11 +91,11 @@ const LIBRARY_ZONES: LibraryZone[] = [
     icon: BookOpen,
     description: 'Research, local history & genealogy',
     colors: {
-      accent: 'border-lsc-orange',
-      bg: 'bg-lsc-cream/50 dark:bg-lsc-brown/10',
-      iconBg: 'bg-lsc-orange/10 dark:bg-lsc-orange/20',
-      iconText: 'text-lsc-orange dark:text-lsc-orange-light',
-      text: 'text-lsc-orange dark:text-lsc-orange-light',
+      accent: 'border-brand-accent',
+      bg: 'bg-brand-cream/50 dark:bg-brand-surface/10',
+      iconBg: 'bg-brand-accent/10 dark:bg-brand-accent/20',
+      iconText: 'text-brand-accent dark:text-brand-accent-light',
+      text: 'text-brand-accent dark:text-brand-accent-light',
     },
     gridClass: '',
     matchAgent: (a) => a.department === 'Adult Services' || a.role.toLowerCase().includes('reference'),
@@ -194,10 +195,10 @@ function assignAgentsToZones(agents: LibraryAgent[]): Map<string, LibraryAgent[]
 
 function getAvatarStyles(agent: LibraryAgent): { bg: string; text: string } {
   const colorMap: Record<string, { bg: string; text: string }> = {
-    blue: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-lsc-orange dark:text-lsc-orange-light' },
+    blue: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-brand-accent dark:text-brand-accent-light' },
     green: { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-300' },
     purple: { bg: 'bg-purple-100 dark:bg-purple-900/30', text: 'text-purple-700 dark:text-purple-300' },
-    orange: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-orange dark:text-lsc-orange-light' },
+    orange: { bg: 'bg-brand-cream dark:bg-brand-surface', text: 'text-brand-accent dark:text-brand-accent-light' },
     red: { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-300' },
     teal: { bg: 'bg-teal-100 dark:bg-teal-900/30', text: 'text-teal-700 dark:text-teal-300' },
     indigo: { bg: 'bg-indigo-100 dark:bg-indigo-900/30', text: 'text-indigo-700 dark:text-indigo-300' },
@@ -205,7 +206,7 @@ function getAvatarStyles(agent: LibraryAgent): { bg: string; text: string } {
     rose: { bg: 'bg-rose-100 dark:bg-rose-900/30', text: 'text-rose-700 dark:text-rose-300' },
     sky: { bg: 'bg-sky-100 dark:bg-sky-900/30', text: 'text-sky-700 dark:text-sky-300' },
     amber: { bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-700 dark:text-amber-300' },
-    lsc: { bg: 'bg-lsc-cream dark:bg-lsc-brown', text: 'text-lsc-orange dark:text-lsc-orange-light' },
+    lsc: { bg: 'bg-brand-cream dark:bg-brand-surface', text: 'text-brand-accent dark:text-brand-accent-light' },
   }
   // Extract base color name from e.g. "bg-earth-500" -> "blue"
   const raw = agent.avatar_color?.replace(/^bg-/, '').replace(/-\d+$/, '') || 'orange'
@@ -256,7 +257,7 @@ function ZoneCard({
         zone.gridClass,
         isSelected
           ? clsx(zone.colors.accent, zone.colors.bg, 'shadow-soft-lg')
-          : 'border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:shadow-soft-md hover:-translate-y-0.5'
+          : 'border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 hover:shadow-soft-md hover:-translate-y-0.5'
       )}
       aria-pressed={isSelected}
       aria-label={`${zone.name} — ${agents.map(a => a.name).join(', ')}`}
@@ -268,13 +269,13 @@ function ZoneCard({
         <ChevronDown
           className={clsx(
             'w-4 h-4 transition-transform duration-200',
-            isSelected ? 'rotate-180 text-lsc-orange' : 'text-earth-400 dark:text-earth-500'
+            isSelected ? 'rotate-180 text-brand-accent' : 'text-earth-400 dark:text-earth-500'
           )}
           aria-hidden="true"
         />
       </div>
 
-      <h3 className="font-bold text-earth-700 dark:text-lsc-cream mb-1">
+      <h3 className="font-bold text-earth-700 dark:text-brand-cream mb-1">
         {zone.name}
       </h3>
       <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
@@ -284,7 +285,7 @@ function ZoneCard({
       <div className="flex items-center gap-2">
         <div className="flex -space-x-2">
           {agents.map(agent => (
-            <div key={agent.id} className="ring-2 ring-lsc-white dark:ring-earth-800 rounded-full">
+            <div key={agent.id} className="ring-2 ring-brand-white dark:ring-earth-800 rounded-full">
               <AgentAvatar agent={agent} size="sm" />
             </div>
           ))}
@@ -325,12 +326,12 @@ function AgentDetailPanel({
         {agents.map(agent => (
           <div
             key={agent.id}
-            className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700 shadow-soft-sm"
+            className="bg-brand-white dark:bg-earth-800 rounded-xl p-5 border border-brand-border dark:border-earth-700 shadow-soft-sm"
           >
             <div className="flex items-start gap-4 mb-4">
               <AgentAvatar agent={agent} size="lg" />
               <div className="flex-1 min-w-0">
-                <h4 className="text-lg font-bold text-earth-700 dark:text-lsc-cream">
+                <h4 className="text-lg font-bold text-earth-700 dark:text-brand-cream">
                   {agent.name}
                 </h4>
                 <p className={clsx('text-sm font-medium', zone.colors.text)}>
@@ -378,7 +379,7 @@ function AgentDetailPanel({
 
             <button
               onClick={() => onStartChat(agent)}
-              className="w-full py-3 rounded-xl font-semibold text-white transition-all bg-lsc-orange hover:bg-lsc-orange/90 active:scale-[0.98] flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl font-semibold text-white transition-all bg-brand-accent hover:bg-brand-accent/90 active:scale-[0.98] flex items-center justify-center gap-2"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
               Chat with {agent.name}
@@ -421,7 +422,7 @@ function ChatModal({
         aria-hidden="true"
       />
       {/* Modal container */}
-      <div className="relative w-full max-w-2xl h-[min(85vh,700px)] bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-soft-xl overflow-hidden motion-safe:animate-scale-in flex flex-col">
+      <div className="relative w-full max-w-2xl h-[min(85vh,700px)] bg-brand-white dark:bg-earth-800 rounded-2xl shadow-soft-xl overflow-hidden motion-safe:animate-scale-in flex flex-col">
         <button
           onClick={onClose}
           className="absolute right-3 top-3 z-10 p-2 rounded-full bg-earth-100/80 dark:bg-earth-700/80 text-earth-600 dark:text-earth-300 hover:bg-earth-200 dark:hover:bg-earth-600 transition-colors"
@@ -503,11 +504,11 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="px-5 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3 bg-lsc-white dark:bg-earth-800">
+      <div className="px-5 py-4 border-b border-brand-border dark:border-earth-700 flex items-center gap-3 bg-brand-white dark:bg-earth-800">
         <AgentAvatar agent={agent} size="md" />
         <div>
-          <p className="font-bold text-earth-700 dark:text-lsc-cream">{agent.name}</p>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{agent.role}</p>
+          <p className="font-bold text-earth-700 dark:text-brand-cream">{agent.name}</p>
+          <p className="text-sm text-brand-accent dark:text-brand-accent-light">{agent.role}</p>
         </div>
         <div className="ml-auto flex items-center gap-1.5 mr-8">
           <span className="w-2 h-2 rounded-full bg-green-500" aria-hidden="true" />
@@ -536,8 +537,8 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
               <div className={clsx(
                 'px-4 py-3 rounded-2xl text-sm leading-relaxed',
                 msg.role === 'user'
-                  ? 'bg-lsc-orange text-white rounded-br-sm'
-                  : 'bg-lsc-white dark:bg-earth-800 text-earth-700 dark:text-lsc-cream rounded-bl-sm shadow-soft-sm'
+                  ? 'bg-brand-accent text-white rounded-br-sm'
+                  : 'bg-brand-white dark:bg-earth-800 text-earth-700 dark:text-brand-cream rounded-bl-sm shadow-soft-sm'
               )}>
                 {msg.content}
               </div>
@@ -581,7 +582,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
                     <button
                       key={i}
                       onClick={() => void sendMessage(fu)}
-                      className="text-xs px-3 py-1.5 rounded-full border border-lsc-border dark:border-earth-700 text-earth-600 dark:text-earth-300 hover:border-lsc-orange hover:text-lsc-orange transition-colors bg-lsc-white dark:bg-earth-800"
+                      className="text-xs px-3 py-1.5 rounded-full border border-brand-border dark:border-earth-700 text-earth-600 dark:text-earth-300 hover:border-brand-accent hover:text-brand-accent transition-colors bg-brand-white dark:bg-earth-800"
                     >
                       {fu}
                     </button>
@@ -600,8 +601,8 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
             )}>
               {agent.emoji || agent.initials || safeInitial(agent.name)}
             </div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
-              <Loader className="w-4 h-4 text-lsc-orange motion-safe:animate-spin" aria-hidden="true" />
+            <div className="bg-brand-white dark:bg-earth-800 rounded-2xl rounded-bl-sm px-4 py-3 shadow-soft-sm flex items-center gap-2">
+              <Loader className="w-4 h-4 text-brand-accent motion-safe:animate-spin" aria-hidden="true" />
               <span className="text-sm text-earth-500 dark:text-earth-400">
                 {agent.name} is typing...
               </span>
@@ -623,7 +624,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
       {/* Input */}
       <form
         onSubmit={handleSubmit}
-        className="p-4 border-t border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 flex gap-3"
+        className="p-4 border-t border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 flex gap-3"
       >
         <input
           type="text"
@@ -632,13 +633,13 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
           disabled={isLoading}
           placeholder={`Ask ${agent.name} something...`}
           aria-label={`Message to ${agent.name}`}
-          className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-earth-700 dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:border-lsc-orange disabled:opacity-50 text-sm"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-earth-700 dark:text-brand-cream placeholder-earth-400 focus:outline-none focus:border-brand-accent disabled:opacity-50 text-sm"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
           aria-label="Send message"
-          className="px-4 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-4 py-2.5 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isLoading ? (
             <Loader className="w-5 h-5 motion-safe:animate-spin" aria-hidden="true" />
@@ -679,13 +680,13 @@ function KnowledgeBaseSection() {
   }
 
   return (
-    <section className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-6">
+    <section className="bg-brand-white dark:bg-earth-800 rounded-2xl border border-brand-border dark:border-earth-700 p-6">
       <div className="flex items-center gap-3 mb-2">
-        <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
-          <Search className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <div className="w-10 h-10 rounded-xl bg-brand-accent/10 dark:bg-brand-accent/20 flex items-center justify-center">
+          <Search className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="font-bold text-earth-700 dark:text-lsc-cream">Quick Answers</h2>
+          <h2 className="font-bold text-earth-700 dark:text-brand-cream">Quick Answers</h2>
           <p className="text-sm text-earth-500 dark:text-earth-400">
             Search our knowledge base for instant answers
           </p>
@@ -699,13 +700,13 @@ function KnowledgeBaseSection() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('libraryAgents.searchHoursEventsServices')}
           aria-label="Search knowledge base"
-          className="flex-1 px-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-sm text-earth-700 dark:text-lsc-cream placeholder-earth-400 focus:outline-none focus:border-lsc-orange"
+          className="flex-1 px-4 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-earth-50 dark:bg-earth-900/50 text-sm text-earth-700 dark:text-brand-cream placeholder-earth-400 focus:outline-none focus:border-brand-accent"
         />
         <button
           type="submit"
           disabled={isSearching || query.length < 2}
           aria-label="Search"
-          className="px-4 py-2.5 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="px-4 py-2.5 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isSearching ? (
             <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
@@ -728,14 +729,14 @@ function KnowledgeBaseSection() {
           {results.map((entry) => (
             <div
               key={entry.id}
-              className="border border-lsc-border dark:border-earth-700 rounded-xl p-4 hover:border-lsc-orange/50 transition-colors"
+              className="border border-brand-border dark:border-earth-700 rounded-xl p-4 hover:border-brand-accent/50 transition-colors"
             >
               <div className="flex items-start gap-2">
                 {entry.is_frequently_asked && (
-                  <Star className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0 mt-0.5" aria-label="Frequently asked" />
+                  <Star className="w-3.5 h-3.5 text-brand-accent flex-shrink-0 mt-0.5" aria-label="Frequently asked" />
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-earth-700 dark:text-lsc-cream">
+                  <p className="text-sm font-medium text-earth-700 dark:text-brand-cream">
                     {entry.question}
                   </p>
                   <p className="text-sm text-earth-500 dark:text-earth-400 mt-1 line-clamp-3">
@@ -813,7 +814,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
       <div className="space-y-10">
 
         {/* ===== HERO ===== */}
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-earth-700 via-lsc-brown to-earth-800 dark:from-earth-900 dark:via-earth-800 dark:to-earth-950 px-6 py-12 md:px-12 md:py-16">
+        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-earth-700 via-brand-surface to-earth-800 dark:from-earth-900 dark:via-earth-800 dark:to-earth-950 px-6 py-12 md:px-12 md:py-16">
           {/* Subtle dot pattern */}
           <div
             className="absolute inset-0 opacity-[0.04]"
@@ -825,36 +826,36 @@ export default function LibraryAgentsPage(): React.ReactElement {
           />
 
           <div className="relative max-w-3xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-lsc-orange/20 text-lsc-orange-light text-xs font-semibold mb-6 motion-safe:animate-fade-in">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-accent/20 text-brand-accent-light text-xs font-semibold mb-6 motion-safe:animate-fade-in">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               AI-Powered Library Assistants
             </div>
 
-            <h1 className="text-3xl md:text-5xl font-bold text-lsc-cream mb-4 leading-tight motion-safe:animate-fade-in">
+            <h1 className="text-3xl md:text-5xl font-bold text-brand-cream mb-4 leading-tight motion-safe:animate-fade-in">
               Your Library Team,{' '}
-              <span className="text-lsc-orange-light">Always Here</span>
+              <span className="text-brand-accent-light">Always Here</span>
             </h1>
 
             <p className="text-lg text-earth-300 dark:text-earth-400 mb-8 max-w-2xl mx-auto leading-relaxed motion-safe:animate-fade-in">
               Real personalities. Real expertise. Chat with AI versions of our staff &mdash;
-              each one crafted from the people who make Little Schitt Creek special.
+              each one crafted from the people who make {libraryConfig.city} special.
             </p>
 
             {/* Stats */}
             {!isLoading && agents.length > 0 && (
               <div className="flex items-center justify-center gap-6 md:gap-10 text-earth-300 motion-safe:animate-fade-in">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-lsc-cream">{agents.length}</p>
+                  <p className="text-2xl font-bold text-brand-cream">{agents.length}</p>
                   <p className="text-xs uppercase tracking-wider">Specialists</p>
                 </div>
                 <div className="w-px h-8 bg-earth-600" aria-hidden="true" />
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-lsc-cream">{departments.size}</p>
+                  <p className="text-2xl font-bold text-brand-cream">{departments.size}</p>
                   <p className="text-xs uppercase tracking-wider">Departments</p>
                 </div>
                 <div className="w-px h-8 bg-earth-600" aria-hidden="true" />
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-lsc-cream">24/7</p>
+                  <p className="text-2xl font-bold text-brand-cream">24/7</p>
                   <p className="text-xs uppercase tracking-wider">Available</p>
                 </div>
               </div>
@@ -874,22 +875,22 @@ export default function LibraryAgentsPage(): React.ReactElement {
         {spotlightAgent && !isLoading && (
           <section className="motion-safe:animate-fade-in">
             <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
-              <h2 className="font-bold text-earth-700 dark:text-lsc-cream text-sm uppercase tracking-wider">
+              <Sparkles className="w-4 h-4 text-brand-accent" aria-hidden="true" />
+              <h2 className="font-bold text-earth-700 dark:text-brand-cream text-sm uppercase tracking-wider">
                 Meet a Team Member
               </h2>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-6 md:p-8 shadow-soft-sm">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-2xl border border-brand-border dark:border-earth-700 p-6 md:p-8 shadow-soft-sm">
               <div className="flex flex-col md:flex-row gap-6 items-start">
                 <div className="flex items-center gap-4 flex-shrink-0">
                   <AgentAvatar agent={spotlightAgent} size="xl" />
                   {/* Mobile-only name under avatar */}
                   <div className="md:hidden">
-                    <h3 className="text-xl font-bold text-earth-700 dark:text-lsc-cream">
+                    <h3 className="text-xl font-bold text-earth-700 dark:text-brand-cream">
                       {spotlightAgent.name}
                     </h3>
-                    <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    <p className="text-sm text-brand-accent dark:text-brand-accent-light font-medium">
                       {spotlightAgent.role}
                     </p>
                   </div>
@@ -898,10 +899,10 @@ export default function LibraryAgentsPage(): React.ReactElement {
                 <div className="flex-1 min-w-0">
                   {/* Desktop name */}
                   <div className="hidden md:block mb-2">
-                    <h3 className="text-xl font-bold text-earth-700 dark:text-lsc-cream">
+                    <h3 className="text-xl font-bold text-earth-700 dark:text-brand-cream">
                       {spotlightAgent.name}
                     </h3>
-                    <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium">
+                    <p className="text-sm text-brand-accent dark:text-brand-accent-light font-medium">
                       {spotlightAgent.role}
                     </p>
                   </div>
@@ -923,7 +924,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
 
                   <button
                     onClick={() => handleStartChat(spotlightAgent)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-xl font-semibold hover:bg-lsc-orange/90 active:scale-[0.98] transition-all"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-accent text-white rounded-xl font-semibold hover:bg-brand-accent/90 active:scale-[0.98] transition-all"
                   >
                     <MessageCircle className="w-4 h-4" aria-hidden="true" />
                     Chat with {spotlightAgent.name}
@@ -939,7 +940,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
                       className={clsx(
                         'w-2.5 h-2.5 rounded-full transition-all',
                         i === spotlightIndex
-                          ? 'bg-lsc-orange scale-125'
+                          ? 'bg-brand-accent scale-125'
                           : 'bg-earth-200 dark:bg-earth-600 hover:bg-earth-300'
                       )}
                       aria-label={`Show ${a.name}`}
@@ -954,8 +955,8 @@ export default function LibraryAgentsPage(): React.ReactElement {
         {/* ===== EXPLORE THE LIBRARY ===== */}
         <section>
           <div className="flex items-center gap-2 mb-2">
-            <Users className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-            <h2 className="text-2xl font-bold text-earth-700 dark:text-lsc-cream">
+            <Users className="w-5 h-5 text-brand-accent" aria-hidden="true" />
+            <h2 className="text-2xl font-bold text-earth-700 dark:text-brand-cream">
               Explore the Library
             </h2>
           </div>
@@ -1016,8 +1017,8 @@ export default function LibraryAgentsPage(): React.ReactElement {
         </section>
 
         {/* ===== HOW IT WORKS ===== */}
-        <section className="bg-earth-50 dark:bg-earth-800/50 rounded-2xl border border-lsc-border dark:border-earth-700 p-6 md:p-8">
-          <h2 className="text-xl font-bold text-earth-700 dark:text-lsc-cream mb-6">
+        <section className="bg-earth-50 dark:bg-earth-800/50 rounded-2xl border border-brand-border dark:border-earth-700 p-6 md:p-8">
+          <h2 className="text-xl font-bold text-earth-700 dark:text-brand-cream mb-6">
             How It Works
           </h2>
           <div className="grid md:grid-cols-3 gap-8">
@@ -1039,11 +1040,11 @@ export default function LibraryAgentsPage(): React.ReactElement {
               },
             ].map(item => (
               <div key={item.step} className="flex gap-4">
-                <div className="w-10 h-10 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
-                  <span className="font-bold text-lsc-orange text-lg">{item.step}</span>
+                <div className="w-10 h-10 rounded-xl bg-brand-accent/10 dark:bg-brand-accent/20 flex items-center justify-center flex-shrink-0">
+                  <span className="font-bold text-brand-accent text-lg">{item.step}</span>
                 </div>
                 <div>
-                  <h3 className="font-bold text-earth-700 dark:text-lsc-cream mb-1">{item.title}</h3>
+                  <h3 className="font-bold text-earth-700 dark:text-brand-cream mb-1">{item.title}</h3>
                   <p className="text-sm text-earth-500 dark:text-earth-400 leading-relaxed">{item.desc}</p>
                 </div>
               </div>

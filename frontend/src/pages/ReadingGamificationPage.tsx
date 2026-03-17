@@ -108,7 +108,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center justify-center gap-3">
-            <Trophy className="w-8 h-8 text-lsc-orange" />
+            <Trophy className="w-8 h-8 text-brand-accent" />
             Reading Challenge
           </h1>
           <p className="text-earth-600 dark:text-earth-300 mt-2">{t('readingGamification.trackYourReadingEarnAchievements')}</p>
@@ -116,7 +116,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
 
         {/* Quick Stats & Log Button */}
         {user && balance && (
-          <div className="mb-8 bg-gradient-to-r from-lsc-orange to-orange-600 rounded-xl p-6 text-white">
+          <div className="mb-8 bg-gradient-to-r from-brand-accent to-orange-600 rounded-xl p-6 text-white">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-6">
                 <div className="text-center">
@@ -136,7 +136,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
               </div>
               <button
                 onClick={() => setShowLogModal(true)}
-                className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-earth-800 text-lsc-orange rounded-lg font-semibold hover:bg-orange-100 transition-colors"
+                className="flex items-center gap-2 px-6 py-3 bg-white dark:bg-earth-800 text-brand-accent rounded-lg font-semibold hover:bg-orange-100 transition-colors"
               >
                 <Clock className="w-5 h-5" />
                 Log Reading
@@ -158,7 +158,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-brand-accent text-white'
                   : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
               }`}
             >
@@ -173,7 +173,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
           <>
             {loadingStats ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : stats ? (
               <div className="space-y-6">
@@ -182,7 +182,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5">
                     <div className="flex items-center gap-3">
                       <div className="p-2 rounded-full bg-earth-100 dark:bg-earth-800/30">
-                        <Clock className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                        <Clock className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
                       </div>
                       <div>
                         <p className="text-sm text-earth-600 dark:text-earth-300">Total Minutes</p>
@@ -228,7 +228,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 {/* XP Progress to Next Level */}
                 <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6">
                   <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4 flex items-center gap-2">
-                    <Star className="w-5 h-5 text-lsc-orange" />
+                    <Star className="w-5 h-5 text-brand-accent" />
                     Level {stats?.level ?? 1} Progress
                   </h3>
                   <div className="mb-2">
@@ -244,7 +244,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     </div>
                     <div className="bg-earth-200 dark:bg-earth-700 rounded-full h-4">
                       <div
-                        className="bg-gradient-to-r from-lsc-orange to-orange-500 h-4 rounded-full transition-all"
+                        className="bg-gradient-to-r from-brand-accent to-orange-500 h-4 rounded-full transition-all"
                         style={{ width: `${stats?.xp_to_next_level != null && (stats.xp ?? 0) + stats.xp_to_next_level > 0 ? Math.min(100, ((stats.xp ?? 0) / ((stats.xp ?? 0) + stats.xp_to_next_level)) * 100) : 0}%` }}
                       />
                     </div>
@@ -295,7 +295,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
 
             {loadingLeaderboard ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : (
               <div className="divide-y divide-earth-200 dark:divide-earth-700">
@@ -320,7 +320,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-bold text-lsc-orange">{(entry?.minutes_read ?? 0).toLocaleString()}</p>
+                      <p className="text-lg font-bold text-brand-accent">{(entry?.minutes_read ?? 0).toLocaleString()}</p>
                       <p className="text-xs text-earth-600 dark:text-earth-300">minutes</p>
                     </div>
                   </div>
@@ -335,7 +335,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
           <>
             {loadingAchievements ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -344,13 +344,13 @@ export default function ReadingGamificationPage(): React.ReactElement {
                     key={achievement.id}
                     className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm border p-5 ${
                       achievement?.earned
-                        ? 'border-lsc-orange'
+                        ? 'border-brand-accent'
                         : 'border-earth-200 dark:border-earth-700 opacity-60'
                     }`}
                   >
                     <div className="flex items-start gap-4">
                       <div className={`w-14 h-14 rounded-full flex items-center justify-center ${
-                        achievement?.earned ? 'bg-lsc-orange text-white' : 'bg-earth-200 dark:bg-earth-700'
+                        achievement?.earned ? 'bg-brand-accent text-white' : 'bg-earth-200 dark:bg-earth-700'
                       }`}>
                         <Medal className={`w-7 h-7 ${achievement?.earned ? '' : 'text-earth-500 dark:text-earth-300'}`} />
                       </div>
@@ -380,13 +380,13 @@ export default function ReadingGamificationPage(): React.ReactElement {
           <>
             {loadingCommunity ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : community ? (
               <div className="space-y-6">
                 {/* Community Message */}
                 {community?.message && (
-                  <div className="bg-gradient-to-r from-lsc-orange to-orange-600 rounded-xl p-6 text-white text-center">
+                  <div className="bg-gradient-to-r from-brand-accent to-orange-600 rounded-xl p-6 text-white text-center">
                     <p className="text-xl font-semibold">{community.message}</p>
                   </div>
                 )}
@@ -395,7 +395,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 text-center">
                     <div className="w-12 h-12 rounded-full bg-earth-100 dark:bg-earth-800/30 mx-auto mb-3 flex items-center justify-center">
-                      <Clock className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                      <Clock className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
                     </div>
                     <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{(community?.total_minutes ?? 0).toLocaleString()}</p>
                     <p className="text-sm text-earth-600 dark:text-earth-300">Total Minutes Read</p>
@@ -471,7 +471,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
                 <button
                   onClick={handleLogSubmit}
                   disabled={logMutation.isPending || !logMinutes}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                 >
                   {logMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Log Reading'}
                 </button>

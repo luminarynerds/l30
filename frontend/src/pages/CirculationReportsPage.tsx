@@ -208,7 +208,7 @@ export default function CirculationReportsPage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -220,10 +220,10 @@ export default function CirculationReportsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Circulation Reports
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">
                 Analytics and statistics for library operations
               </p>
             </div>
@@ -231,7 +231,7 @@ export default function CirculationReportsPage(): React.ReactElement {
               <select aria-label="Select time range"
                 value={trendDays}
                 onChange={(e) => setTrendDays(Number(e.target.value))}
-                className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
               >
                 <option value={7}>Last 7 days</option>
                 <option value={30}>Last 30 days</option>
@@ -239,7 +239,7 @@ export default function CirculationReportsPage(): React.ReactElement {
               </select>
               <button
                 onClick={fetchData}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw aria-hidden="true" className="w-4 h-4" />
                 Refresh
@@ -248,63 +248,63 @@ export default function CirculationReportsPage(): React.ReactElement {
           </div>
 
           {/* Advanced Filters Panel */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700">
             <button
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-              className="w-full flex items-center justify-between p-4 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors rounded-xl"
+              className="w-full flex items-center justify-between p-4 hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors rounded-xl"
             >
               <div className="flex items-center gap-2">
-                <Filter className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
-                <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                <Filter className="w-5 h-5 text-brand-accent" aria-hidden="true" />
+                <span className="font-medium text-brand-dark dark:text-brand-cream">
                   Advanced Filters
                 </span>
                 {getActiveFilterCount() > 0 && (
-                  <span className="px-2 py-0.5 text-xs font-medium bg-lsc-orange text-white rounded-full">
+                  <span className="px-2 py-0.5 text-xs font-medium bg-brand-accent text-white rounded-full">
                     {getActiveFilterCount()}
                   </span>
                 )}
               </div>
               {showAdvancedFilters ? (
-                <ChevronUp className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                <ChevronUp className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
               ) : (
-                <ChevronDown className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                <ChevronDown className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
               )}
             </button>
 
             {showAdvancedFilters && (
-              <div className="p-4 border-t border-lsc-border dark:border-earth-700 space-y-4">
+              <div className="p-4 border-t border-brand-border dark:border-earth-700 space-y-4">
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
                   {/* Date Range Picker */}
                   <div>
-                    <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                      <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                    <label className="flex items-center gap-2 text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
+                      <Calendar className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                       Start Date
                     </label>
                     <input
                       type="date"
                       value={filters.startDate}
                       onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     />
                   </div>
 
                   <div>
-                    <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                      <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                    <label className="flex items-center gap-2 text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
+                      <Calendar className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                       End Date
                     </label>
                     <input
                       type="date"
                       value={filters.endDate}
                       onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     />
                   </div>
 
                   {/* Patron Search */}
                   <div>
-                    <label className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                      <User className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                    <label className="flex items-center gap-2 text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
+                      <User className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                       Patron Search
                     </label>
                     <input
@@ -312,21 +312,21 @@ export default function CirculationReportsPage(): React.ReactElement {
                       placeholder="Name or email..."
                       value={filters.patronSearch}
                       onChange={(e) => setFilters({ ...filters, patronSearch: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/70 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream placeholder:text-brand-dark/70 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     />
                   </div>
 
                   {/* Item Category Filter */}
                   <div>
-                    <label htmlFor="item-category-filter" className="flex items-center gap-2 text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                      <Tag className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                    <label htmlFor="item-category-filter" className="flex items-center gap-2 text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
+                      <Tag className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                       Item Category
                     </label>
                     <select
                       id="item-category-filter"
                       value={filters.itemCategory}
                       onChange={(e) => setFilters({ ...filters, itemCategory: e.target.value })}
-                      className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                     >
                       <option value="">All Categories</option>
                       {ITEM_TYPES.map((type) => (
@@ -342,13 +342,13 @@ export default function CirculationReportsPage(): React.ReactElement {
                 <div className="flex items-center gap-2 pt-2">
                   <button
                     onClick={handleApplyFilters}
-                    className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-medium"
+                    className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors font-medium"
                   >
                     Apply Filters
                   </button>
                   <button
                     onClick={handleResetFilters}
-                    className="px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                    className="px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
                   >
                     Reset
                   </button>
@@ -361,12 +361,12 @@ export default function CirculationReportsPage(): React.ReactElement {
           {getActiveFilterCount() > 0 && (
             <div className="flex flex-wrap gap-2">
               {appliedFilters.startDate && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent/10 dark:bg-brand-accent-light/20 text-brand-dark dark:text-brand-cream rounded-full text-sm">
                   <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>From: {new Date(appliedFilters.startDate).toLocaleDateString()}</span>
                   <button
                     onClick={() => removeFilter("startDate")}
-                    className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
+                    className="hover:bg-brand-accent/20 dark:hover:bg-brand-accent/30 rounded-full p-0.5"
                     aria-label={t('circulationReports.removeStartDateFilter')}
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -374,12 +374,12 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </div>
               )}
               {appliedFilters.endDate && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent/10 dark:bg-brand-accent-light/20 text-brand-dark dark:text-brand-cream rounded-full text-sm">
                   <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>To: {new Date(appliedFilters.endDate).toLocaleDateString()}</span>
                   <button
                     onClick={() => removeFilter("endDate")}
-                    className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
+                    className="hover:bg-brand-accent/20 dark:hover:bg-brand-accent/30 rounded-full p-0.5"
                     aria-label={t('circulationReports.removeEndDateFilter')}
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -387,12 +387,12 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </div>
               )}
               {appliedFilters.patronSearch && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent/10 dark:bg-brand-accent-light/20 text-brand-dark dark:text-brand-cream rounded-full text-sm">
                   <User className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Patron: {appliedFilters.patronSearch}</span>
                   <button
                     onClick={() => removeFilter("patronSearch")}
-                    className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
+                    className="hover:bg-brand-accent/20 dark:hover:bg-brand-accent/30 rounded-full p-0.5"
                     aria-label="Remove patron filter"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -400,14 +400,14 @@ export default function CirculationReportsPage(): React.ReactElement {
                 </div>
               )}
               {appliedFilters.itemCategory && (
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange-light/20 text-lsc-dark dark:text-lsc-cream rounded-full text-sm">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent/10 dark:bg-brand-accent-light/20 text-brand-dark dark:text-brand-cream rounded-full text-sm">
                   <Tag className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
                     Category: {ITEM_TYPES.find((t) => t.value === appliedFilters.itemCategory)?.label}
                   </span>
                   <button
                     onClick={() => removeFilter("itemCategory")}
-                    className="hover:bg-lsc-orange/20 dark:hover:bg-lsc-orange/30 rounded-full p-0.5"
+                    className="hover:bg-brand-accent/20 dark:hover:bg-brand-accent/30 rounded-full p-0.5"
                     aria-label="Remove category filter"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -419,55 +419,55 @@ export default function CirculationReportsPage(): React.ReactElement {
 
           {/* Stats Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl flex items-center justify-center">
-                  <BookOpen aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <div className="w-10 h-10 bg-brand-cream dark:bg-brand-surface/30 rounded-xl flex items-center justify-center">
+                  <BookOpen aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Today's Checkouts</p>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Today's Checkouts</p>
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {dailyStats?.checkouts_today || 0}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-dark/30 rounded-xl flex items-center justify-center">
-                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <div className="w-10 h-10 bg-brand-cream dark:bg-brand-dark/30 rounded-xl flex items-center justify-center">
+                  <AlertTriangle aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Overdue Items</p>
-                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Overdue Items</p>
+                  <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                     {dailyStats?.overdue_count || 0}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-lsc-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
-                  <Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <div className="w-10 h-10 bg-brand-cream dark:bg-earth-800/30 rounded-xl flex items-center justify-center">
+                  <Clock aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Ready for Pickup</p>
-                  <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Ready for Pickup</p>
+                  <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                     {holdStats?.ready_for_pickup || 0}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-xl flex items-center justify-center">
                   <DollarSign aria-hidden="true" className="w-5 h-5 text-red-600 dark:text-red-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Outstanding Fines</p>
                   <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                     {formatMoney(fineStats?.outstanding_total || 0)}
                   </p>
@@ -478,50 +478,50 @@ export default function CirculationReportsPage(): React.ReactElement {
 
           {/* Secondary Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</p>
-              <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Active Checkouts</p>
+              <p className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
                 {dailyStats?.active_checkouts || 0}
               </p>
             </div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending Holds</p>
-              <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Pending Holds</p>
+              <p className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
                 {holdStats?.pending_holds || 0}
               </p>
             </div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Fines Collected (Month)</p>
-              <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange-light">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Fines Collected (Month)</p>
+              <p className="text-xl font-semibold text-brand-accent dark:text-brand-accent-light">
                 {formatMoney(fineStats?.paid_this_month || 0)}
               </p>
             </div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-lsc-border dark:border-earth-700">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Returns Today</p>
-              <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm border border-brand-border dark:border-earth-700">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Returns Today</p>
+              <p className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
                 {dailyStats?.returns_today || 0}
               </p>
             </div>
           </div>
 
           {/* Trends Chart */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                <TrendingUp aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                <TrendingUp aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                 Checkout Trends
               </h2>
 
               {/* Comparison Mode Toggle */}
               <div className="flex items-center gap-2">
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Compare:</span>
-                <div className="flex items-center gap-1 bg-lsc-cream dark:bg-earth-700 rounded-lg p-1">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Compare:</span>
+                <div className="flex items-center gap-1 bg-brand-cream dark:bg-earth-700 rounded-lg p-1">
                   <button
                     onClick={() => setComparisonMode("none")}
                     className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
                       comparisonMode === "none"
-                        ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                        : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        ? "bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream shadow-sm"
+                        : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                     }`}
                     aria-label="No comparison"
                   >
@@ -531,8 +531,8 @@ export default function CirculationReportsPage(): React.ReactElement {
                     onClick={() => setComparisonMode("previous_period")}
                     className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
                       comparisonMode === "previous_period"
-                        ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                        : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        ? "bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream shadow-sm"
+                        : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                     }`}
                     aria-label={t('circulationReports.compareWithPreviousPeriod')}
                   >
@@ -542,8 +542,8 @@ export default function CirculationReportsPage(): React.ReactElement {
                     onClick={() => setComparisonMode("previous_year")}
                     className={`px-3 py-1.5 text-sm font-medium rounded transition-colors ${
                       comparisonMode === "previous_year"
-                        ? "bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                        : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                        ? "bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream shadow-sm"
+                        : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                     }`}
                     aria-label={t('circulationReports.compareWithPreviousYear')}
                   >
@@ -555,8 +555,8 @@ export default function CirculationReportsPage(): React.ReactElement {
 
             {/* Chart Info */}
             {comparisonMode !== "none" && (
-              <div className="mb-3 p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="mb-3 p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {comparisonMode === "previous_period" && (
                     <>Comparing current period with the previous {trendDays} days</>
                   )}
@@ -570,7 +570,7 @@ export default function CirculationReportsPage(): React.ReactElement {
             {trendData.length > 0 ? (
               <Suspense fallback={
                 <div className="h-[300px] flex items-center justify-center">
-                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent" />
                 </div>
               }>
                 <CheckoutTrendsChart
@@ -581,7 +581,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                 />
               </Suspense>
             ) : (
-              <div className="h-[300px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="h-[300px] flex items-center justify-center text-brand-dark/70 dark:text-brand-cream/70">
                 No trend data available
               </div>
             )}
@@ -602,15 +602,15 @@ export default function CirculationReportsPage(): React.ReactElement {
           {/* Two Column Layout */}
           <div className="grid md:grid-cols-2 gap-6">
             {/* Popular Items */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5 text-lsc-orange" />
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5 text-brand-accent" />
                   Most Popular Items
                 </h2>
                 <button
                   onClick={() => exportToCSV(popularItems, "popular-items.csv")}
-                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent flex items-center gap-1"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
@@ -620,34 +620,34 @@ export default function CirculationReportsPage(): React.ReactElement {
                 <div className="space-y-3">
                   {popularItems.slice(0, 5).map((item, idx) => (
                     <div key={item.catalog_item_id} className="flex items-center gap-3">
-                      <span className="w-6 h-6 bg-lsc-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-lsc-orange dark:text-lsc-cream/70">
+                      <span className="w-6 h-6 bg-brand-cream dark:bg-earth-800/30 rounded-full flex items-center justify-center text-xs font-medium text-brand-accent dark:text-brand-cream/70">
                         {idx + 1}
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">{item.author}</p>
+                        <p className="font-medium text-brand-dark dark:text-brand-cream truncate">{item.title}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 truncate">{item.author}</p>
                       </div>
-                      <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+                      <span className="text-sm font-medium text-brand-accent dark:text-brand-accent-light">
                         {item.checkout_count} checkouts
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-center py-8">{t('circulationReports.noCheckoutDataAvailable')}</p>
+                <p className="text-brand-dark/70 dark:text-brand-cream/70 text-center py-8">{t('circulationReports.noCheckoutDataAvailable')}</p>
               )}
             </div>
 
             {/* Overdue Items */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+                <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
                   <AlertTriangle aria-hidden="true" className="w-5 h-5 text-red-500" />
                   Overdue Items
                 </h2>
                 <button
                   onClick={() => exportToCSV(overdueItems, "overdue-items.csv")}
-                  className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange flex items-center gap-1"
+                  className="text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent flex items-center gap-1"
                 >
                   <Download aria-hidden="true" className="w-4 h-4" />
                   Export
@@ -658,8 +658,8 @@ export default function CirculationReportsPage(): React.ReactElement {
                   {overdueItems.slice(0, 5).map((item) => (
                     <div key={item.checkout_id} className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.item_title}</p>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.patron_name}</p>
+                        <p className="font-medium text-brand-dark dark:text-brand-cream truncate">{item.item_title}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{item.patron_name}</p>
                       </div>
                       <span className="text-sm font-medium text-red-600 dark:text-red-400 whitespace-nowrap">
                         {item.days_overdue} days late
@@ -668,7 +668,7 @@ export default function CirculationReportsPage(): React.ReactElement {
                   ))}
                 </div>
               ) : (
-                <p className="text-lsc-orange text-center py-8 flex items-center justify-center gap-2">
+                <p className="text-brand-accent text-center py-8 flex items-center justify-center gap-2">
                   <CheckCircle className="w-6 h-6" aria-hidden="true" />
                   No overdue items!
                 </p>
@@ -678,28 +678,28 @@ export default function CirculationReportsPage(): React.ReactElement {
 
           {/* Inventory Summary */}
           {inventorySummary && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-                <Package aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+                <Package aria-hidden="true" className="w-5 h-5 text-brand-accent" />
                 Inventory Summary
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Titles</p>
-                  <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Titles</p>
+                  <p className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
                     {inventorySummary.total_titles.toLocaleString()}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Copies</p>
-                  <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Copies</p>
+                  <p className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
                     {inventorySummary.total_copies.toLocaleString()}
                   </p>
                 </div>
                 {Object.entries(inventorySummary.by_condition).map(([condition, count]) => (
                   <div key={condition}>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 capitalize">{condition}</p>
-                    <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">{count}</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 capitalize">{condition}</p>
+                    <p className="text-xl font-semibold text-brand-dark dark:text-brand-cream">{count}</p>
                   </div>
                 ))}
               </div>
@@ -707,33 +707,33 @@ export default function CirculationReportsPage(): React.ReactElement {
           )}
 
           {/* Fine Statistics */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mb-4">
-              <DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange" />
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-6">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2 mb-4">
+              <DollarSign aria-hidden="true" className="w-5 h-5 text-brand-accent" />
               Fine Collection Summary
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding</p>
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Outstanding</p>
                 <p className="text-xl font-semibold text-red-600 dark:text-red-400">
                   {formatMoney(fineStats?.outstanding_total || 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Collected This Month</p>
-                <p className="text-xl font-semibold text-lsc-orange dark:text-lsc-orange-light">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Collected This Month</p>
+                <p className="text-xl font-semibold text-brand-accent dark:text-brand-accent-light">
                   {formatMoney(fineStats?.paid_this_month || 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Waived This Month</p>
-                <p className="text-xl font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Waived This Month</p>
+                <p className="text-xl font-semibold text-brand-dark/70 dark:text-brand-cream/70">
                   {formatMoney(fineStats?.waived_this_month || 0)}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Patrons with Fines</p>
-                <p className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Patrons with Fines</p>
+                <p className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
                   {fineStats?.patrons_with_fines || 0}
                 </p>
               </div>

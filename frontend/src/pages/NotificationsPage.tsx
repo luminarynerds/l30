@@ -43,7 +43,7 @@ const notificationConfig: Record<string, { icon: React.ElementType; colorClass: 
   },
   progress: {
     icon: TrendingUp,
-    colorClass: 'text-lsc-orange dark:text-lsc-orange-light',
+    colorClass: 'text-brand-accent dark:text-brand-accent-light',
     bgClass: 'bg-earth-100 dark:bg-earth-800/30',
     label: 'Progress',
   },
@@ -409,7 +409,7 @@ export default function NotificationsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
       </div>
     )
   }
@@ -418,11 +418,11 @@ export default function NotificationsPage(): React.ReactElement {
     return (
       <div className="min-h-screen py-12 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <Bell className="w-16 h-16 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <Bell className="w-16 h-16 text-brand-dark/20 dark:text-brand-cream/20 mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">
             Sign in to view notifications
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             Please sign in to access your strategic planning notifications.
           </p>
         </div>
@@ -437,14 +437,14 @@ export default function NotificationsPage(): React.ReactElement {
         <div className="mb-8">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl flex items-center justify-center">
-                <Bell className="w-6 h-6 text-lsc-orange" />
+              <div className="w-12 h-12 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-xl flex items-center justify-center">
+                <Bell className="w-6 h-6 text-brand-accent" />
               </div>
               <div>
-                <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                   Notifications
                 </h1>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   Strategic planning updates and alerts
                 </p>
               </div>
@@ -453,7 +453,7 @@ export default function NotificationsPage(): React.ReactElement {
             {/* Settings and View Controls */}
             <div className="flex items-center gap-2">
               {/* View Mode Toggle */}
-              <div className="flex items-center bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
+              <div className="flex items-center bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-1">
                 <Button variant="secondary"
                   onClick={() => setViewMode('list')}
                   aria-label="List view"
@@ -488,7 +488,7 @@ export default function NotificationsPage(): React.ReactElement {
               {/* Settings Link */}
               <Link
                 to="/account?tab=notifications"
-                className="p-2 rounded-lg text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                className="p-2 rounded-lg text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
                 aria-label="Notification settings"
                 title="Manage notification preferences"
               >
@@ -499,17 +499,17 @@ export default function NotificationsPage(): React.ReactElement {
 
           {/* Progress Summary - Clear feedback on what needs attention */}
           {!loading && unreadCount > 0 && (
-            <div className="mt-4 p-4 bg-lsc-orange/5 dark:bg-lsc-orange/10 border border-lsc-orange/20 rounded-xl">
+            <div className="mt-4 p-4 bg-brand-accent/5 dark:bg-brand-accent/10 border border-brand-accent/20 rounded-xl">
               <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-lsc-orange/20 rounded-lg flex items-center justify-center">
-                    <span className="text-lg font-bold text-lsc-orange">{unreadCount}</span>
+                  <div className="w-10 h-10 bg-brand-accent/20 rounded-lg flex items-center justify-center">
+                    <span className="text-lg font-bold text-brand-accent">{unreadCount}</span>
                   </div>
                   <div>
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                    <p className="font-medium text-brand-dark dark:text-brand-cream">
                       {unreadCount === 1 ? '1 unread notification' : `${unreadCount} unread notifications`}
                     </p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {viewMode === 'focus' ? 'Use arrow keys or j/k to navigate' : 'Review at your own pace'}
                     </p>
                   </div>
@@ -532,8 +532,8 @@ export default function NotificationsPage(): React.ReactElement {
           {/* Undo Delete Bar */}
           {deletedNotification && (
             <div className="mt-4 p-3 bg-earth-100 dark:bg-earth-700 border border-earth-200 dark:border-earth-500 rounded-xl flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream">
-                <Trash2 className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+              <div className="flex items-center gap-2 text-sm text-brand-dark dark:text-brand-cream">
+                <Trash2 className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
                 <span>Notification deleted</span>
               </div>
               <Button variant="secondary"
@@ -541,25 +541,25 @@ export default function NotificationsPage(): React.ReactElement {
               >
                 <Undo2 className="w-4 h-4" />
                 Undo
-                <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">(Ctrl+Z)</span>
+                <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">(Ctrl+Z)</span>
               </Button>
             </div>
           )}
         </div>
 
         {/* Filters Bar - Simplified and clear */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-4 mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             {/* Filters with clear labels */}
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
+                <Filter className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" aria-hidden="true" />
                 <label htmlFor="type-filter" className="sr-only">Filter by type</label>
                 <select
                   id="type-filter"
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
-                  className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-900 text-sm text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 >
                   {typeFilterOptions.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -574,7 +574,7 @@ export default function NotificationsPage(): React.ReactElement {
                 id="read-filter"
                 value={readFilter}
                 onChange={(e) => setReadFilter(e.target.value as ReadFilter)}
-                className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-900 text-sm text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-900 text-sm text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               >
                 {readFilterOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -595,12 +595,12 @@ export default function NotificationsPage(): React.ReactElement {
             </div>
 
             {/* Count indicator */}
-            <div className="flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
               <span>{totalCount} total</span>
               {unreadCount > 0 && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-lsc-orange font-medium">{unreadCount} unread</span>
+                  <span className="text-brand-accent font-medium">{unreadCount} unread</span>
                 </>
               )}
             </div>
@@ -608,18 +608,18 @@ export default function NotificationsPage(): React.ReactElement {
         </div>
 
         {/* Notifications List */}
-        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
+        <div className="bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 overflow-hidden">
           {loading ? (
             // Skeleton loading for reduced anxiety while waiting
-            <div className="divide-y divide-lsc-border dark:divide-earth-700">
+            <div className="divide-y divide-brand-border dark:divide-earth-700">
               {[1, 2, 3].map((i) => (
                 <div key={i} className={clsx('p-4 sm:p-6', viewDensity === 'compact' && 'p-3 sm:p-4')}>
                   <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-lsc-cream dark:bg-earth-700 motion-safe:animate-pulse" />
+                    <div className="w-10 h-10 rounded-lg bg-brand-cream dark:bg-earth-700 motion-safe:animate-pulse" />
                     <div className="flex-1 space-y-3">
-                      <div className="h-4 bg-lsc-cream dark:bg-earth-700 rounded w-3/4 motion-safe:animate-pulse" />
-                      <div className="h-3 bg-lsc-cream dark:bg-earth-700 rounded w-1/2 motion-safe:animate-pulse" />
-                      <div className="h-3 bg-lsc-cream dark:bg-earth-700 rounded w-1/4 motion-safe:animate-pulse" />
+                      <div className="h-4 bg-brand-cream dark:bg-earth-700 rounded w-3/4 motion-safe:animate-pulse" />
+                      <div className="h-3 bg-brand-cream dark:bg-earth-700 rounded w-1/2 motion-safe:animate-pulse" />
+                      <div className="h-3 bg-brand-cream dark:bg-earth-700 rounded w-1/4 motion-safe:animate-pulse" />
                     </div>
                   </div>
                 </div>
@@ -627,13 +627,13 @@ export default function NotificationsPage(): React.ReactElement {
             </div>
           ) : notifications.length === 0 ? (
             <div className="py-16 px-4 text-center">
-              <Bell className="w-16 h-16 text-lsc-dark/10 dark:text-lsc-cream/10 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <Bell className="w-16 h-16 text-brand-dark/10 dark:text-brand-cream/10 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-brand-dark dark:text-brand-cream mb-2">
                 {typeFilter !== 'all' || readFilter !== 'all'
                   ? EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.message
                   : EMPTY_STATE_MESSAGES.notifications.noNotifications.message}
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 max-w-sm mx-auto leading-relaxed">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4 max-w-sm mx-auto leading-relaxed">
                 {typeFilter !== 'all' || readFilter !== 'all'
                   ? EMPTY_STATE_MESSAGES.notifications.noNotificationsWithFilters.suggestion
                   : EMPTY_STATE_MESSAGES.notifications.noNotifications.suggestion}
@@ -653,7 +653,7 @@ export default function NotificationsPage(): React.ReactElement {
                 <>
                   {/* Progress indicator */}
                   <div className="flex items-center justify-between mb-6">
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {focusIndex + 1} of {notifications.length}
                     </span>
                     <div className="flex items-center gap-1">
@@ -679,8 +679,8 @@ export default function NotificationsPage(): React.ReactElement {
                         className={clsx(
                           'p-6 rounded-xl border-2 transition-colors',
                           notification.is_read
-                            ? 'border-lsc-border dark:border-earth-500 bg-white dark:bg-earth-800'
-                            : 'border-lsc-orange/30 bg-lsc-orange/5 dark:bg-lsc-orange/10'
+                            ? 'border-brand-border dark:border-earth-500 bg-white dark:bg-earth-800'
+                            : 'border-brand-accent/30 bg-brand-accent/5 dark:bg-brand-accent/10'
                         )}
                       >
                         <div className="flex items-start gap-4 mb-4">
@@ -693,27 +693,27 @@ export default function NotificationsPage(): React.ReactElement {
                                 {label}
                               </span>
                               {!notification.is_read && (
-                                <span className="px-2 py-0.5 rounded text-xs font-medium bg-lsc-orange/20 text-lsc-orange">
+                                <span className="px-2 py-0.5 rounded text-xs font-medium bg-brand-accent/20 text-brand-accent">
                                   Unread
                                 </span>
                               )}
                             </div>
-                            <h3 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream leading-relaxed">
+                            <h3 className="text-xl font-semibold text-brand-dark dark:text-brand-cream leading-relaxed">
                               {notification.title}
                             </h3>
                           </div>
                         </div>
 
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-4 text-base">
+                        <p className="text-brand-dark/70 dark:text-brand-cream/70 leading-relaxed mb-4 text-base">
                           {notification.message}
                         </p>
 
-                        <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-6">
+                        <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-6">
                           {formatDateTime(notification.created_at)}
                         </div>
 
                         {/* Actions - clear labels */}
-                        <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                        <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
                           {(notification.link_url || notification.related_goal_id || notification.related_milestone_id) && (
                             <Button variant="primary"
                               onClick={() => handleNotificationClick(notification)}
@@ -765,14 +765,14 @@ export default function NotificationsPage(): React.ReactElement {
                     >
                       <ChevronLeft className="w-4 h-4" />
                       Previous
-                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">(↑/k)</span>
+                      <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">(↑/k)</span>
                     </Button>
                     <Button variant="secondary"
                       onClick={() => handleFocusNavigation('next')}
                       disabled={focusIndex === notifications.length - 1}
                     >
                       Next
-                      <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">(↓/j)</span>
+                      <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">(↓/j)</span>
                       <ChevronRight className="w-4 h-4" />
                     </Button>
                   </div>
@@ -785,16 +785,16 @@ export default function NotificationsPage(): React.ReactElement {
               {Array.from(groupedNotifications.entries()).map(([dateGroup, groupNotifications]) => (
                 <div key={dateGroup}>
                   {/* Date group header */}
-                  <div className="px-4 sm:px-6 py-3 bg-lsc-cream/50 dark:bg-earth-700/50 border-b border-lsc-border dark:border-earth-700">
-                    <h2 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="px-4 sm:px-6 py-3 bg-brand-cream/50 dark:bg-earth-700/50 border-b border-brand-border dark:border-earth-700">
+                    <h2 className="text-sm font-semibold text-brand-dark/70 dark:text-brand-cream/70">
                       {dateGroup}
-                      <span className="ml-2 font-normal text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="ml-2 font-normal text-brand-dark/70 dark:text-brand-cream/70">
                         ({groupNotifications.length})
                       </span>
                     </h2>
                   </div>
 
-                  <ul role="list" className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <ul role="list" className="divide-y divide-brand-border dark:divide-earth-700">
                     {groupNotifications.map((notification) => {
                       const { icon: Icon, colorClass, bgClass, label } = getNotificationIcon(notification.type)
                       const isProcessing = processingIds.has(notification.id)
@@ -806,7 +806,7 @@ export default function NotificationsPage(): React.ReactElement {
                             'relative transition-colors',
                             notification.is_read
                               ? 'bg-white dark:bg-earth-800'
-                              : 'bg-lsc-cream/30 dark:bg-earth-700/30'
+                              : 'bg-brand-cream/30 dark:bg-earth-700/30'
                           )}
                         >
                           <div className={clsx(
@@ -834,22 +834,22 @@ export default function NotificationsPage(): React.ReactElement {
                                     <div className="flex items-center gap-2 flex-wrap">
                                       <h3
                                         className={clsx(
-                                          'font-medium group-hover:text-lsc-orange transition-colors leading-snug',
+                                          'font-medium group-hover:text-brand-accent transition-colors leading-snug',
                                           viewDensity === 'comfortable' ? 'text-base' : 'text-sm',
                                           notification.is_read
-                                            ? 'text-lsc-dark/80 dark:text-lsc-cream/80'
-                                            : 'text-lsc-dark dark:text-lsc-cream'
+                                            ? 'text-brand-dark/80 dark:text-brand-cream/80'
+                                            : 'text-brand-dark dark:text-brand-cream'
                                         )}
                                       >
                                         {notification.title}
                                       </h3>
                                       {!notification.is_read && (
-                                        <span className="w-2 h-2 rounded-full bg-lsc-orange flex-shrink-0" aria-label="Unread" />
+                                        <span className="w-2 h-2 rounded-full bg-brand-accent flex-shrink-0" aria-label="Unread" />
                                       )}
                                     </div>
                                   </Button>
                                   <p className={clsx(
-                                    'text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 leading-relaxed',
+                                    'text-brand-dark/70 dark:text-brand-cream/70 mt-1 leading-relaxed',
                                     viewDensity === 'comfortable' ? 'text-sm' : 'text-xs'
                                   )}>
                                     {notification.message}
@@ -867,7 +867,7 @@ export default function NotificationsPage(): React.ReactElement {
                                     >
                                       {label}
                                     </span>
-                                    <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                    <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                       {formatDateTime(notification.created_at)}
                                     </span>
                                   </div>
@@ -916,7 +916,7 @@ export default function NotificationsPage(): React.ReactElement {
 
           {/* Pagination */}
           {totalPages > 1 && viewMode === 'list' && (
-            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-800/50">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-t border-brand-border dark:border-earth-700 bg-brand-cream/30 dark:bg-earth-800/50">
               <Button variant="secondary"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1 || loading}
@@ -925,7 +925,7 @@ export default function NotificationsPage(): React.ReactElement {
                 Previous
               </Button>
 
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Page {page} of {totalPages}
               </span>
 
@@ -941,47 +941,47 @@ export default function NotificationsPage(): React.ReactElement {
         </div>
 
         {/* Keyboard Shortcuts Help - collapsible for those who want it */}
-        <details className="mt-6 bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 overflow-hidden">
-          <summary className="px-4 py-3 cursor-pointer text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors list-none flex items-center gap-2">
-            <span className="text-xs bg-lsc-cream dark:bg-earth-700 px-2 py-0.5 rounded font-mono">?</span>
+        <details className="mt-6 bg-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 overflow-hidden">
+          <summary className="px-4 py-3 cursor-pointer text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors list-none flex items-center gap-2">
+            <span className="text-xs bg-brand-cream dark:bg-earth-700 px-2 py-0.5 rounded font-mono">?</span>
             Keyboard shortcuts
           </summary>
-          <div className="px-4 pb-4 pt-2 border-t border-lsc-border dark:border-earth-700">
+          <div className="px-4 pb-4 pt-2 border-t border-brand-border dark:border-earth-700">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div className="space-y-2">
-                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Navigation</h4>
-                <div className="space-y-1 text-lsc-dark/70 dark:text-lsc-cream/70">
+                <h4 className="font-medium text-brand-dark dark:text-brand-cream">Navigation</h4>
+                <div className="space-y-1 text-brand-dark/70 dark:text-brand-cream/70">
                   <div className="flex items-center gap-2">
-                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">↑</kbd>
-                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">k</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs font-mono">↑</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs font-mono">k</kbd>
                     <span>{t('notifications.previousNotificationFocusMode')}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">↓</kbd>
-                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">j</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs font-mono">↓</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs font-mono">j</kbd>
                     <span>{t('notifications.nextNotificationFocusMode')}</span>
                   </div>
                 </div>
               </div>
               <div className="space-y-2">
-                <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">Actions</h4>
-                <div className="space-y-1 text-lsc-dark/70 dark:text-lsc-cream/70">
+                <h4 className="font-medium text-brand-dark dark:text-brand-cream">Actions</h4>
+                <div className="space-y-1 text-brand-dark/70 dark:text-brand-cream/70">
                   <div className="flex items-center gap-2">
-                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">x</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs font-mono">x</kbd>
                     <span>{t('notifications.toggleReadStatusFocusMode')}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">Enter</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs font-mono">Enter</kbd>
                     <span>{t('notifications.viewDetailsFocusMode')}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">r</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs font-mono">r</kbd>
                     <span>Refresh notifications</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">Ctrl</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs font-mono">Ctrl</kbd>
                     <span>+</span>
-                    <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded text-xs font-mono">z</kbd>
+                    <kbd className="px-1.5 py-0.5 bg-brand-cream dark:bg-earth-700 rounded text-xs font-mono">z</kbd>
                     <span>Undo delete</span>
                   </div>
                 </div>
@@ -991,7 +991,7 @@ export default function NotificationsPage(): React.ReactElement {
         </details>
 
         {/* Accessibility note */}
-        <p className="mt-4 text-xs text-center text-lsc-dark/60 dark:text-lsc-cream/70">
+        <p className="mt-4 text-xs text-center text-brand-dark/60 dark:text-brand-cream/70">
           Use Focus mode for a calmer, one-at-a-time view. Your preferences are saved automatically.
         </p>
       </div>

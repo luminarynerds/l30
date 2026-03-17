@@ -114,7 +114,7 @@ interface OnboardingContextType extends OnboardingState {
 
 const OnboardingContext = createContext<OnboardingContextType | null>(null);
 
-const STORAGE_KEY = 'lsc-onboarding-state';
+const STORAGE_KEY = 'l30-onboarding-state';
 
 function getInitialState(): OnboardingState {
   // Try to load from localStorage first

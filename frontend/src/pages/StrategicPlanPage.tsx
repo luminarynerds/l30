@@ -81,7 +81,7 @@ const statusColors: Record<string, string> = {
   on_track: "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300",
   at_risk: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300",
   delayed: "bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300",
-  completed: "bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light",
+  completed: "bg-earth-100 text-brand-accent dark:bg-earth-800 dark:text-brand-accent-light",
 };
 
 const statusLabels: Record<string, string> = {
@@ -206,8 +206,8 @@ export default function StrategicPlanPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="motion-safe:animate-pulse space-y-4">
-          <div className="h-8 bg-lsc-cream dark:bg-lsc-brown rounded w-1/3"></div>
-          <div className="h-64 bg-lsc-cream dark:bg-lsc-brown rounded"></div>
+          <div className="h-8 bg-brand-cream dark:bg-brand-surface rounded w-1/3"></div>
+          <div className="h-64 bg-brand-cream dark:bg-brand-surface rounded"></div>
         </div>
       </div>
     );
@@ -217,11 +217,11 @@ export default function StrategicPlanPage() {
     return (
       <div className="container mx-auto py-8 px-4">
         <div className="text-center py-16">
-          <Target className="h-16 w-16 text-lsc-border mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Strategic Plan</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('strategicPlan.noActiveStrategicPlanHas')}</p>
+          <Target className="h-16 w-16 text-brand-border mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">Strategic Plan</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('strategicPlan.noActiveStrategicPlanHas')}</p>
           {isAdmin && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-4">
               Create a plan at <code>/admin/strategic</code>
             </p>
           )}
@@ -236,11 +236,11 @@ export default function StrategicPlanPage() {
     <div className="container mx-auto py-8 px-4 max-w-6xl">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-          <Target className="h-8 w-8 text-lsc-orange" />
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
+          <Target className="h-8 w-8 text-brand-accent" />
           {plan.title}
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
           {new Date(plan.period_start).getFullYear()} - {new Date(plan.period_end).getFullYear()} Strategic Plan
         </p>
       </div>
@@ -249,36 +249,36 @@ export default function StrategicPlanPage() {
       {(plan.mission || plan.vision) && (
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           {plan.mission && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our Mission</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{plan.mission}</p>
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+              <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">Our Mission</h2>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">{plan.mission}</p>
             </div>
           )}
           {plan.vision && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-              <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Our Vision</h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{plan.vision}</p>
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+              <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">Our Vision</h2>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">{plan.vision}</p>
             </div>
           )}
         </div>
       )}
 
       {/* Progress Overview */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 mb-8">
-        <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6 mb-8">
+        <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
           <BarChart3 className="h-5 w-5" />
           Overall Progress
         </h2>
 
         {/* Progress Bar */}
         <div className="mb-6">
-          <div className="flex justify-between text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+          <div className="flex justify-between text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">
             <span>{progress.overall}% Complete</span>
             <span>{progress.completed} of {progress.total_goals} goals completed</span>
           </div>
-          <div className="h-4 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+          <div className="h-4 bg-brand-cream dark:bg-brand-surface rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-lsc-orange to-amber-600 transition-all duration-500"
+              className="h-full bg-gradient-to-r from-brand-accent to-amber-600 transition-all duration-500"
               style={{ width: `${progress.overall}%` }}
             />
           </div>
@@ -291,8 +291,8 @@ export default function StrategicPlanPage() {
             <p className="text-sm text-green-600 dark:text-green-400">On Track</p>
           </div>
           <div className="bg-earth-50 dark:bg-earth-800/20 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{progress.completed}</p>
-            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">Completed</p>
+            <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">{progress.completed}</p>
+            <p className="text-sm text-brand-accent dark:text-brand-accent-light">Completed</p>
           </div>
           <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">{progress.at_risk}</p>
@@ -310,22 +310,22 @@ export default function StrategicPlanPage() {
       </div>
 
       {/* Goals List */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow">
-        <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex justify-between items-center">
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Strategic Goals</h2>
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow">
+        <div className="px-6 py-4 border-b border-brand-border dark:border-earth-700 flex justify-between items-center">
+          <h2 className="font-semibold text-brand-dark dark:text-brand-cream">Strategic Goals</h2>
           {isStaff && (
             <button
               onClick={() => setShowNewGoal(true)}
-              className="flex items-center gap-2 px-3 py-1.5 bg-lsc-orange text-white rounded-xl text-sm hover:bg-lsc-orange"
+              className="flex items-center gap-2 px-3 py-1.5 bg-brand-accent text-white rounded-xl text-sm hover:bg-brand-accent"
             >
               <Plus className="h-4 w-4" /> Add Goal
             </button>
           )}
         </div>
 
-        <div className="divide-y divide-lsc-border dark:divide-earth-700">
+        <div className="divide-y divide-brand-border dark:divide-earth-700">
           {plan.goals.length === 0 ? (
-            <div className="p-8 text-center text-lsc-dark/70 dark:text-lsc-cream/70">{t('strategicPlan.noGoalsDefinedYet')}</div>
+            <div className="p-8 text-center text-brand-dark/70 dark:text-brand-cream/70">{t('strategicPlan.noGoalsDefinedYet')}</div>
           ) : (
             plan.goals
               .sort((a, b) => a.priority - b.priority)
@@ -338,49 +338,49 @@ export default function StrategicPlanPage() {
                   >
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">{goal.title}</h3>
+                        <h3 className="font-medium text-brand-dark dark:text-brand-cream">{goal.title}</h3>
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${statusColors[goal.status]}`}>
                           {statusLabels[goal.status]}
                         </span>
                         {goal.category && (
-                          <span className="px-2 py-0.5 rounded bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 text-xs">
+                          <span className="px-2 py-0.5 rounded bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/80 text-xs">
                             {goal.category}
                           </span>
                         )}
                       </div>
                       {/* Progress bar */}
                       <div className="flex items-center gap-3">
-                        <div className="flex-1 h-2 bg-lsc-cream dark:bg-lsc-brown rounded-full overflow-hidden">
+                        <div className="flex-1 h-2 bg-brand-cream dark:bg-brand-surface rounded-full overflow-hidden">
                           <div
-                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-earth-500" : goal.progress >= 50 ? "bg-green-500" : "bg-lsc-orange/30"}`}
+                            className={`h-full transition-all ${goal.progress >= 100 ? "bg-earth-500" : goal.progress >= 50 ? "bg-green-500" : "bg-brand-accent/30"}`}
                             style={{ width: `${goal.progress}%` }}
                           />
                         </div>
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 w-12">{goal.progress}%</span>
+                        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80 w-12">{goal.progress}%</span>
                       </div>
                     </div>
                     {expandedGoals.includes(goal.id) ? (
-                      <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                      <ChevronUp className="h-5 w-5 text-brand-dark/70 dark:text-brand-cream/70" />
                     ) : (
-                      <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                      <ChevronDown className="h-5 w-5 text-brand-dark/70 dark:text-brand-cream/70" />
                     )}
                   </div>
 
                   {/* Expanded Details */}
                   {expandedGoals.includes(goal.id) && (
-                    <div className="mt-4 pl-4 border-l-2 border-lsc-border dark:border-earth-700 space-y-4">
+                    <div className="mt-4 pl-4 border-l-2 border-brand-border dark:border-earth-700 space-y-4">
                       {goal.description && (
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">{goal.description}</p>
+                        <p className="text-brand-dark/70 dark:text-brand-cream/80 text-sm">{goal.description}</p>
                       )}
 
                       <div className="flex flex-wrap gap-4 text-sm">
                         {goal.owner && (
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <span className="text-brand-dark/70 dark:text-brand-cream/70">
                             <strong>Owner:</strong> {goal.owner}
                           </span>
                         )}
                         {goal.target_date && (
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <span className="text-brand-dark/70 dark:text-brand-cream/70">
                             <strong>Target:</strong> {new Date(goal.target_date).toLocaleDateString()}
                           </span>
                         )}
@@ -389,19 +389,19 @@ export default function StrategicPlanPage() {
                       {/* Metrics */}
                       {goal.metrics && goal.metrics.length > 0 && (
                         <div>
-                          <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">Key Metrics</h4>
+                          <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">Key Metrics</h4>
                           <div className="grid md:grid-cols-2 gap-2">
                             {goal.metrics.map((metric, i) => (
-                              <div key={i} className="bg-lsc-cream dark:bg-lsc-brown rounded p-2 text-sm">
+                              <div key={i} className="bg-brand-cream dark:bg-brand-surface rounded p-2 text-sm">
                                 <div className="flex justify-between">
-                                  <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{metric.name}</span>
-                                  <span className="text-lsc-dark dark:text-earth-100">
+                                  <span className="text-brand-dark/70 dark:text-brand-cream/80">{metric.name}</span>
+                                  <span className="text-brand-dark dark:text-earth-100">
                                     {metric.current} / {metric.target} {metric.unit}
                                   </span>
                                 </div>
-                                <div className="h-1.5 bg-lsc-cream dark:bg-lsc-brown rounded-full mt-1">
+                                <div className="h-1.5 bg-brand-cream dark:bg-brand-surface rounded-full mt-1">
                                   <div
-                                    className="h-full bg-lsc-orange/30 rounded-full"
+                                    className="h-full bg-brand-accent/30 rounded-full"
                                     style={{ width: `${Math.min(100, (metric.current / metric.target) * 100)}%` }}
                                   />
                                 </div>
@@ -414,13 +414,13 @@ export default function StrategicPlanPage() {
                       {/* Recent Updates */}
                       {goal.updates && goal.updates.length > 0 && (
                         <div>
-                          <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">Recent Updates</h4>
+                          <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">Recent Updates</h4>
                           <div className="space-y-2">
                             {goal.updates.slice(-3).reverse().map((update, i) => (
-                              <div key={i} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 flex items-start gap-2">
+                              <div key={i} className="text-sm text-brand-dark/70 dark:text-brand-cream/80 flex items-start gap-2">
                                 <Clock className="h-4 w-4 mt-0.5 shrink-0" />
                                 <div>
-                                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{new Date(update.date).toLocaleDateString()}</span>
+                                  <span className="text-brand-dark/70 dark:text-brand-cream/70">{new Date(update.date).toLocaleDateString()}</span>
                                   {" - "}{update.progress}%
                                   {update.note && <span> - {update.note}</span>}
                                 </div>
@@ -442,7 +442,7 @@ export default function StrategicPlanPage() {
                           <select
                             value={goal.status}
                             onChange={(e) => { e.stopPropagation(); updateGoalStatus(goal.id, e.target.value); }}
-                            className="px-2 py-1.5 border border-lsc-border dark:border-earth-700 rounded text-sm bg-lsc-white dark:bg-lsc-brown"
+                            className="px-2 py-1.5 border border-brand-border dark:border-earth-700 rounded text-sm bg-brand-white dark:bg-brand-surface"
                             onClick={(e) => e.stopPropagation()}
                           >
                             {Object.entries(statusLabels).map(([value, label]) => (
@@ -469,13 +469,13 @@ export default function StrategicPlanPage() {
 
       {/* Values */}
       {plan.values && plan.values.length > 0 && (
-        <div className="mt-8 bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
-          <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Our Core Values</h2>
+        <div className="mt-8 bg-brand-white dark:bg-earth-800 rounded-xl shadow p-6">
+          <h2 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Our Core Values</h2>
           <div className="flex flex-wrap gap-3">
             {plan.values.map((value, i) => (
               <span
                 key={i}
-                className="px-4 py-2 bg-lsc-cream dark:bg-lsc-dark/20 text-lsc-dark dark:text-lsc-orange-light/50 rounded-full"
+                className="px-4 py-2 bg-brand-cream dark:bg-brand-dark/20 text-brand-dark dark:text-brand-accent-light/50 rounded-full"
               >
                 {value}
               </span>
@@ -487,11 +487,11 @@ export default function StrategicPlanPage() {
       {/* Progress Update Modal */}
       {showProgressModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 w-full max-w-md">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Update Progress</h3>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg p-6 w-full max-w-md">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">Update Progress</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Progress (%)</label>
+                <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Progress (%)</label>
                 <input
                   type="range"
                   min="0"
@@ -500,17 +500,17 @@ export default function StrategicPlanPage() {
                   onChange={(e) => setProgressUpdate({ ...progressUpdate, progress: parseInt(e.target.value) })}
                   className="w-full"
                 />
-                <div className="text-center font-semibold text-lsc-dark dark:text-lsc-cream">
+                <div className="text-center font-semibold text-brand-dark dark:text-brand-cream">
                   {progressUpdate.progress}%
                 </div>
               </div>
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Note (optional)</label>
+                <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Note (optional)</label>
                 <textarea
                   value={progressUpdate.note}
                   onChange={(e) => setProgressUpdate({ ...progressUpdate, note: e.target.value })}
                   rows={3}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface"
                   placeholder="What was accomplished?"
                 />
               </div>
@@ -518,13 +518,13 @@ export default function StrategicPlanPage() {
             <div className="flex justify-end gap-2 mt-6">
               <button
                 onClick={() => setShowProgressModal(false)}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-xl"
               >
                 Cancel
               </button>
               <button
                 onClick={submitProgressUpdate}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange"
+                className="px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent"
               >
                 Save Update
               </button>
@@ -536,45 +536,45 @@ export default function StrategicPlanPage() {
       {/* New Goal Modal */}
       {showNewGoal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg p-6 w-full max-w-lg">
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Add Strategic Goal</h3>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg p-6 w-full max-w-lg">
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">Add Strategic Goal</h3>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Title *</label>
+                <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Title *</label>
                 <input
                   type="text"
                   value={newGoal.title}
                   onChange={(e) => setNewGoal({ ...newGoal, title: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface"
                   placeholder="e.g., Increase youth program attendance"
                 />
               </div>
               <div>
-                <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Description</label>
+                <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Description</label>
                 <textarea
                   value={newGoal.description}
                   onChange={(e) => setNewGoal({ ...newGoal, description: e.target.value })}
                   rows={2}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Category</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Category</label>
                   <input
                     type="text"
                     value={newGoal.category}
                     onChange={(e) => setNewGoal({ ...newGoal, category: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface"
                     placeholder="e.g., Community"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Priority</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Priority</label>
                   <select
                     value={newGoal.priority}
                     onChange={(e) => setNewGoal({ ...newGoal, priority: parseInt(e.target.value) })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface"
                   >
                     <option value={1}>1 - Highest</option>
                     <option value={2}>2 - High</option>
@@ -586,21 +586,21 @@ export default function StrategicPlanPage() {
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Target Date</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Target Date</label>
                   <input
                     type="date"
                     value={newGoal.target_date}
                     onChange={(e) => setNewGoal({ ...newGoal, target_date: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">Owner</label>
+                  <label className="block text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">Owner</label>
                   <input
                     type="text"
                     value={newGoal.owner}
                     onChange={(e) => setNewGoal({ ...newGoal, owner: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-brand-white dark:bg-brand-surface"
                     placeholder="Who's responsible?"
                   />
                 </div>
@@ -609,14 +609,14 @@ export default function StrategicPlanPage() {
             <div className="flex justify-end gap-2 mt-6">
               <button
                 onClick={() => setShowNewGoal(false)}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-xl"
               >
                 Cancel
               </button>
               <button
                 onClick={createGoal}
                 disabled={!newGoal.title}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange disabled:opacity-50"
+                className="px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent disabled:opacity-50"
               >
                 Create Goal
               </button>

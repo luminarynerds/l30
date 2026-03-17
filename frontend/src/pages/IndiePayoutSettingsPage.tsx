@@ -114,8 +114,8 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="text-center py-12">
           <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Not Authenticated</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('indiePayoutSettings.pleaseLogInToManage')}</p>
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">Not Authenticated</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('indiePayoutSettings.pleaseLogInToManage')}</p>
         </div>
       </div>
     )
@@ -126,12 +126,12 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
   const isLoading = settingsQuery.isLoading || stripeQuery.isLoading
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
+    <div className="min-h-screen bg-brand-cream dark:bg-earth-900">
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Back Link */}
         <Link
           to="/indie/earnings"
-          className="inline-flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange transition-colors mb-6"
+          className="inline-flex items-center gap-1 text-sm text-brand-dark/60 dark:text-brand-cream/60 hover:text-brand-accent transition-colors mb-6"
         >
           <ChevronLeft className="w-4 h-4" />
           Back to Earnings
@@ -139,11 +139,11 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
 
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-3">
-            <Settings className="w-8 h-8 text-lsc-orange" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-3">
+            <Settings className="w-8 h-8 text-brand-accent" />
             Payout Settings
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             Configure how and when you receive your earnings
           </p>
         </div>
@@ -165,7 +165,7 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : (
           <div className="space-y-6">
@@ -174,10 +174,10 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
               <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-5 flex items-start gap-4">
                 <Building2 className="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-1">
                     Payments handled by {sponsorQuery.data.sponsor_name || 'our fiscal sponsor'}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                     Your royalties are processed through{' '}
                     <strong>{sponsorQuery.data.sponsor_name || 'our fiscal sponsor'}</strong>,
                     a 501(c)(3) nonprofit. They handle payment processing, tax reporting (1099s),
@@ -186,7 +186,7 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
                       <> Questions? Contact{' '}
                         <a
                           href={`mailto:${sponsorQuery.data.contact_email}`}
-                          className="text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                          className="text-brand-accent dark:text-brand-accent-light hover:underline"
                         >
                           {sponsorQuery.data.contact_email}
                         </a>.
@@ -198,12 +198,12 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
             )}
 
             {/* Stripe Connect Section */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1 flex items-center gap-2">
-                <CreditCard className="w-5 h-5 text-lsc-orange" />
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6">
+              <h2 className="text-lg font-bold text-brand-dark dark:text-brand-cream mb-1 flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-brand-accent" />
                 Payment Method
               </h2>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-4">
                 {sponsorQuery.data?.mode === 'library'
                   ? 'Connect your Stripe account to receive payouts directly to your bank'
                   : `Connect your Stripe account to receive payouts from ${sponsorQuery.data?.sponsor_name || 'our fiscal sponsor'}`
@@ -225,20 +225,20 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
                   </div>
 
                   <div className="grid grid-cols-3 gap-3 text-sm">
-                    <div className="p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg text-center">
-                      <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Charges</p>
+                    <div className="p-3 bg-brand-cream dark:bg-earth-700 rounded-lg text-center">
+                      <p className="text-brand-dark/60 dark:text-brand-cream/60">Charges</p>
                       <p className={clsx('font-semibold mt-1', stripe.charges_enabled ? 'text-green-600' : 'text-amber-600')}>
                         {stripe.charges_enabled ? 'Enabled' : 'Pending'}
                       </p>
                     </div>
-                    <div className="p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg text-center">
-                      <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Payouts</p>
+                    <div className="p-3 bg-brand-cream dark:bg-earth-700 rounded-lg text-center">
+                      <p className="text-brand-dark/60 dark:text-brand-cream/60">Payouts</p>
                       <p className={clsx('font-semibold mt-1', stripe.payouts_enabled ? 'text-green-600' : 'text-amber-600')}>
                         {stripe.payouts_enabled ? 'Enabled' : 'Pending'}
                       </p>
                     </div>
-                    <div className="p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg text-center">
-                      <p className="text-lsc-dark/60 dark:text-lsc-cream/60">Details</p>
+                    <div className="p-3 bg-brand-cream dark:bg-earth-700 rounded-lg text-center">
+                      <p className="text-brand-dark/60 dark:text-brand-cream/60">Details</p>
                       <p className={clsx('font-semibold mt-1', stripe.details_submitted ? 'text-green-600' : 'text-amber-600')}>
                         {stripe.details_submitted ? 'Complete' : 'Incomplete'}
                       </p>
@@ -261,7 +261,7 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
                         </button>
                         <button
                           onClick={() => setConfirmDisconnect(false)}
-                          className="px-4 py-2 bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg text-sm hover:bg-lsc-border"
+                          className="px-4 py-2 bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-lg text-sm hover:bg-brand-border"
                         >
                           Cancel
                         </button>
@@ -295,12 +295,12 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
 
             {/* Payout Frequency Section */}
             {settings && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1 flex items-center gap-2">
-                  <DollarSign className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-bold text-brand-dark dark:text-brand-cream mb-1 flex items-center gap-2">
+                  <DollarSign className="w-5 h-5 text-brand-accent" />
                   Payout Schedule
                 </h2>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-4">
                   Choose how often you want to receive payouts
                 </p>
 
@@ -316,14 +316,14 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
                         className={clsx(
                           'p-4 rounded-lg border-2 text-left transition-all',
                           isSelected
-                            ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                            : 'border-lsc-border dark:border-earth-700 hover:border-lsc-orange/50'
+                            ? 'border-brand-accent bg-brand-accent/5 dark:bg-brand-accent/10'
+                            : 'border-brand-border dark:border-earth-700 hover:border-brand-accent/50'
                         )}
                       >
-                        <p className={clsx('font-semibold', isSelected ? 'text-lsc-orange' : 'text-lsc-dark dark:text-lsc-cream')}>
+                        <p className={clsx('font-semibold', isSelected ? 'text-brand-accent' : 'text-brand-dark dark:text-brand-cream')}>
                           {info.label}
                         </p>
-                        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{info.description}</p>
+                        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1">{info.description}</p>
                       </button>
                     )
                   })}
@@ -331,12 +331,12 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
 
                 {/* Minimum Payout Amount */}
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Minimum Payout Amount
                   </label>
                   <div className="flex items-center gap-3">
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/40 dark:text-lsc-cream/40">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-dark/40 dark:text-brand-cream/40">$</span>
                       <input
                         type="number"
                         min="1"
@@ -348,10 +348,10 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
                             handleSettingChange({ minimum_payout_amount: value })
                           }
                         }}
-                        className="pl-7 pr-4 py-2 w-32 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:border-lsc-orange focus:outline-none"
+                        className="pl-7 pr-4 py-2 w-32 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:border-brand-accent focus:outline-none"
                       />
                     </div>
-                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                    <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">
                       Payouts are held until your balance reaches this amount
                     </p>
                   </div>
@@ -361,12 +361,12 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
 
             {/* Notification Preferences */}
             {settings && (
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-                <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1 flex items-center gap-2">
-                  <Bell className="w-5 h-5 text-lsc-orange" />
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6">
+                <h2 className="text-lg font-bold text-brand-dark dark:text-brand-cream mb-1 flex items-center gap-2">
+                  <Bell className="w-5 h-5 text-brand-accent" />
                   Notifications
                 </h2>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-4">
                   Choose what email notifications you receive
                 </p>
 
@@ -382,17 +382,17 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
                         checked={settings[key]}
                         onChange={(e) => handleSettingChange({ [key]: e.target.checked })}
                         disabled={saving}
-                        className="mt-1 w-4 h-4 rounded border-lsc-border text-lsc-orange focus:ring-lsc-orange"
+                        className="mt-1 w-4 h-4 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
                       />
                       <div>
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">{label}</p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{description}</p>
+                        <p className="font-medium text-brand-dark dark:text-brand-cream">{label}</p>
+                        <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">{description}</p>
                       </div>
                     </label>
                   ))}
 
-                  <div className="pt-3 border-t border-lsc-border dark:border-earth-700">
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <div className="pt-3 border-t border-brand-border dark:border-earth-700">
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                       Notification Email
                     </label>
                     <input
@@ -404,7 +404,7 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
                           handleSettingChange({ notification_email: value })
                         }
                       }}
-                      className="px-4 py-2 w-full max-w-sm border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:border-lsc-orange focus:outline-none"
+                      className="px-4 py-2 w-full max-w-sm border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:border-brand-accent focus:outline-none"
                     />
                   </div>
                 </div>
@@ -412,9 +412,9 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
             )}
 
             {/* Tax Compliance Link */}
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-              <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-1">Tax Information</h2>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6">
+              <h2 className="text-lg font-bold text-brand-dark dark:text-brand-cream mb-1">Tax Information</h2>
+              <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60 mb-4">
                 {sponsorQuery.data?.mode === 'library'
                   ? 'Manage your tax ID, W-9 form, and view your 1099-NEC status'
                   : `Tax reporting (1099-NEC) is handled by ${sponsorQuery.data?.sponsor_name || 'our fiscal sponsor'}. You may still need to provide a W-9.`
@@ -422,7 +422,7 @@ export default function IndiePayoutSettingsPage(): React.ReactElement {
               </p>
               <Link
                 to="/indie/tax"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg text-sm hover:bg-brand-accent/90 transition-colors"
               >
                 Manage Tax Information
                 <ChevronLeft className="w-4 h-4 rotate-180" />

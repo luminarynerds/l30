@@ -43,9 +43,9 @@ export function getColor(colors: readonly string[], index: number): string {
 // Light mode colors
 const LIGHT_COLORS: ChartColorPalette = {
   primary: [
-    '#7C6545', // lsc-orange
-    '#3A3835', // lsc-brown
-    '#2D2D2A', // lsc-dark
+    '#7C6545', // brand-accent
+    '#3A3835', // brand-surface
+    '#2D2D2A', // brand-dark
     '#6E8A80', // muted teal
     '#A88B50', // amber-600
     '#C97B5A', // kids default

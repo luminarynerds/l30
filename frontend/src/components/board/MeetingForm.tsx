@@ -124,7 +124,7 @@ export default function MeetingForm({
           <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
             <h2
               id={dialogTitleId}
-              className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="text-2xl font-bold text-brand-dark dark:text-brand-cream"
             >
               {meeting ? 'Edit Meeting' : 'Schedule Meeting'}
             </h2>
@@ -132,10 +132,10 @@ export default function MeetingForm({
               ref={closeButtonRef}
               onClick={onCancel}
               disabled={isLoading}
-              className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-accent"
               aria-label="Close meeting form"
             >
-              <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
+              <X className="w-6 h-6 text-brand-dark dark:text-brand-cream" aria-hidden="true" />
             </button>
           </div>
 
@@ -143,7 +143,7 @@ export default function MeetingForm({
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Title */}
           <div>
-            <label htmlFor="meeting-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label htmlFor="meeting-title" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Meeting Title <span className="text-red-600" aria-label="required">*</span>
             </label>
             <input
@@ -161,7 +161,7 @@ export default function MeetingForm({
                 errors.title
                   ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                   : 'border-earth-200 dark:border-earth-700'
-              } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+              } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50`}
               placeholder="Board Meeting - January 2026"
             />
             {errors.title && (
@@ -171,7 +171,7 @@ export default function MeetingForm({
 
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Description
             </label>
             <textarea
@@ -180,7 +180,7 @@ export default function MeetingForm({
               onChange={handleChange}
               disabled={isLoading}
               rows={3}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
               placeholder={t('components.board.meetingForm.briefDescriptionOfTheMeeting')}
             />
           </div>
@@ -188,7 +188,7 @@ export default function MeetingForm({
           {/* Date and Time */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="meeting-scheduled-date" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="meeting-scheduled-date" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Date <span className="text-red-600" aria-label="required">*</span>
               </label>
               <input
@@ -206,7 +206,7 @@ export default function MeetingForm({
                   errors.scheduled_date
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                     : 'border-earth-200 dark:border-earth-700'
-                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50`}
               />
               <p id="meeting-date-hint" className="sr-only">{t('components.board.meetingForm.selectADateForThe')}</p>
               {errors.scheduled_date && (
@@ -217,7 +217,7 @@ export default function MeetingForm({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Start Time *
               </label>
               <input
@@ -230,7 +230,7 @@ export default function MeetingForm({
                   errors.start_time
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                     : 'border-earth-200 dark:border-earth-700'
-                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50`}
               />
               {errors.start_time && (
                 <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.start_time}</p>
@@ -238,7 +238,7 @@ export default function MeetingForm({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 End Time
               </label>
               <input
@@ -251,7 +251,7 @@ export default function MeetingForm({
                   errors.end_time
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                     : 'border-earth-200 dark:border-earth-700'
-                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50`}
               />
               {errors.end_time && (
                 <p className="text-sm text-red-600 dark:text-red-400 mt-1">{errors.end_time}</p>
@@ -261,7 +261,7 @@ export default function MeetingForm({
 
           {/* Location */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Location
             </label>
             <input
@@ -270,14 +270,14 @@ export default function MeetingForm({
               value={formData.location}
               onChange={handleChange}
               disabled={isLoading}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
               placeholder={t('components.board.meetingForm.conferenceRoomVirtualMeetingLink')}
             />
           </div>
 
           {/* Agenda */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Agenda
             </label>
             <textarea
@@ -286,7 +286,7 @@ export default function MeetingForm({
               onChange={handleChange}
               disabled={isLoading}
               rows={3}
-              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+              className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
               placeholder="1. Opening remarks&#10;2. Approval of minutes&#10;3. Reports..."
             />
           </div>
@@ -294,7 +294,7 @@ export default function MeetingForm({
           {/* Status */}
           {meeting && (
             <div>
-              <label htmlFor="meeting-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="meeting-status" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Status
               </label>
               <select
@@ -303,7 +303,7 @@ export default function MeetingForm({
                 value={formData.status}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
               >
                 <option value="SCHEDULED">Scheduled</option>
                 <option value="IN_PROGRESS">In Progress</option>
@@ -319,14 +319,14 @@ export default function MeetingForm({
               type="button"
               onClick={onCancel}
               disabled={isLoading}
-              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+              className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isLoading}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
             >
               {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
               {meeting ? 'Update Meeting' : 'Schedule Meeting'}

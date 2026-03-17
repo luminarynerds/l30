@@ -20,12 +20,12 @@ export function CatalogPageWithModal() {
   const [showModal, setShowModal] = useState(false)
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-earth-800">
+    <div className="min-h-screen bg-brand-cream dark:bg-earth-800">
       {/* Header */}
-      <header className="bg-white dark:bg-earth-800 shadow-sm border-b border-lsc-border">
+      <header className="bg-white dark:bg-earth-800 shadow-sm border-b border-brand-border">
         <div className="max-w-7xl mx-auto px-6 py-8">
-          <h1 className="text-4xl font-bold font-serif text-lsc-dark dark:text-lsc-cream">Library Catalog</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+          <h1 className="text-4xl font-bold font-serif text-brand-dark dark:text-brand-cream">Library Catalog</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-2">
             Search our collection of books, audiobooks, and digital resources
           </p>
         </div>
@@ -67,7 +67,7 @@ export function CatalogPageWithNavigation() {
   return (
     <div className="min-h-screen bg-white dark:bg-earth-800">
       <div className="max-w-7xl mx-auto px-6 py-12">
-        <h1 className="text-3xl font-bold font-serif text-lsc-dark dark:text-lsc-cream mb-8">Browse Catalog</h1>
+        <h1 className="text-3xl font-bold font-serif text-brand-dark dark:text-brand-cream mb-8">Browse Catalog</h1>
         <CatalogSearchWidget
           onSelectItem={(item) => {
             navigate(`/catalog/${item.id}`, { state: { from: 'search' } })
@@ -86,7 +86,7 @@ export function CatalogPageWithNavigation() {
 export function ChildrensBooksSearch() {
   return (
     <div className="p-6 bg-white dark:bg-earth-800">
-      <h2 className="text-2xl font-bold font-serif text-lsc-dark dark:text-lsc-cream mb-6">Children's Books</h2>
+      <h2 className="text-2xl font-bold font-serif text-brand-dark dark:text-brand-cream mb-6">Children's Books</h2>
       <CatalogSearchWidget
         initialQuery="children"
         onSelectItem={(item) => {
@@ -107,7 +107,7 @@ export function FictionSearch() {
 
   return (
     <div className="p-6 bg-white dark:bg-earth-800">
-      <h2 className="text-2xl font-bold font-serif text-lsc-dark dark:text-lsc-cream mb-6">Fiction Books</h2>
+      <h2 className="text-2xl font-bold font-serif text-brand-dark dark:text-brand-cream mb-6">Fiction Books</h2>
       <CatalogSearchWidget
         showFilters={true}
         showAdvancedFilters={false}
@@ -132,11 +132,11 @@ export function SearchResultsPage({ query }: { query: string }) {
       <div className="max-w-7xl mx-auto px-6 py-8">
         {/* Search Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold font-serif text-lsc-dark dark:text-lsc-cream">
-            Search Results for: <span className="text-lsc-orange">"{query}"</span>
+          <h1 className="text-3xl font-bold font-serif text-brand-dark dark:text-brand-cream">
+            Search Results for: <span className="text-brand-accent">"{query}"</span>
           </h1>
           {resultCount > 0 && (
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+            <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-2">
               Found {resultCount} result{resultCount !== 1 ? 's' : ''}
             </p>
           )}
@@ -176,11 +176,11 @@ export function ItemDetailModal({
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
         {/* Header */}
-        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-border p-6 flex items-center justify-between">
-          <h2 className="text-2xl font-bold font-serif text-lsc-dark dark:text-lsc-cream">Item Details</h2>
+        <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-brand-border p-6 flex items-center justify-between">
+          <h2 className="text-2xl font-bold font-serif text-brand-dark dark:text-brand-cream">Item Details</h2>
           <button
             onClick={onClose}
-            className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark text-3xl font-bold leading-none"
+            className="text-brand-dark/50 dark:text-brand-cream/50 hover:text-brand-dark text-3xl font-bold leading-none"
             aria-label="Close modal"
           >
             &times;
@@ -191,8 +191,8 @@ export function ItemDetailModal({
         <div className="p-6 space-y-6">
           {/* Title and Author */}
           <div>
-            <h3 className="text-3xl font-bold font-serif text-lsc-dark dark:text-lsc-cream mb-2">{item.title}</h3>
-            <p className="text-xl text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">{item.author || 'Unknown Author'}</p>
+            <h3 className="text-3xl font-bold font-serif text-brand-dark dark:text-brand-cream mb-2">{item.title}</h3>
+            <p className="text-xl text-brand-dark/70 dark:text-brand-cream/70 mb-4">{item.author || 'Unknown Author'}</p>
           </div>
 
           {/* Cover and Info Grid */}
@@ -207,7 +207,7 @@ export function ItemDetailModal({
                   loading="lazy"
                 />
               ) : (
-                <div className="w-full aspect-[3/4] bg-lsc-cream dark:bg-earth-800 rounded-lg flex items-center justify-center text-lsc-dark/30 dark:text-lsc-cream/30">
+                <div className="w-full aspect-[3/4] bg-brand-cream dark:bg-earth-800 rounded-lg flex items-center justify-center text-brand-dark/30 dark:text-brand-cream/30">
                   No cover image
                 </div>
               )}
@@ -219,22 +219,22 @@ export function ItemDetailModal({
               <div className="grid grid-cols-2 gap-4">
                 {item.publication_year && (
                   <div>
-                    <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase">Published</p>
-                    <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{item.publication_year}</p>
+                    <p className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/60 uppercase">Published</p>
+                    <p className="text-lg font-bold text-brand-dark dark:text-brand-cream">{item.publication_year}</p>
                   </div>
                 )}
 
                 {item.isbn && (
                   <div>
-                    <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase">ISBN</p>
-                    <p className="text-sm font-mono text-lsc-dark dark:text-lsc-cream">{item.isbn}</p>
+                    <p className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/60 uppercase">ISBN</p>
+                    <p className="text-sm font-mono text-brand-dark dark:text-brand-cream">{item.isbn}</p>
                   </div>
                 )}
 
                 {item.publisher && (
                   <div className="col-span-2">
-                    <p className="text-xs font-semibold text-lsc-dark/60 dark:text-lsc-cream/60 uppercase">Publisher</p>
-                    <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{item.publisher}</p>
+                    <p className="text-xs font-semibold text-brand-dark/60 dark:text-brand-cream/60 uppercase">Publisher</p>
+                    <p className="text-lg font-bold text-brand-dark dark:text-brand-cream">{item.publisher}</p>
                   </div>
                 )}
               </div>
@@ -242,7 +242,7 @@ export function ItemDetailModal({
               {/* Category Badge */}
               {item.category && (
                 <div>
-                  <span className="inline-block px-4 py-2 bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium">
+                  <span className="inline-block px-4 py-2 bg-brand-cream dark:bg-earth-800 text-brand-dark dark:text-brand-cream rounded-full text-sm font-medium">
                     {item.category}
                   </span>
                 </div>
@@ -250,14 +250,14 @@ export function ItemDetailModal({
 
               {/* Language */}
               {item.language && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   Language: <span className="font-medium">{item.language}</span>
                 </p>
               )}
 
               {/* Pages */}
               {item.pages && (
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   Pages: <span className="font-medium">{item.pages}</span>
                 </p>
               )}
@@ -267,17 +267,17 @@ export function ItemDetailModal({
           {/* Description */}
           {item.description && (
             <div>
-              <h4 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3">Description</h4>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed line-clamp-4">{item.description}</p>
+              <h4 className="font-bold text-brand-dark dark:text-brand-cream mb-3">Description</h4>
+              <p className="text-brand-dark/70 dark:text-brand-cream/70 leading-relaxed line-clamp-4">{item.description}</p>
             </div>
           )}
 
           {/* Actions */}
-          <div className="flex gap-3 pt-6 border-t border-lsc-border">
+          <div className="flex gap-3 pt-6 border-t border-brand-border">
             {onViewFull && (
               <button
                 onClick={onViewFull}
-                className="flex-1 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/80 transition-colors font-bold"
+                className="flex-1 px-6 py-3 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/80 transition-colors font-bold"
               >
                 View Full Details
               </button>
@@ -286,7 +286,7 @@ export function ItemDetailModal({
             {onAddToCart && (
               <button
                 onClick={onAddToCart}
-                className="flex-1 px-6 py-3 bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border-2 border-lsc-orange rounded-lg hover:bg-lsc-orange hover:text-white transition-colors font-bold"
+                className="flex-1 px-6 py-3 bg-brand-cream dark:bg-earth-800 text-brand-dark dark:text-brand-cream border-2 border-brand-accent rounded-lg hover:bg-brand-accent hover:text-white transition-colors font-bold"
               >
                 Add to Cart
               </button>
@@ -294,7 +294,7 @@ export function ItemDetailModal({
 
             <button
               onClick={onClose}
-              className="px-6 py-3 bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border transition-colors font-bold"
+              className="px-6 py-3 bg-brand-cream dark:bg-earth-800 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-border transition-colors font-bold"
             >
               Close
             </button>
@@ -312,8 +312,8 @@ export function ItemDetailModal({
  */
 export function SearchDashboardWidget() {
   return (
-    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 border border-lsc-border">
-      <h3 className="text-lg font-bold font-serif text-lsc-dark dark:text-lsc-cream mb-4">Quick Search</h3>
+    <div className="bg-white dark:bg-earth-800 rounded-lg shadow p-6 border border-brand-border">
+      <h3 className="text-lg font-bold font-serif text-brand-dark dark:text-brand-cream mb-4">Quick Search</h3>
       <CatalogSearchWidget
         showFilters={false}
         showAdvancedFilters={false}
@@ -354,8 +354,8 @@ export function SearchWithRecommendations() {
 
       {/* Recommendations Sidebar */}
       {selectedItem && (
-        <aside className="bg-white dark:bg-earth-800 rounded-lg p-6 border border-lsc-border shadow h-fit">
-          <h3 className="text-lg font-bold font-serif text-lsc-dark dark:text-lsc-cream mb-4">
+        <aside className="bg-white dark:bg-earth-800 rounded-lg p-6 border border-brand-border shadow h-fit">
+          <h3 className="text-lg font-bold font-serif text-brand-dark dark:text-brand-cream mb-4">
             Related to: {selectedItem.title}
           </h3>
 
@@ -365,15 +365,15 @@ export function SearchWithRecommendations() {
                 <button
                   key={item.id}
                   onClick={() => handleSelectItem(item)}
-                  className="w-full text-left p-3 rounded-lg hover:bg-lsc-cream dark:bg-earth-800 transition-colors border border-transparent hover:border-lsc-orange"
+                  className="w-full text-left p-3 rounded-lg hover:bg-brand-cream dark:bg-earth-800 transition-colors border border-transparent hover:border-brand-accent"
                 >
-                  <p className="font-medium text-lsc-dark dark:text-lsc-cream text-sm">{item.title}</p>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">{item.author}</p>
+                  <p className="font-medium text-brand-dark dark:text-brand-cream text-sm">{item.title}</p>
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-1">{item.author}</p>
                 </button>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Select an item to see recommendations</p>
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/60">Select an item to see recommendations</p>
           )}
         </aside>
       )}

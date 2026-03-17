@@ -69,15 +69,15 @@ export default function GuidedWalkthrough({
 
   if (needsHelp) {
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
         <div className="max-w-3xl mx-auto px-4 py-12">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700">
             <div className="text-center">
-              <Phone className="w-16 h-16 mx-auto text-lsc-orange mb-4" />
-              <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-3">
+              <Phone className="w-16 h-16 mx-auto text-brand-accent mb-4" />
+              <h2 className="text-2xl font-semibold text-brand-dark dark:text-earth-50 mb-3">
                 Need Extra Help?
               </h2>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-6">
                 Our tech support team is here to help you through this process.
               </p>
 
@@ -89,7 +89,7 @@ export default function GuidedWalkthrough({
 
               <button
                 onClick={handleRestart}
-                className="mt-6 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="mt-6 text-brand-accent dark:text-brand-accent-light hover:underline"
               >
                 Back to Guide
               </button>
@@ -101,43 +101,43 @@ export default function GuidedWalkthrough({
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       <div className="max-w-3xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <button
               onClick={() => window.history.back()}
-              className="flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+              className="flex items-center gap-2 text-brand-accent dark:text-brand-accent-light hover:underline"
             >
               <ChevronLeft className="w-4 h-4" />
               Back
             </button>
             <button
               onClick={() => window.print()}
-              className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors print:hidden"
+              className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors print:hidden"
             >
               <Printer aria-hidden="true" className="w-4 h-4" />
               Print Guide
             </button>
           </div>
-          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-earth-50 mb-2">{title}</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{description}</p>
+          <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-earth-50 mb-2">{title}</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">{description}</p>
         </div>
 
         {/* Progress Bar */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
               Step {currentStepIndex + 1} of {steps.length}
             </span>
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {Math.round(progress)}%
             </span>
           </div>
-          <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-2">
+          <div className="w-full bg-brand-border dark:bg-earth-700 rounded-full h-2">
             <div
-              className="bg-lsc-orange h-2 rounded-full transition-all duration-300"
+              className="bg-brand-accent h-2 rounded-full transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -151,10 +151,10 @@ export default function GuidedWalkthrough({
               onClick={() => setCurrentStepIndex(index)}
               className={`flex items-center gap-2 px-3 py-2 rounded-full whitespace-nowrap transition-colors flex-shrink-0 ${
                 index === currentStepIndex
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-brand-accent text-white'
                   : completedSteps.has(step.id)
                     ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700'
+                    : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream border border-brand-border dark:border-earth-700'
               }`}
             >
               {completedSteps.has(step.id) && <CheckCircle className="w-4 h-4" />}
@@ -164,14 +164,14 @@ export default function GuidedWalkthrough({
         </div>
 
         {/* Main Content */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 mb-8">
-          <h2 className="text-2xl font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 mb-8">
+          <h2 className="text-2xl font-semibold text-brand-dark dark:text-earth-50 mb-4">
             {currentStep.title}
           </h2>
 
           <div className="prose dark:prose-invert max-w-none mb-6">
             {typeof currentStep.content === 'string' ? (
-              <p className="text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">{currentStep.content}</p>
+              <p className="text-brand-dark dark:text-brand-cream whitespace-pre-wrap">{currentStep.content}</p>
             ) : (
               currentStep.content
             )}
@@ -179,15 +179,15 @@ export default function GuidedWalkthrough({
 
           {/* Tips */}
           {currentStep.tips && currentStep.tips.length > 0 && (
-            <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 mb-6">
-              <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-3 flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-lsc-orange" />
+            <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-4 mb-6">
+              <h3 className="font-semibold text-brand-dark dark:text-earth-50 mb-3 flex items-center gap-2">
+                <HelpCircle className="w-4 h-4 text-brand-accent" />
                 Helpful Tips
               </h3>
               <ul className="space-y-2">
                 {currentStep.tips.map((tip, index) => (
-                  <li key={index} className="text-sm text-lsc-dark dark:text-lsc-cream flex gap-2">
-                    <span className="text-lsc-orange">•</span>
+                  <li key={index} className="text-sm text-brand-dark dark:text-brand-cream flex gap-2">
+                    <span className="text-brand-accent">•</span>
                     <span>{tip}</span>
                   </li>
                 ))}
@@ -222,7 +222,7 @@ export default function GuidedWalkthrough({
             <button
               onClick={handlePrevious}
               disabled={currentStepIndex === 0}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 px-6 py-3 rounded-xl border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
               Previous
@@ -230,7 +230,7 @@ export default function GuidedWalkthrough({
             <button
               onClick={handleNext}
               disabled={isLastStep}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 px-6 py-3 rounded-xl border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Skip
               <ChevronRight className="w-4 h-4" />
@@ -240,13 +240,13 @@ export default function GuidedWalkthrough({
           <div className="flex gap-3">
             <button
               onClick={() => setNeedsHelp(true)}
-              className="px-6 py-3 rounded-xl border border-lsc-orange dark:border-lsc-orange-light text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors font-medium"
+              className="px-6 py-3 rounded-xl border border-brand-accent dark:border-brand-accent-light text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 transition-colors font-medium"
             >
               Need Help?
             </button>
             <button
               onClick={handleMarkComplete}
-              className="px-6 py-3 rounded-xl bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium transition-colors"
+              className="px-6 py-3 rounded-xl bg-brand-accent hover:bg-brand-accent/90 text-white font-medium transition-colors"
             >
               {isLastStep ? 'Complete' : 'Next Step'}
             </button>
@@ -257,7 +257,7 @@ export default function GuidedWalkthrough({
         <div className="mt-6 text-center print:hidden">
           <button
             onClick={handleRestart}
-            className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+            className="text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors"
           >
             Start Over
           </button>
@@ -293,8 +293,8 @@ export default function GuidedWalkthrough({
             break-after: avoid;
             page-break-after: avoid;
           }
-          .bg-lsc-cream,
-          .bg-lsc-white,
+          .bg-brand-cream,
+          .bg-brand-white,
           .bg-earth-800,
           .border {
             break-inside: avoid;

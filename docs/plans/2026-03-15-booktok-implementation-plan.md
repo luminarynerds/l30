@@ -334,7 +334,7 @@ from sqlalchemy import select
 
 
 FOUNDING_LIBRARIES = [
-    {"name": "Bébé Memorial Public Library", "city": "Schitt's Creek", "state": "ON", "country": "CA", "is_connected": True, "connected_library_id": 1},
+    {"name": "your library", "city": "Schitt's Creek", "state": "ON", "country": "CA", "is_connected": True, "connected_library_id": 1},
     {"name": "Atlas Public Library", "city": "Demo City", "state": "NY", "country": "US", "is_connected": True, "connected_library_id": 2},
     {"name": "Library 2030", "city": "Demo City", "state": "CA", "country": "US", "is_connected": True, "connected_library_id": 3},
 ]

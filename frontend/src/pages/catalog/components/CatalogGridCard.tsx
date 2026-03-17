@@ -64,13 +64,13 @@ export default function CatalogGridCard({ item, source }: CatalogGridCardProps) 
       className={clsx(
         'block rounded-2xl transition-all duration-150',
         'hover:-translate-y-0.5 hover:shadow-lg',
-        'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2',
-        'dark:focus:ring-offset-lsc-dark',
+        'focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2',
+        'dark:focus:ring-offset-brand-dark',
       )}
       aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${statusLabel(item.status)}`}
     >
       {/* Cover image with frosted-glass status badge */}
-      <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2">
+      <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden bg-brand-border dark:bg-earth-700 shadow-sm mb-2">
         {hasCover ? (
           <img
             src={coverSrc!}
@@ -111,11 +111,11 @@ export default function CatalogGridCard({ item, source }: CatalogGridCardProps) 
       </div>
 
       {/* Title & author */}
-      <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug mb-[1px] line-clamp-2">
+      <h3 className="text-sm font-bold text-brand-dark dark:text-brand-cream leading-snug mb-[1px] line-clamp-2">
         {item.title}
       </h3>
       {item.author && (
-        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 truncate">
+        <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 truncate">
           {item.author}
         </p>
       )}

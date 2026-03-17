@@ -1,6 +1,6 @@
 # i18n (Internationalization) System
 
-This directory contains the complete internationalization system for the Little Schitt Creek Regional Library application.
+This directory contains the complete internationalization system for the your library application.
 
 ## Overview
 

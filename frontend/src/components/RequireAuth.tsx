@@ -39,10 +39,10 @@ export default function RequireAuth({ children, requiredRoles }: RequireAuthProp
   // Show loading state while checking authentication
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-lsc-cream dark:bg-lsc-dark">
+      <div className="min-h-screen flex items-center justify-center bg-brand-cream dark:bg-brand-dark">
         <div className="text-center">
-          <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-lsc-orange mx-auto mb-4" />
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading...</p>
+          <div className="motion-safe:animate-spin rounded-full h-12 w-12 border-b-2 border-brand-accent mx-auto mb-4" />
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">Loading...</p>
         </div>
       </div>
     )

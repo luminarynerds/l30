@@ -22,14 +22,14 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
 }) => {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-auto">
-        <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-auto">
+        <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
             {isEditing ? "Edit Book Drop" : "New Book Drop"}
           </h3>
           <button
             onClick={onCancel}
-            className="p-1 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className="p-1 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
           >
             <X className="w-5 h-5" />
           </button>
@@ -37,7 +37,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
         <div className="p-4 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -45,11 +45,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 value={form.name}
                 onChange={(e) => onFormChange({ ...form, name: e.target.value })}
                 placeholder="e.g., Main Entrance Book Drop"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Code <span className="text-red-500">*</span>
               </label>
               <input
@@ -57,14 +57,14 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 value={form.code}
                 onChange={(e) => onFormChange({ ...form, code: e.target.value.toUpperCase() })}
                 placeholder="e.g., BD-MAIN"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Branch Location <span className="text-red-500">*</span>
               </label>
               <input
@@ -72,11 +72,11 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 value={form.branch_location}
                 onChange={(e) => onFormChange({ ...form, branch_location: e.target.value })}
                 placeholder="e.g., Main Library"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Physical Location
               </label>
               <input
@@ -84,13 +84,13 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 value={form.physical_location || ""}
                 onChange={(e) => onFormChange({ ...form, physical_location: e.target.value })}
                 placeholder="e.g., Outside main entrance"
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Description
             </label>
             <textarea
@@ -98,19 +98,19 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
               onChange={(e) => onFormChange({ ...form, description: e.target.value })}
               placeholder="Optional description..."
               rows={2}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
             />
           </div>
 
           {isEditing && (
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                 Status
               </label>
               <select
                 value={form.status || "active"}
                 onChange={(e) => onFormChange({ ...form, status: e.target.value as BookDropStatus })}
-                className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               >
                 {BOOK_DROP_STATUSES.map((s) => (
                   <option key={s.value} value={s.value}>
@@ -122,20 +122,20 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
           )}
 
           {/* Backdating Settings */}
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-            <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-4">
+            <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">
               Backdating Configuration
             </h4>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Backdate Mode
                 </label>
                 <select
                   value={form.backdate_mode}
                   onChange={(e) => onFormChange({ ...form, backdate_mode: e.target.value as BackdateMode })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 >
                   {BACKDATE_MODES.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -147,21 +147,21 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
 
               {form.backdate_mode === "fixed_time" && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Fixed Time
                   </label>
                   <input
                     type="time"
                     value={form.backdate_fixed_time || ""}
                     onChange={(e) => onFormChange({ ...form, backdate_fixed_time: e.target.value })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               )}
 
               {form.backdate_mode === "hours_back" && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Hours Back
                   </label>
                   <input
@@ -170,14 +170,14 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                     max="72"
                     value={form.backdate_hours || ""}
                     onChange={(e) => onFormChange({ ...form, backdate_hours: parseInt(e.target.value) || undefined })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               )}
 
               {form.backdate_mode === "days_back" && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Days Back
                   </label>
                   <input
@@ -186,7 +186,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                     max="7"
                     value={form.backdate_days || ""}
                     onChange={(e) => onFormChange({ ...form, backdate_days: parseInt(e.target.value) || undefined })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   />
                 </div>
               )}
@@ -198,56 +198,56 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                 id="exempt-fines"
                 checked={form.exempt_overnight_fines}
                 onChange={(e) => onFormChange({ ...form, exempt_overnight_fines: e.target.checked })}
-                className="rounded border-lsc-border dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="rounded border-brand-border dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
               />
-              <label htmlFor="exempt-fines" className="text-sm text-lsc-dark dark:text-lsc-cream">
+              <label htmlFor="exempt-fines" className="text-sm text-brand-dark dark:text-brand-cream">
                 Exempt overnight fines for items returned to this book drop
               </label>
             </div>
           </div>
 
           {/* Processing Hours */}
-          <div className="border-t border-lsc-border dark:border-earth-700 pt-4">
-            <h4 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+          <div className="border-t border-brand-border dark:border-earth-700 pt-4">
+            <h4 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-3">
               Processing Hours (Optional)
             </h4>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Start Time
                 </label>
                 <input
                   type="time"
                   value={form.processing_start_time || ""}
                   onChange={(e) => onFormChange({ ...form, processing_start_time: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   End Time
                 </label>
                 <input
                   type="time"
                   value={form.processing_end_time || ""}
                   onChange={(e) => onFormChange({ ...form, processing_end_time: e.target.value })}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
             </div>
           </div>
         </div>
-        <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+        <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
           <button
             onClick={onCancel}
-            className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+            className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={onSave}
             disabled={isSaving || !form.name.trim() || !form.code.trim() || !form.branch_location.trim()}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors disabled:opacity-50"
           >
             {isSaving && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
             <Save className="w-4 h-4" />

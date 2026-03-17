@@ -333,7 +333,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -350,17 +350,17 @@ export default function AdminLinkHealthPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Link Health Monitoring
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Monitor and validate external links across the system
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowUrlCheckModal(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
               >
                 <Search className="w-4 h-4" />
                 Check URL
@@ -368,7 +368,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
               <button
                 onClick={fetchAllData}
                 disabled={isLoading}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? "motion-safe:animate-spin" : ""}`} />
                 Refresh
@@ -379,37 +379,37 @@ export default function AdminLinkHealthPage(): React.ReactElement {
           {/* Stats Summary */}
           {stats && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
                   <Link2 className="w-4 h-4 text-earth-500" />
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Monitored</span>
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Monitored</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                   {stats.total_monitored.toLocaleString()}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
                   <XCircle className="w-4 h-4 text-red-500" />
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Broken</span>
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Broken</span>
                 </div>
                 <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                   {stats.by_status["broken"] || 0}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
                   <AlertTriangle className="w-4 h-4 text-amber-500" />
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Degraded</span>
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Degraded</span>
                 </div>
                 <p className="text-2xl font-bold text-amber-600 dark:text-amber-400">
                   {stats.by_status["degraded"] || 0}
                 </p>
               </div>
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
                   <Bell className="w-4 h-4 text-orange-500" />
-                  <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Open Alerts</span>
+                  <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Open Alerts</span>
                 </div>
                 <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">
                   {stats.open_alerts}
@@ -421,8 +421,8 @@ export default function AdminLinkHealthPage(): React.ReactElement {
           {/* Uptime and Status by Source */}
           {stats && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Average Uptime</h3>
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3">Average Uptime</h3>
                 <div className="flex items-center gap-4">
                   <div className="relative w-20 h-20">
                     <svg className="w-20 h-20 -rotate-90" viewBox="0 0 36 36">
@@ -448,13 +448,13 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       />
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">
+                      <span className="text-sm font-bold text-brand-dark dark:text-brand-cream">
                         {stats.avg_uptime_percentage.toFixed(1)}%
                       </span>
                     </div>
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {stats.avg_uptime_percentage >= 95 ? "All systems operating normally" :
                        stats.avg_uptime_percentage >= 80 ? "Some links have issues" :
                        "Multiple links require attention"}
@@ -463,15 +463,15 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                 </div>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Links by Source</h3>
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3">Links by Source</h3>
                 <div className="space-y-2">
                   {Object.entries(stats.by_source).map(([source, count]) => (
                     <div key={source} className="flex items-center justify-between">
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {getSourceLabel(source)}
                       </span>
-                      <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                      <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                         {count}
                       </span>
                     </div>
@@ -482,7 +482,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
           )}
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit overflow-x-auto">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit overflow-x-auto">
             {([
               { id: "overview", label: "Overview", icon: Link2 },
               { id: "broken", label: "Broken Links", icon: XCircle },
@@ -496,8 +496,8 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                 onClick={() => setViewMode(item.id as ViewMode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors whitespace-nowrap ${
                   viewMode === item.id
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 <item.icon className="w-4 h-4" />
@@ -509,7 +509,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
           {/* Content based on view mode */}
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
             </div>
           ) : (
             <>
@@ -518,13 +518,13 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                 <div className="space-y-6">
                   {/* Quick Actions */}
                   {isAdmin && (
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Bulk Validation</h3>
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Bulk Validation</h3>
                       <div className="flex flex-wrap gap-3">
                         <button
                           onClick={() => handleBulkCheck("external")}
                           disabled={isRunningCheck}
-                          className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
+                          className="flex items-center gap-2 px-4 py-2 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded-lg hover:bg-earth-200 dark:hover:bg-earth-800/50 transition-colors disabled:opacity-50"
                         >
                           <Play className="w-4 h-4" />
                           Check External Resources
@@ -547,7 +547,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                         </button>
                       </div>
                       {isRunningCheck && (
-                        <div className="mt-4 flex items-center gap-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <div className="mt-4 flex items-center gap-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
                           Running validation...
                         </div>
@@ -557,14 +557,14 @@ export default function AdminLinkHealthPage(): React.ReactElement {
 
                   {/* Platform Status */}
                   {platformStatus && (
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Digital Platform Status</h3>
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">Digital Platform Status</h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {Object.entries(platformStatus.platforms).map(([platform, status]) => (
-                          <div key={platform} className="flex items-center justify-between p-3 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
+                          <div key={platform} className="flex items-center justify-between p-3 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
                             <div className="flex items-center gap-2">
                               {getStatusIcon(status.status)}
-                              <span className="font-medium text-lsc-dark dark:text-lsc-cream capitalize">
+                              <span className="font-medium text-brand-dark dark:text-brand-cream capitalize">
                                 {platform.replace(/_/g, " ")}
                               </span>
                             </div>
@@ -578,18 +578,18 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   )}
 
                   {/* Recent Broken Links */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Recent Broken Links</h3>
+                      <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Recent Broken Links</h3>
                       <button
                         onClick={() => setViewMode("broken")}
-                        className="text-sm text-lsc-orange hover:underline"
+                        className="text-sm text-brand-accent hover:underline"
                       >
                         View all
                       </button>
                     </div>
                     {brokenLinks.length === 0 ? (
-                      <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <div className="text-center py-8 text-brand-dark/50 dark:text-brand-cream/70">
                         <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-2" />
                         <p>{t('admin.adminLinkHealth.noBrokenLinksDetected')}</p>
                       </div>
@@ -598,10 +598,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                         {brokenLinks.slice(0, 5).map((link) => (
                           <div key={link.id} className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg">
                             <div className="flex-1 min-w-0 mr-4">
-                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                              <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">
                                 {link.url}
                               </p>
-                              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                 {link.last_error_message || `HTTP ${link.last_http_status}`}
                               </p>
                             </div>
@@ -610,7 +610,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                 fetchUrlHistory(link.url)
                                 setViewMode("history")
                               }}
-                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-700 rounded-lg"
+                              className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-white dark:bg-earth-800 dark:hover:bg-earth-700 rounded-lg"
                             >
                               <History className="w-4 h-4" />
                             </button>
@@ -621,18 +621,18 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   </div>
 
                   {/* Open Alerts */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Open Alerts</h3>
+                      <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Open Alerts</h3>
                       <button
                         onClick={() => setViewMode("alerts")}
-                        className="text-sm text-lsc-orange hover:underline"
+                        className="text-sm text-brand-accent hover:underline"
                       >
                         View all
                       </button>
                     </div>
                     {alerts.length === 0 ? (
-                      <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <div className="text-center py-8 text-brand-dark/50 dark:text-brand-cream/70">
                         <Bell className="w-12 h-12 mx-auto text-green-500 mb-2" />
                         <p>No open alerts</p>
                       </div>
@@ -668,13 +668,13 @@ export default function AdminLinkHealthPage(): React.ReactElement {
 
               {/* Broken Links Tab */}
               {viewMode === "broken" && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                  <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                  <div className="p-4 border-b border-brand-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
                       <select
                         value={sourceFilter}
                         onChange={(e) => setSourceFilter(e.target.value)}
-                        className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                       >
                         <option value="">All Sources</option>
                         {LINK_SOURCES.map((source) => (
@@ -683,7 +683,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                           </option>
                         ))}
                       </select>
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {brokenLinks.length} broken links
                       </span>
                     </div>
@@ -691,10 +691,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   {brokenLinks.length === 0 ? (
                     <div className="p-8 text-center">
                       <CheckCircle className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.noBrokenLinksFound')}</p>
+                      <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminLinkHealth.noBrokenLinksFound')}</p>
                     </div>
                   ) : (
-                    <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                    <div className="divide-y divide-brand-border dark:divide-earth-700">
                       {brokenLinks.map((link) => (
                         <div key={link.id} className="p-4">
                           <div className="flex items-start justify-between gap-4">
@@ -705,18 +705,18 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                   href={link.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block"
+                                  className="text-sm font-medium text-brand-dark dark:text-brand-cream hover:text-brand-accent truncate block"
                                 >
                                   {link.url}
                                   <ExternalLink className="w-3 h-3 inline ml-1" />
                                 </a>
                               </div>
-                              <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
-                                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
+                              <div className="flex flex-wrap gap-2 text-xs text-brand-dark/60 dark:text-brand-cream/70">
+                                <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded">
                                   {getSourceLabel(link.source)}
                                 </span>
                                 {link.source_name && (
-                                  <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
+                                  <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded">
                                     {link.source_name}
                                   </span>
                                 )}
@@ -740,7 +740,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                 fetchUrlHistory(link.url)
                                 setViewMode("history")
                               }}
-                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+                              className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
                               title="View history"
                             >
                               <History className="w-4 h-4" />
@@ -755,19 +755,19 @@ export default function AdminLinkHealthPage(): React.ReactElement {
 
               {/* Degraded Links Tab */}
               {viewMode === "degraded" && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                  <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                  <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {degradedLinks.length} links with slow response times
                     </span>
                   </div>
                   {degradedLinks.length === 0 ? (
                     <div className="p-8 text-center">
                       <Zap className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.allLinksRespondingQuickly')}</p>
+                      <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminLinkHealth.allLinksRespondingQuickly')}</p>
                     </div>
                   ) : (
-                    <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                    <div className="divide-y divide-brand-border dark:divide-earth-700">
                       {degradedLinks.map((link) => (
                         <div key={link.id} className="p-4">
                           <div className="flex items-start justify-between gap-4">
@@ -778,14 +778,14 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                   href={link.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block"
+                                  className="text-sm font-medium text-brand-dark dark:text-brand-cream hover:text-brand-accent truncate block"
                                 >
                                   {link.url}
                                   <ExternalLink className="w-3 h-3 inline ml-1" />
                                 </a>
                               </div>
-                              <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
-                                <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
+                              <div className="flex flex-wrap gap-2 text-xs text-brand-dark/60 dark:text-brand-cream/70">
+                                <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded">
                                   {getSourceLabel(link.source)}
                                 </span>
                                 <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded">
@@ -804,7 +804,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                 fetchUrlHistory(link.url)
                                 setViewMode("history")
                               }}
-                              className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+                              className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
                               title="View history"
                             >
                               <History className="w-4 h-4" />
@@ -819,13 +819,13 @@ export default function AdminLinkHealthPage(): React.ReactElement {
 
               {/* Alerts Tab */}
               {viewMode === "alerts" && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                  <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                  <div className="p-4 border-b border-brand-border dark:border-earth-700">
                     <div className="flex items-center gap-3">
                       <select
                         value={severityFilter}
                         onChange={(e) => setSeverityFilter(e.target.value as AlertSeverity | "")}
-                        className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                       >
                         <option value="">All Severities</option>
                         {ALERT_SEVERITIES.map((severity) => (
@@ -834,7 +834,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                           </option>
                         ))}
                       </select>
-                      <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {alerts.length} open alerts
                       </span>
                     </div>
@@ -842,10 +842,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   {alerts.length === 0 ? (
                     <div className="p-8 text-center">
                       <Bell className="w-12 h-12 mx-auto text-green-500 mb-4" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No open alerts</p>
+                      <p className="text-brand-dark/70 dark:text-brand-cream/80">No open alerts</p>
                     </div>
                   ) : (
-                    <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                    <div className="divide-y divide-brand-border dark:divide-earth-700">
                       {alerts.map((alert) => (
                         <div key={alert.id} className="p-4">
                           <div className="flex items-start justify-between gap-4">
@@ -862,10 +862,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                   {alert.status}
                                 </span>
                               </div>
-                              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                              <p className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                                 {alert.message}
                               </p>
-                              <div className="flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                              <div className="flex flex-wrap gap-2 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                 <span>Type: {alert.alert_type}</span>
                                 <span>Created: {new Date(alert.created_at).toLocaleString()}</span>
                                 {alert.acknowledged_at && (
@@ -876,7 +876,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                 href={alert.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-xs text-lsc-orange hover:underline truncate block mt-1"
+                                className="text-xs text-brand-accent hover:underline truncate block mt-1"
                               >
                                 {alert.url}
                               </a>
@@ -887,7 +887,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                 setAlertNotes("")
                                 setShowAlertModal(true)
                               }}
-                              className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                              className="px-3 py-1.5 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
                             >
                               Manage
                             </button>
@@ -902,20 +902,20 @@ export default function AdminLinkHealthPage(): React.ReactElement {
               {/* History Tab */}
               {viewMode === "history" && (
                 <div className="space-y-4">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
                     <div className="flex items-center gap-3">
                       <input
                         type="text"
                         value={searchUrl}
                         onChange={(e) => setSearchUrl(e.target.value)}
                         placeholder={t('admin.adminLinkHealth.enterUrlToViewHistory')}
-                        className="flex-1 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                        className="flex-1 px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                       />
                       <button
                         onClick={() => {
                           if (searchUrl) fetchUrlHistory(searchUrl)
                         }}
-                        className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                        className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
                       >
                         Search
                       </button>
@@ -923,22 +923,22 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   </div>
 
                   {selectedUrl && (
-                    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-                      <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                          History for: <span className="text-lsc-orange break-all">{selectedUrl}</span>
+                    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+                      <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
+                          History for: <span className="text-brand-accent break-all">{selectedUrl}</span>
                         </h3>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                           {urlHistory.length} checks in the last 30 days
                         </p>
                       </div>
                       {urlHistory.length === 0 ? (
                         <div className="p-8 text-center">
                           <History className="w-12 h-12 mx-auto text-earth-500 dark:text-earth-300 mb-4" />
-                          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminLinkHealth.noHistoryFoundForThis')}</p>
+                          <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminLinkHealth.noHistoryFoundForThis')}</p>
                         </div>
                       ) : (
-                        <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                        <div className="divide-y divide-brand-border dark:divide-earth-700">
                           {urlHistory.map((check) => (
                             <div key={check.id} className="p-4">
                               <div className="flex items-start justify-between">
@@ -949,24 +949,24 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                       {check.status.toUpperCase()}
                                     </span>
                                     {check.http_status_code && (
-                                      <span className="ml-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                                      <span className="ml-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                                         HTTP {check.http_status_code}
                                       </span>
                                     )}
                                   </div>
                                 </div>
-                                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                   {new Date(check.checked_at).toLocaleString()}
                                 </span>
                               </div>
-                              <div className="mt-2 flex flex-wrap gap-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                              <div className="mt-2 flex flex-wrap gap-2 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                 {check.response_time_ms !== null && (
-                                  <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
+                                  <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded">
                                     {formatResponseTime(check.response_time_ms)}
                                   </span>
                                 )}
                                 {check.redirect_count > 0 && (
-                                  <span className="px-2 py-0.5 bg-lsc-cream dark:bg-earth-700 rounded">
+                                  <span className="px-2 py-0.5 bg-brand-cream dark:bg-earth-700 rounded">
                                     {check.redirect_count} redirect{check.redirect_count > 1 ? "s" : ""}
                                   </span>
                                 )}
@@ -986,7 +986,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                                 </p>
                               )}
                               {check.final_url && check.final_url !== check.url && (
-                                <p className="mt-1 text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                                <p className="mt-1 text-xs text-brand-dark/60 dark:text-brand-cream/70">
                                   Redirected to: {check.final_url}
                                 </p>
                               )}
@@ -1002,14 +1002,14 @@ export default function AdminLinkHealthPage(): React.ReactElement {
               {/* Config Tab */}
               {viewMode === "config" && isAdmin && config && (
                 <div className="space-y-4">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
                     <div className="flex items-center justify-between mb-6">
-                      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                         Monitoring Configuration
                       </h3>
                       <button
                         onClick={() => setShowConfigModal(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                        className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
                       >
                         <Settings className="w-4 h-4" />
                         Edit Config
@@ -1017,9 +1017,9 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Monitoring Status</p>
-                        <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Monitoring Status</p>
+                        <p className="text-lg font-medium text-brand-dark dark:text-brand-cream">
                           {config.monitoring_enabled ? (
                             <span className="text-green-600 dark:text-green-400">Enabled</span>
                           ) : (
@@ -1027,58 +1027,58 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                           )}
                         </p>
                       </div>
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Check Interval</p>
-                        <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Check Interval</p>
+                        <p className="text-lg font-medium text-brand-dark dark:text-brand-cream">
                           {config.default_check_interval_minutes} minutes
                         </p>
                       </div>
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Timeout</p>
-                        <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Timeout</p>
+                        <p className="text-lg font-medium text-brand-dark dark:text-brand-cream">
                           {config.default_timeout_seconds} seconds
                         </p>
                       </div>
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Alert After Failures</p>
-                        <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Alert After Failures</p>
+                        <p className="text-lg font-medium text-brand-dark dark:text-brand-cream">
                           {config.alert_on_consecutive_failures}
                         </p>
                       </div>
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Degraded Threshold</p>
-                        <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Degraded Threshold</p>
+                        <p className="text-lg font-medium text-brand-dark dark:text-brand-cream">
                           {config.degraded_response_time_ms}ms
                         </p>
                       </div>
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">History Retention</p>
-                        <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">History Retention</p>
+                        <p className="text-lg font-medium text-brand-dark dark:text-brand-cream">
                           {config.keep_history_days} days
                         </p>
                       </div>
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">SSL Check</p>
-                        <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">SSL Check</p>
+                        <p className="text-lg font-medium text-brand-dark dark:text-brand-cream">
                           {config.ssl_check_enabled ? "Enabled" : "Disabled"}
                         </p>
                       </div>
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Max Redirects</p>
-                        <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Max Redirects</p>
+                        <p className="text-lg font-medium text-brand-dark dark:text-brand-cream">
                           {config.max_redirects}
                         </p>
                       </div>
-                      <div className="p-4 bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg">
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Concurrent Checks</p>
-                        <p className="text-lg font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="p-4 bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg">
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Concurrent Checks</p>
+                        <p className="text-lg font-medium text-brand-dark dark:text-brand-cream">
                           {config.max_concurrent_checks}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Notification Settings</h4>
+                    <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700">
+                      <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-3">Notification Settings</h4>
                       <div className="flex flex-wrap gap-4 text-sm">
                         <span className={`px-3 py-1 rounded-full ${
                           config.notify_on_broken
@@ -1097,10 +1097,10 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       </div>
                       {config.notification_emails.length > 0 && (
                         <div className="mt-3">
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Notification emails:</p>
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">Notification emails:</p>
                           <div className="flex flex-wrap gap-2">
                             {config.notification_emails.map((email) => (
-                              <span key={email} className="px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded text-sm">
+                              <span key={email} className="px-2 py-1 bg-brand-cream dark:bg-earth-700 rounded text-sm">
                                 {email}
                               </span>
                             ))}
@@ -1109,8 +1109,8 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                       )}
                     </div>
 
-                    <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Maintenance</h4>
+                    <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700">
+                      <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-3">Maintenance</h4>
                       <button
                         onClick={handleCleanup}
                         className="flex items-center gap-2 px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50"
@@ -1128,16 +1128,16 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       {/* URL Check Modal */}
       {showUrlCheckModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Check Single URL</h3>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Check Single URL</h3>
               <button onClick={() => { setShowUrlCheckModal(false); setCheckResult(null); setUrlToCheck(""); }} className="p-1">
-                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
               </button>
             </div>
             <div className="p-4 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   URL to check
                 </label>
                 <input
@@ -1145,7 +1145,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   value={urlToCheck}
                   onChange={(e) => setUrlToCheck(e.target.value)}
                   placeholder="https://example.com"
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                 />
               </div>
 
@@ -1178,17 +1178,17 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                 </div>
               )}
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => { setShowUrlCheckModal(false); setCheckResult(null); setUrlToCheck(""); }}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70"
               >
                 Close
               </button>
               <button
                 onClick={handleCheckUrl}
                 disabled={!urlToCheck || isRunningCheck}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
               >
                 {isRunningCheck ? (
                   <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -1205,11 +1205,11 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       {/* Alert Management Modal */}
       {showAlertModal && selectedAlert && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Manage Alert</h3>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-lg w-full">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Manage Alert</h3>
               <button onClick={() => { setShowAlertModal(false); setSelectedAlert(null); }} className="p-1">
-                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
               </button>
             </div>
             <div className="p-4 space-y-4">
@@ -1221,29 +1221,29 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                 <p className="text-sm">{selectedAlert.message}</p>
               </div>
 
-              <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                <p>URL: <a href={selectedAlert.url} target="_blank" rel="noopener noreferrer" className="text-lsc-orange hover:underline">{selectedAlert.url}</a></p>
+              <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
+                <p>URL: <a href={selectedAlert.url} target="_blank" rel="noopener noreferrer" className="text-brand-accent hover:underline">{selectedAlert.url}</a></p>
                 <p>Created: {new Date(selectedAlert.created_at).toLocaleString()}</p>
                 <p>Status: {selectedAlert.status}</p>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                   Notes (optional)
                 </label>
                 <textarea
                   value={alertNotes}
                   onChange={(e) => setAlertNotes(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   placeholder={t('admin.adminLinkHealth.addNotesAboutThisAlert')}
                 />
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
               <button
                 onClick={() => { setShowAlertModal(false); setSelectedAlert(null); }}
-                className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70"
+                className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70"
               >
                 Cancel
               </button>
@@ -1271,79 +1271,79 @@ export default function AdminLinkHealthPage(): React.ReactElement {
       {/* Config Edit Modal */}
       {showConfigModal && config && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full my-8">
-            <div className="p-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Edit Configuration</h3>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full my-8">
+            <div className="p-4 border-b border-brand-border dark:border-earth-700 flex items-center justify-between">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Edit Configuration</h3>
               <button onClick={() => setShowConfigModal(false)} className="p-1">
-                <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
               </button>
             </div>
             <div className="p-4 space-y-4 max-h-[60vh] overflow-y-auto">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Check Interval (minutes)
                   </label>
                   <input
                     type="number"
                     value={configForm.default_check_interval_minutes || ""}
                     onChange={(e) => setConfigForm({ ...configForm, default_check_interval_minutes: parseInt(e.target.value) || undefined })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Timeout (seconds)
                   </label>
                   <input
                     type="number"
                     value={configForm.default_timeout_seconds || ""}
                     onChange={(e) => setConfigForm({ ...configForm, default_timeout_seconds: parseInt(e.target.value) || undefined })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Max Redirects
                   </label>
                   <input
                     type="number"
                     value={configForm.max_redirects || ""}
                     onChange={(e) => setConfigForm({ ...configForm, max_redirects: parseInt(e.target.value) || undefined })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Alert After Failures
                   </label>
                   <input
                     type="number"
                     value={configForm.alert_on_consecutive_failures || ""}
                     onChange={(e) => setConfigForm({ ...configForm, alert_on_consecutive_failures: parseInt(e.target.value) || undefined })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     Degraded Threshold (ms)
                   </label>
                   <input
                     type="number"
                     value={configForm.degraded_response_time_ms || ""}
                     onChange={(e) => setConfigForm({ ...configForm, degraded_response_time_ms: parseInt(e.target.value) || undefined })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                     History Retention (days)
                   </label>
                   <input
                     type="number"
                     value={configForm.keep_history_days || ""}
                     onChange={(e) => setConfigForm({ ...configForm, keep_history_days: parseInt(e.target.value) || undefined })}
-                    className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
               </div>
@@ -1356,7 +1356,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                     onChange={(e) => setConfigForm({ ...configForm, monitoring_enabled: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">Enable Monitoring</span>
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">Enable Monitoring</span>
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -1365,7 +1365,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                     onChange={(e) => setConfigForm({ ...configForm, ssl_check_enabled: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">Enable SSL Check</span>
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">Enable SSL Check</span>
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -1374,7 +1374,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                     onChange={(e) => setConfigForm({ ...configForm, notify_on_broken: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">{t('admin.adminLinkHealth.notifyOnBrokenLinks')}</span>
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">{t('admin.adminLinkHealth.notifyOnBrokenLinks')}</span>
                 </label>
                 <label className="flex items-center gap-2">
                   <input
@@ -1383,17 +1383,17 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                     onChange={(e) => setConfigForm({ ...configForm, notify_on_recovered: e.target.checked })}
                     className="w-4 h-4"
                   />
-                  <span className="text-sm text-lsc-dark dark:text-lsc-cream">Notify on Recovery</span>
+                  <span className="text-sm text-brand-dark dark:text-brand-cream">Notify on Recovery</span>
                 </label>
               </div>
             </div>
-            <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex justify-end gap-3">
-              <button onClick={() => setShowConfigModal(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70">
+            <div className="p-4 border-t border-brand-border dark:border-earth-700 flex justify-end gap-3">
+              <button onClick={() => setShowConfigModal(false)} className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70">
                 Cancel
               </button>
               <button
                 onClick={handleSaveConfig}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
               >
                 <Shield className="w-4 h-4" />
                 Save Changes

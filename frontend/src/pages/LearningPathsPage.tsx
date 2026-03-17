@@ -35,23 +35,23 @@ export default function LearningPathsPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Learning Paths</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('learningPaths.discoverGuidedLearningPathsTo')}</p>
+        <h1 className="text-4xl font-bold text-brand-dark dark:text-brand-cream mb-2">Learning Paths</h1>
+        <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('learningPaths.discoverGuidedLearningPathsTo')}</p>
       </div>
 
       {/* Registration prompt for unauthenticated users */}
       {!isAuthenticated && (
-        <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 border border-lsc-orange/30 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="bg-brand-accent/10 dark:bg-brand-accent/20 border border-brand-accent/30 rounded-xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <GraduationCap aria-hidden="true" className="w-8 h-8 text-lsc-orange flex-shrink-0" />
-            <p className="text-lsc-dark dark:text-lsc-cream">
+            <GraduationCap aria-hidden="true" className="w-8 h-8 text-brand-accent flex-shrink-0" />
+            <p className="text-brand-dark dark:text-brand-cream">
               <span className="font-medium">{t('learningPaths.readyToStartALearning')}</span>{' '}
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('learningPaths.registerForFreeToEnroll')}</span>
+              <span className="text-brand-dark/70 dark:text-brand-cream/80">{t('learningPaths.registerForFreeToEnroll')}</span>
             </p>
           </div>
           <Link
             to="/account"
-            className="inline-flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
+            className="inline-flex items-center gap-2 bg-brand-accent hover:bg-brand-accent/90 text-white px-5 py-2 rounded-xl font-medium whitespace-nowrap"
           >
             Sign Up Free
           </Link>

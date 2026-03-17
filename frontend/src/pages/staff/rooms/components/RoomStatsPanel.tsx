@@ -45,42 +45,42 @@ export function RoomStatsPanel({
     <div className="space-y-4">
       {/* Quick Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-2">
-            <DoorOpen className="w-4 h-4 text-lsc-orange" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Rooms</span>
+            <DoorOpen className="w-4 h-4 text-brand-accent" />
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Rooms</span>
           </div>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.totalRooms}</p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{stats.activeRooms} active</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{stats.totalRooms}</p>
+          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">{stats.activeRooms} active</p>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-2">
             <Calendar className="w-4 h-4 text-earth-500" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Reservations</span>
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Reservations</span>
           </div>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{stats.totalReservations}</p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">total bookings</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{stats.totalReservations}</p>
+          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">total bookings</p>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-2">
             <Clock className="w-4 h-4 text-yellow-500" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Pending</span>
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Pending</span>
           </div>
           <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.pendingCount}</p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">awaiting review</p>
+          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">awaiting review</p>
         </div>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-2 mb-2">
             <Users className="w-4 h-4 text-green-500" />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Occupancy</span>
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Occupancy</span>
           </div>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             {stats.totalRooms > 0 ? Math.round((stats.activeRooms / stats.totalRooms) * 100) : 0}%
           </p>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">rooms active</p>
+          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">rooms active</p>
         </div>
       </div>
 
@@ -88,20 +88,20 @@ export function RoomStatsPanel({
       {isDetailedMode && (
         <div className="space-y-4">
           {/* Date Range Picker */}
-          <div className="flex flex-wrap items-center gap-3 bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Report Period:</span>
+          <div className="flex flex-wrap items-center gap-3 bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Report Period:</span>
             <input
               type="date"
               value={reportStartDate}
               onChange={(e) => onReportStartDateChange(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-brand-dark dark:text-brand-cream"
             />
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">to</span>
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">to</span>
             <input
               type="date"
               value={reportEndDate}
               onChange={(e) => onReportEndDateChange(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-lsc-dark dark:text-lsc-cream"
+              className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-sm text-brand-dark dark:text-brand-cream"
             />
           </div>
 
@@ -117,8 +117,8 @@ export function RoomStatsPanel({
                 onClick={() => setReportTab(id)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm transition-colors ${
                   reportTab === id
-                    ? "bg-lsc-orange text-white"
-                    : "bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-earth-700"
+                    ? "bg-brand-accent text-white"
+                    : "bg-brand-cream dark:bg-earth-800 text-brand-dark dark:text-brand-cream hover:bg-brand-border dark:hover:bg-earth-700"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -129,21 +129,21 @@ export function RoomStatsPanel({
 
           {/* Utilization Report */}
           {reportTab === "utilization" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-lsc-orange" />
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-brand-accent" />
                 Room Utilization
               </h3>
 
               {isLoadingUtilization ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
                 </div>
               ) : utilizationReport && utilizationReport.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="text-left text-sm text-lsc-dark/70 dark:text-lsc-cream/70 border-b border-lsc-border dark:border-earth-700">
+                      <tr className="text-left text-sm text-brand-dark/70 dark:text-brand-cream/70 border-b border-brand-border dark:border-earth-700">
                         <th className="py-2 font-medium">Room</th>
                         <th className="py-2 font-medium text-right">Reservations</th>
                         <th className="py-2 font-medium text-right">Hours Used</th>
@@ -151,19 +151,19 @@ export function RoomStatsPanel({
                         <th className="py-2 font-medium text-right">No-Show Rate</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                    <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                       {utilizationReport.map((report) => (
                         <tr key={report.room_id}>
-                          <td className="py-3 text-lsc-dark dark:text-lsc-cream">{report.room_name}</td>
-                          <td className="py-3 text-right text-lsc-dark dark:text-lsc-cream">
+                          <td className="py-3 text-brand-dark dark:text-brand-cream">{report.room_name}</td>
+                          <td className="py-3 text-right text-brand-dark dark:text-brand-cream">
                             {report.total_reservations}
                           </td>
-                          <td className="py-3 text-right text-lsc-dark dark:text-lsc-cream">
+                          <td className="py-3 text-right text-brand-dark dark:text-brand-cream">
                             {report.total_hours_booked.toFixed(1)}h
                           </td>
                           <td className="py-3 text-right">
                             <div className="flex items-center justify-end gap-2">
-                              <div className="w-16 h-2 bg-lsc-cream dark:bg-earth-700 rounded overflow-hidden">
+                              <div className="w-16 h-2 bg-brand-cream dark:bg-earth-700 rounded overflow-hidden">
                                 <div
                                   className={`h-full rounded ${
                                     report.utilization_rate > 70
@@ -188,7 +188,7 @@ export function RoomStatsPanel({
                               </span>
                             </div>
                           </td>
-                          <td className="py-3 text-right text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <td className="py-3 text-right text-brand-dark/70 dark:text-brand-cream/70">
                             {report.no_show_rate.toFixed(1)}%
                           </td>
                         </tr>
@@ -197,7 +197,7 @@ export function RoomStatsPanel({
                   </table>
                 </div>
               ) : (
-                <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+                <p className="text-center text-brand-dark/70 dark:text-brand-cream/70 py-8">
                   No utilization data available for the selected period
                 </p>
               )}
@@ -206,37 +206,37 @@ export function RoomStatsPanel({
 
           {/* Popular Times Report */}
           {reportTab === "popular-times" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-                <Activity className="w-5 h-5 text-lsc-orange" />
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+                <Activity className="w-5 h-5 text-brand-accent" />
                 Popular Booking Times
               </h3>
 
               {isLoadingPopularTimes ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
                 </div>
               ) : popularTimesReport ? (
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Peak Hour</p>
-                      <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Peak Hour</p>
+                      <p className="text-xl font-bold text-brand-dark dark:text-brand-cream">
                         {popularTimesReport.peak_hour != null
                           ? `${popularTimesReport.peak_hour}:00`
                           : "N/A"}
                       </p>
                     </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4">
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Busiest Day</p>
-                      <p className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Busiest Day</p>
+                      <p className="text-xl font-bold text-brand-dark dark:text-brand-cream">
                         {popularTimesReport.peak_day || "N/A"}
                       </p>
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                    <p className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">
                       Bookings by Day
                     </p>
                     <div className="space-y-2">
@@ -244,14 +244,14 @@ export function RoomStatsPanel({
                         const maxVal = Math.max(...Object.values(popularTimesReport.day_of_week || {}), 1)
                         return (
                           <div key={day} className="flex items-center gap-2">
-                            <span className="w-24 text-sm text-lsc-dark dark:text-lsc-cream">{day}</span>
-                            <div className="flex-1 h-4 bg-lsc-cream dark:bg-earth-700 rounded overflow-hidden">
+                            <span className="w-24 text-sm text-brand-dark dark:text-brand-cream">{day}</span>
+                            <div className="flex-1 h-4 bg-brand-cream dark:bg-earth-700 rounded overflow-hidden">
                               <div
-                                className="h-full bg-lsc-orange rounded"
+                                className="h-full bg-brand-accent rounded"
                                 style={{ width: `${Math.min(100, (count / maxVal) * 100)}%` }}
                               />
                             </div>
-                            <span className="w-8 text-right text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <span className="w-8 text-right text-sm text-brand-dark/70 dark:text-brand-cream/70">
                               {count}
                             </span>
                           </div>
@@ -261,7 +261,7 @@ export function RoomStatsPanel({
                   </div>
                 </div>
               ) : (
-                <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+                <p className="text-center text-brand-dark/70 dark:text-brand-cream/70 py-8">
                   No popular times data available for the selected period
                 </p>
               )}
@@ -270,42 +270,42 @@ export function RoomStatsPanel({
 
           {/* No-Show Report */}
           {reportTab === "no-shows" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-orange-500" />
                 No-Show Analysis
               </h3>
 
               {isLoadingNoShow ? (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-lsc-orange" />
+                  <Loader2 className="w-6 h-6 animate-spin text-brand-accent" />
                 </div>
               ) : noShowReport ? (
                 <>
                   <div className="grid md:grid-cols-3 gap-4 mb-6">
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
-                      <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
+                      <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
                         {noShowReport.total_reservations}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Total Reservations</p>
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">Total Reservations</p>
                     </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
+                    <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
                       <p className="text-3xl font-bold text-orange-600 dark:text-orange-400">
                         {noShowReport.no_show_count}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No-Shows</p>
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">No-Shows</p>
                     </div>
-                    <div className="bg-lsc-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
+                    <div className="bg-brand-cream dark:bg-earth-700/50 rounded-lg p-4 text-center">
                       <p className="text-3xl font-bold text-red-600 dark:text-red-400">
                         {noShowReport.no_show_rate.toFixed(1)}%
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No-Show Rate</p>
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">No-Show Rate</p>
                     </div>
                   </div>
 
                   {noShowReport.repeat_no_show_patrons && noShowReport.repeat_no_show_patrons.length > 0 && (
                     <div>
-                      <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                      <h4 className="font-medium text-brand-dark dark:text-brand-cream mb-2">
                         Repeat No-Show Patrons
                       </h4>
                       <div className="space-y-2">
@@ -315,8 +315,8 @@ export function RoomStatsPanel({
                             className="flex items-center justify-between p-2 bg-red-50 dark:bg-red-900/20 rounded-lg"
                           >
                             <div>
-                              <p className="font-medium text-lsc-dark dark:text-lsc-cream">{patron.name}</p>
-                              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{patron.email}</p>
+                              <p className="font-medium text-brand-dark dark:text-brand-cream">{patron.name}</p>
+                              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{patron.email}</p>
                             </div>
                             <span className="px-2 py-0.5 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 rounded text-sm font-medium">
                               {patron.no_show_count} no-shows
@@ -328,7 +328,7 @@ export function RoomStatsPanel({
                   )}
                 </>
               ) : (
-                <p className="text-center text-lsc-dark/70 dark:text-lsc-cream/70 py-8">
+                <p className="text-center text-brand-dark/70 dark:text-brand-cream/70 py-8">
                   No no-show data available for the selected period
                 </p>
               )}

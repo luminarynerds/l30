@@ -71,26 +71,26 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
     <FocusTrap active={isOpen} focusTrapOptions={{ escapeDeactivates: true }}>
       <div
         ref={backdropRef}
-        className="fixed inset-0 z-50 flex items-center justify-center bg-lsc-dark/50 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-brand-dark/50 backdrop-blur-sm"
         onClick={handleBackdropClick}
         role="presentation"
       >
         <div
           ref={modalRef}
-          className={`relative w-full mx-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg ${sizeClasses[size]} ${className || ''}`}
+          className={`relative w-full mx-4 bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg ${sizeClasses[size]} ${className || ''}`}
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? 'modal-title' : undefined}
         >
           {title && (
-            <div className="flex items-center justify-between border-b border-lsc-border dark:border-earth-700 px-6 py-4">
-              <h2 id="modal-title" className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="flex items-center justify-between border-b border-brand-border dark:border-earth-700 px-6 py-4">
+              <h2 id="modal-title" className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
                 {title}
               </h2>
               {dismissible && (
                 <button
                   onClick={onClose}
-                  className="p-2 rounded-xl text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                  className="p-2 rounded-xl text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors"
                   aria-label="Close modal"
                 >
                   <X aria-hidden="true" className="w-5 h-5" />

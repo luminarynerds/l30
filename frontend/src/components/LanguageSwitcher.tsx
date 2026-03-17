@@ -95,10 +95,10 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
         key={lang}
         onClick={() => handleLanguageChange(lang)}
         className={clsx(
-          'w-full px-3 py-2 text-left flex items-center gap-3 transition-colors focus-visible:outline-none focus-visible:bg-lsc-orange/10',
+          'w-full px-3 py-2 text-left flex items-center gap-3 transition-colors focus-visible:outline-none focus-visible:bg-brand-accent/10',
           isActive
-            ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
-            : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-dark/50'
+            ? 'bg-brand-accent/10 text-brand-accent dark:text-brand-accent-light'
+            : 'text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-brand-dark/50'
         )}
         role="menuitem"
         tabIndex={-1}
@@ -109,12 +109,12 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
         </span>
         <div className="flex-1">
           <div className="font-medium">{langInfo.nativeName}</div>
-          <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
             {langInfo.name}
           </div>
         </div>
         {isActive && (
-          <Check className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <Check className="w-5 h-5 text-brand-accent" aria-hidden="true" />
         )}
       </button>
     )
@@ -135,8 +135,8 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
               className={clsx(
                 'w-full px-2 py-2 text-left flex items-center gap-3 transition-colors rounded-lg text-sm',
                 isActive
-                  ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
-                  : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20'
+                  ? 'bg-brand-accent/10 text-brand-accent dark:text-brand-accent-light'
+                  : 'text-brand-dark dark:text-brand-cream hover:bg-brand-accent/10 dark:hover:bg-brand-accent/20'
               )}
               aria-current={isActive ? 'true' : undefined}
             >
@@ -145,17 +145,17 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
               </span>
               <span className="flex-1 font-medium">{langInfo.nativeName}</span>
               {isActive && (
-                <Check className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                <Check className="w-4 h-4 text-brand-accent" aria-hidden="true" />
               )}
             </button>
           )
         })}
 
         {SECONDARY_LANGUAGES.length > 0 && (
-          <div className="pt-2 border-t border-lsc-border dark:border-lsc-dark/30">
+          <div className="pt-2 border-t border-brand-border dark:border-brand-dark/30">
             <button
               onClick={() => setShowMoreLanguages(!showMoreLanguages)}
-              className="w-full px-2 py-2 text-left flex items-center gap-2 transition-colors rounded-lg text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20"
+              className="w-full px-2 py-2 text-left flex items-center gap-2 transition-colors rounded-lg text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-accent/10 dark:hover:bg-brand-accent/20"
               aria-expanded={showMoreLanguages}
             >
               <span className="flex-1 font-medium text-xs uppercase tracking-wider">More languages</span>
@@ -180,8 +180,8 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
                       className={clsx(
                         'w-full px-2 py-2 text-left flex items-center gap-3 transition-colors rounded-lg text-sm',
                         isActive
-                          ? 'bg-lsc-orange/10 text-lsc-orange dark:text-lsc-orange-light'
-                          : 'text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20'
+                          ? 'bg-brand-accent/10 text-brand-accent dark:text-brand-accent-light'
+                          : 'text-brand-dark dark:text-brand-cream hover:bg-brand-accent/10 dark:hover:bg-brand-accent/20'
                       )}
                       aria-current={isActive ? 'true' : undefined}
                     >
@@ -190,7 +190,7 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
                       </span>
                       <span className="flex-1 font-medium">{langInfo.nativeName}</span>
                       {isActive && (
-                        <Check className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+                        <Check className="w-4 h-4 text-brand-accent" aria-hidden="true" />
                       )}
                     </button>
                   )
@@ -219,11 +219,11 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
       {isOpen && (
         <div
           ref={menuRef}
-          className="absolute right-0 mt-2 w-64 bg-white dark:bg-lsc-dark rounded-xl shadow-lg border border-lsc-border dark:border-lsc-dark/30 py-2 z-50"
+          className="absolute right-0 mt-2 w-64 bg-white dark:bg-brand-dark rounded-xl shadow-lg border border-brand-border dark:border-brand-dark/30 py-2 z-50"
           role="menu"
           aria-label={t('header.languageSelector')}
         >
-          <div className="px-3 py-2 text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+          <div className="px-3 py-2 text-xs font-semibold text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
             {t('accessibility.language')}
           </div>
 
@@ -231,11 +231,11 @@ export default function LanguageSwitcher({ inline = false }: LanguageSwitcherPro
 
           {SECONDARY_LANGUAGES.length > 0 && (
             <>
-              <div className="my-1 border-t border-lsc-border dark:border-lsc-dark/30" />
+              <div className="my-1 border-t border-brand-border dark:border-brand-dark/30" />
 
               <button
                 onClick={() => setShowMoreLanguages(!showMoreLanguages)}
-                className="w-full px-3 py-2 text-left flex items-center gap-3 transition-colors text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-dark/50 focus-visible:outline-none focus-visible:bg-lsc-orange/10"
+                className="w-full px-3 py-2 text-left flex items-center gap-3 transition-colors text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-brand-dark/50 focus-visible:outline-none focus-visible:bg-brand-accent/10"
                 role="menuitem"
                 tabIndex={-1}
                 aria-expanded={showMoreLanguages}

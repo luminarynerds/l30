@@ -95,14 +95,14 @@ export default function CollectibleCardTemplate({
         </div>
 
         {/* Border */}
-        <div className="absolute inset-0 rounded-lg border-2 border-lsc-orange/20 pointer-events-none" />
+        <div className="absolute inset-0 rounded-lg border-2 border-brand-accent/20 pointer-events-none" />
       </div>
 
       {/* Print button (hidden in print) */}
       {showPrintButton && (
         <button
           onClick={handlePrint}
-          className="print:hidden px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90"
+          className="print:hidden px-4 py-2 bg-brand-accent text-white rounded-lg text-sm font-medium hover:bg-brand-accent/90"
         >
           {t('indieCollectibleCard.printCard')}
         </button>

@@ -32,7 +32,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
       case "maintenance":
         return "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400"
       case "completed":
-        return "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light"
+        return "bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light"
       default:
         return "bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300"
     }
@@ -44,7 +44,7 @@ export const BookDropList: React.FC<BookDropListProps> = ({
         <select
           value={filter}
           onChange={(e) => onFilterChange(e.target.value as "all" | BookDropStatus)}
-          className="px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
         >
           <option value="all">All Statuses</option>
           {BOOK_DROP_STATUSES.map((s) => (
@@ -55,34 +55,34 @@ export const BookDropList: React.FC<BookDropListProps> = ({
         </select>
       </div>
 
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
           </div>
         ) : bookDrops.length === 0 ? (
           <div className="p-8 text-center">
-            <Inbox className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <Inbox className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+            <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
               No Book Drops Found
             </h3>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
               Add your first book drop location
             </p>
             <button
               onClick={onAddNew}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
             >
               <Plus className="w-4 h-4" />
               Add Book Drop
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-lsc-border dark:divide-earth-700">
+          <div className="divide-y divide-brand-border dark:divide-earth-700">
             {bookDrops.map((drop) => (
               <div
                 key={drop.id}
-                className="p-4 flex items-center justify-between hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors"
+                className="p-4 flex items-center justify-between hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors"
               >
                 <div className="flex items-center gap-4">
                   <div
@@ -106,18 +106,18 @@ export const BookDropList: React.FC<BookDropListProps> = ({
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="font-medium text-brand-dark dark:text-brand-cream">
                         {drop.name}
                       </h3>
                       <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusBadgeClass(drop.status)}`}>
                         {getBookDropStatusLabel(drop.status)}
                       </span>
                     </div>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Code: {drop.code} | {drop.branch_location}
                       {drop.physical_location && ` - ${drop.physical_location}`}
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                       Backdating: {getBackdateModeLabel(drop.backdate_mode)}
                       {drop.exempt_overnight_fines && " | Exempt overnight fines"}
                     </p>
@@ -126,21 +126,21 @@ export const BookDropList: React.FC<BookDropListProps> = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => onProcess(drop)}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-green-600 dark:hover:text-green-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                    className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-green-600 dark:hover:text-green-400 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                     title="Process returns"
                   >
                     <Play className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => onEdit(drop)}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                    className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-accent dark:hover:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                     title="Edit"
                   >
                     <Edit3 className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => onDelete(drop)}
-                    className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg transition-colors"
+                    className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:text-red-600 dark:hover:text-red-400 hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg transition-colors"
                     title="Delete"
                   >
                     <Trash2 className="w-4 h-4" />

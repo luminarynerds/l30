@@ -39,7 +39,7 @@ const SEVERITY_COLORS: Record<Severity, { bg: string; text: string; border: stri
   critical: { bg: 'bg-red-50 dark:bg-red-900/20', text: 'text-red-700 dark:text-red-200', border: 'border-red-200 dark:border-red-800' },
   high: { bg: 'bg-orange-50 dark:bg-orange-900/20', text: 'text-orange-700 dark:text-orange-200', border: 'border-orange-200 dark:border-orange-800' },
   medium: { bg: 'bg-yellow-50 dark:bg-yellow-900/20', text: 'text-yellow-700 dark:text-yellow-200', border: 'border-yellow-200 dark:border-yellow-800' },
-  low: { bg: 'bg-earth-50 dark:bg-earth-800/20', text: 'text-lsc-orange dark:text-lsc-orange-light/80', border: 'border-earth-200 dark:border-earth-700' },
+  low: { bg: 'bg-earth-50 dark:bg-earth-800/20', text: 'text-brand-accent dark:text-brand-accent-light/80', border: 'border-earth-200 dark:border-earth-700' },
 };
 
 export default function ComplianceAlerts(): React.ReactElement {
@@ -109,30 +109,30 @@ export default function ComplianceAlerts(): React.ReactElement {
   if (isLoading && !alerts.length) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-12 h-12 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-12 h-12 motion-safe:animate-spin text-brand-accent" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
+    <div className="min-h-screen bg-brand-cream dark:bg-earth-900">
       {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-                <Bell className="w-8 h-8 text-lsc-orange" />
+              <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
+                <Bell className="w-8 h-8 text-brand-accent" />
                 Compliance Alerts
               </h1>
-              <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+              <p className="text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                 View and manage all deadline alerts and notifications
               </p>
             </div>
             <button
               onClick={handleRefresh}
               disabled={isRefreshing}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:opacity-50 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:opacity-50 text-white rounded-lg transition-colors"
             >
               {isRefreshing ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -145,9 +145,9 @@ export default function ComplianceAlerts(): React.ReactElement {
 
           {/* Alert Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-            <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">Total</p>
-              <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-3">
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 uppercase font-semibold">Total</p>
+              <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {alerts.length - archivedAlerts.size}
               </p>
             </div>
@@ -160,8 +160,8 @@ export default function ComplianceAlerts(): React.ReactElement {
               <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{overdueCount}</p>
             </div>
             <div className="bg-earth-100 dark:bg-earth-800/30 rounded-lg p-3">
-              <p className="text-xs text-lsc-orange dark:text-lsc-orange-light uppercase font-semibold">In Progress</p>
-              <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">{inProgressCount}</p>
+              <p className="text-xs text-brand-accent dark:text-brand-accent-light uppercase font-semibold">In Progress</p>
+              <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">{inProgressCount}</p>
             </div>
           </div>
         </div>
@@ -169,23 +169,23 @@ export default function ComplianceAlerts(): React.ReactElement {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Filters */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-4 mb-6">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-4 mb-6">
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-3 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+              <Search className="absolute left-3 top-3 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
               <input
                 type="text"
                 placeholder="Search alerts..."
                 aria-label="Search alerts"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                className="w-full pl-9 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
               />
             </div>
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as any)}
-              className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
             >
               <option value="all">All Types</option>
               {ALERT_TYPES.map((type) => (
@@ -197,7 +197,7 @@ export default function ComplianceAlerts(): React.ReactElement {
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value as any)}
-              className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
             >
               <option value="all">All Severities</option>
               <option value="critical">Critical</option>
@@ -208,7 +208,7 @@ export default function ComplianceAlerts(): React.ReactElement {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
@@ -222,7 +222,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                 setSortField(field as SortField);
                 setSortDirection(direction as SortDirection);
               }}
-              className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+              className="px-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream"
             >
               <option value="due_date:asc">Due Date (Soonest)</option>
               <option value="due_date:desc">Due Date (Latest)</option>
@@ -235,10 +235,10 @@ export default function ComplianceAlerts(): React.ReactElement {
 
         {/* Alerts List */}
         {sortedAlerts.length === 0 ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 p-12 text-center">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 p-12 text-center">
             <CheckCircle2 className="w-12 h-12 text-green-600 dark:text-green-400 mx-auto mb-4 opacity-50" />
-            <p className="text-lsc-dark dark:text-lsc-cream font-medium">All caught up!</p>
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 text-sm mt-1">
+            <p className="text-brand-dark dark:text-brand-cream font-medium">All caught up!</p>
+            <p className="text-brand-dark/60 dark:text-brand-cream/70 text-sm mt-1">
               No active compliance alerts at this time
             </p>
           </div>
@@ -257,7 +257,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                     'rounded-xl shadow-sm border transition-all',
                     severityInfo.bg,
                     severityInfo.border,
-                    'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700 hover:shadow-md'
+                    'bg-brand-white dark:bg-earth-800 border-brand-border dark:border-earth-700 hover:shadow-md'
                   )}
                 >
                   <div className="p-6">
@@ -274,7 +274,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                                   ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-200'
                                   : alert.severity === 'medium'
                                     ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200'
-                                    : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80'
+                                    : 'bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light/80'
                             )}>
                               {alert.severity.toUpperCase()}
                             </span>
@@ -284,15 +284,15 @@ export default function ComplianceAlerts(): React.ReactElement {
                               </span>
                             )}
                             {alert.status === 'in_progress' && (
-                              <span className="px-2 py-1 rounded text-xs font-semibold bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light/80">
+                              <span className="px-2 py-1 rounded text-xs font-semibold bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light/80">
                                 IN PROGRESS
                               </span>
                             )}
                           </div>
-                          <h3 className="font-semibold text-lg text-lsc-dark dark:text-lsc-cream">
+                          <h3 className="font-semibold text-lg text-brand-dark dark:text-brand-cream">
                             {alert.title}
                           </h3>
-                          <p className="text-lsc-dark dark:text-lsc-cream mt-2">
+                          <p className="text-brand-dark dark:text-brand-cream mt-2">
                             {alert.description}
                           </p>
                         </div>
@@ -300,31 +300,31 @@ export default function ComplianceAlerts(): React.ReactElement {
 
                       <button
                         onClick={() => handleArchive(alert.id)}
-                        className="p-2 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-lsc-dark/60 dark:text-lsc-cream/60 dark:hover:text-lsc-cream/60 transition-colors"
+                        className="p-2 text-brand-dark/40 dark:text-brand-cream/40 hover:text-brand-dark/60 dark:text-brand-cream/60 dark:hover:text-brand-cream/60 transition-colors"
                         title="Archive alert"
                       >
                         <Archive className="w-5 h-5" />
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between pt-4 border-t border-lsc-border dark:border-earth-700">
+                    <div className="flex items-center justify-between pt-4 border-t border-brand-border dark:border-earth-700">
                       <div className="flex items-center gap-6">
                         <div>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">
+                          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 uppercase font-semibold">
                             Due Date
                           </p>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream flex items-center gap-2 mt-1">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream flex items-center gap-2 mt-1">
                             <Calendar className="w-4 h-4" />
                             {new Date(alert.due_date).toLocaleDateString()}
                           </p>
                         </div>
                         <div>
-                          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 uppercase font-semibold">
+                          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 uppercase font-semibold">
                             Time Remaining
                           </p>
                           <p className={clsx(
                             'font-medium flex items-center gap-1 mt-1',
-                            isOverdue ? 'text-red-600 dark:text-red-400' : 'text-lsc-dark dark:text-lsc-cream'
+                            isOverdue ? 'text-red-600 dark:text-red-400' : 'text-brand-dark dark:text-brand-cream'
                           )}>
                             {isOverdue ? (
                               <>
@@ -340,7 +340,7 @@ export default function ComplianceAlerts(): React.ReactElement {
                           </p>
                         </div>
                       </div>
-                      <span className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase">
+                      <span className="text-xs font-medium text-brand-dark/60 dark:text-brand-cream/70 uppercase">
                         {typeInfo?.label}
                       </span>
                     </div>

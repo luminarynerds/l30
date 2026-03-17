@@ -478,7 +478,7 @@ def print_summary(mock_results, unmatched_fe, unmatched_be, disconnected_pages,
 def main():
     print(f"\n{BOLD}{CYAN}╔══════════════════════════════════════════════════════════════════════╗{RESET}")
     print(f"{BOLD}{CYAN}║          UI ↔ BACKEND INTEGRATION POINTS ANALYSIS                  ║{RESET}")
-    print(f"{BOLD}{CYAN}║          Little Schitt Creek Library System                         ║{RESET}")
+    print(f"{BOLD}{CYAN}║          L30 Library System                         ║{RESET}")
     print(f"{BOLD}{CYAN}╚══════════════════════════════════════════════════════════════════════╝{RESET}")
 
     mock_results = find_mock_data()

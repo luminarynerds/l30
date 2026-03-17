@@ -23,7 +23,7 @@ const positionLabels: Record<string, string> = {
 
 const positionBadgeColors: Record<string, string> = {
   president: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300',
-  vice_president: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  vice_president: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
   secretary: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
   treasurer: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
   member: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
@@ -78,15 +78,15 @@ export default function BoardMemberCard({
           <img
             src={photo_url}
             alt={`Photo of ${full_name}`}
-            className="w-24 h-24 rounded-full object-cover ring-2 ring-lsc-cream dark:ring-earth-700"
+            className="w-24 h-24 rounded-full object-cover ring-2 ring-brand-cream dark:ring-earth-700"
             onError={() => setImgError(true)}
           />
         ) : (
           <div
-            className="w-24 h-24 rounded-full bg-lsc-orange/20 dark:bg-lsc-orange/30 flex items-center justify-center ring-2 ring-lsc-cream dark:ring-earth-700"
+            className="w-24 h-24 rounded-full bg-brand-accent/20 dark:bg-brand-accent/30 flex items-center justify-center ring-2 ring-brand-cream dark:ring-earth-700"
             aria-hidden="true"
           >
-            <span className="text-2xl font-bold text-lsc-orange">{initials}</span>
+            <span className="text-2xl font-bold text-brand-accent">{initials}</span>
           </div>
         )}
       </div>
@@ -94,7 +94,7 @@ export default function BoardMemberCard({
       {/* Member info */}
       <div className="px-6 pb-6 flex flex-col flex-1">
         <div className="text-center mb-3">
-          <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream leading-snug">
+          <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream leading-snug">
             {full_name}
           </h3>
           <span
@@ -104,24 +104,24 @@ export default function BoardMemberCard({
           </span>
         </div>
 
-        <div className="flex-1 space-y-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="flex-1 space-y-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
           {bioExcerpt && (
-            <p className="text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">
+            <p className="text-brand-dark/80 dark:text-brand-cream/80 leading-relaxed">
               {bioExcerpt}
             </p>
           )}
 
           <p className="flex items-start gap-1.5">
-            <Clock className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
+            <Clock className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-brand-dark/40 dark:text-brand-cream/70" aria-hidden="true" />
             <span>{termLabel}</span>
           </p>
 
           {public_email && (
             <p className="flex items-start gap-1.5">
-              <Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-lsc-dark/40 dark:text-lsc-cream/70" aria-hidden="true" />
+              <Mail className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-brand-dark/40 dark:text-brand-cream/70" aria-hidden="true" />
               <a
                 href={`mailto:${public_email}`}
-                className="text-lsc-orange hover:underline break-all"
+                className="text-brand-accent hover:underline break-all"
               >
                 {public_email}
               </a>
@@ -129,7 +129,7 @@ export default function BoardMemberCard({
           )}
 
           {office_hours && (
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
               <span className="font-medium">Office hours:</span> {office_hours}
             </p>
           )}

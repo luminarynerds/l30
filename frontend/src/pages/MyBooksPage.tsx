@@ -85,7 +85,7 @@ function RatingDialog({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-xl p-6 max-w-sm mx-4 w-full">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream">
             Return Book
           </h3>
           <button onClick={onCancel} className="text-earth-400 hover:text-earth-600">
@@ -94,7 +94,7 @@ function RatingDialog({
         </div>
 
         <p className="text-sm text-earth-500 dark:text-earth-400 mb-4">
-          Returning <strong className="text-lsc-dark dark:text-lsc-cream">{title}</strong>
+          Returning <strong className="text-brand-dark dark:text-brand-cream">{title}</strong>
         </p>
 
         <p className="text-sm text-earth-500 dark:text-earth-400 mb-2">
@@ -127,7 +127,7 @@ function RatingDialog({
         <div className="flex gap-3">
           <button
             onClick={() => onConfirm(rating > 0 ? rating : null)}
-            className="flex-1 py-2.5 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="flex-1 py-2.5 bg-brand-accent text-white rounded-lg font-medium hover:bg-brand-accent/90 transition-colors"
           >
             {rating > 0 ? 'Return & Rate' : 'Return Without Rating'}
           </button>
@@ -168,9 +168,9 @@ function BookCard({
     : `/indie/book/${book.data.ebook_id}`
 
   return (
-    <div className="flex gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 p-4">
+    <div className="flex gap-4 bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 p-4">
       {/* Cover */}
-      <div className="w-16 h-24 bg-lsc-cream dark:bg-earth-700 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+      <div className="w-16 h-24 bg-brand-cream dark:bg-earth-700 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
         {coverUrl && !coverFailed ? (
           <img
             src={coverUrl}
@@ -179,14 +179,14 @@ function BookCard({
             onError={() => setCoverFailed(true)}
           />
         ) : (
-          <BookOpen className="w-6 h-6 text-lsc-orange/30" aria-hidden="true" />
+          <BookOpen className="w-6 h-6 text-brand-accent/30" aria-hidden="true" />
         )}
       </div>
 
       {/* Info */}
       <div className="flex-1 min-w-0">
-        <Link to={detailLink} className="hover:text-lsc-orange transition-colors">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream truncate">
+        <Link to={detailLink} className="hover:text-brand-accent transition-colors">
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream truncate">
             {title}
           </h3>
         </Link>
@@ -196,7 +196,7 @@ function BookCard({
           <span className={clsx(
             'text-xs px-2 py-0.5 rounded font-medium',
             book.source === 'indie'
-              ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20'
+              ? 'bg-brand-accent/10 text-brand-accent dark:bg-brand-accent/20'
               : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
           )}>
             {book.source === 'indie' ? 'Indie' : 'Library'}
@@ -236,7 +236,7 @@ function BookCard({
         {book.source === 'metislib' && book.data.download_url && (
           <a
             href={book.data.download_url}
-            className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-brand-accent text-white rounded-lg text-sm font-medium hover:bg-brand-accent/90 transition-colors"
           >
             <Download className="w-4 h-4" /> Read
           </a>
@@ -244,7 +244,7 @@ function BookCard({
         {book.source === 'indie' && book.data.download_count < book.data.max_downloads && (
           <a
             href={`${API_BASE}/indie/lending/download/${book.data.access_token}`}
-            className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 bg-brand-accent text-white rounded-lg text-sm font-medium hover:bg-brand-accent/90 transition-colors"
           >
             <Download className="w-4 h-4" /> Read
           </a>
@@ -265,12 +265,12 @@ function BookCard({
 
 function VaultCardRow({ card }: { card: VaultCard }) {
   return (
-    <div className="flex items-center gap-4 bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 p-4">
-      <div className="w-10 h-14 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-lg flex items-center justify-center flex-shrink-0">
-        <CreditCard className="w-5 h-5 text-lsc-orange" />
+    <div className="flex items-center gap-4 bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm border border-earth-200 dark:border-earth-700 p-4">
+      <div className="w-10 h-14 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-lg flex items-center justify-center flex-shrink-0">
+        <CreditCard className="w-5 h-5 text-brand-accent" />
       </div>
       <div className="flex-1 min-w-0">
-        <Link to={`/indie/book/${card.ebook_id}`} className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream hover:text-lsc-orange truncate block">
+        <Link to={`/indie/book/${card.ebook_id}`} className="font-serif font-semibold text-brand-dark dark:text-brand-cream hover:text-brand-accent truncate block">
           {card.ebook_title}
         </Link>
         <p className="text-xs text-earth-500 dark:text-earth-400">
@@ -283,7 +283,7 @@ function VaultCardRow({ card }: { card: VaultCard }) {
       </span>
       <a
         href={`${API_BASE}/indie/vault/cards/${card.id}/download`}
-        className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
+        className="flex items-center gap-1.5 px-3 py-2 bg-brand-accent text-white rounded-lg text-sm font-medium hover:bg-brand-accent/90 transition-colors"
       >
         <Download className="w-4 h-4" /> Read
       </a>
@@ -356,13 +356,13 @@ export default function MyBooksPage(): React.ReactElement {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
         <BookOpen className="w-16 h-16 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-        <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="font-serif text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">
           My Books
         </h1>
         <p className="text-earth-500 dark:text-earth-400 mb-4">
           Sign in to view your borrowed ebooks.
         </p>
-        <Link to="/login" className="text-lsc-orange hover:underline">Sign in</Link>
+        <Link to="/login" className="text-brand-accent hover:underline">Sign in</Link>
       </div>
     )
   }
@@ -414,9 +414,9 @@ export default function MyBooksPage(): React.ReactElement {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <Library className="w-7 h-7 text-lsc-orange" />
+          <Library className="w-7 h-7 text-brand-accent" />
           <div>
-            <h1 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="font-serif text-2xl font-bold text-brand-dark dark:text-brand-cream">
               My Books
             </h1>
             {!isLoading && (
@@ -428,9 +428,9 @@ export default function MyBooksPage(): React.ReactElement {
           </div>
         </div>
         <div className="flex gap-2">
-          <Link to="/ebooks" className="text-sm text-lsc-orange hover:underline">Browse ebooks</Link>
+          <Link to="/ebooks" className="text-sm text-brand-accent hover:underline">Browse ebooks</Link>
           <span className="text-earth-300 dark:text-earth-600">|</span>
-          <Link to="/indie" className="text-sm text-lsc-orange hover:underline">Browse indie</Link>
+          <Link to="/indie" className="text-sm text-brand-accent hover:underline">Browse indie</Link>
         </div>
       </div>
 
@@ -448,7 +448,7 @@ export default function MyBooksPage(): React.ReactElement {
               className={clsx(
                 'px-3 py-1.5 text-sm rounded-lg transition-colors',
                 filter === key
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-brand-accent text-white'
                   : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-400 hover:bg-earth-200 dark:hover:bg-earth-650'
               )}
             >
@@ -461,7 +461,7 @@ export default function MyBooksPage(): React.ReactElement {
       {/* Loading */}
       {isLoading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 text-lsc-orange animate-spin" />
+          <Loader2 className="w-8 h-8 text-brand-accent animate-spin" />
         </div>
       )}
 
@@ -496,7 +496,7 @@ export default function MyBooksPage(): React.ReactElement {
       {!isLoading && totalCount === 0 && !metislib.error && !indie.error && vaultCards.length === 0 && (
         <div className="text-center py-20">
           <BookOpen className="w-12 h-12 text-earth-300 dark:text-earth-600 mx-auto mb-4" />
-          <h3 className="font-serif text-lg text-lsc-dark dark:text-lsc-cream mb-1">
+          <h3 className="font-serif text-lg text-brand-dark dark:text-brand-cream mb-1">
             No books checked out
           </h3>
           <p className="text-earth-500 dark:text-earth-400 mb-6">
@@ -505,13 +505,13 @@ export default function MyBooksPage(): React.ReactElement {
           <div className="flex items-center justify-center gap-4">
             <Link
               to="/ebooks"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
             >
               <Library className="w-4 h-4" /> Library Ebooks
             </Link>
             <Link
               to="/indie"
-              className="inline-flex items-center gap-2 px-4 py-2 border border-lsc-orange text-lsc-orange rounded-lg hover:bg-lsc-orange/5 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 border border-brand-accent text-brand-accent rounded-lg hover:bg-brand-accent/5 transition-colors"
             >
               <Sparkles className="w-4 h-4" /> Indie Catalog
             </Link>
@@ -522,8 +522,8 @@ export default function MyBooksPage(): React.ReactElement {
       {/* Vault cards (owned books) */}
       {vaultCards.length > 0 && (
         <div className="mt-8">
-          <h2 className="font-serif text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-3 flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-lsc-orange" />
+          <h2 className="font-serif text-lg font-bold text-brand-dark dark:text-brand-cream mb-3 flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-brand-accent" />
             Purchased Books
           </h2>
           <div className="space-y-3">

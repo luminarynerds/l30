@@ -88,9 +88,9 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
       <Card>
         <CardContent className="p-6">
           <div className="animate-pulse space-y-4">
-            <div className="h-12 w-12 bg-lsc-cream dark:bg-earth-700 rounded-full" />
-            <div className="h-4 w-3/4 bg-lsc-cream dark:bg-earth-700 rounded" />
-            <div className="h-4 w-1/2 bg-lsc-cream dark:bg-earth-700 rounded" />
+            <div className="h-12 w-12 bg-brand-cream dark:bg-earth-700 rounded-full" />
+            <div className="h-4 w-3/4 bg-brand-cream dark:bg-earth-700 rounded" />
+            <div className="h-4 w-1/2 bg-brand-cream dark:bg-earth-700 rounded" />
           </div>
         </CardContent>
       </Card>
@@ -110,7 +110,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
   return (
     <Card className="hover:shadow-lg transition-shadow">
       <CardHeader>
-        <CardTitle className="text-lsc-dark dark:text-lsc-cream">{author.pen_name}</CardTitle>
+        <CardTitle className="text-brand-dark dark:text-brand-cream">{author.pen_name}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Author Image */}
@@ -126,39 +126,39 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
 
         {/* Bio */}
         {author.bio && (
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{author.bio}</p>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{author.bio}</p>
         )}
 
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="grid grid-cols-2 gap-4 pt-4 border-t border-brand-border dark:border-earth-700">
           {/* Followers */}
           <div className="text-center">
             <div className="flex items-center justify-center gap-1 mb-1">
-              <Users className="w-4 h-4 text-lsc-orange" />
-              <span className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <Users className="w-4 h-4 text-brand-accent" />
+              <span className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 {author.total_followers}
               </span>
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Followers</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Followers</p>
           </div>
 
           {/* Books */}
           <div className="text-center">
-            <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+            <div className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-1">
               {author.approved_books}
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Books</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Books</p>
           </div>
 
           {/* Rating */}
           <div className="text-center">
             <div className="flex items-center justify-center gap-1 mb-1">
               <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-              <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <span className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {author.average_rating ? author.average_rating.toFixed(1) : 'N/A'}
               </span>
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
               {author.rating_count} ratings
             </p>
           </div>
@@ -166,12 +166,12 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
           {/* Borrows */}
           <div className="text-center">
             <div className="flex items-center justify-center gap-1 mb-1">
-              <TrendingUp className="w-4 h-4 text-lsc-orange" />
-              <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <TrendingUp className="w-4 h-4 text-brand-accent" />
+              <span className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 {author.monthly_borrows}
               </span>
             </div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Monthly</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Monthly</p>
           </div>
         </div>
 
@@ -182,7 +182,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
               href={author.website_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="block text-sm text-lsc-orange hover:underline"
+              className="block text-sm text-brand-accent hover:underline"
             >
               Visit Website →
             </a>
@@ -196,12 +196,12 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
           variant={isFollowing ? 'outline' : 'default'}
           className={`w-full flex items-center justify-center gap-2 ${
             isFollowing
-              ? 'text-lsc-orange border-lsc-orange'
-              : 'bg-lsc-orange hover:bg-lsc-orange/90'
+              ? 'text-brand-accent border-brand-accent'
+              : 'bg-brand-accent hover:bg-brand-accent/90'
           }`}
         >
           <Heart
-            className={`w-4 h-4 ${isFollowing ? 'fill-lsc-orange' : ''}`}
+            className={`w-4 h-4 ${isFollowing ? 'fill-brand-accent' : ''}`}
           />
           {isFollowing ? 'Following' : 'Follow'}
         </Button>

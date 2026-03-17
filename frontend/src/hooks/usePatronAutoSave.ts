@@ -50,7 +50,7 @@ export interface UsePatronAutoSaveReturn {
 
 // ==================== Constants ====================
 
-const STORAGE_KEY_PREFIX = 'lsc-patron-draft-'
+const STORAGE_KEY_PREFIX = 'l30-patron-draft-'
 const DEFAULT_DEBOUNCE = 2000
 const DRAFT_EXPIRY_HOURS = 24
 

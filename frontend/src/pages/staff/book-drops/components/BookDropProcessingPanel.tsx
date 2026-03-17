@@ -44,17 +44,17 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
   }
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-4">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-lg bg-green-100 dark:bg-green-900/30">
             <Activity className="w-5 h-5 text-green-600 dark:text-green-400" />
           </div>
           <div>
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
               Session: {session.session_code}
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {session.branch_location}
               {session.use_backdating && session.backdate_to && (
                 <span className="ml-2 text-amber-600 dark:text-amber-400">
@@ -66,10 +66,10 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
         </div>
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
               {session.total_items}
             </p>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Items Processed</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Items Processed</p>
           </div>
           <button
             onClick={onEndSession}
@@ -90,10 +90,10 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           <p className="text-xs text-green-700 dark:text-green-300">Successful</p>
         </div>
         <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-3 text-center">
-          <p className="text-xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+          <p className="text-xl font-bold text-brand-accent dark:text-brand-accent-light">
             {session.holds_trapped}
           </p>
-          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light">Holds</p>
+          <p className="text-xs text-brand-accent dark:text-brand-accent-light">Holds</p>
         </div>
         <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-3 text-center">
           <p className="text-xl font-bold text-purple-600 dark:text-purple-400">
@@ -117,12 +117,12 @@ const SessionInfo: React.FC<SessionInfoProps> = ({
           onChange={(e) => onBarcodeChange(e.target.value)}
           placeholder={t('bookDropProcessingPanel.scanOrEnterBarcode')}
           autoFocus
-          className="flex-1 px-4 py-3 text-lg border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+          className="flex-1 px-4 py-3 text-lg border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
         />
         <button
           type="submit"
           disabled={isProcessing || !barcodeInput.trim()}
-          className="flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-6 py-3 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isProcessing ? (
             <Loader2 className="w-5 h-5 motion-safe:animate-spin" />
@@ -150,18 +150,18 @@ const NoSession: React.FC<NoSessionProps> = ({
   onSelectSession,
 }) => {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-8 text-center">
-      <Package className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-8 text-center">
+      <Package className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+      <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
         No Active Session
       </h3>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
         Start a new session or select an active session to process returns
       </p>
       <div className="flex justify-center gap-3">
         <button
           onClick={onStartSession}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-xl hover:bg-brand-accent/90 transition-colors"
         >
           <Play className="w-4 h-4" />
           Start New Session
@@ -169,7 +169,7 @@ const NoSession: React.FC<NoSessionProps> = ({
         {activeSessions.length > 0 && (
           <button
             onClick={onSelectSession}
-            className="inline-flex items-center gap-2 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface/30 transition-colors"
           >
             <History className="w-4 h-4" />
             View Active Sessions ({activeSessions.length})

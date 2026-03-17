@@ -73,8 +73,8 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
     <Modal isOpen={isOpen} onClose={onClose} title="Rate This Book" size="md">
       <div className="space-y-6">
         <div>
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{bookTitle}</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">{bookTitle}</h3>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             Share your thoughts to help other readers discover great indie books
           </p>
         </div>
@@ -99,7 +99,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
 
         {/* Star Rating */}
         <div>
-          <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+          <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-3">
             Rate this book
           </label>
           <div className="flex gap-4">
@@ -108,21 +108,21 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
                 key={value}
                 onClick={() => handleRating(value)}
                 disabled={isLoading}
-                className="focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 rounded"
+                className="focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 rounded"
                 aria-label={`Rate ${value} stars`}
               >
                 <Star
                   className={`w-10 h-10 transition-all ${
                     rating && value <= rating
                       ? 'fill-yellow-500 text-yellow-500'
-                      : 'text-lsc-dark/40 dark:text-lsc-cream/70 hover:text-yellow-500'
+                      : 'text-brand-dark/40 dark:text-brand-cream/70 hover:text-yellow-500'
                   } ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                 />
               </button>
             ))}
           </div>
           {rating && (
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-2">
               You rated this {rating} {rating === 1 ? 'star' : 'stars'}
             </p>
           )}
@@ -130,7 +130,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
 
         {/* Review Text */}
         <div>
-          <label htmlFor="review-text" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+          <label htmlFor="review-text" className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
             Write a review (optional)
           </label>
           <textarea
@@ -140,16 +140,16 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
             disabled={isLoading}
             placeholder={t('components.indie.indieBookRating.shareYourThoughtsAboutThis')}
             maxLength={5000}
-            className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full px-4 py-3 rounded-lg border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 disabled:opacity-50 disabled:cursor-not-allowed"
             rows={4}
           />
-          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+          <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-2">
             {reviewText.length}/5000 characters
           </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
           <Button
             onClick={onClose}
             disabled={isLoading}
@@ -161,7 +161,7 @@ export const IndieBookRatingModal: React.FC<IndieBookRatingModalProps> = ({
           <Button
             onClick={handleSubmit}
             disabled={isLoading || rating === null}
-            className="flex-1 bg-lsc-orange hover:bg-lsc-orange/90"
+            className="flex-1 bg-brand-accent hover:bg-brand-accent/90"
           >
             {isLoading ? 'Submitting...' : 'Submit Rating'}
           </Button>

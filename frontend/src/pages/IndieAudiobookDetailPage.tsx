@@ -74,10 +74,10 @@ export function IndieAudiobookDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark flex items-center justify-center">
+      <div className="min-h-screen bg-brand-white dark:bg-brand-dark flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mx-auto mb-4" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Loading audiobook details...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-brand-accent mx-auto mb-4" />
+          <p className="text-brand-dark/60 dark:text-brand-cream/70">Loading audiobook details...</p>
         </div>
       </div>
     )
@@ -85,7 +85,7 @@ export function IndieAudiobookDetailPage() {
 
   if (error || !audiobook) {
     return (
-      <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
+      <div className="min-h-screen bg-brand-white dark:bg-brand-dark">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 flex gap-4">
             <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
@@ -115,12 +115,12 @@ export function IndieAudiobookDetailPage() {
       : audiobook.description
 
   return (
-    <div className="min-h-screen bg-lsc-white dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-white dark:bg-brand-dark">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Button */}
         <button
           onClick={() => navigate('/indie/audiobooks')}
-          className="text-lsc-orange hover:underline mb-6 flex items-center gap-1"
+          className="text-brand-accent hover:underline mb-6 flex items-center gap-1"
         >
           ← Back to Catalog
         </button>
@@ -130,12 +130,12 @@ export function IndieAudiobookDetailPage() {
           <div className="lg:col-span-2">
             {/* Title and Quick Info */}
             <div className="mb-8">
-              <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              <h1 className="text-4xl font-bold text-brand-dark dark:text-brand-cream mb-4">
                 {audiobook.title}
               </h1>
 
               {/* Metadata */}
-              <div className="flex flex-wrap gap-6 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
+              <div className="flex flex-wrap gap-6 text-sm text-brand-dark/60 dark:text-brand-cream/70 mb-4">
                 {audiobook.narrator_name && (
                   <div className="flex items-center gap-2">
                     <span className="font-medium">Narrated by:</span>
@@ -150,7 +150,7 @@ export function IndieAudiobookDetailPage() {
                 )}
                 {audiobook.genre && (
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-1 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange text-xs font-medium rounded">
+                    <span className="px-2 py-1 bg-brand-accent/10 dark:bg-brand-accent/20 text-brand-accent text-xs font-medium rounded">
                       {audiobook.genre}
                     </span>
                   </div>
@@ -167,15 +167,15 @@ export function IndieAudiobookDetailPage() {
                         className={`w-5 h-5 ${
                           i < Math.round(audiobook.average_rating!)
                             ? 'fill-yellow-500 text-yellow-500'
-                            : 'text-lsc-dark/20 dark:text-lsc-cream/20'
+                            : 'text-brand-dark/20 dark:text-brand-cream/20'
                         }`}
                       />
                     ))}
                   </div>
-                  <span className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <span className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                     {audiobook.average_rating.toFixed(1)}
                   </span>
-                  <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <span className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                     ({audiobook.rating_count} ratings)
                   </span>
                 </div>
@@ -186,7 +186,7 @@ export function IndieAudiobookDetailPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
               {/* Cover */}
               <div className="sm:col-span-1">
-                <div className="aspect-square rounded-lg overflow-hidden bg-lsc-dark/5 dark:bg-earth-700 shadow-lg">
+                <div className="aspect-square rounded-lg overflow-hidden bg-brand-dark/5 dark:bg-earth-700 shadow-lg">
                   {audiobook.cover_url ? (
                     <img
                       src={audiobook.cover_url}
@@ -194,8 +194,8 @@ export function IndieAudiobookDetailPage() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-lsc-orange/20 to-lsc-dark/10 dark:from-lsc-orange/10 dark:to-earth-700">
-                      <Music className="w-16 h-16 text-lsc-orange/40" />
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-brand-accent/20 to-brand-dark/10 dark:from-brand-accent/10 dark:to-earth-700">
+                      <Music className="w-16 h-16 text-brand-accent/40" />
                     </div>
                   )}
                 </div>
@@ -204,28 +204,28 @@ export function IndieAudiobookDetailPage() {
               {/* Info and CTA */}
               <div className="sm:col-span-2 space-y-6">
                 {/* Availability */}
-                <Card className="bg-gradient-to-br from-lsc-cream to-lsc-cream/50 dark:from-earth-800 dark:to-earth-800/50">
+                <Card className="bg-gradient-to-br from-brand-cream to-brand-cream/50 dark:from-earth-800 dark:to-earth-800/50">
                   <CardContent className="p-6 space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                        <div className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                           {audiobook.available_copies}
                         </div>
-                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                           Available
                         </div>
                       </div>
                       <div>
-                        <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                        <div className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                           {audiobook.total_copies}
                         </div>
-                        <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                           Total Copies
                         </div>
                       </div>
                     </div>
-                    <div className="pt-2 border-t border-lsc-dark/10 dark:border-earth-700">
-                      <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <div className="pt-2 border-t border-brand-dark/10 dark:border-earth-700">
+                      <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         📅 Borrow period: {audiobook.borrow_duration_days} days
                       </div>
                     </div>
@@ -239,8 +239,8 @@ export function IndieAudiobookDetailPage() {
                     disabled={!isAvailable || borrowMutation.isPending}
                     className={`w-full py-3 ${
                       isAvailable
-                        ? 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
-                        : 'bg-lsc-dark/10 dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 cursor-not-allowed'
+                        ? 'bg-brand-accent hover:bg-brand-accent/90 text-white'
+                        : 'bg-brand-dark/10 dark:bg-earth-700 text-brand-dark/50 dark:text-brand-cream/70 cursor-not-allowed'
                     }`}
                   >
                     {borrowMutation.isPending ? (
@@ -275,20 +275,20 @@ export function IndieAudiobookDetailPage() {
                 </div>
 
                 {/* Stats */}
-                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-lsc-dark/10 dark:border-earth-700">
+                <div className="grid grid-cols-2 gap-4 pt-4 border-t border-brand-dark/10 dark:border-earth-700">
                   <div>
-                    <div className="flex items-center gap-1 text-lsc-dark dark:text-lsc-cream font-semibold">
+                    <div className="flex items-center gap-1 text-brand-dark dark:text-brand-cream font-semibold">
                       <Download className="w-4 h-4" />
                       {audiobook.total_borrows}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Total Borrows</div>
+                    <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Total Borrows</div>
                   </div>
                   <div>
-                    <div className="flex items-center gap-1 text-lsc-dark dark:text-lsc-cream font-semibold">
+                    <div className="flex items-center gap-1 text-brand-dark dark:text-brand-cream font-semibold">
                       <Users className="w-4 h-4" />
                       {audiobook.total_borrows}
                     </div>
-                    <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                       Total Listeners
                     </div>
                   </div>
@@ -302,13 +302,13 @@ export function IndieAudiobookDetailPage() {
                 <CardTitle>About This Audiobook</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed whitespace-pre-wrap">
+                <p className="text-brand-dark/80 dark:text-brand-cream/80 leading-relaxed whitespace-pre-wrap">
                   {showFullDescription ? audiobook.description : shortDescription}
                 </p>
                 {audiobook.description.length > 300 && (
                   <button
                     onClick={() => setShowFullDescription(!showFullDescription)}
-                    className="text-lsc-orange hover:underline mt-4 text-sm font-medium"
+                    className="text-brand-accent hover:underline mt-4 text-sm font-medium"
                   >
                     {showFullDescription ? 'Show less' : 'Show more'}
                   </button>
@@ -323,18 +323,18 @@ export function IndieAudiobookDetailPage() {
               </CardHeader>
               <CardContent className="space-y-3">
                 {audiobook.content_rating && (
-                  <div className="flex justify-between items-center py-2 border-b border-lsc-border dark:border-earth-700">
-                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                  <div className="flex justify-between items-center py-2 border-b border-brand-border dark:border-earth-700">
+                    <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                       Content Rating
                     </span>
-                    <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+                    <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70 capitalize">
                       {audiobook.content_rating}
                     </span>
                   </div>
                 )}
                 {audiobook.content_warnings.length > 0 && (
                   <div className="py-2">
-                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream block mb-2">
+                    <span className="text-sm font-medium text-brand-dark dark:text-brand-cream block mb-2">
                       Content Warnings
                     </span>
                     <div className="flex flex-wrap gap-2">

@@ -194,7 +194,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -208,10 +208,10 @@ export default function StaffLinkedDataPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Linked Data / BIBFRAME
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Manage BIBFRAME entities and linked data
               </p>
             </div>
@@ -221,7 +221,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 if (viewMode === "works") fetchWorks()
                 else if (viewMode === "instances") fetchInstances()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -229,15 +229,15 @@ export default function StaffLinkedDataPage(): React.ReactElement {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["overview", "works", "instances", "import"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "overview" && <Database className="w-4 h-4" />}
@@ -254,57 +254,57 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               {/* Stats */}
               {stats && (
                 <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Book className="w-4 h-4" />
                       <span className="text-xs uppercase">Works</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.total_works.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <FileText className="w-4 h-4" />
                       <span className="text-xs uppercase">Instances</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.total_instances.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Database className="w-4 h-4" />
                       <span className="text-xs uppercase">Items</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.total_items.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Users className="w-4 h-4" />
                       <span className="text-xs uppercase">Contributors</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.total_contributors.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Tag className="w-4 h-4" />
                       <span className="text-xs uppercase">Subjects</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.total_subjects.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Link2 className="w-4 h-4" />
                       <span className="text-xs uppercase">Authority Links</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.authority_links.toLocaleString()}
                     </p>
                   </div>
@@ -312,38 +312,38 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               )}
 
               {/* Quick Actions */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                   Quick Actions
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <button
                     onClick={() => setViewMode("works")}
-                    className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-left"
+                    className="p-4 border border-brand-border dark:border-earth-700 rounded-lg hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors text-left"
                   >
-                    <Book className="w-8 h-8 text-lsc-orange mb-2" />
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">Browse Works</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <Book className="w-8 h-8 text-brand-accent mb-2" />
+                    <p className="font-medium text-brand-dark dark:text-brand-cream">Browse Works</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Search and manage BIBFRAME works
                     </p>
                   </button>
                   <button
                     onClick={() => setViewMode("import")}
-                    className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-left"
+                    className="p-4 border border-brand-border dark:border-earth-700 rounded-lg hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors text-left"
                   >
-                    <Upload className="w-8 h-8 text-lsc-orange mb-2" />
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">Import Records</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <Upload className="w-8 h-8 text-brand-accent mb-2" />
+                    <p className="font-medium text-brand-dark dark:text-brand-cream">Import Records</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Import from Library of Congress
                     </p>
                   </button>
                   <button
                     onClick={() => navigate("/staff/sparql")}
-                    className="p-4 border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-left"
+                    className="p-4 border border-brand-border dark:border-earth-700 rounded-lg hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors text-left"
                   >
-                    <Code className="w-8 h-8 text-lsc-orange mb-2" />
-                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">SPARQL Query</p>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <Code className="w-8 h-8 text-brand-accent mb-2" />
+                    <p className="font-medium text-brand-dark dark:text-brand-cream">SPARQL Query</p>
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       Query linked data with SPARQL
                     </p>
                   </button>
@@ -357,50 +357,50 @@ export default function StaffLinkedDataPage(): React.ReactElement {
               {/* Search */}
               <form onSubmit={handleSearch} className="flex gap-2">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/50 dark:text-brand-cream/70" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={t('staffLinkedData.searchWorksByTitleContributor')}
                     aria-label={t('staffLinkedData.searchWorksByTitleContributor2')}
-                    className="w-full pl-10 pr-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                    className="w-full pl-10 pr-4 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                  className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
                 >
                   Search
                 </button>
               </form>
 
               {/* Works List */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 {isLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                    <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                   </div>
                 ) : works.length === 0 ? (
                   <div className="p-8 text-center">
-                    <Book className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No works found</p>
+                    <Book className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80">No works found</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <div className="divide-y divide-brand-border dark:divide-earth-700">
                     {works.map((work) => (
                       <button
                         key={work.id}
                         onClick={() => handleSelectWork(work)}
-                        className="w-full p-4 flex items-center justify-between hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20 transition-colors text-left"
+                        className="w-full p-4 flex items-center justify-between hover:bg-brand-cream/50 dark:hover:bg-brand-surface/20 transition-colors text-left"
                       >
                         <div className="flex items-start gap-3">
                           {getWorkTypeIcon(work.work_type)}
                           <div>
-                            <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                            <p className="font-medium text-brand-dark dark:text-brand-cream">
                               {work.title}
                             </p>
-                            <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                            <div className="flex items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                               {work.contributors && work.contributors.length > 0 && (
                                 <span>{work.contributors.map((c) => c.name).join(", ")}</span>
                               )}
@@ -409,12 +409,12 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                               </span>
                               {work.language && <span>{work.language}</span>}
                             </div>
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1">
                               {work.instance_count || 0} instance(s)
                             </p>
                           </div>
                         </div>
-                        <ChevronRight className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                        <ChevronRight className="w-5 h-5 text-brand-dark/50 dark:text-brand-cream/70" />
                       </button>
                     ))}
                   </div>
@@ -426,27 +426,27 @@ export default function StaffLinkedDataPage(): React.ReactElement {
           {viewMode === "instances" && (
             <>
               {selectedWork && (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 mb-4">
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-4 mb-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         Showing instances for:
                       </p>
-                      <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                      <p className="font-medium text-brand-dark dark:text-brand-cream">
                         {selectedWork.title}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleExportRdf("jsonld")}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg"
                       >
                         <Download className="w-4 h-4" />
                         JSON-LD
                       </button>
                       <button
                         onClick={() => handleExportRdf("turtle")}
-                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg"
+                        className="flex items-center gap-2 px-3 py-1.5 text-sm text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg"
                       >
                         <Download className="w-4 h-4" />
                         Turtle
@@ -456,7 +456,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                           setSelectedWork(null)
                           fetchInstances()
                         }}
-                        className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:underline"
+                        className="text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:underline"
                       >
                         Show all
                       </button>
@@ -465,20 +465,20 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                 </div>
               )}
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
                 {instances.length === 0 ? (
                   <div className="p-8 text-center">
-                    <FileText className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/80">No instances found</p>
+                    <FileText className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                    <p className="text-brand-dark/70 dark:text-brand-cream/80">No instances found</p>
                   </div>
                 ) : (
-                  <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                  <div className="divide-y divide-brand-border dark:divide-earth-700">
                     {instances.map((instance) => (
                       <div key={instance.id} className="p-4">
-                        <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <p className="font-medium text-brand-dark dark:text-brand-cream">
                           {instance.title}
                         </p>
-                        <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                        <div className="flex items-center gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                           {instance.publisher && <span>{instance.publisher}</span>}
                           {instance.publication_year && <span>{instance.publication_year}</span>}
                           {instance.isbn_13 && <span>ISBN: {instance.isbn_13}</span>}
@@ -486,7 +486,7 @@ export default function StaffLinkedDataPage(): React.ReactElement {
                             {instance.instance_type}
                           </span>
                         </div>
-                        <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-1">
+                        <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-1">
                           {instance.item_count || 0} item(s)
                         </p>
                       </div>
@@ -498,21 +498,21 @@ export default function StaffLinkedDataPage(): React.ReactElement {
           )}
 
           {viewMode === "import" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                 Import from Library of Congress
               </h3>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4">
                 Search and import bibliographic records from the Library of Congress linked data service.
               </p>
-              <div className="p-8 border-2 border-dashed border-lsc-border dark:border-earth-700 rounded-lg text-center">
-                <Globe className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+              <div className="p-8 border-2 border-dashed border-brand-border dark:border-earth-700 rounded-lg text-center">
+                <Globe className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                   Use the cataloging interface to search and import records from Library of Congress
                 </p>
                 <button
                   onClick={() => navigate("/staff/cataloging")}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
                 >
                   <ExternalLink className="w-4 h-4" />
                   Go to Cataloging

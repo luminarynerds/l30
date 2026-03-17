@@ -9,6 +9,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
+from app.core.config import get_settings
+
 
 # ============ Metric / Update Schemas ============
 
@@ -412,7 +414,7 @@ class PublicMilestone(BaseModel):
 
 class OurStoryResponse(BaseModel):
     has_plan: bool
-    library_name: str = "Bébé Memorial Library"
+    library_name: str = Field(default_factory=lambda: get_settings().library_full_name)
     mission: Optional[str] = None
     vision: Optional[str] = None
     values: List[str] = []

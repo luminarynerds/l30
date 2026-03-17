@@ -52,7 +52,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
   if (loading) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
       </div>
     )
   }
@@ -61,24 +61,24 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
     return (
       <div className="text-center py-12">
         <Bell className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.account.notificationsSection.unableToLoadNotificationPreferences')}</p>
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('components.account.notificationsSection.unableToLoadNotificationPreferences')}</p>
       </div>
     )
   }
 
   return (
     <div>
-      <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">
+      <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-6">
         Notification Preferences
       </h2>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
         Manage how you receive updates from the library.
       </p>
 
       {/* Link to advanced notification preferences */}
       <a
         href="/notifications/preferences"
-        className="inline-flex items-center gap-2 px-4 py-2 mb-6 bg-lsc-orange/10 hover:bg-lsc-orange/20 text-lsc-orange rounded-xl text-sm font-medium transition-colors"
+        className="inline-flex items-center gap-2 px-4 py-2 mb-6 bg-brand-accent/10 hover:bg-brand-accent/20 text-brand-accent rounded-xl text-sm font-medium transition-colors"
       >
         <Bell className="w-4 h-4" />
         Advanced Preferences (Digest & Quiet Hours)
@@ -87,7 +87,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
       <div className="space-y-4">
         {/* Email Notifications Section */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Email Notifications
           </h3>
           <div className="space-y-4">
@@ -98,13 +98,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_checkout_receipt', preferences.email_checkout_receipt) as boolean}
                 onChange={(e) => handleChange('email_checkout_receipt', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
+                className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent dark:focus:ring-amber-400"
               />
               <div className="flex-1">
-                <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   Checkout Receipt
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                   Receive an email confirmation when you check out items
                 </div>
               </div>
@@ -117,13 +117,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_due_date_reminder', preferences.email_due_date_reminder) as boolean}
                 onChange={(e) => handleChange('email_due_date_reminder', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
+                className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent dark:focus:ring-amber-400"
               />
               <div className="flex-1">
-                <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   Due Date Reminder
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                   Get reminded before your items are due
                 </div>
               </div>
@@ -136,13 +136,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_overdue_notice', preferences.email_overdue_notice) as boolean}
                 onChange={(e) => handleChange('email_overdue_notice', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
+                className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent dark:focus:ring-amber-400"
               />
               <div className="flex-1">
-                <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   Overdue Notice
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                   Receive notifications when items become overdue
                 </div>
               </div>
@@ -155,13 +155,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_hold_ready', preferences.email_hold_ready) as boolean}
                 onChange={(e) => handleChange('email_hold_ready', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
+                className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent dark:focus:ring-amber-400"
               />
               <div className="flex-1">
-                <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   Hold Ready for Pickup
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                   Get notified when your holds are ready to pick up
                 </div>
               </div>
@@ -174,13 +174,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_hold_expiring', preferences.email_hold_expiring) as boolean}
                 onChange={(e) => handleChange('email_hold_expiring', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
+                className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent dark:focus:ring-amber-400"
               />
               <div className="flex-1">
-                <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   Hold Expiring Soon
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                   Receive reminders before your holds expire
                 </div>
               </div>
@@ -193,13 +193,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_hold_cancelled', preferences.email_hold_cancelled) as boolean}
                 onChange={(e) => handleChange('email_hold_cancelled', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
+                className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent dark:focus:ring-amber-400"
               />
               <div className="flex-1">
-                <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   Hold Cancelled
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                   Be notified if your hold is cancelled
                 </div>
               </div>
@@ -212,13 +212,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 checked={getValue('email_fine_notice', preferences.email_fine_notice) as boolean}
                 onChange={(e) => handleChange('email_fine_notice', e.target.checked)}
                 disabled={saving}
-                className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
+                className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent dark:focus:ring-amber-400"
               />
               <div className="flex-1">
-                <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   Fine Notice
                 </div>
-                <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                   Receive notifications about fines on your account
                 </div>
               </div>
@@ -228,13 +228,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
 
         {/* Reminder Timing Section */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Reminder Timing
           </h3>
           <div className="space-y-4">
             {/* Due Date Reminder Days */}
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Due Date Reminder (days before due date)
               </label>
               <input
@@ -244,16 +244,16 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={getValue('due_date_reminder_days', preferences.due_date_reminder_days) as number}
                 onChange={(e) => handleChange('due_date_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400 focus:border-transparent"
               />
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                 How many days before the due date should we remind you?
               </p>
             </div>
 
             {/* Hold Expiring Reminder Days */}
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Hold Expiring Reminder (days before expiration)
               </label>
               <input
@@ -263,9 +263,9 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                 value={getValue('hold_expiring_reminder_days', preferences.hold_expiring_reminder_days) as number}
                 onChange={(e) => handleChange('hold_expiring_reminder_days', parseInt(e.target.value) || 0)}
                 disabled={saving}
-                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange dark:focus:ring-amber-400 focus:border-transparent"
+                className="w-full px-4 py-2 border border-sage/30 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent dark:focus:ring-amber-400 focus:border-transparent"
               />
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                 How many days before a hold expires should we remind you to pick it up?
               </p>
             </div>
@@ -274,11 +274,11 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
 
         {/* SMS Notifications Section */}
         <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
             <Smartphone className="w-5 h-5" />
             SMS Notifications
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
             Receive text message notifications for important library alerts.
           </p>
 
@@ -289,13 +289,13 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
               checked={getValue('sms_notifications_enabled', preferences.sms_notifications_enabled || false) as boolean}
               onChange={(e) => handleChange('sms_notifications_enabled', e.target.checked)}
               disabled={saving}
-              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+              className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent"
             />
             <div className="flex-1">
-              <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 Enable SMS Notifications
               </div>
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                 Standard messaging rates may apply
               </div>
             </div>
@@ -304,7 +304,7 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
           {(getValue('sms_notifications_enabled', preferences.sms_notifications_enabled || false) as boolean) && (
             <div className="space-y-4">
               {/* Phone Number Status */}
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-lsc-brown">
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-brand-surface">
                 {preferences.sms_phone_verified ? (
                   <>
                     <CheckCircle className="w-5 h-5 text-green-600" />
@@ -331,10 +331,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                       checked={getValue('sms_due_date_reminder', preferences.sms_due_date_reminder || false) as boolean}
                       onChange={(e) => handleChange('sms_due_date_reminder', e.target.checked)}
                       disabled={saving}
-                      className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                      className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent"
                     />
                     <div className="flex-1">
-                      <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                         Due Date Reminders
                       </div>
                     </div>
@@ -346,10 +346,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                       checked={getValue('sms_overdue_notice', preferences.sms_overdue_notice || false) as boolean}
                       onChange={(e) => handleChange('sms_overdue_notice', e.target.checked)}
                       disabled={saving}
-                      className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                      className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent"
                     />
                     <div className="flex-1">
-                      <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                         Overdue Notices
                       </div>
                     </div>
@@ -361,10 +361,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                       checked={getValue('sms_hold_ready', preferences.sms_hold_ready || false) as boolean}
                       onChange={(e) => handleChange('sms_hold_ready', e.target.checked)}
                       disabled={saving}
-                      className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                      className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent"
                     />
                     <div className="flex-1">
-                      <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                         Hold Ready for Pickup
                       </div>
                     </div>
@@ -376,10 +376,10 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
                       checked={getValue('sms_event_reminder', preferences.sms_event_reminder || false) as boolean}
                       onChange={(e) => handleChange('sms_event_reminder', e.target.checked)}
                       disabled={saving}
-                      className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange"
+                      className="w-5 h-5 text-brand-accent border-sage/30 rounded focus:ring-brand-accent"
                     />
                     <div className="flex-1">
-                      <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                      <div className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                         Event Reminders
                       </div>
                     </div>
@@ -393,20 +393,20 @@ export const NotificationsSection: React.FC<NotificationsSectionProps> = ({
         {/* SaveBar - shown when there are unsaved changes */}
         {isDirty && (
           <div className="sticky bottom-0 left-0 right-0 p-4 bg-white dark:bg-earth-900 border-t border-sage/20 dark:border-earth-700 flex items-center justify-between rounded-b-xl shadow-lg z-10">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               You have unsaved changes
             </p>
             <div className="flex items-center gap-3">
               <button
                 onClick={handleDiscard}
-                className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                className="px-4 py-2 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors"
               >
                 Discard
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                className="px-4 py-2 bg-brand-accent text-white rounded-xl text-sm font-medium hover:bg-brand-accent/90 transition-colors disabled:opacity-50 flex items-center gap-2"
               >
                 {saving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : null}
                 Save Changes

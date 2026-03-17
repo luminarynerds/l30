@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
+import { libraryConfig } from '@/config/library'
 
-const SITE_NAME = 'LSCRL - Little Schitt Creek Regional Library'
+const SITE_NAME = `${libraryConfig.cardPrefix} - ${libraryConfig.fullName}`
 
 /**
  * Sets document.title for the current page and restores the default on unmount.

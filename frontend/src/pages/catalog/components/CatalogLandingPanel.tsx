@@ -43,7 +43,7 @@ export default function CatalogLandingPanel({
   const renderListItems = () => {
     if (effectiveQuietMode) {
       return (
-        <div className="divide-y divide-lsc-border dark:divide-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
+        <div className="divide-y divide-brand-border dark:divide-earth-700 border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden">
           {filteredItems.map((item: CatalogDisplayItem) => (
             <CatalogListCard
               key={`${item.source}-${item.id}`}
@@ -117,18 +117,18 @@ export default function CatalogLandingPanel({
       )}
       {!effectiveQuietMode && (
         <div className="mt-8 mb-8">
-          <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">{t('catalog.landing.moreToExplore')}</h2>
+          <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">{t('catalog.landing.moreToExplore')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {EXPLORE_CARDS.map(card => (
               <Link
                 key={card.link}
                 to={card.link}
-                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="flex items-start gap-3 p-4 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 hover:border-brand-accent/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
                 <ExploreIcon name={card.icon} />
                 <div>
-                  <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream">{t(card.titleKey)}</h3>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{t(card.descKey)}</p>
+                  <h3 className="text-sm font-bold text-brand-dark dark:text-brand-cream">{t(card.titleKey)}</h3>
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-0.5">{t(card.descKey)}</p>
                 </div>
               </Link>
             ))}
@@ -139,13 +139,13 @@ export default function CatalogLandingPanel({
       {readingLists && readingLists.length > 0 && !effectiveQuietMode && (
         <div className="mt-8 mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-              <ListChecks className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+              <ListChecks className="w-5 h-5 text-brand-accent" aria-hidden="true" />
               {t('catalog.landing.curatedLists') || 'Curated Lists'}
             </h2>
             <Link
               to="/reading-lists"
-              className="text-xs font-medium text-lsc-orange hover:underline"
+              className="text-xs font-medium text-brand-accent hover:underline"
             >
               {t('catalog.landing.viewAllLists') || 'View all lists'}
             </Link>
@@ -155,13 +155,13 @@ export default function CatalogLandingPanel({
               <Link
                 key={list.id}
                 to={`/reading-lists/${list.id}`}
-                className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 hover:border-lsc-orange/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="flex items-start gap-3 p-4 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 hover:border-brand-accent/50 hover:shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-accent"
               >
-                <Bookmark className="w-5 h-5 text-lsc-orange flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <Bookmark className="w-5 h-5 text-brand-accent flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate">{list.name}</h3>
+                  <h3 className="text-sm font-bold text-brand-dark dark:text-brand-cream truncate">{list.name}</h3>
                   {list.description && (
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 line-clamp-2">{list.description}</p>
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/60 mt-0.5 line-clamp-2">{list.description}</p>
                   )}
                   <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">
                     {list.item_count || 0} {t('catalog.landing.items') || 'items'}
@@ -175,8 +175,8 @@ export default function CatalogLandingPanel({
       )}
 
       {hasData && filteredItems.length > 0 && (
-        <div className="mt-8 pt-6 border-t border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="mt-8 pt-6 border-t border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream mb-4">
             {t('catalog.landing.everythingAvailable')}
           </h2>
           {viewMode === 'list' ? renderListItems() : renderGridItems()}

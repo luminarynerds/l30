@@ -15,17 +15,19 @@ from ..models.event import Event
 from ..models.user import User
 from ..models.reading_list import ReadingList
 from ..schemas.meta_tags import MetaTagsResponse, MetaTagsNotFoundResponse
+from ..core.config import get_settings
 
 logger = logging.getLogger(__name__)
+settings = get_settings()
 
 
 class MetaTagsService:
     """Service for generating dynamic meta tags for social sharing."""
 
-    DEFAULT_SITE_NAME = "Bébé Memorial Library"
+    DEFAULT_SITE_NAME = settings.library_full_name
     DEFAULT_TWITTER_SITE = "@library2030"
     DEFAULT_OG_IMAGE = "https://library.example.com/default-og-image.jpg"
-    DEFAULT_DESCRIPTION = "Discover books, events, and more at Bébé Memorial Library"
+    DEFAULT_DESCRIPTION = f"Discover books, events, and more at {settings.library_full_name}"
 
     @staticmethod
     async def generate_meta_tags(
@@ -94,7 +96,7 @@ class MetaTagsService:
         description = (
             book.description[:155]
             if book.description
-            else f"Discover {book.title} at Bébé Memorial Library"
+            else f"Discover {book.title} at {settings.library_full_name}"
         )
         cover_image = book.cover_url or MetaTagsService.DEFAULT_OG_IMAGE
 
@@ -141,7 +143,7 @@ class MetaTagsService:
         description = (
             event.description[:155]
             if event.description
-            else f"Join us for {event.title} at Bébé Memorial Library"
+            else f"Join us for {event.title} at {settings.library_full_name}"
         )
         event_image = event.image_url or MetaTagsService.DEFAULT_OG_IMAGE
 
@@ -192,7 +194,7 @@ class MetaTagsService:
             )
 
         author_name = f"{author.first_name} {author.last_name}"
-        description = "View books and activities by this author at Bébé Memorial Library"
+        description = f"View books and activities by this author at {settings.library_full_name}"
 
         # Use a default profile image or gravatar
         author_image = MetaTagsService.DEFAULT_OG_IMAGE
@@ -203,7 +205,7 @@ class MetaTagsService:
             resource_type="author",
             resource_id=author_id,
             # Open Graph tags
-            og_title=f"{author_name} | Bébé Memorial Library",
+            og_title=f"{author_name} | {settings.library_full_name}",
             og_description=description,
             og_image=author_image,
             og_url=resource_url,
@@ -211,7 +213,7 @@ class MetaTagsService:
             og_site_name=MetaTagsService.DEFAULT_SITE_NAME,
             # Twitter tags
             twitter_card="summary",  # Smaller card for profiles
-            twitter_title=f"{author_name} | Bébé Memorial Library",
+            twitter_title=f"{author_name} | {settings.library_full_name}",
             twitter_description=description,
             twitter_image=author_image,
             twitter_creator=None,

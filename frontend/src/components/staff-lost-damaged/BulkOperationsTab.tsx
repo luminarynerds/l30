@@ -19,11 +19,11 @@ export function BulkOperationsTab({
     <div className="space-y-6">
       <div className="grid md:grid-cols-3 gap-6">
         {/* Bulk Write-Off */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
             <Archive className="w-5 h-5" /> Bulk Write-Off
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
             Write off multiple lost items that will not be recovered.
           </p>
           <button
@@ -35,11 +35,11 @@ export function BulkOperationsTab({
         </div>
 
         {/* Bulk Mending Assignment */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
             <Wrench className="w-5 h-5" /> Bulk Mending Assign
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
             Assign multiple mending queue items to a staff member.
           </p>
           <button
@@ -51,16 +51,16 @@ export function BulkOperationsTab({
         </div>
 
         {/* Auto-Convert Overdue */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
             <Clock className="w-5 h-5" /> Auto-Convert Overdue
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
             Automatically mark overdue items as lost after threshold.
           </p>
           <button
             onClick={() => setShowAutoConvertModal(true)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg"
           >
             <Clock className="w-4 h-4" /> Configure Auto-Convert
           </button>

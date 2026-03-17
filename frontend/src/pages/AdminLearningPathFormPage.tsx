@@ -73,40 +73,40 @@ export default function AdminLearningPathFormPage() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-8">
+      <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-8">
         {isEdit ? "Edit" : "Create"} Learning Path
       </h1>
 
-      <form onSubmit={handleSubmit} className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-8 space-y-6 border border-lsc-border dark:border-earth-700">
+      <form onSubmit={handleSubmit} className="bg-brand-white dark:bg-earth-800 shadow-md rounded-lg p-8 space-y-6 border border-brand-border dark:border-earth-700">
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Title *</label>
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Title *</label>
           <input
             type="text"
             required
             value={formData.title}
             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-            className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Description</label>
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Description</label>
           <textarea
             rows={4}
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="learning-path-status" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Status</label>
+            <label htmlFor="learning-path-status" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Status</label>
             <select
               id="learning-path-status"
               value={formData.status}
               onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             >
               <option value="draft">Draft</option>
               <option value="published">Published</option>
@@ -115,12 +115,12 @@ export default function AdminLearningPathFormPage() {
           </div>
 
           <div>
-            <label htmlFor="learning-path-difficulty" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Difficulty</label>
+            <label htmlFor="learning-path-difficulty" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Difficulty</label>
             <select
               id="learning-path-difficulty"
               value={formData.difficulty}
               onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             >
               <option value="beginner">Beginner</option>
               <option value="intermediate">Intermediate</option>
@@ -131,12 +131,12 @@ export default function AdminLearningPathFormPage() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Estimated Hours</label>
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Estimated Hours</label>
             <input
               type="number"
               value={formData.estimated_hours}
               onChange={(e) => setFormData({ ...formData, estimated_hours: e.target.value })}
-              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
           </div>
 
@@ -146,9 +146,9 @@ export default function AdminLearningPathFormPage() {
                 type="checkbox"
                 checked={formData.is_public}
                 onChange={(e) => setFormData({ ...formData, is_public: e.target.checked })}
-                className="w-5 h-5 rounded border-lsc-border"
+                className="w-5 h-5 rounded border-brand-border"
               />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Public</span>
+              <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Public</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
@@ -156,21 +156,21 @@ export default function AdminLearningPathFormPage() {
                 type="checkbox"
                 checked={formData.enforce_prerequisites}
                 onChange={(e) => setFormData({ ...formData, enforce_prerequisites: e.target.checked })}
-                className="w-5 h-5 rounded border-lsc-border"
+                className="w-5 h-5 rounded border-brand-border"
               />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enforce Prerequisites</span>
+              <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Enforce Prerequisites</span>
             </label>
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Tags (comma-separated)</label>
+          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">Tags (comma-separated)</label>
           <input
             type="text"
             value={formData.tags}
             onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
             placeholder="getting-started, explore-the-catalog, learn-at-your-pace"
-            className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
           />
         </div>
 
@@ -178,7 +178,7 @@ export default function AdminLearningPathFormPage() {
           <button
             type="submit"
             disabled={saving}
-            className="flex-1 bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="flex-1 bg-brand-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-accent/90 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             <Save className="w-5 h-5" />
             {saving ? "Saving..." : "Save Path"}
@@ -186,7 +186,7 @@ export default function AdminLearningPathFormPage() {
           <button
             type="button"
             onClick={() => navigate("/staff/admin/learning-paths")}
-            className="px-6 py-3 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700"
+            className="px-6 py-3 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700"
           >
             Cancel
           </button>

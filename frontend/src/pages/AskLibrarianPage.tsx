@@ -123,7 +123,7 @@ export default function AskLibrarianPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="bg-gradient-to-br from-lsc-orange to-amber-600 p-8 rounded-xl text-center">
+      <div className="bg-gradient-to-br from-brand-accent to-amber-600 p-8 rounded-xl text-center">
         <div className="flex items-center justify-center gap-3 mb-4">
           <Sparkles className="h-10 w-10 text-white" />
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-white">
@@ -142,7 +142,7 @@ export default function AskLibrarianPage() {
           <div className="max-w-2xl mx-auto">
             <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
               {/* Chat Header */}
-              <div className="bg-lsc-orange dark:bg-lsc-orange-dark text-white p-6 flex items-center justify-between">
+              <div className="bg-brand-accent dark:bg-brand-accent-dark text-white p-6 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => {
@@ -171,8 +171,8 @@ export default function AskLibrarianPage() {
                     <div
                       className={`max-w-[80%] sm:max-w-xs px-4 py-2 rounded-lg ${
                         message.sender === "user"
-                          ? "bg-lsc-orange text-white rounded-br-none"
-                          : "bg-lsc-border dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-bl-none"
+                          ? "bg-brand-accent text-white rounded-br-none"
+                          : "bg-brand-border dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded-bl-none"
                       }`}
                     >
                       {message.text}
@@ -181,11 +181,11 @@ export default function AskLibrarianPage() {
                 ))}
                 {isTyping && (
                   <div className="flex justify-start">
-                    <div className="bg-lsc-border dark:bg-earth-700 px-4 py-2 rounded-lg rounded-bl-none">
+                    <div className="bg-brand-border dark:bg-earth-700 px-4 py-2 rounded-lg rounded-bl-none">
                       <div className="flex gap-2">
-                        <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
-                        <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
+                        <div className="w-2 h-2 bg-brand-dark dark:bg-brand-cream rounded-full animate-bounce"></div>
+                        <div className="w-2 h-2 bg-brand-dark dark:bg-brand-cream rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
+                        <div className="w-2 h-2 bg-brand-dark dark:bg-brand-cream rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
                       </div>
                     </div>
                   </div>
@@ -193,20 +193,20 @@ export default function AskLibrarianPage() {
               </div>
 
               {/* Input */}
-              <div className="border-t border-lsc-border dark:border-earth-700 p-4 flex gap-2">
+              <div className="border-t border-brand-border dark:border-earth-700 p-4 flex gap-2">
                 <input
                   type="text"
                   value={inputMessage}
                   onChange={(e) => setInputMessage(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && sendMessage()}
                   placeholder="Type your message..."
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-600 rounded-lg focus:outline-none focus:border-lsc-orange"
+                  className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-600 rounded-lg focus:outline-none focus:border-brand-accent"
                   disabled={isTyping}
                 />
                 <button
                   onClick={sendMessage}
                   disabled={isTyping || !inputMessage.trim()}
-                  className="bg-lsc-orange hover:bg-lsc-orange-dark disabled:opacity-50 text-white p-2 rounded-lg transition"
+                  className="bg-brand-accent hover:bg-brand-accent-dark disabled:opacity-50 text-white p-2 rounded-lg transition"
                 >
                   <Send className="h-6 w-6" />
                 </button>
@@ -217,18 +217,18 @@ export default function AskLibrarianPage() {
           // Agent Selection View
           <div>
             <div className="flex items-center gap-2 mb-8">
-              <Users className="h-6 w-6 text-lsc-orange dark:text-lsc-orange-light" />
-              <h2 className="text-2xl font-semibold text-lsc-dark dark:text-lsc-cream">
+              <Users className="h-6 w-6 text-brand-accent dark:text-brand-accent-light" />
+              <h2 className="text-2xl font-semibold text-brand-dark dark:text-brand-cream">
                 Choose a Librarian to Chat With
               </h2>
             </div>
 
             {isLoadingAgents ? (
               <div className="motion-safe:animate-pulse space-y-4">
-                <div className="h-8 bg-lsc-border dark:bg-earth-700 rounded w-1/3"></div>
+                <div className="h-8 bg-brand-border dark:bg-earth-700 rounded w-1/3"></div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className="h-64 bg-lsc-border dark:bg-earth-700 rounded-xl"></div>
+                    <div key={i} className="h-64 bg-brand-border dark:bg-earth-700 rounded-xl"></div>
                   ))}
                 </div>
               </div>
@@ -237,30 +237,30 @@ export default function AskLibrarianPage() {
                 <h3 className="text-lg font-semibold text-red-700 dark:text-red-400 mb-2">
                   Unable to load librarians right now
                 </h3>
-                <p className="text-lsc-dark/80 dark:text-lsc-cream/80 mb-4">
+                <p className="text-brand-dark/80 dark:text-brand-cream/80 mb-4">
                   Please try again in a moment, or reach out to us directly if this keeps happening.
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <button
                     onClick={fetchAgentsData}
-                    className="bg-lsc-orange hover:bg-lsc-orange-dark text-white px-4 py-2 rounded-lg transition"
+                    className="bg-brand-accent hover:bg-brand-accent-dark text-white px-4 py-2 rounded-lg transition"
                   >
                     Retry
                   </button>
                   <a
                     href="/contact"
-                    className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border/30 dark:hover:bg-earth-700 transition"
+                    className="px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-border/30 dark:hover:bg-earth-700 transition"
                   >
                     Contact the library
                   </a>
                 </div>
               </div>
             ) : agents.length === 0 ? (
-              <div className="max-w-2xl bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <div className="max-w-2xl bg-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-brand-border dark:border-earth-700">
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
                   No librarians are available right now
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   Please check back soon, or visit our contact page for other ways to get help.
                 </p>
               </div>
@@ -281,20 +281,20 @@ export default function AskLibrarianPage() {
 
                     <div className="text-center">
                       <div className="flex items-center justify-center gap-2 mb-1">
-                        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                           {agent.name}
                         </h3>
-                        <span className="text-lsc-orange dark:text-lsc-orange-light">
+                        <span className="text-brand-accent dark:text-brand-accent-light">
                           {getAgentIcon(agent.emoji || "", "w-5 h-5")}
                         </span>
                       </div>
-                      <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium mb-3">
+                      <p className="text-sm text-brand-accent dark:text-brand-accent-light font-medium mb-3">
                         {agent.role}
                       </p>
-                      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-3">
+                      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4 line-clamp-3">
                         {agent.bio}
                       </p>
-                      <button className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange-dark dark:hover:text-amber-300 text-sm font-semibold">
+                      <button className="text-brand-accent dark:text-brand-accent-light hover:text-brand-accent-dark dark:hover:text-amber-300 text-sm font-semibold">
                         Start Chat →
                       </button>
                     </div>

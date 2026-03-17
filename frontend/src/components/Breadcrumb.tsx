@@ -55,7 +55,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps): React.ReactEleme
 
               {isCurrentPage ? (
                 <span
-                  className="text-earth-700 dark:text-lsc-cream font-medium"
+                  className="text-earth-700 dark:text-brand-cream font-medium"
                   aria-current="page"
                 >
                   {item.label}
@@ -63,7 +63,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps): React.ReactEleme
               ) : (
                 <Link
                   to={item.href ?? '/'}
-                  className="text-earth-500 dark:text-earth-300 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  className="text-earth-500 dark:text-earth-300 hover:text-brand-accent dark:hover:text-brand-accent-light transition-colors"
                 >
                   {item.label}
                 </Link>

@@ -48,17 +48,17 @@ function StatCard({
 }) {
   const { t } = useTranslation()
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-5">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{label}</p>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mt-1">{value}</p>
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">{label}</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream mt-1">{value}</p>
           {sublabel && (
-            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-0.5">{sublabel}</p>
+            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-0.5">{sublabel}</p>
           )}
         </div>
-        <div className="w-10 h-10 rounded-xl bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center flex-shrink-0">
-          <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+        <div className="w-10 h-10 rounded-xl bg-brand-cream dark:bg-brand-surface flex items-center justify-center flex-shrink-0">
+          <Icon className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
         </div>
       </div>
     </div>
@@ -131,24 +131,24 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
     await onSave(form)
   }
 
-  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-orange"
-  const labelClass = "block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+  const inputClass = "w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-cream/30 dark:bg-earth-900/50 text-sm text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-brand-accent"
+  const labelClass = "block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1"
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}>
       <div
-        className="bg-lsc-white dark:bg-earth-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+        className="bg-brand-white dark:bg-earth-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-label={agent ? 'Edit agent' : 'Create new agent'}
       >
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
-          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-lg">
+        <div className="sticky top-0 bg-brand-white dark:bg-earth-900 border-b border-brand-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
+          <h2 className="font-serif font-bold text-brand-dark dark:text-brand-cream text-lg">
             {agent ? `Edit ${agent.name}` : 'Create New Agent'}
           </h2>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors"
+            className="p-2 rounded-lg text-brand-dark/60 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-800 transition-colors"
             aria-label="Close"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -260,15 +260,15 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
                 className={inputClass}
                 placeholder="Add a specialty..."
               />
-              <button type="button" onClick={addSpecialty} className="px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors whitespace-nowrap">
+              <button type="button" onClick={addSpecialty} className="px-3 py-2 bg-brand-accent text-white rounded-lg text-sm hover:bg-brand-accent/90 transition-colors whitespace-nowrap">
                 Add
               </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {form.specialties?.map(s => (
-                <span key={s} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
+                <span key={s} className="flex items-center gap-1 px-2 py-1 bg-brand-cream dark:bg-earth-700 rounded-lg text-xs text-brand-dark dark:text-brand-cream">
                   {s}
-                  <button type="button" onClick={() => removeSpecialty(s)} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove specialty: ${s}`}>
+                  <button type="button" onClick={() => removeSpecialty(s)} className="text-brand-dark/50 dark:text-brand-cream/50 hover:text-red-600" aria-label={`Remove specialty: ${s}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -288,15 +288,15 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
                 className={inputClass}
                 placeholder={t('admin.adminLibraryAgents.addAHelpTopic')}
               />
-              <button type="button" onClick={addHelp} className="px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors whitespace-nowrap">
+              <button type="button" onClick={addHelp} className="px-3 py-2 bg-brand-accent text-white rounded-lg text-sm hover:bg-brand-accent/90 transition-colors whitespace-nowrap">
                 Add
               </button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {form.can_help_with?.map(h => (
-                <span key={h} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
+                <span key={h} className="flex items-center gap-1 px-2 py-1 bg-brand-cream dark:bg-earth-700 rounded-lg text-xs text-brand-dark dark:text-brand-cream">
                   {h}
-                  <button type="button" onClick={() => removeHelp(h)} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove topic: ${h}`}>
+                  <button type="button" onClick={() => removeHelp(h)} className="text-brand-dark/50 dark:text-brand-cream/50 hover:text-red-600" aria-label={`Remove topic: ${h}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -308,14 +308,14 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors"
+              className="px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-earth-800 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+              className="px-4 py-2 rounded-lg bg-brand-accent text-white text-sm font-medium hover:bg-brand-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
             >
               {isSaving && <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
               {agent ? 'Save Changes' : 'Create Agent'}
@@ -347,8 +347,8 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
   const [tagInput, setTagInput] = useState('')
   const [error, setError] = useState<string | null>(null)
 
-  const inputClass = "w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-orange"
-  const labelClass = "block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1"
+  const inputClass = "w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-cream/30 dark:bg-earth-900/50 text-sm text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-brand-accent"
+  const labelClass = "block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1"
 
   const addTag = () => {
     if (tagInput.trim() && !form.tags?.includes(tagInput.trim())) {
@@ -370,16 +370,16 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}>
       <div
-        className="bg-lsc-white dark:bg-earth-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        className="bg-brand-white dark:bg-earth-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
         role="dialog"
         aria-modal="true"
         aria-label={t('admin.adminLibraryAgents.addKnowledgeBaseEntry')}
       >
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-900 border-b border-lsc-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
-          <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream text-lg">
+        <div className="sticky top-0 bg-brand-white dark:bg-earth-900 border-b border-brand-border dark:border-earth-700 px-6 py-4 flex items-center justify-between">
+          <h2 className="font-serif font-bold text-brand-dark dark:text-brand-cream text-lg">
             Add Knowledge Base Entry
           </h2>
-          <button onClick={onClose} className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors" aria-label="Close">
+          <button onClick={onClose} className="p-2 rounded-lg text-brand-dark/60 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-800 transition-colors" aria-label="Close">
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
@@ -425,13 +425,13 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
             <label className={labelClass}>Tags</label>
             <div className="flex gap-2 mb-2">
               <input type="text" value={tagInput} onChange={e => setTagInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addTag())} className={inputClass} placeholder="Add a tag..." />
-              <button type="button" onClick={addTag} className="px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm hover:bg-lsc-orange/90 transition-colors">Add</button>
+              <button type="button" onClick={addTag} className="px-3 py-2 bg-brand-accent text-white rounded-lg text-sm hover:bg-brand-accent/90 transition-colors">Add</button>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {form.tags?.map(t => (
-                <span key={t} className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-earth-700 rounded-lg text-xs text-lsc-dark dark:text-lsc-cream">
+                <span key={t} className="flex items-center gap-1 px-2 py-1 bg-brand-cream dark:bg-earth-700 rounded-lg text-xs text-brand-dark dark:text-brand-cream">
                   {t}
-                  <button type="button" onClick={() => setForm(p => ({ ...p, tags: p.tags?.filter(x => x !== t) }))} className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
+                  <button type="button" onClick={() => setForm(p => ({ ...p, tags: p.tags?.filter(x => x !== t) }))} className="text-brand-dark/50 dark:text-brand-cream/50 hover:text-red-600" aria-label={`Remove tag: ${t}`}>
                     <X className="w-3 h-3" aria-hidden="true" />
                   </button>
                 </span>
@@ -440,10 +440,10 @@ function KBFormModal({ onSave, onClose, isSaving }: KBFormProps) {
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-earth-800 transition-colors">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream dark:hover:bg-earth-800 transition-colors">
               Cancel
             </button>
-            <button type="submit" disabled={isSaving} className="px-4 py-2 rounded-lg bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2 transition-colors">
+            <button type="submit" disabled={isSaving} className="px-4 py-2 rounded-lg bg-brand-accent text-white text-sm font-medium hover:bg-brand-accent/90 disabled:opacity-50 flex items-center gap-2 transition-colors">
               {isSaving && <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />}
               Add Entry
             </button>
@@ -472,7 +472,7 @@ function AgentsTab({
   return (
     <div className="space-y-3">
       {agents.length === 0 && (
-        <div className="text-center py-12 text-lsc-dark/50 dark:text-lsc-cream/70">
+        <div className="text-center py-12 text-brand-dark/50 dark:text-brand-cream/70">
           <Bot className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
           <p>{t('admin.adminLibraryAgents.noAgentsFoundCreateOne')}</p>
         </div>
@@ -480,23 +480,23 @@ function AgentsTab({
       {agents.map(agent => (
         <div
           key={agent.id}
-          className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex items-start gap-4"
+          className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-5 flex items-start gap-4"
         >
           {/* Avatar */}
           <div className={clsx(
             'w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-lg',
-            'bg-lsc-cream dark:bg-lsc-brown text-lsc-orange dark:text-lsc-orange-light'
+            'bg-brand-cream dark:bg-brand-surface text-brand-accent dark:text-brand-accent-light'
           )}>
             {agent.emoji || agent.initials || agent.name?.charAt(0) || '?'}
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream">
                 {agent.name}
               </h3>
               {agent.nickname && (
-                <span className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 italic">
+                <span className="text-sm text-brand-dark/50 dark:text-brand-cream/70 italic">
                   "{agent.nickname}"
                 </span>
               )}
@@ -509,17 +509,17 @@ function AgentsTab({
                 {agent.is_active ? 'Active' : 'Disabled'}
               </span>
             </div>
-            <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">{agent.role}</p>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 line-clamp-2">{agent.bio}</p>
+            <p className="text-sm text-brand-accent dark:text-brand-accent-light">{agent.role}</p>
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-1 line-clamp-2">{agent.bio}</p>
             <div className="flex flex-wrap gap-1.5 mt-2">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70 capitalize">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark/60 dark:text-brand-cream/70 capitalize">
                 {agent.personality}
               </span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark/60 dark:text-brand-cream/70">
                 {agent.department}
               </span>
               {agent.specialties.slice(0, 2).map(s => (
-                <span key={s} className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70">
+                <span key={s} className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark/50 dark:text-brand-cream/70">
                   {s}
                 </span>
               ))}
@@ -529,7 +529,7 @@ function AgentsTab({
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               onClick={() => onEdit(agent)}
-              className="p-2 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+              className="p-2 rounded-lg text-brand-dark/60 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
               aria-label={`Edit ${agent.name}`}
               title="Edit agent"
             >
@@ -542,7 +542,7 @@ function AgentsTab({
                 'p-2 rounded-lg transition-colors',
                 agent.is_active
                   ? 'text-green-600 dark:text-green-400 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20'
-                  : 'text-lsc-dark/40 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700'
+                  : 'text-brand-dark/40 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700'
               )}
               aria-label={agent.is_active ? `Disable ${agent.name}` : `Enable ${agent.name}`}
               title={agent.is_active ? 'Disable' : 'Enable'}
@@ -585,7 +585,7 @@ function ConversationsTab({
     return (
       <div className="space-y-3">
         {[1, 2, 3].map(i => (
-          <div key={i} className="h-24 bg-lsc-cream dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" aria-hidden="true" />
+          <div key={i} className="h-24 bg-brand-cream dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" aria-hidden="true" />
         ))}
       </div>
     )
@@ -607,8 +607,8 @@ function ConversationsTab({
             className={clsx(
               'px-3 py-1.5 rounded-lg text-sm transition-colors',
               currentFilter === f.value
-                ? 'bg-lsc-orange text-white'
-                : 'bg-lsc-cream dark:bg-earth-800 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream/80 dark:hover:bg-earth-700'
+                ? 'bg-brand-accent text-white'
+                : 'bg-brand-cream dark:bg-earth-800 text-brand-dark/70 dark:text-brand-cream/80 hover:bg-brand-cream/80 dark:hover:bg-earth-700'
             )}
           >
             {f.label}
@@ -617,7 +617,7 @@ function ConversationsTab({
       </div>
 
       {conversations.length === 0 && (
-        <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/70">
+        <div className="text-center py-10 text-brand-dark/50 dark:text-brand-cream/70">
           <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
           <p>No conversations found.</p>
         </div>
@@ -626,23 +626,23 @@ function ConversationsTab({
       {conversations.map(conv => (
         <div
           key={conv.id}
-          className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden"
+          className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden"
         >
           <button
             onClick={() => toggleExpand(conv.id)}
-            className="w-full p-4 flex items-start gap-3 text-left hover:bg-lsc-cream/30 dark:hover:bg-earth-700/30 transition-colors"
+            className="w-full p-4 flex items-start gap-3 text-left hover:bg-brand-cream/30 dark:hover:bg-earth-700/30 transition-colors"
             aria-expanded={expandedId === conv.id}
           >
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap mb-1">
-                <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
+                <span className="text-xs font-medium text-brand-accent dark:text-brand-accent-light">
                   Agent #{conv.agent_id}
                 </span>
-                <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70">
+                <span className="text-xs text-brand-dark/40 dark:text-brand-cream/70">
                   {new Date(conv.created_at).toLocaleDateString()} {new Date(conv.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
                 {conv.response_time_ms && (
-                  <span className="text-xs text-lsc-dark/40 dark:text-lsc-cream/70 flex items-center gap-1">
+                  <span className="text-xs text-brand-dark/40 dark:text-brand-cream/70 flex items-center gap-1">
                     <Clock className="w-3 h-3" aria-hidden="true" />
                     {conv.response_time_ms}ms
                   </span>
@@ -662,39 +662,39 @@ function ConversationsTab({
                   </span>
                 )}
                 {conv.detected_intent && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark/60 dark:text-brand-cream/70">
                     {conv.detected_intent.replace(/_/g, ' ')}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream font-medium truncate">
+              <p className="text-sm text-brand-dark dark:text-brand-cream font-medium truncate">
                 Q: {conv.user_message}
               </p>
             </div>
             {expandedId === conv.id ? (
-              <ChevronUp className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <ChevronUp className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
             ) : (
-              <ChevronDown className="w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <ChevronDown className="w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70 flex-shrink-0 mt-0.5" aria-hidden="true" />
             )}
           </button>
           {expandedId === conv.id && (
-            <div className="px-4 pb-4 border-t border-lsc-border dark:border-earth-700 pt-3 space-y-3">
+            <div className="px-4 pb-4 border-t border-brand-border dark:border-earth-700 pt-3 space-y-3">
               <div>
-                <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">User asked:</p>
-                <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-cream/50 dark:bg-earth-900/50 rounded-lg px-3 py-2">
+                <p className="text-xs font-medium text-brand-dark/50 dark:text-brand-cream/70 mb-1 uppercase tracking-wide">User asked:</p>
+                <p className="text-sm text-brand-dark dark:text-brand-cream bg-brand-cream/50 dark:bg-earth-900/50 rounded-lg px-3 py-2">
                   {conv.user_message}
                 </p>
               </div>
               <div>
-                <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Agent responded:</p>
-                <p className="text-sm text-lsc-dark dark:text-lsc-cream bg-lsc-orange/5 dark:bg-lsc-orange/10 rounded-lg px-3 py-2">
+                <p className="text-xs font-medium text-brand-dark/50 dark:text-brand-cream/70 mb-1 uppercase tracking-wide">Agent responded:</p>
+                <p className="text-sm text-brand-dark dark:text-brand-cream bg-brand-accent/5 dark:bg-brand-accent/10 rounded-lg px-3 py-2">
                   {conv.agent_response}
                 </p>
               </div>
               {conv.feedback_note && (
                 <div>
-                  <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/70 mb-1 uppercase tracking-wide">Feedback note:</p>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">{conv.feedback_note}</p>
+                  <p className="text-xs font-medium text-brand-dark/50 dark:text-brand-cream/70 mb-1 uppercase tracking-wide">Feedback note:</p>
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 italic">{conv.feedback_note}</p>
                 </div>
               )}
             </div>
@@ -773,15 +773,15 @@ function KnowledgeTab({
             onChange={e => setQuery(e.target.value)}
             placeholder="Search knowledge base..."
             aria-label="Search knowledge base"
-            className="flex-1 px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/50 text-sm text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-lsc-orange"
+            className="flex-1 px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-cream/30 dark:bg-earth-900/50 text-sm text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:border-brand-accent"
           />
-          <button type="submit" disabled={isSearching || query.length < 2} className="px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors">
+          <button type="submit" disabled={isSearching || query.length < 2} className="px-3 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 transition-colors">
             {isSearching ? <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : <Search className="w-4 h-4" aria-hidden="true" />}
           </button>
         </form>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors flex items-center gap-2 whitespace-nowrap"
+          className="px-4 py-2 bg-brand-accent text-white rounded-lg text-sm font-medium hover:bg-brand-accent/90 transition-colors flex items-center gap-2 whitespace-nowrap"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Add Entry
@@ -793,13 +793,13 @@ function KnowledgeTab({
       )}
 
       {hasSearched && results.length === 0 && !isSearching && !error && (
-        <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/70 text-sm">
+        <div className="text-center py-10 text-brand-dark/50 dark:text-brand-cream/70 text-sm">
           No entries found for "{query}".
         </div>
       )}
 
       {!hasSearched && (
-        <div className="text-center py-8 text-lsc-dark/50 dark:text-lsc-cream/70 text-sm">
+        <div className="text-center py-8 text-brand-dark/50 dark:text-brand-cream/70 text-sm">
           <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-40" aria-hidden="true" />
           Search the knowledge base above, or add a new entry.
         </div>
@@ -807,32 +807,32 @@ function KnowledgeTab({
 
       <div className="space-y-3">
         {results.map(entry => (
-          <div key={entry.id} className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-4">
+          <div key={entry.id} className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-4">
             <div className="flex items-start gap-3">
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   {entry.is_frequently_asked && (
-                    <Star className="w-3.5 h-3.5 text-lsc-orange flex-shrink-0" aria-label="Frequently asked" />
+                    <Star className="w-3.5 h-3.5 text-brand-accent flex-shrink-0" aria-label="Frequently asked" />
                   )}
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark/60 dark:text-brand-cream/70">
                     {entry.category}
                   </span>
                   {entry.department && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark/60 dark:text-brand-cream/70">
                       {entry.department}
                     </span>
                   )}
                 </div>
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-sm font-semibold text-brand-dark dark:text-brand-cream">
                   {entry.question}
                 </p>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mt-1">
                   {entry.answer}
                 </p>
                 {entry.tags.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-2">
                     {entry.tags.map(t => (
-                      <span key={t} className="text-xs px-1.5 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70 flex items-center gap-1">
+                      <span key={t} className="text-xs px-1.5 py-0.5 rounded bg-brand-cream dark:bg-earth-700 text-brand-dark/50 dark:text-brand-cream/70 flex items-center gap-1">
                         <Tag className="w-2.5 h-2.5" aria-hidden="true" /> {t}
                       </span>
                     ))}
@@ -858,7 +858,7 @@ function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; isLoadin
     return (
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {[1, 2, 3, 4, 5, 6].map(i => (
-          <div key={i} className="h-28 bg-lsc-cream dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" aria-hidden="true" />
+          <div key={i} className="h-28 bg-brand-cream dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" aria-hidden="true" />
         ))}
       </div>
     )
@@ -866,7 +866,7 @@ function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; isLoadin
 
   if (!stats) {
     return (
-      <div className="text-center py-10 text-lsc-dark/50 dark:text-lsc-cream/70 text-sm">
+      <div className="text-center py-10 text-brand-dark/50 dark:text-brand-cream/70 text-sm">
         <BarChart2 className="w-12 h-12 mx-auto mb-3 opacity-40" aria-hidden="true" />
         Unable to load analytics.
       </div>
@@ -893,14 +893,14 @@ function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; isLoadin
 
       {/* Helpfulness bar */}
       {stats.total_feedback > 0 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
-          <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-5">
+          <h3 className="font-serif font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Overall Helpfulness
           </h3>
           <div className="flex items-center gap-3">
             <ThumbsUp className="w-4 h-4 text-green-600 flex-shrink-0" aria-hidden="true" />
             <div className="flex-1">
-              <div className="h-3 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
+              <div className="h-3 bg-brand-cream dark:bg-earth-700 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-green-500 rounded-full transition-all"
                   style={{ width: `${Math.min(helpRate, 100)}%` }}
@@ -911,20 +911,20 @@ function AnalyticsTab({ stats, isLoading }: { stats: AgentStats | null; isLoadin
                 />
               </div>
             </div>
-            <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream w-12 text-right">
+            <span className="text-sm font-semibold text-brand-dark dark:text-brand-cream w-12 text-right">
               {helpRate.toFixed(0)}%
             </span>
           </div>
-          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mt-2">
+          <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70 mt-2">
             {stats.total_feedback} total ratings across all conversations
           </p>
         </div>
       )}
 
-      <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-          <strong className="text-lsc-dark dark:text-lsc-cream">Note:</strong> Per-agent analytics (conversation trends, top intents) are available via the API at{' '}
-          <code className="text-xs bg-lsc-cream dark:bg-earth-700 px-1 py-0.5 rounded">/library-agents/admin/{'{agent_id}'}/analytics</code>.
+      <div className="bg-brand-cream dark:bg-brand-dark/20 border border-brand-border dark:border-earth-700 rounded-xl p-5">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
+          <strong className="text-brand-dark dark:text-brand-cream">Note:</strong> Per-agent analytics (conversation trends, top intents) are available via the API at{' '}
+          <code className="text-xs bg-brand-cream dark:bg-earth-700 px-1 py-0.5 rounded">/library-agents/admin/{'{agent_id}'}/analytics</code>.
           Extended reporting dashboards are planned for a future release.
         </p>
       </div>
@@ -1064,17 +1064,17 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl md:text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             Library AI Agents
           </h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 text-sm">
+          <p className="text-brand-dark/60 dark:text-brand-cream/70 mt-1 text-sm">
             Manage AI agents, knowledge base, and review conversation analytics.
           </p>
         </div>
         {activeTab === 'agents' && (
           <button
             onClick={() => { setEditingAgent(null); setShowCreateForm(true) }}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors flex items-center gap-2 self-start sm:self-auto"
+            className="px-4 py-2 bg-brand-accent text-white rounded-xl font-medium hover:bg-brand-accent/90 transition-colors flex items-center gap-2 self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             New Agent
@@ -1100,7 +1100,7 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
       )}
 
       {/* Tabs */}
-      <nav className="flex gap-1 border-b border-lsc-border dark:border-earth-700" aria-label="Admin sections">
+      <nav className="flex gap-1 border-b border-brand-border dark:border-earth-700" aria-label="Admin sections">
         {tabs.map(tab => {
           const Icon = tab.icon
           return (
@@ -1110,8 +1110,8 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
               className={clsx(
                 'flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors',
                 activeTab === tab.id
-                  ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
-                  : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600'
+                  ? 'border-brand-accent text-brand-accent dark:text-brand-accent-light'
+                  : 'border-transparent text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream hover:border-brand-border dark:hover:border-earth-600'
               )}
               aria-current={activeTab === tab.id ? 'page' : undefined}
             >
@@ -1129,7 +1129,7 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
             {isLoadingAgents ? (
               <div className="space-y-3">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="h-28 bg-lsc-cream dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" aria-hidden="true" />
+                  <div key={i} className="h-28 bg-brand-cream dark:bg-earth-800 rounded-xl motion-safe:animate-pulse" aria-hidden="true" />
                 ))}
               </div>
             ) : agentsError ? (

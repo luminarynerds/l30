@@ -203,7 +203,7 @@ export function VolunteerTutorApprovalCards({
 
         {/* Expanded Details */}
         {expandedTutor === tutor.id && (
-          <div className="p-3 bg-white dark:bg-earth-800 rounded border-l-4 border-lsc-orange/50 space-y-3 mt-3">
+          <div className="p-3 bg-white dark:bg-earth-800 rounded border-l-4 border-brand-accent/50 space-y-3 mt-3">
             <div>
               <Label className="text-sm font-semibold">Topics (Edit)</Label>
               <div className="mt-1 flex flex-wrap gap-1">

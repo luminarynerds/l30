@@ -147,14 +147,14 @@ export default function AdminSettingsHubPage() {
 
   return (
     <AdminLayout title="Settings Hub">
-      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-earth-800 dark:to-earth-700 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-gradient-to-r from-brand-accent/10 to-brand-accent/5 dark:from-earth-800 dark:to-earth-700 border-b border-brand-border dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                 Settings Hub
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+              <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                 {totalItems} settings across {SETTINGS_CATEGORIES.length} categories
               </p>
             </div>
@@ -162,16 +162,16 @@ export default function AdminSettingsHubPage() {
 
           {/* Search */}
           <div className="mt-4 relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/40" />
             <input
               type="text"
               placeholder="Search settings..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-brand-border dark:border-earth-600 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream placeholder:text-brand-dark/40 dark:placeholder:text-brand-cream/40 focus:outline-none focus:ring-2 focus:ring-brand-accent/50"
             />
             {searchQuery && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-brand-dark/50 dark:text-brand-cream/50">
                 {filteredItems} result{filteredItems !== 1 ? "s" : ""}
               </span>
             )}
@@ -182,13 +182,13 @@ export default function AdminSettingsHubPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {filteredCategories.length === 0 ? (
           <div className="text-center py-12">
-            <Search className="w-12 h-12 mx-auto text-lsc-dark/20 dark:text-lsc-cream/20" />
-            <p className="mt-4 text-lsc-dark/60 dark:text-lsc-cream/60">
+            <Search className="w-12 h-12 mx-auto text-brand-dark/20 dark:text-brand-cream/20" />
+            <p className="mt-4 text-brand-dark/60 dark:text-brand-cream/60">
               No settings match &ldquo;{searchQuery}&rdquo;
             </p>
             <button
               onClick={() => setSearchQuery("")}
-              className="mt-2 text-lsc-orange hover:underline text-sm"
+              className="mt-2 text-brand-accent hover:underline text-sm"
             >
               Clear search
             </button>
@@ -200,37 +200,37 @@ export default function AdminSettingsHubPage() {
               return (
                 <div
                   key={category.title}
-                  className="bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden"
+                  className="bg-white dark:bg-earth-800 border border-brand-border dark:border-earth-700 rounded-xl overflow-hidden"
                 >
-                  <div className="px-5 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center gap-3">
-                    <div className="bg-lsc-orange/10 dark:bg-lsc-orange/20 p-2 rounded-lg">
-                      <Icon className="w-5 h-5 text-lsc-orange" />
+                  <div className="px-5 py-4 border-b border-brand-border dark:border-earth-700 flex items-center gap-3">
+                    <div className="bg-brand-accent/10 dark:bg-brand-accent/20 p-2 rounded-lg">
+                      <Icon className="w-5 h-5 text-brand-accent" />
                     </div>
                     <div>
-                      <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <h2 className="font-semibold text-brand-dark dark:text-brand-cream">
                         {category.title}
                       </h2>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50">
                         {category.items.length} setting{category.items.length !== 1 ? "s" : ""}
                       </p>
                     </div>
                   </div>
-                  <ul className="divide-y divide-lsc-border/50 dark:divide-earth-700/50">
+                  <ul className="divide-y divide-brand-border/50 dark:divide-earth-700/50">
                     {category.items.map((item) => (
                       <li key={item.path}>
                         <Link
                           to={item.path}
-                          className="flex items-center justify-between px-5 py-3 hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
+                          className="flex items-center justify-between px-5 py-3 hover:bg-brand-cream/50 dark:hover:bg-earth-700/50 transition-colors group"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+                            <p className="text-sm font-medium text-brand-dark dark:text-brand-cream group-hover:text-brand-accent transition-colors">
                               {item.label}
                             </p>
-                            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 truncate">
+                            <p className="text-xs text-brand-dark/50 dark:text-brand-cream/50 truncate">
                               {item.description}
                             </p>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 group-hover:text-lsc-orange flex-shrink-0 ml-2 transition-colors" />
+                          <ChevronRight className="w-4 h-4 text-brand-dark/30 dark:text-brand-cream/30 group-hover:text-brand-accent flex-shrink-0 ml-2 transition-colors" />
                         </Link>
                       </li>
                     ))}

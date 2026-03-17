@@ -106,14 +106,14 @@ const stepTypeIcons: Record<string, typeof Zap> = {
 }
 
 const stepTypeColors: Record<string, string> = {
-  action: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+  action: 'bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light',
   condition: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   delay: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
   notification: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
 }
 
 const statusColors: Record<string, string> = {
-  running: 'text-lsc-orange dark:text-lsc-orange-light',
+  running: 'text-brand-accent dark:text-brand-accent-light',
   completed: 'text-green-600 dark:text-green-400',
   failed: 'text-red-600 dark:text-red-400',
   cancelled: 'text-earth-600 dark:text-earth-300',
@@ -255,7 +255,7 @@ function WorkflowDetail({
           </button>
           <button
             onClick={onRun}
-            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-brand-accent text-white hover:bg-brand-accent/90 transition-colors"
           >
             <Play className="w-3.5 h-3.5 inline mr-1" />
             Run Now
@@ -267,10 +267,10 @@ function WorkflowDetail({
       {previewData && previewData.estimated_affected_items > 0 && (
         <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
           <div className="flex items-center gap-2">
-            <Eye className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80">Live Preview</span>
+            <Eye className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />
+            <span className="text-sm font-medium text-earth-800 dark:text-brand-accent-light/80">Live Preview</span>
           </div>
-          <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-1">
+          <p className="text-sm text-brand-accent dark:text-brand-accent-light mt-1">
             If this workflow ran today, it would affect{' '}
             <strong>{previewData.estimated_affected_items} items</strong>.{' '}
             {previewData.description}
@@ -618,7 +618,7 @@ export default function StaffWorkflowsPage() {
                       </button>
                       <button
                         onClick={() => setConfirmDeleteId(null)}
-                        className="text-xs px-2 py-1 bg-earth-200 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded hover:bg-earth-300 dark:hover:bg-earth-600"
+                        className="text-xs px-2 py-1 bg-earth-200 dark:bg-earth-700 text-brand-dark dark:text-brand-cream rounded hover:bg-earth-300 dark:hover:bg-earth-600"
                       >
                         Cancel
                       </button>

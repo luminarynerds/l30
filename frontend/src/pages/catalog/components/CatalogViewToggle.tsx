@@ -11,7 +11,7 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
   return (
     <div
       className={clsx(
-        'flex bg-lsc-cream/80 dark:bg-earth-800 rounded-lg p-[2px] border border-lsc-border dark:border-earth-600',
+        'flex bg-brand-cream/80 dark:bg-earth-800 rounded-lg p-[2px] border border-brand-border dark:border-earth-600',
         disabled && 'opacity-40 pointer-events-none'
       )}
       role="tablist"
@@ -19,10 +19,10 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
     >
       <button
         className={clsx(
-          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-md text-[12px] font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-orange',
+          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-md text-[12px] font-bold transition-all focus-visible:ring-2 focus-visible:ring-brand-accent',
           viewMode === 'list'
-            ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-            : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+            ? 'bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm'
+            : 'text-brand-dark/70 dark:text-brand-cream/60 hover:text-brand-dark dark:hover:text-brand-cream'
         )}
         role="tab"
         aria-selected={viewMode === 'list'}
@@ -34,10 +34,10 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
       </button>
       <button
         className={clsx(
-          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-md text-[12px] font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-orange',
+          'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-md text-[12px] font-bold transition-all focus-visible:ring-2 focus-visible:ring-brand-accent',
           viewMode === 'grid'
-            ? 'bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm'
-            : 'text-lsc-dark/70 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+            ? 'bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm'
+            : 'text-brand-dark/70 dark:text-brand-cream/60 hover:text-brand-dark dark:hover:text-brand-cream'
         )}
         role="tab"
         aria-selected={viewMode === 'grid'}

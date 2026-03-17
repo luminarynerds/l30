@@ -101,37 +101,37 @@ export function FinePaymentModal({
         <div
           role="dialog"
           aria-modal="true"
-          className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full"
+          className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full"
         >
-          <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-            <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+          <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700">
+            <h2 className="text-lg font-serif font-semibold text-brand-dark dark:text-brand-cream">
               Record Fine Payment
             </h2>
             <button
               onClick={onClose}
-              className="p-1 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-1 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
               aria-label="Close payment modal"
             >
-              <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+              <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
             </button>
           </div>
 
           <div className="p-4">
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Outstanding Balance</p>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+              <div className="p-3 bg-brand-cream dark:bg-brand-surface/30 rounded-xl">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-1">Outstanding Balance</p>
+                <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                   ${Number(balance).toFixed(2)}
                 </p>
               </div>
 
               <div>
-                <label htmlFor="payment-amount" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                <label htmlFor="payment-amount" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                   Payment Amount <span className="text-red-600">*</span>
                 </label>
                 <div className="flex gap-2">
                   <div className="flex-1 relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 font-medium">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-dark/70 dark:text-brand-cream/70 font-medium">
                       $
                     </span>
                     <input
@@ -141,7 +141,7 @@ export function FinePaymentModal({
                       min="0"
                       value={paymentAmount}
                       onChange={(e) => setPaymentAmount(e.target.value)}
-                      className="w-full pl-8 pr-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                      className="w-full pl-8 pr-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                       placeholder="0.00"
                       required
                       aria-required="true"
@@ -150,7 +150,7 @@ export function FinePaymentModal({
                   <button
                     type="button"
                     onClick={handlePayFull}
-                    className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm font-medium rounded-xl transition-colors whitespace-nowrap"
+                    className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white text-sm font-medium rounded-xl transition-colors whitespace-nowrap"
                   >
                     Full Amount
                   </button>
@@ -158,14 +158,14 @@ export function FinePaymentModal({
               </div>
 
               <div>
-                <label htmlFor="payment-method" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                <label htmlFor="payment-method" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                   Payment Method <span className="text-red-600">*</span>
                 </label>
                 <select
                   id="payment-method"
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   required
                   aria-required="true"
                 >
@@ -178,14 +178,14 @@ export function FinePaymentModal({
               </div>
 
               <div>
-                <label htmlFor="notes" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                <label htmlFor="notes" className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                   Notes (optional)
                 </label>
                 <textarea
                   id="notes"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                  className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-xl bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
                   rows={2}
                   placeholder={t('components.staff.finePayment.paymentReferenceCheckNumberEtc')}
                 />
@@ -196,14 +196,14 @@ export function FinePaymentModal({
                   type="button"
                   onClick={onClose}
                   disabled={isProcessing}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream/80 rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors disabled:opacity-50"
+                  className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream/80 rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isProcessing}
-                  className="flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent/50 text-white rounded-xl transition-colors flex items-center justify-center gap-2"
                 >
                   {isProcessing ? (
                     <>

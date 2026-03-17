@@ -75,16 +75,16 @@ function StatsCard({ icon, label, value, subtext, color }: {
 }): React.ReactElement {
   const { t } = useTranslation()
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
       <div className="flex items-center gap-2 mb-2">
-        <span className={color || 'text-lsc-orange'}>{icon}</span>
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{label}</span>
+        <span className={color || 'text-brand-accent'}>{icon}</span>
+        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{label}</span>
       </div>
-      <div className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+      <div className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
         {value}
       </div>
       {subtext && (
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">{subtext}</p>
+        <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">{subtext}</p>
       )}
     </div>
   )
@@ -101,7 +101,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
             'w-3.5 h-3.5',
             star <= rating
               ? 'fill-amber-400 text-amber-400'
-              : 'text-lsc-dark/20 dark:text-lsc-cream/20'
+              : 'text-brand-dark/20 dark:text-brand-cream/20'
           )}
         />
       ))}
@@ -127,10 +127,10 @@ function PendingResponseCard({
 }): React.ReactElement {
   return (
     <div className={clsx(
-      'bg-lsc-white dark:bg-earth-800 rounded-xl border overflow-hidden transition-colors',
+      'bg-brand-white dark:bg-earth-800 rounded-xl border overflow-hidden transition-colors',
       isSelected
-        ? 'border-lsc-orange dark:border-lsc-orange'
-        : 'border-lsc-border dark:border-earth-700'
+        ? 'border-brand-accent dark:border-brand-accent'
+        : 'border-brand-border dark:border-earth-700'
     )}>
       <div className="p-4">
         {/* Header */}
@@ -139,11 +139,11 @@ function PendingResponseCard({
             type="checkbox"
             checked={isSelected}
             onChange={(e) => onSelect(e.target.checked)}
-            className="mt-1 rounded border-lsc-border"
+            className="mt-1 rounded border-brand-border"
           />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream flex items-center gap-1">
                 {REVIEW_TYPE_ICONS[response.review_type]}
                 {REVIEW_TYPE_LABELS[response.review_type]}
               </span>
@@ -151,29 +151,29 @@ function PendingResponseCard({
                 {response.moderation_status}
               </span>
               {response.is_staff_response && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light">
                   Staff Response
                 </span>
               )}
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mt-1 truncate">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream mt-1 truncate">
               {response.item_title}
             </h3>
           </div>
-          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 whitespace-nowrap">
+          <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70 whitespace-nowrap">
             {formatDate(response.created_at)}
           </span>
         </div>
 
         {/* Original Review */}
-        <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3 mb-3">
+        <div className="bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-3 mb-3">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
               Original Review by {response.reviewer_name || 'Anonymous'}
             </span>
             <StarRating rating={response.review_rating} />
           </div>
-          <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 line-clamp-2">
+          <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 line-clamp-2">
             {response.review_content}
           </p>
         </div>
@@ -181,21 +181,21 @@ function PendingResponseCard({
         {/* Response Content */}
         <div className="mb-3">
           <div className="flex items-center gap-2 mb-1">
-            <MessageSquare className="w-4 h-4 text-lsc-orange" />
-            <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+            <MessageSquare className="w-4 h-4 text-brand-accent" />
+            <span className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
               Response by {response.author_name || response.author_email || 'Unknown'}
             </span>
           </div>
-          <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+          <p className="text-sm text-brand-dark dark:text-brand-cream">
             {response.content}
           </p>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 pt-3 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex items-center gap-2 pt-3 border-t border-brand-border dark:border-earth-700">
           <button
             onClick={onView}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
           >
             <Eye className="w-4 h-4" />
             View
@@ -230,18 +230,18 @@ function ReviewNeedingResponseCard({
   onCompose: () => void
 }): React.ReactElement {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden">
       <div className="p-4">
         {/* Header */}
         <div className="flex items-start justify-between mb-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream flex items-center gap-1">
                 {REVIEW_TYPE_ICONS[review.review_type]}
                 {REVIEW_TYPE_LABELS[review.review_type]}
               </span>
               {review.response_count > 0 && (
-                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light">
                   {review.response_count} response{review.response_count !== 1 ? 's' : ''}
                 </span>
               )}
@@ -251,11 +251,11 @@ function ReviewNeedingResponseCard({
                 </span>
               )}
             </div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream">
               {review.item_title}
             </h3>
           </div>
-          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+          <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
             {formatDate(review.review_created_at)}
           </span>
         </div>
@@ -263,22 +263,22 @@ function ReviewNeedingResponseCard({
         {/* Review Content */}
         <div className="mb-3">
           <div className="flex items-center gap-2 mb-2">
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               by {review.reviewer_name || 'Anonymous'}
             </span>
             <StarRating rating={review.review_rating} />
           </div>
-          <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+          <p className="text-sm text-brand-dark dark:text-brand-cream">
             {review.review_content}
           </p>
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-2 pt-3 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex items-center gap-2 pt-3 border-t border-brand-border dark:border-earth-700">
           <div className="flex-1" />
           <button
             onClick={onCompose}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
           >
             <Send className="w-4 h-4" />
             Compose Response
@@ -312,16 +312,16 @@ function ComposeResponseModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <MessageSquare className="w-5 h-5 text-lsc-orange" />
+        <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+            <MessageSquare className="w-5 h-5 text-brand-accent" />
             Compose Response
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -330,26 +330,26 @@ function ComposeResponseModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Original Review */}
           <div>
-            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Original Review
             </h3>
-            <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-4">
+            <div className="bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-4">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs px-2 py-0.5 rounded-full bg-lsc-cream dark:bg-earth-600 flex items-center gap-1">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-brand-cream dark:bg-earth-600 flex items-center gap-1">
                   {REVIEW_TYPE_ICONS[review.review_type]}
                   {review.item_title}
                 </span>
               </div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   by {review.reviewer_name || 'Anonymous'}
                 </span>
                 <StarRating rating={review.review_rating} />
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                   {formatDate(review.review_created_at)}
                 </span>
               </div>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark dark:text-brand-cream">
                 {review.review_content}
               </p>
             </div>
@@ -357,7 +357,7 @@ function ComposeResponseModal({
 
           {/* Response Content */}
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Your Response <span className="text-red-500">*</span>
             </label>
             <textarea
@@ -368,15 +368,15 @@ function ComposeResponseModal({
               maxLength={2000}
               required
               placeholder={t('staffReviewResponses.writeAThoughtfulResponseTo')}
-              className="w-full px-4 py-3 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+              className="w-full px-4 py-3 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
             />
             <div className="flex justify-between mt-1">
-              <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+              <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                 Be professional and helpful in your response
               </span>
               <span className={clsx(
                 'text-xs',
-                content.length < 10 ? 'text-red-500' : 'text-lsc-dark/60 dark:text-lsc-cream/70'
+                content.length < 10 ? 'text-red-500' : 'text-brand-dark/60 dark:text-brand-cream/70'
               )}>
                 {content.length}/2000
               </span>
@@ -386,9 +386,9 @@ function ComposeResponseModal({
           {/* Info Box */}
           <div className="bg-earth-50 dark:bg-earth-800/20 rounded-lg p-4 flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-earth-500 flex-shrink-0 mt-0.5" />
-            <div className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+            <div className="text-sm text-brand-accent dark:text-brand-accent-light">
               <p className="font-medium mb-1">Staff Response Guidelines</p>
-              <ul className="list-disc list-inside text-xs space-y-1 text-lsc-orange dark:text-lsc-orange-light">
+              <ul className="list-disc list-inside text-xs space-y-1 text-brand-accent dark:text-brand-accent-light">
                 <li>{t('staffReviewResponses.beProfessionalAndCourteous')}</li>
                 <li>{t('staffReviewResponses.addressSpecificConcernsRaisedIn')}</li>
                 <li>{t('staffReviewResponses.provideHelpfulInformationWhenPossible')}</li>
@@ -398,18 +398,18 @@ function ComposeResponseModal({
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="flex justify-end gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+              className="px-4 py-2 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={content.trim().length < 10 || isSubmitting}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 transition-colors"
             >
               {isSubmitting ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -448,19 +448,19 @@ function RejectionModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-md w-full">
-        <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-md w-full">
+        <div className="p-4 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
             <XCircle className="w-5 h-5 text-red-500" />
             Reject Response{count > 1 ? 's' : ''}
           </h2>
         </div>
         <form onSubmit={handleSubmit} className="p-4 space-y-4">
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
             Please provide a reason for rejecting {count > 1 ? `these ${count} responses` : 'this response'}.
           </p>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
               Reason <span className="text-red-500">*</span>
             </label>
             <textarea
@@ -469,14 +469,14 @@ function RejectionModal({
               rows={3}
               required
               placeholder={t('staffReviewResponses.explainWhyThisResponseIs')}
-              className="w-full px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange resize-none"
+              className="w-full px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent resize-none"
             />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+              className="px-4 py-2 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
             >
               Cancel
             </button>
@@ -515,15 +515,15 @@ function ResponseDetailModal({
 }): React.ReactElement {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-lsc-border dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="flex items-center justify-between p-4 border-b border-brand-border dark:border-earth-700">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream">
             Response Details
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
           >
             <X className="w-5 h-5" />
           </button>
@@ -532,7 +532,7 @@ function ResponseDetailModal({
         <div className="p-6 space-y-6">
           {/* Status and Type */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs px-2 py-1 rounded-full bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream flex items-center gap-1">
+            <span className="text-xs px-2 py-1 rounded-full bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream flex items-center gap-1">
               {REVIEW_TYPE_ICONS[response.review_type]}
               {REVIEW_TYPE_LABELS[response.review_type]}
             </span>
@@ -540,7 +540,7 @@ function ResponseDetailModal({
               {response.moderation_status}
             </span>
             {response.is_staff_response && (
-              <span className="text-xs px-2 py-1 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
+              <span className="text-xs px-2 py-1 rounded-full bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light">
                 Staff Response
               </span>
             )}
@@ -548,27 +548,27 @@ function ResponseDetailModal({
 
           {/* Item Info */}
           <div>
-            <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+            <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
               Item
             </h3>
-            <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+            <p className="font-medium text-brand-dark dark:text-brand-cream">
               {response.item_title}
             </p>
           </div>
 
           {/* Original Review */}
           <div>
-            <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+            <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">
               Original Review
             </h3>
-            <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-4">
+            <div className="bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-4">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   by {response.reviewer_name || 'Anonymous'}
                 </span>
                 <StarRating rating={response.review_rating} />
               </div>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+              <p className="text-sm text-brand-dark dark:text-brand-cream">
                 {response.review_content}
               </p>
             </div>
@@ -576,19 +576,19 @@ function ResponseDetailModal({
 
           {/* Response */}
           <div>
-            <h3 className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+            <h3 className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">
               Response
             </h3>
-            <div className="bg-lsc-white dark:bg-earth-900 rounded-lg p-4 border border-lsc-border dark:border-earth-700">
+            <div className="bg-brand-white dark:bg-earth-900 rounded-lg p-4 border border-brand-border dark:border-earth-700">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   by {response.author_name || response.author_email || 'Unknown'}
                 </span>
-                <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                   {formatDate(response.created_at)}
                 </span>
               </div>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">
+              <p className="text-sm text-brand-dark dark:text-brand-cream whitespace-pre-wrap">
                 {response.content}
               </p>
             </div>
@@ -596,10 +596,10 @@ function ResponseDetailModal({
         </div>
 
         {/* Actions */}
-        <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex flex-wrap items-center gap-3">
+        <div className="p-4 border-t border-brand-border dark:border-earth-700 flex flex-wrap items-center gap-3">
           <button
             onClick={onEdit}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg"
+            className="flex items-center gap-1.5 px-3 py-2 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg"
           >
             <Edit className="w-4 h-4" />
             Edit
@@ -639,7 +639,7 @@ function ResponseDetailModal({
           {response.moderation_status !== 'PENDING' && (
             <button
               onClick={onClose}
-              className="px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+              className="px-4 py-2 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90"
             >
               Close
             </button>
@@ -822,13 +822,13 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-amber-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Sign In Required
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           Please sign in to access this page.
         </p>
-        <Link to="/login" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+        <Link to="/login" className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg">
           Sign In
         </Link>
       </div>
@@ -839,13 +839,13 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
     return (
       <div className="max-w-lg mx-auto text-center py-12">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Staff Only
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           This page is only accessible to library staff.
         </p>
-        <Link to="/" className="inline-block px-6 py-3 bg-lsc-orange text-white rounded-lg">
+        <Link to="/" className="inline-block px-6 py-3 bg-brand-accent text-white rounded-lg">
           Go Home
         </Link>
       </div>
@@ -857,11 +857,11 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-            <MessageSquare className="w-8 h-8 text-lsc-orange" />
+          <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3">
+            <MessageSquare className="w-8 h-8 text-brand-accent" />
             Review Responses
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 mt-1">
             Manage and moderate author/staff responses to reviews
           </p>
         </div>
@@ -903,14 +903,14 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700">
+      <div className="flex gap-2 border-b border-brand-border dark:border-earth-700">
         <button
           onClick={() => { setActiveTab('pending'); setPage(1); setSelectedResponses([]); }}
           className={clsx(
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'pending'
-              ? 'text-lsc-orange'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'text-brand-accent'
+              : 'text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           )}
         >
           <div className="flex items-center gap-2">
@@ -923,7 +923,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             )}
           </div>
           {activeTab === 'pending' && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-accent" />
           )}
         </button>
         <button
@@ -931,8 +931,8 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           className={clsx(
             'px-4 py-2 font-medium transition-colors relative',
             activeTab === 'needing-response'
-              ? 'text-lsc-orange'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'text-brand-accent'
+              : 'text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           )}
         >
           <div className="flex items-center gap-2">
@@ -940,7 +940,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             Reviews Needing Response
           </div>
           {activeTab === 'needing-response' && (
-            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lsc-orange" />
+            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-accent" />
           )}
         </button>
       </div>
@@ -950,14 +950,14 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
         <>
           {/* Batch Actions */}
           {selectedResponses.length > 0 && (
-            <div className="bg-lsc-cream dark:bg-earth-800 rounded-xl p-4 flex items-center justify-between">
-              <span className="text-lsc-dark dark:text-lsc-cream font-medium">
+            <div className="bg-brand-cream dark:bg-earth-800 rounded-xl p-4 flex items-center justify-between">
+              <span className="text-brand-dark dark:text-brand-cream font-medium">
                 {selectedResponses.length} response{selectedResponses.length !== 1 ? 's' : ''} selected
               </span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setSelectedResponses([])}
-                  className="px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-white dark:hover:bg-earth-700 rounded-lg"
+                  className="px-3 py-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-white dark:hover:bg-earth-700 rounded-lg"
                 >
                   Clear
                 </button>
@@ -988,7 +988,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           {/* Pending List */}
           {pendingLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
             </div>
           ) : pendingData && pendingData.items.length > 0 ? (
             <div className="space-y-4">
@@ -1010,21 +1010,21 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
               {/* Pagination */}
               {pendingData.pages > 1 && (
                 <div className="flex items-center justify-between pt-4">
-                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     Page {page} of {pendingData.pages} ({pendingData.total} total)
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setPage(p => Math.max(1, p - 1))}
                       disabled={page === 1}
-                      className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+                      className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
                     <button
                       onClick={() => setPage(p => Math.min(pendingData.pages, p + 1))}
                       disabled={page >= pendingData.pages}
-                      className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+                      className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50"
                     >
                       <ChevronRight className="w-5 h-5" />
                     </button>
@@ -1033,12 +1033,12 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
               )}
             </div>
           ) : (
-            <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
+            <div className="text-center py-12 bg-brand-cream dark:bg-earth-800 rounded-xl">
               <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500/50" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 All caught up!
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 No responses waiting for moderation.
               </p>
             </div>
@@ -1050,11 +1050,11 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
       {activeTab === 'needing-response' && (
         <>
           {/* Filters */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
-                <Filter className="w-5 h-5 text-lsc-dark/60 dark:text-lsc-cream/70" />
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Filter by type:</span>
+                <Filter className="w-5 h-5 text-brand-dark/60 dark:text-brand-cream/70" />
+                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">Filter by type:</span>
               </div>
               <select
                 value={typeFilter}
@@ -1062,7 +1062,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
                   setTypeFilter(e.target.value as ReviewType | '')
                   setPage(1)
                 }}
-                className="px-3 py-2 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                className="px-3 py-2 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream"
               >
                 <option value="">All Types</option>
                 <option value="event">Event Reviews</option>
@@ -1075,7 +1075,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
           {/* Reviews List */}
           {needingResponseLoading ? (
             <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
             </div>
           ) : needingResponseData && needingResponseData.items.length > 0 ? (
             <div className="space-y-4">
@@ -1090,21 +1090,21 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
               {/* Pagination */}
               {needingResponseData.pages > 1 && (
                 <div className="flex items-center justify-between pt-4">
-                  <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     Page {page} of {needingResponseData.pages} ({needingResponseData.total} total)
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setPage(p => Math.max(1, p - 1))}
                       disabled={page === 1}
-                      className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+                      className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
                     <button
                       onClick={() => setPage(p => Math.min(needingResponseData.pages, p + 1))}
                       disabled={page >= needingResponseData.pages}
-                      className="p-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 disabled:opacity-50"
+                      className="p-2 rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 disabled:opacity-50"
                     >
                       <ChevronRight className="w-5 h-5" />
                     </button>
@@ -1113,12 +1113,12 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
               )}
             </div>
           ) : (
-            <div className="text-center py-12 bg-lsc-cream dark:bg-earth-800 rounded-xl">
+            <div className="text-center py-12 bg-brand-cream dark:bg-earth-800 rounded-xl">
               <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500/50" />
-              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                 All caught up!
               </h3>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 {typeFilter
                   ? `No ${REVIEW_TYPE_LABELS[typeFilter].toLowerCase()} need a staff response.`
                   : 'No reviews need a staff response right now.'}

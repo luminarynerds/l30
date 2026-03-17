@@ -39,7 +39,7 @@ export function ComputerReservationCard({
   const getTypeColor = (type: ComputerType): string => {
     const colors: Record<ComputerType, string> = {
       kids: "bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300",
-      teen: "bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light",
+      teen: "bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light",
       adult: "bg-earth-100 dark:bg-earth-700 text-earth-800 dark:text-earth-100",
       accessible: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300",
     };
@@ -84,7 +84,7 @@ export function ComputerReservationCard({
           </div>
         )}
         {computer.has_print_release && (
-          <div className="flex items-center gap-2 text-sm text-lsc-orange dark:text-lsc-orange-light bg-earth-50 dark:bg-earth-800/20 px-2 py-1 rounded">
+          <div className="flex items-center gap-2 text-sm text-brand-accent dark:text-brand-accent-light bg-earth-50 dark:bg-earth-800/20 px-2 py-1 rounded">
             <Printer aria-hidden="true" className="w-4 h-4" />
             Printing
           </div>
@@ -144,7 +144,7 @@ export function ComputerReservationCard({
             <select
               value={selectedDuration}
               onChange={(e) => setSelectedDuration(Number(e.target.value))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light dark:bg-earth-800 dark:text-earth-50"
             >
               <option value={30}>30 minutes</option>
               <option value={60}>1 hour</option>
@@ -159,14 +159,14 @@ export function ComputerReservationCard({
             <input
               type="datetime-local"
               onChange={(e) => setSelectedTime(new Date(e.target.value))}
-              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-earth-50"
+              className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light dark:bg-earth-800 dark:text-earth-50"
             />
           </div>
 
           <button
             onClick={handleReserve}
             disabled={!selectedTime}
-            className="w-full bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white font-medium py-2 rounded-lg transition-colors"
+            className="w-full bg-brand-accent hover:bg-brand-accent/90 disabled:bg-earth-400 text-white font-medium py-2 rounded-lg transition-colors"
           >
             Reserve Computer
           </button>

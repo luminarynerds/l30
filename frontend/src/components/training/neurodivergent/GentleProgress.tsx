@@ -27,19 +27,19 @@ export function GentleProgress({
   };
 
   return (
-    <div className="bg-lsc-cream dark:bg-lsc-brown/30 border border-lsc-border dark:border-earth-700 rounded-xl p-4">
+    <div className="bg-brand-cream dark:bg-brand-surface/30 border border-brand-border dark:border-earth-700 rounded-xl p-4">
       <div className="flex items-start gap-3">
         <div className="flex-shrink-0 mt-1">
           {completed === total ? (
-            <CheckCircle2 className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+            <CheckCircle2 className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
           ) : (
-            <TrendingUp aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+            <TrendingUp aria-hidden="true" className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
           )}
         </div>
         <div className="flex-1">
-          <p className="text-lsc-dark dark:text-earth-300 font-medium mb-1">{getMessage()}</p>
+          <p className="text-brand-dark dark:text-earth-300 font-medium mb-1">{getMessage()}</p>
           {showPercentage && (
-            <div className="text-sm text-lsc-orange dark:text-lsc-cream/70">{percentage}% complete</div>
+            <div className="text-sm text-brand-accent dark:text-brand-cream/70">{percentage}% complete</div>
           )}
         </div>
       </div>

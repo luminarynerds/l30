@@ -1,15 +1,15 @@
-# LSC Library System
+# L30 — Open-Source Integrated Library System
 
-LSC is a full-stack Integrated Library System (ILS) with patron, staff, and operations workflows.
+L30 is a full-stack Integrated Library System (ILS) with patron, staff, and operations workflows. It is designed to be forked and configured for any library.
 
 ## What is in this repository
 
 - **Backend API** (`backend/`): FastAPI + SQLAlchemy + PostgreSQL + Redis.
 - **Frontend app** (`frontend/`): React + Vite + Tailwind.
 - **Ops config** (`docker-compose.yml`, `nginx/`): containerized production-style runtime.
-- **Documentation** (`docs/`): architecture, API, setup, and runbooks.
+- **Documentation** (`docs/`): architecture, plans, and guides.
 
-## Quick start (works with current compose config)
+## Quick start
 
 ### Prerequisites
 
@@ -20,12 +20,12 @@ LSC is a full-stack Integrated Library System (ILS) with patron, staff, and oper
 ### 1) Clone and configure environment
 
 ```bash
-git clone https://github.com/luminarynerds/lsc.git
-cd lsc
-cp .env.example .env.prod
+git clone https://github.com/luminarynerds/l30.git
+cd l30
+cp .env.example .env
 ```
 
-> `docker-compose.yml` loads backend variables from `.env.prod`.
+Edit `.env` and set at minimum the **Tenant Configuration** section (library name, email, domain, etc.) and required secrets (`SECRET_KEY`, `DATABASE_URL`).
 
 ### 2) Start the stack
 
@@ -67,17 +67,24 @@ npm run dev
 
 Vite default URL is `http://localhost:5173`.
 
-## Documentation map
+## Documentation
 
-- Start here: [`docs/README.md`](docs/README.md)
-- Setup: [`docs/development/setup.md`](docs/development/setup.md)
-- API docs: [`docs/api/README.md`](docs/api/README.md)
-- Architecture: [`docs/architecture/overview.md`](docs/architecture/overview.md)
-- Deployment: [`docs/operations/DEPLOYMENT.md`](docs/operations/DEPLOYMENT.md)
-- Runbooks: [`docs/operations/RUNBOOKS.md`](docs/operations/RUNBOOKS.md)
-- Environment variables: [`docs/operations/ENVIRONMENT_VARIABLES.md`](docs/operations/ENVIRONMENT_VARIABLES.md)
+- Developer setup: [`DEVELOPER_SETUP.md`](DEVELOPER_SETUP.md)
+- Architecture: [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- Known issues: [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md)
+- Forking guide: [`FORKING.md`](FORKING.md)
+- Backend docs: [`backend/docs/INDEX.md`](backend/docs/INDEX.md)
+- Plans & decisions: [`docs/plans/`](docs/plans/)
+
+## Forking
+
+L30 is designed to be forked for your library. See [`FORKING.md`](FORKING.md) for a step-by-step guide covering:
+
+- Tenant configuration (library name, branding, contact info)
+- Theme customization
+- Seed data
+- Deployment
 
 ## Status
 
 - Version: `0.1.0`
-- Documentation refresh: February 2026

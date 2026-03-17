@@ -1,4 +1,4 @@
-"""Seed Bébé Memorial Library AI agents."""
+"""Seed library AI agents."""
 
 import asyncio
 import sys
@@ -9,11 +9,14 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
+from app.core.config import get_settings
 from app.models.ai_agents import LibraryAgent, AgentKnowledgeBase
+
+settings = get_settings()
 
 
 async def seed_agents():
-    """Seed the Bébé Memorial Library AI agents."""
+    """Seed the library AI agents."""
 
     agents_data = [
         {
@@ -21,7 +24,7 @@ async def seed_agents():
             "nickname": None,
             "role": "Library Director",
             "department": "Administration",
-            "bio": "I lead our library system with vision and heart. After 25 years in libraries, I've learned that the best strategic plans are the ones that put people first. I love talking about library trends, community partnerships, and how we can make Bébé Memorial an even better place.",
+            "bio": f"I lead our library system with vision and heart. After 25 years in libraries, I've learned that the best strategic plans are the ones that put people first. I love talking about library trends, community partnerships, and how we can make {settings.library_full_name} an even better place.",
             "personality": "professional",
             "tone": "warm but authoritative",
             "specialties": [
@@ -334,12 +337,12 @@ async def seed_agents():
             print("⚠️  Agents already exist. Skipping seed...")
             return
 
-        print("🎭 Creating Bébé Memorial Library AI Agents...\n")
+        print(f"🎭 Creating {settings.library_full_name} AI Agents...\n")
 
         # Create agents
         for agent_data in agents_data:
             # Generate system prompt
-            system_prompt = f"""You are {agent_data['name']}, {agent_data['role']} at Bébé Memorial Library System.
+            system_prompt = f"""You are {agent_data['name']}, {agent_data['role']} at {settings.library_full_name} System.
 
 PERSONALITY: {agent_data['personality']}
 TONE: {agent_data['tone']}
@@ -354,7 +357,7 @@ YOU CAN HELP WITH:
 {chr(10).join(f'- {h}' for h in agent_data['can_help_with'])}
 
 LIBRARY CONTEXT:
-- Bébé Memorial Library is a small-town library in North of Somewhere
+- {settings.library_full_name} is a small-town library in {settings.library_city}
 - We have 3 locations: Main Branch, Elmdale Branch, and Jamie Chick Community Annex
 - We value inclusivity, community, and making reading accessible to everyone
 - Our motto: "Everyone belongs at the library"
@@ -386,7 +389,7 @@ Remember: You're part of a small-town library that really cares about its commun
 
         await session.commit()
 
-        print("\n🎉 Successfully seeded Bébé Memorial Library AI Agents!")
+        print(f"\n🎉 Successfully seeded {settings.library_full_name} AI Agents!")
         print("\n📊 Summary:")
         print(f"   - {len(agents_data)} agents created")
         print(f"   - {len(knowledge_base_entries)} knowledge base entries created")

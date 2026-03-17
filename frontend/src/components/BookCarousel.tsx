@@ -14,9 +14,9 @@ interface Book {
 
 // Color palette for fallback book spines based on category/type
 const CATEGORY_COLORS: Record<string, string> = {
-  novel: 'bg-lsc-orange/90',
-  fiction: 'bg-lsc-orange/90',
-  history: 'bg-lsc-orange',
+  novel: 'bg-brand-accent/90',
+  fiction: 'bg-brand-accent/90',
+  history: 'bg-brand-accent',
   'sci-fi': 'bg-earth-800',
   science: 'bg-earth-800',
   cooking: 'bg-earth-500',
@@ -40,14 +40,14 @@ const defaultBooks: Book[] = [
     title: 'The Ocean at Night',
     author: 'A. Author',
     category: 'Novel',
-    color: 'bg-lsc-orange/90',
+    color: 'bg-brand-accent/90',
   },
   {
     id: 'roots',
     title: 'Local Roots',
     author: 'B. Writer',
     category: 'History',
-    color: 'bg-lsc-orange',
+    color: 'bg-brand-accent',
   },
   {
     id: 'robotics',
@@ -83,7 +83,7 @@ function BookCover({ book }: BookCoverProps): React.ReactElement {
 
   if (hasCover) {
     return (
-      <div className="book-cover h-48 w-full rounded-lg shadow-md group-hover:-translate-y-2 transition duration-300 overflow-hidden bg-lsc-cream dark:bg-earth-700">
+      <div className="book-cover h-48 w-full rounded-lg shadow-md group-hover:-translate-y-2 transition duration-300 overflow-hidden bg-brand-cream dark:bg-earth-700">
         <img
           src={book.cover_url!}
           alt={`Cover of ${book.title}`}
@@ -135,18 +135,18 @@ const BookCarousel: React.FC<BookCarouselProps> = React.memo(({
   return (
     <section id="new-arrivals" className="mb-20">
       <div className="flex items-center justify-between gap-2 mb-6">
-        <h2 className="text-xl sm:text-2xl font-bold font-serif text-lsc-dark dark:text-lsc-cream">
+        <h2 className="text-xl sm:text-2xl font-bold font-serif text-brand-dark dark:text-brand-cream">
           {title}
         </h2>
         {viewAllLink && viewAllLink !== '#' ? (
           <Link
             to={viewAllLink}
-            className="text-sm font-bold text-lsc-orange dark:text-lsc-orange-light hover:underline decoration-2 flex items-center gap-1"
+            className="text-sm font-bold text-brand-accent dark:text-brand-accent-light hover:underline decoration-2 flex items-center gap-1"
           >
             {subtitle} <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         ) : (
-          <span className="text-sm font-bold text-lsc-orange dark:text-lsc-orange-light flex items-center gap-1">
+          <span className="text-sm font-bold text-brand-accent dark:text-brand-accent-light flex items-center gap-1">
             {subtitle} <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </span>
         )}
@@ -160,14 +160,14 @@ const BookCarousel: React.FC<BookCarouselProps> = React.memo(({
           <Link
             key={book.id}
             to={`/catalog/${book.id}`}
-            className="snap-start shrink-0 w-28 sm:w-32 group focus:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-offset-2 rounded-lg"
+            className="snap-start shrink-0 w-28 sm:w-32 group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 rounded-lg"
             aria-label={`${book.title} by ${book.author}${book.category ? ` - ${book.category}` : ''}`}
           >
             <BookCover book={book} />
-            <p className="mt-3 text-sm font-bold leading-tight text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition truncate">
+            <p className="mt-3 text-sm font-bold leading-tight text-brand-dark dark:text-brand-cream group-hover:text-brand-accent dark:group-hover:text-brand-accent-light transition truncate">
               {book.title}
             </p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 truncate">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 truncate">
               {book.author}
             </p>
           </Link>

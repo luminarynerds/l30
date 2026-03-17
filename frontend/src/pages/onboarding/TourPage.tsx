@@ -78,14 +78,14 @@ export default function TourPage(): React.ReactElement {
   const panel = TOUR_PANELS[activePanel]
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark">
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <h1 className="font-serif text-2xl md:text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="font-serif text-2xl md:text-3xl font-bold text-brand-dark dark:text-brand-cream">
             Quick Tour
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             Here&apos;s what you can do with your library account.
           </p>
         </div>
@@ -98,13 +98,13 @@ export default function TourPage(): React.ReactElement {
               onClick={() => setActivePanel(i)}
               className={`flex-1 flex flex-col items-center gap-1 py-3 px-2 rounded-xl border-2 transition-all ${
                 i === activePanel
-                  ? 'border-lsc-orange bg-lsc-orange/5 dark:bg-lsc-orange/10'
-                  : 'border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                  ? 'border-brand-accent bg-brand-accent/5 dark:bg-brand-accent/10'
+                  : 'border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-brand-accent/50'
               }`}
               aria-pressed={i === activePanel}
             >
-              <p.icon className={`w-5 h-5 ${i === activePanel ? 'text-lsc-orange' : 'text-lsc-dark/40 dark:text-lsc-cream/70'}`} aria-hidden="true" />
-              <span className={`text-xs font-medium ${i === activePanel ? 'text-lsc-orange' : 'text-lsc-dark/60 dark:text-lsc-cream/70'}`}>
+              <p.icon className={`w-5 h-5 ${i === activePanel ? 'text-brand-accent' : 'text-brand-dark/40 dark:text-brand-cream/70'}`} aria-hidden="true" />
+              <span className={`text-xs font-medium ${i === activePanel ? 'text-brand-accent' : 'text-brand-dark/60 dark:text-brand-cream/70'}`}>
                 {p.title}
               </span>
             </button>
@@ -112,21 +112,21 @@ export default function TourPage(): React.ReactElement {
         </div>
 
         {/* Active panel content */}
-        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-6 space-y-4">
+        <div className="bg-white dark:bg-earth-800 rounded-2xl border border-brand-border dark:border-earth-700 p-6 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center">
-              <panel.icon className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+            <div className="w-12 h-12 rounded-xl bg-brand-accent/10 dark:bg-brand-accent/20 flex items-center justify-center">
+              <panel.icon className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
             </div>
-            <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-xl font-bold text-brand-dark dark:text-brand-cream">
               {panel.headline}
             </h2>
           </div>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80 leading-relaxed">
             {panel.description}
           </p>
           <button
             onClick={() => navigate(panel.tryItRoute)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-lsc-orange hover:text-lsc-orange/80 dark:text-lsc-orange-light transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-brand-accent hover:text-brand-accent/80 dark:text-brand-accent-light transition-colors"
           >
             <ExternalLink className="w-4 h-4" aria-hidden="true" />
             {panel.tryItLabel}
@@ -140,7 +140,7 @@ export default function TourPage(): React.ReactElement {
               key={i}
               onClick={() => setActivePanel(i)}
               className={`rounded-full transition-all ${
-                i === activePanel ? 'w-6 h-2 bg-lsc-orange' : 'w-2 h-2 bg-lsc-dark/20 dark:bg-lsc-cream/20 hover:bg-lsc-orange/50'
+                i === activePanel ? 'w-6 h-2 bg-brand-accent' : 'w-2 h-2 bg-brand-dark/20 dark:bg-brand-cream/20 hover:bg-brand-accent/50'
               }`}
               aria-label={`Go to panel ${i + 1}`}
             />
@@ -151,7 +151,7 @@ export default function TourPage(): React.ReactElement {
         <div className="flex items-center justify-between pt-4">
           <button
             onClick={() => navigate('/onboarding/branch')}
-            className="flex items-center gap-1 text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors"
+            className="flex items-center gap-1 text-sm text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-accent transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back
@@ -159,13 +159,13 @@ export default function TourPage(): React.ReactElement {
           <div className="flex items-center gap-3">
             <button
               onClick={handleSkip}
-              className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-orange transition-colors underline"
+              className="text-sm text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-accent transition-colors underline"
             >
               Skip to homepage
             </button>
             <button
               onClick={handleContinue}
-              className="flex items-center gap-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold py-2.5 px-5 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
+              className="flex items-center gap-2 bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold py-2.5 px-5 rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-brand-dark"
             >
               Continue
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -175,11 +175,11 @@ export default function TourPage(): React.ReactElement {
 
         {/* Progress dots */}
         <div className="flex items-center justify-center gap-2" aria-label="Step 4 of 5">
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2 h-2 rounded-full bg-lsc-orange/40" />
-          <div className="w-2.5 h-2.5 rounded-full bg-lsc-orange" />
-          <div className="w-2 h-2 rounded-full bg-lsc-dark/20 dark:bg-lsc-cream/20" />
+          <div className="w-2 h-2 rounded-full bg-brand-accent/40" />
+          <div className="w-2 h-2 rounded-full bg-brand-accent/40" />
+          <div className="w-2 h-2 rounded-full bg-brand-accent/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-brand-accent" />
+          <div className="w-2 h-2 rounded-full bg-brand-dark/20 dark:bg-brand-cream/20" />
         </div>
       </div>
     </div>

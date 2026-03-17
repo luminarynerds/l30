@@ -289,7 +289,7 @@ export default function AdminLessonEditorPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     );
   }
@@ -300,15 +300,15 @@ export default function AdminLessonEditorPage() {
       <div className="flex items-center gap-4 mb-8">
         <button
           onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
-          className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+          className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
-          <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <ArrowLeft className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
         </button>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
             {isNew ? "Create Lesson" : "Edit Lesson"}
           </h1>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             {LESSON_TYPE_CONFIG[lesson.lesson_type].description}
           </p>
         </div>
@@ -316,8 +316,8 @@ export default function AdminLessonEditorPage() {
           onClick={() => setPreviewMode(!previewMode)}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
             previewMode
-              ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
-              : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
+              ? 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
+              : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream'
           }`}
         >
           {previewMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -327,13 +327,13 @@ export default function AdminLessonEditorPage() {
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Basic Info */}
-        <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-lsc-border dark:border-earth-700 space-y-4">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-brand-border dark:border-earth-700 space-y-4">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Lesson Details
           </h2>
 
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Title *
             </label>
             <input
@@ -341,20 +341,20 @@ export default function AdminLessonEditorPage() {
               required
               value={lesson.title}
               onChange={(e) => setLesson({ ...lesson, title: e.target.value })}
-              className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div>
-              <label htmlFor="lesson-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="lesson-type" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Type
               </label>
               <select
                 id="lesson-type"
                 value={lesson.lesson_type}
                 onChange={(e) => setLesson({ ...lesson, lesson_type: e.target.value as LessonType })}
-                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               >
                 {Object.entries(LESSON_TYPE_CONFIG).map(([value, config]) => (
                   <option key={value} value={value}>{config.label}</option>
@@ -363,7 +363,7 @@ export default function AdminLessonEditorPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Duration (min)
               </label>
               <input
@@ -371,12 +371,12 @@ export default function AdminLessonEditorPage() {
                 min="1"
                 value={lesson.estimated_minutes || ''}
                 onChange={(e) => setLesson({ ...lesson, estimated_minutes: parseInt(e.target.value) || null })}
-                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 XP Reward
               </label>
               <input
@@ -384,12 +384,12 @@ export default function AdminLessonEditorPage() {
                 min="0"
                 value={lesson.xp_reward}
                 onChange={(e) => setLesson({ ...lesson, xp_reward: parseInt(e.target.value) || 0 })}
-                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Sensory Notes
               </label>
               <input
@@ -397,15 +397,15 @@ export default function AdminLessonEditorPage() {
                 value={lesson.sensory_notes}
                 onChange={(e) => setLesson({ ...lesson, sensory_notes: e.target.value })}
                 placeholder="e.g., loud audio"
-                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
           </div>
         </div>
 
         {/* Content Editor based on lesson type */}
-        <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
             {LESSON_TYPE_CONFIG[lesson.lesson_type].icon}
             Content
           </h2>
@@ -414,11 +414,11 @@ export default function AdminLessonEditorPage() {
           {lesson.lesson_type === 'article' && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Content (Markdown supported)
                 </label>
                 {previewMode ? (
-                  <div className="prose dark:prose-invert max-w-none p-4 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-cream/30 dark:bg-earth-700/30 min-h-[300px]">
+                  <div className="prose dark:prose-invert max-w-none p-4 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-cream/30 dark:bg-earth-700/30 min-h-[300px]">
                     <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize((lesson.content.body as string || '').replace(/\n/g, '<br/>')) }} />
                   </div>
                 ) : (
@@ -427,11 +427,11 @@ export default function AdminLessonEditorPage() {
                     value={(lesson.content.body as string) || ''}
                     onChange={(e) => updateContent('body', e.target.value)}
                     placeholder={t('admin.adminLessonEditor.writeYourLessonContentHere')}
-                    className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+                    className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-3 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent font-mono text-sm"
                   />
                 )}
               </div>
-              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
                 Supports Markdown: **bold**, *italic*, # headings, - lists, [links](url), ```code blocks```
               </p>
             </div>
@@ -441,7 +441,7 @@ export default function AdminLessonEditorPage() {
           {lesson.lesson_type === 'video' && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Video URL
                 </label>
                 <input
@@ -449,11 +449,11 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.video_url as string) || ''}
                   onChange={(e) => updateContent('video_url', e.target.value)}
                   placeholder="https://youtube.com/watch?v=... or https://vimeo.com/..."
-                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Transcript
                 </label>
                 <textarea
@@ -461,7 +461,7 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.transcript as string) || ''}
                   onChange={(e) => updateContent('transcript', e.target.value)}
                   placeholder={t('admin.adminLessonEditor.videoTranscriptForAccessibility')}
-                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-3 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
             </div>
@@ -471,13 +471,13 @@ export default function AdminLessonEditorPage() {
           {lesson.lesson_type === 'quiz' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {quizQuestions.length} question{quizQuestions.length !== 1 ? 's' : ''}
                 </p>
                 <button
                   type="button"
                   onClick={addQuizQuestion}
-                  className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+                  className="text-sm text-brand-accent hover:underline flex items-center gap-1"
                 >
                   <Plus className="w-4 h-4" />
                   Add Question
@@ -485,13 +485,13 @@ export default function AdminLessonEditorPage() {
               </div>
 
               {quizQuestions.length === 0 ? (
-                <div className="text-center py-8 bg-lsc-cream/30 dark:bg-earth-700/30 rounded-lg">
-                  <HelpCircle className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-2" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No questions yet</p>
+                <div className="text-center py-8 bg-brand-cream/30 dark:bg-earth-700/30 rounded-lg">
+                  <HelpCircle className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-2" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/70">No questions yet</p>
                   <button
                     type="button"
                     onClick={addQuizQuestion}
-                    className="mt-2 text-lsc-orange hover:underline"
+                    className="mt-2 text-brand-accent hover:underline"
                   >
                     Add your first question
                   </button>
@@ -501,11 +501,11 @@ export default function AdminLessonEditorPage() {
                   {quizQuestions.map((question, qIndex) => (
                     <div
                       key={qIndex}
-                      className="p-4 border border-lsc-border dark:border-earth-500 rounded-lg bg-lsc-cream/20 dark:bg-earth-700/20"
+                      className="p-4 border border-brand-border dark:border-earth-500 rounded-lg bg-brand-cream/20 dark:bg-earth-700/20"
                     >
                       <div className="flex items-start gap-3 mb-4">
-                        <GripVertical className="w-5 h-5 text-lsc-dark/30 dark:text-lsc-cream/30 cursor-grab mt-2" />
-                        <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+                        <GripVertical className="w-5 h-5 text-brand-dark/30 dark:text-brand-cream/30 cursor-grab mt-2" />
+                        <span className="text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mt-2">
                           Q{qIndex + 1}
                         </span>
                         <div className="flex-1">
@@ -514,7 +514,7 @@ export default function AdminLessonEditorPage() {
                             value={question.question_text}
                             onChange={(e) => updateQuestion(qIndex, 'question_text', e.target.value)}
                             placeholder="Enter your question..."
-                            className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                            className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-3 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                           />
                         </div>
                         <button
@@ -528,7 +528,7 @@ export default function AdminLessonEditorPage() {
 
                       {/* Options */}
                       <div className="ml-10 space-y-2">
-                        <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                        <p className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">
                           Answer Options (click to mark correct)
                         </p>
                         {question.options.map((option, oIndex) => (
@@ -539,7 +539,7 @@ export default function AdminLessonEditorPage() {
                               className={`p-1 rounded-full transition-colors ${
                                 option.is_correct
                                   ? 'bg-green-500 text-white'
-                                  : 'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-green-200 dark:hover:bg-green-900/30'
+                                  : 'bg-brand-cream dark:bg-earth-600 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-green-200 dark:hover:bg-green-900/30'
                               }`}
                             >
                               {option.is_correct ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
@@ -549,7 +549,7 @@ export default function AdminLessonEditorPage() {
                               value={option.text}
                               onChange={(e) => updateOption(qIndex, oIndex, 'text', e.target.value)}
                               placeholder={`Option ${oIndex + 1}`}
-                              className="flex-1 border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                              className="flex-1 border border-brand-border dark:border-earth-500 rounded-lg px-3 py-1.5 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent text-sm"
                             />
                             {question.options.length > 2 && (
                               <button
@@ -566,7 +566,7 @@ export default function AdminLessonEditorPage() {
                           <button
                             type="button"
                             onClick={() => addOption(qIndex)}
-                            className="text-xs text-lsc-orange hover:underline ml-8"
+                            className="text-xs text-brand-accent hover:underline ml-8"
                           >
                             + Add option
                           </button>
@@ -575,7 +575,7 @@ export default function AdminLessonEditorPage() {
 
                       {/* Explanation */}
                       <div className="ml-10 mt-4">
-                        <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                        <label className="block text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                           Explanation (shown after answering)
                         </label>
                         <input
@@ -583,7 +583,7 @@ export default function AdminLessonEditorPage() {
                           value={question.explanation}
                           onChange={(e) => updateQuestion(qIndex, 'explanation', e.target.value)}
                           placeholder={t('admin.adminLessonEditor.explainWhyThisAnswerIs')}
-                          className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-3 py-1.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent text-sm"
+                          className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-3 py-1.5 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent text-sm"
                         />
                       </div>
                     </div>
@@ -597,7 +597,7 @@ export default function AdminLessonEditorPage() {
           {(lesson.lesson_type === 'sandbox' || lesson.lesson_type === 'lab') && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Instructions
                 </label>
                 <textarea
@@ -605,11 +605,11 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.instructions as string) || ''}
                   onChange={(e) => updateContent('instructions', e.target.value)}
                   placeholder={t('admin.adminLessonEditor.stepByStepInstructionsFor')}
-                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-3 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Starter Code / Template
                 </label>
                 <textarea
@@ -617,11 +617,11 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.starter_code as string) || ''}
                   onChange={(e) => updateContent('starter_code', e.target.value)}
                   placeholder="// Starter code or template..."
-                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+                  className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-3 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent font-mono text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Expected Solution (for reference)
                 </label>
                 <textarea
@@ -629,7 +629,7 @@ export default function AdminLessonEditorPage() {
                   value={(lesson.content.solution as string) || ''}
                   onChange={(e) => updateContent('solution', e.target.value)}
                   placeholder="// Expected solution..."
-                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-3 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent font-mono text-sm"
+                  className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-3 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent font-mono text-sm"
                 />
               </div>
             </div>
@@ -637,13 +637,13 @@ export default function AdminLessonEditorPage() {
         </div>
 
         {/* Accessibility Options */}
-        <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-lsc-border dark:border-earth-700">
-          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+        <div className="bg-brand-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-brand-border dark:border-earth-700">
+          <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4">
             Accessibility
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Summary (for quick scan mode)
               </label>
               <textarea
@@ -651,12 +651,12 @@ export default function AdminLessonEditorPage() {
                 value={lesson.summary}
                 onChange={(e) => setLesson({ ...lesson, summary: e.target.value })}
                 placeholder={t('admin.adminLessonEditor.briefSummaryOfThisLesson')}
-                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Visual Aid URL
                 </label>
                 <input
@@ -664,11 +664,11 @@ export default function AdminLessonEditorPage() {
                   value={lesson.visual_aid_url}
                   onChange={(e) => setLesson({ ...lesson, visual_aid_url: e.target.value })}
                   placeholder="https://..."
-                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Audio Narration URL
                 </label>
                 <input
@@ -676,7 +676,7 @@ export default function AdminLessonEditorPage() {
                   value={lesson.audio_narration_url}
                   onChange={(e) => setLesson({ ...lesson, audio_narration_url: e.target.value })}
                   placeholder="https://..."
-                  className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               </div>
             </div>
@@ -688,14 +688,14 @@ export default function AdminLessonEditorPage() {
           <button
             type="button"
             onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
-            className="px-6 py-3 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+            className="px-6 py-3 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 bg-lsc-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-2 bg-brand-accent text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-accent/90 disabled:opacity-50 transition-colors"
           >
             <Save className="w-5 h-5" />
             {saving ? "Saving..." : "Save Lesson"}

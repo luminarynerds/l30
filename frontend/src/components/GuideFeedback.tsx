@@ -91,8 +91,8 @@ export default function GuideFeedback({
   }
 
   return (
-    <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-      <p className="text-sm font-medium text-lsc-dark dark:text-earth-50 mb-3">
+    <div className="bg-brand-cream dark:bg-brand-surface/20 rounded-xl p-4 border border-brand-border dark:border-earth-700">
+      <p className="text-sm font-medium text-brand-dark dark:text-earth-50 mb-3">
         Was this guide helpful?
       </p>
 
@@ -105,7 +105,7 @@ export default function GuideFeedback({
           className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
             helpful === true
               ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-              : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-green-50 dark:hover:bg-green-900/20'
+              : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream hover:bg-green-50 dark:hover:bg-green-900/20'
           }`}
         >
           <ThumbsUp aria-hidden="true" className="w-4 h-4" />
@@ -120,7 +120,7 @@ export default function GuideFeedback({
           className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
             helpful === false
               ? 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'
-              : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-orange-50 dark:hover:bg-orange-900/20'
+              : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream hover:bg-orange-50 dark:hover:bg-orange-900/20'
           }`}
         >
           <ThumbsDown aria-hidden="true" className="w-4 h-4" />
@@ -129,15 +129,15 @@ export default function GuideFeedback({
       </div>
 
       {showComment && helpful === false && (
-        <div className="space-y-2 mb-3 p-3 bg-lsc-white dark:bg-earth-800 rounded-lg">
-          <label className="text-xs font-medium text-lsc-dark dark:text-earth-50">
+        <div className="space-y-2 mb-3 p-3 bg-brand-white dark:bg-earth-800 rounded-lg">
+          <label className="text-xs font-medium text-brand-dark dark:text-earth-50">
             What didn't work?
           </label>
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder={t('components.guideFeedback.letUsKnowWhatWe')}
-            className="w-full px-3 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+            className="w-full px-3 py-2 text-sm rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
             rows={3}
           />
         </div>
@@ -147,14 +147,14 @@ export default function GuideFeedback({
         <button
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="w-full px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="w-full px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
         </button>
       )}
 
       {helpful === null && (
-        <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 text-center">
+        <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 text-center">
           Your feedback helps us improve
         </p>
       )}

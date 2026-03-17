@@ -222,7 +222,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -236,10 +236,10 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 OverDrive Settings
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Configure OverDrive digital content integration
               </p>
             </div>
@@ -249,7 +249,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                 fetchStats()
                 fetchWebhookEvents()
               }}
-              className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
             >
               <RefreshCw className="w-4 h-4" />
               Refresh
@@ -257,15 +257,15 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
           </div>
 
           {/* View Toggle */}
-          <div className="flex items-center gap-2 p-1 bg-lsc-cream dark:bg-earth-800 rounded-xl w-fit">
+          <div className="flex items-center gap-2 p-1 bg-brand-cream dark:bg-earth-800 rounded-xl w-fit">
             {(["config", "stats", "webhooks"] as const).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setViewMode(mode)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors capitalize ${
                   viewMode === mode
-                    ? "bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream shadow-sm"
-                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                    ? "bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream shadow-sm"
+                    : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                 }`}
               >
                 {mode === "config" && <Settings className="w-4 h-4" />}
@@ -280,7 +280,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
             <>
               {isLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               ) : config ? (
                 <div className="space-y-6">
@@ -298,11 +298,11 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                           <WifiOff className="w-5 h-5 text-earth-600 dark:text-earth-300" />
                         )}
                         <div>
-                          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-semibold text-brand-dark dark:text-brand-cream">
                             OverDrive Integration: {config.is_enabled ? "Enabled" : "Disabled"}
                           </p>
                           {config.last_sync && (
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                               Last sync: {formatDate(config.last_sync)} - {config.last_sync_status}
                             </p>
                           )}
@@ -312,7 +312,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                         <button
                           onClick={handleTestConnection}
                           disabled={isTesting}
-                          className="flex items-center gap-2 px-3 py-1.5 text-sm text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-lg disabled:opacity-50"
+                          className="flex items-center gap-2 px-3 py-1.5 text-sm text-brand-accent hover:bg-brand-cream dark:hover:bg-brand-surface/30 rounded-lg disabled:opacity-50"
                         >
                           {isTesting ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <TestTube2 className="w-4 h-4" />}
                           Test
@@ -320,7 +320,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                         <button
                           onClick={handleTriggerSync}
                           disabled={isSyncing || !config.is_enabled}
-                          className="flex items-center gap-2 px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                          className="flex items-center gap-2 px-3 py-1.5 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
                         >
                           {isSyncing ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <RefreshCw className="w-4 h-4" />}
                           Sync Now
@@ -330,14 +330,14 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                   </div>
 
                   {/* Configuration Form */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       API Configuration
                     </h3>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Integration Enabled
                           </p>
                         </div>
@@ -348,13 +348,13 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, is_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Library ID
                           </label>
                           <input
@@ -362,33 +362,33 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             value={config.library_id || ""}
                             onChange={(e) => setConfig({ ...config, library_id: e.target.value })}
                             placeholder={t('admin.adminOverDriveSettings.yourOverdriveLibraryId')}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Website ID
                           </label>
                           <input
                             type="text"
                             value={config.website_id || ""}
                             onChange={(e) => setConfig({ ...config, website_id: e.target.value })}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Client Key
                           </label>
                           <input
                             type="text"
                             value={config.client_key || ""}
                             onChange={(e) => setConfig({ ...config, client_key: e.target.value })}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                          <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                             Client Secret {config.client_secret_set && "(set)"}
                           </label>
                           <input
@@ -396,13 +396,13 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             value={newClientSecret}
                             onChange={(e) => setNewClientSecret(e.target.value)}
                             placeholder={config.client_secret_set ? "Enter new secret to change" : "Enter client secret"}
-                            className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                            className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                           ILS Name
                         </label>
                         <input
@@ -410,24 +410,24 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                           value={config.ils_name || ""}
                           onChange={(e) => setConfig({ ...config, ils_name: e.target.value })}
                           placeholder="Your ILS identifier"
-                          className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Sync Settings */}
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
+                    <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4">
                       Sync Settings
                     </h3>
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Auto Sync Enabled
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Automatically sync catalog with OverDrive
                           </p>
                         </div>
@@ -438,12 +438,12 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, auto_sync_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                        <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-1">
                           Sync Interval (hours)
                         </label>
                         <input
@@ -452,16 +452,16 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                           onChange={(e) => setConfig({ ...config, sync_interval_hours: parseInt(e.target.value) || 24 })}
                           min={1}
                           max={168}
-                          className="w-32 px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                          className="w-32 px-3 py-2 border border-brand-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
                         />
                       </div>
 
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+                          <p className="font-medium text-brand-dark dark:text-brand-cream">
                             Webhooks Enabled
                           </p>
-                          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                             Receive real-time updates from OverDrive
                           </p>
                         </div>
@@ -472,16 +472,16 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                             onChange={(e) => setConfig({ ...config, webhook_enabled: e.target.checked })}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-lsc-orange rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-lsc-orange"></div>
+                          <div className="w-11 h-6 bg-earth-200 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-brand-accent rounded-full peer dark:bg-earth-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-earth-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-earth-500 peer-checked:bg-brand-accent"></div>
                         </label>
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700 flex justify-end">
+                    <div className="mt-6 pt-6 border-t border-brand-border dark:border-earth-700 flex justify-end">
                       <button
                         onClick={handleSaveConfig}
                         disabled={isSaving}
-                        className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50"
                       >
                         {isSaving ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Save className="w-4 h-4" />}
                         Save Configuration
@@ -497,17 +497,17 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
             <>
               {stats ? (
                 <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <BookOpen className="w-4 h-4" />
                       <span className="text-xs uppercase">Total Titles</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       {stats.total_titles.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <CheckCircle className="w-4 h-4" />
                       <span className="text-xs uppercase">Available</span>
                     </div>
@@ -515,17 +515,17 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                       {stats.available_titles.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Database className="w-4 h-4" />
                       <span className="text-xs uppercase">Checked Out</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                    <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                       {stats.checked_out.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <Clock className="w-4 h-4" />
                       <span className="text-xs uppercase">Holds Waiting</span>
                     </div>
@@ -533,51 +533,51 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                       {stats.holds_waiting.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <RefreshCw className="w-4 h-4" />
                       <span className="text-xs uppercase">Last Sync Added</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       +{stats.last_sync_titles_added.toLocaleString()}
                     </p>
                   </div>
-                  <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                    <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                    <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                       <RefreshCw className="w-4 h-4" />
                       <span className="text-xs uppercase">Last Sync Removed</span>
                     </div>
-                    <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                    <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                       -{stats.last_sync_titles_removed.toLocaleString()}
                     </p>
                   </div>
                 </div>
               ) : (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                  <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
                 </div>
               )}
             </>
           )}
 
           {viewMode === "webhooks" && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-              <div className="p-4 border-b border-lsc-border dark:border-earth-700">
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+              <div className="p-4 border-b border-brand-border dark:border-earth-700">
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                   Recent Webhook Events
                 </h3>
               </div>
               {webhookEvents.length === 0 ? (
                 <div className="p-8 text-center">
-                  <Globe className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminOverDriveSettings.noWebhookEventsYet')}</p>
+                  <Globe className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('admin.adminOverDriveSettings.noWebhookEventsYet')}</p>
                 </div>
               ) : (
-                <div className="divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="divide-y divide-brand-border dark:divide-earth-700">
                   {webhookEvents.map((event) => (
                     <div key={event.id} className="p-4">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                        <span className="font-medium text-brand-dark dark:text-brand-cream">
                           {event.event_type}
                         </span>
                         <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
@@ -590,7 +590,7 @@ export default function AdminOverDriveSettingsPage(): React.ReactElement {
                           {event.processed ? "Processed" : event.error ? "Error" : "Pending"}
                         </span>
                       </div>
-                      <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                      <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                         {formatDate(event.created_at)}
                         {event.processed_at && ` - Processed: ${formatDate(event.processed_at)}`}
                       </p>

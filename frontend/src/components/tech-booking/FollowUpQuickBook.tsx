@@ -138,7 +138,7 @@ export function FollowUpQuickBook({
               <h4 className="text-sm font-semibold text-earth-900 dark:text-earth-200 mb-1">
                 Recommendation
               </h4>
-              <p className="text-sm text-earth-800 dark:text-lsc-orange-light">{impact.staff_recommendation}</p>
+              <p className="text-sm text-earth-800 dark:text-brand-accent-light">{impact.staff_recommendation}</p>
             </div>
           )}
         </div>

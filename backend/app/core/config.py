@@ -5,11 +5,24 @@ from functools import lru_cache
 
 class Settings(BaseSettings):
     # App
-    app_name: str = "L30 Library"
+    app_name: str = Field(default="L30 Library", alias="APP_NAME")
+    app_description: str = Field(default="L30 Library System API", alias="APP_DESCRIPTION")
     debug: bool = Field(default=False, alias="DEBUG")
-    frontend_url: str = Field(default="https://librarians.cloud", alias="FRONTEND_URL")
+    frontend_url: str = Field(default="http://localhost:5173", alias="FRONTEND_URL")
     environment: str = Field(default="development", alias="ENVIRONMENT")
     app_version: str = Field(default="0.1.0", alias="APP_VERSION")
+
+    # Library / Tenant Identity
+    library_full_name: str = Field(default="", alias="LIBRARY_FULL_NAME")
+    library_short_name: str = Field(default="", alias="LIBRARY_SHORT_NAME")
+    library_code: str = Field(default="", alias="LIBRARY_CODE")
+    library_city: str = Field(default="", alias="LIBRARY_CITY")
+    library_phone: str = Field(default="", alias="LIBRARY_PHONE")
+    library_email: str = Field(default="", alias="LIBRARY_EMAIL")
+    library_domain: str = Field(default="", alias="LIBRARY_DOMAIN")
+    library_card_prefix: str = Field(default="", alias="LIBRARY_CARD_PREFIX")
+    library_id: str = Field(default="", alias="LIBRARY_ID")
+    library_name: str = Field(default="", alias="LIBRARY_NAME")
 
     # Database (REQUIRED - no default for security)
     database_url: str = Field(alias="DATABASE_URL")
@@ -33,7 +46,7 @@ class Settings(BaseSettings):
 
     # Email (SendGrid)
     sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
-    from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
+    from_email: str = Field(default="", alias="FROM_EMAIL")
     email_daily_send_cap: int = Field(default=500, alias="EMAIL_DAILY_SEND_CAP")
 
     # Monitoring & Logging
@@ -45,7 +58,7 @@ class Settings(BaseSettings):
 
     # CORS
     cors_origins: str = Field(
-        default="http://localhost:5173,http://localhost:3000,https://littleschitt.com",
+        default="http://localhost:5173,http://localhost:3000",
         alias="CORS_ORIGINS"
     )
 
@@ -104,8 +117,8 @@ class Settings(BaseSettings):
     sip2_enabled: bool = Field(default=False, alias="SIP2_ENABLED")
     sip2_host: str = Field(default="127.0.0.1", alias="SIP2_HOST")
     sip2_port: int = Field(default=6001, alias="SIP2_PORT")
-    sip2_institution_id: str = Field(default="LSC", alias="SIP2_INSTITUTION_ID")
-    sip2_library_name: str = Field(default="Bébé Memorial Library", alias="SIP2_LIBRARY_NAME")
+    sip2_institution_id: str = Field(default="", alias="SIP2_INSTITUTION_ID")
+    sip2_library_name: str = Field(default="", alias="SIP2_LIBRARY_NAME")
     sip2_terminal_password: str = Field(default="", alias="SIP2_TERMINAL_PASSWORD")
     sip2_require_checksum: bool = Field(default=True, alias="SIP2_REQUIRE_CHECKSUM")
     sip2_require_login: bool = Field(default=True, alias="SIP2_REQUIRE_LOGIN")
@@ -118,7 +131,7 @@ class Settings(BaseSettings):
     # Search Engine Configuration
     search_engine: str = Field(default="postgres", alias="SEARCH_ENGINE")
     elasticsearch_url: str = Field(default="", alias="ELASTICSEARCH_URL")
-    elasticsearch_index_prefix: str = Field(default="lsc_", alias="ELASTICSEARCH_INDEX_PREFIX")
+    elasticsearch_index_prefix: str = Field(default="l30_", alias="ELASTICSEARCH_INDEX_PREFIX")
     elasticsearch_enabled: bool = Field(default=False, alias="ELASTICSEARCH_ENABLED")
 
     # AI / Embedding Services
@@ -168,10 +181,6 @@ class Settings(BaseSettings):
     storage_backend: str = Field(default="local", alias="STORAGE_BACKEND")
     storage_local_path: str = Field(default="/app/uploads", alias="STORAGE_LOCAL_PATH")
 
-    # Email
-    sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
-    from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
-
     # Database Pool
     db_pool_size: int = Field(default=10, alias="DB_POOL_SIZE")
     db_max_overflow: int = Field(default=15, alias="DB_MAX_OVERFLOW")
@@ -191,8 +200,6 @@ class Settings(BaseSettings):
     watermark_enabled: bool = Field(default=False, alias="WATERMARK_ENABLED")
     watermark_secret_salt: str = Field(default="change-me-watermark-salt", alias="WATERMARK_SECRET_SALT")
     watermark_pdf_visible: bool = Field(default=False, alias="WATERMARK_PDF_VISIBLE")
-    library_id: str = Field(default="", alias="LIBRARY_ID")
-    library_name: str = Field(default="", alias="LIBRARY_NAME")
 
     # Print-on-Demand (Lulu Direct)
     lulu_sandbox: bool = Field(default=True, alias="LULU_SANDBOX")

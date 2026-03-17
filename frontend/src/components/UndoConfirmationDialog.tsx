@@ -47,7 +47,7 @@ export function UndoConfirmationDialog({
             {isDestructive ? (
               <AlertTriangle className="text-orange-600" size={24} />
             ) : (
-              <CheckCircle className="text-lsc-orange dark:text-lsc-orange-light" size={24} />
+              <CheckCircle className="text-brand-accent dark:text-brand-accent-light" size={24} />
             )}
             <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-50">
               {isDestructive ? 'Confirm Action' : 'Undo Action?'}
@@ -93,7 +93,7 @@ export function UndoConfirmationDialog({
             <div className="w-full bg-earth-200 dark:bg-earth-600 rounded-full h-2">
               <div
                 className={`h-2 rounded-full transition-all duration-1000 ${
-                  isExpired ? 'bg-red-600' : 'bg-lsc-orange'
+                  isExpired ? 'bg-red-600' : 'bg-brand-accent'
                 }`}
                 style={{ width: `${percentRemaining}%` }}
               />
@@ -107,7 +107,7 @@ export function UndoConfirmationDialog({
 
           {/* Note about learning from mistakes */}
           <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded p-3">
-            <p className="text-xs text-earth-900 dark:text-lsc-orange-light/80">
+            <p className="text-xs text-earth-900 dark:text-brand-accent-light/80">
               <span className="font-semibold">💡 Learning from mistakes:</span> The
               system helps you recover from accidental actions safely. This undo
               operation will be recorded in the audit trail for reference, not blame.
@@ -131,7 +131,7 @@ export function UndoConfirmationDialog({
             className={`px-4 py-2 text-sm font-medium rounded-lg text-white ${
               isDestructive
                 ? 'bg-orange-600 hover:bg-orange-700 disabled:bg-orange-400'
-                : 'bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400'
+                : 'bg-brand-accent hover:bg-brand-accent/90 disabled:bg-earth-400'
             } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             {isLoading ? (

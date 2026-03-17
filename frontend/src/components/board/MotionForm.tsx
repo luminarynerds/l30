@@ -117,7 +117,7 @@ export default function MotionForm({
           <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-earth-200 dark:border-earth-700 p-6 flex items-center justify-between">
             <h2
               id={dialogTitleId}
-              className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream"
+              className="text-2xl font-bold text-brand-dark dark:text-brand-cream"
             >
               {motion ? 'Edit Motion' : 'Submit Motion'}
             </h2>
@@ -125,10 +125,10 @@ export default function MotionForm({
               ref={closeButtonRef}
               onClick={onCancel}
               disabled={isLoading}
-              className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+              className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-brand-accent"
               aria-label="Close motion form"
             >
-              <X className="w-6 h-6 text-lsc-dark dark:text-lsc-cream" aria-hidden="true" />
+              <X className="w-6 h-6 text-brand-dark dark:text-brand-cream" aria-hidden="true" />
             </button>
           </div>
 
@@ -136,7 +136,7 @@ export default function MotionForm({
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
             {/* Title */}
             <div>
-              <label htmlFor="motion-title" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="motion-title" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Motion Title <span className="text-red-600" aria-label="required">*</span>
               </label>
               <input
@@ -154,7 +154,7 @@ export default function MotionForm({
                   errors.title
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                     : 'border-earth-200 dark:border-earth-700'
-                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50`}
                 placeholder={t('components.board.motionForm.motionToApproveBudgetAmendment')}
               />
               {errors.title && (
@@ -164,7 +164,7 @@ export default function MotionForm({
 
             {/* Motion Type */}
             <div>
-              <label htmlFor="motion-type" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="motion-type" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Motion Type <span className="text-red-600" aria-label="required">*</span>
               </label>
               <select
@@ -173,7 +173,7 @@ export default function MotionForm({
                 value={formData.motion_type}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
               >
                 <option value="main">Main Motion</option>
                 <option value="amendment">Amendment</option>
@@ -181,14 +181,14 @@ export default function MotionForm({
                 <option value="privileged">Privileged Motion</option>
                 <option value="incidental">Incidental Motion</option>
               </select>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                 Main motions introduce new business. Amendments modify pending motions.
               </p>
             </div>
 
             {/* Description */}
             <div>
-              <label htmlFor="motion-description" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="motion-description" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Brief Description
               </label>
               <textarea
@@ -198,14 +198,14 @@ export default function MotionForm({
                 onChange={handleChange}
                 disabled={isLoading}
                 rows={2}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50"
                 placeholder={t('components.board.motionForm.aBriefSummaryOfWhat')}
               />
             </div>
 
             {/* Motion Text */}
             <div>
-              <label htmlFor="motion-text" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label htmlFor="motion-text" className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Motion Text <span className="text-red-600" aria-label="required">*</span>
               </label>
               <textarea
@@ -222,10 +222,10 @@ export default function MotionForm({
                   errors.motion_text
                     ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
                     : 'border-earth-200 dark:border-earth-700'
-                } bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange disabled:opacity-50`}
+                } bg-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent disabled:opacity-50`}
                 placeholder={t('components.board.motionForm.iMoveThatTheBoard')}
               />
-              <p id="motion-text-hint" className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+              <p id="motion-text-hint" className="text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                 The exact language of the motion as it will be recorded in the minutes.
               </p>
               {errors.motion_text && (
@@ -242,16 +242,16 @@ export default function MotionForm({
                 checked={formData.requires_supermajority}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="w-5 h-5 rounded border-earth-200 dark:border-earth-700 text-lsc-orange focus:ring-lsc-orange"
+                className="w-5 h-5 rounded border-earth-200 dark:border-earth-700 text-brand-accent focus:ring-brand-accent"
               />
-              <label htmlFor="motion-supermajority" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              <label htmlFor="motion-supermajority" className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 Requires supermajority (2/3 vote) to pass
               </label>
             </div>
 
             {/* Info Box */}
             <div className="p-4 bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-800/50 rounded-lg">
-              <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+              <p className="text-sm text-earth-800 dark:text-brand-accent-light">
                 <strong>Note:</strong> After submission, your motion will need to be seconded by another board member before it can be discussed and voted upon.
               </p>
             </div>
@@ -262,14 +262,14 @@ export default function MotionForm({
                 type="button"
                 onClick={onCancel}
                 disabled={isLoading}
-                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
+                className="flex-1 px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors disabled:opacity-50 font-medium"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
               >
                 {isLoading && <Loader2 className="w-4 h-4 motion-safe:animate-spin" />}
                 {motion ? 'Update Motion' : 'Submit Motion'}

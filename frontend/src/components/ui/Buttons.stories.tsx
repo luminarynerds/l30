@@ -205,7 +205,7 @@ export const AllVariants: ButtonStory = {
   render: () => (
     <div className="space-y-4 p-4">
       <div className="space-y-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Variants</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Variants</h3>
         <div className="flex flex-wrap gap-3">
           <Button variant="primary">Primary</Button>
           <Button variant="secondary">Secondary</Button>
@@ -215,7 +215,7 @@ export const AllVariants: ButtonStory = {
       </div>
 
       <div className="space-y-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Sizes</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Sizes</h3>
         <div className="flex flex-wrap items-center gap-3">
           <Button size="sm">Small</Button>
           <Button size="md">Medium</Button>
@@ -224,7 +224,7 @@ export const AllVariants: ButtonStory = {
       </div>
 
       <div className="space-y-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">With Icons</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">With Icons</h3>
         <div className="flex flex-wrap gap-3">
           <Button leftIcon={<Heart className="w-5 h-5" />}>Favorite</Button>
           <Button rightIcon={<Download className="w-5 h-5" />} variant="secondary">Download</Button>
@@ -232,7 +232,7 @@ export const AllVariants: ButtonStory = {
       </div>
 
       <div className="space-y-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">States</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">States</h3>
         <div className="flex flex-wrap gap-3">
           <Button isLoading loadingAction="save">Loading</Button>
           <Button disabled>Disabled</Button>
@@ -373,7 +373,7 @@ export const IconButtonGallery: StoryObj<typeof IconButton> = {
   render: () => (
     <div className="space-y-6 p-4">
       <div className="space-y-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Variants</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Variants</h3>
         <div className="flex gap-3">
           <IconButton icon={<Settings className="w-5 h-5" />} ariaLabel="Settings" variant="default" />
           <IconButton icon={<Trash className="w-5 h-5" />} ariaLabel="Delete" variant="danger" />
@@ -383,7 +383,7 @@ export const IconButtonGallery: StoryObj<typeof IconButton> = {
       </div>
 
       <div className="space-y-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Sizes</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Sizes</h3>
         <div className="flex items-center gap-3">
           <IconButton icon={<Heart className="w-4 h-4" />} ariaLabel="Favorite" size="sm" />
           <IconButton icon={<Heart className="w-5 h-5" />} ariaLabel="Favorite" size="md" />
@@ -392,7 +392,7 @@ export const IconButtonGallery: StoryObj<typeof IconButton> = {
       </div>
 
       <div className="space-y-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Background Options</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Background Options</h3>
         <div className="flex gap-3">
           <IconButton icon={<Edit className="w-5 h-5" />} ariaLabel="Edit" showBackground={true} />
           <IconButton icon={<Edit className="w-5 h-5" />} ariaLabel="Edit" showBackground={false} />
@@ -400,7 +400,7 @@ export const IconButtonGallery: StoryObj<typeof IconButton> = {
       </div>
 
       <div className="space-y-2">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">States</h3>
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream">States</h3>
         <div className="flex gap-3">
           <IconButton icon={<Star className="w-5 h-5" />} ariaLabel="Rate" />
           <IconButton icon={<Star className="w-5 h-5" />} ariaLabel="Rate" disabled />

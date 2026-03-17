@@ -1,5 +1,5 @@
 """
-Weeding models for Bébé Memorial Library.
+Weeding models.
 Supports CREW method (Continuous Review, Evaluation, and Weeding) criteria
 and smart recommendation engine for collection maintenance.
 """

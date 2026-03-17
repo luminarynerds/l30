@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 
 /**
- * Little Schitt Creek Library - Tailwind Configuration
+ * L30 Library - Tailwind Configuration
  * Updated with semantic border radius utilities for design consistency
  *
  * BORDER RADIUS SYSTEM:
@@ -17,13 +17,13 @@ export default {
     extend: {
       colors: {
         // Modern Heritage palette from mockups - WCAG AA compliant
-        'lsc-cream': '#F9F6F0',
-        'lsc-dark': '#2C241B',
-        'lsc-brown': '#3E362E',
-        'lsc-orange': '#9e5a2d',      // FIXED: Darker orange - 4.58:1 on white (was #C67C48)
-        'lsc-orange-light': '#e9a466', // NEW: Lighter orange for dark mode - 4.52:1 on dark bg
-        'lsc-white': '#FFFFFF',
-        'lsc-border': '#EAE4DB',
+        'brand-cream': '#F9F6F0',
+        'brand-dark': '#2C241B',
+        'brand-surface': '#3E362E',
+        'brand-accent': '#9e5a2d',      // FIXED: Darker orange - 4.58:1 on white (was #C67C48)
+        'brand-accent-light': '#e9a466', // NEW: Lighter orange for dark mode - 4.52:1 on dark bg
+        'brand-white': '#FFFFFF',
+        'brand-border': '#EAE4DB',
         // Warm natural palette - WCAG AA compliant
         sage: {
           DEFAULT: '#4a5b4c',  // sage-600 for default
@@ -67,7 +67,7 @@ export default {
         },
         // Amber/orange for warmth and CTAs
         // NOTE: Amber should ONLY be used for warnings/alerts
-        // Use lsc-orange for brand elements
+        // Use brand-accent for brand elements
         amber: {
           DEFAULT: '#E89B44',  // amber-500 for default
           50: '#FEF9F1',
@@ -207,19 +207,19 @@ export default {
  * EXAMPLES:
  *
  * // Primary Button
- * <button className="bg-lsc-orange text-white px-6 py-2 rounded-button-primary">
+ * <button className="bg-brand-accent text-white px-6 py-2 rounded-button-primary">
  *   Join Program
  * </button>
  *
  * // Card Component
- * <div className="bg-white border border-lsc-border p-4 rounded-card">
+ * <div className="bg-white border border-brand-border p-4 rounded-card">
  *   Card content
  * </div>
  *
  * // Text Input
  * <input
  *   type="text"
- *   className="border border-lsc-border px-4 py-2 rounded-input"
+ *   className="border border-brand-border px-4 py-2 rounded-input"
  * />
  *
  * // Modal Dialog
@@ -228,7 +228,7 @@ export default {
  * </div>
  *
  * // Status Badge
- * <span className="bg-lsc-orange/10 text-lsc-orange px-3 py-1 rounded-badge">
+ * <span className="bg-brand-accent/10 text-brand-accent px-3 py-1 rounded-badge">
  *   Active
  * </span>
  */

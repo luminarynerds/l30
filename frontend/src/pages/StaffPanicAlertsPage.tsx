@@ -132,7 +132,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
             <button
               onClick={() => void loadActiveAlerts()}
               disabled={activeAlertsLoading}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white rounded-lg transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-earth-400 text-white rounded-lg transition-colors"
             >
               {activeAlertsLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -210,7 +210,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                 key={alert.id}
                 className={`rounded-lg border p-6 transition-all ${
                   expandedAlert === alert.id
-                    ? 'bg-white dark:bg-earth-800 border-lsc-orange'
+                    ? 'bg-white dark:bg-earth-800 border-brand-accent'
                     : 'bg-white dark:bg-earth-800 border-earth-200 hover:border-earth-300 dark:border-earth-500'
                 }`}
               >
@@ -315,7 +315,7 @@ export default function StaffPanicAlertsPage(): React.ReactElement {
                                 [alert.id]: e.target.value,
                               }))
                             }
-                            className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                            className="flex-1 px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-accent"
                           />
                           <button
                             onClick={() => void handleResolve(alert.id)}

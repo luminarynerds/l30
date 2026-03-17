@@ -100,29 +100,29 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
   return (
     <div className="space-y-4">
       {/* Search and Filters */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <form onSubmit={onSearch} className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('components.staff.patronSearch.searchByNameEmailOr')}
               aria-label={t('components.staff.patronSearch.searchByNameEmailOr2')}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             />
           </div>
           <div className="flex gap-2">
             <div className="relative">
-              <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+              <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
               <select
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value as "all" | "active" | "blocked")
                   setCurrentPage(1)
                 }}
-                className="pl-9 pr-8 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
+                className="pl-9 pr-8 py-2.5 rounded-xl border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent appearance-none cursor-pointer"
               >
                 <option value="all">All Patrons</option>
                 <option value="active">Active Only</option>
@@ -132,7 +132,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
             <button
               type="submit"
               disabled={isSearching}
-              className="px-6 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
+              className="px-6 py-2.5 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-accent text-white rounded-xl font-medium flex items-center gap-2 transition-colors"
             >
               {isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search className="w-4 h-4" />}
               Search
@@ -142,10 +142,10 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
       </div>
 
       {/* Patron List */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+        <div className="p-4 border-b border-brand-border dark:border-earth-700">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            <h2 className="font-serif text-lg font-semibold text-brand-dark dark:text-brand-cream">
               Patrons
             </h2>
             <div className="flex items-center gap-2">
@@ -159,13 +159,13 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
                 }}
                 className={`px-3 py-1.5 text-sm rounded-lg transition-colors ${
                   isBulkMode
-                    ? "bg-lsc-orange text-white"
-                    : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80"
+                    ? "bg-brand-accent text-white"
+                    : "bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-border dark:hover:bg-brand-surface/80"
                 }`}
               >
                 {isBulkMode ? "Exit Bulk" : "Bulk Mode"}
               </button>
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 {activeAlertFilter !== "none" ? (
                   <span className="flex items-center gap-1">
                     <span
@@ -207,18 +207,18 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
 
         {isSearching && filteredPatrons.length === 0 ? (
           <div className="p-8 flex items-center justify-center">
-            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+            <Loader2 className="w-6 h-6 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
           </div>
         ) : filteredPatrons.length === 0 ? (
           <div className="p-8 text-center">
-            <Users className="w-12 h-12 text-lsc-border dark:text-lsc-cream/70 mx-auto mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+            <Users className="w-12 h-12 text-brand-border dark:text-brand-cream/70 mx-auto mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/70">
               {activeAlertFilter !== "none" ? "No matching at-risk patrons in current view" : "No patrons found"}
             </p>
             {activeAlertFilter !== "none" && (
               <button
                 onClick={() => setActiveAlertFilter("none")}
-                className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                className="mt-2 text-sm text-brand-accent dark:text-brand-accent-light hover:underline"
               >
                 Clear filter
               </button>
@@ -260,7 +260,7 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
           </div>
         ) : (
           /* Standard patron list for small datasets */
-          <div className="divide-y divide-lsc-border dark:divide-earth-700">
+          <div className="divide-y divide-brand-border dark:divide-earth-700">
             {filteredPatrons.map((patron, index) => (
               <PatronRow
                 key={patron.id}
@@ -282,22 +282,22 @@ export const PatronSearch: React.FC<PatronSearchProps> = ({
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="p-4 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
+          <div className="p-4 border-t border-brand-border dark:border-earth-700 flex items-center justify-between">
             <button
               onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-3 py-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
               Prev
             </button>
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               Page {currentPage} of {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
-              className="flex items-center gap-1 px-3 py-1.5 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-3 py-1.5 text-sm text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
               <ChevronRight className="w-4 h-4" />
@@ -333,7 +333,7 @@ const PatronRow: React.FC<PatronRowProps> = ({
   virtualRow,
 }) => {
   const rowClass = `w-full flex items-center gap-3 p-4 text-left transition-colors ${
-    isSelected ? "bg-lsc-cream dark:bg-lsc-brown/30" : isBulkSelected ? "bg-lsc-orange/10 dark:bg-lsc-orange/20" : "hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
+    isSelected ? "bg-brand-cream dark:bg-brand-surface/30" : isBulkSelected ? "bg-brand-accent/10 dark:bg-brand-accent/20" : "hover:bg-brand-cream dark:hover:bg-brand-surface/50"
   }`
 
   const content = (
@@ -341,13 +341,13 @@ const PatronRow: React.FC<PatronRowProps> = ({
       {isBulkMode && (
         <button
           onClick={onToggleBulk}
-          className="flex-shrink-0 p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
+          className="flex-shrink-0 p-1 rounded hover:bg-brand-cream dark:hover:bg-brand-surface/50 transition-colors"
           aria-label={isBulkSelected ? "Deselect patron" : "Select patron. Hold Shift to select range"}
         >
           {isBulkSelected ? (
-            <CheckSquare className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            <CheckSquare className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           ) : (
-            <Square className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/70" />
+            <Square className="w-5 h-5 text-brand-dark/40 dark:text-brand-cream/70" />
           )}
         </button>
       )}
@@ -359,24 +359,24 @@ const PatronRow: React.FC<PatronRowProps> = ({
       >
         <div
           className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-            patron.is_active ? "bg-lsc-cream dark:bg-lsc-brown/30" : "bg-red-100 dark:bg-red-900/30"
+            patron.is_active ? "bg-brand-cream dark:bg-brand-surface/30" : "bg-red-100 dark:bg-red-900/30"
           }`}
         >
           {/* User icon would go here */}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+            <p className="font-medium text-brand-dark dark:text-brand-cream truncate">
               {patron.first_name} {patron.last_name}
             </p>
             {!patron.is_active && <Ban className="w-4 h-4 text-red-500 dark:text-red-400 flex-shrink-0" />}
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 truncate">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 truncate">
             {patron.email}
           </p>
         </div>
         <div className="text-right flex-shrink-0">
-          <div className="flex items-center gap-3 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="flex items-center gap-3 text-xs text-brand-dark/70 dark:text-brand-cream/70">
             <span className="flex items-center gap-1">
               <BookOpen className="w-3.5 h-3.5" />
               {patron.current_checkouts || 0}
@@ -387,7 +387,7 @@ const PatronRow: React.FC<PatronRowProps> = ({
             </span>
           </div>
           {patron.fines_balance > 0 && (
-            <span className="text-xs font-medium text-lsc-orange dark:text-lsc-orange-light">
+            <span className="text-xs font-medium text-brand-accent dark:text-brand-accent-light">
               ${patron.fines_balance.toFixed(2)}
             </span>
           )}

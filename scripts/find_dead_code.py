@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dead code analysis for LSC (Little Schitt Creek Library System).
+"""Dead code analysis for L30 Library System.
 
 Performs static analysis across the full-stack Python/TypeScript codebase:
   1. Build call graph — functions, entry points (routes, handlers, jobs)

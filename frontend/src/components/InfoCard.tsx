@@ -2,6 +2,7 @@ import React from 'react'
 import { Clock, MapPin } from 'lucide-react'
 import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
+import { libraryConfig } from '@/config/library'
 
 interface InfoCardProps {
   type: 'hours' | 'location'
@@ -17,20 +18,20 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
 
   if (type === 'hours') {
     return (
-      <div className="bg-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700 flex flex-col justify-between">
+      <div className="bg-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-brand-border dark:border-earth-700 flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-2 mb-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+          <div className="flex items-center gap-2 mb-4 text-brand-dark/70 dark:text-brand-cream/70">
             <Clock aria-hidden="true" className="w-5 h-5" />
-            <h2 className="text-sm font-bold uppercase tracking-wider font-serif text-lsc-dark dark:text-lsc-cream">
+            <h2 className="text-sm font-bold uppercase tracking-wider font-serif text-brand-dark dark:text-brand-cream">
               {t('home.hours.title')}
             </h2>
           </div>
-          <div className="space-y-2 text-sm text-lsc-dark dark:text-lsc-cream">
-            <div className="flex justify-between border-b border-lsc-border dark:border-earth-700 pb-2">
+          <div className="space-y-2 text-sm text-brand-dark dark:text-brand-cream">
+            <div className="flex justify-between border-b border-brand-border dark:border-earth-700 pb-2">
               <span>{t('home.hours.monThur')}</span>
               <span className="font-bold">{t('home.hours.timeMonThur')}</span>
             </div>
-            <div className="flex justify-between border-b border-lsc-border dark:border-earth-700 pb-2">
+            <div className="flex justify-between border-b border-brand-border dark:border-earth-700 pb-2">
               <span>{t('home.hours.friSat')}</span>
               <span className="font-bold">{t('home.hours.timeFriSat')}</span>
             </div>
@@ -40,7 +41,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
             </div>
           </div>
         </div>
-        <div className="mt-6 pt-4 border-t border-lsc-border dark:border-earth-700">
+        <div className="mt-6 pt-4 border-t border-brand-border dark:border-earth-700">
           {isOpen ? (
             <span className="inline-flex items-center gap-2 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-3 py-1 rounded-full">
               <span className={`w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 ${reduceMotion ? '' : 'motion-safe:animate-pulse'}`} aria-hidden="true" />
@@ -59,15 +60,15 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
 
   if (type === 'location') {
     return (
-      <div className="bg-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-lsc-border dark:border-earth-700">
-        <div className="flex items-center gap-2 mb-4 text-lsc-dark/70 dark:text-lsc-cream/70">
+      <div className="bg-white dark:bg-earth-800 p-8 rounded-xl shadow-sm border border-brand-border dark:border-earth-700">
+        <div className="flex items-center gap-2 mb-4 text-brand-dark/70 dark:text-brand-cream/70">
           <MapPin aria-hidden="true" className="w-5 h-5" />
-          <h2 className="text-sm font-bold uppercase tracking-wider font-serif text-lsc-dark dark:text-lsc-cream">
+          <h2 className="text-sm font-bold uppercase tracking-wider font-serif text-brand-dark dark:text-brand-cream">
             {t('home.location.title')}
           </h2>
         </div>
         <address className="not-italic text-sm space-y-3">
-          <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+          <p className="font-medium text-brand-dark dark:text-brand-cream">
             {t('home.location.address')}
             <br />
             {t('home.location.cityState')}
@@ -75,21 +76,21 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
           <p>
             <a
               href="tel:5551234567"
-              className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
+              className="text-brand-accent dark:text-brand-accent-light font-bold hover:underline decoration-2"
             >
               {t('home.location.phone')}
             </a>
           </p>
           <p>
             <a
-              href="mailto:howdy@littleschitt.com"
-              className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
+              href={`mailto:${libraryConfig.email}`}
+              className="text-brand-accent dark:text-brand-accent-light font-bold hover:underline decoration-2"
             >
               {t('home.location.email')}
             </a>
           </p>
         </address>
-        <p className="mt-4 text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+        <p className="mt-4 text-xs text-brand-dark/70 dark:text-brand-cream/80">
           {t('home.location.parkingNote')}
         </p>
       </div>

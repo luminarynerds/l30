@@ -20,6 +20,7 @@ import sys
 from argparse import ArgumentParser
 
 from app.core.database import AsyncSessionLocal
+from app.core.config import get_settings
 from app.seeds.seeder import initialize_database
 from app.seeds.bootstrap_library_system import bootstrap
 
@@ -66,7 +67,7 @@ async def run_bootstrap_seed(dry_run: bool = False, verbose: bool = False) -> bo
 def create_parser() -> ArgumentParser:
     """Create the argument parser with all subcommands."""
     parser = ArgumentParser(
-        description="Bébé Memorial Library - Database Seeding Tool",
+        description=f"{get_settings().library_full_name} - Database Seeding Tool",
         prog="lsc-seed",
     )
 

@@ -26,11 +26,11 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
   return (
     <div>
       {/* Info Banner */}
-      <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-4 mb-6">
+      <div className="bg-brand-cream dark:bg-earth-800/20 border border-brand-border dark:border-earth-700 rounded-xl p-4 mb-6">
         <div className="flex items-start gap-3">
-          <Award aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light mt-0.5" />
+          <Award aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light mt-0.5" />
           <div>
-            <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+            <p className="text-sm text-brand-dark dark:text-brand-cream">
               <strong>Certifications</strong> are required for certain equipment. Complete the training and get certified to unlock access!
             </p>
           </div>
@@ -39,27 +39,27 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
 
       {/* My Certifications */}
       <div className="mb-8">
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+        <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50 mb-4">
           Your Certifications
         </h3>
         {myCertsLoading ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading certifications...</p>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-brand-accent mb-2" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">Loading certifications...</p>
           </div>
         ) : myCertsData && myCertsData.length > 0 ? (
           <div className="grid md:grid-cols-2 gap-4">
             {myCertsData.map((cert) => (
               <div
                 key={cert.id}
-                className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
+                className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 border border-brand-border dark:border-earth-700"
               >
                 <div className="flex justify-between items-start">
                   <div>
-                    <h4 className="font-medium text-lsc-dark dark:text-earth-50">
+                    <h4 className="font-medium text-brand-dark dark:text-earth-50">
                       {cert.certification_type_name || 'Certification'}
                     </h4>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                    <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                       {cert.status === 'active' ? (
                         <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
                           <CheckCircle className="w-4 h-4" /> Active
@@ -71,16 +71,16 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
                     </p>
                   </div>
                   {cert.status === 'active' && (
-                    <Award className="w-6 h-6 text-lsc-orange" />
+                    <Award className="w-6 h-6 text-brand-accent" />
                   )}
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Award className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+            <Award className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
               You don't have any certifications yet. Enroll below to get started!
             </p>
           </div>
@@ -89,13 +89,13 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
 
       {/* Available Certifications */}
       <div>
-        <h3 className="font-semibold text-lg text-lsc-dark dark:text-earth-50 mb-4">
+        <h3 className="font-semibold text-lg text-brand-dark dark:text-earth-50 mb-4">
           Available Certification Programs
         </h3>
         {certTypesLoading ? (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange mb-2" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">Loading certification types...</p>
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-brand-accent mb-2" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">Loading certification types...</p>
           </div>
         ) : certTypesData && certTypesData.length > 0 ? (
           <div className="grid md:grid-cols-2 gap-4">
@@ -104,16 +104,16 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
               return (
                 <div
                   key={certType.id}
-                  className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
+                  className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700"
                 >
-                  <h4 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2">
+                  <h4 className="font-semibold text-brand-dark dark:text-earth-50 mb-2">
                     {certType.name}
                   </h4>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
                     {certType.description}
                   </p>
                   {certType.training_duration_hours && (
-                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+                    <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mb-3">
                       Duration: ~{certType.training_duration_hours} hour{Number(certType.training_duration_hours) > 1 ? 's' : ''}
                     </p>
                   )}
@@ -123,7 +123,7 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
                     className={`w-full px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                       isEnrolled
                         ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 cursor-not-allowed'
-                        : 'bg-lsc-orange hover:bg-lsc-orange/90 text-white'
+                        : 'bg-brand-accent hover:bg-brand-accent/90 text-white'
                     }`}
                   >
                     {isEnrolled ? 'Already Enrolled' : 'Enroll Now'}
@@ -133,9 +133,9 @@ const CertificationsTab: React.FC<CertificationsTabProps> = ({
             })}
           </div>
         ) : (
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 border border-lsc-border dark:border-earth-700 text-center">
-            <Award className="w-12 h-12 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-3" />
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 border border-brand-border dark:border-earth-700 text-center">
+            <Award className="w-12 h-12 mx-auto text-brand-border dark:text-brand-cream/70 mb-3" />
+            <p className="text-brand-dark/70 dark:text-brand-cream/80">
               No certification programs available at this time.
             </p>
           </div>

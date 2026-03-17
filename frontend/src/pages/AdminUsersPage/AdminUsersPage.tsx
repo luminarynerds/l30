@@ -31,13 +31,13 @@ export default function AdminUsersPage(): React.ReactElement {
   // Check admin access
   if (!currentUser || !['ADMIN', 'SUPER_ADMIN'].includes(currentUser.role)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-20">
+      <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-brand-dark py-20">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <Shield className="w-16 h-16 text-lsc-dark/70 dark:text-lsc-cream/70 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+          <Shield className="w-16 h-16 text-brand-dark/70 dark:text-brand-cream/70 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
             Staff-Only Area
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-2">
             Admin access required
           </p>
         </div>
@@ -46,14 +46,14 @@ export default function AdminUsersPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-8 px-4">
+    <div className="min-h-screen bg-gradient-to-b from-brand-cream via-brand-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-brand-dark py-8 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+          <h1 className="text-4xl font-bold text-brand-dark dark:text-brand-cream mb-2">
             User Management
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             Manage system users, roles, and access permissions
           </p>
         </div>
@@ -64,8 +64,8 @@ export default function AdminUsersPage(): React.ReactElement {
             onClick={() => setActiveTab('users')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
               activeTab === 'users'
-                ? 'bg-lsc-orange text-white shadow-md'
-                : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'
+                ? 'bg-brand-accent text-white shadow-md'
+                : 'text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream/50 dark:hover:bg-earth-700'
             }`}
           >
             <Users className="w-4 h-4" />
@@ -75,8 +75,8 @@ export default function AdminUsersPage(): React.ReactElement {
             onClick={() => setActiveTab('roles')}
             className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 ${
               activeTab === 'roles'
-                ? 'bg-lsc-orange text-white shadow-md'
-                : 'text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream/50 dark:hover:bg-earth-700'
+                ? 'bg-brand-accent text-white shadow-md'
+                : 'text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream/50 dark:hover:bg-earth-700'
             }`}
           >
             <Key className="w-4 h-4" />

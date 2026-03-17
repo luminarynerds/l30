@@ -112,14 +112,14 @@ const severityColors: Record<string, { bg: string; border: string; icon: React.R
   info: {
     bg: "bg-earth-50 dark:bg-earth-800/20",
     border: "border-earth-200 dark:border-earth-700",
-    icon: <CheckCircle className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />,
+    icon: <CheckCircle className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" />,
   },
 }
 
 const priorityColors: Record<string, string> = {
   urgent: "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-700",
   high: "bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 border border-orange-300 dark:border-orange-700",
-  normal: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-lsc-orange-light/80 border border-earth-300 dark:border-earth-600",
+  normal: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-brand-accent-light/80 border border-earth-300 dark:border-earth-600",
   low: "bg-earth-100 dark:bg-earth-800 text-earth-800 dark:text-earth-200 border border-earth-300 dark:border-earth-700",
 }
 
@@ -162,7 +162,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -198,7 +198,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
   return (
     <div className="space-y-4">
       {/* Header with Photo and Identity */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row gap-6">
           {/* Photo */}
           {data.photo_url && (
@@ -206,7 +206,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
               <img
                 src={data.photo_url}
                 alt={displayName}
-                className="w-24 h-24 rounded-full object-cover border-2 border-lsc-orange"
+                className="w-24 h-24 rounded-full object-cover border-2 border-brand-accent"
               />
             </div>
           )}
@@ -215,11 +215,11 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
           <div className="flex-1">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                   {displayName}
                 </h2>
                 {data.pronouns && (
-                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+                  <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-1">
                     {data.pronouns}
                   </p>
                 )}
@@ -236,24 +236,24 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
             {/* Quick Stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Member Since</p>
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Member Since</p>
                 <p className="text-sm font-medium">
                   {new Date(data.created_at).toLocaleDateString()}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Activity</p>
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Activity</p>
                 <p className="text-sm font-medium">
                   {frequencyEmoji} {data.checkout_frequency}
                 </p>
               </div>
               <div>
-                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Lifetime Checkouts</p>
+                <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Lifetime Checkouts</p>
                 <p className="text-sm font-medium">{data.total_checkouts_lifetime}</p>
               </div>
               {data.library_card && (
                 <div>
-                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Card #</p>
+                  <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Card #</p>
                   <p className="text-sm font-mono font-medium">{data.library_card}</p>
                 </div>
               )}
@@ -274,7 +274,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
               >
                 {colors.icon}
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">
+                  <p className="font-medium text-sm text-brand-dark dark:text-brand-cream">
                     {alert.message}
                   </p>
                 </div>
@@ -286,14 +286,14 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Current Checkouts */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="w-5 h-5 text-lsc-orange" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Checkouts</h3>
+            <BookOpen className="w-5 h-5 text-brand-accent" />
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Checkouts</h3>
           </div>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Active</span>
+              <span className="text-brand-dark/70 dark:text-brand-cream/70">Active</span>
               <span className="font-medium">{data.checkouts.active_count}</span>
             </div>
             {data.checkouts.overdue_count > 0 && (
@@ -310,8 +310,8 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
             )}
 
             {data.checkouts.due_soon_items.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 space-y-2">
-                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Due Soon:</p>
+              <div className="mt-3 pt-3 border-t border-brand-border dark:border-earth-700 space-y-2">
+                <p className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">Due Soon:</p>
                 {data.checkouts.due_soon_items.slice(0, 3).map((item) => (
                   <div key={item.id} className="text-xs bg-yellow-50 dark:bg-yellow-900/20 p-2 rounded border border-yellow-200 dark:border-yellow-800">
                     <p className="font-medium truncate">{item.title}</p>
@@ -326,10 +326,10 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
         </div>
 
         {/* Holds Ready for Pickup */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <Heart className="w-5 h-5 text-lsc-orange" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Holds</h3>
+            <Heart className="w-5 h-5 text-brand-accent" />
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Holds</h3>
           </div>
           <div className="space-y-2">
             {data.holds.ready_for_pickup_count > 0 && (
@@ -340,14 +340,14 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
             )}
             {data.holds.total_pending > 0 && (
               <div className="flex justify-between text-sm">
-                <span className="text-lsc-dark/70 dark:text-lsc-cream/70">Pending</span>
+                <span className="text-brand-dark/70 dark:text-brand-cream/70">Pending</span>
                 <span className="font-medium">{data.holds.total_pending}</span>
               </div>
             )}
 
             {data.holds.ready_items.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700 space-y-2">
-                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Ready:</p>
+              <div className="mt-3 pt-3 border-t border-brand-border dark:border-earth-700 space-y-2">
+                <p className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">Ready:</p>
                 {data.holds.ready_items.slice(0, 3).map((item) => (
                   <div key={item.id} className="text-xs bg-green-50 dark:bg-green-900/20 p-2 rounded border border-green-200 dark:border-green-800">
                     <p className="font-medium truncate">{item.title}</p>
@@ -378,16 +378,16 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
 
       {/* Reading Preferences */}
       {data.reading_preferences.length > 0 && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="w-5 h-5 text-lsc-orange" />
-            <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Reading Preferences</h3>
+            <BookOpen className="w-5 h-5 text-brand-accent" />
+            <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Reading Preferences</h3>
           </div>
           <div className="flex flex-wrap gap-2">
             {data.reading_preferences.map((pref) => (
               <span
                 key={pref.genre}
-                className="px-3 py-1 bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange rounded-full text-sm font-medium"
+                className="px-3 py-1 bg-brand-accent/20 text-brand-accent dark:text-brand-accent rounded-full text-sm font-medium"
               >
                 {pref.genre} ({pref.count})
               </span>
@@ -397,36 +397,36 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       )}
 
       {/* Loyalty Status */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
-          <Trophy className="w-5 h-5 text-lsc-orange" />
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Loyalty Status</h3>
+          <Trophy className="w-5 h-5 text-brand-accent" />
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">Loyalty Status</h3>
         </div>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Level</p>
-            <p className="text-lg font-bold text-lsc-orange">{data.loyalty_status.current_level}</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Level</p>
+            <p className="text-lg font-bold text-brand-accent">{data.loyalty_status.current_level}</p>
           </div>
           <div>
-            <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">XP</p>
+            <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">XP</p>
             <p className="text-lg font-bold">{data.loyalty_status.total_xp}</p>
           </div>
           {data.loyalty_status.achievements_earned > 0 && (
             <div>
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">Achievements</p>
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">Achievements</p>
               <p className="text-lg font-bold">{data.loyalty_status.achievements_earned}</p>
             </div>
           )}
         </div>
 
         {data.loyalty_status.achievements_list.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-lsc-border dark:border-earth-700">
-            <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">Recent Achievements:</p>
+          <div className="mt-3 pt-3 border-t border-brand-border dark:border-earth-700">
+            <p className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">Recent Achievements:</p>
             <div className="space-y-1">
               {data.loyalty_status.achievements_list.slice(0, 3).map((ach, idx) => (
                 <div key={idx} className="text-xs">
                   <p className="font-medium">{ach.name}</p>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-brand-dark/60 dark:text-brand-cream/70">
                     {new Date(ach.earned_at).toLocaleDateString()}
                   </p>
                 </div>
@@ -439,8 +439,8 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
       {/* Staff Notes */}
       {data.staff_notes.length > 0 && (
         <div className="space-y-2">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 text-lsc-orange" />
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream flex items-center gap-2">
+            <AlertCircle className="w-5 h-5 text-brand-accent" />
             Staff Notes
           </h3>
           {data.staff_notes.map((note, idx) => (
@@ -466,29 +466,29 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
 
       {/* Contact Info */}
       {(data.phone || data.language_preference || data.accessibility_needs) && (
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Quick Info</h3>
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-3">Quick Info</h3>
           <div className="space-y-2 text-sm">
             <div className="flex items-start gap-2">
-              <Mail className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
-              <span className="truncate text-lsc-dark dark:text-lsc-cream">{data.email}</span>
+              <Mail className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" />
+              <span className="truncate text-brand-dark dark:text-brand-cream">{data.email}</span>
             </div>
             {data.phone && (
               <div className="flex items-start gap-2">
-                <Phone className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
-                <span className="text-lsc-dark dark:text-lsc-cream">{data.phone}</span>
+                <Phone className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" />
+                <span className="text-brand-dark dark:text-brand-cream">{data.phone}</span>
               </div>
             )}
             {data.language_preference && (
               <div className="flex items-start gap-2">
-                <Globe className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
-                <span className="text-lsc-dark dark:text-lsc-cream">{data.language_preference}</span>
+                <Globe className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" />
+                <span className="text-brand-dark dark:text-brand-cream">{data.language_preference}</span>
               </div>
             )}
             {data.accessibility_needs && (
               <div className="flex items-start gap-2">
-                <Accessibility className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
-                <span className="text-lsc-dark dark:text-lsc-cream">{data.accessibility_needs}</span>
+                <Accessibility className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" />
+                <span className="text-brand-dark dark:text-brand-cream">{data.accessibility_needs}</span>
               </div>
             )}
           </div>
@@ -497,7 +497,7 @@ export function PatronContextCard({ patronId }: PatronContextCardProps) {
 
       {/* Last Visit */}
       {data.last_login && (
-        <div className="text-center text-sm text-lsc-dark/60 dark:text-lsc-cream/70 pt-2 border-t border-lsc-border dark:border-earth-700">
+        <div className="text-center text-sm text-brand-dark/60 dark:text-brand-cream/70 pt-2 border-t border-brand-border dark:border-earth-700">
           <Clock className="w-4 h-4 inline mr-1" />
           Last login: {new Date(data.last_login).toLocaleDateString()} at{" "}
           {new Date(data.last_login).toLocaleTimeString()}

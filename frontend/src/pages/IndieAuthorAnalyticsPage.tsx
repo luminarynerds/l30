@@ -40,9 +40,9 @@ function MetricCard({
   const isPositive = !change || change >= 0
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700">
       <div className="flex items-start justify-between mb-4">
-        <div className="p-2 bg-lsc-cream dark:bg-lsc-brown rounded-lg">{icon}</div>
+        <div className="p-2 bg-brand-cream dark:bg-brand-surface rounded-lg">{icon}</div>
         {change !== undefined && (
           <span
             className={clsx(
@@ -57,8 +57,8 @@ function MetricCard({
         )}
       </div>
 
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{label}</p>
-      <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-2">{label}</p>
+      <p className="text-3xl font-bold text-brand-dark dark:text-brand-cream">
         {typeof value === 'number' ? value.toLocaleString() : value}
         {unit && <span className="text-lg ml-1">{unit}</span>}
       </p>
@@ -91,8 +91,8 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="text-center py-12">
           <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Not Authenticated</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('indieAuthorAnalytics.pleaseLogInToView')}</p>
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">Not Authenticated</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('indieAuthorAnalytics.pleaseLogInToView')}</p>
         </div>
       </div>
     )
@@ -103,8 +103,8 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="text-center py-12">
           <AlertCircle className="w-12 h-12 mx-auto text-red-500 mb-4" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Error Loading Analytics</h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <h1 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">Error Loading Analytics</h1>
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {error instanceof Error ? error.message : 'An unexpected error occurred'}
           </p>
         </div>
@@ -120,11 +120,11 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
   const avgRating = 4.2
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-earth-900">
+    <div className="min-h-screen bg-brand-cream dark:bg-earth-900">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Analytics Dashboard</h1>
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-4">Analytics Dashboard</h1>
 
           {/* Period Selector */}
           <div className="flex gap-2">
@@ -135,8 +135,8 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                 className={clsx(
                   'px-4 py-2 rounded-lg font-medium transition-colors',
                   selectedPeriod === period
-                    ? 'bg-lsc-orange text-lsc-white'
-                    : 'bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange'
+                    ? 'bg-brand-accent text-brand-white'
+                    : 'bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream border border-brand-border dark:border-earth-700 hover:border-brand-accent dark:hover:border-brand-accent'
                 )}
               >
                 {period.charAt(0).toUpperCase() + period.slice(1)}
@@ -149,13 +149,13 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-32 bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 animate-pulse" />
+              <div key={i} className="h-32 bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 animate-pulse" />
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <MetricCard
-              icon={<TrendingUp className="w-6 h-6 text-lsc-orange" />}
+              icon={<TrendingUp className="w-6 h-6 text-brand-accent" />}
               label="Total Earnings"
               value={`$${totalEarnings.toFixed(2)}`}
               change={12.5}
@@ -183,8 +183,8 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
         )}
 
         {/* Top Books */}
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-6">
-          <h2 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-6">
+          <h2 className="text-lg font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
             <BookOpen className="w-5 h-5" />
             Top Performing Books
           </h2>
@@ -192,7 +192,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-16 bg-lsc-cream dark:bg-earth-700 rounded animate-pulse" />
+                <div key={i} className="h-16 bg-brand-cream dark:bg-earth-700 rounded animate-pulse" />
               ))}
             </div>
           ) : earningsByEbook.length > 0 ? (
@@ -201,15 +201,15 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                 .sort((a, b) => b.total_earnings - a.total_earnings)
                 .slice(0, 5)
                 .map((book, index) => (
-                  <div key={book.ebook_id} className="flex items-center gap-4 p-4 bg-lsc-cream dark:bg-earth-700 rounded-lg">
-                    <div className="text-2xl font-bold text-lsc-orange w-8">{index + 1}</div>
+                  <div key={book.ebook_id} className="flex items-center gap-4 p-4 bg-brand-cream dark:bg-earth-700 rounded-lg">
+                    <div className="text-2xl font-bold text-brand-accent w-8">{index + 1}</div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{book.title}</p>
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{book.total_borrows} borrows</p>
+                      <p className="font-semibold text-brand-dark dark:text-brand-cream truncate">{book.title}</p>
+                      <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">{book.total_borrows} borrows</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-2xl font-bold text-lsc-orange">${book.total_earnings.toFixed(2)}</p>
-                      <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <p className="text-2xl font-bold text-brand-accent">${book.total_earnings.toFixed(2)}</p>
+                      <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                         ${(book.total_earnings / Math.max(book.total_borrows, 1)).toFixed(2)}/borrow
                       </p>
                     </div>
@@ -217,7 +217,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
                 ))}
             </div>
           ) : (
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/70 py-8 text-center">{t('indieAuthorAnalytics.noBooksPublishedYet')}</p>
+            <p className="text-brand-dark/60 dark:text-brand-cream/70 py-8 text-center">{t('indieAuthorAnalytics.noBooksPublishedYet')}</p>
           )}
         </div>
       </div>

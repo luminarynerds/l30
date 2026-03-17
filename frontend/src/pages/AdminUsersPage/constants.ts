@@ -35,9 +35,9 @@ export const ROLE_BADGE_CONFIG: Record<string, { bg: string; text: string; darkB
   },
   STAFF: {
     bg: 'bg-earth-100 dark:bg-earth-800/30',
-    text: 'text-lsc-orange dark:text-lsc-orange-light',
+    text: 'text-brand-accent dark:text-brand-accent-light',
     darkBg: 'dark:bg-earth-800/30',
-    darkText: 'dark:text-lsc-orange-light',
+    darkText: 'dark:text-brand-accent-light',
   },
   PATRON: {
     bg: 'bg-green-100 dark:bg-green-900/30',

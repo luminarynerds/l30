@@ -98,11 +98,11 @@ export default function FixThisPromptLab() {
   if (gameComplete) {
     const percentage = Math.round((score.correct / score.total) * 100);
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-purple-500 mb-4" />
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-2">
               {percentage >= 80 ? 'Prompt Pro!' : percentage >= 50 ? 'Getting There!' : 'Now You Know!'}
             </h1>
             <p className="text-5xl font-bold text-purple-600 dark:text-purple-400 mb-4">
@@ -118,7 +118,7 @@ export default function FixThisPromptLab() {
               </ul>
             </div>
             <div className="flex gap-4 justify-center">
-              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl hover:bg-lsc-cream dark:hover:bg-lsc-brown/90">
+              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-xl hover:bg-brand-cream dark:hover:bg-brand-surface/90">
                 <RotateCcw aria-hidden="true" className="w-5 h-5" /> Play Again
               </button>
               <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-purple-600 text-white rounded-xl hover:bg-purple-700">
@@ -132,13 +132,13 @@ export default function FixThisPromptLab() {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-purple-600 hover:underline mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-purple-600 hover:underline mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-purple-500 to-violet-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="text-xl font-bold">Fix This Prompt</h1>
@@ -160,15 +160,15 @@ export default function FixThisPromptLab() {
 
             {/* Bad Response */}
             <div className="mb-6">
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">{t('fixThisPromptLab.aiSGenericResponse')}</p>
-              <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 italic">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-2">{t('fixThisPromptLab.aiSGenericResponse')}</p>
+              <div className="bg-brand-cream dark:bg-brand-surface/50 rounded-xl p-3 text-sm text-brand-dark/70 dark:text-brand-cream/80 italic">
                 "{round.badResponse.slice(0, 150)}..."
               </div>
             </div>
 
             {/* Options */}
             <div className="mb-6">
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+              <p className="font-medium text-brand-dark dark:text-brand-cream mb-3">
                 Which prompt would work better?
               </p>
               <div className="space-y-3">
@@ -185,10 +185,10 @@ export default function FixThisPromptLab() {
                           : 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20'
                         : selected === i
                           ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/20'
-                          : 'border-lsc-border dark:border-earth-700 hover:border-lsc-border'
+                          : 'border-brand-border dark:border-earth-700 hover:border-brand-border'
                     )}
                   >
-                    <p className="font-mono text-sm text-lsc-dark dark:text-lsc-cream">"{option.text}"</p>
+                    <p className="font-mono text-sm text-brand-dark dark:text-brand-cream">"{option.text}"</p>
                     {revealed && (
                       <p className={clsx(
                         'mt-2 text-sm',
@@ -225,7 +225,7 @@ export default function FixThisPromptLab() {
                   disabled={selected === null}
                   className={clsx(
                     'px-8 py-3 rounded-xl font-medium transition-colors',
-                    selected !== null ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
+                    selected !== null ? 'bg-purple-600 text-white hover:bg-purple-700' : 'bg-brand-cream dark:bg-brand-surface text-brand-dark/70 dark:text-brand-cream/70 cursor-not-allowed'
                   )}
                 >
                   Check My Answer

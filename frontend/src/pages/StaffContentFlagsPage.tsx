@@ -46,7 +46,7 @@ const STATUS_CONFIG: Record<string, { bg: string; text: string; icon: React.Reac
   },
   FALSE_POSITIVE: {
     bg: "bg-earth-100 dark:bg-earth-800/30",
-    text: "text-lsc-orange dark:text-lsc-orange-light",
+    text: "text-brand-accent dark:text-brand-accent-light",
     icon: <XCircle className="w-4 h-4" />,
   },
   FALSE_NEGATIVE: {
@@ -197,25 +197,25 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
       <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-lsc-border dark:border-earth-700">
+        <div className="flex items-center justify-between p-6 border-b border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-lsc-orange/10 dark:bg-lsc-orange/20 rounded-xl flex items-center justify-center">
-              <Flag className="w-5 h-5 text-lsc-orange" />
+            <div className="w-10 h-10 bg-brand-accent/10 dark:bg-brand-accent/20 rounded-xl flex items-center justify-center">
+              <Flag className="w-5 h-5 text-brand-accent" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
                 Flag Details
               </h2>
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Review ID: {flag.review_id} | {flag.review_type.replace("_", " ")}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
           >
-            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/70" />
           </button>
         </div>
 
@@ -230,7 +230,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
             <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium text-white ${flagTypeConfig.color}`}>
               {flagTypeConfig.label}
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream">
               Score: {flag.confidence_score}%
             </span>
           </div>
@@ -238,7 +238,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
           {/* Confidence Score Bar */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 AI Confidence Score
               </span>
               <span className={`text-sm font-bold ${
@@ -249,7 +249,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                 {flag.confidence_score}%
               </span>
             </div>
-            <div className="h-3 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
+            <div className="h-3 bg-brand-cream dark:bg-earth-700 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all ${
                   flag.confidence_score >= 90 ? "bg-red-500" :
@@ -263,15 +263,15 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
 
           {/* Flag Reason */}
           <div>
-            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Flag Reason
             </h3>
-            <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-4 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-              <p className="font-medium text-lsc-dark dark:text-lsc-cream">
+            <div className="bg-brand-cream/50 dark:bg-earth-700 rounded-xl p-4 text-sm text-brand-dark/80 dark:text-brand-cream/80">
+              <p className="font-medium text-brand-dark dark:text-brand-cream">
                 {flagTypeConfig.label}
               </p>
               {analysisSummary && (
-                <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <p className="mt-1 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                   {analysisSummary}
                 </p>
               )}
@@ -281,11 +281,11 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
           {/* Analysis Details */}
           {flag.analysis_details && Object.keys(flag.analysis_details).length > 0 && (
             <div>
-              <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 AI Analysis Details
               </h3>
-              <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-4">
-                <pre className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 whitespace-pre-wrap overflow-x-auto">
+              <div className="bg-brand-cream/50 dark:bg-earth-700 rounded-xl p-4">
+                <pre className="text-sm text-brand-dark/80 dark:text-brand-cream/80 whitespace-pre-wrap overflow-x-auto">
                   {JSON.stringify(flag.analysis_details, null, 2)}
                 </pre>
               </div>
@@ -294,22 +294,22 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
 
           {/* Review Content */}
           <div>
-            <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
               Review Content
             </h3>
             {hasEventReview ? (
-              <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-4 space-y-3">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
-                  <span className="font-semibold text-lsc-dark dark:text-lsc-cream">
+              <div className="bg-brand-cream/50 dark:bg-earth-700 rounded-xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center gap-3 text-sm text-brand-dark/80 dark:text-brand-cream/80">
+                  <span className="font-semibold text-brand-dark dark:text-brand-cream">
                     {flag.review_content?.event_title || "Event"}
                   </span>
                   {flag.review_content?.rating !== null && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-xs">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-xs">
                       Rating: {flag.review_content?.rating}
                     </span>
                   )}
                   {flag.review_content?.moderation_status && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream text-xs">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream text-xs">
                       Status: {flag.review_content.moderation_status}
                     </span>
                   )}
@@ -319,17 +319,17 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     </span>
                   )}
                 </div>
-                <div className="text-sm text-lsc-dark dark:text-lsc-cream whitespace-pre-wrap">
+                <div className="text-sm text-brand-dark dark:text-brand-cream whitespace-pre-wrap">
                   {flag.review_content?.comment || "No comment provided."}
                 </div>
                 {flag.review_content?.patron_email && (
-                  <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                     Patron: {flag.review_content.patron_email}
                   </div>
                 )}
               </div>
             ) : (
-              <div className="bg-lsc-cream/50 dark:bg-earth-700 rounded-xl p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="bg-brand-cream/50 dark:bg-earth-700 rounded-xl p-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                 Review details are not available for this content type.
               </div>
             )}
@@ -339,32 +339,32 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
           {hasEventReview && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                   Moderation Actions
                 </h3>
                 <button
                   type="button"
                   onClick={() => setIsEditing((prev) => !prev)}
-                  className="text-xs text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  className="text-xs text-brand-accent dark:text-brand-accent-light hover:underline"
                 >
                   {isEditing ? "Cancel edit" : "Edit comment"}
                 </button>
               </div>
               {isEditing && (
                 <div className="space-y-2">
-                  <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <label className="block text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
                     Edited comment
                   </label>
                   <textarea
                     value={editedComment}
                     onChange={(e) => setEditedComment(e.target.value)}
                     rows={3}
-                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   />
                 </div>
               )}
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                <label className="block text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   Action reason (optional)
                 </label>
                 <input
@@ -372,7 +372,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                   value={actionReason}
                   onChange={(e) => setActionReason(e.target.value)}
                   placeholder={t('staffContentFlags.provideContextForYourAction')}
-                  className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-sm text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-sm text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -399,7 +399,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     type="button"
                     onClick={handleEditSubmit}
                     disabled={isActionSubmitting || editedComment.trim().length === 0}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-lsc-orange text-white text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-accent text-white text-sm font-medium hover:bg-brand-accent/90 disabled:opacity-50"
                   >
                     <Check className="w-4 h-4" />
                     Save Edit
@@ -412,11 +412,11 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
           {/* Previous Resolution Info */}
           {flag.resolved_by && (
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-xl p-4">
-              <h3 className="text-sm font-medium text-earth-800 dark:text-lsc-orange-light/80 mb-2 flex items-center gap-2">
+              <h3 className="text-sm font-medium text-earth-800 dark:text-brand-accent-light/80 mb-2 flex items-center gap-2">
                 <Info className="w-4 h-4" />
                 Previous Resolution
               </h3>
-              <div className="space-y-1 text-sm text-lsc-orange dark:text-lsc-orange-light">
+              <div className="space-y-1 text-sm text-brand-accent dark:text-brand-accent-light">
                 <p><strong>Resolved by:</strong> {flag.resolved_by}</p>
                 {flag.resolved_at && (
                   <p><strong>Resolved at:</strong> {new Date(flag.resolved_at).toLocaleString()}</p>
@@ -433,14 +433,14 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
 
           {/* Resolution Form */}
           {flag.status === "PENDING" && (
-            <form onSubmit={handleSubmit} className="space-y-4 pt-4 border-t border-lsc-border dark:border-earth-700">
-              <h3 className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <form onSubmit={handleSubmit} className="space-y-4 pt-4 border-t border-brand-border dark:border-earth-700">
+              <h3 className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 Resolve this Flag
               </h3>
 
               {/* Resolution Type */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">
                   Resolution Type
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -450,14 +450,14 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     className={`p-3 rounded-xl border-2 transition-colors text-left ${
                       resolution === "resolved"
                         ? "border-green-500 bg-green-50 dark:bg-green-900/20"
-                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
+                        : "border-brand-border dark:border-earth-700 hover:border-brand-accent"
                     }`}
                   >
-                    <CheckCircle className={`w-5 h-5 mb-1 ${resolution === "resolved" ? "text-green-600 dark:text-green-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
-                    <p className={`text-sm font-medium ${resolution === "resolved" ? "text-green-700 dark:text-green-300" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                    <CheckCircle className={`w-5 h-5 mb-1 ${resolution === "resolved" ? "text-green-600 dark:text-green-400" : "text-brand-dark/70 dark:text-brand-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "resolved" ? "text-green-700 dark:text-green-300" : "text-brand-dark dark:text-brand-cream"}`}>
                       Resolved
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                       Flag was correct
                     </p>
                   </button>
@@ -466,15 +466,15 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     onClick={() => { setResolution("false_positive"); setIsCorrectFlag(false); }}
                     className={`p-3 rounded-xl border-2 transition-colors text-left ${
                       resolution === "false_positive"
-                        ? "border-lsc-orange/50 bg-earth-50 dark:bg-earth-800/20"
-                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
+                        ? "border-brand-accent/50 bg-earth-50 dark:bg-earth-800/20"
+                        : "border-brand-border dark:border-earth-700 hover:border-brand-accent"
                     }`}
                   >
-                    <XCircle className={`w-5 h-5 mb-1 ${resolution === "false_positive" ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
-                    <p className={`text-sm font-medium ${resolution === "false_positive" ? "text-lsc-orange dark:text-lsc-orange-light" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                    <XCircle className={`w-5 h-5 mb-1 ${resolution === "false_positive" ? "text-brand-accent dark:text-brand-accent-light" : "text-brand-dark/70 dark:text-brand-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "false_positive" ? "text-brand-accent dark:text-brand-accent-light" : "text-brand-dark dark:text-brand-cream"}`}>
                       False Positive
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                       Incorrect flag
                     </p>
                   </button>
@@ -484,14 +484,14 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                     className={`p-3 rounded-xl border-2 transition-colors text-left ${
                       resolution === "false_negative"
                         ? "border-red-500 bg-red-50 dark:bg-red-900/20"
-                        : "border-lsc-border dark:border-earth-700 hover:border-lsc-orange"
+                        : "border-brand-border dark:border-earth-700 hover:border-brand-accent"
                     }`}
                   >
-                    <AlertOctagon className={`w-5 h-5 mb-1 ${resolution === "false_negative" ? "text-red-600 dark:text-red-400" : "text-lsc-dark/70 dark:text-lsc-cream/70"}`} />
-                    <p className={`text-sm font-medium ${resolution === "false_negative" ? "text-red-700 dark:text-red-300" : "text-lsc-dark dark:text-lsc-cream"}`}>
+                    <AlertOctagon className={`w-5 h-5 mb-1 ${resolution === "false_negative" ? "text-red-600 dark:text-red-400" : "text-brand-dark/70 dark:text-brand-cream/70"}`} />
+                    <p className={`text-sm font-medium ${resolution === "false_negative" ? "text-red-700 dark:text-red-300" : "text-brand-dark dark:text-brand-cream"}`}>
                       False Negative
                     </p>
-                    <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                    <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                       Missed issue
                     </p>
                   </button>
@@ -500,7 +500,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
 
               {/* Resolution Notes */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">
                   Resolution Notes (Optional)
                 </label>
                 <textarea
@@ -508,13 +508,13 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                   onChange={(e) => setResolutionNotes(e.target.value)}
                   placeholder={t('staffContentFlags.addNotesAboutHowThis')}
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
 
               {/* Staff Feedback for Model Training */}
               <div>
-                <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">
+                <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-2">
                   Feedback for AI Model (Optional)
                 </label>
                 <textarea
@@ -522,7 +522,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                   onChange={(e) => setStaffFeedback(e.target.value)}
                   placeholder={t('staffContentFlags.provideFeedbackToImproveThe')}
                   rows={2}
-                  className="w-full px-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                  className="w-full px-4 py-3 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 />
               </div>
 
@@ -531,14 +531,14 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+                  className="px-4 py-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex items-center gap-2 px-6 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-medium rounded-xl transition-colors disabled:opacity-50"
+                  className="flex items-center gap-2 px-6 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white font-medium rounded-xl transition-colors disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
@@ -552,7 +552,7 @@ function FlagDetailModal({ flag, onClose, onResolve, onModerateReview, onEditRev
           )}
 
           {/* Timestamps */}
-          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 pt-4 border-t border-lsc-border dark:border-earth-700">
+          <div className="text-xs text-brand-dark/60 dark:text-brand-cream/70 pt-4 border-t border-brand-border dark:border-earth-700">
             <p>Created: {new Date(flag.created_at).toLocaleString()}</p>
             <p>Updated: {new Date(flag.updated_at).toLocaleString()}</p>
           </div>
@@ -692,7 +692,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
       </div>
     )
   }
@@ -706,10 +706,10 @@ export default function StaffContentFlagsPage(): React.ReactElement {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Content Moderation
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">
                 Review and act on AI-flagged content
               </p>
             </div>
@@ -718,8 +718,8 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 onClick={() => setShowFilters(!showFilters)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${
                   showFilters
-                    ? "bg-lsc-orange text-white"
-                    : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"
+                    ? "bg-brand-accent text-white"
+                    : "text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20"
                 }`}
               >
                 <Filter className="w-4 h-4" />
@@ -727,7 +727,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
               </button>
               <button
                 onClick={() => { fetchFlags(); fetchStats(); }}
-                className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-brand-surface/20 rounded-xl transition-colors"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? "motion-safe:animate-spin" : ""}`} />
                 Refresh
@@ -738,21 +738,21 @@ export default function StaffContentFlagsPage(): React.ReactElement {
           {/* Stats Cards */}
           {stats && (
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <Flag className="w-4 h-4" />
                   <span className="text-xs uppercase">Total Flags</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+                <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">
                   {stats.total_flags}
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                   Last 30 days
                 </p>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <BarChart3 className="w-4 h-4" />
                   <span className="text-xs uppercase">Avg Confidence</span>
                 </div>
@@ -763,33 +763,33 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 }`}>
                   {stats.avg_confidence}%
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                   AI accuracy
                 </p>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <TrendingDown className="w-4 h-4" />
                   <span className="text-xs uppercase">False Positives</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                   {stats.false_positives}
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                   {stats.false_positive_rate}% rate
                 </p>
               </div>
 
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+              <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                   <TrendingUp className="w-4 h-4" />
                   <span className="text-xs uppercase">High Confidence</span>
                 </div>
-                <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                   {stats.high_confidence_flags}
                 </p>
-                <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70">
+                <p className="text-xs text-brand-dark/50 dark:text-brand-cream/70">
                   Score above 70%
                 </p>
               </div>
@@ -798,16 +798,16 @@ export default function StaffContentFlagsPage(): React.ReactElement {
 
           {/* Filters Panel */}
           {showFilters && (
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+            <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                     Status
                   </label>
                   <select
                     value={statusFilter}
                     onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   >
                     {STATUS_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -815,13 +815,13 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                     Review Type
                   </label>
                   <select
                     value={reviewTypeFilter}
                     onChange={(e) => { setReviewTypeFilter(e.target.value); setCurrentPage(1); }}
-                    className="w-full px-3 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                    className="w-full px-3 py-2 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream focus:outline-none focus:ring-2 focus:ring-brand-accent"
                   >
                     {REVIEW_TYPE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -829,7 +829,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">
+                  <label className="block text-sm font-medium text-brand-dark/70 dark:text-brand-cream/70 mb-1">
                     Min Score: {minScoreFilter}%
                   </label>
                   <input
@@ -838,7 +838,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                     max="100"
                     value={minScoreFilter}
                     onChange={(e) => { setMinScoreFilter(Number(e.target.value)); setCurrentPage(1); }}
-                    className="w-full accent-lsc-orange"
+                    className="w-full accent-brand-accent"
                   />
                 </div>
               </div>
@@ -846,18 +846,18 @@ export default function StaffContentFlagsPage(): React.ReactElement {
           )}
 
           {/* Flags Table */}
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : flags.length === 0 ? (
               <div className="p-8 text-center">
-                <Flag className="w-12 h-12 mx-auto text-lsc-dark/30 dark:text-lsc-cream/30 mb-4" />
-                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+                <Flag className="w-12 h-12 mx-auto text-brand-dark/30 dark:text-brand-cream/30 mb-4" />
+                <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
                   No flagged content found
                 </h3>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-brand-dark/70 dark:text-brand-cream/80">
                   {statusFilter || reviewTypeFilter
                     ? "Try adjusting your filters"
                     : "No content has been flagged for review"}
@@ -869,26 +869,26 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full">
                     <thead>
-                      <tr className="bg-lsc-cream/50 dark:bg-earth-700 border-b border-lsc-border dark:border-earth-700">
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                      <tr className="bg-brand-cream/50 dark:bg-earth-700 border-b border-brand-border dark:border-earth-700">
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                           ID
                         </th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                           Review Type
                         </th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                           Flag Type
                         </th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                           Score
                         </th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                           Status
                         </th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-brand-dark dark:text-brand-cream">
                           Created
                         </th>
-                        <th className="px-6 py-4 text-right text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                        <th className="px-6 py-4 text-right text-sm font-semibold text-brand-dark dark:text-brand-cream">
                           Actions
                         </th>
                       </tr>
@@ -900,14 +900,14 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                         return (
                           <tr
                             key={flag.id}
-                            className={`border-b border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
-                              idx % 2 === 0 ? "bg-white dark:bg-earth-800" : "bg-lsc-cream/20 dark:bg-earth-700/30"
+                            className={`border-b border-brand-border dark:border-earth-700 hover:bg-brand-cream/30 dark:hover:bg-earth-700/50 transition-colors ${
+                              idx % 2 === 0 ? "bg-white dark:bg-earth-800" : "bg-brand-cream/20 dark:bg-earth-700/30"
                             }`}
                           >
-                            <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream">
+                            <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream">
                               #{flag.id}
                             </td>
-                            <td className="px-6 py-4 text-sm text-lsc-dark dark:text-lsc-cream capitalize">
+                            <td className="px-6 py-4 text-sm text-brand-dark dark:text-brand-cream capitalize">
                               {flag.review_type.replace("_", " ")}
                             </td>
                             <td className="px-6 py-4">
@@ -917,7 +917,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                             </td>
                             <td className="px-6 py-4">
                               <div className="flex items-center gap-2">
-                                <div className="w-16 h-2 bg-lsc-cream dark:bg-earth-700 rounded-full overflow-hidden">
+                                <div className="w-16 h-2 bg-brand-cream dark:bg-earth-700 rounded-full overflow-hidden">
                                   <div
                                     className={`h-full rounded-full ${
                                       flag.confidence_score >= 90 ? "bg-red-500" :
@@ -927,7 +927,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                                     style={{ width: `${flag.confidence_score}%` }}
                                   />
                                 </div>
-                                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                                <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                                   {flag.confidence_score}%
                                 </span>
                               </div>
@@ -938,13 +938,13 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                                 {flag.status.replace("_", " ")}
                               </span>
                             </td>
-                            <td className="px-6 py-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                            <td className="px-6 py-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                               {new Date(flag.created_at).toLocaleDateString()}
                             </td>
                             <td className="px-6 py-4 text-right">
                               <button
                                 onClick={() => handleViewDetails(flag.id)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-brand-accent dark:text-brand-accent-light hover:bg-brand-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
                               >
                                 <Eye className="w-4 h-4" />
                                 View
@@ -958,7 +958,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 </div>
 
                 {/* Mobile Cards */}
-                <div className="md:hidden divide-y divide-lsc-border dark:divide-earth-700">
+                <div className="md:hidden divide-y divide-brand-border dark:divide-earth-700">
                   {flags.map((flag) => {
                     const statusConfig = getStatusConfig(flag.status)
                     const flagTypeConfig = getFlagTypeConfig(flag.flag_type)
@@ -966,7 +966,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                       <div key={flag.id} className="p-4 space-y-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                            <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                               #{flag.id}
                             </span>
                             <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium text-white ${flagTypeConfig.color}`}>
@@ -979,7 +979,7 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-sm">
-                          <span className="text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">
+                          <span className="text-brand-dark/70 dark:text-brand-cream/70 capitalize">
                             {flag.review_type.replace("_", " ")}
                           </span>
                           <span className={`font-medium ${
@@ -991,12 +991,12 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+                          <span className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                             {new Date(flag.created_at).toLocaleDateString()}
                           </span>
                           <button
                             onClick={() => handleViewDetails(flag.id)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-brand-accent hover:bg-brand-cream dark:hover:bg-earth-700 rounded-xl transition-colors"
                           >
                             <Eye className="w-4 h-4" />
                             View
@@ -1008,27 +1008,27 @@ export default function StaffContentFlagsPage(): React.ReactElement {
                 </div>
 
                 {/* Pagination */}
-                <div className="flex items-center justify-between p-4 border-t border-lsc-border dark:border-earth-700">
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                <div className="flex items-center justify-between p-4 border-t border-brand-border dark:border-earth-700">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     Showing {((currentPage - 1) * perPage) + 1} to {Math.min(currentPage * perPage, totalFlags)} of {totalFlags} flags
                   </p>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
-                      className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <ChevronLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+                      <ChevronLeft className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
                     </button>
-                    <span className="text-sm text-lsc-dark dark:text-lsc-cream">
+                    <span className="text-sm text-brand-dark dark:text-brand-cream">
                       Page {currentPage} of {totalPages}
                     </span>
                     <button
                       onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                       disabled={currentPage === totalPages}
-                      className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <ChevronRight className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+                      <ChevronRight className="w-5 h-5 text-brand-dark dark:text-brand-cream" />
                     </button>
                   </div>
                 </div>

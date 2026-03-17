@@ -1,6 +1,6 @@
 # Storybook Documentation
 
-Welcome to the **Little Schitt Creek Library** component library documentation powered by Storybook!
+Welcome to the **your library** component library documentation powered by Storybook!
 
 ## Overview
 

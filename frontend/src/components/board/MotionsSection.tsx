@@ -215,7 +215,7 @@ export default function MotionsSection({
         return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
       case 'under_discussion':
       case 'called_to_vote':
-        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light'
+        return 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light'
       case 'pending':
       case 'seconded':
         return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
@@ -267,7 +267,7 @@ export default function MotionsSection({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 text-lsc-orange motion-safe:animate-spin" />
+        <Loader2 className="w-8 h-8 text-brand-accent motion-safe:animate-spin" />
       </div>
     )
   }
@@ -277,10 +277,10 @@ export default function MotionsSection({
       {/* Header and Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-1">
             Motions & Resolutions
           </h2>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-brand-dark/70 dark:text-brand-cream/70">
             {motions.length} motions, {resolutions.filter((r) => r.status === 'adopted').length} adopted resolutions
           </p>
         </div>
@@ -291,7 +291,7 @@ export default function MotionsSection({
               setEditingMotion(null)
               setShowForm(true)
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             Submit Motion
@@ -305,8 +305,8 @@ export default function MotionsSection({
           onClick={() => setActiveTab('motions')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             activeTab === 'motions'
-              ? 'border-lsc-orange text-lsc-orange'
-              : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'border-brand-accent text-brand-accent'
+              : 'border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -318,8 +318,8 @@ export default function MotionsSection({
           onClick={() => setActiveTab('resolutions')}
           className={`px-4 py-2 font-medium border-b-2 transition-colors ${
             activeTab === 'resolutions'
-              ? 'border-lsc-orange text-lsc-orange'
-              : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              ? 'border-brand-accent text-brand-accent'
+              : 'border-transparent text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -348,8 +348,8 @@ export default function MotionsSection({
                 onClick={() => setFilterStatus(status)}
                 className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                   filterStatus === status
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600'
                 }`}
               >
                 {status === 'ALL' ? 'All' : status.replace('_', ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
@@ -361,8 +361,8 @@ export default function MotionsSection({
           <div className="space-y-4">
             {filteredMotions.length === 0 ? (
               <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-                <Gavel className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                <Gavel className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+                <p className="text-brand-dark/70 dark:text-brand-cream/70">
                   {filterStatus !== 'ALL' ? `No ${filterStatus.replace('_', ' ')} motions` : 'No motions on record'}
                 </p>
               </div>
@@ -375,10 +375,10 @@ export default function MotionsSection({
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2 flex-wrap">
-                        <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
+                        <span className="text-sm font-mono text-brand-dark/60 dark:text-brand-cream/70">
                           {motion.motion_number}
                         </span>
-                        <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                        <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                           {motion.title}
                         </h3>
                         <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(motion.status)}`}>
@@ -387,11 +387,11 @@ export default function MotionsSection({
                         </span>
                       </div>
 
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3 line-clamp-2">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mb-3 line-clamp-2">
                         {motion.motion_text}
                       </p>
 
-                      <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         {motion.introduced_by_name && (
                           <div>Introduced by: <span className="font-medium">{motion.introduced_by_name}</span></div>
                         )}
@@ -426,7 +426,7 @@ export default function MotionsSection({
                       {isAdmin && ['pending', 'seconded', 'under_discussion'].includes(motion.status) && (
                         <div className="relative group">
                           <button
-                            className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
+                            className="flex items-center gap-1 px-3 py-1 text-sm bg-brand-cream dark:bg-earth-700 text-brand-dark dark:text-brand-cream hover:bg-brand-cream/80 dark:hover:bg-earth-600 rounded-lg transition-colors"
                           >
                             Actions
                             <ChevronDown className="w-4 h-4" />
@@ -434,13 +434,13 @@ export default function MotionsSection({
                           <div className="absolute right-0 mt-1 w-40 bg-white dark:bg-earth-800 border border-earth-200 dark:border-earth-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
                             <button
                               onClick={() => setActionConfirm({ type: 'table', motion })}
-                              className="w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-t-lg"
+                              className="w-full text-left px-4 py-2 text-sm hover:bg-brand-cream dark:hover:bg-earth-700 rounded-t-lg"
                             >
                               Table Motion
                             </button>
                             <button
                               onClick={() => setActionConfirm({ type: 'withdraw', motion })}
-                              className="w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-b-lg text-red-600 dark:text-red-400"
+                              className="w-full text-left px-4 py-2 text-sm hover:bg-brand-cream dark:hover:bg-earth-700 rounded-b-lg text-red-600 dark:text-red-400"
                             >
                               Withdraw
                             </button>
@@ -454,7 +454,7 @@ export default function MotionsSection({
                           className="p-2 hover:bg-earth-100 dark:bg-earth-800/30 dark:hover:bg-earth-800/30 rounded-lg transition-colors"
                           aria-label={`Edit motion ${motion.title}`}
                         >
-                          <Edit2 className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
+                          <Edit2 className="w-4 h-4 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
                         </button>
                       )}
                     </div>
@@ -471,8 +471,8 @@ export default function MotionsSection({
         <div className="space-y-4">
           {resolutions.length === 0 ? (
             <div className="p-8 text-center bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-              <FileText className="w-12 h-12 text-lsc-dark/30 dark:text-lsc-cream/30 mx-auto mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('components.board.motionsSection.noResolutionsOnRecord')}</p>
+              <FileText className="w-12 h-12 text-brand-dark/30 dark:text-brand-cream/30 mx-auto mb-3" />
+              <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('components.board.motionsSection.noResolutionsOnRecord')}</p>
             </div>
           ) : (
             resolutions.map((resolution) => (
@@ -483,10 +483,10 @@ export default function MotionsSection({
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2 flex-wrap">
-                      <span className="text-sm font-mono text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <span className="text-sm font-mono text-brand-dark/60 dark:text-brand-cream/70">
                         {resolution.resolution_number}
                       </span>
-                      <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                      <h3 className="text-lg font-bold text-brand-dark dark:text-brand-cream">
                         {resolution.title}
                       </h3>
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${getResolutionStatusColor(resolution.status)}`}>
@@ -495,16 +495,16 @@ export default function MotionsSection({
                     </div>
 
                     {resolution.preamble && (
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm italic mb-2">
+                      <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm italic mb-2">
                         {resolution.preamble}
                       </p>
                     )}
 
-                    <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mb-3 line-clamp-2">
+                    <p className="text-brand-dark/70 dark:text-brand-cream/70 text-sm mb-3 line-clamp-2">
                       {resolution.resolution_text}
                     </p>
 
-                    <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                       {resolution.adopted_date && (
                         <div>Adopted: {new Date(resolution.adopted_date).toLocaleDateString()}</div>
                       )}

@@ -65,12 +65,12 @@ export default function DmcaNoticePage() {
   }
 
   const inputClass =
-    'w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
+    'w-full px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-earth-800 text-earth-900 dark:text-earth-100 focus:outline-none focus:ring-2 focus:ring-brand-accent'
 
   if (submitted) {
     return (
       <div className="max-w-2xl mx-auto py-12 px-4">
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-8 text-center">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-8 text-center">
           <CheckCircle className="w-16 h-16 text-sage-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100 mb-2">
             {t('dmca.submitted', 'Notice Submitted')}
@@ -86,7 +86,7 @@ export default function DmcaNoticePage() {
               setSubmitted(null)
               setForm(initialForm)
             }}
-            className="mt-6 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 transition-colors"
+            className="mt-6 px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 transition-colors"
           >
             {t('dmca.submitAnother', 'Submit Another Notice')}
           </button>
@@ -97,9 +97,9 @@ export default function DmcaNoticePage() {
 
   return (
     <div className="max-w-2xl mx-auto py-12 px-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-8">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 p-8">
         <div className="flex items-center gap-3 mb-6">
-          <Shield className="w-8 h-8 text-lsc-orange" />
+          <Shield className="w-8 h-8 text-brand-accent" />
           <div>
             <h1 className="text-2xl font-bold text-earth-900 dark:text-earth-100">
               {t('dmca.title', 'DMCA Takedown Notice')}
@@ -212,13 +212,13 @@ export default function DmcaNoticePage() {
             />
           </div>
 
-          <div className="flex items-start gap-3 p-4 bg-earth-50 dark:bg-earth-900 rounded-lg border border-lsc-border dark:border-earth-700">
+          <div className="flex items-start gap-3 p-4 bg-earth-50 dark:bg-earth-900 rounded-lg border border-brand-border dark:border-earth-700">
             <input
               type="checkbox"
               id="sworn_statement"
               checked={form.sworn_statement}
               onChange={(e) => setForm((prev) => ({ ...prev, sworn_statement: e.target.checked }))}
-              className="mt-1 rounded border-earth-300 text-lsc-orange focus:ring-lsc-orange"
+              className="mt-1 rounded border-earth-300 text-brand-accent focus:ring-brand-accent"
             />
             <label htmlFor="sworn_statement" className="text-sm text-earth-700 dark:text-earth-300">
               {t(

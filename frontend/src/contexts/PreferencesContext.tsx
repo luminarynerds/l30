@@ -104,7 +104,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     // instant preference loading on page load outweighs the XSS risk for this non-sensitive data.
     // Auth tokens are stored in memory only (see AuthContext) for security.
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('lsc-preferences');
+      const stored = localStorage.getItem('l30-preferences');
       if (stored) {
         try {
           return { ...defaultPreferences, ...JSON.parse(stored) };
@@ -191,7 +191,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     }
 
     // Save to localStorage for persistence
-    localStorage.setItem('lsc-preferences', JSON.stringify(preferences));
+    localStorage.setItem('l30-preferences', JSON.stringify(preferences));
 
   }, [preferences]);
 

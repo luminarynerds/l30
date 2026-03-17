@@ -137,7 +137,7 @@ export function EnhancedFormField({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+      <label htmlFor={id} className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
         {label}
         {required && <span className="text-red-500 ml-1" aria-label="required">*</span>}
       </label>
@@ -158,12 +158,12 @@ export function EnhancedFormField({
           disabled={disabled}
           aria-invalid={!!displayError}
           aria-describedby={describedBy || undefined}
-          className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream transition-all ${
+          className={`w-full px-4 py-3 text-base border-2 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream transition-all ${
             displayError
               ? 'border-red-500 dark:border-red-500 pr-10'
               : showSuccess
               ? 'border-green-500 dark:border-green-500 pr-10'
-              : 'border-lsc-border dark:border-earth-700'
+              : 'border-brand-border dark:border-earth-700'
           } ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${isPassword && 'pr-12'}`}
         />
 
@@ -187,7 +187,7 @@ export function EnhancedFormField({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream rounded touch-manipulation"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream rounded touch-manipulation"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -206,7 +206,7 @@ export function EnhancedFormField({
           className={`mt-1 text-xs text-right ${
             value.length > maxLength * 0.9
               ? 'text-amber-600 dark:text-amber-400 font-medium'
-              : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+              : 'text-brand-dark/70 dark:text-brand-cream/70'
           }`}
           aria-live="polite"
         >
@@ -218,17 +218,17 @@ export function EnhancedFormField({
       {passwordStrength && isPassword && strength && value.length > 0 && (
         <div id={`${id}-strength`} className="mt-2" aria-live="polite">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Password strength:</span>
+            <span className="text-xs text-brand-dark/70 dark:text-brand-cream/70">Password strength:</span>
             <span className={`text-xs font-medium ${
               strength.strength === 'weak' ? 'text-red-600 dark:text-red-400' :
               strength.strength === 'fair' ? 'text-yellow-600 dark:text-yellow-400' :
-              strength.strength === 'good' ? 'text-lsc-orange dark:text-lsc-orange-light' :
+              strength.strength === 'good' ? 'text-brand-accent dark:text-brand-accent-light' :
               'text-green-600 dark:text-green-400'
             }`}>
               {strength.label}
             </span>
           </div>
-          <div className="h-2 bg-lsc-cream dark:bg-lsc-dark/30 rounded-full overflow-hidden">
+          <div className="h-2 bg-brand-cream dark:bg-brand-dark/30 rounded-full overflow-hidden">
             <div
               className={`h-full transition-all duration-300 ${strength.color}`}
               style={{ width: `${strength.percentage}%` }}
@@ -240,7 +240,7 @@ export function EnhancedFormField({
             />
           </div>
           {strength.strength === 'weak' && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               Tip: Mix in some uppercase letters, numbers, and special characters for a stronger password
             </p>
           )}
@@ -257,7 +257,7 @@ export function EnhancedFormField({
 
       {/* Helper text */}
       {helperText && !displayError && (
-        <p id={`${id}-helper`} className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p id={`${id}-helper`} className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
           {helperText}
         </p>
       )}

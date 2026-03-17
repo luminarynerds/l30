@@ -178,7 +178,7 @@ function getEmergencyIcon(type: string) {
     case 'unconscious_unresponsive':
       return <Activity {...iconProps} className="w-5 h-5 text-red-700 dark:text-red-300" />;
     case 'acute_mental_health':
-      return <Shield {...iconProps} className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />;
+      return <Shield {...iconProps} className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />;
     default:
       return <AlertTriangle {...iconProps} className="w-5 h-5 text-yellow-600" />;
   }
@@ -209,7 +209,7 @@ function CPRGuideSection() {
     <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-6">
       <button
         onClick={() => setExpanded(!expanded)}
-        className="flex items-center justify-between w-full font-semibold text-lg text-earth-900 hover:text-lsc-orange dark:text-lsc-orange-light"
+        className="flex items-center justify-between w-full font-semibold text-lg text-earth-900 hover:text-brand-accent dark:text-brand-accent-light"
       >
         <div className="flex items-center gap-3">
           <Heart className="w-6 h-6" />
@@ -221,8 +221,8 @@ function CPRGuideSection() {
       {expanded && (
         <div className="mt-4 space-y-4 text-sm">
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 1: Check Responsiveness</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-semibold text-earth-900 dark:text-brand-accent-light/80 mb-2">STEP 1: Check Responsiveness</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-brand-accent-light">
               <li>{t('staffMedicalEmergency.tapShouldersAndShoutAre')}</li>
               <li>{t('staffMedicalEmergency.checkForNormalBreathingMax')}</li>
               <li>{t('staffMedicalEmergency.ifNoResponseBeginCpr')}</li>
@@ -230,8 +230,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepPositionThePerson')}</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-semibold text-earth-900 dark:text-brand-accent-light/80 mb-2">{t('staffMedicalEmergency.stepPositionThePerson')}</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-brand-accent-light">
               <li>{t('staffMedicalEmergency.placeOnFirmFlatSurface')}</li>
               <li>{t('staffMedicalEmergency.ensureAirwayIsClearRemove')}</li>
               <li>{t('staffMedicalEmergency.tiltHeadBackSlightlyTo')}</li>
@@ -239,8 +239,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepHandPositionForCompression')}</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-semibold text-earth-900 dark:text-brand-accent-light/80 mb-2">{t('staffMedicalEmergency.stepHandPositionForCompression')}</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-brand-accent-light">
               <li>{t('staffMedicalEmergency.placeHeelOfOneHand')}</li>
               <li>{t('staffMedicalEmergency.placeOtherHandOnTop')}</li>
               <li>{t('staffMedicalEmergency.keepArmsStraightElbowsLocked')}</li>
@@ -248,8 +248,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">STEP 4: Chest Compressions</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-semibold text-earth-900 dark:text-brand-accent-light/80 mb-2">STEP 4: Chest Compressions</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-brand-accent-light">
               <li>{t('staffMedicalEmergency.pushHardAndFastAt')}</li>
               <li>{t('staffMedicalEmergency.rateCompressionsPerMinuteThink')}</li>
               <li>{t('staffMedicalEmergency.allowChestToFullyRecoil')}</li>
@@ -257,8 +257,8 @@ function CPRGuideSection() {
           </div>
 
           <div>
-            <h4 className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 mb-2">{t('staffMedicalEmergency.stepRescueBreathingRatio')}</h4>
-            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-lsc-orange-light">
+            <h4 className="font-semibold text-earth-900 dark:text-brand-accent-light/80 mb-2">{t('staffMedicalEmergency.stepRescueBreathingRatio')}</h4>
+            <ul className="list-disc list-inside space-y-1 text-earth-800 dark:text-brand-accent-light">
               <li>{t('staffMedicalEmergency.afterCompressionsGiveRescueBreaths')}</li>
               <li>{t('staffMedicalEmergency.pinchNoseSealMouthBlow')}</li>
               <li>{t('staffMedicalEmergency.watchForChestRiseRepeat')}</li>
@@ -266,9 +266,9 @@ function CPRGuideSection() {
             </ul>
           </div>
 
-          <div className="bg-earth-100 dark:bg-earth-800/30 p-3 rounded border-l-4 border-lsc-orange mt-4">
-            <p className="font-semibold text-earth-900 dark:text-lsc-orange-light/80">⏱️ Continue CPR until:</p>
-            <ul className="list-disc list-inside mt-2 text-earth-800 dark:text-lsc-orange-light text-xs">
+          <div className="bg-earth-100 dark:bg-earth-800/30 p-3 rounded border-l-4 border-brand-accent mt-4">
+            <p className="font-semibold text-earth-900 dark:text-brand-accent-light/80">⏱️ Continue CPR until:</p>
+            <ul className="list-disc list-inside mt-2 text-earth-800 dark:text-brand-accent-light text-xs">
               <li>{t('staffMedicalEmergency.personStartsBreathingMoving')}</li>
               <li>{t('staffMedicalEmergency.aedArrivesAndIsApplied')}</li>
               <li>{t('staffMedicalEmergency.emergencyRespondersTakeOver')}</li>
@@ -722,7 +722,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
 
         <button
           onClick={() => setShowPackage(!showPackage)}
-          className="flex items-center gap-1 bg-lsc-orange text-white text-sm px-3 py-1 rounded hover:bg-lsc-orange/90"
+          className="flex items-center gap-1 bg-brand-accent text-white text-sm px-3 py-1 rounded hover:bg-brand-accent/90"
         >
           <BookOpen className="w-4 h-4" />
           Response Package
@@ -747,7 +747,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
           </button>
           <button
             onClick={() => resolveMutation.mutate('transferred')}
-            className="w-full bg-lsc-orange text-white py-1 rounded hover:bg-lsc-orange/90 text-sm"
+            className="w-full bg-brand-accent text-white py-1 rounded hover:bg-brand-accent/90 text-sm"
           >
             Transferred to Hospital
           </button>
@@ -919,7 +919,7 @@ export default function StaffMedicalEmergencyPage() {
               {/* Trained Staff */}
               <div className="bg-white dark:bg-earth-800 rounded-lg border p-6">
                 <h3 className="text-xl font-bold text-earth-900 dark:text-earth-50 mb-4 flex items-center gap-2">
-                  <Users className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+                  <Users className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
                   Staff with Medical Training
                 </h3>
 
@@ -936,7 +936,7 @@ export default function StaffMedicalEmergencyPage() {
                             <p className="font-semibold text-earth-900 dark:text-earth-50">{staff.name}</p>
                             <div className="flex gap-2 flex-wrap mt-1">
                               {staff.qualifications.map((q: string) => (
-                                <span key={q} className="bg-earth-200 text-earth-800 dark:text-lsc-orange-light text-xs px-2 py-1 rounded">
+                                <span key={q} className="bg-earth-200 text-earth-800 dark:text-brand-accent-light text-xs px-2 py-1 rounded">
                                   {q}
                                 </span>
                               ))}

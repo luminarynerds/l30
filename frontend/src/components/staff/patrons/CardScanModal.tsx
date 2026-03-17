@@ -83,18 +83,18 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
 
   return (
     <div className="fixed inset-0 bg-black/50 dark:bg-black/70 z-50 flex items-center justify-center p-4">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
         {/* Header */}
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-6 flex items-center justify-between">
+        <div className="sticky top-0 bg-brand-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 p-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Barcode className="w-6 h-6 text-lsc-orange" />
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream">
+            <Barcode className="w-6 h-6 text-brand-accent" />
+            <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream">
               Patron Card Scan
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-lsc-border dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="p-1 hover:bg-brand-border dark:hover:bg-earth-700 rounded-lg transition-colors"
             aria-label="Close"
           >
             <X className="w-6 h-6" />
@@ -106,7 +106,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
           {!foundPatronId ? (
             <form onSubmit={handleSearch} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                   Library Card Number or Patron Name
                 </label>
                 <input
@@ -118,7 +118,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
                     setError(null)
                   }}
                   placeholder={t('components.staff.cardScan.scanCardOrEnterPatron')}
-                  className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                  className="w-full px-4 py-3 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   disabled={loading}
                 />
               </div>
@@ -133,7 +133,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                className="w-full px-4 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
+                className="w-full px-4 py-3 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
               >
                 {loading ? (
                   <>
@@ -148,7 +148,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
                 )}
               </button>
 
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center pt-2">
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70 text-center pt-2">
                 💡 Tip: Most barcode scanners automatically submit when done scanning.
               </p>
             </form>
@@ -156,7 +156,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
             <div className="space-y-4">
               <PatronContextCard patronId={foundPatronId} />
 
-              <div className="flex gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+              <div className="flex gap-3 pt-4 border-t border-brand-border dark:border-earth-700">
                 <button
                   onClick={() => {
                     setFoundPatronId(null)
@@ -164,13 +164,13 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
                     setError(null)
                     inputRef.current?.focus()
                   }}
-                  className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium hover:bg-lsc-border dark:hover:bg-earth-700 transition-colors"
+                  className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-700 text-brand-dark dark:text-brand-cream rounded-lg font-medium hover:bg-brand-border dark:hover:bg-earth-700 transition-colors"
                 >
                   Scan Another Card
                 </button>
                 <button
                   onClick={onClose}
-                  className="flex-1 px-4 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange transition-colors"
+                  className="flex-1 px-4 py-2 bg-brand-accent text-white rounded-lg font-medium hover:bg-brand-accent transition-colors"
                 >
                   Close
                 </button>

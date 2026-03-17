@@ -187,7 +187,7 @@ const FunnelChart: React.FC<{
     <div className="space-y-4">
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold">{JOURNEYS[journeyType as JourneyType]}</h3>
-        <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+        <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
           {completionRate.toFixed(1)}%
         </div>
       </div>
@@ -329,7 +329,7 @@ const AlertsPanel: React.FC<{ alerts: RegressionAlert[] }> = ({ alerts }) => {
                 ? 'text-red-600'
                 : alert.severity === 'medium'
                   ? 'text-yellow-600'
-                  : 'text-lsc-orange dark:text-lsc-orange-light'
+                  : 'text-brand-accent dark:text-brand-accent-light'
             )}
           />
           <AlertTitle className="text-sm">
@@ -372,7 +372,7 @@ const SegmentMetricsView: React.FC<{
                   <div className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
                     {seg.device_type}
                   </div>
-                  <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+                  <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light mb-2">
                     {seg.completion_rate.toFixed(1)}%
                   </div>
                   <div className="text-xs text-earth-600 dark:text-earth-300">
@@ -395,7 +395,7 @@ const SegmentMetricsView: React.FC<{
                   <div className="text-sm font-medium text-earth-600 dark:text-earth-300 mb-2">
                     {seg.user_type}
                   </div>
-                  <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light mb-2">
+                  <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light mb-2">
                     {seg.completion_rate.toFixed(1)}%
                   </div>
                   <div className="text-xs text-earth-600 dark:text-earth-300">
@@ -416,13 +416,13 @@ const SegmentMetricsView: React.FC<{
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <div className="text-xs text-earth-600 dark:text-earth-300">Completion Rate</div>
-                  <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                     {accessibilitySegments[0].completion_rate.toFixed(1)}%
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-earth-600 dark:text-earth-300">Sessions</div>
-                  <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
+                  <div className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light">
                     {accessibilitySegments[0].total_sessions}
                   </div>
                 </div>
@@ -489,7 +489,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
       <div className="flex items-center justify-center h-screen">
         <div className="text-center">
           <div className="animate-spin mb-4">
-            <RefreshCw className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />
+            <RefreshCw className="h-8 w-8 text-brand-accent dark:text-brand-accent-light" />
           </div>
           <p className="text-earth-600 dark:text-earth-300">Loading analytics...</p>
         </div>

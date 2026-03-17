@@ -638,7 +638,7 @@ function IssuesTab({ series }: IssuesTabProps) {
                     <span className="font-mono text-sm bg-earth-100 dark:bg-earth-700 px-2 py-0.5 rounded">#{issue.issue_number}</span>
                     {issue.issue_title && <span className="font-semibold text-earth-900 dark:text-earth-50">{issue.issue_title}</span>}
                     {issue.is_annual && <span className="text-xs px-2 py-0.5 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded-full">Annual</span>}
-                    {issue.is_special && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full">Special</span>}
+                    {issue.is_special && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded-full">Special</span>}
                     {issue.is_part_of_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
                     {issue.has_variant_covers && <span className="text-xs px-2 py-0.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full">Variants</span>}
                   </div>
@@ -893,8 +893,8 @@ function StoryArcsTab({ series }: StoryArcsTabProps) {
                     <h3 className="font-semibold text-earth-900 dark:text-earth-50">{arc.arc_title}</h3>
                     {arc.is_crossover && <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded-full">Crossover</span>}
                     {arc.recommended_reading_order && <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full">Recommended</span>}
-                    {arc.is_prequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full">Prequel</span>}
-                    {arc.is_sequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded-full">Sequel</span>}
+                    {arc.is_prequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded-full">Prequel</span>}
+                    {arc.is_sequel && <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light rounded-full">Sequel</span>}
                   </div>
                   <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
                     {arc.start_issue_number && arc.end_issue_number

@@ -4,6 +4,7 @@
  */
 
 import type { Event } from '@/api/api'
+import { libraryConfig } from '@/config/library'
 
 /**
  * Formats a date for iCal format in UTC (YYYYMMDDTHHMMSSZ)
@@ -45,7 +46,7 @@ export function generateICalEvent(event: Event): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Little Schitt Creek, Somewhere North//Events//EN',
+    `PRODID:-//${libraryConfig.city}, Somewhere North//Events//EN`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -111,7 +112,7 @@ export function generateICalFeed(events: Event[], title = 'Library Events'): str
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Little Schitt Creek, Somewhere North//Events//EN',
+    `PRODID:-//${libraryConfig.city}, Somewhere North//Events//EN`,
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeICalText(title)}`,

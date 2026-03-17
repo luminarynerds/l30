@@ -2,6 +2,7 @@ import { useMemo, useRef, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { Printer, X, Calendar } from 'lucide-react'
 import type { Event } from '@/api/api'
+import { libraryConfig } from '@/config/library'
 
 interface PrintableCalendarProps {
   events: Event[]
@@ -320,24 +321,24 @@ export default function PrintableCalendar({
           role="button"
         >
           {/* Modal header */}
-          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 p-4 flex items-center justify-between z-10 no-print">
+          <div className="sticky top-0 bg-white dark:bg-earth-800 border-b border-brand-border dark:border-earth-700 p-4 flex items-center justify-between z-10 no-print">
             <div className="flex items-center gap-3">
-              <Calendar className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" aria-hidden="true" />
-              <h2 id="print-dialog-title" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              <Calendar className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" aria-hidden="true" />
+              <h2 id="print-dialog-title" className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                 Print Monthly Calendar
               </h2>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={handlePrint}
-                className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-xl font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2"
               >
                 <Printer className="w-4 h-4" aria-hidden="true" />
                 Print
               </button>
               <button
                 onClick={onClose}
-                className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange"
+                className="p-2 text-brand-dark/70 dark:text-brand-cream/70 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent"
                 aria-label="Close print preview"
               >
                 <X className="w-5 h-5" />
@@ -349,11 +350,11 @@ export default function PrintableCalendar({
           <div ref={printRef} className="print-container p-6 bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-50">
             {/* Header */}
             <div className="print-header">
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream print:text-black">
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream print:text-black">
                 {monthName} Events
               </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 print:text-earth-600">
-                Little Schitt Creek, Somewhere North
+              <p className="text-brand-dark/70 dark:text-brand-cream/70 print:text-earth-600">
+                {libraryConfig.city}
               </p>
             </div>
 
@@ -364,7 +365,7 @@ export default function PrintableCalendar({
                   {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(day => (
                     <th
                       key={day}
-                      className="border border-lsc-border dark:border-earth-500 bg-lsc-cream dark:bg-earth-700 p-2 text-center text-sm font-semibold text-lsc-dark dark:text-lsc-cream print:bg-earth-100 print:text-black"
+                      className="border border-brand-border dark:border-earth-500 bg-brand-cream dark:bg-earth-700 p-2 text-center text-sm font-semibold text-brand-dark dark:text-brand-cream print:bg-earth-100 print:text-black"
                     >
                       {day}
                     </th>
@@ -378,11 +379,11 @@ export default function PrintableCalendar({
 
             {/* Detailed event list */}
             <div className="print-list-section mt-8">
-              <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream border-b-2 border-lsc-orange pb-2 mb-4 print:text-black print:border-black">
+              <h2 className="text-lg font-serif font-bold text-brand-dark dark:text-brand-cream border-b-2 border-brand-accent pb-2 mb-4 print:text-black print:border-black">
                 Event Details
               </h2>
               {sortedEvents.length === 0 ? (
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 print:text-earth-600">
+                <p className="text-brand-dark/70 dark:text-brand-cream/70 print:text-earth-600">
                   No events scheduled for this month.
                 </p>
               ) : (
@@ -390,15 +391,15 @@ export default function PrintableCalendar({
                   {sortedEvents.map(event => (
                     <div
                       key={event.id}
-                      className="print-list-item border-b border-lsc-border dark:border-earth-700 pb-4 last:border-b-0 print:border-earth-300"
+                      className="print-list-item border-b border-brand-border dark:border-earth-700 pb-4 last:border-b-0 print:border-earth-300"
                     >
-                      <div className="print-list-date text-sm text-lsc-orange dark:text-lsc-orange-light font-semibold print:text-earth-700">
+                      <div className="print-list-date text-sm text-brand-accent dark:text-brand-accent-light font-semibold print:text-earth-700">
                         {formatDate(event.start_time)}
                       </div>
-                      <div className="print-list-title text-lg font-semibold text-lsc-dark dark:text-lsc-cream print:text-black">
+                      <div className="print-list-title text-lg font-semibold text-brand-dark dark:text-brand-cream print:text-black">
                         {event.title}
                       </div>
-                      <div className="print-list-details text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 flex flex-wrap gap-4 print:text-earth-600">
+                      <div className="print-list-details text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1 flex flex-wrap gap-4 print:text-earth-600">
                         <span>
                           <strong>Time:</strong> {formatTime(event.start_time)}
                           {event.end_time && ` - ${formatTime(event.end_time)}`}
@@ -420,12 +421,12 @@ export default function PrintableCalendar({
                         )}
                       </div>
                       {event.description && (
-                        <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-2 print:text-earth-700">
+                        <p className="text-sm text-brand-dark/80 dark:text-brand-cream/80 mt-2 print:text-earth-700">
                           {event.description}
                         </p>
                       )}
                       {event.registration_required && (
-                        <p className="text-sm text-lsc-orange dark:text-lsc-orange-light mt-2 font-medium print:text-earth-800">
+                        <p className="text-sm text-brand-accent dark:text-brand-accent-light mt-2 font-medium print:text-earth-800">
                           Registration required
                           {event.max_attendees && ` (${event.max_attendees} spots)`}
                         </p>
@@ -437,9 +438,9 @@ export default function PrintableCalendar({
             </div>
 
             {/* Footer */}
-            <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-earth-300 print:text-earth-600">
+            <div className="print-footer mt-8 pt-4 border-t border-brand-border dark:border-earth-700 text-center text-sm text-brand-dark/70 dark:text-brand-cream/70 print:border-earth-300 print:text-earth-600">
               <p>
-                Little Schitt Creek, Somewhere North | (555) 123-4567 | howdy@littleschitt.com
+                {libraryConfig.city} | {libraryConfig.phone} | {libraryConfig.email}
               </p>
               <p className="mt-1">
                 Printed on {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}

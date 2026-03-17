@@ -82,7 +82,7 @@ function getHintIcon(type: HintType): ReactNode {
 function getHintColors(type: HintType): string {
   switch (type) {
     case 'recommendation':
-      return 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-lsc-orange dark:text-lsc-orange-light';
+      return 'bg-earth-50 dark:bg-earth-800/20 border-earth-200 dark:border-earth-700 text-brand-accent dark:text-brand-accent-light';
     case 'popular':
       return 'bg-purple-50 dark:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-400';
     case 'tip':
@@ -91,7 +91,7 @@ function getHintColors(type: HintType): string {
       return 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800 text-yellow-700 dark:text-yellow-400';
     case 'info':
     default:
-      return 'bg-lsc-cream/50 dark:bg-earth-700/50 border-lsc-border dark:border-earth-500 text-lsc-dark/70 dark:text-lsc-cream/70';
+      return 'bg-brand-cream/50 dark:bg-earth-700/50 border-brand-border dark:border-earth-500 text-brand-dark/70 dark:text-brand-cream/70';
   }
 }
 
@@ -226,7 +226,7 @@ export function DecisionHelpHint({
     <div className={clsx('inline-flex items-center group relative', className)}>
       <button
         type="button"
-        className="text-lsc-dark/60 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-full"
+        className="text-brand-dark/60 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent rounded-full"
         aria-label="Show hint"
         onMouseEnter={() => setIsExpanded(true)}
         onMouseLeave={() => setIsExpanded(false)}
@@ -344,13 +344,13 @@ export function FieldWithHint({
     <div className={clsx('space-y-2', className)}>
       {/* Label */}
       <label className="block">
-        <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+        <span className="text-sm font-medium text-brand-dark dark:text-brand-cream">
           {label}
           {required && <span className="text-red-500 ml-1" aria-label="required">*</span>}
         </span>
 
         {description && (
-          <span className="block text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-0.5">
+          <span className="block text-xs text-brand-dark/60 dark:text-brand-cream/70 mt-0.5">
             {description}
           </span>
         )}

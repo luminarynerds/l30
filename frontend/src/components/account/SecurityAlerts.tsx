@@ -50,21 +50,21 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
 
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
         {!focusMode && <Bell className="w-5 h-5" />}
         {simplifiedView ? 'Email notifications' : t('accountSecurity.alerts.title')}
       </h3>
-      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+      <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
         {t('accountSecurity.alerts.description')}
       </p>
 
       <div className="space-y-3">
-        <label className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl cursor-pointer">
+        <label className="flex items-center justify-between p-3 bg-white dark:bg-brand-surface rounded-xl cursor-pointer">
           <div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
               {t('accountSecurity.alerts.newSignIn')}
             </p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
               {t('accountSecurity.alerts.newSignInDesc')}
             </p>
           </div>
@@ -75,7 +75,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
             onClick={() => handleToggle('new_login', !newLogin)}
             disabled={saving}
             className={`relative w-11 h-6 rounded-full transition-colors ${
-              newLogin ? 'bg-lsc-orange' : 'bg-earth-300 dark:bg-earth-600'
+              newLogin ? 'bg-brand-accent' : 'bg-earth-300 dark:bg-earth-600'
             }`}
           >
             <span
@@ -86,12 +86,12 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
           </button>
         </label>
 
-        <label className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl cursor-pointer">
+        <label className="flex items-center justify-between p-3 bg-white dark:bg-brand-surface rounded-xl cursor-pointer">
           <div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <p className="text-sm font-medium text-brand-dark dark:text-brand-cream">
               {t('accountSecurity.alerts.securityChange')}
             </p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70">
               {t('accountSecurity.alerts.securityChangeDesc')}
             </p>
           </div>
@@ -102,7 +102,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
             onClick={() => handleToggle('changes', !changes)}
             disabled={saving}
             className={`relative w-11 h-6 rounded-full transition-colors ${
-              changes ? 'bg-lsc-orange' : 'bg-earth-300 dark:bg-earth-600'
+              changes ? 'bg-brand-accent' : 'bg-earth-300 dark:bg-earth-600'
             }`}
           >
             <span

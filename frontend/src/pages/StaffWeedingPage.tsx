@@ -43,7 +43,7 @@ const REASON_LABELS: Record<string, string> = {
 
 const STATUS_COLORS: Record<string, string> = {
   candidate: "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300",
-  under_review: "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light",
+  under_review: "bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light",
   approved: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
   rejected: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
   disposed: "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200",
@@ -59,8 +59,8 @@ const DISPOSITION_LABELS: Record<string, { label: string; icon: typeof Gift }> =
 
 const CONDITION_COLORS: Record<string, string> = {
   new: "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300",
-  good: "bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light",
-  fair: "bg-lsc-cream text-lsc-orange",
+  good: "bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light",
+  fair: "bg-brand-cream text-brand-accent",
   poor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
   damaged: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
   withdrawn: "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200",
@@ -116,7 +116,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
     }
   }
 
-  if (!summary) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+  if (!summary) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-brand-foundation" /></div>
 
   return (
     <div className="space-y-6">
@@ -126,7 +126,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
         <button
           onClick={handleRunAnalysis}
           disabled={analyzing}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-brand-foundation text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
         >
           {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
           Run Smart Analysis
@@ -151,7 +151,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
         </div>
         <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-earth-200 dark:border-earth-700">
           <div className="flex items-center gap-3 mb-2">
-            <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg"><Copy className="h-5 w-5 text-lsc-orange dark:text-lsc-orange-light" /></div>
+            <div className="p-2 bg-earth-100 dark:bg-earth-800/30 rounded-lg"><Copy className="h-5 w-5 text-brand-accent dark:text-brand-accent-light" /></div>
             <span className="text-sm text-earth-500 dark:text-earth-300">Excess Duplicates</span>
           </div>
           <p className="text-2xl font-bold text-earth-800 dark:text-earth-100">{summary.total_duplicates_excess}</p>
@@ -170,7 +170,7 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
         <div className="bg-white dark:bg-earth-800 rounded-xl p-5 border border-earth-200 dark:border-earth-700">
           <h3 className="text-sm font-semibold text-earth-700 dark:text-earth-200 mb-3">Avg CREW Score</h3>
           <div className="flex items-end gap-3">
-            <span className="text-4xl font-bold text-lsc-green">{summary.avg_crew_score !== null ? Math.round(summary.avg_crew_score) : "—"}</span>
+            <span className="text-4xl font-bold text-brand-foundation">{summary.avg_crew_score !== null ? Math.round(summary.avg_crew_score) : "—"}</span>
             <span className="text-sm text-earth-500 dark:text-earth-300 mb-1">/ 100</span>
           </div>
           <p className="text-xs text-earth-400 dark:text-earth-300 mt-2">{t('staffWeeding.higherScoresIndicateStrongerWeeding')}</p>
@@ -350,7 +350,7 @@ function CandidatesTab({ token }: { token: string }) {
 
       {/* Table */}
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-brand-foundation" /></div>
       ) : candidates.length === 0 ? (
         <div className="text-center py-12 text-earth-400 dark:text-earth-300">
           <Leaf className="h-12 w-12 mx-auto mb-3 opacity-50" />
@@ -517,7 +517,7 @@ function CandidateRow({
                 <p className="font-medium text-earth-700 dark:text-earth-200">Analysis</p>
                 {c.crew_category && <p className="text-earth-600 dark:text-earth-300">CREW Category: {c.crew_category}</p>}
                 {c.is_outdated_content && <p className="text-amber-600 dark:text-amber-400">Outdated content flagged</p>}
-                {c.is_duplicate && <p className="text-lsc-orange dark:text-lsc-orange-light">Duplicate ({c.duplicate_count} copies)</p>}
+                {c.is_duplicate && <p className="text-brand-accent dark:text-brand-accent-light">Duplicate ({c.duplicate_count} copies)</p>}
                 {c.is_superseded && <p className="text-purple-600 dark:text-purple-400">Newer edition available</p>}
                 {c.disposition_rationale && <p className="text-earth-500 dark:text-earth-300 text-xs mt-1">{c.disposition_rationale}</p>}
               </div>
@@ -550,7 +550,7 @@ function SectionPressureTab({ token }: { token: string }) {
       .finally(() => setLoading(false))
   }, [token])
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-brand-foundation" /></div>
 
   return (
     <div className="space-y-4">
@@ -612,7 +612,7 @@ function DuplicatesTab({ token }: { token: string }) {
       .finally(() => setLoading(false))
   }, [token])
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-brand-foundation" /></div>
 
   return (
     <div className="space-y-4">
@@ -689,7 +689,7 @@ function SupersededTab({ token }: { token: string }) {
       .finally(() => setLoading(false))
   }, [token])
 
-  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+  if (loading) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-brand-foundation" /></div>
 
   return (
     <div className="space-y-4">
@@ -762,7 +762,7 @@ export default function StaffWeedingPage(): React.ReactElement {
   if (authLoading || !token) {
     return (
       <div className="flex justify-center items-center min-h-[60vh]">
-        <Loader2 className="animate-spin h-8 w-8 text-lsc-green" />
+        <Loader2 className="animate-spin h-8 w-8 text-brand-foundation" />
       </div>
     )
   }
@@ -772,8 +772,8 @@ export default function StaffWeedingPage(): React.ReactElement {
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 bg-lsc-green/10 rounded-lg">
-              <Leaf className="h-6 w-6 text-lsc-green" />
+            <div className="p-2 bg-brand-foundation/10 rounded-lg">
+              <Leaf className="h-6 w-6 text-brand-foundation" />
             </div>
             <h1 className="text-2xl font-bold text-earth-800 dark:text-earth-100">Smart Weeding</h1>
           </div>
@@ -799,7 +799,7 @@ export default function StaffWeedingPage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                 activeTab === tab.id
-                  ? "bg-lsc-green text-white"
+                  ? "bg-brand-foundation text-white"
                   : "text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
               }`}
             >

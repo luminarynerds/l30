@@ -200,12 +200,12 @@ export default function StaffPatronsPage(): React.ReactElement {
     <StaffLayout title="Patron Management">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Patron Management</h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffPatrons.searchAndManageLibraryPatrons')}</p>
+              <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">Patron Management</h1>
+              <p className="text-brand-dark/70 dark:text-brand-cream/80">{t('staffPatrons.searchAndManageLibraryPatrons')}</p>
             </div>
             <button
               onClick={() => setIsCardScanOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg font-medium transition-colors"
             >
               <Barcode className="w-5 h-5" />
               Scan Card
@@ -277,19 +277,19 @@ export default function StaffPatronsPage(): React.ReactElement {
             {/* Patron Detail */}
             <div className="xl:col-span-2">
               {selectedPatron ? (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm">
-                  <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm">
+                  <div className="p-6 border-b border-brand-border dark:border-earth-700">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                        <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                           {selectedPatron.first_name} {selectedPatron.last_name}
                         </h2>
-                        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{selectedPatron.email}</p>
+                        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">{selectedPatron.email}</p>
                       </div>
                     </div>
 
                     {/* Tab Navigation */}
-                    <div className="flex gap-2 mt-6 border-b border-lsc-border dark:border-earth-700">
+                    <div className="flex gap-2 mt-6 border-b border-brand-border dark:border-earth-700">
                       {[
                         { id: "profile", label: "Profile" },
                         { id: "checkouts", label: "Checkouts" },
@@ -303,8 +303,8 @@ export default function StaffPatronsPage(): React.ReactElement {
                           onClick={() => setActiveTab(tab.id as typeof activeTab)}
                           className={`px-4 py-2 font-medium transition-colors ${
                             activeTab === tab.id
-                              ? "text-lsc-orange dark:text-lsc-orange-light border-b-2 border-lsc-orange dark:border-lsc-orange-light"
-                              : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                              ? "text-brand-accent dark:text-brand-accent-light border-b-2 border-brand-accent dark:border-brand-accent-light"
+                              : "text-brand-dark/70 dark:text-brand-cream/70 hover:text-brand-dark dark:hover:text-brand-cream"
                           }`}
                         >
                           {tab.label}
@@ -350,7 +350,7 @@ export default function StaffPatronsPage(): React.ReactElement {
 
                   {/* Estate Management Panel */}
                   {showEstatePanel && (
-                    <div className="p-6 border-t border-lsc-border dark:border-earth-700">
+                    <div className="p-6 border-t border-brand-border dark:border-earth-700">
                       <EstateManagementPanel
                         patronId={selectedPatron.id}
                         isDeceased={!!selectedPatron.date_of_death}
@@ -360,7 +360,7 @@ export default function StaffPatronsPage(): React.ReactElement {
 
                   {/* Deletion Management Panel */}
                   {showDeletionSection && (
-                    <div className="p-6 border-t border-lsc-border dark:border-earth-700">
+                    <div className="p-6 border-t border-brand-border dark:border-earth-700">
                       <DeletionManagementPanel
                         patronId={selectedPatron.id}
                         onInitiateDeletion={() => handleInitiateDeletion(selectedPatron.id, true)}
@@ -369,8 +369,8 @@ export default function StaffPatronsPage(): React.ReactElement {
                   )}
                 </div>
               ) : (
-                <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-12 text-center">
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffPatrons.selectAPatronToView')}</p>
+                <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-12 text-center">
+                  <p className="text-brand-dark/70 dark:text-brand-cream/70">{t('staffPatrons.selectAPatronToView')}</p>
                 </div>
               )}
             </div>

@@ -79,8 +79,8 @@ export default function AdminCourseTemplatesPage() {
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Course Templates</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Course Templates</h1>
+        <p className="text-brand-dark/70 dark:text-brand-cream/70 mt-1">
           Start with a pre-built structure and customize to your needs
         </p>
       </div>
@@ -89,18 +89,18 @@ export default function AdminCourseTemplatesPage() {
         {COURSE_TEMPLATES.map((template) => (
           <div
             key={template.id}
-            className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow"
+            className="bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 overflow-hidden hover:shadow-lg transition-shadow"
           >
             <div className="p-6">
               <div className="flex items-start gap-4 mb-4">
-                <div className="p-3 bg-lsc-cream dark:bg-earth-700 rounded-lg text-lsc-orange">
+                <div className="p-3 bg-brand-cream dark:bg-earth-700 rounded-lg text-brand-accent">
                   {template.icon}
                 </div>
                 <div className="flex-1">
-                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="font-semibold text-brand-dark dark:text-brand-cream">
                     {template.name}
                   </h3>
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
                     {template.description}
                   </p>
                 </div>
@@ -110,7 +110,7 @@ export default function AdminCourseTemplatesPage() {
                 <span className={`px-2 py-1 rounded-full text-xs font-medium ${getDifficultyColor(template.difficulty)}`}>
                   {template.difficulty}
                 </span>
-                <span className="px-2 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light">
+                <span className="px-2 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light">
                   {template.accessLevel}
                 </span>
                 <span className="px-2 py-1 rounded-full text-xs font-medium bg-earth-100 text-earth-800 dark:bg-earth-700 dark:text-earth-300">
@@ -119,19 +119,19 @@ export default function AdminCourseTemplatesPage() {
               </div>
 
               <div className="space-y-2 mb-4">
-                <p className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                <p className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                   Structure
                 </p>
                 {template.modules.map((module, idx) => (
                   <div key={idx} className="flex items-start gap-2 text-sm">
-                    <BookOpen className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" />
+                    <BookOpen className="w-4 h-4 text-brand-accent mt-0.5 flex-shrink-0" />
                     <div>
-                      <span className="text-lsc-dark dark:text-lsc-cream">{module.title}</span>
+                      <span className="text-brand-dark dark:text-brand-cream">{module.title}</span>
                       <div className="flex gap-1 mt-1">
                         {module.lessons.map((lesson, lIdx) => (
                           <span
                             key={lIdx}
-                            className="p-1 bg-lsc-cream dark:bg-earth-700 rounded"
+                            className="p-1 bg-brand-cream dark:bg-earth-700 rounded"
                             title={`${lesson.title} (${lesson.type})`}
                           >
                             {LESSON_TYPE_ICONS[lesson.type]}
@@ -145,7 +145,7 @@ export default function AdminCourseTemplatesPage() {
 
               <button
                 onClick={() => setSelectedTemplate(template)}
-                className="w-full flex items-center justify-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                className="w-full flex items-center justify-center gap-2 bg-brand-accent text-white px-4 py-2 rounded-lg hover:bg-brand-accent/90 transition-colors"
               >
                 Use Template
                 <ArrowRight className="w-4 h-4" />
@@ -158,14 +158,14 @@ export default function AdminCourseTemplatesPage() {
       {/* Create from Template Modal */}
       {selectedTemplate && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
-            <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
+            <h2 className="text-xl font-bold text-brand-dark dark:text-brand-cream mb-4">
               Create from "{selectedTemplate.name}"
 import { useTranslation } from '@/i18n'
             </h2>
 
             <div className="mb-6">
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Course Title *
               </label>
               <input
@@ -173,16 +173,16 @@ import { useTranslation } from '@/i18n'
                 value={courseTitle}
                 onChange={(e) => setCourseTitle(e.target.value)}
                 placeholder={t('admin.adminCourseTemplates.enterYourCourseTitle')}
-                className="w-full border border-lsc-border dark:border-earth-500 rounded-lg px-4 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full border border-brand-border dark:border-earth-500 rounded-lg px-4 py-2 bg-brand-white dark:bg-earth-700 text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 autoFocus
               />
             </div>
 
-            <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-4 mb-6">
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream mb-2">
+            <div className="bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-4 mb-6">
+              <p className="text-sm text-brand-dark dark:text-brand-cream mb-2">
                 This will create:
               </p>
-              <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
+              <ul className="text-sm text-brand-dark/70 dark:text-brand-cream/70 space-y-1">
                 <li>• {selectedTemplate.modules.length} modules</li>
                 <li>• {selectedTemplate.modules.reduce((acc, m) => acc + m.lessons.length, 0)} lessons</li>
                 <li>• ~{selectedTemplate.estimatedMinutes} minutes of content structure</li>
@@ -195,14 +195,14 @@ import { useTranslation } from '@/i18n'
                   setSelectedTemplate(null);
                   setCourseTitle("");
                 }}
-                className="flex-1 px-4 py-2 border border-lsc-border dark:border-earth-500 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+                className="flex-1 px-4 py-2 border border-brand-border dark:border-earth-500 rounded-lg text-brand-dark dark:text-brand-cream hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleCreateFromTemplate(selectedTemplate)}
                 disabled={creating === selectedTemplate.id || !courseTitle.trim()}
-                className="flex-1 flex items-center justify-center gap-2 bg-lsc-orange text-white px-4 py-2 rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 bg-brand-accent text-white px-4 py-2 rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 transition-colors"
               >
                 {creating === selectedTemplate.id ? (
                   <>

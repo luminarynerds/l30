@@ -99,7 +99,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
   const getTypeBadge = (type: string) => {
     const colors: Record<string, string> = {
       faq: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
-      guide: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      guide: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
       policy: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       'how-to': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
       'read-alike': 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
@@ -115,7 +115,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center justify-center gap-3">
-            <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange" />
+            <BookOpen aria-hidden="true" className="w-8 h-8 text-brand-accent" />
             Knowledge Base
           </h1>
           <p className="text-earth-600 dark:text-earth-300 mt-2">{t('knowledgeBase.findAnswersGuidesAndRecommendations')}</p>
@@ -150,7 +150,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-lsc-orange text-white'
+                  ? 'bg-brand-accent text-white'
                   : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700'
               }`}
             >
@@ -190,7 +190,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
             {/* Articles Grid */}
             {loadingEntries ? (
               <div className="flex items-center justify-center h-64" role="status" aria-label="Loading articles">
-                <Loader2 aria-hidden="true" className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 aria-hidden="true" className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -272,7 +272,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {loadingFaqs ? (
               <div className="flex items-center justify-center h-64">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : (
               <div className="space-y-3">
@@ -283,7 +283,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                   >
                     <summary className="p-4 cursor-pointer flex items-center justify-between list-none">
                       <div className="flex items-center gap-3">
-                        <HelpCircle className="w-5 h-5 text-lsc-orange flex-shrink-0" />
+                        <HelpCircle className="w-5 h-5 text-brand-accent flex-shrink-0" />
                         <span className="font-medium text-earth-900 dark:text-earth-100">{faq.title}</span>
                       </div>
                       <ChevronRight className="w-5 h-5 text-earth-500 dark:text-earth-300 transition-transform group-open:rotate-90" />
@@ -293,7 +293,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                       <button
                         onClick={() => helpfulMutation.mutate(faq.id)}
                         disabled={helpfulMutation.isPending}
-                        className="mt-3 flex items-center gap-1 text-sm text-earth-600 dark:text-earth-300 hover:text-lsc-orange"
+                        className="mt-3 flex items-center gap-1 text-sm text-earth-600 dark:text-earth-300 hover:text-brand-accent"
                       >
                         <ThumbsUp className="w-4 h-4" />
                         Helpful ({faq.helpful_count})
@@ -341,7 +341,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
 
             {loadingReadAlikes ? (
               <div className="flex items-center justify-center h-32">
-                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+                <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
               </div>
             ) : readAlikesData?.items && readAlikesData.items.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -351,8 +351,8 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="w-12 h-16 bg-lsc-orange/20 rounded flex items-center justify-center flex-shrink-0">
-                        <BookOpen className="w-6 h-6 text-lsc-orange" />
+                      <div className="w-12 h-16 bg-brand-accent/20 rounded flex items-center justify-center flex-shrink-0">
+                        <BookOpen className="w-6 h-6 text-brand-accent" />
                       </div>
                       <div>
                         <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">
@@ -364,7 +364,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
                         {rec.catalog_item_id && (
                           <Link
                             to={`/catalog/${rec.catalog_item_id}`}
-                            className="inline-flex items-center gap-1 mt-2 text-sm text-lsc-orange hover:underline"
+                            className="inline-flex items-center gap-1 mt-2 text-sm text-brand-accent hover:underline"
                           >
                             View in Catalog <ChevronRight className="w-4 h-4" />
                           </Link>

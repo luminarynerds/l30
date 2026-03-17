@@ -92,11 +92,11 @@ export default function RealOrFakeLab() {
   if (gameComplete) {
     const percentage = Math.round((score.correct / score.total) * 100);
     return (
-      <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+      <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-8 shadow-lg">
             <Trophy aria-hidden="true" className="w-16 h-16 mx-auto text-pink-500 mb-4" />
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-2">
               {percentage >= 80 ? 'Eagle Eye!' : percentage >= 60 ? 'Good Instincts!' : 'AI Is Tricky!'}
             </h1>
             <p className="text-5xl font-bold text-pink-600 dark:text-pink-400 mb-4">
@@ -113,7 +113,7 @@ export default function RealOrFakeLab() {
               </ul>
             </div>
             <div className="flex gap-4 justify-center">
-              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream rounded-xl">
+              <button onClick={handleRestart} className="flex items-center gap-2 px-6 py-3 bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream rounded-xl">
                 <RotateCcw aria-hidden="true" className="w-5 h-5" /> Play Again
               </button>
               <Link to="/learn/labs" className="flex items-center gap-2 px-6 py-3 bg-pink-600 text-white rounded-xl hover:bg-pink-700">
@@ -127,13 +127,13 @@ export default function RealOrFakeLab() {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark py-8 px-4">
+    <div className="min-h-screen bg-brand-cream dark:bg-brand-dark py-8 px-4">
       <div className="max-w-2xl mx-auto">
-        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-pink-600 hover:underline mb-6">
+        <Link to="/learn/labs" className="inline-flex items-center gap-2 text-brand-dark/70 dark:text-brand-cream/80 hover:text-pink-600 hover:underline mb-6">
           <ArrowLeft aria-hidden="true" className="w-4 h-4" /> Back to Labs
         </Link>
 
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg overflow-hidden">
           <div className="bg-gradient-to-r from-pink-500 to-rose-500 px-6 py-4">
             <div className="flex items-center justify-between text-white">
               <h1 className="text-xl font-bold">Real or Fake?</h1>
@@ -143,15 +143,15 @@ export default function RealOrFakeLab() {
 
           <div className="p-6">
             {/* Image Placeholder */}
-            <div className="aspect-video bg-lsc-cream dark:bg-lsc-brown rounded-xl mb-6 flex flex-col items-center justify-center">
-              <ImageOff aria-hidden="true" className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70 mb-3" />
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center px-4 mb-2">
+            <div className="aspect-video bg-brand-cream dark:bg-brand-surface rounded-xl mb-6 flex flex-col items-center justify-center">
+              <ImageOff aria-hidden="true" className="w-12 h-12 text-brand-dark/70 dark:text-brand-cream/70 mb-3" />
+              <p className="text-brand-dark/70 dark:text-brand-cream/80 text-center px-4 mb-2">
                 {round.description}
               </p>
               <p className="text-2xl">{round.imageHint}</p>
             </div>
 
-            <p className="text-center text-lsc-dark dark:text-lsc-cream font-medium mb-4">
+            <p className="text-center text-brand-dark dark:text-brand-cream font-medium mb-4">
               Is this image real or AI-generated?
             </p>
 
@@ -191,7 +191,7 @@ export default function RealOrFakeLab() {
                 )}>
                   {round.isAI ? <><Bot className="w-5 h-5" aria-hidden="true" /> AI Generated!</> : <><Camera className="w-5 h-5" aria-hidden="true" /> Real Photo!</>}
                 </p>
-                <p className="text-lsc-dark dark:text-lsc-cream/80">{round.tell}</p>
+                <p className="text-brand-dark dark:text-brand-cream/80">{round.tell}</p>
               </div>
             )}
 
@@ -202,7 +202,7 @@ export default function RealOrFakeLab() {
                   disabled={!guess}
                   className={clsx(
                     'px-8 py-3 rounded-xl font-medium',
-                    guess ? 'bg-pink-600 text-white hover:bg-pink-700' : 'bg-lsc-cream text-lsc-dark/70 dark:text-lsc-cream/70 cursor-not-allowed'
+                    guess ? 'bg-pink-600 text-white hover:bg-pink-700' : 'bg-brand-cream text-brand-dark/70 dark:text-brand-cream/70 cursor-not-allowed'
                   )}
                 >
                   Reveal Answer

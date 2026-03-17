@@ -65,7 +65,7 @@ export default function NavigationProgress(): React.ReactElement | null {
     >
       <div
         className={clsx(
-          'h-full bg-lsc-orange transition-all duration-200 ease-out',
+          'h-full bg-brand-accent transition-all duration-200 ease-out',
           progress === 100 && 'opacity-0'
         )}
         style={{ width: `${progress}%` }}

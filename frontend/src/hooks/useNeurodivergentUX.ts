@@ -205,12 +205,12 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
 
       // Interaction helpers
       getButtonClass: (variant: 'primary' | 'secondary' | 'danger') => {
-        const base = 'px-4 py-2 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2'
+        const base = 'px-4 py-2 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2'
         const motion = reduceMotion ? '' : 'transition-all duration-200 hover:shadow-lg active:scale-95'
 
         const variants = {
-          primary: 'bg-lsc-orange text-white hover:bg-lsc-orange/90',
-          secondary: 'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80',
+          primary: 'bg-brand-accent text-white hover:bg-brand-accent/90',
+          secondary: 'bg-brand-cream dark:bg-brand-surface text-brand-dark dark:text-brand-cream hover:bg-brand-border dark:hover:bg-brand-surface/80',
           danger: 'bg-red-600 text-white hover:bg-red-700'
         }
 
@@ -218,18 +218,18 @@ export function useNeurodivergentUX(): NeurodivergentUXHelpers {
       },
 
       getCardClass: (elevated = false) => {
-        const base = 'bg-lsc-white dark:bg-earth-800 rounded-xl'
+        const base = 'bg-brand-white dark:bg-earth-800 rounded-xl'
         const shadow = elevated ? 'shadow-md' : 'shadow-sm'
         const motion = reduceMotion ? '' : 'hover:shadow-lg transition-shadow duration-200'
-        const border = simplifiedView ? 'border-2 border-lsc-border dark:border-earth-700' : ''
+        const border = simplifiedView ? 'border-2 border-brand-border dark:border-earth-700' : ''
 
         return `${base} ${shadow} ${motion} ${border}`
       },
 
       getInputClass: () => {
-        const base = 'px-4 py-2 rounded-xl border bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream'
-        const focus = 'focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
-        const border = simplifiedView ? 'border-2 border-lsc-border dark:border-earth-700' : 'border border-lsc-border dark:border-earth-700'
+        const base = 'px-4 py-2 rounded-xl border bg-brand-white dark:bg-earth-800 text-brand-dark dark:text-brand-cream'
+        const focus = 'focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent'
+        const border = simplifiedView ? 'border-2 border-brand-border dark:border-earth-700' : 'border border-brand-border dark:border-earth-700'
 
         return `${base} ${focus} ${border}`
       },

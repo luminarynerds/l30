@@ -100,13 +100,13 @@ export default function AdminAboutUsPage() {
   }
 
   if (!user || !["STAFF", "ADMIN", "SUPER_ADMIN"].includes(user.role)) {
-    return <div className="p-8 text-lsc-dark/70 dark:text-lsc-cream/70">This page is available to authorized staff. If you need access, please contact your administrator.</div>
+    return <div className="p-8 text-brand-dark/70 dark:text-brand-cream/70">This page is available to authorized staff. If you need access, please contact your administrator.</div>
   }
 
   return (
     <div className="max-w-2xl mx-auto p-8">
-      <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Manage About Us</h1>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8">{t('admin.adminAboutUs.updateCookiesErnieSightingsAnd')}</p>
+      <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream mb-2">Manage About Us</h1>
+      <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-8">{t('admin.adminAboutUs.updateCookiesErnieSightingsAnd')}</p>
 
       {/* Tabs */}
       <div className="flex gap-4 mb-8 border-b border-earth-200 dark:border-earth-700">
@@ -114,8 +114,8 @@ export default function AdminAboutUsPage() {
           onClick={() => setActiveTab("cookie")}
           className={`pb-4 px-4 font-semibold flex items-center gap-2 border-b-2 transition-colors ${
             activeTab === "cookie"
-              ? "text-lsc-orange border-lsc-orange"
-              : "text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent"
+              ? "text-brand-accent border-brand-accent"
+              : "text-brand-dark/70 dark:text-brand-cream/70 border-transparent"
           }`}
         >
           <Cookie className="w-5 h-5" />
@@ -125,8 +125,8 @@ export default function AdminAboutUsPage() {
           onClick={() => setActiveTab("ernie")}
           className={`pb-4 px-4 font-semibold flex items-center gap-2 border-b-2 transition-colors ${
             activeTab === "ernie"
-              ? "text-lsc-orange border-lsc-orange"
-              : "text-lsc-dark/70 dark:text-lsc-cream/70 border-transparent"
+              ? "text-brand-accent border-brand-accent"
+              : "text-brand-dark/70 dark:text-brand-cream/70 border-transparent"
           }`}
         >
           <Cat className="w-5 h-5" />
@@ -136,11 +136,11 @@ export default function AdminAboutUsPage() {
 
       {/* Cookie Form */}
       {activeTab === "cookie" && (
-        <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">{t('admin.adminAboutUs.setCookieOfTheWeek')}</h2>
+        <div className="bg-brand-cream dark:bg-brand-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-4">{t('admin.adminAboutUs.setCookieOfTheWeek')}</h2>
           <form onSubmit={handleSetCookie} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Cookie Flavor *
               </label>
               <input
@@ -148,11 +148,11 @@ export default function AdminAboutUsPage() {
                 value={cookieForm.flavor}
                 onChange={(e) => setCookieForm({ ...cookieForm, flavor: e.target.value })}
                 placeholder="e.g., Double Chocolate Chip"
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Description
               </label>
               <textarea
@@ -160,11 +160,11 @@ export default function AdminAboutUsPage() {
                 onChange={(e) => setCookieForm({ ...cookieForm, description: e.target.value })}
                 placeholder="Describe the cookie..."
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Recipe URL
               </label>
               <input
@@ -172,7 +172,7 @@ export default function AdminAboutUsPage() {
                 value={cookieForm.recipe_url}
                 onChange={(e) => setCookieForm({ ...cookieForm, recipe_url: e.target.value })}
                 placeholder="https://..."
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
               />
             </div>
             <div className="flex items-center gap-3">
@@ -183,14 +183,14 @@ export default function AdminAboutUsPage() {
                 onChange={(e) => setCookieForm({ ...cookieForm, is_classic_recipe: e.target.checked })}
                 className="w-4 h-4 rounded"
               />
-              <label htmlFor="classic" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+              <label htmlFor="classic" className="text-sm font-medium text-brand-dark dark:text-brand-cream">
                 Classic Recipe
               </label>
             </div>
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-lsc-orange hover:bg-lsc-orange800 text-white font-semibold py-2 rounded-lg transition-colors disabled:opacity-50"
+              className="w-full bg-brand-accent hover:bg-brand-accent800 text-white font-semibold py-2 rounded-lg transition-colors disabled:opacity-50"
             >
               {isLoading ? "Updating..." : "Set Cookie"}
             </button>
@@ -200,11 +200,11 @@ export default function AdminAboutUsPage() {
 
       {/* Ernie Form */}
       {activeTab === "ernie" && (
-        <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
-          <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Report Ernie Sighting</h2>
+        <div className="bg-brand-cream dark:bg-brand-dark/20 rounded-xl p-6 border border-earth-200 dark:border-earth-700">
+          <h2 className="text-xl font-semibold text-brand-dark dark:text-brand-cream mb-4">Report Ernie Sighting</h2>
           <form onSubmit={handleReportErnie} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 Location *
               </label>
               <input
@@ -212,11 +212,11 @@ export default function AdminAboutUsPage() {
                 value={ernieForm.location}
                 onChange={(e) => setErnieForm({ ...ernieForm, location: e.target.value })}
                 placeholder="e.g., Main Branch - Children's Area"
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+              <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream mb-2">
                 What was Ernie doing? *
               </label>
               <textarea
@@ -224,13 +224,13 @@ export default function AdminAboutUsPage() {
                 onChange={(e) => setErnieForm({ ...ernieForm, activity: e.target.value })}
                 placeholder="Describe the activity..."
                 rows={3}
-                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+                className="w-full px-4 py-2 rounded-lg border border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-900 text-brand-dark dark:text-brand-cream"
               />
             </div>
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-lsc-orange hover:bg-lsc-orange800 text-white font-semibold py-2 rounded-lg transition-colors disabled:opacity-50"
+              className="w-full bg-brand-accent hover:bg-brand-accent800 text-white font-semibold py-2 rounded-lg transition-colors disabled:opacity-50"
             >
               {isLoading ? "Reporting..." : "Report Sighting"}
             </button>

@@ -25,27 +25,27 @@ export default function DraftRestorationDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-lg border border-lsc-border dark:border-earth-700">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full shadow-lg border border-brand-border dark:border-earth-700">
         <div className="flex items-start gap-3 mb-4">
           <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
             <RefreshCw className="w-5 h-5 text-amber-600 dark:text-amber-400" />
           </div>
           <div>
-            <h3 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+            <h3 className="font-serif font-bold text-lg text-brand-dark dark:text-brand-cream">
               {t('indieBookForm.restoreYourDraft')}
             </h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-1">
               {t('indieBookForm.unsavedDraftFound', { date: formattedDate })}
             </p>
           </div>
         </div>
 
-        <div className="bg-lsc-cream/50 dark:bg-earth-700/50 rounded-lg p-3 mb-4">
-          <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+        <div className="bg-brand-cream/50 dark:bg-earth-700/50 rounded-lg p-3 mb-4">
+          <p className="text-sm font-medium text-brand-dark dark:text-brand-cream truncate">
             {draft.title || t('indieBookForm.untitled')}
           </p>
           {draft.description && (
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1 line-clamp-2">
+            <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-1 line-clamp-2">
               {draft.description}
             </p>
           )}
@@ -54,13 +54,13 @@ export default function DraftRestorationDialog({
         <div className="flex gap-3">
           <button
             onClick={onDiscard}
-            className="flex-1 px-4 py-2 text-sm border border-lsc-border dark:border-earth-500 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors"
+            className="flex-1 px-4 py-2 text-sm border border-brand-border dark:border-earth-500 text-brand-dark dark:text-brand-cream rounded-lg hover:bg-brand-cream dark:hover:bg-earth-700 transition-colors"
           >
             {t('indieBookForm.discard')}
           </button>
           <button
             onClick={onRestore}
-            className="flex-1 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+            className="flex-1 px-4 py-2 text-sm bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors"
           >
             {t('indieBookForm.restoreDraft')}
           </button>

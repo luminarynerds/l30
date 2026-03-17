@@ -63,7 +63,7 @@ export default function BoardMemberGallery({ members }: BoardMemberGalleryProps)
   if (groups.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">
           Board member information will be available soon.
         </p>
       </div>
@@ -78,7 +78,7 @@ export default function BoardMemberGallery({ members }: BoardMemberGalleryProps)
           {groups.length > 1 && (
             <h2
               id={`group-${label.replace(/\+/g, '-').toLowerCase()}`}
-              className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4 pb-2 border-b border-earth-200 dark:border-earth-700"
+              className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-4 pb-2 border-b border-earth-200 dark:border-earth-700"
             >
               {label}
             </h2>

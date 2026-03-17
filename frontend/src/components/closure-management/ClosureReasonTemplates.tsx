@@ -108,7 +108,7 @@ export const ClosureReasonTemplates: React.FC<
               onClick={() => handleSelectTemplate(template)}
               className={`text-left p-4 rounded-lg border-2 transition ${
                 selectedId === template.id
-                  ? 'border-lsc-orange bg-earth-50 dark:bg-earth-800/20'
+                  ? 'border-brand-accent bg-earth-50 dark:bg-earth-800/20'
                   : 'border-earth-200 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-earth-300 dark:hover:border-earth-600'
               }`}
             >
@@ -116,7 +116,7 @@ export const ClosureReasonTemplates: React.FC<
                 <div
                   className={`p-2 rounded ${
                     selectedId === template.id
-                      ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light'
+                      ? 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light'
                       : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                   }`}
                 >
@@ -138,7 +138,7 @@ export const ClosureReasonTemplates: React.FC<
                 </div>
 
                 {selectedId === template.id && (
-                  <CheckCircle className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-1" />
+                  <CheckCircle className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-1" />
                 )}
               </div>
             </button>
@@ -171,7 +171,7 @@ export const ClosureReasonTemplates: React.FC<
                 onChange={(e) => setCustomReason(e.target.value)}
                 placeholder={t('components.closureManagement.closureReasonTemplates.enterYourCustomClosureReason')}
                 maxLength={255}
-                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-lsc-orange dark:focus:ring-lsc-orange-light dark:bg-earth-800 dark:text-white"
+                className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded focus:outline-none focus:ring-2 focus:ring-brand-accent dark:focus:ring-brand-accent-light dark:bg-earth-800 dark:text-white"
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                 {customReason.length}/255 characters
@@ -182,7 +182,7 @@ export const ClosureReasonTemplates: React.FC<
               <button
                 onClick={handleCustomReason}
                 disabled={!customReason.trim()}
-                className="flex-1 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded font-medium transition disabled:opacity-50"
+                className="flex-1 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded font-medium transition disabled:opacity-50"
               >
                 Use Custom Reason
               </button>
@@ -203,7 +203,7 @@ export const ClosureReasonTemplates: React.FC<
       {/* Reference Guide */}
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
         <h4 className="font-medium text-earth-900 dark:text-earth-200 mb-2">Reason Selection Tips</h4>
-        <ul className="text-sm text-earth-800 dark:text-lsc-orange-light space-y-1 list-disc list-inside">
+        <ul className="text-sm text-earth-800 dark:text-brand-accent-light space-y-1 list-disc list-inside">
           <li>{t('components.closureManagement.closureReasonTemplates.beConciseButDescriptive')}</li>
           <li>{t('components.closureManagement.closureReasonTemplates.useClearLanguagePatronsWill')}</li>
           <li>{t('components.closureManagement.closureReasonTemplates.includeTimeframeIfKnown')}</li>

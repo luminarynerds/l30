@@ -62,7 +62,7 @@ export interface SyncResult {
 
 // ==================== Constants ====================
 
-const DB_NAME = 'lsc-offline-checkout'
+const DB_NAME = 'l30-offline-checkout'
 const DB_VERSION = 1
 const STORE_NAME = 'operations'
 const MAX_RETRIES = 5

@@ -31,7 +31,7 @@ const SEVERITY_ICON: Record<AlertSeverity, string> = {
 const SEVERITY_ICON_STYLES: Record<AlertSeverity, string> = {
   error: 'bg-red-200 text-red-700',
   warning: 'bg-amber-200 text-amber-700',
-  info: 'bg-earth-200 text-lsc-orange',
+  info: 'bg-earth-200 text-brand-accent',
 }
 
 export function NotificationPanel() {

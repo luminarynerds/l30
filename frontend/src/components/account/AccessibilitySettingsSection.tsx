@@ -47,7 +47,7 @@ interface SettingToggleProps {
 function SettingToggle({ label, description, checked, onChange, icon, disabled }: SettingToggleProps) {
   const { t } = useTranslation()
   return (
-    <label className="flex items-start gap-4 p-4 rounded-xl bg-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-orange/30 transition-colors cursor-pointer group">
+    <label className="flex items-start gap-4 p-4 rounded-xl bg-white dark:bg-brand-surface border-2 border-transparent hover:border-brand-accent/30 transition-colors cursor-pointer group">
       <div className="flex-shrink-0 mt-0.5">
         <div
           role="switch"
@@ -61,7 +61,7 @@ function SettingToggle({ label, description, checked, onChange, icon, disabled }
           }}
           onClick={() => !disabled && onChange(!checked)}
           className={`
-            relative w-12 h-7 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+            relative w-12 h-7 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
             ${checked ? 'bg-green-500' : 'bg-earth-300 dark:bg-earth-600'}
             ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
           `}
@@ -76,10 +76,10 @@ function SettingToggle({ label, description, checked, onChange, icon, disabled }
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          {icon && <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{icon}</span>}
-          <span className="font-medium text-lsc-dark dark:text-lsc-cream">{label}</span>
+          {icon && <span className="text-brand-dark/70 dark:text-brand-cream/70">{icon}</span>}
+          <span className="font-medium text-brand-dark dark:text-brand-cream">{label}</span>
         </div>
-        <p className="mt-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed">
+        <p className="mt-1 text-sm text-brand-dark/70 dark:text-brand-cream/70 leading-relaxed">
           {description}
         </p>
       </div>
@@ -110,14 +110,14 @@ function CollapsibleSection({ title, description, icon, children, defaultOpen = 
         className="w-full flex items-center gap-4 p-4 bg-cream dark:bg-earth-800 hover:bg-sage/10 dark:hover:bg-earth-700 transition-colors text-left"
         aria-expanded={isOpen}
       >
-        <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-lsc-orange/10 flex items-center justify-center text-lsc-orange">
+        <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-brand-accent/10 flex items-center justify-center text-brand-accent">
           {icon}
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{description}</p>
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream">{title}</h3>
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{description}</p>
         </div>
-        <div className="flex-shrink-0 text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="flex-shrink-0 text-brand-dark/70 dark:text-brand-cream/70">
           {isOpen ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
         </div>
       </button>
@@ -139,9 +139,9 @@ const presetIcons: Record<string, React.ReactNode> = {
 }
 
 const FORMAT_OPTIONS = ['Book', 'Audiobook', 'DVD', 'Game', 'Ebook'] as const
-const FORMATS_KEY = 'lsc-reading-preferred-formats'
-const VIEW_MODE_KEY = 'lsc-catalog-view-mode'
-const CONTENT_NOTES_KEY = 'lsc-show-content-notes'
+const FORMATS_KEY = 'l30-reading-preferred-formats'
+const VIEW_MODE_KEY = 'l30-catalog-view-mode'
+const CONTENT_NOTES_KEY = 'l30-show-content-notes'
 
 function ReadingPreferencesSection() {
   const [preferredFormats, setPreferredFormats] = useState<string[]>(() => {
@@ -189,12 +189,12 @@ function ReadingPreferencesSection() {
       icon={<BookOpen className="w-5 h-5" />}
     >
       {/* Preferred Formats */}
-      <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+      <div className="p-4 rounded-xl bg-white dark:bg-brand-surface">
         <div className="flex items-center gap-2 mb-3">
-          <BookOpen className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Preferred Formats</span>
+          <BookOpen className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+          <span className="font-medium text-brand-dark dark:text-brand-cream">Preferred Formats</span>
         </div>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
           Select the formats you are most interested in. These can be used to filter your catalog results.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -205,8 +205,8 @@ function ReadingPreferencesSection() {
               className={`
                 px-4 py-2 rounded-xl font-medium transition-colors
                 ${preferredFormats.includes(format)
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-cream dark:bg-brand-dark text-brand-dark dark:text-brand-cream hover:bg-sage/20'
                 }
               `}
               aria-pressed={preferredFormats.includes(format)}
@@ -218,12 +218,12 @@ function ReadingPreferencesSection() {
       </div>
 
       {/* Default Catalog View */}
-      <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+      <div className="p-4 rounded-xl bg-white dark:bg-brand-surface">
         <div className="flex items-center gap-2 mb-3">
-          <Eye className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-          <span className="font-medium text-lsc-dark dark:text-lsc-cream">Default Catalog View</span>
+          <Eye className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+          <span className="font-medium text-brand-dark dark:text-brand-cream">Default Catalog View</span>
         </div>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
           Choose how catalog items are displayed by default.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -234,8 +234,8 @@ function ReadingPreferencesSection() {
               className={`
                 flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors
                 ${defaultView === mode
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-cream dark:bg-brand-dark text-brand-dark dark:text-brand-cream hover:bg-sage/20'
                 }
               `}
               aria-pressed={defaultView === mode}
@@ -301,8 +301,8 @@ export const AccessibilitySettingsSection: React.FC = () => {
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-12 gap-4">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">Loading your settings...</p>
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
+        <p className="text-brand-dark/70 dark:text-brand-cream/70">Loading your settings...</p>
       </div>
     )
   }
@@ -311,21 +311,21 @@ export const AccessibilitySettingsSection: React.FC = () => {
     <div className="space-y-8">
       {/* Header with clear purpose */}
       <div>
-        <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h2 className="text-2xl font-bold text-brand-dark dark:text-brand-cream mb-2">
           Accessibility Settings
         </h2>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 leading-relaxed">
           Make this page work better for you. These settings help with reading, focus, and comfort.
           All changes save automatically.
         </p>
       </div>
 
       {/* Quick Presets - Easy one-click setup */}
-      <div className="bg-gradient-to-r from-lsc-orange/5 to-sage/5 dark:from-lsc-orange/10 dark:to-sage/10 rounded-xl p-6">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+      <div className="bg-gradient-to-r from-brand-accent/5 to-sage/5 dark:from-brand-accent/10 dark:to-sage/10 rounded-xl p-6">
+        <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-2">
           Quick Setup
         </h3>
-        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           Choose a preset that matches how you like to browse. You can adjust individual settings after.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -336,8 +336,8 @@ export const AccessibilitySettingsSection: React.FC = () => {
               className={`
                 flex items-start gap-3 p-4 rounded-xl border-2 transition-all text-left
                 ${currentPreset === preset.id
-                  ? 'border-lsc-orange bg-lsc-orange/10 dark:bg-lsc-orange/20'
-                  : 'border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-lsc-orange/50'
+                  ? 'border-brand-accent bg-brand-accent/10 dark:bg-brand-accent/20'
+                  : 'border-sage/20 dark:border-earth-700 bg-white dark:bg-earth-800 hover:border-brand-accent/50'
                 }
               `}
               aria-pressed={currentPreset === preset.id}
@@ -345,22 +345,22 @@ export const AccessibilitySettingsSection: React.FC = () => {
               <div className={`
                 flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center
                 ${currentPreset === preset.id
-                  ? 'bg-lsc-orange text-white'
-                  : 'bg-cream dark:bg-lsc-dark text-lsc-dark/70 dark:text-lsc-cream/70'
+                  ? 'bg-brand-accent text-white'
+                  : 'bg-cream dark:bg-brand-dark text-brand-dark/70 dark:text-brand-cream/70'
                 }
               `}>
                 {presetIcons[preset.id]}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+                  <span className="font-medium text-brand-dark dark:text-brand-cream">
                     {preset.name}
                   </span>
                   {currentPreset === preset.id && (
-                    <Check className="w-4 h-4 text-lsc-orange" aria-label="Currently active" />
+                    <Check className="w-4 h-4 text-brand-accent" aria-label="Currently active" />
                   )}
                 </div>
-                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+                <p className="text-xs text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
                   {preset.description}
                 </p>
               </div>
@@ -394,12 +394,12 @@ export const AccessibilitySettingsSection: React.FC = () => {
           disabled={saving}
         />
 
-        <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+        <div className="p-4 rounded-xl bg-white dark:bg-brand-surface">
           <div className="flex items-center gap-2 mb-3">
-            <Type className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-            <span className="font-medium text-lsc-dark dark:text-lsc-cream">Text Size</span>
+            <Type className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+            <span className="font-medium text-brand-dark dark:text-brand-cream">Text Size</span>
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
             Choose a text size that is comfortable for you to read.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -411,8 +411,8 @@ export const AccessibilitySettingsSection: React.FC = () => {
                 className={`
                   flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors whitespace-nowrap
                   ${preferences.font_size === size
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-cream dark:bg-brand-dark text-brand-dark dark:text-brand-cream hover:bg-sage/20'
                   }
                   ${saving ? 'opacity-50 cursor-not-allowed' : ''}
                 `}
@@ -426,12 +426,12 @@ export const AccessibilitySettingsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+        <div className="p-4 rounded-xl bg-white dark:bg-brand-surface">
           <div className="flex items-center gap-2 mb-3">
-            <Type className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-            <span className="font-medium text-lsc-dark dark:text-lsc-cream">Line Spacing</span>
+            <Type className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+            <span className="font-medium text-brand-dark dark:text-brand-cream">Line Spacing</span>
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
             More space between lines can make reading easier and reduce visual crowding.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -442,8 +442,8 @@ export const AccessibilitySettingsSection: React.FC = () => {
                 className={`
                   flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors whitespace-nowrap
                   ${settings.lineSpacing === spacing
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-cream dark:bg-brand-dark text-brand-dark dark:text-brand-cream hover:bg-sage/20'
                   }
                 `}
                 aria-pressed={settings.lineSpacing === spacing}
@@ -454,12 +454,12 @@ export const AccessibilitySettingsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white dark:bg-lsc-brown">
+        <div className="p-4 rounded-xl bg-white dark:bg-brand-surface">
           <div className="flex items-center gap-2 mb-3">
-            <Type className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
-            <span className="font-medium text-lsc-dark dark:text-lsc-cream">Letter Spacing</span>
+            <Type className="w-4 h-4 text-brand-dark/70 dark:text-brand-cream/70" />
+            <span className="font-medium text-brand-dark dark:text-brand-cream">Letter Spacing</span>
           </div>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-3">
             Add extra space between letters to make words easier to distinguish.
           </p>
           <div className="flex flex-wrap gap-2">
@@ -470,8 +470,8 @@ export const AccessibilitySettingsSection: React.FC = () => {
                 className={`
                   flex-1 min-w-[80px] py-3 px-4 rounded-xl font-medium transition-colors whitespace-nowrap
                   ${settings.letterSpacing === spacing
-                    ? 'bg-lsc-orange text-white'
-                    : 'bg-cream dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream hover:bg-sage/20'
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-cream dark:bg-brand-dark text-brand-dark dark:text-brand-cream hover:bg-sage/20'
                   }
                 `}
                 aria-pressed={settings.letterSpacing === spacing}
@@ -663,8 +663,8 @@ export const AccessibilitySettingsSection: React.FC = () => {
       <div className="pt-6 border-t border-sage/20 dark:border-earth-700">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h3 className="font-medium text-lsc-dark dark:text-lsc-cream">Reset All Settings</h3>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <h3 className="font-medium text-brand-dark dark:text-brand-cream">Reset All Settings</h3>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               Go back to the default settings. This cannot be undone.
             </p>
           </div>
@@ -680,7 +680,7 @@ export const AccessibilitySettingsSection: React.FC = () => {
 
       {/* Saving indicator */}
       {saving && (
-        <div className="fixed bottom-4 right-4 flex items-center gap-2 px-4 py-2 bg-lsc-dark text-white rounded-xl shadow-lg">
+        <div className="fixed bottom-4 right-4 flex items-center gap-2 px-4 py-2 bg-brand-dark text-white rounded-xl shadow-lg">
           <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
           <span className="text-sm">Saving...</span>
         </div>

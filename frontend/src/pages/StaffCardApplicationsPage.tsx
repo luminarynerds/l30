@@ -18,7 +18,7 @@ function StatusBadge({ status }: { status: CardApplicationStatus }) {
   const { t } = useTranslation()
   const styles = {
     pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    under_review: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
     approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
     denied: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
   }
@@ -39,14 +39,14 @@ function StatusBadge({ status }: { status: CardApplicationStatus }) {
 
 function StatCard({ title, value, icon: Icon, color }: { title: string; value: number; icon: React.ElementType; color: string }) {
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
       <div className="flex items-center gap-3">
         <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}>
           <Icon className="w-5 h-5 text-white" />
         </div>
         <div>
-          <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{value}</p>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{title}</p>
+          <p className="text-2xl font-bold text-brand-dark dark:text-brand-cream">{value}</p>
+          <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">{title}</p>
         </div>
       </div>
     </div>
@@ -163,21 +163,21 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-lsc-cream dark:bg-earth-800/30 flex items-center justify-center">
-            <CreditCard className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+          <div className="w-12 h-12 rounded-xl bg-brand-cream dark:bg-earth-800/30 flex items-center justify-center">
+            <CreditCard className="w-6 h-6 text-brand-accent dark:text-brand-accent-light" />
           </div>
           <div>
-            <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream">
               Card Applications
             </h1>
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
               Review and process library card applications
             </p>
           </div>
         </div>
         <button
           onClick={() => { fetchApplications(); fetchStats() }}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-cream dark:bg-earth-700 hover:bg-lsc-cream/80 dark:hover:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-brand-cream dark:bg-earth-700 hover:bg-brand-cream/80 dark:hover:bg-earth-600 text-brand-dark dark:text-brand-cream rounded-lg transition-colors"
         >
           <RefreshCw className="w-4 h-4" />
           Refresh
@@ -195,36 +195,36 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       )}
 
       {/* Filters */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-4 shadow-sm">
         <div className="flex flex-col md:flex-row gap-4">
           <form onSubmit={handleSearch} className="flex-1 flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/70" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-brand-dark/40 dark:text-brand-cream/70" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('staffCardApplications.searchByNameOrEmail')}
                 aria-label={t('staffCardApplications.searchByNameOrEmail2')}
-                className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                className="w-full pl-10 pr-4 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg transition-colors"
+              className="px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg transition-colors"
             >
               Search
             </button>
           </form>
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-lsc-dark/60 dark:text-lsc-cream/70" />
+            <Filter className="w-4 h-4 text-brand-dark/60 dark:text-brand-cream/70" />
             <select
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value as CardApplicationStatus | '')
                 setOffset(0)
               }}
-              className="px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+              className="px-3 py-2 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream focus:ring-2 focus:ring-brand-accent focus:border-transparent"
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
@@ -245,51 +245,51 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       )}
 
       {/* Applications Table */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="p-8 text-center">
-            <div className="w-8 h-8 border-2 border-lsc-orange border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/70">Loading applications...</p>
+            <div className="w-8 h-8 border-2 border-brand-accent border-t-transparent rounded-full motion-safe:animate-spin mx-auto mb-4" />
+            <p className="text-brand-dark/60 dark:text-brand-cream/70">Loading applications...</p>
           </div>
         ) : applications.length === 0 ? (
           <div className="p-8 text-center">
-            <FileText className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-4" />
-            <p className="text-lsc-dark/60 dark:text-lsc-cream/70">No applications found</p>
+            <FileText className="w-12 h-12 text-brand-dark/20 dark:text-brand-cream/20 mx-auto mb-4" />
+            <p className="text-brand-dark/60 dark:text-brand-cream/70">No applications found</p>
           </div>
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-lsc-cream dark:bg-lsc-brown">
+                <thead className="bg-brand-cream dark:bg-brand-surface">
                   <tr>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                       Applicant
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                       Email
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                       Submitted
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                       Status
                     </th>
-                    <th className="px-4 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wider">
+                    <th className="px-4 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                <tbody className="divide-y divide-brand-border dark:divide-earth-700">
                   {applications.map((app) => (
-                    <tr key={app.id} className="hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/50">
+                    <tr key={app.id} className="hover:bg-brand-cream/50 dark:hover:bg-brand-surface/50">
                       <td className="px-4 py-4 whitespace-nowrap">
-                        <div className="font-medium text-lsc-dark dark:text-lsc-cream">{app.full_name}</div>
-                        <div className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">{app.city}, {app.state}</div>
+                        <div className="font-medium text-brand-dark dark:text-brand-cream">{app.full_name}</div>
+                        <div className="text-sm text-brand-dark/60 dark:text-brand-cream/70">{app.city}, {app.state}</div>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-sm text-lsc-dark dark:text-lsc-cream">
+                      <td className="px-4 py-4 whitespace-nowrap text-sm text-brand-dark dark:text-brand-cream">
                         {app.email}
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                      <td className="px-4 py-4 whitespace-nowrap text-sm text-brand-dark/60 dark:text-brand-cream/70">
                         {new Date(app.submitted_at).toLocaleDateString()}
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap">
@@ -298,7 +298,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                       <td className="px-4 py-4 whitespace-nowrap">
                         <button
                           onClick={() => openReviewModal(app.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-lg transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-accent hover:bg-brand-accent/90 text-white text-sm rounded-lg transition-colors"
                         >
                           <Eye className="w-4 h-4" />
                           Review
@@ -312,22 +312,22 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
 
             {/* Pagination */}
             {total > limit && (
-              <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 flex items-center justify-between">
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="px-4 py-3 border-t border-brand-border dark:border-earth-700 flex items-center justify-between">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                   Showing {offset + 1} to {Math.min(offset + limit, total)} of {total} applications
                 </p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setOffset(Math.max(0, offset - limit))}
                     disabled={offset === 0}
-                    className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                    className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors"
                   >
                     Previous
                   </button>
                   <button
                     onClick={() => setOffset(offset + limit)}
                     disabled={offset + limit >= total}
-                    className="px-3 py-1.5 rounded-lg border border-lsc-border dark:border-earth-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-lsc-cream dark:hover:bg-lsc-brown transition-colors"
+                    className="px-3 py-1.5 rounded-lg border border-brand-border dark:border-earth-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed hover:bg-brand-cream dark:hover:bg-brand-surface transition-colors"
                   >
                     Next
                   </button>
@@ -341,15 +341,15 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
       {/* Review Modal */}
       {selectedApplication && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
-            <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+          <div className="bg-brand-white dark:bg-earth-800 rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-lg">
+            <div className="p-6 border-b border-brand-border dark:border-earth-700">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream">
                   Review Application #{selectedApplication.id}
                 </h2>
                 <button
                   onClick={() => setSelectedApplication(null)}
-                  className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+                  className="p-2 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
                 >
                   <XCircle className="w-5 h-5" />
                 </button>
@@ -360,20 +360,20 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
               {/* Applicant Info */}
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Full Name</h3>
-                  <p className="text-lsc-dark dark:text-lsc-cream font-medium">{selectedApplication.full_name}</p>
+                  <h3 className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-1">Full Name</h3>
+                  <p className="text-brand-dark dark:text-brand-cream font-medium">{selectedApplication.full_name}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Email</h3>
-                  <p className="text-lsc-dark dark:text-lsc-cream">{selectedApplication.email}</p>
+                  <h3 className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-1">Email</h3>
+                  <p className="text-brand-dark dark:text-brand-cream">{selectedApplication.email}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Phone</h3>
-                  <p className="text-lsc-dark dark:text-lsc-cream">{selectedApplication.phone || 'Not provided'}</p>
+                  <h3 className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-1">Phone</h3>
+                  <p className="text-brand-dark dark:text-brand-cream">{selectedApplication.phone || 'Not provided'}</p>
                 </div>
                 <div>
-                  <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Date of Birth</h3>
-                  <p className="text-lsc-dark dark:text-lsc-cream">
+                  <h3 className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-1">Date of Birth</h3>
+                  <p className="text-brand-dark dark:text-brand-cream">
                     {selectedApplication.date_of_birth
                       ? new Date(selectedApplication.date_of_birth).toLocaleDateString()
                       : 'Not provided'}
@@ -383,8 +383,8 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
 
               {/* Address */}
               <div>
-                <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Address</h3>
-                <p className="text-lsc-dark dark:text-lsc-cream">
+                <h3 className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-1">Address</h3>
+                <p className="text-brand-dark dark:text-brand-cream">
                   {selectedApplication.address_line1}
                   {selectedApplication.address_line2 && <>, {selectedApplication.address_line2}</>}
                   <br />
@@ -396,26 +396,26 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
               {selectedApplication.id_type && (
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">ID Type</h3>
-                    <p className="text-lsc-dark dark:text-lsc-cream capitalize">{selectedApplication.id_type.replace('_', ' ')}</p>
+                    <h3 className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-1">ID Type</h3>
+                    <p className="text-brand-dark dark:text-brand-cream capitalize">{selectedApplication.id_type.replace('_', ' ')}</p>
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">ID Last 4</h3>
-                    <p className="text-lsc-dark dark:text-lsc-cream font-mono">****{selectedApplication.id_number_last4}</p>
+                    <h3 className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-1">ID Last 4</h3>
+                    <p className="text-brand-dark dark:text-brand-cream font-mono">****{selectedApplication.id_number_last4}</p>
                   </div>
                 </div>
               )}
 
               {/* Current Status */}
-              <div className="p-4 bg-lsc-cream dark:bg-lsc-brown rounded-lg">
+              <div className="p-4 bg-brand-cream dark:bg-brand-surface rounded-lg">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Current Status</h3>
+                    <h3 className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-1">Current Status</h3>
                     <StatusBadge status={selectedApplication.status} />
                   </div>
                   <div className="text-right">
-                    <h3 className="text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/70 mb-1">Submitted</h3>
-                    <p className="text-sm text-lsc-dark dark:text-lsc-cream">
+                    <h3 className="text-sm font-medium text-brand-dark/60 dark:text-brand-cream/70 mb-1">Submitted</h3>
+                    <p className="text-sm text-brand-dark dark:text-brand-cream">
                       {new Date(selectedApplication.submitted_at).toLocaleString()}
                     </p>
                   </div>
@@ -433,27 +433,27 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
               {selectedApplication.status === 'pending' || selectedApplication.status === 'under_review' ? (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                       Review Notes (Optional)
                     </label>
                     <textarea
                       value={reviewNotes}
                       onChange={(e) => setReviewNotes(e.target.value)}
                       rows={3}
-                      className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                      className="w-full px-4 py-3 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
                       placeholder={t('staffCardApplications.addNotesAboutThisApplication')}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-2">
+                    <label className="block text-sm font-medium text-brand-dark dark:text-brand-cream/80 mb-2">
                       Denial Reason (Required if denying)
                     </label>
                     <textarea
                       value={denialReason}
                       onChange={(e) => setDenialReason(e.target.value)}
                       rows={2}
-                      className="w-full px-4 py-3 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent resize-none"
+                      className="w-full px-4 py-3 rounded-lg border border-brand-border dark:border-earth-700 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
                       placeholder={t('staffCardApplications.reasonForDenyingTheApplication')}
                     />
                   </div>
@@ -469,7 +469,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                       <button
                         onClick={() => handleReview('under_review')}
                         disabled={isReviewing}
-                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-earth-500 hover:bg-lsc-orange disabled:bg-earth-300 text-white rounded-lg transition-colors"
+                        className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-earth-500 hover:bg-brand-accent disabled:bg-earth-300 text-white rounded-lg transition-colors"
                       >
                         <Eye className="w-4 h-4" />
                         Mark Under Review
@@ -495,7 +495,7 @@ export default function StaffCardApplicationsPage(): React.ReactElement {
                 </div>
               ) : (
                 <div className="text-center py-4">
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
+                  <p className="text-brand-dark/60 dark:text-brand-cream/70">
                     This application has already been {selectedApplication.status}.
                   </p>
                 </div>

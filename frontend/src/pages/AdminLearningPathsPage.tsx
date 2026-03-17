@@ -46,10 +46,10 @@ export default function AdminLearningPathsPage() {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Manage Learning Paths</h1>
+        <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream">Manage Learning Paths</h1>
         <Link
           to="/staff/admin/learning-paths/new"
-          className="bg-lsc-orange text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-orange/90"
+          className="bg-brand-accent text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brand-accent/90"
         >
           <Plus className="w-5 h-5" />
           Create Path
@@ -58,33 +58,33 @@ export default function AdminLearningPathsPage() {
 
       {loading ? (
         <div className="text-center py-12">
-          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange" />
+          <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-brand-accent" />
         </div>
       ) : paths.length === 0 ? (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">{t('admin.adminLearningPaths.noLearningPathsYet')}</div>
+        <div className="text-center py-12 text-brand-dark/70 dark:text-brand-cream/70">{t('admin.adminLearningPaths.noLearningPathsYet')}</div>
       ) : (
-        <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg overflow-hidden border border-lsc-border dark:border-earth-700">
-          <table className="min-w-full divide-y divide-lsc-border dark:divide-earth-700">
-            <thead className="bg-lsc-cream dark:bg-earth-700">
+        <div className="bg-brand-white dark:bg-earth-800 shadow-md rounded-lg overflow-hidden border border-brand-border dark:border-earth-700">
+          <table className="min-w-full divide-y divide-brand-border dark:divide-earth-700">
+            <thead className="bg-brand-cream dark:bg-earth-700">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Title</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Status</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Public</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Courses</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase">Actions</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">Title</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">Public</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">Courses</th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70 uppercase">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-lsc-white dark:bg-earth-800 divide-y divide-lsc-border dark:divide-earth-700">
+            <tbody className="bg-brand-white dark:bg-earth-800 divide-y divide-brand-border dark:divide-earth-700">
               {paths.map((path: unknown) => (
-                <tr key={path.id} className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-lsc-dark dark:text-lsc-cream">{path.title}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{path.status}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{path.is_public ? "Yes" : "No"}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{path.total_courses || 0}</td>
+                <tr key={path.id} className="hover:bg-brand-cream/50 dark:hover:bg-earth-700/50">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-brand-dark dark:text-brand-cream">{path.title}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-brand-dark/70 dark:text-brand-cream/70 capitalize">{path.status}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-brand-dark/70 dark:text-brand-cream/70">{path.is_public ? "Yes" : "No"}</td>
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-brand-dark/70 dark:text-brand-cream/70">{path.total_courses || 0}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm">
                     <Link
                       to={`/admin/learning-paths/${path.id}/edit`}
-                      className="text-lsc-orange hover:text-lsc-orange/80 mr-4"
+                      className="text-brand-accent hover:text-brand-accent/80 mr-4"
                     >
                       <Edit className="w-5 h-5 inline" />
                     </Link>

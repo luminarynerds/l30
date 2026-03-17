@@ -56,7 +56,7 @@ export function ItemOverview({
       {/* Cover image placeholder */}
       {showImages !== false && (
         <div className="flex-shrink-0">
-          <div className="w-48 h-64 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center shadow-md">
+          <div className="w-48 h-64 bg-brand-cream dark:bg-brand-surface rounded-xl flex items-center justify-center shadow-md">
             {item.cover_url ? (
               <img
                 src={item.cover_url}
@@ -75,7 +75,7 @@ export function ItemOverview({
         {/* Title and badges */}
         <div className="mb-4">
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded-full font-medium flex items-center gap-1">
+            <span className="text-sm px-3 py-1 bg-brand-cream dark:bg-brand-dark text-brand-accent dark:text-earth-300 rounded-full font-medium flex items-center gap-1">
               {FORMAT_ICONS[item.item_type] ? (
                 <span className="scale-[0.3] -my-2 -mx-1">
                   {FORMAT_ICONS[item.item_type]?.icon}
@@ -95,19 +95,19 @@ export function ItemOverview({
               </span>
             )}
           </div>
-          <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h1 className="text-3xl font-serif font-bold text-brand-dark dark:text-brand-cream">
             {item.title}
           </h1>
           {item.author && (
-            <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
+            <p className="text-lg text-brand-dark/70 dark:text-brand-cream/80 mt-1">
               by {item.author}
             </p>
           )}
           {item.series_name && (
-            <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+            <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70 mt-2">
               <Link
                 to={`/catalog?q=${encodeURIComponent(item.series_name)}`}
-                className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
+                className="text-brand-accent dark:text-brand-accent-light hover:underline font-medium"
               >
                 {item.series_name}
               </Link>
@@ -117,7 +117,7 @@ export function ItemOverview({
         </div>
 
         {/* Quick info */}
-        <div className="flex flex-wrap gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <div className="flex flex-wrap gap-4 text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           {item.publication_year && (
             <div className="flex items-center gap-1">
               <Calendar aria-hidden="true" className="w-4 h-4" />
@@ -136,7 +136,7 @@ export function ItemOverview({
         {!simplifiedView && (readingTime || complexity) && (
           <div className="flex flex-wrap gap-3 mb-4">
             {readingTime && (
-              <span className="text-sm px-3 py-1.5 bg-earth-50 text-lsc-orange dark:text-lsc-orange-light dark:bg-earth-800/30 dark:text-lsc-orange-light rounded-lg flex items-center gap-2">
+              <span className="text-sm px-3 py-1.5 bg-earth-50 text-brand-accent dark:text-brand-accent-light dark:bg-earth-800/30 dark:text-brand-accent-light rounded-lg flex items-center gap-2">
                 <Clock className="w-4 h-4" aria-hidden="true" />
                 {readingTime}
               </span>
@@ -179,7 +179,7 @@ export function ItemOverview({
         {!simplifiedView && (
           <p
             id={statusDescriptionId}
-            className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4 p-3 bg-lsc-cream/50 dark:bg-lsc-dark/50 rounded-lg"
+            className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mb-4 p-3 bg-brand-cream/50 dark:bg-brand-dark/50 rounded-lg"
           >
             {statusConfig.description}
           </p>
@@ -188,11 +188,11 @@ export function ItemOverview({
         {/* Description */}
         {item.description && (
           <div className="mb-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-2">
-              <Eye className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2 flex items-center gap-2">
+              <Eye className="w-5 h-5 text-brand-accent" aria-hidden="true" />
               Description
             </h2>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80 leading-relaxed">
+            <p className="text-brand-dark/70 dark:text-brand-cream/80 leading-relaxed">
               {item.description}
             </p>
           </div>
@@ -201,7 +201,7 @@ export function ItemOverview({
         {/* Subjects/Genres */}
         {subjects.length > 0 && (
           <div className="mb-6">
-            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <h2 className="text-lg font-semibold text-brand-dark dark:text-brand-cream mb-2">
               Subjects
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -209,7 +209,7 @@ export function ItemOverview({
                 <Link
                   key={index}
                   to={`/catalog?q=${encodeURIComponent(subject)}`}
-                  className="text-sm px-3 py-1 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-dark transition-colors"
+                  className="text-sm px-3 py-1 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream/80 rounded-full hover:bg-brand-cream dark:hover:bg-brand-dark transition-colors"
                 >
                   {subject}
                 </Link>

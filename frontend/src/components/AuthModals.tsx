@@ -7,6 +7,7 @@ import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
 import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
 import ConfirmDialog from './ConfirmDialog'
+import { libraryConfig } from '../config/library'
 
 interface AuthModalsProps {
   isOpen: boolean
@@ -195,20 +196,20 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
         aria-modal="true"
         aria-labelledby="auth-modal-title"
       >
-        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
+        <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-lg max-w-md w-full max-h-[85vh] sm:max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-lsc-white dark:bg-earth-800 flex items-center justify-between p-4 sm:p-6 border-b border-lsc-border dark:border-earth-700 z-10">
-          <h2 id="auth-modal-title" className="text-xl sm:text-2xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
+        <div className="sticky top-0 bg-brand-white dark:bg-earth-800 flex items-center justify-between p-4 sm:p-6 border-b border-brand-border dark:border-earth-700 z-10">
+          <h2 id="auth-modal-title" className="text-xl sm:text-2xl font-serif font-semibold text-brand-dark dark:text-brand-cream">
             {success
-              ? (mode === 'login' ? 'Welcome Back!' : 'Welcome to Little Schitt Creek!')
+              ? (mode === 'login' ? 'Welcome Back!' : `Welcome to ${libraryConfig.city}!`)
               : (mode === 'login' ? 'Sign In' : 'Create Your Account')}
           </h2>
           <button
             onClick={handleClose}
-            className="p-2 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-lg transition-colors"
+            className="p-2 hover:bg-brand-cream dark:hover:bg-brand-surface rounded-lg transition-colors"
             aria-label="Close"
           >
-            <X className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/80" />
+            <X className="w-5 h-5 text-brand-dark/70 dark:text-brand-cream/80" />
           </button>
         </div>
 
@@ -218,24 +219,24 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
             <CheckCircle className="w-16 h-16 text-green-600 mx-auto mb-4" />
             {mode === 'register' && libraryCard && (
               <div className="space-y-3">
-                <p className="text-lg text-lsc-dark dark:text-lsc-cream">
+                <p className="text-lg text-brand-dark dark:text-brand-cream">
                   Your account has been created!
                 </p>
-                <div className="bg-lsc-cream dark:bg-lsc-dark/20 p-4 rounded-lg border-2 border-earth-500">
-                  <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-1">
+                <div className="bg-brand-cream dark:bg-brand-dark/20 p-4 rounded-lg border-2 border-earth-500">
+                  <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-1">
                     Your Library Card Number:
                   </p>
-                  <p className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light font-mono tracking-wider">
+                  <p className="text-2xl font-bold text-brand-accent dark:text-brand-accent-light font-mono tracking-wider">
                     {libraryCard}
                   </p>
                 </div>
-                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80">
                   You're now signed in. Start exploring!
                 </p>
               </div>
             )}
             {mode === 'login' && (
-              <p className="text-lg text-lsc-dark dark:text-lsc-cream">
+              <p className="text-lg text-brand-dark dark:text-brand-cream">
                 You're signed in!
               </p>
             )}
@@ -248,7 +249,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
             {mode === 'login' ? (
               <form onSubmit={handleLoginSubmit} className="space-y-6">
                 {/* Login Method Tabs */}
-                <div className="flex gap-2 p-1 bg-lsc-cream dark:bg-lsc-dark rounded-lg" role="tablist" aria-label="Login method">
+                <div className="flex gap-2 p-1 bg-brand-cream dark:bg-brand-dark rounded-lg" role="tablist" aria-label="Login method">
                   <button
                     type="button"
                     role="tab"
@@ -259,8 +260,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     onClick={() => setLoginMethod('email')}
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                       loginMethod === 'email'
-                        ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
-                        : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                        ? 'bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream shadow-sm'
+                        : 'text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream'
                     }`}
                   >
                     <Mail className="w-4 h-4" aria-hidden="true" />
@@ -276,8 +277,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     onClick={() => setLoginMethod('card')}
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                       loginMethod === 'card'
-                        ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
-                        : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-cream'
+                        ? 'bg-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream shadow-sm'
+                        : 'text-brand-dark/70 dark:text-brand-cream/80 hover:text-brand-dark dark:hover:text-brand-cream'
                     }`}
                   >
                     <CreditCard className="w-4 h-4" aria-hidden="true" />
@@ -289,7 +290,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 {loginMethod === 'email' && (
                   <div id="login-panel-email" role="tabpanel" aria-labelledby="login-tab-email" className="space-y-5">
                     <div>
-                      <label htmlFor="login-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                      <label htmlFor="login-email" className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
                         Email Address
                       </label>
                       <input
@@ -300,14 +301,14 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoFocus
                         value={loginData.email}
                         onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                         placeholder="your.email@example.com"
                         maxLength={254}
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="login-password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                      <label htmlFor="login-password" className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
                         Password
                       </label>
                       <div className="relative">
@@ -318,13 +319,13 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           required
                           value={loginData.password}
                           onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-4 py-3 pr-12 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                           placeholder="Enter your password"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent touch-manipulation"
                           aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
                           {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -338,7 +339,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 {loginMethod === 'card' && (
                   <div id="login-panel-card" role="tabpanel" aria-labelledby="login-tab-card" className="space-y-5">
                     <div>
-                      <label htmlFor="login-card" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                      <label htmlFor="login-card" className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
                         Library Card Number
                       </label>
                       <input
@@ -348,16 +349,16 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoFocus
                         value={loginData.card}
                         onChange={(e) => setLoginData({ ...loginData, card: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono tracking-wider"
+                        className="w-full px-4 py-3 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream font-mono tracking-wider"
                         placeholder="LSC123456"
                       />
-                      <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                      <p className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                         Your library card number starts with LSC followed by 6 digits. Find this on your physical library card. Example: LSC123456
                       </p>
                     </div>
 
                     <div>
-                      <label htmlFor="login-pin" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                      <label htmlFor="login-pin" className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
                         PIN
                       </label>
                       <div className="relative">
@@ -367,13 +368,13 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                           required
                           value={loginData.pin}
                           onChange={(e) => setLoginData({ ...loginData, pin: e.target.value })}
-                          className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                          className="w-full px-4 py-3 pr-12 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                           placeholder="Enter your PIN"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent touch-manipulation"
                           aria-label={showPassword ? 'Hide PIN' : 'Show PIN'}
                         >
                           {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
@@ -394,7 +395,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-border text-white disabled:text-brand-dark/60 dark:text-brand-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-brand-border"
                 >
                   {isLoading ? (
                     <>
@@ -407,8 +408,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 </button>
 
                 {/* Switch to Register */}
-                <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-center pt-4 border-t border-brand-border dark:border-earth-700">
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">
                     Don't have an account?{' '}
                     <button
                       type="button"
@@ -416,7 +417,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         setMode('register')
                         setError('')
                       }}
-                      className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus:underline"
+                      className="text-brand-accent dark:text-brand-accent-light font-medium hover:underline focus:underline"
                     >
                       Create one now
                     </button>
@@ -425,7 +426,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
 
                 {/* Forgot Password Link */}
                 <div className="text-center">
-                  <a href="/forgot-password" className="text-sm text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
+                  <a href="/forgot-password" className="text-sm text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream hover:underline focus:underline focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2 dark:focus:ring-offset-earth-800 rounded">
                     Forgot your password?
                   </a>
                 </div>
@@ -434,12 +435,12 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
               // Register Form
               <form onSubmit={handleRegisterSubmit} className="space-y-5">
                 <fieldset className="border-0 p-0 m-0">
-                  <legend className="text-base font-medium text-lsc-dark dark:text-lsc-cream mb-3">
+                  <legend className="text-base font-medium text-brand-dark dark:text-brand-cream mb-3">
                     Your Name
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label htmlFor="reg-first-name" className="block text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="reg-first-name" className="block text-sm font-medium text-brand-dark/80 dark:text-brand-cream/80 mb-2">
                         First Name
                       </label>
                       <input
@@ -450,14 +451,14 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoFocus
                         value={registerData.first_name}
                         onChange={(e) => setRegisterData({ ...registerData, first_name: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                         placeholder="Jane"
                         maxLength={100}
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="reg-last-name" className="block text-sm font-medium text-lsc-dark/80 dark:text-lsc-cream/80 mb-2">
+                      <label htmlFor="reg-last-name" className="block text-sm font-medium text-brand-dark/80 dark:text-brand-cream/80 mb-2">
                         Last Name
                       </label>
                       <input
@@ -467,7 +468,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         required
                         value={registerData.last_name}
                         onChange={(e) => setRegisterData({ ...registerData, last_name: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                         placeholder="Doe"
                         maxLength={100}
                       />
@@ -476,7 +477,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 </fieldset>
 
                 <div>
-                  <label htmlFor="reg-email" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label htmlFor="reg-email" className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Email Address
                   </label>
                   <input
@@ -486,17 +487,17 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     required
                     value={registerData.email}
                     onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
-                    className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                    className="w-full px-4 py-3 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                     placeholder="your.email@example.com"
                     maxLength={254}
                   />
-                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <p className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     We use this to send you important updates about your account and items you have on hold.
                   </p>
                 </div>
 
                 <div>
-                  <label htmlFor="reg-password" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+                  <label htmlFor="reg-password" className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
                     Create a Password
                   </label>
                   <div className="relative">
@@ -507,34 +508,34 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                       required
                       value={registerData.password}
                       onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
-                      className="w-full px-4 py-3 pr-12 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                      className="w-full px-4 py-3 pr-12 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                       placeholder="At least 8 characters"
                       minLength={8}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-lsc-dark/70 hover:text-lsc-dark dark:text-lsc-cream/70 dark:hover:text-lsc-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-lsc-orange touch-manipulation"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-brand-dark/70 hover:text-brand-dark dark:text-brand-cream/70 dark:hover:text-brand-cream rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-accent touch-manipulation"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                     </button>
                   </div>
-                  <p className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <p className="mt-2 text-sm text-brand-dark/70 dark:text-brand-cream/70">
                     Password requirements: at least 8 characters long, and must include at least one number (0-9).
                   </p>
                 </div>
 
                 {/* Optional Fields */}
                 <details className="group">
-                  <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline list-none">
+                  <summary className="cursor-pointer text-brand-accent dark:text-brand-accent-light font-medium hover:underline list-none">
                     <span className="group-open:hidden">+ Add phone & address (optional)</span>
                     <span className="hidden group-open:inline">- Hide optional fields</span>
                   </summary>
                   <div className="mt-4 space-y-4">
                     <div>
-                      <label htmlFor="reg-phone" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Phone Number <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(optional - we only use this to text you when your holds are ready)</span>
+                      <label htmlFor="reg-phone" className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
+                        Phone Number <span className="text-brand-dark/70 dark:text-brand-cream/70 text-sm">(optional - we only use this to text you when your holds are ready)</span>
                       </label>
                       <input
                         id="reg-phone"
@@ -542,14 +543,14 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoComplete="tel"
                         value={registerData.phone}
                         onChange={(e) => setRegisterData({ ...registerData, phone: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                        className="w-full px-4 py-3 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
                         placeholder="(123) 456-7890"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="reg-address" className="block text-base font-medium text-lsc-dark dark:text-lsc-cream mb-2">
-                        Address <span className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm">(optional - helps us verify you live in our service area)</span>
+                      <label htmlFor="reg-address" className="block text-base font-medium text-brand-dark dark:text-brand-cream mb-2">
+                        Address <span className="text-brand-dark/70 dark:text-brand-cream/70 text-sm">(optional - helps us verify you live in our service area)</span>
                       </label>
                       <input
                         id="reg-address"
@@ -557,8 +558,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         autoComplete="street-address"
                         value={registerData.address}
                         onChange={(e) => setRegisterData({ ...registerData, address: e.target.value })}
-                        className="w-full px-4 py-3 text-base border-2 border-lsc-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-lsc-orange focus:border-transparent bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                        placeholder="123 Main St, Little Schitt Creek"
+                        className="w-full px-4 py-3 text-base border-2 border-brand-border dark:border-earth-700 rounded-lg focus:ring-2 focus:ring-brand-accent focus:border-transparent bg-white dark:bg-brand-dark text-brand-dark dark:text-brand-cream"
+                        placeholder={`123 Main St, ${libraryConfig.city}`}
                       />
                     </div>
                   </div>
@@ -575,7 +576,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-4 px-6 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-border text-white disabled:text-lsc-dark/60 dark:text-lsc-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-lsc-border"
+                  className="w-full py-4 px-6 bg-brand-accent hover:bg-brand-accent/90 disabled:bg-brand-border text-white disabled:text-brand-dark/60 dark:text-brand-cream/60 font-medium text-lg rounded-lg transition-colors flex items-center justify-center gap-2 focus:ring-4 focus:ring-brand-border"
                 >
                   {isLoading ? (
                     <>
@@ -588,8 +589,8 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                 </button>
 
                 {/* Switch to Login */}
-                <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
-                  <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+                <div className="text-center pt-4 border-t border-brand-border dark:border-earth-700">
+                  <p className="text-brand-dark/70 dark:text-brand-cream/80">
                     Already have an account?{' '}
                     <button
                       type="button"
@@ -597,7 +598,7 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                         setMode('login')
                         setError('')
                       }}
-                      className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus:underline"
+                      className="text-brand-accent dark:text-brand-accent-light font-medium hover:underline focus:underline"
                     >
                       Sign in
                     </button>

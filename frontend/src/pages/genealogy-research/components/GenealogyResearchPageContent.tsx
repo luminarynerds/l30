@@ -305,7 +305,7 @@ function ProjectDashboardTab({ projectId }: { projectId: number }) {
             <div className="space-y-2">
               {dashboard.recent_persons.map(person => (
                 <div key={person.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-earth-50 dark:bg-earth-900 dark:hover:bg-earth-700">
-                  <div className="w-8 h-8 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center text-sm font-medium text-lsc-orange dark:text-lsc-orange-light">
+                  <div className="w-8 h-8 rounded-full bg-earth-100 dark:bg-earth-800/30 flex items-center justify-center text-sm font-medium text-brand-accent dark:text-brand-accent-light">
                     {person.given_names[0]}
                   </div>
                   <div>
@@ -369,7 +369,7 @@ function StatCard({ icon, label, value, color }: {
   color: string
 }) {
   const colorClasses: Record<string, string> = {
-    blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light',
+    blue: 'bg-earth-50 dark:bg-earth-800/20 text-brand-accent dark:text-brand-accent-light',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     amber: 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400',
     purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400',
@@ -716,7 +716,7 @@ function DocumentsTab({ projectId }: { projectId: number }) {
               <div className="flex items-center gap-2 mt-3">
                 <span className={`text-[10px] px-2 py-0.5 rounded-full ${
                   doc.status === 'verified' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300' :
-                  doc.status === 'ocr_complete' ? 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light' :
+                  doc.status === 'ocr_complete' ? 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light' :
                   'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                 }`}>
                   {doc.status.replace(/_/g, ' ')}
@@ -1302,7 +1302,7 @@ function DNATab({ projectId }: { projectId: number }) {
     <div className="space-y-4">
       <h2 className="text-lg font-semibold text-earth-900 dark:text-white">DNA Matching Interface</h2>
       <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4">
-        <p className="text-sm text-earth-800 dark:text-lsc-orange-light">
+        <p className="text-sm text-earth-800 dark:text-brand-accent-light">
           <strong>Future Integration Ready.</strong> This interface is designed to integrate with DNA testing services
           (AncestryDNA, 23andMe, etc.). You can record DNA profiles and matches now, and full automated matching
           will be available in a future update.
@@ -1445,7 +1445,7 @@ function GuidanceTab({ projectId }: { projectId: number }) {
                     )}
                     <div className="flex gap-3 mt-3 text-xs">
                       {s.suggested_database && (
-                        <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light rounded">
+                        <span className="px-2 py-0.5 bg-earth-50 dark:bg-earth-800/20 text-brand-accent dark:text-brand-accent-light rounded">
                           {s.suggested_database}
                         </span>
                       )}
@@ -1514,7 +1514,7 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
   }
 
   const typeColors: Record<string, string> = {
-    person: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light',
+    person: 'bg-earth-100 text-brand-accent dark:bg-earth-800/30 dark:text-brand-accent-light',
     document: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
     note: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   }
@@ -1654,7 +1654,7 @@ function ProjectSettingsTab({ project, onUpdate }: {
   const roleColors: Record<string, string> = {
     owner: 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300',
     admin: 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300',
-    editor: 'bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light',
+    editor: 'bg-earth-100 dark:bg-earth-800/30 text-brand-accent dark:text-brand-accent-light',
     viewer: 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200',
   }
 

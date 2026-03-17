@@ -65,27 +65,27 @@ export default function LegalCollectionCard({
     : null
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden hover:border-lsc-orange transition-colors">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl border border-brand-border dark:border-earth-700 overflow-hidden hover:border-brand-accent transition-colors">
       {/* Header */}
-      <div className="p-6 border-b border-lsc-border dark:border-earth-700">
+      <div className="p-6 border-b border-brand-border dark:border-earth-700">
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               {collection.icon && (
-                <div className={`p-2 rounded-lg ${collection.color_code || 'bg-lsc-cream dark:bg-lsc-brown/30'}`}>
+                <div className={`p-2 rounded-lg ${collection.color_code || 'bg-brand-cream dark:bg-brand-surface/30'}`}>
                   <span className="text-lg">{collection.icon}</span>
                 </div>
               )}
               <div className="flex-1">
-                <h3 className="text-lg font-semibold text-lsc-dark dark:text-earth-50">
+                <h3 className="text-lg font-semibold text-brand-dark dark:text-earth-50">
                   {collection.title}
                 </h3>
-                <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70">
+                <p className="text-sm text-brand-dark/60 dark:text-brand-cream/70">
                   {collection.situation.replace(/[-_]/g, ' ')}
                 </p>
               </div>
             </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4 line-clamp-2">
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/80 mb-4 line-clamp-2">
               {collection.description}
             </p>
 
@@ -100,18 +100,18 @@ export default function LegalCollectionCard({
                 )}
               </div>
 
-              <div className="flex items-center gap-1 text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-1 text-brand-dark/60 dark:text-brand-cream/70">
                 <Clock className="w-4 h-4" />
                 <span>{collection.estimated_time_minutes ? `${collection.estimated_time_minutes} min` : 'Variable'}</span>
               </div>
 
-              <div className="flex items-center gap-1 text-lsc-dark/60 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-1 text-brand-dark/60 dark:text-brand-cream/70">
                 <Zap className="w-4 h-4" />
                 <span className="capitalize">{collection.complexity_level || 'intermediate'}</span>
               </div>
 
-              <div className="flex items-center gap-1 px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/20 rounded">
-                <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+              <div className="flex items-center gap-1 px-2 py-1 bg-brand-cream dark:bg-brand-surface/20 rounded">
+                <span className="text-xs font-medium text-brand-dark/70 dark:text-brand-cream/70">
                   {totalResourceCount} resources
                 </span>
               </div>
@@ -129,11 +129,11 @@ export default function LegalCollectionCard({
           {/* Expand button */}
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex-shrink-0 p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+            className="flex-shrink-0 p-2 hover:bg-brand-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
             aria-label={isExpanded ? 'Collapse' : 'Expand'}
           >
             <ChevronDown
-              className={`w-5 h-5 text-lsc-dark dark:text-earth-50 transition-transform ${
+              className={`w-5 h-5 text-brand-dark dark:text-earth-50 transition-transform ${
                 isExpanded ? 'rotate-180' : ''
               }`}
             />
@@ -143,7 +143,7 @@ export default function LegalCollectionCard({
 
       {/* Expanded content */}
       {isExpanded && (
-        <div className="border-t border-lsc-border dark:border-earth-700 px-6 py-4 space-y-4">
+        <div className="border-t border-brand-border dark:border-earth-700 px-6 py-4 space-y-4">
           {/* Cost detail (Librarian rec - Priority 1) */}
           {collection.cost_description && (
             <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
@@ -156,13 +156,13 @@ export default function LegalCollectionCard({
           {/* Success outcomes */}
           {collection.success_outcomes.length > 0 && (
             <div>
-              <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-2 text-sm">
+              <h4 className="font-medium text-brand-dark dark:text-earth-50 mb-2 text-sm">
                 What you'll accomplish:
               </h4>
-              <ul className="space-y-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              <ul className="space-y-1 text-sm text-brand-dark/70 dark:text-brand-cream/80">
                 {collection.success_outcomes.slice(0, 3).map((outcome, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="text-lsc-orange flex-shrink-0">✓</span>
+                    <span className="text-brand-accent flex-shrink-0">✓</span>
                     <span>{outcome}</span>
                   </li>
                 ))}
@@ -172,40 +172,40 @@ export default function LegalCollectionCard({
 
           {/* Resources breakdown */}
           <div>
-            <h4 className="font-medium text-lsc-dark dark:text-earth-50 mb-3 text-sm">
+            <h4 className="font-medium text-brand-dark dark:text-earth-50 mb-3 text-sm">
               Inside this collection:
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               {collection.guide_ids.length > 0 && (
-                <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/20 rounded text-center">
-                  <div className="font-bold text-lsc-dark dark:text-earth-50">
+                <div className="p-2 bg-brand-cream dark:bg-brand-surface/20 rounded text-center">
+                  <div className="font-bold text-brand-dark dark:text-earth-50">
                     {collection.guide_ids.length}
                   </div>
-                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Guides</div>
+                  <div className="text-brand-dark/70 dark:text-brand-cream/70">Guides</div>
                 </div>
               )}
               {collection.form_ids.length > 0 && (
-                <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/20 rounded text-center">
-                  <div className="font-bold text-lsc-dark dark:text-earth-50">
+                <div className="p-2 bg-brand-cream dark:bg-brand-surface/20 rounded text-center">
+                  <div className="font-bold text-brand-dark dark:text-earth-50">
                     {collection.form_ids.length}
                   </div>
-                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Forms</div>
+                  <div className="text-brand-dark/70 dark:text-brand-cream/70">Forms</div>
                 </div>
               )}
               {collection.clinic_ids.length > 0 && (
-                <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/20 rounded text-center">
-                  <div className="font-bold text-lsc-dark dark:text-earth-50">
+                <div className="p-2 bg-brand-cream dark:bg-brand-surface/20 rounded text-center">
+                  <div className="font-bold text-brand-dark dark:text-earth-50">
                     {collection.clinic_ids.length}
                   </div>
-                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Clinics</div>
+                  <div className="text-brand-dark/70 dark:text-brand-cream/70">Clinics</div>
                 </div>
               )}
               {collection.provider_ids.length > 0 && (
-                <div className="p-2 bg-lsc-cream dark:bg-lsc-brown/20 rounded text-center">
-                  <div className="font-bold text-lsc-dark dark:text-earth-50">
+                <div className="p-2 bg-brand-cream dark:bg-brand-surface/20 rounded text-center">
+                  <div className="font-bold text-brand-dark dark:text-earth-50">
                     {collection.provider_ids.length}
                   </div>
-                  <div className="text-lsc-dark/70 dark:text-lsc-cream/70">Services</div>
+                  <div className="text-brand-dark/70 dark:text-brand-cream/70">Services</div>
                 </div>
               )}
             </div>
@@ -213,8 +213,8 @@ export default function LegalCollectionCard({
 
           {/* Reading level */}
           {collection.reading_level && (
-            <div className="pt-2 border-t border-lsc-border dark:border-earth-700">
-              <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70">
+            <div className="pt-2 border-t border-brand-border dark:border-earth-700">
+              <p className="text-xs text-brand-dark/60 dark:text-brand-cream/70">
                 <strong>Reading level:</strong> {collection.reading_level.replace('_', ' ')}
               </p>
             </div>
@@ -231,12 +231,12 @@ export default function LegalCollectionCard({
       )}
 
       {/* Footer with CTA and Ask Librarian */}
-      <div className="px-6 py-4 bg-lsc-cream/50 dark:bg-earth-900/50 border-t border-lsc-border dark:border-earth-700 space-y-3">
+      <div className="px-6 py-4 bg-brand-cream/50 dark:bg-earth-900/50 border-t border-brand-border dark:border-earth-700 space-y-3">
         {/* Help section (Librarian rec - Priority 1) */}
         <div className="flex gap-3">
           <a
             href="/contact?topic=legal-resources"
-            className="flex items-center justify-center gap-2 flex-1 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg text-sm font-medium transition-colors"
+            className="flex items-center justify-center gap-2 flex-1 px-4 py-2 bg-brand-accent hover:bg-brand-accent/90 text-white rounded-lg text-sm font-medium transition-colors"
             title={t('components.legal.legalCollectionCard.bookAConsultationWithLibrary')}
           >
             <AlertCircle className="w-4 h-4" />
@@ -252,10 +252,10 @@ export default function LegalCollectionCard({
         </div>
 
         {/* Feedback section */}
-        <div className="flex items-center justify-between pt-2 border-t border-lsc-border dark:border-earth-700">
+        <div className="flex items-center justify-between pt-2 border-t border-brand-border dark:border-earth-700">
           <div className="flex items-center gap-2">
             {helpfulRatio !== null && (
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+              <div className="text-xs text-brand-dark/70 dark:text-brand-cream/80">
                 <Heart className="w-3 h-3 inline mr-1" />
                 {helpfulRatio}% found helpful
               </div>
@@ -267,7 +267,7 @@ export default function LegalCollectionCard({
               <>
                 <button
                   onClick={() => handleFeedback(true)}
-                  className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                  className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-brand-white dark:hover:bg-earth-800 transition-colors text-brand-dark/70 dark:text-brand-cream/80"
                   title="This was helpful"
                 >
                   <Heart className="w-3 h-3" />
@@ -275,7 +275,7 @@ export default function LegalCollectionCard({
                 </button>
                 <button
                   onClick={() => handleFeedback(false)}
-                  className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
+                  className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-brand-white dark:hover:bg-earth-800 transition-colors text-brand-dark/70 dark:text-brand-cream/80"
                   title={t('components.legal.legalCollectionCard.thisWasNotHelpful')}
                 >
                   <MessageCircle className="w-3 h-3" />

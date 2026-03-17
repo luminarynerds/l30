@@ -233,7 +233,7 @@ export default function SelectionListPage(): React.ReactElement {
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
       low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
-      normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
       high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     }
@@ -244,7 +244,7 @@ export default function SelectionListPage(): React.ReactElement {
     const colors: Record<string, string> = {
       pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
       approved: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      ordered: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
+      ordered: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-brand-accent-light',
       rejected: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     }
     return colors[status] || colors.pending
@@ -270,7 +270,7 @@ export default function SelectionListPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
-              <ClipboardList className="w-8 h-8 text-lsc-orange" />
+              <ClipboardList className="w-8 h-8 text-brand-accent" />
               Selection List
             </h1>
             <p className="text-earth-600 dark:text-earth-300 mt-1">{t('selectionList.wishlistItemsForAcquisitionConsideration')}</p>
@@ -287,7 +287,7 @@ export default function SelectionListPage(): React.ReactElement {
             )}
             <button
               onClick={() => { resetForm(); setShowAddModal(true) }}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90"
             >
               <Plus className="w-4 h-4" />
               Add Item
@@ -296,9 +296,9 @@ export default function SelectionListPage(): React.ReactElement {
         </div>
 
 
-        <div className="mb-8 rounded-xl border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 p-5">
+        <div className="mb-8 rounded-xl border border-brand-border dark:border-earth-700 bg-white dark:bg-earth-800 p-5">
           <h2 className="text-xl font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-lsc-orange" />
+            <Sparkles className="w-5 h-5 text-brand-accent" />
             Intelligent Collection Development
           </h2>
           <p className="text-earth-600 dark:text-earth-300 mt-1">{t('selectionList.stopGuessingWhatToBuy')}</p>
@@ -327,7 +327,7 @@ export default function SelectionListPage(): React.ReactElement {
                         <button
                           onClick={() => addInsight(item)}
                           disabled={addInsightMutation.isPending}
-                          className="mt-2 text-xs px-2 py-1 rounded bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                          className="mt-2 text-xs px-2 py-1 rounded bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                         >
                           One-click add to purchase consideration
                         </button>
@@ -389,7 +389,7 @@ export default function SelectionListPage(): React.ReactElement {
         {/* Selection List Table */}
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+            <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent" />
           </div>
         ) : (
           <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 overflow-hidden">
@@ -492,13 +492,13 @@ export default function SelectionListPage(): React.ReactElement {
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex gap-2">
                 <button
                   onClick={() => setShowExternalSearch(false)}
-                  className={`px-4 py-2 rounded-lg font-medium ${!showExternalSearch ? 'bg-lsc-orange text-white' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300'}`}
+                  className={`px-4 py-2 rounded-lg font-medium ${!showExternalSearch ? 'bg-brand-accent text-white' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300'}`}
                 >
                   Manual Entry
                 </button>
                 <button
                   onClick={() => setShowExternalSearch(true)}
-                  className={`px-4 py-2 rounded-lg font-medium ${showExternalSearch ? 'bg-lsc-orange text-white' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300'}`}
+                  className={`px-4 py-2 rounded-lg font-medium ${showExternalSearch ? 'bg-brand-accent text-white' : 'bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-300'}`}
                 >
                   Search External
                 </button>
@@ -520,7 +520,7 @@ export default function SelectionListPage(): React.ReactElement {
                     <button
                       onClick={handleExternalSearch}
                       disabled={isSearching}
-                      className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                      className="px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                     >
                       {isSearching ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : <Search className="w-5 h-5" />}
                     </button>
@@ -674,7 +674,7 @@ export default function SelectionListPage(): React.ReactElement {
                 <button
                   onClick={() => addMutation.mutate(formData)}
                   disabled={addMutation.isPending || !formData.title}
-                  className="px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-brand-accent text-white hover:bg-brand-accent/90 disabled:opacity-50"
                 >
                   {addMutation.isPending ? <Loader2 className="w-5 h-5 motion-safe:animate-spin" /> : 'Add Item'}
                 </button>
@@ -692,7 +692,7 @@ export default function SelectionListPage(): React.ReactElement {
               </div>
               <div className="p-4 space-y-4">
                 <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg">
-                  <p className="text-sm text-lsc-orange dark:text-lsc-orange-light">
+                  <p className="text-sm text-brand-accent dark:text-brand-accent-light">
                     <CheckCircle className="w-4 h-4 inline mr-1" />
                     {selectedItems.length} item{selectedItems.length !== 1 ? 's' : ''} selected
                   </p>

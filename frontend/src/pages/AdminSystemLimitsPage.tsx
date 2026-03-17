@@ -269,11 +269,11 @@ export default function AdminSystemLimitsPage() {
     const isReadOnly = key === 'coppa_age_threshold';
 
     return (
-      <div key={key} className="mb-6 pb-6 border-b border-lsc-border dark:border-earth-700 last:border-b-0 last:mb-0 last:pb-0">
+      <div key={key} className="mb-6 pb-6 border-b border-brand-border dark:border-earth-700 last:border-b-0 last:mb-0 last:pb-0">
         <div className="grid md:grid-cols-2 gap-6">
           {/* Left column: Input and constraints */}
           <div>
-            <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">
+            <label className="block text-sm font-semibold text-brand-dark dark:text-brand-cream mb-2">
               {config.label}
               {isReadOnly && (
                 <span className="ml-2 text-xs font-normal text-red-600 dark:text-red-400">
@@ -291,10 +291,10 @@ export default function AdminSystemLimitsPage() {
               className={`w-full px-4 py-2 border rounded-lg mb-2 font-semibold text-lg transition-colors
                 ${error
                   ? 'border-red-500 bg-red-50 dark:bg-red-900/20'
-                  : 'border-lsc-border dark:border-earth-700'
+                  : 'border-brand-border dark:border-earth-700'
                 }
                 disabled:opacity-50 disabled:cursor-not-allowed
-                text-lsc-dark dark:text-lsc-cream bg-lsc-white dark:bg-lsc-brown`}
+                text-brand-dark dark:text-brand-cream bg-brand-white dark:bg-brand-surface`}
             />
 
             {error && (
@@ -304,7 +304,7 @@ export default function AdminSystemLimitsPage() {
               </div>
             )}
 
-            <div className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 space-y-1">
+            <div className="text-sm text-brand-dark/70 dark:text-brand-cream/70 space-y-1">
               <p>
                 <strong>Current:</strong> {value} {config.unit}
               </p>
@@ -318,25 +318,25 @@ export default function AdminSystemLimitsPage() {
           <div>
             <div className="bg-earth-50 dark:bg-earth-800/20 border border-earth-200 dark:border-earth-700 rounded-lg p-4 h-full">
               <div className="flex items-start gap-2 mb-3">
-                <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+                <Info className="w-5 h-5 text-brand-accent dark:text-brand-accent-light flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-semibold text-earth-900 dark:text-lsc-orange-light/80 text-sm mb-2">
+                  <p className="font-semibold text-earth-900 dark:text-brand-accent-light/80 text-sm mb-2">
                     Impact
                   </p>
-                  <p className="text-earth-800 dark:text-lsc-orange-light text-sm mb-3">
+                  <p className="text-earth-800 dark:text-brand-accent-light text-sm mb-3">
                     {config.impact}
                   </p>
                 </div>
               </div>
 
               <div className="bg-white dark:bg-earth-800 rounded p-3">
-                <p className="font-semibold text-lsc-dark dark:text-lsc-cream text-xs mb-2">
+                <p className="font-semibold text-brand-dark dark:text-brand-cream text-xs mb-2">
                   Examples of Affected Users/Behavior:
                 </p>
-                <ul className="text-xs text-lsc-dark/80 dark:text-lsc-cream/80 space-y-1">
+                <ul className="text-xs text-brand-dark/80 dark:text-brand-cream/80 space-y-1">
                   {config.examples.map((example, idx) => (
                     <li key={idx} className="flex gap-2">
-                      <span className="text-lsc-orange dark:text-lsc-orange-light flex-shrink-0">•</span>
+                      <span className="text-brand-accent dark:text-brand-accent-light flex-shrink-0">•</span>
                       <span>{example}</span>
                     </li>
                   ))}
@@ -364,19 +364,19 @@ export default function AdminSystemLimitsPage() {
     return (
       <button
         onClick={() => toggleSection(sectionKey)}
-        className="w-full px-6 py-4 flex items-center justify-between text-left bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/30 dark:hover:bg-earth-700/50 transition-colors"
+        className="w-full px-6 py-4 flex items-center justify-between text-left bg-brand-white dark:bg-earth-800 rounded-lg border border-brand-border dark:border-earth-700 hover:bg-brand-cream/30 dark:hover:bg-earth-700/50 transition-colors"
       >
         <div className="flex items-center gap-3 flex-1">
-          <Icon className="h-5 w-5 text-lsc-dark dark:text-lsc-cream flex-shrink-0" />
+          <Icon className="h-5 w-5 text-brand-dark dark:text-brand-cream flex-shrink-0" />
           <div className="text-left">
-            <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{title}</p>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{description}</p>
+            <p className="font-semibold text-brand-dark dark:text-brand-cream">{title}</p>
+            <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">{description}</p>
           </div>
         </div>
         {isExpanded ? (
-          <ChevronUp className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0" />
+          <ChevronUp className="h-5 w-5 text-brand-dark/70 dark:text-brand-cream/70 flex-shrink-0" />
         ) : (
-          <ChevronDown className="h-5 w-5 text-lsc-dark/70 dark:text-lsc-cream/70 flex-shrink-0" />
+          <ChevronDown className="h-5 w-5 text-brand-dark/70 dark:text-brand-cream/70 flex-shrink-0" />
         )}
       </button>
     );
@@ -387,7 +387,7 @@ export default function AdminSystemLimitsPage() {
       <StaffLayout title="System Limits">
         <div className="container mx-auto py-8 px-4 max-w-6xl">
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="h-8 w-8 motion-safe:animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <Loader2 className="h-8 w-8 motion-safe:animate-spin text-brand-dark/70 dark:text-brand-cream/70" />
           </div>
         </div>
       </StaffLayout>
@@ -399,11 +399,11 @@ export default function AdminSystemLimitsPage() {
       <div className="container mx-auto py-8 px-4 max-w-6xl">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3 mb-2">
+          <h1 className="text-3xl font-bold text-brand-dark dark:text-brand-cream flex items-center gap-3 mb-2">
             <Settings className="h-8 w-8" />
             System Limits Configuration
           </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+          <p className="text-brand-dark/70 dark:text-brand-cream/80">
             Library-wide threshold configurations for age compliance, circulation policies, and content management
           </p>
         </div>
@@ -433,7 +433,7 @@ export default function AdminSystemLimitsPage() {
               description="COPPA and age transition thresholds"
             />
             {expandedSections.age_compliance && (
-              <div className="bg-lsc-white dark:bg-earth-800 border border-t-0 border-lsc-border dark:border-earth-700 rounded-b-lg p-6">
+              <div className="bg-brand-white dark:bg-earth-800 border border-t-0 border-brand-border dark:border-earth-700 rounded-b-lg p-6">
                 {renderLimitInput(systemLimitsConfigs.coppa_age_threshold)}
                 {renderLimitInput(systemLimitsConfigs.age_transition_threshold)}
               </div>
@@ -449,7 +449,7 @@ export default function AdminSystemLimitsPage() {
               description="Quiz passing and card expiration policies"
             />
             {expandedSections.circulation && (
-              <div className="bg-lsc-white dark:bg-earth-800 border border-t-0 border-lsc-border dark:border-earth-700 rounded-b-lg p-6">
+              <div className="bg-brand-white dark:bg-earth-800 border border-t-0 border-brand-border dark:border-earth-700 rounded-b-lg p-6">
                 {renderLimitInput(systemLimitsConfigs.quiz_passing_threshold)}
                 {renderLimitInput(systemLimitsConfigs.card_expiration_grace_period_days)}
               </div>
@@ -465,7 +465,7 @@ export default function AdminSystemLimitsPage() {
               description="Account cleanup and data retention thresholds"
             />
             {expandedSections.inactive && (
-              <div className="bg-lsc-white dark:bg-earth-800 border border-t-0 border-lsc-border dark:border-earth-700 rounded-b-lg p-6">
+              <div className="bg-brand-white dark:bg-earth-800 border border-t-0 border-brand-border dark:border-earth-700 rounded-b-lg p-6">
                 {renderLimitInput(systemLimitsConfigs.inactive_account_threshold_days)}
               </div>
             )}
@@ -480,7 +480,7 @@ export default function AdminSystemLimitsPage() {
               description="Review periods and content management"
             />
             {expandedSections.content && (
-              <div className="bg-lsc-white dark:bg-earth-800 border border-t-0 border-lsc-border dark:border-earth-700 rounded-b-lg p-6">
+              <div className="bg-brand-white dark:bg-earth-800 border border-t-0 border-brand-border dark:border-earth-700 rounded-b-lg p-6">
                 {renderLimitInput(systemLimitsConfigs.claims_returned_review_period_days)}
               </div>
             )}
@@ -488,11 +488,11 @@ export default function AdminSystemLimitsPage() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex gap-3 sticky bottom-0 bg-lsc-cream dark:bg-earth-900 p-4 rounded-lg border border-lsc-border dark:border-earth-700">
+        <div className="flex gap-3 sticky bottom-0 bg-brand-cream dark:bg-earth-900 p-4 rounded-lg border border-brand-border dark:border-earth-700">
           <button
             onClick={handleSave}
             disabled={saving || Object.keys(errors).length > 0}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-semibold"
           >
             {saving ? (
               <>
@@ -510,7 +510,7 @@ export default function AdminSystemLimitsPage() {
           <button
             onClick={fetchLimits}
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 transition-colors font-semibold"
+            className="flex items-center gap-2 px-4 py-2 bg-brand-white dark:bg-brand-surface text-brand-dark dark:text-brand-cream border border-brand-border dark:border-earth-700 rounded-lg hover:bg-brand-cream/50 dark:hover:bg-earth-700 disabled:opacity-50 transition-colors font-semibold"
           >
             <RefreshCw className="h-4 w-4" />
             Discard Changes

@@ -21,8 +21,8 @@ export default function FileUploadCard({
   const { t } = useTranslation()
 
   return (
-    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700 space-y-4">
-      <h2 className="font-serif font-bold text-lg text-lsc-dark dark:text-lsc-cream">
+    <div className="bg-brand-white dark:bg-earth-800 rounded-xl p-6 border border-brand-border dark:border-earth-700 space-y-4">
+      <h2 className="font-serif font-bold text-lg text-brand-dark dark:text-brand-cream">
         {t('indieBookForm.bookFile')}
       </h2>
 
@@ -41,12 +41,12 @@ export default function FileUploadCard({
           </div>
         </div>
       ) : (
-        <div className="text-center py-8 border-2 border-dashed border-lsc-border dark:border-earth-500 rounded-lg">
-          <Upload className="w-12 h-12 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
-          <p className="text-lsc-dark dark:text-lsc-cream mb-2">
+        <div className="text-center py-8 border-2 border-dashed border-brand-border dark:border-earth-500 rounded-lg">
+          <Upload className="w-12 h-12 mx-auto mb-4 text-brand-dark/30 dark:text-brand-cream/30" />
+          <p className="text-brand-dark dark:text-brand-cream mb-2">
             {t('indieBookForm.noFileUploaded')}
           </p>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
             {t('indieBookForm.uploadInstructions')}
           </p>
         </div>
@@ -62,21 +62,21 @@ export default function FileUploadCard({
         />
         <label
           htmlFor="file-upload"
-          className="px-4 py-2 bg-lsc-cream dark:bg-earth-600 text-lsc-dark dark:text-lsc-cream rounded-lg cursor-pointer hover:bg-lsc-cream/80 flex items-center gap-2"
+          className="px-4 py-2 bg-brand-cream dark:bg-earth-600 text-brand-dark dark:text-brand-cream rounded-lg cursor-pointer hover:bg-brand-cream/80 flex items-center gap-2"
         >
           <FileText className="w-4 h-4" />
           {fileInfo ? t('indieBookForm.replaceFile') : t('indieBookForm.chooseFile')}
         </label>
         {selectedFile && (
           <>
-            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+            <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
               {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
             </span>
             <button
               type="button"
               onClick={onUpload}
               disabled={isUploading}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-2"
+              className="px-4 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 disabled:opacity-50 flex items-center gap-2"
             >
               {isUploading ? (
                 <Loader2 className="w-4 h-4 motion-safe:animate-spin" />

@@ -1,5 +1,5 @@
 """
-Inventory Scanning Process Tests for Bébé Memorial Library.
+Inventory Scanning Process Tests for settings.library_full_name.
 
 Tests the full inventory audit workflow:
 - Start inventory session for a section

@@ -43,15 +43,15 @@ export default function ProgressiveDisclosure({
   const [isExpanded, setIsExpanded] = useState(defaultExpanded)
 
   const priorityStyles = {
-    primary: 'bg-lsc-orange/10 dark:bg-lsc-orange-light/20 border-lsc-orange dark:border-lsc-orange',
-    secondary: 'bg-lsc-cream dark:bg-lsc-brown/30 border-lsc-border dark:border-earth-700',
-    tertiary: 'bg-lsc-white dark:bg-earth-800 border-lsc-border dark:border-earth-700'
+    primary: 'bg-brand-accent/10 dark:bg-brand-accent-light/20 border-brand-accent dark:border-brand-accent',
+    secondary: 'bg-brand-cream dark:bg-brand-surface/30 border-brand-border dark:border-earth-700',
+    tertiary: 'bg-brand-white dark:bg-earth-800 border-brand-border dark:border-earth-700'
   }
 
   const textStyles = {
-    primary: 'text-lsc-orange dark:text-lsc-orange-light',
-    secondary: 'text-lsc-dark dark:text-lsc-cream',
-    tertiary: 'text-lsc-dark/70 dark:text-lsc-cream/70'
+    primary: 'text-brand-accent dark:text-brand-accent-light',
+    secondary: 'text-brand-dark dark:text-brand-cream',
+    tertiary: 'text-brand-dark/70 dark:text-brand-cream/70'
   }
 
   return (
@@ -59,7 +59,7 @@ export default function ProgressiveDisclosure({
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full px-5 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white dark:bg-earth-800/5 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange focus-visible:ring-inset"
+        className="w-full px-5 py-4 flex items-center justify-between hover:bg-black/5 dark:hover:bg-white dark:bg-earth-800/5 transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-inset"
         aria-expanded={isExpanded}
       >
         <div className="flex items-center gap-3 flex-1">
@@ -67,7 +67,7 @@ export default function ProgressiveDisclosure({
           <div className="flex-1 min-w-0">
             <h3 className={`font-semibold ${textStyles[priority]}`}>{title}</h3>
             {description && (
-              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+              <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 mt-0.5">
                 {description}
               </p>
             )}

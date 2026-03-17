@@ -67,13 +67,13 @@ function QuickAction({
   }
 
   const variantStyles = {
-    default: 'border-sage/20 dark:border-earth-700 hover:border-lsc-orange/50',
+    default: 'border-sage/20 dark:border-earth-700 hover:border-brand-accent/50',
     warning: 'border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10',
     success: 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/10',
   }
 
   const iconBgStyles = {
-    default: 'bg-cream dark:bg-lsc-dark',
+    default: 'bg-cream dark:bg-brand-dark',
     warning: 'bg-amber-100 dark:bg-amber-900/30',
     success: 'bg-green-100 dark:bg-green-900/30',
   }
@@ -88,7 +88,7 @@ function QuickAction({
     >
       {/* Badge */}
       {badge !== undefined && (
-        <div className="absolute -top-2 -right-2 min-w-[24px] h-6 px-2 rounded-full bg-lsc-orange text-white text-sm font-bold flex items-center justify-center">
+        <div className="absolute -top-2 -right-2 min-w-[24px] h-6 px-2 rounded-full bg-brand-accent text-white text-sm font-bold flex items-center justify-center">
           {badge}
         </div>
       )}
@@ -101,16 +101,16 @@ function QuickAction({
           ) : status === 'error' ? (
             <AlertCircle className="w-6 h-6 text-red-500" />
           ) : (
-            <span className="text-lsc-dark/70 dark:text-lsc-cream/70">{icon}</span>
+            <span className="text-brand-dark/70 dark:text-brand-cream/70">{icon}</span>
           )}
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">
+          <h3 className="font-semibold text-brand-dark dark:text-brand-cream mb-1">
             {title}
           </h3>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 leading-relaxed mb-3">
+          <p className="text-sm text-brand-dark/70 dark:text-brand-cream/70 leading-relaxed mb-3">
             {description}
           </p>
 
@@ -126,9 +126,9 @@ function QuickAction({
                 ? 'bg-green-500 text-white'
                 : status === 'error'
                 ? 'bg-red-500 text-white'
-                : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+                : 'bg-brand-accent text-white hover:bg-brand-accent/90'
               }
-              focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2
+              focus:outline-none focus:ring-2 focus:ring-brand-accent focus:ring-offset-2
             `}
             aria-busy={isLoading}
           >
@@ -189,10 +189,10 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+        <h3 className="text-lg font-semibold text-brand-dark dark:text-brand-cream">
           Quick Actions
         </h3>
-        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <span className="text-sm text-brand-dark/70 dark:text-brand-cream/70">
           (Things you might want to do)
         </span>
       </div>

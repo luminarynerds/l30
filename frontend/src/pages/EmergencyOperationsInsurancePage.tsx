@@ -109,7 +109,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -121,7 +121,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
         {/* Header */}
         <div className="mb-8 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate("/emergency-operations")} className="hover:text-lsc-orange">
+            <button onClick={() => navigate("/emergency-operations")} className="hover:text-brand-accent">
               <ChevronLeft className="w-6 h-6" />
             </button>
             <div>
@@ -206,7 +206,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                       APPROVED
                     </span>
                   ) : claim.claim_submitted ? (
-                    <span className="px-3 py-1 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-lsc-orange-light rounded-full text-xs font-bold">
+                    <span className="px-3 py-1 bg-earth-100 dark:bg-earth-800/30 text-earth-800 dark:text-brand-accent-light rounded-full text-xs font-bold">
                       SUBMITTED
                     </span>
                   ) : (
@@ -314,14 +314,14 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
                   {claim.reimbursed_amount && (
                     <div>
                       <label className="font-semibold text-earth-900 dark:text-earth-50 text-sm">Reimbursed Amount</label>
-                      <p className="text-sm text-lsc-orange dark:text-lsc-orange-light font-bold">${claim.reimbursed_amount.toLocaleString()}</p>
+                      <p className="text-sm text-brand-accent dark:text-brand-accent-light font-bold">${claim.reimbursed_amount.toLocaleString()}</p>
                     </div>
                   )}
                 </div>
 
                 <div className="flex gap-2">
                   {!claim.claim_submitted && (
-                    <button className="flex-1 px-3 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors font-semibold flex items-center justify-center gap-2 text-sm">
+                    <button className="flex-1 px-3 py-2 bg-brand-accent text-white rounded-lg hover:bg-brand-accent/90 transition-colors font-semibold flex items-center justify-center gap-2 text-sm">
                       <FileText className="w-4 h-4" />
                       Submit Claim
                     </button>

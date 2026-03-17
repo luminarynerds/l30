@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.cipa_compliance import (
@@ -56,6 +57,7 @@ from .dependencies import require_staff
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/cipa", tags=["cipa-compliance"])
+settings = get_settings()
 
 
 # =============================================================================
@@ -218,8 +220,8 @@ async def get_current_policy(
     policies = {
         "internet_use": {
             "title": "Internet Safety Policy & Acceptable Use Agreement",
-            "content_html": """
-<h2>Bébé Memorial Public Library Internet Safety Policy</h2>
+            "content_html": f"""
+<h2>{settings.library_full_name} Internet Safety Policy</h2>
 
 <h3>Purpose</h3>
 <p>The library provides Internet access to support its mission of providing information

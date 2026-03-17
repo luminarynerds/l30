@@ -205,7 +205,7 @@ export default function CatalogItemPage(): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]" role="status" aria-label="Loading item details">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange dark:text-lsc-orange-light" />
+        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-brand-accent dark:text-brand-accent-light" />
       </div>
     )
   }
@@ -214,15 +214,15 @@ export default function CatalogItemPage(): React.ReactElement {
     return (
       <div className="text-center py-12">
         <AlertCircle aria-hidden="true" className="w-16 h-16 mx-auto mb-4 text-red-500 dark:text-red-400" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+        <h1 className="text-2xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-2">
           Item Not Found
         </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
+        <p className="text-brand-dark/70 dark:text-brand-cream/80 mb-4">
           The catalog item you're looking for doesn't exist or has been removed.
         </p>
         <Link
           to="/catalog"
-          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          className="inline-flex items-center gap-2 text-brand-accent dark:text-brand-accent-light hover:underline"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Catalog
@@ -237,21 +237,21 @@ export default function CatalogItemPage(): React.ReactElement {
       <div className="flex items-center justify-between">
         <Link
           to="/catalog"
-          className="inline-flex items-center gap-2 text-lsc-orange dark:text-lsc-orange-light hover:underline"
+          className="inline-flex items-center gap-2 text-brand-accent dark:text-brand-accent-light hover:underline"
         >
           <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           Back to Catalog
         </Link>
 
         {/* Keyboard hints */}
-        <div className="hidden sm:flex items-center gap-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+        <div className="hidden sm:flex items-center gap-2 text-xs text-brand-dark/70 dark:text-brand-cream/70">
           <Keyboard className="w-3 h-3" aria-hidden="true" />
-          <span>Press <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-lsc-brown rounded">r</kbd> to read aloud</span>
+          <span>Press <kbd className="px-1 py-0.5 bg-brand-cream dark:bg-brand-surface rounded">r</kbd> to read aloud</span>
         </div>
       </div>
 
       {/* Main content card */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm overflow-hidden border border-lsc-border/60 dark:border-earth-700/80">
+      <div className="bg-brand-white dark:bg-earth-800 rounded-2xl shadow-sm overflow-hidden border border-brand-border/60 dark:border-earth-700/80">
         {/* Header section */}
         <div className="p-6 md:p-8">
           <ItemHeader
@@ -268,7 +268,7 @@ export default function CatalogItemPage(): React.ReactElement {
                 <Link
                   key={alt.id}
                   to={`/catalog/${alt.id}`}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream border border-lsc-border dark:border-earth-700 hover:border-lsc-orange transition-colors"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium bg-brand-cream dark:bg-earth-800 text-brand-dark dark:text-brand-cream border border-brand-border dark:border-earth-700 hover:border-brand-accent transition-colors"
                 >
                   {alt.label}
                   {alt.status === 'available' && <CircleCheck className="w-3 h-3 text-green-600 dark:text-green-400" aria-hidden="true" />}
@@ -283,10 +283,10 @@ export default function CatalogItemPage(): React.ReactElement {
               onClick={handleSpeak}
               className={clsx(
                 'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
-                'border border-lsc-border dark:border-earth-700 hover:border-lsc-orange',
+                'border border-brand-border dark:border-earth-700 hover:border-brand-accent',
                 isSpeaking
-                  ? 'bg-lsc-orange/10 text-lsc-orange border-lsc-orange'
-                  : 'text-lsc-dark dark:text-lsc-cream'
+                  ? 'bg-brand-accent/10 text-brand-accent border-brand-accent'
+                  : 'text-brand-dark dark:text-brand-cream'
               )}
               aria-label={isSpeaking ? 'Stop reading aloud' : 'Read this page aloud'}
             >
@@ -297,7 +297,7 @@ export default function CatalogItemPage(): React.ReactElement {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-lsc-border dark:border-earth-700" />
+        <div className="border-t border-brand-border dark:border-earth-700" />
 
         {/* Format tabs + availability */}
         <div className="p-6 md:p-8">
@@ -313,7 +313,7 @@ export default function CatalogItemPage(): React.ReactElement {
         </div>
 
         {/* Divider */}
-        <div className="border-t border-lsc-border dark:border-earth-700" />
+        <div className="border-t border-brand-border dark:border-earth-700" />
 
         {/* Secondary actions (favorite, share, read aloud, lists) */}
         <div className="p-6 md:p-8">
@@ -351,9 +351,9 @@ export default function CatalogItemPage(): React.ReactElement {
       <RelatedItems items={similarAvailableNow} />
 
       {/* Similar items section */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-          <BookMarked aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+      <div className="bg-brand-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
+        <h2 className="text-xl font-serif font-bold text-brand-dark dark:text-brand-cream mb-4 flex items-center gap-2">
+          <BookMarked aria-hidden="true" className="w-5 h-5 text-brand-accent dark:text-brand-accent-light" />
           Similar Items
         </h2>
         <ItemReviews item={item} />

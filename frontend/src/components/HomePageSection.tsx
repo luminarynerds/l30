@@ -48,7 +48,7 @@ export const HomePageSection: React.FC<HomePageSectionProps> = ({
           {showViewAll && onViewAll && (
             <button
               onClick={onViewAll}
-              className="text-sm text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
+              className="text-sm text-brand-accent dark:text-brand-accent-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent rounded px-2 py-1"
             >
               {t(viewAllLabel)} →
             </button>

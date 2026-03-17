@@ -55,7 +55,7 @@ export default function AdminIndieAnalyticsPage() {
   return (
     <StaffLayout>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-brand-dark dark:text-earth-50 flex items-center gap-2">
           <BarChart3 className="h-6 w-6" /> Indie Platform Analytics
         </h1>
 
@@ -69,7 +69,7 @@ export default function AdminIndieAnalyticsPage() {
                   <div className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
                     <s.icon className="h-4 w-4" /> {s.label}
                   </div>
-                  <div className="text-2xl font-bold text-lsc-header dark:text-earth-50 mt-1">{s.value}</div>
+                  <div className="text-2xl font-bold text-brand-dark dark:text-earth-50 mt-1">{s.value}</div>
                   <div className="text-xs text-earth-400 mt-0.5">{s.sub}</div>
                 </div>
               ))}
@@ -96,7 +96,7 @@ export default function AdminIndieAnalyticsPage() {
                             <div className="text-xs text-earth-500">{b.author_pen_name}</div>
                           </div>
                         </div>
-                        <span className="text-sm font-medium text-lsc-blue">{b.borrow_count} borrows</span>
+                        <span className="text-sm font-medium text-brand-accent">{b.borrow_count} borrows</span>
                       </div>
                     ))}
                   </div>
