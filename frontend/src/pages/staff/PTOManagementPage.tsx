@@ -231,7 +231,7 @@ export const PTOManagementPage: React.FC = () => {
             <h2 className="text-lg font-bold text-earth-900 dark:text-earth-50 mb-4">
               {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </h2>
-            <PTOCalendarView />
+            <PTOCalendarView requests={[]} />
           </div>
 
           {/* Requests Summary */}

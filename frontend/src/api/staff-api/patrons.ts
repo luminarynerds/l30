@@ -360,6 +360,8 @@ export interface AccountSettingsUpdate {
   notification_overdue?: boolean
   checkout_limit?: number
   hold_limit?: number
+  communication_preferences?: Record<string, unknown>
+  display_preferences?: Record<string, unknown>
 }
 
 // ==================== Merge History Types ====================

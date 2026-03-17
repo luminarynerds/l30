@@ -1,10 +1,10 @@
 import { useEffect, useState} from 'react'
 import {
   GitBranch, FileText, Clock, Users, Search, Plus, ChevronRight,
-  Lightbulb, Link2, Dna, FolderOpen, Eye,
-  Trash2, Check, X, AlertTriangle, Star, MessageSquare, Loader,
-  Globe, BookOpen, ArrowRight, Shield,
-  Pin, CheckCircle, Circle
+  Lightbulb, Link2, Dna, Eye,
+  Check, X, AlertTriangle, Star, MessageSquare, Loader,
+  Globe, ArrowRight, Shield,
+  CheckCircle, Circle
 } from 'lucide-react'
 import {
   researchProjectsApi,
@@ -22,7 +22,6 @@ import { GENEALOGY_TABS, type TabId } from '@/pages/genealogy-research/utils/gen
 import { useTranslation } from '@/i18n'
 
 export default function GenealogyResearchPage() {
-  const { t } = useTranslation()
   const {
     projects,
     selectedProject,

@@ -25,7 +25,7 @@ import {
 } from '@/api/staff-api'
 import { placeHold } from '@/api/circulation-api'
 import type { Patron, PatronCheckout } from '@/api/staff-api'
-import type { Fine, HoldResponse } from '@/api/circulation-api'
+import type { Fine } from '@/api/circulation-api'
 import toast from 'react-hot-toast'
 import { Modal } from '../ui/Modal'
 import ProblemResolutionAlert from './ProblemResolutionAlert'

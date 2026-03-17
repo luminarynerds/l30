@@ -63,7 +63,6 @@ export function ItemActions({
   token,
   onListMenuKeyDown,
   dropdownRef,
-  addToListButtonRef,
 }: ItemActionsProps): React.ReactElement {
   return (
     <div className="flex flex-wrap gap-3">

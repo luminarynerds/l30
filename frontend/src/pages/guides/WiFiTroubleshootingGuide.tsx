@@ -16,7 +16,7 @@ export default function WiFiTroubleshootingGuide(): React.ReactElement {
   const [selectedPath, setSelectedPath] = useState<TroubleshootingPath>(null)
   const [currentStep, setCurrentStep] = useState(0)
 
-  const troubleshootingPaths: Record<TroubleshootingPath, { name: string; steps: TroubleshootingStep[] }> = {
+  const troubleshootingPaths: Record<NonNullable<TroubleshootingPath>, { name: string; steps: TroubleshootingStep[] }> = {
     'no-network': {
       name: "Can't See the WiFi Network",
       steps: [

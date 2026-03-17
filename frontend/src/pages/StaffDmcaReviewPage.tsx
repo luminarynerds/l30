@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Shield,
-  AlertTriangle,
   FileWarning,
   Scale,
   Loader2,
@@ -21,13 +20,11 @@ import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   getStaffNotices,
   getNoticeAuditTrail,
-  getAuthorStrikes,
   reviewNotice,
   restoreContent,
   type DmcaNoticeResponse,
   type DmcaNoticeStatus,
   type DmcaAuditLogResponse,
-  type DmcaStrikeResponse,
 } from '@/api/dmca-api'
 
 // ── Status badge ───────────────────────────────────────────────

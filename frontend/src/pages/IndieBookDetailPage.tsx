@@ -4,7 +4,7 @@
  */
 import { useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
   User,
@@ -124,8 +124,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
   const { settings } = useAccessibility()
   const { slug } = useParams<{ slug: string }>()
   const { user: _user } = useAuth()
-  const queryClient = useQueryClient()
-
   const { data: book, isLoading, error } = useQuery({
     queryKey: ['indie-book', slug],
     queryFn: () => getPublicBookDetail(slug!),

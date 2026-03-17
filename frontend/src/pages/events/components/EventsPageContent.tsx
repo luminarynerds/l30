@@ -12,7 +12,7 @@ import EventCalendarView, { type CalendarViewMode } from '@/components/EventCale
 import EventAgendaView from '@/components/EventAgendaView'
 import PrintableCalendar from '@/components/PrintableCalendar'
 import { EventCardSkeletonList } from '@/components/skeletons/EventCardSkeleton'
-import { useEventPersonalization, type StoredRegistration } from '@/hooks/useEventPersonalization'
+import { useEventPersonalization } from '@/hooks/useEventPersonalization'
 import { MyEventsSection, SavedEventsSection, RecommendedEventsSection, EventPreferencesModal } from '@/components/events'
 import toast from 'react-hot-toast'
 import { EMPTY_STATE_MESSAGES, getRandomLoadingMessage } from '@/constants/brandMessages'
@@ -86,22 +86,6 @@ export default function EventsPage(): React.ReactElement {
       toast.error(t('eventsPageContent.failedToCancelRegistrationPlease'))
     },
   })
-
-  // Handler for successful registration - stores in localStorage
-  const handleRegistrationSuccess = useCallback((registration: Registration, event: Event) => {
-    const storedRegistration: StoredRegistration = {
-      registrationId: registration.id,
-      eventId: event.id,
-      eventTitle: event.title,
-      eventStartTime: event.start_time,
-      eventLocation: event.location,
-      registeredAt: registration.registered_at,
-      status: registration.status,
-      reminderRequested: registration.reminder_requested,
-    }
-    personalization.addRegistration(storedRegistration)
-    personalization.setUserEmail(registration.patron_email)
-  }, [personalization])
 
   // Handler for cancelling a registration
   const handleCancelRegistration = useCallback((eventId: number, registrationId: number) => {
