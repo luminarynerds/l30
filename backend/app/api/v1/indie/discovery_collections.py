@@ -9,6 +9,7 @@ with automatic fallback to local database queries.
 """
 
 from datetime import datetime
+from html import escape as html_escape
 from typing import List, Optional
 from xml.etree import ElementTree as ET
 
@@ -488,6 +489,10 @@ async def get_book_embed_widget(
     text_color = "#333333" if theme == "light" else "#e5e5e5"
     accent_color = "#e07c24"
 
+    safe_title = html_escape(ebook.title)
+    safe_author = html_escape(ebook.author.pen_name)
+    safe_cover_url = html_escape(ebook.cover_url or "", quote=True)
+
     rating_html = ""
     if ebook.average_rating:
         stars = "★" * int(ebook.average_rating) + "☆" * (5 - int(ebook.average_rating))
@@ -548,11 +553,11 @@ async def get_book_embed_widget(
 <body>
     <div class="widget">
         <div class="cover">
-            {"<img src='" + ebook.cover_url + "' alt='Cover'>" if ebook.cover_url else ""}
+            {"<img src='" + safe_cover_url + "' alt='Cover'>" if ebook.cover_url else ""}
         </div>
         <div class="info">
-            <div class="title">{ebook.title}</div>
-            <div class="author">by {ebook.author.pen_name}</div>
+            <div class="title">{safe_title}</div>
+            <div class="author">by {safe_author}</div>
             {rating_html}
             <div class="badge">{"Available" if ebook.available_copies > 0 else "Waitlist"}</div>
             <div class="stats">{ebook.total_borrows} borrows</div>
@@ -584,6 +589,9 @@ async def get_author_embed_widget(
     author = result.scalar_one_or_none()
     if not author:
         raise HTTPException(status_code=404, detail="Author not found")
+
+    safe_name = html_escape(author.pen_name)
+    safe_avatar_url = html_escape(author.profile_image_url or "", quote=True)
 
     bg_color = "#ffffff" if theme == "light" else "#1a1a1a"
     text_color = "#333333" if theme == "light" else "#e5e5e5"
@@ -635,11 +643,11 @@ async def get_author_embed_widget(
 <body>
     <div class="widget">
         <div class="avatar">
-            {"<img src='" + author.profile_image_url + "' alt='Profile'>" if author.profile_image_url else ""}
+            {"<img src='" + safe_avatar_url + "' alt='Profile'>" if author.profile_image_url else ""}
         </div>
         <div class="info">
             <div class="name">
-                {author.pen_name}
+                {safe_name}
                 <span class="verified" title="Verified Author">✓</span>
             </div>
             <div class="stats">{author.approved_books} books · {author.total_borrows} borrows</div>

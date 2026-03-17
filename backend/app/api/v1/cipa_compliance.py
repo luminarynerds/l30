@@ -464,14 +464,23 @@ async def list_filter_bypasses(
     result = await db.execute(query)
     bypasses = result.scalars().all()
 
+    # Batch-fetch all patron/approver users to avoid N+1 queries
+    user_ids = set()
+    for bypass in bypasses:
+        if bypass.patron_id:
+            user_ids.add(bypass.patron_id)
+        if bypass.approved_by_id:
+            user_ids.add(bypass.approved_by_id)
+    users_by_id = {}
+    if user_ids:
+        users_result = await db.execute(select(User).where(User.id.in_(user_ids)))
+        users_by_id = {u.id: u for u in users_result.scalars().all()}
+
     # Build response with patron/staff names
     bypass_responses = []
     for bypass in bypasses:
-        # Get patron and approver names
-        patron_result = await db.execute(select(User).where(User.id == bypass.patron_id))
-        patron = patron_result.scalar_one_or_none()
-        approver_result = await db.execute(select(User).where(User.id == bypass.approved_by_id))
-        approver = approver_result.scalar_one_or_none()
+        patron = users_by_id.get(bypass.patron_id)
+        approver = users_by_id.get(bypass.approved_by_id)
 
         bypass_responses.append(FilterBypassResponse(
             id=bypass.id,

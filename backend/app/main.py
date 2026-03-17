@@ -89,7 +89,6 @@ from .api.v1 import (
     users, volunteers, walk_in_rooms, z3950_cataloging,
     indie_admin_analytics, indie_admin_audit, indie_admin_authors, indie_admin_content,
     indie_admin_financials, indie_admin_settings, indie_procurement, interlibrary_loan, staff_message_board, stats,
-    circulation_unified_router,
     attendance, audit, ban_tracker, beta_invites, book_drop,
     ebook_access_cards, end_of_day, focus_time,
     patron_profile, privacy, public_positivity,
@@ -429,7 +428,6 @@ app.include_router(stats.router, prefix="/api/v1")
 app.include_router(tech_support.router, prefix="/api/v1", dependencies=[Depends(require_tech_services_enabled)])
 
 # --- Core circulation / staff (no toggle) ---
-app.include_router(circulation_unified_router.router, prefix="/api/v1")
 app.include_router(attendance.router, prefix="/api/v1")
 app.include_router(audit.router, prefix="/api/v1")
 app.include_router(ban_tracker.router, prefix="/api/v1")

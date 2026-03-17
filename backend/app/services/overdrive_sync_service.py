@@ -26,6 +26,7 @@ from ..models.overdrive import (
     OverDrivePatronToken,
 )
 from ..models.user import User
+from ..core.encryption import decrypt_token
 from .overdrive_service import OverDriveError, get_overdrive_service
 from app.core.datetime_utils import utc_now
 
@@ -65,7 +66,7 @@ async def sync_patron_overdrive_data(user_id: int, db: AsyncSession) -> dict[str
 
     try:
         # Sync checkouts
-        od_checkouts = await service.get_patron_checkouts(token_record.access_token)
+        od_checkouts = await service.get_patron_checkouts(decrypt_token(token_record.access_token))
         for od in od_checkouts:
             try:
                 od_checkout_id = od.get("reserveId") or od.get("id")
@@ -110,7 +111,7 @@ async def sync_patron_overdrive_data(user_id: int, db: AsyncSession) -> dict[str
                 result["errors"] += 1
 
         # Sync holds
-        od_holds = await service.get_patron_holds(token_record.access_token)
+        od_holds = await service.get_patron_holds(decrypt_token(token_record.access_token))
         for od in od_holds:
             try:
                 od_hold_id = od.get("reserveId") or od.get("id")
@@ -501,7 +502,7 @@ async def reconcile_patron_checkouts(user_id: int, db: AsyncSession) -> dict[str
     service = get_overdrive_service()
 
     try:
-        od_checkouts = await service.get_patron_checkouts(token_record.access_token)
+        od_checkouts = await service.get_patron_checkouts(decrypt_token(token_record.access_token))
         od_checkout_ids = {
             c.get("reserveId") or c.get("id") for c in od_checkouts
         }
@@ -564,7 +565,7 @@ async def reconcile_patron_holds(user_id: int, db: AsyncSession) -> dict[str, in
     service = get_overdrive_service()
 
     try:
-        od_holds = await service.get_patron_holds(token_record.access_token)
+        od_holds = await service.get_patron_holds(decrypt_token(token_record.access_token))
         od_hold_map = {
             (h.get("reserveId") or h.get("id")): h for h in od_holds
         }
