@@ -1,10 +1,11 @@
-import { BookOpen, Headphones, Film, Gamepad2, Wrench, Package, Smartphone } from 'lucide-react'
+import { BookOpen, Headphones, Film, Gamepad2, Wrench, Package, Smartphone, PenTool } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n/I18nContext'
 
 const FORMATS = [
   { type: 'book', subtitleKey: 'books', icon: BookOpen },
   { type: 'ebook', subtitleKey: 'ebooks', icon: Smartphone },
+  { type: 'indie_ebook', subtitleKey: 'indieEbooks', icon: PenTool },
   { type: 'audiobook', subtitleKey: 'audiobooks', icon: Headphones },
   { type: 'dvd', subtitleKey: 'movies', icon: Film },
   { type: 'game', subtitleKey: 'games', icon: Gamepad2 },

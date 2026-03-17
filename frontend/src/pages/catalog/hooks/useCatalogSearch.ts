@@ -5,7 +5,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { type CatalogItem, type CatalogSortBy, type CatalogSortDirection } from '@/api/api'
 import { getSearchSuggestions, type SearchSuggestion } from '@/api/pg-search-api'
-import { unifiedSearch, type UnifiedSearchResult, type ContentFormat } from '@/api/domains/catalog/unified-search-api'
+import { unifiedSearch, type UnifiedSearchResult, type ContentFormat, type ContentSource } from '@/api/domains/catalog/unified-search-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { SEARCH_PREFS_KEY } from '@/pages/catalog/utils/catalogPageConstants'
 import { useCatalogDebouncedFilters } from '@/pages/catalog/hooks/useCatalogDebouncedFilters'
@@ -393,9 +393,13 @@ export function useCatalogSearch() {
   const { data, isLoading, error } = useQuery({
     queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
     queryFn: async () => {
-      const formats = debouncedFilters.item_type
-        ? [debouncedFilters.item_type as ContentFormat]
-        : undefined
+      const isIndieFilter = debouncedFilters.item_type === 'indie_ebook'
+      const formats = isIndieFilter
+        ? ['ebook' as ContentFormat]
+        : debouncedFilters.item_type
+          ? [debouncedFilters.item_type as ContentFormat]
+          : undefined
+      const sources = isIndieFilter ? ['indie' as ContentSource] : undefined
       const availableOnly = debouncedFilters.status === 'available' ? true : undefined
       const limit = preferPagination ? 20 : 100
       const offset = preferPagination ? (currentPage - 1) * 20 : 0
@@ -403,6 +407,7 @@ export function useCatalogSearch() {
       const response = await unifiedSearch({
         query: activeQuery || '*',
         formats,
+        sources,
         available_only: availableOnly,
         limit,
         offset,

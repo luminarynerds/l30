@@ -9,6 +9,7 @@ import {
   statusColor,
   statusLabel,
   statusIcon,
+  catalogItemLink,
 } from '../utils/catalogHelpers'
 import { getMoodTags } from '../utils/catalogItemUtils'
 
@@ -36,7 +37,7 @@ function StatusIndicator({ status, className }: { status: string; className?: st
 const SOURCE_BADGE_COLORS: Record<string, string> = {
   local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
   overdrive: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
-  indie: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+  indie: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   hoopla: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
   kanopy: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
 }
@@ -59,7 +60,7 @@ export default function CatalogGridCard({ item, source }: CatalogGridCardProps) 
 
   return (
     <Link
-      to={`/catalog/${item.id}`}
+      to={catalogItemLink(item.id, item.title, source)}
       className={clsx(
         'block rounded-2xl transition-all duration-150',
         'hover:-translate-y-0.5 hover:shadow-lg',

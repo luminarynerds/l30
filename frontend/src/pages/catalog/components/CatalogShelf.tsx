@@ -1,9 +1,9 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, CircleCheck, Clock } from 'lucide-react'
-import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n/I18nContext'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
+import { catalogItemLink } from '../utils/catalogHelpers'
 
 interface ShelfItem {
   id: number
@@ -13,6 +13,7 @@ interface ShelfItem {
   status: string
   cover_url: string | null
   page_count: number | null
+  source?: string
 }
 
 interface CatalogShelfProps {
@@ -30,7 +31,7 @@ function ShelfCard({ item }: { item: ShelfItem }) {
 
   return (
     <Link
-      to={`/catalog/${item.id}`}
+      to={catalogItemLink(item.id, item.title, item.source)}
       className="flex-shrink-0 w-[160px] group focus:outline-none focus:ring-2 focus:ring-lsc-orange rounded-xl"
     >
       <div className="w-[160px] h-[220px] rounded-xl overflow-hidden bg-lsc-border dark:bg-earth-700 shadow-sm mb-2 relative">
@@ -46,6 +47,11 @@ function ShelfCard({ item }: { item: ShelfItem }) {
             <Clock className="w-4 h-4 text-amber-400" aria-label={t('catalog.shelf.checkedOut')} />
           )}
         </span>
+        {item.source === 'indie' && (
+          <span className="absolute top-1.5 left-1.5 text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300 backdrop-blur-sm">
+            Indie
+          </span>
+        )}
       </div>
       <h3 className="text-sm font-bold text-lsc-dark dark:text-lsc-cream leading-snug line-clamp-2 group-hover:text-lsc-orange transition-colors">
         {item.title}
@@ -79,13 +85,18 @@ export default function CatalogShelf({ title, items, quietMode }: CatalogShelfPr
           {items.map(item => (
             <Link
               key={item.id}
-              to={`/catalog/${item.id}`}
+              to={catalogItemLink(item.id, item.title, item.source)}
               className="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-800 text-sm focus:outline-none focus:ring-2 focus:ring-lsc-orange"
             >
               {item.status === 'available' ? (
                 <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
               ) : (
                 <Clock className="w-4 h-4 text-amber-500 dark:text-amber-400 flex-shrink-0" aria-label={t('catalog.shelf.checkedOut')} />
+              )}
+              {item.source === 'indie' && (
+                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
+                  Indie
+                </span>
               )}
               <span className="font-semibold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</span>
               {item.author && <span className="text-lsc-dark/50 dark:text-lsc-cream/50 truncate hidden sm:inline">— {item.author}</span>}

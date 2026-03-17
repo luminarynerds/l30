@@ -971,7 +971,8 @@
       "movies": "смотреть",
       "games": "играть",
       "kits": "взять",
-      "equipment": "взять"
+      "equipment": "взять",
+      "indieEbooks": "discover"
     },
     "formatChipLabels": {
       "book": "Книги",
@@ -979,7 +980,8 @@
       "dvd": "Фильмы",
       "game": "Игры",
       "kit": "Наборы",
-      "equipment": "Оборудование"
+      "equipment": "Оборудование",
+      "indie_ebook": "Indie"
     },
     "browseByFormat": "Просмотр по формату",
     "filterGroups": {

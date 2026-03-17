@@ -107,3 +107,19 @@ export const DOT_COLORS = {
   amber: 'bg-amber-500 dark:bg-amber-400',
   blue: 'bg-blue-500 dark:bg-blue-400',
 } as const
+
+// ---------------------------------------------------------------------------
+// Routing helpers
+// ---------------------------------------------------------------------------
+
+/**
+ * Build the correct link path for a catalog item based on its source.
+ * Indie items route to /indie/book/{slug}-{id}, others to /catalog/{id}.
+ */
+export function catalogItemLink(id: number, title: string, source?: string): string {
+  if (source === 'indie') {
+    const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    return `/indie/book/${slug}-${id}`
+  }
+  return `/catalog/${id}`
+}
