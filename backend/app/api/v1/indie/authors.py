@@ -141,7 +141,7 @@ async def register_as_author(
         await db.commit()
         await db.refresh(author)
 
-        logger.info(f"New indie author registered: {author.pen_name} (user_id={current_user.id})")
+        logger.info("New indie author registered: %s (user_id=%s)", author.pen_name, current_user.id)
 
         return author
 
