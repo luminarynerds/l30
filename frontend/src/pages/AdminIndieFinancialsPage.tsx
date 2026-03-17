@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { DollarSign, CreditCard, ArrowUpRight, Loader2, Send, Download, FileText, Printer } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { DollarSign, CreditCard, ArrowUpRight, Loader2, Download, FileText, Printer } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout';
-import ConfirmDialog from '@/components/ConfirmDialog'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 
@@ -14,14 +13,6 @@ interface FinancialStats {
   platform_earnings: number
   authors_with_balance: number
   stripe_connected_authors: number
-}
-
-interface PayoutQueueItem {
-  author_id: number
-  pen_name: string
-  available_balance: number
-  stripe_connected: boolean
-  last_payout: string | null
 }
 
 interface Transaction {
@@ -47,20 +38,12 @@ async function downloadExport(endpoint: string, filename: string) {
 }
 
 export default function AdminIndieFinancialsPage() {
-  const queryClient = useQueryClient()
   const [txPage, setTxPage] = useState(1)
-  const [showPayoutConfirm, setShowPayoutConfirm] = useState(false)
 
   const { data: stats, isLoading: statsLoading } = useQuery<FinancialStats>({
     queryKey: ['indie-financial-stats'],
     queryFn: () => api.get(`${API_BASE}/indie/admin/financials/stats`),
     staleTime: 60_000,
-  })
-
-  const { data: queue } = useQuery<{ queue: PayoutQueueItem[]; total: number }>({
-    queryKey: ['indie-payout-queue'],
-    queryFn: () => api.get(`${API_BASE}/indie/admin/financials/payout-queue`),
-    staleTime: 30_000,
   })
 
   const { data: txData, isLoading: txLoading } = useQuery<{ transactions: Transaction[]; total: number }>({
@@ -69,17 +52,6 @@ export default function AdminIndieFinancialsPage() {
     staleTime: 30_000,
   })
 
-  const batchPayoutMutation = useMutation({
-    mutationFn: () => api.post(`${API_BASE}/indie/stripe/batch-payout`),
-    onSuccess: () => {
-      toast.success('Batch payout initiated')
-      queryClient.invalidateQueries({ queryKey: ['indie-payout-queue'] })
-      queryClient.invalidateQueries({ queryKey: ['indie-financial-stats'] })
-    },
-    onError: (err: unknown) => {
-      toast.error(err instanceof Error ? err.message : 'Payout failed')
-    },
-  })
 
   const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
@@ -115,19 +87,9 @@ export default function AdminIndieFinancialsPage() {
   return (
     <StaffLayout>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
-            <DollarSign className="h-6 w-6" /> Indie Financials
-          </h1>
-          <button
-            onClick={() => setShowPayoutConfirm(true)}
-            disabled={batchPayoutMutation.isPending || !queue?.queue.length}
-            className="flex items-center gap-2 px-4 py-2 bg-sage-600 text-white rounded-md hover:bg-sage-700 disabled:opacity-50 text-sm"
-          >
-            <Send className="h-4 w-4" />
-            {batchPayoutMutation.isPending ? 'Processing...' : 'Run Batch Payout'}
-          </button>
-        </div>
+        <h1 className="text-2xl font-bold text-lsc-header dark:text-earth-50 flex items-center gap-2">
+          <DollarSign className="h-6 w-6" /> Indie Financials
+        </h1>
 
         {statsLoading ? (
           <div className="text-center py-8"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
@@ -159,43 +121,6 @@ export default function AdminIndieFinancialsPage() {
             <Printer className="h-4 w-4" /> Print Report
           </button>
         </div>
-
-        {/* Payout Queue */}
-        {queue && queue.queue.length > 0 && (
-          <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
-            <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700">
-              <h2 className="font-semibold text-earth-900 dark:text-earth-100">Payout Queue ({queue.total})</h2>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-earth-50 dark:bg-earth-750 text-earth-600 dark:text-earth-400">
-                  <tr>
-                    <th className="text-left px-4 py-2 font-medium">Author</th>
-                    <th className="text-right px-4 py-2 font-medium">Balance</th>
-                    <th className="text-center px-4 py-2 font-medium">Stripe</th>
-                    <th className="text-right px-4 py-2 font-medium">Last Payout</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-earth-200 dark:divide-earth-700">
-                  {queue.queue.map((q) => (
-                    <tr key={q.author_id} className="hover:bg-earth-50 dark:hover:bg-earth-750">
-                      <td className="px-4 py-2 text-earth-900 dark:text-earth-100">{q.pen_name}</td>
-                      <td className="px-4 py-2 text-right font-medium text-sage-600">{fmt(q.available_balance)}</td>
-                      <td className="px-4 py-2 text-center">
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${q.stripe_connected ? 'bg-sage-100 text-sage-700 dark:bg-sage-900/30 dark:text-sage-300' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300'}`}>
-                          {q.stripe_connected ? 'Connected' : 'Not Connected'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2 text-right text-earth-500">
-                        {q.last_payout ? new Date(q.last_payout).toLocaleDateString() : 'Never'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
 
         {/* Transactions */}
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
@@ -252,20 +177,6 @@ export default function AdminIndieFinancialsPage() {
       </div>
       </div>
 
-      <ConfirmDialog
-        isOpen={showPayoutConfirm}
-        title="Run Batch Payout?"
-        message="This will process payouts to all eligible authors. This action cannot be undone."
-        confirmText="Confirm Payout"
-        cancelText="Cancel"
-        confirmVariant="warning"
-        loading={batchPayoutMutation.isPending}
-        onConfirm={() => {
-          batchPayoutMutation.mutate()
-          setShowPayoutConfirm(false)
-        }}
-        onCancel={() => setShowPayoutConfirm(false)}
-      />
     </StaffLayout>
   )
 }

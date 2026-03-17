@@ -59,7 +59,7 @@ from .api.v1 import (
     tech_booking, tech_support, unified_search, semantic_search,
     users, volunteers, walk_in_rooms, z3950_cataloging,
     indie_admin_analytics, indie_admin_audit, indie_admin_authors, indie_admin_content,
-    indie_admin_financials, indie_admin_settings, interlibrary_loan, staff_message_board, stats,
+    indie_admin_financials, indie_admin_settings, indie_procurement, interlibrary_loan, staff_message_board, stats,
     circulation_unified_router,
     attendance, audit, ban_tracker, beta_invites, book_drop,
     ebook_access_cards, end_of_day, focus_time,
@@ -308,6 +308,7 @@ app.include_router(indie_admin_authors.router, prefix="/api/v1")
 app.include_router(indie_admin_content.router, prefix="/api/v1")
 app.include_router(indie_admin_financials.router, prefix="/api/v1")
 app.include_router(indie_admin_settings.router, prefix="/api/v1")
+app.include_router(indie_procurement.router, prefix="/api/v1")
 app.include_router(interlibrary_loan.router, prefix="/api/v1")
 app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_message_board.router, prefix="/api/v1")

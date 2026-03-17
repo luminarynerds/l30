@@ -464,6 +464,7 @@ def register_indie_admin_routers(app: FastAPI) -> None:
     indie_stripe_connect = _lazy_import('app.api.v1.indie_stripe_connect')
     indie_admin_audit = _lazy_import("app.api.v1.indie_admin_audit")
     indie_vault = _lazy_import('app.api.v1.indie.vault')
+    indie_procurement = _lazy_import('app.api.v1.indie_procurement')
     _indie_deps = [Depends(require_indie_platform_enabled)]
     app.include_router(indie_admin_settings.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_admin_authors.router, prefix="/api/v1", dependencies=_indie_deps)
@@ -474,6 +475,7 @@ def register_indie_admin_routers(app: FastAPI) -> None:
     app.include_router(indie_stripe_connect.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_admin_audit.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_vault.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_procurement.router, prefix="/api/v1", dependencies=_indie_deps)
     digital_access = _lazy_import('app.api.v1.digital_access')
     collectible_cards = _lazy_import('app.api.v1.collectible_cards')
     app.include_router(digital_access.router, prefix="/api/v1", dependencies=_indie_deps)

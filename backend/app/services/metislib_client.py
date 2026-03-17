@@ -252,6 +252,26 @@ class MetisLibClient:
     async def cancel_hold(self, hold_id: int, patron_hash: str) -> dict:
         return await self._request("DELETE", f"/holds/{hold_id}", patron_hash=patron_hash)
 
+    # ---- Orders (Staff Procurement) ----
+
+    async def create_order(self, ebook_id: int, copies: int, po_number: str | None = None) -> dict:
+        body = {"ebook_id": ebook_id, "copies": copies}
+        if po_number:
+            body["po_number"] = po_number
+        return await self._request("POST", "/orders/create", json_body=body)
+
+    async def confirm_order(self, order_number: str) -> dict:
+        return await self._request(
+            "POST", "/orders/confirm",
+            json_body={"order_number": order_number, "stripe_payment_id": "pending_stripe_integration"},
+        )
+
+    async def get_order_history(self, page: int = 1, page_size: int = 20) -> dict:
+        return await self._request(
+            "GET", "/orders/history",
+            params={"page": page, "page_size": page_size},
+        )
+
     # ---- Analytics ----
 
     async def get_library_usage(self, days: int = 30) -> dict:
