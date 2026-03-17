@@ -558,7 +558,8 @@ async def search_expertise(
     """Search the expertise registry to find colleagues with specific knowledge."""
     query = select(StaffExpertise).where(StaffExpertise.is_public.is_(True))
     if domain:
-        query = query.where(StaffExpertise.domain.ilike(f"%{domain}%"))
+        safe_domain = domain.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(StaffExpertise.domain.ilike(f"%{safe_domain}%"))
     if willing_to_mentor is not None:
         query = query.where(StaffExpertise.willing_to_mentor == willing_to_mentor)
     if willing_to_train is not None:

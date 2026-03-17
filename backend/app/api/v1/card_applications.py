@@ -250,10 +250,11 @@ async def list_applications(
         count_query = count_query.where(LibraryCardApplication.status == status_filter)
 
     if search:
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = or_(
-            LibraryCardApplication.first_name.ilike(f"%{search}%"),
-            LibraryCardApplication.last_name.ilike(f"%{search}%"),
-            LibraryCardApplication.email.ilike(f"%{search}%"),
+            LibraryCardApplication.first_name.ilike(f"%{safe_search}%"),
+            LibraryCardApplication.last_name.ilike(f"%{safe_search}%"),
+            LibraryCardApplication.email.ilike(f"%{safe_search}%"),
         )
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)

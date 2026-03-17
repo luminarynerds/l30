@@ -67,11 +67,12 @@ async def list_forms(
     if status is not None:
         filters.append(LegalForm.status == status)
     if query:
+        safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = or_(
-            LegalForm.title.ilike(f"%{query}%"),
-            LegalForm.plain_language_title.ilike(f"%{query}%"),
-            LegalForm.form_number.ilike(f"%{query}%"),
-            LegalForm.description.ilike(f"%{query}%")
+            LegalForm.title.ilike(f"%{safe_query}%"),
+            LegalForm.plain_language_title.ilike(f"%{safe_query}%"),
+            LegalForm.form_number.ilike(f"%{safe_query}%"),
+            LegalForm.description.ilike(f"%{safe_query}%")
         )
         filters.append(search_filter)
 
@@ -108,12 +109,13 @@ async def search_forms(
     # Build search query
     base_query = select(LegalForm).options(selectinload(LegalForm.topic))
 
+    safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     search_filter = or_(
-        LegalForm.title.ilike(f"%{query}%"),
-        LegalForm.plain_language_title.ilike(f"%{query}%"),
-        LegalForm.form_number.ilike(f"%{query}%"),
-        LegalForm.description.ilike(f"%{query}%"),
-        LegalForm.when_to_use.ilike(f"%{query}%")
+        LegalForm.title.ilike(f"%{safe_query}%"),
+        LegalForm.plain_language_title.ilike(f"%{safe_query}%"),
+        LegalForm.form_number.ilike(f"%{safe_query}%"),
+        LegalForm.description.ilike(f"%{safe_query}%"),
+        LegalForm.when_to_use.ilike(f"%{safe_query}%")
     )
 
     conditions = [search_filter, LegalForm.status == FormStatus.active]

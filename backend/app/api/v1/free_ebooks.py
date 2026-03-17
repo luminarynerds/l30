@@ -396,10 +396,10 @@ async def ingest_to_catalog(
             results=results,
         )
     except Exception as e:
-        logger.error(f"Catalog ingestion failed: {e}")
+        logger.error("Ingestion failed: %s", e)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Ingestion failed: {e}",
+            detail="Ebook ingestion failed",
         )
 
 

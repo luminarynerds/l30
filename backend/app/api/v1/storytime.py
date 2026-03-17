@@ -96,7 +96,7 @@ async def create_storytime_series(
 @router.get("/series", response_model=List[StorytimeSeriesResponse])
 async def list_storytime_series(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     is_active: Optional[bool] = None,
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
@@ -192,7 +192,7 @@ async def list_storytime_sessions(
     series_id: Optional[int] = None,
     session_date: Optional[date] = None,
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -312,7 +312,7 @@ async def record_attendance(
 async def get_session_attendance(
     session_id: int,
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -330,7 +330,7 @@ async def list_repeat_attendees(
     recognition_status: Optional[str] = None,
     minimum_sessions: int = Query(1, ge=1),
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -365,7 +365,7 @@ async def create_theme(
 async def list_themes(
     series_id: Optional[int] = None,
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -440,7 +440,7 @@ async def create_book(
 async def list_books(
     age_group: Optional[str] = None,
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -487,7 +487,7 @@ async def create_song(
 @router.get("/songs", response_model=List[StorytimeSongResponse])
 async def list_songs(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -515,7 +515,7 @@ async def create_rhyme(
 @router.get("/rhymes", response_model=List[StorytimeRhymeResponse])
 async def list_rhymes(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -547,7 +547,7 @@ async def create_craft(
 @router.get("/crafts", response_model=List[StorytimeCraftResponse])
 async def list_crafts(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -575,7 +575,7 @@ async def create_craft_supply(
 @router.get("/craft-supplies", response_model=List[CraftSupplyInventoryResponse])
 async def list_craft_supplies(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -621,7 +621,7 @@ async def create_caregiver_contact(
 @router.get("/caregiver-contacts", response_model=List[CaregiverContactResponse])
 async def list_caregiver_contacts(
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -674,7 +674,7 @@ async def create_communication(
 async def list_communications(
     caregiver_contact_id: Optional[int] = None,
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -709,7 +709,7 @@ async def create_sub_leader(
 async def list_sub_leaders(
     status: Optional[str] = None,
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -828,7 +828,7 @@ async def list_monthly_plans(
     year: Optional[int] = None,
     month: Optional[int] = None,
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -865,7 +865,7 @@ async def create_weather_alert(
 async def list_weather_alerts(
     active_only: bool = True,
     skip: int = Query(0, ge=0),
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(100, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
     staff_user: User = Depends(require_staff),
 ):
@@ -905,8 +905,9 @@ async def apply_weather_cancellations(
         )
 
     if alert.affected_locations:
+        safe_locs = [loc.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") for loc in alert.affected_locations]
         sessions_stmt = sessions_stmt.where(
-            or_(*[StorytimeSeries.location.ilike(f"%{location}%") for location in alert.affected_locations])
+            or_(*[StorytimeSeries.location.ilike(f"%{loc}%") for loc in safe_locs])
         )
 
     if request.include_only_scheduled:

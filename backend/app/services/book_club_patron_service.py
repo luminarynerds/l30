@@ -57,9 +57,10 @@ class BookClubPatronService:
         )
 
         if search:
+            safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             query = query.where(
-                BookClub.name.ilike(f"%{search}%")
-                | BookClub.description.ilike(f"%{search}%")
+                BookClub.name.ilike(f"%{safe_search}%")
+                | BookClub.description.ilike(f"%{safe_search}%")
             )
 
         # Count total before pagination
@@ -71,8 +72,8 @@ class BookClubPatronService:
         )
         if search:
             count_query = count_query.where(
-                BookClub.name.ilike(f"%{search}%")
-                | BookClub.description.ilike(f"%{search}%")
+                BookClub.name.ilike(f"%{safe_search}%")
+                | BookClub.description.ilike(f"%{safe_search}%")
             )
         total_result = await db.execute(count_query)
         total = total_result.scalar() or 0

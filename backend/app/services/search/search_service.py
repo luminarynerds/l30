@@ -742,7 +742,8 @@ class PostgresSearchService:
             filters.append(CatalogItem.publication_year <= year_max)
 
         if location:
-            filters.append(CatalogItem.location.ilike(f"%{location}%"))
+            safe_location = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            filters.append(CatalogItem.location.ilike(f"%{safe_location}%"))
 
         return filters
 

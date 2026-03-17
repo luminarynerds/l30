@@ -442,7 +442,8 @@ class SparqlService:
             var, value = contains_match.groups()
             field = self._get_model_field(model, var)
             if field:
-                return field.ilike(f"%{value}%")
+                safe_value = value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                return field.ilike(f"%{safe_value}%")
 
         # Handle REGEX(?var, "pattern")
         regex_match = re.search(r"REGEX\s*\(\s*\?(\w+)\s*,\s*[\"']([^\"']+)[\"']\s*\)", expr, re.IGNORECASE)

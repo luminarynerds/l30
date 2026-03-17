@@ -70,9 +70,10 @@ class ManyBooksService:
     async def search_local(self, query: str | None = None, page: int = 1, page_size: int = 20) -> ManyBooksSearchResponse:
         stmt = select(ManyBooksBook)
         if query:
+            safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             stmt = stmt.where(
-                ManyBooksBook.title.ilike(f"%{query}%")
-                | ManyBooksBook.authors.ilike(f"%{query}%")
+                ManyBooksBook.title.ilike(f"%{safe_q}%")
+                | ManyBooksBook.authors.ilike(f"%{safe_q}%")
             )
 
         count_result = await self.db.execute(select(func.count()).select_from(stmt.subquery()))

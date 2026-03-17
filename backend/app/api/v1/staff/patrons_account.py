@@ -269,7 +269,8 @@ async def find_duplicate_patrons(
         # Normalize phone for comparison
         normalized_phone = ''.join(c for c in patron.phone if c.isdigit())
         if len(normalized_phone) >= 10:
-            conditions.append(User.phone.ilike(f"%{normalized_phone[-10:]}%"))
+            safe_phone = normalized_phone[-10:].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            conditions.append(User.phone.ilike(f"%{safe_phone}%"))
 
     # Similar name variations
     conditions.append(

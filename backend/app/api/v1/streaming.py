@@ -478,9 +478,10 @@ async def unified_search(
         )
         return result
     except StreamingServiceError as e:
+        logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(e),
+            detail="Streaming service temporarily unavailable",
         )
     finally:
         await manager.close_clients()
@@ -515,9 +516,10 @@ async def search_streaming(
         )
         return result
     except StreamingServiceError as e:
+        logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(e),
+            detail="Streaming service temporarily unavailable",
         )
     finally:
         await manager.close_clients()
@@ -548,21 +550,24 @@ async def checkout_streaming_content(
 
     except BudgetExceededError as e:
         await db.rollback()
+        logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail=str(e),
+            detail="Streaming budget exceeded",
         )
     except CheckoutLimitExceededError as e:
         await db.rollback()
+        logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=str(e),
+            detail="Checkout limit exceeded",
         )
     except StreamingServiceError as e:
         await db.rollback()
+        logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e),
+            detail="Streaming service temporarily unavailable",
         )
     finally:
         await manager.close_clients()
@@ -587,9 +592,10 @@ async def return_streaming_content(
         return {"ok": success, "message": "Content returned successfully" if success else "Return may be pending"}
     except StreamingServiceError as e:
         await db.rollback()
+        logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(e),
+            detail="Streaming service temporarily unavailable",
         )
     finally:
         await manager.close_clients()
@@ -674,9 +680,10 @@ async def get_streaming_availability(
         availability = await manager.get_streaming_availability(catalog_item_id)
         return availability
     except StreamingServiceError as e:
+        logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
+            detail="Streaming availability not found",
         )
 
 
@@ -702,6 +709,8 @@ async def get_bulk_streaming_availability(
     _: None = Depends(require_streaming_enabled),
 ):
     """Get streaming availability for multiple catalog items."""
+    if len(catalog_item_ids) > 50:
+        raise HTTPException(status_code=400, detail="Maximum 50 items per bulk request")
     availability = await manager.get_bulk_streaming_availability(catalog_item_ids)
     return availability
 
@@ -724,9 +733,10 @@ async def link_streaming_to_catalog(
         return {"ok": True, "message": "Streaming item linked to catalog item"}
     except StreamingServiceError as e:
         await db.rollback()
+        logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
+            detail="Streaming service temporarily unavailable",
         )
 
 
@@ -749,9 +759,10 @@ async def get_deep_link(
         deep_link = await manager.get_deep_link(streaming_item_id, current_user)
         return deep_link
     except StreamingServiceError as e:
+        logger.error("Streaming service error: %s", e)
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
+            detail="Streaming deep link not found",
         )
 
 

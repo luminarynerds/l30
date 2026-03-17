@@ -125,13 +125,16 @@ class OpenLibraryService:
         stmt = select(OpenLibraryBook)
 
         if query:
-            stmt = stmt.where(OpenLibraryBook.title.ilike(f"%{query}%"))
+            safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            stmt = stmt.where(OpenLibraryBook.title.ilike(f"%{safe_q}%"))
         if author:
-            stmt = stmt.where(OpenLibraryBook.authors.ilike(f"%{author}%"))
+            safe_author = author.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            stmt = stmt.where(OpenLibraryBook.authors.ilike(f"%{safe_author}%"))
         if languages:
             lang_filter = None
             for lang in languages:
-                f = OpenLibraryBook.languages.ilike(f"%{lang}%")
+                safe_lang = lang.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                f = OpenLibraryBook.languages.ilike(f"%{safe_lang}%")
                 lang_filter = f if lang_filter is None else lang_filter | f
             if lang_filter is not None:
                 stmt = stmt.where(lang_filter)

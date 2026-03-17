@@ -70,9 +70,10 @@ class FeedbooksService:
     async def search_local(self, query: str | None = None, page: int = 1, page_size: int = 20) -> FeedbooksSearchResponse:
         stmt = select(FeedbooksBook)
         if query:
+            safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             stmt = stmt.where(
-                FeedbooksBook.title.ilike(f"%{query}%")
-                | FeedbooksBook.authors.ilike(f"%{query}%")
+                FeedbooksBook.title.ilike(f"%{safe_q}%")
+                | FeedbooksBook.authors.ilike(f"%{safe_q}%")
             )
 
         count_result = await self.db.execute(select(func.count()).select_from(stmt.subquery()))

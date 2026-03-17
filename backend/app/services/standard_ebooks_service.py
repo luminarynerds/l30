@@ -79,9 +79,10 @@ class StandardEbooksService:
         """Search local cached Standard Ebooks."""
         stmt = select(StandardEbook)
         if query:
+            safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             stmt = stmt.where(
-                StandardEbook.title.ilike(f"%{query}%")
-                | StandardEbook.authors.ilike(f"%{query}%")
+                StandardEbook.title.ilike(f"%{safe_q}%")
+                | StandardEbook.authors.ilike(f"%{safe_q}%")
             )
         stmt = stmt.order_by(StandardEbook.title.asc())
         stmt = stmt.offset((page - 1) * page_size).limit(page_size)

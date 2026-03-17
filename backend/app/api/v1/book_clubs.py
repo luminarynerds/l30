@@ -227,6 +227,7 @@ async def add_club_member(
 @router.get("/{club_id}/members")
 async def list_club_members(
     club_id: int,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """List club members."""
@@ -364,6 +365,7 @@ async def checkout_kit(
 @router.post("/checkouts/{checkout_id}/return", response_model=KitCheckoutResponse)
 async def return_kit(
     checkout_id: int,
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ) -> KitCheckoutResponse:
     """Return a kit."""

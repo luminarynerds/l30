@@ -428,7 +428,8 @@ class StrainService:
         """Get terpene educational content."""
         query = select(TerpeneEducation)
         if terpene_name:
-            query = query.where(TerpeneEducation.name.ilike(f"%{terpene_name}%"))
+            safe_name = terpene_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            query = query.where(TerpeneEducation.name.ilike(f"%{safe_name}%"))
         query = query.order_by(TerpeneEducation.name)
 
         result = await db.execute(query)
@@ -442,9 +443,10 @@ class StrainService:
         per_page: int = 20,
     ) -> Tuple[List[CannabisStrain], int]:
         """Get strains containing a specific terpene."""
+        safe_name = terpene_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         subquery = (
             select(TerpeneProfile.strain_id)
-            .where(TerpeneProfile.terpene_name.ilike(f"%{terpene_name}%"))
+            .where(TerpeneProfile.terpene_name.ilike(f"%{safe_name}%"))
         )
 
         query = (

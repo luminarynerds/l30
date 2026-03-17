@@ -36,8 +36,14 @@ from ..dependencies import require_staff
 router = APIRouter(prefix="/staff/patrons", tags=["staff-patron-operations"])
 
 
+def _escape_ilike(value: str) -> str:
+    """Escape SQL ILIKE special characters to prevent wildcard injection."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
 def _normalized_contact_search(column, search_text: str):
     """Normalize punctuation in phone/card-like text before matching."""
+    safe_text = _escape_ilike(search_text)
     return func.replace(
         func.replace(
             func.replace(
@@ -54,12 +60,13 @@ def _normalized_contact_search(column, search_text: str):
         ),
         ".",
         "",
-    ).ilike(f"%{search_text}%")
+    ).ilike(f"%{safe_text}%")
 
 
 def _build_patron_search_filter(search: str):
     """Build broad text search across patron identity and contact fields."""
     search_normalized = search.strip().lower()
+    safe_search = _escape_ilike(search_normalized)
     compact_search = "".join(ch for ch in search_normalized if ch.isalnum())
 
     fields = [
@@ -76,7 +83,7 @@ def _build_patron_search_filter(search: str):
         User.zip_code,
     ]
 
-    text_filters = [field.ilike(f"%{search_normalized}%") for field in fields]
+    text_filters = [field.ilike(f"%{safe_search}%") for field in fields]
 
     if compact_search:
         text_filters.extend(

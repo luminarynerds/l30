@@ -521,10 +521,11 @@ class AnalyticsService:
         query = select(DrugInteractionWarning)
 
         if drug_name:
+            safe_drug = drug_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             query = query.where(
                 or_(
-                    DrugInteractionWarning.drug_name.ilike(f"%{drug_name}%"),
-                    DrugInteractionWarning.drug_class.ilike(f"%{drug_name}%"),
+                    DrugInteractionWarning.drug_name.ilike(f"%{safe_drug}%"),
+                    DrugInteractionWarning.drug_class.ilike(f"%{safe_drug}%"),
                 )
             )
 

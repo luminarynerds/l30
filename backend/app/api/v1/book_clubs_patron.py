@@ -19,6 +19,7 @@ from ...schemas.book_club_patron import (
     CreateDiscussionRequest,
     CreateReplyRequest,
 )
+from ...models.user import User
 from ...services.book_club_patron_service import BookClubPatronService
 from .auth import get_current_user
 
@@ -83,6 +84,7 @@ async def leave_book_club(
 async def list_discussions(
     club_id: int = Path(...),
     meeting_id: int = Path(...),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """List discussion threads for a meeting."""
@@ -114,6 +116,7 @@ async def create_discussion(
 async def list_replies(
     club_id: int = Path(...),
     discussion_id: int = Path(...),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """List replies for a discussion."""

@@ -112,15 +112,17 @@ async def list_equipment(
     if condition:
         query = query.where(Equipment.condition == condition)
     if location:
-        query = query.where(Equipment.location.ilike(f"%{location}%"))
+        safe_location = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(Equipment.location.ilike(f"%{safe_location}%"))
     if search:
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(
             or_(
-                Equipment.name.ilike(f"%{search}%"),
-                Equipment.barcode.ilike(f"%{search}%"),
-                Equipment.serial_number.ilike(f"%{search}%"),
-                Equipment.manufacturer.ilike(f"%{search}%"),
-                Equipment.model.ilike(f"%{search}%"),
+                Equipment.name.ilike(f"%{safe_search}%"),
+                Equipment.barcode.ilike(f"%{safe_search}%"),
+                Equipment.serial_number.ilike(f"%{safe_search}%"),
+                Equipment.manufacturer.ilike(f"%{safe_search}%"),
+                Equipment.model.ilike(f"%{safe_search}%"),
             )
         )
     if available_only:

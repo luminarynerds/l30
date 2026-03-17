@@ -138,14 +138,15 @@ async def list_deliveries(
         count_query = count_query.where(Delivery.status == DeliveryStatus.items_selected)
 
     if search:
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = (
             query.join(HomeDeliveryEnrollment, Delivery.enrollment_id == HomeDeliveryEnrollment.id)
             .join(User, HomeDeliveryEnrollment.patron_id == User.id)
             .where(
                 or_(
-                    User.first_name.ilike(f"%{search}%"),
-                    User.last_name.ilike(f"%{search}%"),
-                    User.library_card.ilike(f"%{search}%")
+                    User.first_name.ilike(f"%{safe_search}%"),
+                    User.last_name.ilike(f"%{safe_search}%"),
+                    User.library_card.ilike(f"%{safe_search}%")
                 )
             )
         )
@@ -154,9 +155,9 @@ async def list_deliveries(
             .join(User, HomeDeliveryEnrollment.patron_id == User.id)
             .where(
                 or_(
-                    User.first_name.ilike(f"%{search}%"),
-                    User.last_name.ilike(f"%{search}%"),
-                    User.library_card.ilike(f"%{search}%")
+                    User.first_name.ilike(f"%{safe_search}%"),
+                    User.last_name.ilike(f"%{safe_search}%"),
+                    User.library_card.ilike(f"%{safe_search}%")
                 )
             )
         )

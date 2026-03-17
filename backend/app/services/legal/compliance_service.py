@@ -194,9 +194,11 @@ async def list_courts(
     if court_type is not None:
         filters.append(CourtLocation.court_type == court_type)
     if jurisdiction is not None:
-        filters.append(CourtLocation.jurisdiction.ilike(f"%{jurisdiction}%"))
+        safe_jurisdiction = jurisdiction.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(CourtLocation.jurisdiction.ilike(f"%{safe_jurisdiction}%"))
     if city is not None:
-        filters.append(CourtLocation.city.ilike(f"%{city}%"))
+        safe_city = city.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(CourtLocation.city.ilike(f"%{safe_city}%"))
     if state is not None:
         filters.append(CourtLocation.state == state)
     if has_self_help is not None:
@@ -295,7 +297,8 @@ async def list_providers(
     if topic_id is not None:
         filters.append(LegalServiceProvider.topic_ids.contains([topic_id]))
     if city is not None:
-        filters.append(LegalServiceProvider.city.ilike(f"%{city}%"))
+        safe_city = city.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(LegalServiceProvider.city.ilike(f"%{safe_city}%"))
     if state is not None:
         filters.append(LegalServiceProvider.state == state)
     if language is not None:
@@ -388,12 +391,14 @@ async def list_glossary_terms(
 
     filters = [LegalGlossaryTerm.is_active == True]
     if query:
+        safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         filters.append(or_(
-            LegalGlossaryTerm.term.ilike(f"%{query}%"),
-            LegalGlossaryTerm.definition_standard.ilike(f"%{query}%")
+            LegalGlossaryTerm.term.ilike(f"%{safe_query}%"),
+            LegalGlossaryTerm.definition_standard.ilike(f"%{safe_query}%")
         ))
     if letter:
-        filters.append(LegalGlossaryTerm.term.ilike(f"{letter}%"))
+        safe_letter = letter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(LegalGlossaryTerm.term.ilike(f"{safe_letter}%"))
 
     base_query = base_query.where(and_(*filters))
     count_query = count_query.where(and_(*filters))

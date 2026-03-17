@@ -138,8 +138,9 @@ async def list_copies(
         count_query = count_query.where(ItemCopy.condition == condition)
 
     if location:
-        query = query.where(ItemCopy.location.ilike(f"%{location}%"))
-        count_query = count_query.where(ItemCopy.location.ilike(f"%{location}%"))
+        safe_location = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(ItemCopy.location.ilike(f"%{safe_location}%"))
+        count_query = count_query.where(ItemCopy.location.ilike(f"%{safe_location}%"))
 
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
@@ -563,8 +564,9 @@ async def create_audit(
         ItemCopy.condition != ItemCondition.WITHDRAWN
     )
     if audit_in.location_filter:
+        safe_loc = audit_in.location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         count_query = count_query.where(
-            ItemCopy.location.ilike(f"%{audit_in.location_filter}%")
+            ItemCopy.location.ilike(f"%{safe_loc}%")
         )
 
     count_result = await db.execute(count_query)
@@ -986,10 +988,11 @@ async def get_section_items(
     """
     await require_staff(current_user)
 
+    safe_location = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     result = await db.execute(
         select(ItemCopy)
         .where(
-            ItemCopy.location.ilike(f"%{location}%"),
+            ItemCopy.location.ilike(f"%{safe_location}%"),
             ItemCopy.condition != ItemCondition.WITHDRAWN,
         )
         .options(selectinload(ItemCopy.catalog_item))

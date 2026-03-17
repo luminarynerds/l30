@@ -672,10 +672,11 @@ async def list_staff(
     count_query = select(func.count(User.id)).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]))
 
     if search:
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = or_(
-            User.first_name.ilike(f"%{search}%"),
-            User.last_name.ilike(f"%{search}%"),
-            User.email.ilike(f"%{search}%"),
+            User.first_name.ilike(f"%{safe_search}%"),
+            User.last_name.ilike(f"%{safe_search}%"),
+            User.email.ilike(f"%{safe_search}%"),
         )
         query = query.where(search_filter)
         count_query = count_query.where(search_filter)

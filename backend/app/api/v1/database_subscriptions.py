@@ -101,7 +101,7 @@ async def create_proxy_config(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new proxy configuration (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can create proxy configs")
 
     # If setting as default, unset other defaults
@@ -130,7 +130,7 @@ async def update_proxy_config(
     current_user: User = Depends(get_current_user),
 ):
     """Update a proxy configuration (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can update proxy configs")
 
     config = await get_or_404(db, ProxyConfiguration, config_id, "Proxy configuration not found")
@@ -163,7 +163,7 @@ async def delete_proxy_config(
     current_user: User = Depends(get_current_user),
 ):
     """Delete a proxy configuration (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete proxy configs")
 
     config = await get_or_404(db, ProxyConfiguration, config_id, "Proxy configuration not found")
@@ -255,7 +255,7 @@ async def delete_vendor(
     current_user: User = Depends(get_current_user),
 ):
     """Delete a database vendor (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete vendors")
 
     vendor = await get_or_404(db, DatabaseVendor, vendor_id, "Vendor not found")
@@ -404,7 +404,7 @@ async def delete_subscription(
     current_user: User = Depends(get_current_user),
 ):
     """Delete a database subscription (admin only)."""
-    if current_user.role != UserRole.ADMIN:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only admins can delete subscriptions")
 
     subscription = await get_or_404(db, DatabaseSubscription, subscription_id, "Subscription not found")

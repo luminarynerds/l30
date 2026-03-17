@@ -173,10 +173,11 @@ async def list_applications(
         count_query = count_query.where(HomeDeliveryApplication.status == status)
 
     if search:
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = or_(
-            User.first_name.ilike(f"%{search}%"),
-            User.last_name.ilike(f"%{search}%"),
-            User.library_card.ilike(f"%{search}%")
+            User.first_name.ilike(f"%{safe_search}%"),
+            User.last_name.ilike(f"%{safe_search}%"),
+            User.library_card.ilike(f"%{safe_search}%")
         )
         query = query.join(User, HomeDeliveryApplication.patron_id == User.id).where(search_filter)
         count_query = count_query.join(User, HomeDeliveryApplication.patron_id == User.id).where(search_filter)
@@ -360,10 +361,11 @@ async def list_enrollments(
         )
 
     if search:
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = or_(
-            User.first_name.ilike(f"%{search}%"),
-            User.last_name.ilike(f"%{search}%"),
-            User.library_card.ilike(f"%{search}%")
+            User.first_name.ilike(f"%{safe_search}%"),
+            User.last_name.ilike(f"%{safe_search}%"),
+            User.library_card.ilike(f"%{safe_search}%")
         )
         query = query.join(User, HomeDeliveryEnrollment.patron_id == User.id).where(search_filter)
         count_query = count_query.join(User, HomeDeliveryEnrollment.patron_id == User.id).where(search_filter)
