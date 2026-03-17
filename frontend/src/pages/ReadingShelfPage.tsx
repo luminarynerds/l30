@@ -79,13 +79,13 @@ export default function ReadingShelfPage() {
   const handleSaveNotes = async (catalogItemId: number, status: ShelfStatus) => {
     if (!token) return
     const notes = editingNotes[catalogItemId] ?? ''
-    setSavingNotes((prev) => new Set(prev).add(catalogItemId))
+    setSavingNotes((prev: Set<number>) => new Set(prev).add(catalogItemId))
     try {
       await setReadingStatus(token, catalogItemId, status, notes || null)
       toast.success('Notes saved')
       announceToScreenReader('Private notes saved')
       queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
-      setEditingNotes((prev) => {
+      setEditingNotes((prev: Record<number, string>) => {
         const next = { ...prev }
         delete next[catalogItemId]
         return next
@@ -93,7 +93,7 @@ export default function ReadingShelfPage() {
     } catch {
       toast.error('Failed to save notes')
     } finally {
-      setSavingNotes((prev) => {
+      setSavingNotes((prev: Set<number>) => {
         const next = new Set(prev)
         next.delete(catalogItemId)
         return next
@@ -102,14 +102,14 @@ export default function ReadingShelfPage() {
   }
 
   const toggleNotes = (id: number, currentNotes: string | null) => {
-    setExpandedNotes((prev) => {
+    setExpandedNotes((prev: Set<number>) => {
       const next = new Set(prev)
       if (next.has(id)) {
         next.delete(id)
-        setEditingNotes((p) => { const n = { ...p }; delete n[id]; return n })
+        setEditingNotes((p: Record<number, string>) => { const n = { ...p }; delete n[id]; return n })
       } else {
         next.add(id)
-        setEditingNotes((p) => ({ ...p, [id]: currentNotes ?? '' }))
+        setEditingNotes((p: Record<number, string>) => ({ ...p, [id]: currentNotes ?? '' }))
       }
       return next
     })
