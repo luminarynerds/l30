@@ -1,10 +1,14 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, AlertCircle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck } from 'lucide-react'
+import { ArrowLeft, AlertCircle, Keyboard, BookMarked, Loader2, Volume2, VolumeX, CircleCheck, BookOpen, Star, ChevronDown } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
+
+import { useReadingStatus } from '@/hooks/useReadingStatus'
+import { useReviews } from '@/hooks/useReviews'
+import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 import { useItemDetail } from './hooks/useItemDetail'
 import { useItemActions } from './hooks/useItemActions'
@@ -62,6 +66,12 @@ export default function CatalogItemPage(): React.ReactElement {
 
   // Hold position
   const holdPosition = useHoldPosition(item?.id, token)
+
+  // Reading status
+  const readingStatus = useReadingStatus(item?.id)
+
+  // Reviews & ratings
+  const reviews = useReviews(item?.id)
 
   // Text-to-speech state
   const [isSpeaking, setIsSpeaking] = useState(false)
@@ -312,6 +322,121 @@ export default function CatalogItemPage(): React.ReactElement {
           />
         </div>
 
+        {/* Reading Status + Rating */}
+        {user && token && item && (
+          <>
+            <div className="border-t border-lsc-border dark:border-earth-700" />
+            <div className="p-6 md:p-8">
+              <div className="flex flex-wrap items-center gap-4">
+                {/* Shelf Status Dropdown */}
+                <div className="relative">
+                  <button
+                    onClick={() => {
+                      const el = document.getElementById('shelf-dropdown')
+                      if (el) el.classList.toggle('hidden')
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange transition-colors"
+                    aria-haspopup="listbox"
+                    aria-label={readingStatus.currentStatus ? `Current shelf: ${readingStatus.SHELF_LABELS[readingStatus.currentStatus.status]}. Change shelf` : 'Add to shelf'}
+                  >
+                    <BookOpen className="w-4 h-4" aria-hidden="true" />
+                    {readingStatus.currentStatus
+                      ? readingStatus.SHELF_LABELS[readingStatus.currentStatus.status]
+                      : 'Add to Shelf'}
+                    <ChevronDown className="w-3 h-3" aria-hidden="true" />
+                  </button>
+                  <div
+                    id="shelf-dropdown"
+                    className="hidden absolute top-full mt-2 left-0 w-56 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-10 py-1"
+                    role="listbox"
+                    aria-label="Select reading shelf"
+                  >
+                    {(Object.entries(readingStatus.SHELF_LABELS) as [ShelfStatus, string][]).map(([value, label]) => (
+                      <button
+                        key={value}
+                        role="option"
+                        aria-selected={readingStatus.currentStatus?.status === value}
+                        className={clsx(
+                          'w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors',
+                          readingStatus.currentStatus?.status === value
+                            ? 'text-lsc-orange font-semibold'
+                            : 'text-lsc-dark dark:text-lsc-cream'
+                        )}
+                        onClick={() => {
+                          readingStatus.handleSetStatus(value)
+                          document.getElementById('shelf-dropdown')?.classList.add('hidden')
+                        }}
+                        disabled={readingStatus.isUpdating}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                    {readingStatus.currentStatus && (
+                      <>
+                        <div className="border-t border-lsc-border dark:border-earth-700 my-1" />
+                        <button
+                          className="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                          onClick={() => {
+                            readingStatus.handleRemove()
+                            document.getElementById('shelf-dropdown')?.classList.add('hidden')
+                          }}
+                          disabled={readingStatus.isUpdating}
+                        >
+                          Remove from shelf
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Star Rating */}
+                <div className="flex items-center gap-1" role="radiogroup" aria-label="Your rating">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      role="radio"
+                      aria-checked={reviews.userRating === star}
+                      aria-label={`Rate ${star} star${star !== 1 ? 's' : ''}`}
+                      className="p-0.5 hover:scale-110 transition-transform disabled:opacity-50"
+                      onClick={() => reviews.handleRate(star)}
+                      disabled={reviews.isSubmitting}
+                    >
+                      <Star
+                        className={clsx(
+                          'w-6 h-6',
+                          (reviews.userRating ?? 0) >= star
+                            ? 'text-lsc-orange fill-lsc-orange'
+                            : 'text-earth-300 dark:text-earth-600'
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  ))}
+                  {reviews.userRating && (
+                    <button
+                      className="ml-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-500 dark:hover:text-red-400"
+                      onClick={reviews.handleDeleteRating}
+                      disabled={reviews.isSubmitting}
+                      aria-label="Remove your rating"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+
+                {/* Aggregate Rating */}
+                {reviews.aggregate.rating_count > 0 && (
+                  <div className="flex items-center gap-1 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+                    <Star className="w-4 h-4 text-lsc-orange fill-lsc-orange" aria-hidden="true" />
+                    <span>{reviews.aggregate.average_rating}</span>
+                    <span>({reviews.aggregate.rating_count} rating{reviews.aggregate.rating_count !== 1 ? 's' : ''})</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
         {/* Divider */}
         <div className="border-t border-lsc-border dark:border-earth-700" />
 
@@ -358,6 +483,49 @@ export default function CatalogItemPage(): React.ReactElement {
         </h2>
         <ItemReviews item={item} />
       </div>
+
+      {/* Staff Reviews */}
+      {reviews.staffReviews.length > 0 && (
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
+          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+            <Star aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            Staff Reviews
+          </h2>
+          <div className="space-y-4">
+            {reviews.staffReviews.map((review) => (
+              <div key={review.id} className="border-b border-lsc-border dark:border-earth-700 pb-4 last:border-0 last:pb-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <div className="flex items-center gap-0.5">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star
+                        key={s}
+                        className={clsx(
+                          'w-4 h-4',
+                          (review.rating ?? 0) >= s
+                            ? 'text-lsc-orange fill-lsc-orange'
+                            : 'text-earth-300 dark:text-earth-600'
+                        )}
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                  {review.reviewer_name && (
+                    <span className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                      {review.reviewer_name}
+                    </span>
+                  )}
+                </div>
+                {review.title && (
+                  <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{review.title}</h3>
+                )}
+                {review.body && (
+                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">{review.body}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Hold modal */}
       {itemActions.showHoldModal && (
