@@ -34,6 +34,7 @@ import {
   type ContentRating,
 } from '@/api/indie-api'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
+import StaffPicksSection from '@/components/indie/StaffPicksSection'
 
 import { getRatingInfo } from '@/utils/content-ratings'
 
@@ -204,6 +205,7 @@ export default function IndieCatalogPage(): React.ReactElement {
     queryFn: getDiscoveryPage,
   })
   const featuredBook = discoveryData?.featured?.[0]
+  const staffPicks = discoveryData?.staff_picks || []
 
   const [searchQuery, setSearchQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
@@ -287,6 +289,12 @@ export default function IndieCatalogPage(): React.ReactElement {
           onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
         />
       )}
+
+      {/* Staff Picks */}
+      <StaffPicksSection
+        books={staffPicks}
+        onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
+      />
 
       {/* Become an Author CTA */}
       <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
