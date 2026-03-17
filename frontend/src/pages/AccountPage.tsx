@@ -26,7 +26,7 @@ import {
   Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2, MapPin, CreditCard, BookMarked,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
@@ -47,7 +47,9 @@ export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading, isAuthenticated, login, register, logout, updateProfile } = useAuth()
   const [mode, setMode] = useState<AuthMode>('login')
-  const [activeTab, setActiveTab] = useState<AccountTab>('overview')
+  const [searchParams] = useSearchParams()
+  const initialTab = searchParams.get('tab') as AccountTab | null
+  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'favorites', 'lists', 'history', 'settings', 'notifications', 'security'].includes(initialTab) ? initialTab : 'overview')
   const [showPassword, setShowPassword] = useState(false)
   
   const [checkouts, setCheckouts] = useState<Checkout[]>([])
