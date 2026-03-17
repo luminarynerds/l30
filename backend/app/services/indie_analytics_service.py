@@ -345,7 +345,7 @@ class IndieAnalyticsService:
             report = result.scalar_one_or_none()
 
             if not report:
-                logger.error(f"Report {report_id} not found")
+                logger.error("Report %s not found", report_id)
                 return
 
             # Update status
@@ -373,7 +373,7 @@ class IndieAnalyticsService:
             await self.db.commit()
 
         except Exception as e:
-            logger.error(f"Error generating report {report_id}: {str(e)}")
+            logger.error("Error generating report %s: %s", report_id, e)
             report.status = ReportStatus.FAILED
             report.error_message = str(e)
             await self.db.commit()
@@ -597,7 +597,7 @@ class IndieAnalyticsService:
             await self.db.commit()
 
         except Exception as e:
-            logger.error(f"Error generating recommendations for author {author_id}: {str(e)}")
+            logger.error("Error generating recommendations for author %s: %s", author_id, e)
             await self.db.rollback()
 
     def _create_recommendation(

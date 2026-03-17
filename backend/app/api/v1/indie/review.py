@@ -38,7 +38,6 @@ from ....core.email import (
     send_indie_author_verification_notification,
 )
 from ..auth import get_current_user
-from ..auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
@@ -218,11 +217,11 @@ async def submit_staff_review(
             await db.refresh(ebook)
         except Exception:
             await db.rollback()
-            logger.exception(f"Failed to save staff review for ebook {ebook_id}")
+            logger.exception("Failed to save staff review for ebook %s", ebook_id)
             raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
         logger.info(
-            f"Staff review: ebook={ebook_id}, decision={review.decision}, reviewer={staff_user.id}"
+            "Staff review: ebook=%s, decision=%s, reviewer=%s", ebook_id, review.decision, staff_user.id
         )
 
         author_user = ebook.author.user if ebook.author else None
@@ -285,8 +284,8 @@ async def verify_author(
     await db.refresh(author)
 
     logger.info(
-        f"Author verification: author={author_id}, decision={verification.decision}, "
-        f"verifier={staff_user.id}"
+        "Author verification: author=%s, decision=%s, verifier=%s",
+        author_id, verification.decision, staff_user.id
     )
 
     author_user = author.user if author else None
@@ -322,7 +321,7 @@ async def run_ai_review(ebook_id: int):
             ebook = result.scalar_one_or_none()
 
             if not ebook:
-                logger.error(f"AI review: ebook {ebook_id} not found")
+                logger.error("AI review: ebook %s not found", ebook_id)
                 return
 
             # Update status
@@ -415,12 +414,12 @@ async def run_ai_review(ebook_id: int):
                         )
 
             logger.info(
-                f"AI review completed: ebook={ebook_id}, score={review_result.quality_score}, "
-                f"recommendation={review_result.recommendation}, status={ebook.submission_status}"
+                "AI review completed: ebook=%s, score=%s, recommendation=%s, status=%s",
+                ebook_id, review_result.quality_score, review_result.recommendation, ebook.submission_status
             )
 
         except Exception as e:
-            logger.error(f"AI review failed for ebook {ebook_id}: {e}")
+            logger.error("AI review failed for ebook %s: %s", ebook_id, e)
             # Mark as needing staff review on error
             try:
                 ebook.submission_status = EbookSubmissionStatus.STAFF_REVIEW
@@ -428,4 +427,3 @@ async def run_ai_review(ebook_id: int):
                 await db.commit()
             except Exception as fallback_err:
                 logger.warning("Failed to mark ebook %s for staff review after AI error: %s", ebook_id, fallback_err)
-                pass

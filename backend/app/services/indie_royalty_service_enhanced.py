@@ -51,7 +51,7 @@ async def _load_enhanced_config(db: AsyncSession) -> dict:
                 "withholding_rate": Decimal(str(row[3])) if row[3] else BACKUP_WITHHOLDING_RATE,
             }
     except Exception:
-        pass
+        logger.debug("Platform config table not available, using defaults")
     return {
         "royalty_rate": DEFAULT_ROYALTY_RATE,
         "min_payout": MINIMUM_PAYOUT_THRESHOLD,
@@ -250,9 +250,8 @@ class EnhancedRoyaltyCalculationService:
             await db.refresh(transaction)
 
             logger.info(
-                f"Created royalty transaction: author_id={author_id}, "
-                f"borrow_id={borrow_id}, gross=${gross_amount}, "
-                f"withholding=${withholding_amount}, available=${available_balance}"
+                "Created royalty transaction: author_id=%s, borrow_id=%s, gross=$%s, withholding=$%s, available=$%s",
+                author_id, borrow_id, gross_amount, withholding_amount, available_balance
             )
 
             return {
@@ -268,7 +267,7 @@ class EnhancedRoyaltyCalculationService:
             }
 
         except Exception as e:
-            logger.error(f"Error creating royalty transaction: {e}")
+            logger.error("Error creating royalty transaction: %s", e)
             return {'success': False, 'error': str(e)}
 
     @staticmethod
@@ -373,7 +372,7 @@ class EnhancedRoyaltyCalculationService:
             }
 
         except Exception as e:
-            logger.error(f"Error getting earnings summary for author {author_id}: {e}")
+            logger.error("Error getting earnings summary for author %s: %s", author_id, e)
             return {'error': str(e)}
 
     @staticmethod
@@ -420,8 +419,8 @@ class EnhancedRoyaltyCalculationService:
                     reconciled_count += 1
 
                     logger.warning(
-                        f"Precision correction for author {balance.author_id}: "
-                        f"${correction} (stored: ${stored_amount}, calculated: ${calculated_amount})"
+                        "Precision correction for author %s: $%s (stored: $%s, calculated: $%s)",
+                        balance.author_id, correction, stored_amount, calculated_amount
                     )
 
             await db.commit()
@@ -434,5 +433,5 @@ class EnhancedRoyaltyCalculationService:
             }
 
         except Exception as e:
-            logger.error(f"Error reconciling precision errors: {e}")
+            logger.error("Error reconciling precision errors: %s", e)
             return {'success': False, 'error': str(e)}

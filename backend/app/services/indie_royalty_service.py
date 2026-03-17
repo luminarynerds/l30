@@ -41,7 +41,7 @@ async def get_platform_config(db: AsyncSession) -> dict:
                 "backup_withholding_rate": float(row[4]) if row[4] is not None else 0.26,
             }
     except Exception:
-        pass
+        logger.debug("Platform config table not available, using defaults")
     return {
         "royalty_per_checkout": DEFAULT_ROYALTY_RATE,
         "audiobook_royalty_per_checkout": 0.20,
@@ -127,8 +127,8 @@ class RoyaltyCalculationService:
         await db.refresh(transaction)
 
         logger.info(
-            f"Created royalty transaction: author_id={author.id}, "
-            f"ebook_id={ebook.id}, amount=${amount}"
+            "Created royalty transaction: author_id=%s, ebook_id=%s, amount=$%s",
+            author.id, ebook.id, amount
         )
 
         return transaction
@@ -195,8 +195,8 @@ class RoyaltyCalculationService:
         await db.refresh(transaction)
 
         logger.info(
-            f"Created audiobook royalty transaction: author_id={author.id}, "
-            f"audiobook_id={audiobook.id}, amount=${amount}"
+            "Created audiobook royalty transaction: author_id=%s, audiobook_id=%s, amount=$%s",
+            author.id, audiobook.id, amount
         )
 
         return transaction
@@ -335,7 +335,7 @@ class RoyaltyCalculationService:
             txn.updated_at = datetime.now(timezone.utc)
 
         await db.commit()
-        logger.info(f"Confirmed {len(transactions)} royalty transactions for payout")
+        logger.info("Confirmed %s royalty transactions for payout", len(transactions))
 
         return len(transactions)
 
@@ -374,7 +374,7 @@ class RoyaltyCalculationService:
         await db.commit()
         await db.refresh(transaction)
 
-        logger.info(f"Marked transaction {transaction_id} as paid")
+        logger.info("Marked transaction %s as paid", transaction_id)
 
         return transaction
 
