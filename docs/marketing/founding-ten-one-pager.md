@@ -93,9 +93,23 @@ An author on Royal Road with 10,000 subscribers can have their book in library c
 
 1. They find indie titles in the same catalog they already use
 2. **Borrow**: free, just like any library ebook — the author gets paid from your royalty pool
-3. **Buy (Vault card)**: $20 for permanent access to an ebook — the patron owns it, the author earns $9.65, the library earns $9.65
+3. **Buy (Vault card)**: $20 for permanent ebook access — the patron owns it, the author earns $9.65, the library earns $9.65. And they get a **collectible card**.
 4. **Print-on-demand** (coming): patron orders a physical copy through the library, printed and shipped directly. The library earns a margin on every sale.
 5. No tracking. No ads. No algorithmic recommendations pushing paid content. **The library is the discovery engine, not an algorithm.**
+
+### The collectible cards
+
+Every Vault card purchase issues a **trading-card-sized (2.5" × 3.5") collectible card** — the book's cover art, the author's name, a unique serial number, and a QR code. Patrons print them, collect them, display them. Three editions:
+
+- **Standard** — issued with every purchase
+- **Limited** — numbered runs (e.g., "Card 12 of 100") for high-demand titles
+- **Signed** — author-verified editions sold at events, conventions, and online
+
+**Why this matters for your library:**
+- It's a physical artifact for a digital product — put them in a display case next to the catalog terminal
+- Authors sell signed cards at local events, driving patrons back to your library to borrow the rest of the series
+- BookTok readers post card collections — every post is free marketing for your catalog
+- It turns a $20 ebook purchase into something collectible, shareable, and visible in your community
 
 ---
 
