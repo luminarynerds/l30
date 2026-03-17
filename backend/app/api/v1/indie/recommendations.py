@@ -23,7 +23,7 @@ from ....services.metislib_client import get_metislib_client
 from ....services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
 from ....utils.patron_hash import generate_patron_hash
 
-router = APIRouter(prefix="/api/v1/indie", tags=["indie-recommendations"])
+router = APIRouter(prefix="/indie", tags=["indie-recommendations"])
 
 
 # ============================================================================
