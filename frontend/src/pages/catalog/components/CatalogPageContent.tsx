@@ -8,6 +8,7 @@ import CatalogResultsList from '@/pages/catalog/components/CatalogResultsList'
 import CatalogLandingPanel from '@/pages/catalog/components/CatalogLandingPanel'
 import QuietModeBanner from '@/pages/catalog/components/QuietModeBanner'
 import FilterChip from '@/pages/catalog/components/FilterChip'
+import { useShelfStatusMap } from '@/hooks/useShelfStatusMap'
 
 // Re-export for backward compatibility
 export type { CatalogDisplayItem } from '@/pages/catalog/hooks/useCatalogSearch'
@@ -121,6 +122,8 @@ export default function CatalogPage(): React.ReactElement {
     handleDidYouMeanClick,
     handlePageChange,
   } = useCatalogSearch()
+
+  const shelfStatusMap = useShelfStatusMap()
 
   return (
     <div className={clsx('bg-lsc-cream dark:bg-lsc-dark min-h-screen', focusMode && 'focus-deep-dive')}>
@@ -262,6 +265,7 @@ export default function CatalogPage(): React.ReactElement {
             onDidYouMeanClick={handleDidYouMeanClick}
             onClearFilters={handleClearFilters}
             onBrowseFormat={handleBrowseFormat}
+            shelfStatusMap={shelfStatusMap}
           />
 
           {/* Landing state: no query, no filters */}

@@ -29,6 +29,8 @@ import {
   catalogItemLink,
 } from '@/pages/catalog/utils/catalogHelpers'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
+import { SHELF_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
+import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 // Re-export for backwards compat (other files may import from here)
 export { statusColor, statusLabel, FORMAT_LABELS }
@@ -88,6 +90,8 @@ interface CatalogListCardProps {
   isSpeaking: boolean
   onSpeak: (text: string) => void
   onStopSpeak: () => void
+  /** User's shelf status for this item, if any. */
+  shelfStatus?: string
 }
 
 export default function CatalogListCard({
@@ -99,6 +103,7 @@ export default function CatalogListCard({
   isSpeaking,
   onSpeak,
   onStopSpeak,
+  shelfStatus,
 }: CatalogListCardProps): React.ReactElement {
   const [imageError, setImageError] = useState(false)
   const moods = getMoodTags(item.id, item.subjects ?? null)
@@ -108,6 +113,11 @@ export default function CatalogListCard({
   const coverSrc = primaryImage?.image_url || item.cover_url
   const hasCover = coverSrc && !imageError
   const statusText = statusLabel(item.status)
+
+  const shelfBorderClass = shelfStatus
+    ? SHELF_BORDER_COLORS[shelfStatus as ShelfStatus] || 'border-l-transparent'
+    : 'border-l-transparent'
+  const shelfLabel = shelfStatus ? SHELF_STATUS_LABELS[shelfStatus as ShelfStatus] : undefined
 
   const speakableText = [
     item.title,
@@ -121,8 +131,12 @@ export default function CatalogListCard({
   return (
     <Link
       to={catalogItemLink(item.id, item.title, source)}
-      className="block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark"
-      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${statusText}`}
+      className={clsx(
+        'block bg-lsc-white dark:bg-earth-800 rounded-2xl border border-lsc-border dark:border-earth-700 p-5 hover:shadow-md transition-shadow focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2 dark:focus:ring-offset-lsc-dark',
+        'border-l-[3px]',
+        shelfBorderClass,
+      )}
+      aria-label={`${item.title}${item.author ? ` by ${item.author}` : ''}, ${formatLabel}${item.is_large_print ? ', Large Print' : ''}, ${statusText}${shelfLabel ? `, ${shelfLabel}` : ''}`}
     >
       <div className="flex gap-[18px] items-start">
         {/* Cover image - 80x120, hidden in simplified view or when images disabled */}
