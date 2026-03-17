@@ -278,6 +278,92 @@ class MetisLibClient:
         key = f"metislib:usage:{days}"
         return await self._cached_get(key, "/analytics/usage", params={"days": days})
 
+    # ---- Indie Publish (L30 → MetisLib) ----
+
+    async def register_or_get_author(self, pen_name: str, email: str, bio: str | None = None) -> dict:
+        """Register an indie author in MetisLib or get existing. Returns author data with token."""
+        try:
+            # Try to register
+            data = await self._request("POST", "/author/register", json_body={
+                "email": email,
+                "password": email,  # MetisLib will hash it; author won't use this login
+                "display_name": pen_name,
+                "pen_name": pen_name,
+                "bio": bio or "",
+            })
+            return data
+        except Exception:
+            # Author may already exist — try to login
+            try:
+                data = await self._request("POST", "/author/login", json_body={
+                    "email": email,
+                    "password": email,
+                })
+                return data
+            except Exception as e:
+                logger.error("Failed to register/login author in MetisLib: %s", e)
+                raise
+
+    async def publish_ebook(
+        self,
+        author_token: str,
+        title: str,
+        description: str,
+        genre: str | None = None,
+        language: str = "en",
+        isbn: str | None = None,
+        publication_year: int | None = None,
+        cover_url: str | None = None,
+        content_warnings: list[str] | None = None,
+        purchase_url: str | None = None,
+    ) -> dict:
+        """Submit ebook metadata to MetisLib. Returns ebook data with id."""
+        async with httpx.AsyncClient(timeout=self._timeout) as client:
+            response = await client.post(
+                f"{self._base_url}/api/v1/content/submit",
+                json={
+                    "title": title,
+                    "description": description or "",
+                    "genre": genre,
+                    "language": language,
+                    "isbn": isbn,
+                    "publication_year": publication_year,
+                    "cover_url": cover_url,
+                    "content_warnings": content_warnings or [],
+                    "purchase_url": purchase_url,
+                },
+                headers={"Authorization": f"Bearer {author_token}"},
+            )
+            response.raise_for_status()
+            return response.json()
+
+    async def upload_ebook_file(
+        self,
+        author_token: str,
+        metislib_ebook_id: int,
+        file_content: bytes,
+        filename: str,
+    ) -> dict:
+        """Upload ebook file to MetisLib."""
+        async with httpx.AsyncClient(timeout=max(self._timeout, 30)) as client:
+            response = await client.post(
+                f"{self._base_url}/api/v1/content/{metislib_ebook_id}/upload",
+                files={"file": (filename, file_content, "application/octet-stream")},
+                headers={"Authorization": f"Bearer {author_token}"},
+            )
+            response.raise_for_status()
+            return response.json()
+
+    async def submit_for_review(self, author_token: str, metislib_ebook_id: int) -> dict:
+        """Submit ebook for review in MetisLib."""
+        async with httpx.AsyncClient(timeout=self._timeout) as client:
+            response = await client.post(
+                f"{self._base_url}/api/v1/content/{metislib_ebook_id}/submit-for-review",
+                headers={"Authorization": f"Bearer {author_token}"},
+            )
+            response.raise_for_status()
+            return response.json()
+
     # ---- Cleanup ----
 
     async def close(self):
