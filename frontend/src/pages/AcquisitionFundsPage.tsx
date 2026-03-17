@@ -310,7 +310,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         </td>
                         <td className="py-3 px-4 text-right">
                           <button
-                            onClick={() => openEditModal(fund)}
+                            onClick={() => openEditModal(fund as Fund)}
                             className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"
                           >
                             <Edit className="w-4 h-4" />

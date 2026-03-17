@@ -105,6 +105,9 @@ describe('Circulation API', () => {
           expires_at: null,
           item_title: 'Popular Book',
           item_author: 'Famous Author',
+          cancelled_at: null,
+          cancellation_reason: null,
+          cancelled_by: null,
         },
       ]
 
@@ -149,6 +152,9 @@ describe('Circulation API', () => {
           expires_at: null,
           item_title: 'Book 1',
           item_author: 'Author 1',
+          cancelled_at: null,
+          cancellation_reason: null,
+          cancelled_by: null,
         },
         {
           id: 2,
@@ -161,6 +167,9 @@ describe('Circulation API', () => {
           expires_at: '2024-01-17T00:00:00Z',
           item_title: 'Book 2',
           item_author: 'Author 2',
+          cancelled_at: null,
+          cancellation_reason: null,
+          cancelled_by: null,
         },
       ]
 
@@ -548,6 +557,9 @@ describe('Circulation API', () => {
           expires_at: null,
           item_title: 'Popular Book',
           item_author: 'Popular Author',
+          cancelled_at: null,
+          cancellation_reason: null,
+          cancelled_by: null,
         },
       ]
 
@@ -577,6 +589,9 @@ describe('Circulation API', () => {
           expires_at: '2024-01-17T00:00:00Z',
           item_title: 'Ready Book',
           item_author: 'Ready Author',
+          cancelled_at: null,
+          cancellation_reason: null,
+          cancelled_by: null,
         },
       ]
 

@@ -93,6 +93,7 @@ function DuplicatesList({
   onSelect: (d: DuplicatePatron) => void
   isLoadingMergePreview: boolean
 }) {
+  const { t } = useTranslation()
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">

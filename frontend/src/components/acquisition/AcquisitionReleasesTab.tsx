@@ -154,7 +154,7 @@ export default function AcquisitionReleasesTab({ token, vendors, funds, onCreate
       const now = new Date()
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
       items = items.filter((r) => {
-        if (!r.book.release_date) return dateRange === "all"
+        if (!r.book.release_date) return false
         const rd = new Date(r.book.release_date)
         switch (dateRange) {
           case "this_week": {

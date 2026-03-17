@@ -39,7 +39,7 @@ export const HomePageSection: React.FC<HomePageSectionProps> = ({
         <div className="flex items-baseline justify-between mb-6">
           <div>
             <h2 className={TYPOGRAPHY.sectionHeading}>{t(config.titleKey)}</h2>
-            {config.subtitleKey && (
+            {'subtitleKey' in config && config.subtitleKey && (
               <p className={TYPOGRAPHY.sectionSubtitle}>{t(config.subtitleKey)}</p>
             )}
           </div>

@@ -186,7 +186,7 @@ describe('ErrorBoundary Accessibility', () => {
       )
 
       expect(onError).toHaveBeenCalled()
-      const [error] = onError.mock.calls[0]
+      const [error] = onError.mock.calls[0] ?? []
       expect(error.message).toBe('Custom error')
     })
   })

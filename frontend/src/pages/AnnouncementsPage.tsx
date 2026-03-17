@@ -54,7 +54,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
-  const isStaff = user?.role === 'staff' || user?.role === 'admin' || user?.role === 'super_admin'
+  const isStaff = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
 
   const [page, setPage] = useState(1)
   const [categoryFilter, setCategoryFilter] = useState('')

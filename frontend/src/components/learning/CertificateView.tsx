@@ -6,6 +6,7 @@ import { learningAPI } from '@/api/learning-api';
 
 interface CertificateResponse {
   certificate_url: string;
+  certificate_number: string;
   issued_at: string;
   course_title: string;
 }
