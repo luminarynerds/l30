@@ -471,7 +471,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
         role: 'agent',
         content: response.response,
         timestamp: new Date(),
-        conversationId: (response as Record<string, unknown>).conversation_id as number | undefined,
+        conversationId: (response as unknown as Record<string, unknown>).conversation_id as number | undefined,
         suggestedFollowups: response.suggested_followups || undefined,
       }])
     } catch {

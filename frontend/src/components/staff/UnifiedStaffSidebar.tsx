@@ -183,7 +183,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   const effectiveRole = useMemo(() => {
     if (!user) return 'front_desk'
     // Prefer explicit staff_role if present on user object
-    const staffRole = (user as Record<string, unknown>).staff_role as string | undefined
+    const staffRole = (user as unknown as Record<string, unknown>).staff_role as string | undefined
     if (staffRole && ROLE_PROFILES[staffRole]) return staffRole
     return USER_ROLE_MAP[user.role] || 'front_desk'
   }, [user])

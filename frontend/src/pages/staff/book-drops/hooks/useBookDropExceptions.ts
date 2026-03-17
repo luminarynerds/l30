@@ -6,6 +6,7 @@ import {
   ExceptionType,
 } from "@/api/book-drop-api"
 import toast from "react-hot-toast"
+import { clean } from '@/lib/utils'
 
 export interface UseBookDropExceptionsReturn {
   exceptions: CheckInException[]
@@ -31,12 +32,12 @@ export function useBookDropExceptions(): UseBookDropExceptionsReturn {
       setIsLoading(true)
       try {
         const exceptionType = filter === "all" ? undefined : filter
-        const exceptionsList = await listExceptions(token, {
+        const exceptionsList = await listExceptions(token, clean({
           exception_type: exceptionType,
           resolved: false,
           limit: pageSize,
           offset: (page - 1) * pageSize,
-        })
+        }))
         setExceptions(exceptionsList)
       } catch (error: unknown) {
         toast.error(error instanceof Error ? error.message : "Failed to load exceptions")

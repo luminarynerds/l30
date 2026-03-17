@@ -1286,7 +1286,7 @@ export default function AdminLegalPage(): React.ReactElement {
       {showClinicModal && (
         <ClinicFormModal
           onClose={() => setShowClinicModal(false)}
-          onSave={(data) => createClinicMutation.mutate(data as Parameters<typeof createLegalClinic>[0])}
+          onSave={(data) => createClinicMutation.mutate(data as unknown as Parameters<typeof createLegalClinic>[0])}
           topics={topics}
           saving={createClinicMutation.isPending}
         />
@@ -1294,7 +1294,7 @@ export default function AdminLegalPage(): React.ReactElement {
       {showGuideModal && (
         <GuideFormModal
           onClose={() => setShowGuideModal(false)}
-          onSave={(data) => createGuideMutation.mutate(data as Parameters<typeof createLegalGuide>[0])}
+          onSave={(data) => createGuideMutation.mutate(data as unknown as Parameters<typeof createLegalGuide>[0])}
           topics={topics}
           saving={createGuideMutation.isPending}
         />
