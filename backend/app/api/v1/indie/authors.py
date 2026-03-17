@@ -152,20 +152,8 @@ async def get_my_author_profile(
     db: AsyncSession = Depends(get_db)
 ):
     """Get current user's author profile."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            return await client._request("GET", "/authors/me", patron_hash=patron_hash)
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Author profile not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        return await get_author_profile(current_user, db)
+    # Always check local database first for author data
+    return await get_author_profile(current_user, db)
 
 
 @router.patch("/authors/me", response_model=IndieAuthorResponse)
