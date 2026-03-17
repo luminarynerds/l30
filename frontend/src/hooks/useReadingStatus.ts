@@ -75,6 +75,23 @@ export function useReadingStatus(catalogItemId?: number) {
     }
   }
 
+  const quickAdd = async (itemId: number) => {
+    if (!token) return
+    setIsUpdating(true)
+    try {
+      await setReadingStatus(token, itemId, 'want_to_read')
+      toast.success('Added to Want to Read')
+      announceToScreenReader('Added to Want to Read shelf')
+      queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
+      queryClient.invalidateQueries({ queryKey: ['reading-stats'] })
+    } catch {
+      toast.error('Failed to add to shelf')
+      announceToScreenReader('Failed to add to shelf')
+    } finally {
+      setIsUpdating(false)
+    }
+  }
+
   return {
     currentStatus,
     allStatuses,
@@ -82,6 +99,7 @@ export function useReadingStatus(catalogItemId?: number) {
     isUpdating,
     handleSetStatus,
     handleRemove,
+    quickAdd,
     SHELF_LABELS,
   }
 }
