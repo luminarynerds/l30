@@ -56,12 +56,14 @@ class ReadingListItemAdd(BaseModel):
     """Schema for adding a book to a reading list."""
     ebook_id: int = Field(..., description="ID of the ebook to add")
     notes: Optional[str] = Field(None, max_length=1000, description="Personal note about this book")
+    personal_tags: List[str] = Field(default_factory=list, description="Personal tags for this book")
     display_order: int = Field(0, description="Order in the list")
 
 
 class ReadingListItemUpdate(BaseModel):
     """Schema for updating a reading list item."""
     notes: Optional[str] = Field(None, max_length=1000, description="Update personal note")
+    personal_tags: Optional[List[str]] = Field(None, description="Update personal tags")
     display_order: Optional[int] = Field(None, description="Update display order")
 
 
@@ -87,6 +89,7 @@ class ReadingListItemResponse(BaseModel):
     ebook_id: int
     added_at: datetime
     notes: Optional[str]
+    personal_tags: List[str] = Field(default_factory=list)
     display_order: int
     ebook: EbookSummary
 

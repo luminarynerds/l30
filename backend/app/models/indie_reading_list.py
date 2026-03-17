@@ -4,7 +4,7 @@ Indie Reading List Models
 Patron-created reading lists specifically for indie ebooks.
 """
 from sqlalchemy import (
-    Column, Integer, String, Text, Boolean, DateTime, ForeignKey, UniqueConstraint
+    Column, Integer, String, Text, Boolean, DateTime, ForeignKey, UniqueConstraint, JSON
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -62,6 +62,7 @@ class IndieReadingListItem(Base):
     )
     added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     notes = Column(Text, nullable=True)
+    personal_tags = Column(JSON, default=list, nullable=False, server_default='[]')
     display_order = Column(Integer, default=0, nullable=False)
 
     __table_args__ = (
