@@ -19,6 +19,7 @@ from sqlalchemy.orm import selectinload
 
 from ....core.config import get_settings
 from ....core.database import get_db
+from ....models.user import User
 from ....models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
@@ -30,6 +31,7 @@ from ....services.metislib_client import get_metislib_client
 from ....services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
 from ....services.recommendation_service import get_recommendation_service
 from ....services.trending_service import get_trending_service
+from ..dependencies import require_staff
 from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
@@ -84,7 +86,8 @@ async def browse_indie_catalog(
         except MetisLibUnavailable:
             raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
+            logger.error("MetisLib error: %s", e)
+            raise HTTPException(status_code=502, detail=error_detail("SERVICE_UNAVAILABLE"))
 
     # --- Local DB fallback ---
     # Base query - only approved, lending-enabled books
@@ -186,7 +189,8 @@ async def get_catalog_ebook(
         except MetisLibUnavailable:
             raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
+            logger.error("MetisLib error: %s", e)
+            raise HTTPException(status_code=502, detail=error_detail("SERVICE_UNAVAILABLE"))
 
     # --- Local DB fallback ---
     result = await db.execute(
@@ -239,7 +243,8 @@ async def get_author_public_profile(
         except MetisLibUnavailable:
             raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
+            logger.error("MetisLib error: %s", e)
+            raise HTTPException(status_code=502, detail=error_detail("SERVICE_UNAVAILABLE"))
 
     # --- Local DB fallback ---
     result = await db.execute(
@@ -296,7 +301,8 @@ async def get_ebook_recommendations(
         except MetisLibUnavailable:
             raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
+            logger.error("MetisLib error: %s", e)
+            raise HTTPException(status_code=502, detail=error_detail("SERVICE_UNAVAILABLE"))
 
     # --- Local DB fallback ---
     recommendation_service = get_recommendation_service()
@@ -367,7 +373,8 @@ async def get_trending_ebooks(
         except MetisLibUnavailable:
             raise HTTPException(status_code=503, detail=error_detail("SERVICE_UNAVAILABLE"))
         except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
+            logger.error("MetisLib error: %s", e)
+            raise HTTPException(status_code=502, detail=error_detail("SERVICE_UNAVAILABLE"))
 
     # --- Local DB fallback ---
     trending_service = get_trending_service()
@@ -389,12 +396,15 @@ async def get_trending_ebooks(
 
 
 @router.get("/cache/metrics")
-async def get_cache_metrics():
+async def get_cache_metrics(
+    _staff: User = Depends(require_staff),
+):
     """
     Get cache hit/miss metrics for recommendations and trending services.
 
     This endpoint is useful for monitoring cache effectiveness.
     Note: This endpoint always uses local services (no MetisLib path).
+    Requires staff authentication.
     """
     recommendation_service = get_recommendation_service()
     trending_service = get_trending_service()
