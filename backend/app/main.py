@@ -71,7 +71,7 @@ from .api.v1.indie import catalog as indie_catalog, lending as indie_lending, au
 from .api.v1.indie import (
     watermark as indie_watermark, pod as indie_pod, dmca as indie_dmca,
     verification as indie_verification, downloads as indie_downloads,
-    accessibility as indie_accessibility,
+    accessibility as indie_accessibility, staff_author_lists as indie_staff_author_lists,
 )
 from .api.v1 import (
     acquisition_external, acquisition_po, acquisition_selection, acquisition_vendors, admin, admin_analytics,
@@ -295,6 +295,7 @@ app.include_router(indie_dmca.router, prefix="/api/v1", dependencies=[Depends(re
 app.include_router(indie_verification.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
 app.include_router(indie_downloads.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
 app.include_router(indie_accessibility.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_staff_author_lists.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
 
 # --- Emergency services ---
 app.include_router(panic_alert.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
