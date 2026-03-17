@@ -1,5 +1,5 @@
 """
-Inventory API routes for Bébé Memorial Library.
+Inventory API routes.
 Handles item copies, condition tracking, and inventory audits.
 """
 

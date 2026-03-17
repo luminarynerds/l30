@@ -103,7 +103,7 @@ async def register(
             recipient_email=user.email,
             context_data={
                 "patron_name": user.first_name,
-                "library_name": "Bebe Memorial Library",
+                "library_name": get_settings().library_name,
                 "card_number": user.library_card or "",
             },
             user_id=user.id,

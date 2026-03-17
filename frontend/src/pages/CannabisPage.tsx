@@ -1438,7 +1438,7 @@ function CannabisContent(): React.ReactElement {
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/70 italic">
             "The mission of the library is to provide educational resources that empower our community."
             <br />
-            — Little Schitt Creek
+            — L30 Community Library
           </p>
         </footer>
       </div>

@@ -1,7 +1,7 @@
 /**
  * EmptyState Component
  *
- * A reusable component for displaying empty states with the Little Schitt Creek brand voice.
+ * A reusable component for displaying empty states with the L30 brand voice.
  * This component follows the brand guidelines: warm, helpful, encouraging, and action-oriented.
  *
  * Brand Voice Principles:

@@ -1,4 +1,5 @@
 """PDF generation for cash drawer reconciliation reports and deposit slips."""
+import os
 from datetime import datetime
 from decimal import Decimal
 from io import BytesIO
@@ -14,7 +15,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from ..models.cash_drawer import CashDrawerSession, CashTransaction, CashDrawer
 
 
-LIBRARY_NAME = "Bébé Memorial Library"
+LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 COLORS = {
     "header": colors.HexColor("#3D2B1F"),

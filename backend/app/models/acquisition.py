@@ -1,5 +1,5 @@
 """
-Acquisition models for Bébé Memorial Library.
+Acquisition models.
 
 Models: Fund, Vendor, SelectionListItem, PurchaseOrder, PurchaseOrderItem
 """

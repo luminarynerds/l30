@@ -1,5 +1,5 @@
 """
-RFID models for Bébé Memorial Library.
+RFID models.
 from app.models.mixins import TimestampMixin
 RFIDTag, RFIDReader, RFIDSession, SecurityAlert
 """

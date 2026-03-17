@@ -1,5 +1,5 @@
 """
-Shelf Reading API routes for Bébé Memorial Library.
+Shelf Reading API routes.
 
 Shelf reading verifies that items on library shelves are in correct
 call number order. Endpoints cover:

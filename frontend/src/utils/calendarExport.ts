@@ -45,7 +45,7 @@ export function generateICalEvent(event: Event): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Little Schitt Creek, Somewhere North//Events//EN',
+    'PRODID:-//L30 Community Library//Events//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -111,7 +111,7 @@ export function generateICalFeed(events: Event[], title = 'Library Events'): str
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Little Schitt Creek, Somewhere North//Events//EN',
+    'PRODID:-//L30 Community Library//Events//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeICalText(title)}`,

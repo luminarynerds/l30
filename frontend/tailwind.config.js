@@ -15,6 +15,15 @@ export default {
         'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
         'lsc-border': 'var(--border-light)', // Subtle border (theme-aware)
         'lsc-foundation-green': '#7BA098',  // Muted sage
+        // Platform-neutral aliases (new code should use these)
+        'brand-cream': 'rgb(240 236 240 / <alpha-value>)',
+        'brand-dark': 'rgb(30 26 36 / <alpha-value>)',
+        'brand-surface': 'rgb(42 37 48 / <alpha-value>)',
+        'brand-accent': 'rgb(200 128 128 / <alpha-value>)',
+        'brand-accent-light': 'rgb(212 152 152 / <alpha-value>)',
+        'brand-white': 'var(--card-white)',
+        'brand-border': 'var(--border-light)',
+        'brand-green': '#7BA098',
         sage: {
           DEFAULT: '#C88080',
           50: '#FAF3F3',

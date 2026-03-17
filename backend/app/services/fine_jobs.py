@@ -328,7 +328,7 @@ async def _send_overdue_notification_email(
             and allow a few days for our records to update.
         </p>
         <p style="color: {COLORS['text_light']}; font-size: 12px;">
-            {settings.app_name} - Bébé Memorial Library
+            {settings.app_name} - {settings.library_name}
         </p>
     </div>
     """

@@ -301,7 +301,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
 
   const localPartners = useMemo(() => [
     {
-      name: 'Little Schitt Creek Chamber of Commerce',
+      name: 'Local Chamber of Commerce',
       description: t('businessResources.localBusinessNetworkingAdvocacyAnd'),
       address: '456 Commerce Way',
       phone: '(555) 123-2345',

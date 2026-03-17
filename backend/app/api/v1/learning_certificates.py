@@ -257,7 +257,7 @@ async def download_certificate_pdf(
 
     content.append(Paragraph("Certificate of Completion", title_style))
     content.append(Spacer(1, 20))
-    content.append(Paragraph("Bébé Memorial Library", subtitle_style))
+    content.append(Paragraph(settings.library_name, subtitle_style))
     content.append(Paragraph("This is to certify that", body_style))
     content.append(Spacer(1, 10))
 
@@ -298,7 +298,7 @@ async def download_certificate_pdf(
 
     content.append(Paragraph("_______________________________", signature_style))
     content.append(Paragraph("Library Director", signature_style))
-    content.append(Paragraph("Bébé Memorial Public Library", signature_style))
+    content.append(Paragraph(settings.library_name, signature_style))
 
     content.append(Spacer(1, 60))
     content.append(

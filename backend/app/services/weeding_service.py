@@ -1,5 +1,5 @@
 """
-Smart Weeding Recommendation Service for Bébé Memorial Library.
+Smart Weeding Recommendation Service.
 
 Implements CREW method (Continuous Review, Evaluation, and Weeding) criteria
 to generate intelligent weeding recommendations that take the guesswork out

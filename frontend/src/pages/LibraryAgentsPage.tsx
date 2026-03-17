@@ -836,7 +836,7 @@ export default function LibraryAgentsPage(): React.ReactElement {
 
             <p className="text-lg text-earth-300 dark:text-earth-400 mb-8 max-w-2xl mx-auto leading-relaxed motion-safe:animate-fade-in">
               Real personalities. Real expertise. Chat with AI versions of our staff &mdash;
-              each one crafted from the people who make Little Schitt Creek special.
+              each one crafted from the people who make L30 special.
             </p>
 
             {/* Stats */}

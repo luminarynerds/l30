@@ -15,6 +15,7 @@ Handles:
 """
 
 import logging
+import os
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
@@ -523,8 +524,8 @@ class InterlibraryLoanService:
         partner = ill_request.partner_library
         return {
             "request_id": request_id,
-            "from_library": "Bébé Memorial Library",
-            "from_address": "123 Main Street, Schitt's Creek",
+            "from_library": os.environ.get("LIBRARY_NAME", "My Library"),
+            "from_address": os.environ.get("LIBRARY_ADDRESS", ""),
             "to_library": partner.name,
             "to_address": partner.address or "",
             "to_city": partner.city or "",

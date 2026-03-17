@@ -23,7 +23,7 @@ export const libraryCardsCategory: FAQCategory = {
           </ul>
           <p className="font-medium mt-4">Cost:</p>
           <ul className="list-disc list-inside space-y-1 ml-2">
-            <li><strong>Little Schitt Creek residents:</strong> Free</li>
+            <li><strong>Local residents:</strong> Free</li>
             <li><strong>Non-residents:</strong> $50/year</li>
           </ul>
           <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
@@ -67,7 +67,7 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
-      question: "Can I get a library card if I don't live in Little Schitt Creek?",
+      question: "Can I get a library card if I don't live in the service area?",
       quickAnswer: 'Yes! $50/year, or free if you live in Elmdale or Thornbury.',
       answer: (
         <div className="space-y-3">

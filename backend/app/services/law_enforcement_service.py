@@ -10,6 +10,7 @@ Handles business logic for law enforcement data requests including:
 """
 
 import logging
+import os
 import secrets
 from datetime import datetime, timezone
 from typing import Any, Optional
@@ -1036,7 +1037,7 @@ class LawEnforcementService:
             "patron_name": request.patron_name_on_request or "",
             "request_type": request.request_type.value.replace("_", " ").title(),
             "data_requested": request.data_requested,
-            "library_name": "Bébé Memorial Library",
+            "library_name": os.environ.get("LIBRARY_NAME", "My Library"),
         }
 
         # Add patron details if available

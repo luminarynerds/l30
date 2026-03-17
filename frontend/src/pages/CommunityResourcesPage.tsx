@@ -86,7 +86,7 @@ export default function CommunityResourcesPage(): React.ReactElement {
 
   const communityServices = useMemo(() => [
     {
-      name: 'Little Schitt Creek Food Bank',
+      name: 'Community Food Bank',
       description: t('communityResources.emergencyFoodAssistanceForFamilies'),
       address: '500 Helping Hand Way',
       phone: '(555) 123-6789',

@@ -6,10 +6,13 @@ All strain information requires age verification (21+) unless specifically
 marked as youth-appropriate educational content.
 """
 
+import os
 from datetime import date, datetime
 from typing import List, Optional
 
 from pydantic import BaseModel, Field, field_validator
+
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 from ..models.cannabis_strain import (
     ConsumptionMethod,
@@ -1199,7 +1202,7 @@ class LegalDisclaimers(BaseModel):
     """All legal disclaimers for the cannabis section."""
 
     general_disclaimer: str = (
-        "The Bébé Memorial Library provides this cannabis information resource "
+        f"The {_LIBRARY_NAME} provides this cannabis information resource "
         "for educational purposes only. We do not sell, distribute, or facilitate the "
         "acquisition of cannabis products. All information is intended to help patrons "
         "make informed decisions in a legal market."

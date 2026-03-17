@@ -1,4 +1,4 @@
-// Training Skills Types for Little Schitt Creek
+// Training Skills Types
 
 export type ProficiencyLevel = 'beginner' | 'intermediate' | 'advanced';
 

@@ -1,5 +1,5 @@
 """
-Patron Purchase Request models for Bébé Memorial Library.
+Patron Purchase Request models.
 
 Models: PatronPurchaseRequest, DeclineReasonTemplate
 Supports patron-initiated material requests with staff review workflow,

@@ -64,7 +64,7 @@ def render_vendor_email(po: PurchaseOrder) -> str:
     return f"""
 <html>
 <body style="font-family: Arial, sans-serif; color: #2C1810;">
-    <h2>Purchase Order from Bébé Memorial Library</h2>
+    <h2>Purchase Order from {settings.library_name}</h2>
     
     <p>Dear {po.vendor.name if po.vendor else 'Vendor'},</p>
     
@@ -85,7 +85,7 @@ def render_vendor_email(po: PurchaseOrder) -> str:
     
     <p>If you have any questions regarding this order, please contact:</p>
     <p style="margin-left: 20px;">
-        <strong>Bébé Memorial Library</strong><br>
+        <strong>{settings.library_name}</strong><br>
         Email: library@library2030.org<br>
         Phone: (555) 123-4567
     </p>
@@ -94,7 +94,7 @@ def render_vendor_email(po: PurchaseOrder) -> str:
     
     <p style="margin-top: 30px;">
         Sincerely,<br>
-        <strong>Bébé Memorial Library</strong>
+        <strong>{settings.library_name}</strong>
     </p>
     
     <p style="font-size: 12px; color: #8B7B6A; margin-top: 40px;">

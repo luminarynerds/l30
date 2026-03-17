@@ -1,5 +1,5 @@
 """
-Reports API for Bébé Memorial Library.
+Reports API.
 Circulation statistics and analytics.
 """
 

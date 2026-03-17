@@ -765,7 +765,7 @@ async def email_purchase_order_to_vendor(
             try:
                 await send_email(
                     to_email=po.vendor.email,
-                    subject=f"Purchase Order {po.po_number} from Bébé Memorial Library",
+                    subject=f"Purchase Order {po.po_number} from {settings.library_name}",
                     html_content=render_vendor_email(po),
                     attachment_data=pdf_bytes,
                     attachment_filename=f"PO_{po.po_number}.pdf",

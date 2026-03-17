@@ -22,10 +22,13 @@ References:
 
 import json
 import logging
+import os
 from datetime import datetime
 from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
+
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 from ..models.bibframe import (
     BibframeContributor,
@@ -56,11 +59,11 @@ class SchemaOrgService:
     LIBRARY_INFO = {
         "@type": "Library",
         "@id": f"{BASE_URL}/#library",
-        "name": "Bébé Memorial Public Library",
+        "name": _LIBRARY_NAME,
         "url": BASE_URL,
         "address": {
             "@type": "PostalAddress",
-            "addressLocality": "Bébé Memorial",
+            "addressLocality": os.environ.get("LIBRARY_CITY", ""),
             "addressRegion": "State",
             "addressCountry": "US",
         },
@@ -747,7 +750,7 @@ class SchemaOrgService:
             "@context": "https://schema.org",
             "@type": "WebSite",
             "url": self.BASE_URL,
-            "name": "Bébé Memorial Public Library",
+            "name": _LIBRARY_NAME,
             "potentialAction": {
                 "@type": "SearchAction",
                 "target": {
@@ -769,14 +772,14 @@ class SchemaOrgService:
             "@context": "https://schema.org",
             "@type": ["Library", "LocalBusiness"],
             "@id": f"{self.BASE_URL}/#library",
-            "name": "Bébé Memorial Public Library",
+            "name": _LIBRARY_NAME,
             "url": self.BASE_URL,
             "logo": f"{self.BASE_URL}/images/logo.png",
-            "description": "Bébé Memorial Public Library provides free access to books, media, and digital resources for our community.",
+            "description": f"{_LIBRARY_NAME} provides free access to books, media, and digital resources for our community.",
             "address": {
                 "@type": "PostalAddress",
-                "streetAddress": "123 Main Street",
-                "addressLocality": "Bébé Memorial",
+                "streetAddress": os.environ.get("LIBRARY_STREET", ""),
+                "addressLocality": os.environ.get("LIBRARY_CITY", ""),
                 "addressRegion": "State",
                 "postalCode": "12345",
                 "addressCountry": "US",

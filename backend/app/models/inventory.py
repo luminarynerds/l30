@@ -1,5 +1,5 @@
 """
-Inventory models for Bébé Memorial Library.
+Inventory models.
 from app.models.mixins import TimestampMixin
 ItemCopy, ConditionChange
 """

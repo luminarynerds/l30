@@ -16,6 +16,7 @@ Supported formats:
 
 import json
 import logging
+import os
 from datetime import datetime
 from typing import Any, Optional
 
@@ -659,7 +660,7 @@ class BibframeRdfService:
         # Location / holding
         held_by = {
             "@type": "bf:Agent",
-            "rdfs:label": "Bébé Memorial Public Library"
+            "rdfs:label": os.environ.get("LIBRARY_NAME", "My Library")
         }
         if item.library_branch:
             held_by["bf:place"] = {"rdfs:label": item.library_branch}

@@ -617,8 +617,8 @@ export default function AccountPage(): React.ReactElement {
                                 <div className="flex items-center gap-2">
                                   <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full ${
                                     item.type === 'library'
-                                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
-                                      : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                                      ? 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]'
+                                      : 'bg-[#ede9fe] text-[#5b21b6] dark:bg-[#4c1d95]/50 dark:text-[#c4b5fd]'
                                   }`}>
                                     {item.type === 'library' ? 'Library' : 'Indie'}
                                   </span>
@@ -787,8 +787,8 @@ export default function AccountPage(): React.ReactElement {
                                 <div className="flex items-center gap-2 mb-1">
                                   <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full ${
                                     isLibrary
-                                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
-                                      : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                                      ? 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]'
+                                      : 'bg-[#ede9fe] text-[#5b21b6] dark:bg-[#4c1d95]/50 dark:text-[#c4b5fd]'
                                   }`}>
                                     {isLibrary ? 'Library' : 'Indie'}
                                   </span>

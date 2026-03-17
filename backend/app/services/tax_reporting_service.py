@@ -6,6 +6,7 @@ Supports 1099-NEC (Non-Employee Compensation) forms for US authors.
 """
 
 import logging
+import os
 from datetime import datetime, date
 from typing import Optional, Dict, List
 from io import BytesIO
@@ -138,7 +139,7 @@ class TaxReportingService:
 
             # Filer (Library) Information
             "filer": {
-                "name": "Bébé Memorial Library",
+                "name": os.environ.get("LIBRARY_NAME", "My Library"),
                 "ein": "LIBRARY-EIN",  # Library's EIN
                 "address": "LIBRARY ADDRESS"
             },

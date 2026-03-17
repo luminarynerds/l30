@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...models.beta_invite import BetaInvite, InviteStatus
 from ...models.user import User
@@ -117,7 +118,8 @@ async def redeem_invite(
     except Exception:
         pass  # Email failure shouldn't block redemption
 
-    return {"message": "Welcome to the Bébé Memorial Library beta!", "success": True}
+    settings = get_settings()
+    return {"message": f"Welcome to the {settings.library_name} beta!", "success": True}
 
 
 # Admin endpoints

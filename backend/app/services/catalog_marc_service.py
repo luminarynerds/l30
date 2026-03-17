@@ -4,6 +4,7 @@ MARC Record Generation Service for Main Catalog Items
 Extends MARC21 support from indie ebooks to main library catalog items.
 Enables professional library interoperability and ILS integration.
 """
+import os
 from datetime import datetime, timezone
 from io import BytesIO
 from typing import Optional
@@ -12,6 +13,9 @@ import xml.etree.ElementTree as ET
 from pymarc import Record, Field, Subfield, XMLWriter, MARCWriter
 
 from ..models.catalog import CatalogItem, ItemType, ContentRating
+
+_LIBRARY_CODE = os.environ.get("LIBRARY_CODE", "L30")
+_LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
 
 
 # MARC21 field definitions
@@ -83,9 +87,9 @@ class CatalogMARCService:
     """Service for generating and exporting MARC records for catalog items."""
 
     # Library identifiers (customize for your library)
-    LIBRARY_CODE = "LSC"  # Bébé Memorial
-    LIBRARY_NAME = "Bébé Memorial Public Library"
-    CATALOGING_SOURCE = "LSCcat"  # Cataloging source code
+    LIBRARY_CODE = _LIBRARY_CODE
+    LIBRARY_NAME = _LIBRARY_NAME
+    CATALOGING_SOURCE = f"{_LIBRARY_CODE}cat"  # Cataloging source code
 
     def generate_leader(self, item: CatalogItem) -> str:
         """
@@ -668,7 +672,7 @@ class CatalogMARCService:
         # dc:rights
         ET.SubElement(
             dc, "dc:rights"
-        ).text = "Available through Bébé Memorial Public Library"
+        ).text = f"Available through {_LIBRARY_NAME}"
 
         return ET.tostring(dc, encoding="unicode", xml_declaration=True)
 

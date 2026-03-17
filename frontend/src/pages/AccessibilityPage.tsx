@@ -17,7 +17,7 @@ export default function AccessibilityPage(): JSX.Element {
           </div>
         </div>
         <p className="text-lg text-sage-100 max-w-3xl">
-          Little Schitt Creek, Somewhere North is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
+          L30 Community Library is committed to ensuring that our services, facilities, and digital resources are accessible to all members of our community.
         </p>
       </div>
 

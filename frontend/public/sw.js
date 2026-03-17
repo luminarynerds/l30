@@ -9,7 +9,7 @@ function setApiBaseFromUrl(url) {
   return API_BASE;
 }
 /**
- * Service Worker for Little Schitt Creek Regional Library
+ * Service Worker for L30 Community Library
  *
  * Provides offline capability for the circulation desk with:
  * - Cache-first strategy for static assets

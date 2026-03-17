@@ -50,7 +50,7 @@ const aiTools: AITool[] = [
   {
     name: 'AR Local History Tours',
     tagline: 'See the past come alive.',
-    description: 'Augmented reality walking tours of Little Schitt Creek. Point your device at buildings and landmarks to see how they looked in the past.',
+    description: 'Augmented reality walking tours of our town. Point your device at buildings and landmarks to see how they looked in the past.',
     icon: MapPin,
     status: 'available',
     iconColor: 'text-purple-500 dark:text-purple-400',
@@ -179,7 +179,7 @@ export default function AIToolsPage(): React.ReactElement {
               Runs on our computers
             </h3>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              All AI tools run on a server in our building. Your data never leaves Little Schitt Creek.
+              All AI tools run on a server in our building. Your data never leaves our network.
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5">
@@ -475,7 +475,7 @@ export default function AIToolsPage(): React.ReactElement {
                 </li>
                 <li className="flex gap-3">
                   <span className="text-lsc-orange font-bold mt-0.5">+</span>
-                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Better collection development</span> — More time to talk to patrons and build a collection that reflects Little Schitt Creek</span>
+                  <span><span className="font-semibold text-lsc-dark dark:text-lsc-cream">Better collection development</span> — More time to talk to patrons and build a collection that reflects our community</span>
                 </li>
               </ul>
             </div>
@@ -797,7 +797,7 @@ export default function AIToolsPage(): React.ReactElement {
               Is this really private?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              Yes. The AI runs on a server in our building, not in "the cloud." Your questions and writing stay on our local server and never leave Little Schitt Creek. We do not sell your data.
+              Yes. The AI runs on a server in our building, not in "the cloud." Your questions and writing stay on our local server and never leave our network. We do not sell your data.
             </p>
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">

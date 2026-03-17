@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.gamification import Achievement, UserAchievement
@@ -642,7 +643,7 @@ async def verify_reading_report(
         "teacher_name": export.teacher_name,
         "school_name": export.school_name,
         "generated_at": export.created_at.isoformat(),
-        "message": "This reading report was verified by Bébé Memorial Library.",
+        "message": f"This reading report was verified by {get_settings().library_name}.",
     }
 
 
