@@ -31,6 +31,12 @@ import { useTranslation } from '@/i18n'
 import { fetchApi } from '@/lib/api-client'
 import { NotificationsSection } from '../components/account/NotificationsSection'
 import { getNotificationPreferences, updateNotificationPreferences, NotificationPreferences } from '@/api/notifications-api'
+import { getActiveBorrows, returnEbook, type EbookBorrow } from '@/api/domains/content/indie-api'
+
+/** Unified item for displaying both library checkouts and indie borrows together */
+type UnifiedCheckoutItem =
+  | { type: 'library'; data: Checkout }
+  | { type: 'indie'; data: EbookBorrow }
 
 type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
@@ -50,13 +56,17 @@ export default function AccountPage(): React.ReactElement {
   const [myEvents, setMyEvents] = useState<MyEventRegistration[]>([])
   const [finesSummary, setFinesSummary] = useState<FinesSummary>({ total_outstanding: 0, total_paid: 0, outstanding_count: 0, paid_count: 0 })
   
+  const [indieBorrows, setIndieBorrows] = useState<EbookBorrow[]>([])
+
   const [checkoutsLoading, setCheckoutsLoading] = useState(false)
+  const [indieBorrowsLoading, setIndieBorrowsLoading] = useState(false)
   const [holdsLoading, setHoldsLoading] = useState(false)
   const [historyLoading, setHistoryLoading] = useState(false)
   const [favoritesLoading, setFavoritesLoading] = useState(false)
   const [listsLoading, setListsLoading] = useState(false)
   const [eventsLoading, setEventsLoading] = useState(false)
   const [renewingId, setRenewingId] = useState<number | null>(null)
+  const [returningBorrowId, setReturningBorrowId] = useState<number | null>(null)
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [removingFavId, setRemovingFavId] = useState<number | null>(null)
   const [deletingListId, setDeletingListId] = useState<number | null>(null)
@@ -82,6 +92,18 @@ export default function AccountPage(): React.ReactElement {
       setCheckoutsLoading(false)
     }
   }, [token])
+
+  const fetchIndieBorrows = useCallback(async () => {
+    setIndieBorrowsLoading(true)
+    try {
+      const data = await getActiveBorrows()
+      setIndieBorrows(data)
+    } catch {
+      // Non-critical — don't toast, just silently fail
+    } finally {
+      setIndieBorrowsLoading(false)
+    }
+  }, [])
 
   const fetchHolds = useCallback(async () => {
     if (!token) return
@@ -174,6 +196,7 @@ export default function AccountPage(): React.ReactElement {
   useEffect(() => {
     if (isAuthenticated && token) {
       fetchCheckouts()
+      fetchIndieBorrows()
       fetchHolds()
       fetchFines()
       fetchEvents()
@@ -182,7 +205,7 @@ export default function AccountPage(): React.ReactElement {
         .then(setSubscription)
         .catch(() => {}) // 404 = no subscription, ignore
     }
-  }, [isAuthenticated, token, fetchCheckouts, fetchHolds, fetchFines, fetchEvents])
+  }, [isAuthenticated, token, fetchCheckouts, fetchIndieBorrows, fetchHolds, fetchFines, fetchEvents])
 
   useEffect(() => {
     if (isAuthenticated && token && activeTab === 'favorites') {
@@ -229,6 +252,34 @@ export default function AccountPage(): React.ReactElement {
       setRenewingId(null)
     }
   }
+
+  const handleReturnBorrow = async (borrowId: number) => {
+    setReturningBorrowId(borrowId)
+    try {
+      await returnEbook(borrowId)
+      toast.success('Ebook returned successfully')
+      await fetchIndieBorrows()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to return ebook')
+    } finally {
+      setReturningBorrowId(null)
+    }
+  }
+
+  const handleRefreshAll = () => {
+    fetchCheckouts()
+    fetchIndieBorrows()
+  }
+
+  /** Merge library checkouts + indie borrows, sorted by due date (soonest first) */
+  const unifiedCheckouts: UnifiedCheckoutItem[] = [
+    ...checkouts.map((c): UnifiedCheckoutItem => ({ type: 'library', data: c })),
+    ...indieBorrows.map((b): UnifiedCheckoutItem => ({ type: 'indie', data: b })),
+  ].sort((a, b) => {
+    const dateA = a.type === 'library' ? a.data.due_date : a.data.due_at
+    const dateB = b.type === 'library' ? b.data.due_date : b.data.due_at
+    return new Date(dateA).getTime() - new Date(dateB).getTime()
+  })
 
   const handleCancelHold = async (holdId: number) => {
     if (!token) return
@@ -551,23 +602,37 @@ export default function AccountPage(): React.ReactElement {
                   <div className="space-y-6">
                     <div>
                       <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Checkouts</h3>
-                      {checkoutsLoading ? (
+                      {(checkoutsLoading && indieBorrowsLoading) ? (
                         <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-                      ) : checkouts.length === 0 ? (
+                      ) : unifiedCheckouts.length === 0 ? (
                         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
                       ) : (
                         <div className="space-y-2">
-                          {checkouts.slice(0, 3).map(checkout => (
-                            <div key={checkout.id} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
-                              <div>
-                                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{checkout.item_title}</p>
-                                <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Due {formatDate(checkout.due_date)}</p>
+                          {unifiedCheckouts.slice(0, 3).map(item => {
+                            const key = item.type === 'library' ? `lib-${item.data.id}` : `indie-${item.data.id}`
+                            const title = item.type === 'library' ? item.data.item_title : item.data.ebook_title
+                            const dueDate = item.type === 'library' ? item.data.due_date : item.data.due_at
+                            return (
+                              <div key={key} className="flex items-center justify-between p-3 bg-cream dark:bg-earth-800 rounded-2xl">
+                                <div className="flex items-center gap-2">
+                                  <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full ${
+                                    item.type === 'library'
+                                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                                      : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                                  }`}>
+                                    {item.type === 'library' ? 'Library' : 'Indie'}
+                                  </span>
+                                  <div>
+                                    <p className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</p>
+                                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Due {formatDate(dueDate)}</p>
+                                  </div>
+                                </div>
+                                {isOverdue(dueDate) && (
+                                  <AlertCircle className="w-5 h-5 text-red-600" />
+                                )}
                               </div>
-                              {isOverdue(checkout.due_date) && (
-                                <AlertCircle className="w-5 h-5 text-red-600" />
-                              )}
-                            </div>
-                          ))}
+                            )
+                          })}
                         </div>
                       )}
                     </div>
@@ -681,68 +746,102 @@ export default function AccountPage(): React.ReactElement {
                   <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
                     <button
-                      onClick={fetchCheckouts}
-                      disabled={checkoutsLoading}
+                      onClick={handleRefreshAll}
+                      disabled={checkoutsLoading || indieBorrowsLoading}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
-                      <RefreshCw className={`w-5 h-5 ${checkoutsLoading ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${(checkoutsLoading || indieBorrowsLoading) ? 'animate-spin' : ''}`} />
                       Refresh
                     </button>
                   </div>
 
-                  {checkoutsLoading ? (
+                  {(checkoutsLoading && indieBorrowsLoading) ? (
                     <div className="flex justify-center py-12">
                       <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
-                  ) : checkouts.length === 0 ? (
+                  ) : unifiedCheckouts.length === 0 ? (
                     <div className="text-center py-12">
                       <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
                       <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {checkouts.map(checkout => (
-                        <div
-                          key={checkout.id}
-                          className={`p-4 rounded-2xl border-2 ${
-                            isOverdue(checkout.due_date) ? 'border-red-300 bg-red-50' : 'border-sage/20 bg-cream dark:bg-earth-800'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{checkout.item_title}</h3>
-                              {checkout.item_author && (
-                                <p className="text-lsc-dark/70 text-sm mt-1">by {checkout.item_author}</p>
-                              )}
-                              <div className="flex items-center gap-4 mt-3 text-sm">
-                                <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
-                                  <Calendar className="w-4 h-4" />
-                                  <span>Checked out: {formatDate(checkout.checked_out_at)}</span>
+                      {unifiedCheckouts.map(item => {
+                        const isLibrary = item.type === 'library'
+                        const key = isLibrary ? `lib-${item.data.id}` : `indie-${item.data.id}`
+                        const title = isLibrary ? item.data.item_title : item.data.ebook_title
+                        const author = isLibrary ? item.data.item_author : item.data.author_pen_name
+                        const checkedOutDate = isLibrary ? item.data.checked_out_at : item.data.borrowed_at
+                        const dueDate = isLibrary ? item.data.due_date : item.data.due_at
+                        const overdue = isOverdue(dueDate)
+
+                        return (
+                          <div
+                            key={key}
+                            className={`p-4 rounded-2xl border-2 ${
+                              overdue ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/10' : 'border-sage/20 bg-cream dark:bg-earth-800'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <span className={`text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full ${
+                                    isLibrary
+                                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                                      : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                                  }`}>
+                                    {isLibrary ? 'Library' : 'Indie'}
+                                  </span>
                                 </div>
-                                <div className={`flex items-center gap-1 ${
-                                  isOverdue(checkout.due_date) ? 'text-red-600 font-semibold' : 'text-lsc-dark/70'
-                                }`}>
-                                  <Clock className="w-4 h-4" />
-                                  <span>Due: {formatDate(checkout.due_date)}</span>
-                                  {isOverdue(checkout.due_date) && <AlertCircle className="w-4 h-4 ml-1" />}
+                                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{title}</h3>
+                                {author && (
+                                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">by {author}</p>
+                                )}
+                                <div className="flex items-center gap-4 mt-3 text-sm">
+                                  <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
+                                    <Calendar className="w-4 h-4" />
+                                    <span>{isLibrary ? 'Checked out' : 'Borrowed'}: {formatDate(checkedOutDate)}</span>
+                                  </div>
+                                  <div className={`flex items-center gap-1 ${
+                                    overdue ? 'text-red-600 font-semibold' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
+                                  }`}>
+                                    <Clock className="w-4 h-4" />
+                                    <span>Due: {formatDate(dueDate)}</span>
+                                    {overdue && <AlertCircle className="w-4 h-4 ml-1" />}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                            <button
-                              onClick={() => handleRenew(checkout.id)}
-                              disabled={renewingId === checkout.id}
-                              className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange transition-colors disabled:opacity-50 flex items-center gap-2"
-                            >
-                              {renewingId === checkout.id ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                              {isLibrary ? (
+                                <button
+                                  onClick={() => handleRenew(item.data.id)}
+                                  disabled={renewingId === item.data.id}
+                                  className="ml-4 px-4 py-2 bg-lsc-orange text-white rounded-2xl hover:bg-lsc-orange/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+                                >
+                                  {renewingId === item.data.id ? (
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                  ) : (
+                                    <RefreshCw className="w-4 h-4" />
+                                  )}
+                                  Renew
+                                </button>
                               ) : (
-                                <RefreshCw className="w-4 h-4" />
+                                <button
+                                  onClick={() => handleReturnBorrow(item.data.id)}
+                                  disabled={returningBorrowId === item.data.id}
+                                  className="ml-4 px-4 py-2 bg-purple-600 text-white rounded-2xl hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center gap-2"
+                                >
+                                  {returningBorrowId === item.data.id ? (
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                  ) : (
+                                    <Book className="w-4 h-4" />
+                                  )}
+                                  Return
+                                </button>
                               )}
-                              Renew
-                            </button>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        )
+                      })}
                     </div>
                   )}
                 </div>

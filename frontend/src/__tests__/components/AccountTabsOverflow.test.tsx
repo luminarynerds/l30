@@ -5,22 +5,22 @@ import { Heart, Settings, Clock, Book, History, Bell } from 'lucide-react'
 import { AccountTabsOverflow, type TabDefinition } from '../../components/account/AccountTabsOverflow'
 
 const mockTabs: TabDefinition[] = [
-  { id: 'overview', label: 'Overview', icon: Book, badge: undefined, urgent: false },
+  { id: 'overview', label: 'Overview', icon: Book, urgent: false },
   { id: 'checkouts', label: 'Checkouts', icon: Book, badge: 5, urgent: false },
   { id: 'holds', label: 'Holds', icon: Clock, badge: 2, urgent: true },
-  { id: 'settings', label: 'Settings', icon: Settings, badge: undefined, urgent: false },
-  { id: 'history', label: 'History', icon: History, badge: undefined, urgent: false },
-  { id: 'favorites', label: 'Favorites', icon: Heart, badge: undefined, urgent: false },
-  { id: 'notifications', label: 'Notifications', icon: Bell, badge: undefined, urgent: false },
+  { id: 'settings', label: 'Settings', icon: Settings, urgent: false },
+  { id: 'history', label: 'History', icon: History, urgent: false },
+  { id: 'favorites', label: 'Favorites', icon: Heart, urgent: false },
+  { id: 'notifications', label: 'Notifications', icon: Bell, urgent: false },
 ]
 
 const primaryTabIds = ['overview', 'checkouts', 'holds', 'settings']
 
 describe('AccountTabsOverflow', () => {
-  let mockOnTabChange: ReturnType<typeof vi.fn>
+  let mockOnTabChange: (tabId: string) => void
 
   beforeEach(() => {
-    mockOnTabChange = vi.fn()
+    mockOnTabChange = vi.fn() as (tabId: string) => void
     // Mock window size for desktop
     window.innerWidth = 1024
   })
@@ -147,11 +147,11 @@ describe('AccountTabsOverflow', () => {
       window.dispatchEvent(new Event('resize'))
 
       // Create tabs with urgent flag but no badge to test green dot indicator
-      const tabsWithUrgent = [
-        { id: 'overview', label: 'Overview', icon: Book, badge: undefined, urgent: false },
+      const tabsWithUrgent: TabDefinition[] = [
+        { id: 'overview', label: 'Overview', icon: Book, urgent: false },
         { id: 'checkouts', label: 'Checkouts', icon: Book, badge: 5, urgent: false },
-        { id: 'holds', label: 'Holds', icon: Clock, badge: undefined, urgent: true }, // urgent but no badge
-        { id: 'settings', label: 'Settings', icon: Settings, badge: undefined, urgent: false },
+        { id: 'holds', label: 'Holds', icon: Clock, urgent: true }, // urgent but no badge
+        { id: 'settings', label: 'Settings', icon: Settings, urgent: false },
       ]
 
       render(

@@ -6,7 +6,6 @@ import {
 } from '../hooks/useAccountData'
 import { useState } from 'react'
 import { ChevronDown, LogOut, Settings } from 'lucide-react'
-import toast from 'react-hot-toast'
 
 export default function EssentialsAccountPage() {
   const { user, token, logout } = useAuth()
@@ -45,21 +44,21 @@ export default function EssentialsAccountPage() {
             <div>
               <p className="text-xs sm:text-sm text-earth-700 dark:text-earth-300">Checkouts</p>
               <p className="text-xl sm:text-2xl font-bold text-earth-900 dark:text-white">
-                {checkouts.data?.length || 0}
+                {checkouts.checkouts?.length || 0}
               </p>
             </div>
             <div>
               <p className="text-xs sm:text-sm text-earth-700 dark:text-earth-300">Holds</p>
               <p className="text-xl sm:text-2xl font-bold text-earth-900 dark:text-white">
-                {holds.data?.length || 0}
+                {holds.holds?.length || 0}
               </p>
             </div>
             <div className="col-span-2 sm:col-span-1">
               <p className="text-xs sm:text-sm text-earth-700 dark:text-earth-300">Fines Owed</p>
               <p className="text-xl sm:text-2xl font-bold text-earth-900 dark:text-white">
-                ${finesSummary.data?.total_fines || '0.00'}
+                ${finesSummary.finesSummary?.total_outstanding || '0.00'}
               </p>
-              {Number(finesSummary.data?.total_fines || 0) > 0 ? (
+              {Number(finesSummary.finesSummary?.total_outstanding || 0) > 0 ? (
                 <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                   Pay at any branch or online
                 </p>
@@ -77,12 +76,12 @@ export default function EssentialsAccountPage() {
           <h2 className="text-base sm:text-lg font-bold text-earth-900 dark:text-white mb-3 sm:mb-4">
             Your Checkouts
           </h2>
-          {checkouts.isLoading ? (
+          {checkouts.loading ? (
             <p className="text-sm sm:text-base text-earth-700 dark:text-earth-300">Loading...</p>
-          ) : checkouts.data && checkouts.data.length > 0 ? (
+          ) : checkouts.checkouts && checkouts.checkouts.length > 0 ? (
             <>
               <div className="space-y-2 sm:space-y-3 mb-3 sm:mb-4">
-                {checkouts.data.slice(0, 3).map((checkout) => (
+                {checkouts.checkouts.slice(0, 3).map((checkout) => (
                   <div
                     key={checkout.id}
                     className="border border-earth-200 dark:border-earth-700 rounded p-3 sm:p-4"
@@ -99,7 +98,7 @@ export default function EssentialsAccountPage() {
                   </div>
                 ))}
               </div>
-              {checkouts.data.length > 3 && (
+              {checkouts.checkouts.length > 3 && (
                 <button className="text-sm text-lsc-brown dark:text-lsc-cream font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 rounded px-1">
                   View All Checkouts →
                 </button>
@@ -115,12 +114,12 @@ export default function EssentialsAccountPage() {
           <h2 className="text-base sm:text-lg font-bold text-earth-900 dark:text-white mb-3 sm:mb-4">
             Your Holds
           </h2>
-          {holds.isLoading ? (
+          {holds.loading ? (
             <p className="text-sm sm:text-base text-earth-700 dark:text-earth-300">Loading...</p>
-          ) : holds.data && holds.data.length > 0 ? (
+          ) : holds.holds && holds.holds.length > 0 ? (
             <>
               <div className="space-y-2 sm:space-y-3 mb-3 sm:mb-4">
-                {holds.data.slice(0, 2).map((hold) => (
+                {holds.holds.slice(0, 2).map((hold) => (
                   <div
                     key={hold.id}
                     className="border border-earth-200 dark:border-earth-700 rounded p-3 sm:p-4"
@@ -136,7 +135,7 @@ export default function EssentialsAccountPage() {
                   </div>
                 ))}
               </div>
-              {holds.data.length > 2 && (
+              {holds.holds.length > 2 && (
                 <button className="text-sm text-lsc-brown dark:text-lsc-cream font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange dark:focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-earth-800 rounded px-1">
                   View All Holds →
                 </button>

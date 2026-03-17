@@ -34,6 +34,12 @@ export interface MyEventRegistration {
   event_id: number
   event_title: string
   event_date: string
+  event_start_time?: string
+  event_end_time?: string
+  event_location?: string
+  event_category?: string
+  registered_at?: string
+  reminder_requested?: boolean
   status: string
 }
 

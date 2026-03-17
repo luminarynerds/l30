@@ -38,7 +38,7 @@ describe('staff-message-board-api', () => {
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining(`${API_BASE}/staff/message-board?`)
       )
-      const url = mockFetch.mock.calls[0][0]
+      const url = mockFetch.mock.calls[0]?.[0] as string
       expect(url).toContain('page=1')
       expect(url).toContain('per_page=20')
       expect(result.total).toBe(0)
@@ -50,7 +50,7 @@ describe('staff-message-board-api', () => {
 
       await listPosts(1, 20, 'memo')
 
-      const url = mockFetch.mock.calls[0][0]
+      const url = mockFetch.mock.calls[0]?.[0] as string
       expect(url).toContain('category=memo')
     })
 
@@ -60,7 +60,7 @@ describe('staff-message-board-api', () => {
 
       await listPosts(1, 20, undefined, false, false, 'test search')
 
-      const url = mockFetch.mock.calls[0][0]
+      const url = mockFetch.mock.calls[0]?.[0] as string
       expect(url).toContain('search=test+search')
     })
 
