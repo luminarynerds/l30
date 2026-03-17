@@ -7,7 +7,7 @@ Provides endpoints for:
 - User preferences (accessibility)
 """
 from datetime import datetime, timezone
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -22,26 +22,14 @@ from ...models.learning import (
 from ...models.user import User, UserRole
 from ...schemas.learning import (
     LessonProgressResponse, LessonWithQuiz,
-    UserPreferencesResponse, UserPreferencesUpdate
+    UserPreferencesResponse, UserPreferencesUpdate,
+    MessageResponse, RecentCourseView, PositionSavedResponse,
+    LessonPositionUpdate
 )
 from .auth import get_current_user
+from .dependencies import can_access_course, is_staff_or_admin
 
 router = APIRouter(prefix="/learning", tags=["learning-lessons"])
-
-
-def can_access_course(user: User, course: Course) -> bool:
-    """Check if user has permission to access a course based on role and access_level."""
-    if course.access_level == "patron":
-        return True
-    if course.access_level == "staff" and user.role in [UserRole.STAFF, UserRole.ADMIN]:
-        return True
-    if course.access_level == "admin" and user.role == UserRole.ADMIN:
-        return True
-    return False
-
-
-def is_staff_or_admin(user: User) -> bool:
-    return user.role in [UserRole.STAFF, UserRole.ADMIN]
 
 
 @router.get("/lessons/{lesson_id}", response_model=LessonWithQuiz)
@@ -282,7 +270,7 @@ async def get_lesson_completion_status(
 # ============ RECENTLY VIEWED COURSES ============
 
 
-@router.get("/my-recent-courses")
+@router.get("/my-recent-courses", response_model=List[RecentCourseView])
 async def get_recent_courses(
     limit: int = 5,
     db: AsyncSession = Depends(get_db),
@@ -309,7 +297,7 @@ async def get_recent_courses(
     ]
 
 
-@router.post("/courses/{course_id}/view")
+@router.post("/courses/{course_id}/view", response_model=MessageResponse)
 async def track_course_view(
     course_id: int,
     db: AsyncSession = Depends(get_db),
@@ -344,15 +332,15 @@ async def track_course_view(
 # ============ LESSON POSITION (RESUME) ============
 
 
-@router.put("/lessons/{lesson_id}/position")
+@router.put("/lessons/{lesson_id}/position", response_model=PositionSavedResponse)
 async def save_lesson_position(
     lesson_id: int,
-    body: dict,
+    body: LessonPositionUpdate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Save user's scroll/resume position in a lesson."""
-    position = body.get("position", 0)
+    position = body.position
 
     result = await db.execute(
         select(LessonProgress).where(
@@ -381,7 +369,7 @@ async def save_lesson_position(
 # ============ BOOKMARKS ============
 
 
-@router.get("/my-bookmarks")
+@router.get("/my-bookmarks", response_model=List[int])
 async def get_bookmarks(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -395,7 +383,7 @@ async def get_bookmarks(
     return list(result.scalars().all())
 
 
-@router.post("/lessons/{lesson_id}/bookmark")
+@router.post("/lessons/{lesson_id}/bookmark", response_model=MessageResponse)
 async def add_bookmark(
     lesson_id: int,
     db: AsyncSession = Depends(get_db),
@@ -423,7 +411,7 @@ async def add_bookmark(
     return {"message": "Bookmark added"}
 
 
-@router.delete("/lessons/{lesson_id}/bookmark")
+@router.delete("/lessons/{lesson_id}/bookmark", response_model=MessageResponse)
 async def remove_bookmark(
     lesson_id: int,
     db: AsyncSession = Depends(get_db),

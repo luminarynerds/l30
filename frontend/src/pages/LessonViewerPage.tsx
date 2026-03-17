@@ -13,7 +13,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { usePreferences } from '../contexts/PreferencesContext';
 import api from '../api/api';
 import toast from 'react-hot-toast';
-import { addToRecentlyViewed, setLastLesson } from './LearnPage';
+import { addToRecentlyViewed, setLastLesson } from '../services/learning-storage';
 import { useTranslation } from '@/i18n'
 
 // Security: Strict DOMPurify config to limit XSS attack surface
@@ -100,13 +100,18 @@ const getBookmarksFromStorage = (): number[] => {
   try {
     const stored = localStorage.getItem(BOOKMARKS_KEY);
     return stored ? JSON.parse(stored) : [];
-  } catch { return []; }
+  } catch (err) {
+    Sentry.captureException(err);
+    return [];
+  }
 };
 
 const getBookmarks = async (): Promise<number[]> => {
   try {
     return await api.get<number[]>(`${API_BASE}/learning/my-bookmarks`);
-  } catch {}
+  } catch (err) {
+    Sentry.captureException(err);
+  }
   return getBookmarksFromStorage();
 };
 
@@ -125,7 +130,9 @@ const toggleBookmark = async (lessonId: number): Promise<boolean> => {
     } else {
       await api.delete(`${API_BASE}/learning/lessons/${lessonId}/bookmark`);
     }
-  } catch {}
+  } catch (err) {
+    Sentry.captureException(err);
+  }
   return index === -1; // returns true if added, false if removed
 };
 
@@ -521,8 +528,8 @@ export default function LessonViewerPage() {
       await api.post(`${API_BASE}/learning/lessons/${lessonId}/complete`);
       setCompleted(true);
       toast.success(t('lessonViewer.lessonMarkedAsComplete'));
-    } catch {
-      // Ignore errors
+    } catch (err) {
+      Sentry.captureException(err);
     }
   };
 
@@ -545,7 +552,8 @@ export default function LessonViewerPage() {
       setShowFeedback(false);
       const isReport = !['helpful', 'not_helpful'].includes(type);
       toast.success(isReport ? 'Issue reported. Thank you!' : 'Thanks for your feedback!');
-    } catch {
+    } catch (err) {
+      Sentry.captureException(err);
       toast.error(t('lessonViewer.unableToSubmitFeedbackPlease'));
     }
   };
@@ -570,7 +578,8 @@ export default function LessonViewerPage() {
       if (result.passed) {
         setCompleted(true);
       }
-    } catch {
+    } catch (err) {
+      Sentry.captureException(err);
       toast.error(t('lessonViewer.unableToSubmitQuizPlease'));
     }
   };
