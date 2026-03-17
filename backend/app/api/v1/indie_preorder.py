@@ -9,13 +9,12 @@ Enables indie ebooks to be added to the catalog as preorder items so that:
 import logging
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from ...core.rate_limit import limiter
 from ...models.user import User, UserRole
 from ...models.indie_author import (
     IndieAuthor, IndieEbook, EbookSubmissionStatus
@@ -28,6 +27,7 @@ from ...schemas.indie_author import (
     PreorderPublicResponse,
 )
 from .auth import get_current_user
+from .circulation.helpers import validate_pickup_location
 
 logger = logging.getLogger(__name__)
 
@@ -127,17 +127,21 @@ async def create_preorder_entry(
         ebook.marc_008 = marc_service.generate_008(ebook)
         marc_available = True
 
+    # Capture IDs before commit — async SQLAlchemy expires objects after commit
+    catalog_item_id = catalog_item.id
+    staff_id = staff.id
+
     await db.commit()
     await db.refresh(ebook)
 
     logger.info(
         "Preorder catalog entry created: ebook_id=%s, catalog_item_id=%s, by staff=%s",
-        ebook_id, catalog_item.id, staff.id
+        ebook_id, catalog_item_id, staff_id
     )
 
     return PreorderResponse(
         ebook_id=ebook.id,
-        catalog_item_id=catalog_item.id,
+        catalog_item_id=catalog_item_id,
         title=ebook.title,
         cover_url=ebook.cover_url,
         release_date=ebook.preorder_release_date,
@@ -199,9 +203,16 @@ async def update_preorder_entry(
         ebook.marc_008 = marc_service.generate_008(ebook)
         marc_available = True
 
+    # Capture values before commit — async SQLAlchemy expires objects after commit
+    catalog_item_id = catalog_item.id
+    ebook_id_local = ebook.id
+    ebook_title = ebook.title
+    ebook_cover = ebook.cover_url
+    ebook_release = ebook.preorder_release_date
+
     await db.commit()
 
-    hold_count = await get_hold_count(db, catalog_item.id)
+    hold_count = await get_hold_count(db, catalog_item_id)
 
     logger.info(
         "Preorder entry updated: ebook_id=%s, by staff=%s",
@@ -209,11 +220,11 @@ async def update_preorder_entry(
     )
 
     return PreorderResponse(
-        ebook_id=ebook.id,
-        catalog_item_id=catalog_item.id,
-        title=ebook.title,
-        cover_url=ebook.cover_url,
-        release_date=ebook.preorder_release_date,
+        ebook_id=ebook_id_local,
+        catalog_item_id=catalog_item_id,
+        title=ebook_title,
+        cover_url=ebook_cover,
+        release_date=ebook_release,
         hold_count=hold_count,
         marc_available=marc_available,
         message="Preorder entry updated."
@@ -267,19 +278,26 @@ async def place_preorder_hold(
             detail="You already have a hold on this item"
         )
 
-    # Get next position
-    position_result = await db.execute(
-        select(func.coalesce(func.max(Hold.position), 0)).where(
+    # Default pickup location to user's home branch if not specified
+    pickup_location_id = hold_data.pickup_location_id or current_user.home_branch_id
+    await validate_pickup_location(db, pickup_location_id)
+
+    # Lock existing holds to prevent race condition on position assignment
+    existing_holds_result = await db.execute(
+        select(Hold)
+        .where(
             Hold.item_id == ebook.catalog_item_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
+        .with_for_update()
     )
-    next_position = (position_result.scalar() or 0) + 1
+    existing_holds = existing_holds_result.scalars().all()
+    next_position = max((h.position for h in existing_holds), default=0) + 1
 
     hold = Hold(
         user_id=current_user.id,
         item_id=ebook.catalog_item_id,
-        pickup_location_id=hold_data.pickup_location_id,
+        pickup_location_id=pickup_location_id,
         status=HoldStatus.pending,
         position=next_position,
     )
