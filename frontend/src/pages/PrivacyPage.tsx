@@ -1,4 +1,4 @@
-import { Shield, Lock, Eye, FileText, UserCheck, Database, Bell, HelpCircle } from 'lucide-react'
+import { Shield, Lock, Eye, FileText, UserCheck, Database, Bell, HelpCircle, Cookie, BarChart3 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
 export default function PrivacyPage(): React.ReactElement {
@@ -171,6 +171,72 @@ export default function PrivacyPage(): React.ReactElement {
           Our website may contain links to external sites. We are not responsible for the privacy practices of these sites and encourage you to review their policies.
         </p>
       </section>
+
+      {/* Cookies & Analytics */}
+      <div className="grid md:grid-cols-2 gap-6">
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+              <Cookie aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            </div>
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              Cookies
+            </h3>
+          </div>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-3">
+            We use only essential cookies required for the site to function. We do not use advertising, tracking, or third-party cookies.
+          </p>
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              <strong className="text-lsc-dark dark:text-lsc-cream">Authentication cookie</strong> — keeps you logged in between visits. This is a secure, encrypted cookie that cannot be read by other websites. It is deleted when you log out.
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              <strong className="text-lsc-dark dark:text-lsc-cream">Local preferences</strong> — your accessibility settings, theme choice, and reading preferences are stored in your browser (not on our servers) and never shared.
+            </li>
+          </ul>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mt-3">
+            No consent banner is needed because we only use strictly necessary cookies.
+          </p>
+        </div>
+
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
+              <BarChart3 aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+            </div>
+            <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              Analytics
+            </h3>
+          </div>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mb-3">
+            We use Umami, a privacy-respecting analytics tool, to understand how people use our website. This helps us improve our services.
+          </p>
+          <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              No cookies are set by our analytics
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              No personal information is collected
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              We cannot identify individual visitors
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              All data is self-hosted on our own servers — never shared with third parties
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
+              We only see aggregate information like which pages are most visited and what devices people use
+            </li>
+          </ul>
+        </div>
+      </div>
 
       {/* Contact Section */}
       <section className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6">
