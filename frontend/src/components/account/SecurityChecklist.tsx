@@ -20,7 +20,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
   overview,
   onScrollTo,
 }) => {
-  const { simplifiedView, quietMode, focusMode } = useNeurodivergentUX()
+  const { simplifiedView, quietMode: _quietMode, focusMode: _focusMode } = useNeurodivergentUX()
   const { t } = useTranslation()
 
   // Hidden in Essentials Mode

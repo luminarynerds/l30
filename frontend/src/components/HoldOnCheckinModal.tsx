@@ -30,7 +30,7 @@ interface HoldOnCheckinModalProps {
 }
 
 export const HoldOnCheckinModal: React.FC<HoldOnCheckinModalProps> = ({
-  patronId,
+  patronId: _patronId,
   patronName,
   holdsCount,
   onAcknowledge,

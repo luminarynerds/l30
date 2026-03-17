@@ -20,6 +20,7 @@ import {
   History,
 } from "lucide-react";
 import api from "../../api/api";
+import { clean } from '@/lib/utils';
 
 interface BoardMotion {
   id: number;
@@ -211,88 +212,88 @@ export default function BoardMotionDetailPage() {
     const currentIndex = statusOrder.indexOf(m.status);
 
     // Moved
-    steps.push({
+    steps.push(clean({
       label: "Motion Moved",
       timestamp: m.moved_at || m.created_at,
       icon: <Gavel className="h-4 w-4" />,
       completed: true,
       active: m.status === "pending",
       details: m.moved_by_name ? `By ${m.moved_by_name}` : undefined,
-    });
+    }));
 
     // Seconded
-    steps.push({
+    steps.push(clean({
       label: "Motion Seconded",
       timestamp: m.seconded_at,
       icon: <User className="h-4 w-4" />,
       completed: currentIndex >= 1 || ["passed", "failed"].includes(m.status),
       active: m.status === "seconded",
       details: m.seconded_by_name ? `By ${m.seconded_by_name}` : undefined,
-    });
+    }));
 
     // Discussion
-    steps.push({
+    steps.push(clean({
       label: "Under Discussion",
       timestamp: m.discussion_opened_at,
       icon: <MessageSquare className="h-4 w-4" />,
       completed: currentIndex >= 3 || ["passed", "failed"].includes(m.status),
       active: m.status === "under_discussion",
       details: m.discussion_closed_at ? `Closed ${formatDateTime(m.discussion_closed_at)}` : undefined,
-    });
+    }));
 
     // Vote Called
-    steps.push({
+    steps.push(clean({
       label: "Vote Called",
       timestamp: m.vote_called_at,
       icon: <Gavel className="h-4 w-4" />,
       completed: ["passed", "failed"].includes(m.status),
       active: m.status === "called_to_vote",
-    });
+    }));
 
     // Outcome
     if (m.status === "passed" || m.status === "failed") {
-      steps.push({
+      steps.push(clean({
         label: m.status === "passed" ? "Motion Passed" : "Motion Failed",
         timestamp: m.outcome_recorded_at,
         icon: m.status === "passed" ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />,
         completed: true,
         active: true,
         details: m.outcome_notes,
-      });
+      }));
     }
 
     // Special outcomes
     if (m.status === "tabled") {
-      steps.push({
+      steps.push(clean({
         label: "Motion Tabled",
         timestamp: m.tabled_at,
         icon: <Pause className="h-4 w-4" />,
         completed: true,
         active: true,
         details: m.tabled_reason || (m.tabled_until ? `Until ${formatDate(m.tabled_until)}` : undefined),
-      });
+      }));
     }
 
     if (m.status === "referred") {
-      steps.push({
+      steps.push(clean({
         label: "Referred to Committee",
         timestamp: m.referred_at,
         icon: <Building2 className="h-4 w-4" />,
         completed: true,
         active: true,
         details: m.referred_to_committee_name || m.referred_notes,
-      });
+      }));
     }
 
     if (m.status === "withdrawn") {
-      steps.push({
+      steps.push(clean({
         label: "Motion Withdrawn",
         timestamp: m.withdrawn_at,
         icon: <Ban className="h-4 w-4" />,
         completed: true,
         active: true,
         details: m.withdrawn_reason,
-      });
+      }));
     }
 
     return steps;

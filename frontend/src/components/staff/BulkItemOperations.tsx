@@ -33,11 +33,11 @@ import {
   bulkWriteOffLostItems,
   bulkAssignMending,
   bulkUpdateMendingPriority,
-  type BulkMarkLostRequest,
+  type _BulkMarkLostRequest,
   type BulkMarkLostResponse,
-  type BulkWriteOffRequest,
+  type _BulkWriteOffRequest,
   type BulkWriteOffResponse,
-  type BulkMendingAssignRequest,
+  type _BulkMendingAssignRequest,
   type BulkMendingAssignResponse,
 } from '@/api/staff-api'
 import { useTranslation } from '@/i18n'
@@ -103,8 +103,6 @@ interface BulkItemOperationsProps {
   compact?: boolean
 }
 
-type LostType = 'lost_by_patron' | 'lost_in_transit' | 'missing' | 'long_overdue'
-
 // ==================== Component ====================
 
 export default function BulkItemOperations({
@@ -133,7 +131,7 @@ export default function BulkItemOperations({
 
   // Form states
   const defaultLostType = availableClassifications.length > 0
-    ? availableClassifications[0].value
+    ? availableClassifications[0]!.value
     : 'lost_by_patron'
   const [lostType, setLostType] = useState<string>(defaultLostType)
   const [lostNotes, setLostNotes] = useState('')
@@ -444,7 +442,7 @@ export default function BulkItemOperations({
         allItemIds={allItemIds}
         pageItemIds={pageItemIds}
         itemLabel={itemLabel}
-        lastResult={lastResult}
+        {...(lastResult != null ? { lastResult } : {})}
         onResultDismiss={() => setLastResult(null)}
         compact={compact}
       />

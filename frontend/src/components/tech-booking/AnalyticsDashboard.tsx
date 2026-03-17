@@ -282,7 +282,7 @@ export function AnalyticsDashboard({
                   {stats.topicsData.map((_, index) => (
                     <Cell
                       key={`cell-${index}`}
-                      fill={COLORS[index % COLORS.length]}
+                      fill={COLORS[index % COLORS.length] ?? '#6b7280'}
                     />
                   ))}
                 </Pie>

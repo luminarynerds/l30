@@ -40,6 +40,7 @@ interface PatronDetail extends Patron {
   holds?: Hold[]
   fines?: Fine[]
   reading_history?: ReadingHistoryItem[]
+  is_blocked_until?: string | null
 }
 
 interface ReadingHistoryItem {

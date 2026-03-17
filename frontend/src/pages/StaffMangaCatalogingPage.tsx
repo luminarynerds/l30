@@ -20,9 +20,10 @@ import {
 } from "@/api/manga-cataloging-api"
 import {
   Book, Plus, Copy, Search, Loader2, Trash2, X, BarChart3,
-  BookOpen, Image, Layers, ArrowRight, ChevronDown, ChevronUp,
+  BookOpen, Image, Layers, _ArrowRight, ChevronDown, ChevronUp,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { clean } from '@/lib/utils'
 
 type ActiveTab = "quick-add" | "templates" | "batch" | "volumes" | "stats"
 
@@ -167,7 +168,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
     }
     setIsSaving(true)
     try {
-      await quickAddMangaVolume({
+      await quickAddMangaVolume(clean({
         series_title: seriesTitle,
         volume_number: quickAddForm.volume_number,
         title: quickAddForm.title,
@@ -178,7 +179,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
         ...(quickAddForm.publication_date ? { publication_date: quickAddForm.publication_date } : {}),
         template_id: quickAddForm.template_id,
         auto_fetch_cover: quickAddForm.auto_fetch_cover,
-      })
+      }))
       toast.success(`Volume ${quickAddForm.volume_number} added to ${seriesTitle}`)
       // Increment for next volume
       setQuickAddForm(prev => ({

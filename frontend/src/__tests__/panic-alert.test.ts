@@ -140,7 +140,7 @@ describe('usePanicAlertShortcut', () => {
 
     // Simulate second activation 1 second later
     const nextTime = Date.now() + 1000
-    const timeSinceLastAlert = nextTime - alertTimes[alertTimes.length - 1]
+    const timeSinceLastAlert = nextTime - alertTimes[alertTimes.length - 1]!
 
     expect(timeSinceLastAlert < minInterval).toBe(true)
   })
@@ -166,11 +166,11 @@ describe('DiscretePanicButton', () => {
   })
 
   it('should reset tap count after timeout', () => {
-    let tapCount = 0
+    let _tapCount = 0
     const tapResetTimeout = 500 // ms
 
     const resetTimer = setTimeout(() => {
-      tapCount = 0
+      _tapCount = 0
     }, tapResetTimeout)
 
     expect(typeof resetTimer).toBe('object')

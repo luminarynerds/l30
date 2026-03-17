@@ -34,7 +34,7 @@ export function buildQueryString(
   })
 
   const query = searchParams.toString()
-  return query ? `?${quer}y}` : ''
+  return query ? `?${query}` : ''
 }
 
 /**
@@ -143,7 +143,7 @@ export function hasApiErrorDetail(
  */
 export async function fetchApiSafe<T>(
   apiCall: () => Promise<T>,
-  errorMessage: string
+  _errorMessage: string
 ): Promise<T | null> {
   try {
     return await apiCall()
@@ -206,7 +206,7 @@ export function buildApiUrl(
   }
 
   const query = buildQueryString(params)
-  return `${baseUr}l}${quer}y}`
+  return `${baseUrl}${query}`
 }
 
 /**

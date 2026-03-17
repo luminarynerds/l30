@@ -320,11 +320,10 @@ export default function QuizQuestionEditor({
                       label="Question Text"
                       id={`question-${qIndex}-text`}
                       required
-                      error={
-                        !question.question_text.trim()
-                          ? 'Question text is required'
-                          : undefined
-                      }
+                      {...((!question.question_text.trim())
+                        ? { error: 'Question text is required' }
+                        : {}
+                      )}
                     >
                       <textarea
                         id={`question-${qIndex}-text`}

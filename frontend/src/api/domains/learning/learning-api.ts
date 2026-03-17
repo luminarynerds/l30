@@ -49,11 +49,23 @@ export interface LessonProgress {
   completed_at?: string
 }
 
+export interface QuizQuestionFeedback {
+  question_id: number
+  correct: boolean
+  selected_answer?: string
+  correct_answer?: string
+  explanation?: string
+}
+
 export interface QuizResult {
+  attempt_id?: number
   score: number
   passed: boolean
   total_questions: number
   correct_answers: number
+  percentage?: number
+  feedback?: QuizQuestionFeedback[]
+  xp_earned?: number
 }
 
 // API Endpoints

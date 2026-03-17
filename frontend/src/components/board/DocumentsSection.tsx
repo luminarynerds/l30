@@ -122,7 +122,7 @@ export default function DocumentsSection({
       setShowForm(false)
       await fetchDocuments()
     } catch (err: unknown) {
-      const message = err?.message || 'Failed to create document'
+      const message = err instanceof Error ? err.message : 'Failed to create document'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -139,7 +139,7 @@ export default function DocumentsSection({
       setDeleteConfirm(null)
       await fetchDocuments()
     } catch (err: unknown) {
-      const message = err?.message || 'Failed to delete document'
+      const message = err instanceof Error ? err.message : 'Failed to delete document'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -156,7 +156,7 @@ export default function DocumentsSection({
       setPublishConfirm(null)
       await fetchDocuments()
     } catch (err: unknown) {
-      const message = err?.message || 'Failed to publish document'
+      const message = err instanceof Error ? err.message : 'Failed to publish document'
       toast.error(message)
     } finally {
       setSubmitting(false)
@@ -173,7 +173,7 @@ export default function DocumentsSection({
       setArchiveConfirm(null)
       await fetchDocuments()
     } catch (err: unknown) {
-      const message = err?.message || 'Failed to archive document'
+      const message = err instanceof Error ? err.message : 'Failed to archive document'
       toast.error(message)
     } finally {
       setSubmitting(false)

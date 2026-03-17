@@ -4,14 +4,6 @@ import { AlertCircle, MapPin, RefreshCw } from 'lucide-react'
 import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
 import { useTranslation } from '@/i18n'
 
-interface EntranceDisplayItem {
-  room_id: number;
-  room_name: string;
-  queue_length: number;
-  first_in_queue_wait_minutes?: number;
-  rooms_available_now: number;
-}
-
 /**
  * "Room available NOW" entrance display component
  * Shows live availability of all walk-in rooms

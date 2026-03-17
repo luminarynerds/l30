@@ -493,7 +493,7 @@ Next steps might be:
   }
 
   const path = troubleshootingPaths[selectedPath]
-  const step = path.steps[currentStep]
+  const step = path.steps[currentStep]!
   const isLastStep = currentStep === path.steps.length - 1
 
   return (

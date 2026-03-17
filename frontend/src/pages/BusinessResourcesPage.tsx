@@ -39,6 +39,13 @@ import { useTranslation } from '@/i18n/I18nContext'
 
 type TabId = 'databases' | 'career' | 'smallbiz' | 'financial' | 'facilities'
 
+const facilities = [
+  { name: 'Main Conference Room', features: 'Seats 20, projector, whiteboard', capacity: '20', equipment: ['Projector', 'Whiteboard', 'Video conferencing'] },
+  { name: 'Small Meeting Room A', features: 'Seats 6, monitor, phone', capacity: '6', equipment: ['Monitor', 'Conference phone'] },
+  { name: 'Small Meeting Room B', features: 'Seats 6, monitor', capacity: '6', equipment: ['Monitor'] },
+  { name: 'Study Room 1', features: 'Seats 4, quiet space', capacity: '4', equipment: ['Power outlets'] },
+]
+
 interface QuickLink {
   name: string
   url: string
@@ -611,7 +618,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               Meeting & Conference Rooms
             </h3>
             <div className="grid md:grid-cols-2 gap-6 mb-12">
-              {facilities.map((room) => (
+              {facilities.map((room: { name: string; features: string; capacity: string; equipment: string[] }) => (
                 <div
                   key={room.name}
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"
@@ -628,7 +635,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
                     <span>{room.capacity}</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {room.equipment.map((item) => (
+                    {room.equipment.map((item: string) => (
                       <span
                         key={item}
                         className="px-2 py-1 bg-lsc-cream dark:bg-lsc-brown/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs"

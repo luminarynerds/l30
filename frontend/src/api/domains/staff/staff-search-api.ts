@@ -7,7 +7,7 @@
 
 import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
-import { ApiResponse } from './types'
+import type { ApiResponse } from './types'
 
 export interface StaffSearchMetadata {
   [key: string]: any;

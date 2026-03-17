@@ -6,7 +6,7 @@ import { useTranslation } from '@/i18n'
 export default function BetaInvitePage() {
   const { t } = useTranslation()
   const { code } = useParams<{ code: string }>()
-  const navigate = useNavigate()
+  const _navigate = useNavigate()
   const [status, setStatus] = useState<'loading' | 'valid' | 'invalid'>('loading')
   const [message, setMessage] = useState('')
 

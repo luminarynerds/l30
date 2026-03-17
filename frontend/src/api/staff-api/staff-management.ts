@@ -94,6 +94,7 @@ export interface StaffMember {
   department?: string
   hire_date?: string
   phone?: string
+  address?: string
   is_active: boolean
   permissions?: string[]
 }

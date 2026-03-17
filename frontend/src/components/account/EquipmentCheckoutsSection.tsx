@@ -53,7 +53,7 @@ function formatCurrency(amount: string | number): string {
 /**
  * Get icon for equipment type
  */
-function getEquipmentIcon(type: string | null) {
+function getEquipmentIcon(_type: string | null) {
   // All equipment types use the Laptop icon as a generic tech device icon
   return <Laptop className="w-5 h-5" />
 }
@@ -72,7 +72,7 @@ export const EquipmentCheckoutsSection: React.FC<EquipmentCheckoutsSectionProps>
     setError(null)
     try {
       const data = await getMyEquipmentCheckouts(token, false)
-      setCheckouts(data)
+      setCheckouts(data.items)
     } catch (_err) {
       setError(_err instanceof Error ? _err.message : 'Failed to load equipment checkouts')
     } finally {

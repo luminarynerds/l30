@@ -32,7 +32,7 @@ import { clsx } from '../utils/helpers'
 class PanicErrorBoundary extends Component<{children: ReactNode}, {hasError: boolean}> {
   state = { hasError: false }
   static getDerivedStateFromError() { return { hasError: true } }
-  componentDidCatch(error: Error, info: ErrorInfo) {
+  componentDidCatch(error: Error, _info: ErrorInfo) {
     Sentry.captureException(error)
   }
   render() {

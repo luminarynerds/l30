@@ -216,7 +216,7 @@ export async function unifiedSearch(
       const page = Math.floor((params.offset) / (params.limit || 20)) + 1
       fallbackParams.set('page', String(page))
     }
-    if (params.formats && params.formats.length > 0) fallbackParams.set('item_type', params.formats[0])
+    if (params.formats && params.formats.length > 0) fallbackParams.set('item_type', params.formats[0]!)
     if (params.available_only) fallbackParams.set('status', 'available')
 
     const qs = fallbackParams.toString()

@@ -18,6 +18,7 @@ import { onboardingApi } from '@/api/onboarding-api';
 import type { ChecklistCategory } from '@/api/staff-api';
 import { Loader2, Plus, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface ChecklistItem {
   id: number
@@ -74,7 +75,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
   const [showNewForm, setShowNewForm] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
-    category: availableCategories.length > 0 ? availableCategories[0].key : 'office',
+    category: availableCategories.length > 0 ? availableCategories[0]!.key : 'office',
     description: '',
     assigned_to_id: '',
     notes: '',
@@ -99,7 +100,7 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
       toast.success('Checklist item created');
       setFormData({
         title: '',
-        category: availableCategories.length > 0 ? availableCategories[0].key : 'office',
+        category: availableCategories.length > 0 ? availableCategories[0]!.key : 'office',
         description: '',
         assigned_to_id: '',
         notes: '',
@@ -131,13 +132,13 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
       return;
     }
 
-    createMutation.mutate({
+    createMutation.mutate(clean({
       title: formData.title,
       category: formData.category,
       ...(formData.description ? { description: formData.description } : {}),
       assigned_to_id: formData.assigned_to_id ? parseInt(formData.assigned_to_id) : undefined,
       ...(formData.notes ? { notes: formData.notes } : {}),
-    });
+    }));
   };
 
   const handleCompleteItem = (itemId: number) => {
@@ -204,10 +205,10 @@ export const PreArrivalChecklistForm: React.FC<PreArrivalChecklistFormProps> = (
                   <SelectContent>
                     {categories.map((cat) => (
                       <SelectItem
-                        key={'key' in cat ? cat.key : cat}
-                        value={'key' in cat ? cat.key : cat}
+                        key={cat.key}
+                        value={cat.key}
                       >
-                        {'label' in cat ? cat.label : cat.charAt(0).toUpperCase() + cat.slice(1)}
+                        {cat.label}
                       </SelectItem>
                     ))}
                   </SelectContent>

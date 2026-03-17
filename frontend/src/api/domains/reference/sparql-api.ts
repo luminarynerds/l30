@@ -196,8 +196,8 @@ export async function executeQueryPost(
 
   const body: SparqlQueryRequest = {
     query,
-    default_graph_uri: options.defaultGraphUri,
-    named_graph_uri: options.namedGraphUri,
+    ...(options.defaultGraphUri !== undefined ? { default_graph_uri: options.defaultGraphUri } : {}),
+    ...(options.namedGraphUri !== undefined ? { named_graph_uri: options.namedGraphUri } : {}),
   }
 
   return fetchApi<SparqlResults>(`${BASE_PATH}/query${queryString}`, {

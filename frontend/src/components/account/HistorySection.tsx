@@ -32,7 +32,6 @@ const ITEMS_PER_PAGE = 10
  * Formats date to localized string
  */
 function formatDate(dateStr: string): string {
-  const { t } = useTranslation()
   return new Date(dateStr).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -45,6 +44,7 @@ export const HistorySection: React.FC<HistorySectionProps> = ({
   loading,
   onRefresh,
 }) => {
+  const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState('')
   const [sortField, setSortField] = useState<SortField>('date')
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc')

@@ -27,7 +27,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
 
-  const { data: articles, isLoading, error } = useQuery({
+  const { data: articles, isLoading, error } = useQuery<Article[]>({
     queryKey: ['articles', searchQuery, selectedCategory, selectedType],
     queryFn: async () => {
       if (searchQuery.trim()) {
@@ -141,7 +141,7 @@ export default function ArticleList({ searchQuery }: ArticleListProps) {
         )}
 
         <div className="space-y-4">
-          {articles?.map(article => (
+          {articles?.map((article: Article) => (
             <div
               key={article.id}
               onClick={() => setSelectedArticle(article.id)}

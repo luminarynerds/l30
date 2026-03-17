@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import { triggerPanicAlert, resolvePanicAlert } from '@/api/panic-alert-api'
 import { ShieldAlert, X } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type State = 'idle' | 'menu' | 'sending' | 'sent' | 'cancelling'
 
@@ -69,14 +70,14 @@ export default function HeaderSOSButton() {
     setState('sending')
 
     try {
-      const alert = await triggerPanicAlert({
+      const alert = await triggerPanicAlert(clean({
         activation_source: 'hidden_ui_button',
         situation_notes: reason,
         metadata: {
           userAgent: navigator.userAgent,
           timestamp: new Date().toISOString(),
         },
-      })
+      }))
       alertIdRef.current = alert.id
       setState('sent')
 

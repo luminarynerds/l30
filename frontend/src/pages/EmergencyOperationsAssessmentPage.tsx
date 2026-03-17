@@ -25,7 +25,7 @@ import { useTranslation } from '@/i18n'
 
 export default function EmergencyOperationsAssessmentPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -61,7 +61,7 @@ export default function EmergencyOperationsAssessmentPage(): React.ReactElement 
       return
     }
 
-    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }

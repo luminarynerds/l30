@@ -236,9 +236,8 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
     }
   }, [navigate])
 
-  const getNotificationIcon = (type: string) => {
-    const config = notificationConfig[type] || notificationConfig.progress
-    return config
+  const getNotificationIcon = (type: string): { icon: React.ElementType; colorClass: string; bgClass: string } => {
+    return notificationConfig[type] || notificationConfig.progress
   }
 
   return (

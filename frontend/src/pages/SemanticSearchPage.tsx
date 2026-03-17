@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -533,14 +534,16 @@ function SearchMetaBar({
   mode,
   wasCached,
   crossBreakdown,
+  searchModes,
 }: {
   searchTime: number
   totalResults: number
   mode: SearchMode
   wasCached?: boolean
   crossBreakdown?: Record<string, number>
+  searchModes: SearchModeConfig[]
 }) {
-  const modeConfig = SEARCH_MODES.find((m) => m.id === mode)!
+  const modeConfig = searchModes.find((m: SearchModeConfig) => m.id === mode)!
   const ModeIcon = modeConfig.icon
 
   return (
@@ -580,6 +583,7 @@ function HybridWeightSlider({
   semanticWeight: number
   onChange: (w: number) => void
 }) {
+  const { t } = useTranslation()
   return (
     <div className="p-3 bg-earth-50 dark:bg-earth-700/50 rounded-xl border border-earth-200 dark:border-earth-500">
       <div className="flex items-center justify-between mb-1">
@@ -796,12 +800,12 @@ export default function SemanticSearchPage() {
     if (mode === 'hidden-gems') {
       setLoading(true)
       try {
-        const result = await getHiddenGems({
+        const result = await getHiddenGems(clean({
           subject: gemSubject || undefined,
           source: gemSource || undefined,
           limit: 24,
           minScore: 0.3,
-        })
+        }))
         setGems(result.gems)
         setTotalResults(result.total)
         setSearchTime(result.search_time_ms)
@@ -855,12 +859,12 @@ export default function SemanticSearchPage() {
         setGems([])
         setSimilarAuthors([])
       } else if (mode === 'semantic') {
-        const result = await semanticSearch({
+        const result = await semanticSearch(clean({
           query: trimmedQuery,
           limit: 30,
           sources: selectedSources.length < 3 ? selectedSources : undefined,
           minSimilarity,
-        })
+        }))
         setResults(result.results)
         setTotalResults(result.total_results)
         setSearchTime(result.search_time_ms)
@@ -870,13 +874,13 @@ export default function SemanticSearchPage() {
         setCrossData(null)
       } else {
         // hybrid
-        const result = await hybridSearch({
+        const result = await hybridSearch(clean({
           query: trimmedQuery,
           limit: 30,
           semanticWeight,
           keywordWeight: 1 - semanticWeight,
           sources: selectedSources.length < 3 ? selectedSources : undefined,
-        })
+        }))
         setResults(result.merged_results)
         setTotalResults(result.total_results)
         setSearchTime(result.search_time_ms)
@@ -1273,6 +1277,7 @@ export default function SemanticSearchPage() {
           mode={mode}
           wasCached={wasCached}
           crossBreakdown={crossData?.source_breakdown}
+          searchModes={SEARCH_MODES}
         />
       )}
 

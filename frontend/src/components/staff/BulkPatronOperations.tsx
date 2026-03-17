@@ -63,8 +63,6 @@ interface NotificationFormData {
   notificationType: 'general' | 'reminder' | 'alert'
 }
 
-type PatronStatusAction = 'block' | 'unblock' | 'suspend' | 'unsuspend'
-
 // ==================== Component ====================
 
 export default function BulkPatronOperations({
@@ -411,7 +409,7 @@ export default function BulkPatronOperations({
         allItemIds={allPatronIds}
         pageItemIds={pagePatronIds}
         itemLabel="patrons"
-        lastResult={lastResult}
+        {...(lastResult != null ? { lastResult } : {})}
         onResultDismiss={() => setLastResult(null)}
         compact={compact}
       />

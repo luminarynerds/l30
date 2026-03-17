@@ -31,10 +31,10 @@ interface EventCancellationFormProps {
 }
 
 export const EventCancellationForm: React.FC<EventCancellationFormProps> = ({
-  closureId,
+  closureId: _closureId,
   closureReason,
-  startDate,
-  endDate,
+  startDate: _startDate,
+  endDate: _endDate,
   affectedEvents,
   onCancelEvents,
   isLoading,

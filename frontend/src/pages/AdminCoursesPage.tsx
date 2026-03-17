@@ -122,7 +122,7 @@ export default function AdminCoursesPage() {
       setCourses(Array.isArray(data) ? data : []);
     } catch (err: unknown) {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
-      toast.error(err.message || 'Failed to load courses');
+      toast.error(err instanceof Error ? err.message : 'Failed to load courses');
     } finally {
       setLoading(false);
     }
@@ -141,7 +141,7 @@ export default function AdminCoursesPage() {
       setDeleteConfirm(null);
       fetchCourses();
     } catch (err: unknown) {
-      toast.error(err.message || 'Failed to delete course');
+      toast.error(err instanceof Error ? err.message : 'Failed to delete course');
     } finally {
       setDeleting(false);
     }

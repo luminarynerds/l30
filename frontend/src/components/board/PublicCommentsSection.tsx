@@ -422,7 +422,7 @@ export default function PublicCommentsSection({
               const closes = new Date(period.closes_at)
               const isOpen = now >= opens && now <= closes && period.is_active
               const isPast = now > closes
-              const isFuture = now < opens
+              const _isFuture = now < opens
 
               return (
                 <div

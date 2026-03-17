@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { API_BASE } from '@/api/types';
 import {
-  Play, Pause, Plus, Trash2, Eye, Clock, CheckCircle2,
+  Play, Pause, _Plus, Trash2, Eye, Clock, CheckCircle2,
   XCircle, AlertTriangle, Zap, GitBranch, Timer, Bell,
   ChevronDown, ChevronRight, RefreshCw, Settings2, Copy,
   ArrowRight, GripVertical,
@@ -204,7 +204,7 @@ function StepPalette({ onAdd }: { onAdd: (stepType: string) => void }) {
 
 function WorkflowDetail({
   workflow,
-  onClose,
+  _onClose,
   onRun,
   onToggle,
 }: {
@@ -213,7 +213,7 @@ function WorkflowDetail({
   onRun: () => void
   onToggle: () => void
 }) {
-  const queryClient = useQueryClient()
+  const _queryClient = useQueryClient()
 
   const { data: execData } = useQuery({
     queryKey: ['workflow-executions', workflow.id],
@@ -587,7 +587,7 @@ export default function StaffWorkflowsPage() {
 
             {/* Step palette */}
             <div className="mt-4">
-              <StepPalette onAdd={(stepType) => {
+              <StepPalette onAdd={(_stepType) => {
                 // In a full implementation this would open a step config modal
                 // For now, it serves as a visual reference
               }} />

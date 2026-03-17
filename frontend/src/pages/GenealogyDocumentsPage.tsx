@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  FileText, Upload, Search, Filter, Loader, Plus, X, Check,
-  Eye, Link2, AlertTriangle, Clock, RefreshCw, Tag, ChevronDown,
-  FileImage, File, BookOpen, Scroll, Users
+  FileText, Upload, Search, _Filter, Loader, Plus, X, Check,
+  Eye, Link2, AlertTriangle, Clock, RefreshCw, _Tag, ChevronDown,
+  FileImage, _File, BookOpen, Scroll, Users
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -14,6 +14,7 @@ import {
   type RecordLink,
 } from '@/api/genealogy-research-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface GenealogyDocumentsPageProps {
   projectId: number
@@ -44,7 +45,6 @@ const DOC_TYPE_ICONS: Record<string, React.ReactNode> = {
 }
 
 function getDocIcon(docType: string) {
-  const { t } = useTranslation()
   return DOC_TYPE_ICONS[docType] || <FileText className="w-5 h-5 text-earth-500" />
 }
 
@@ -398,6 +398,7 @@ function OCRProcessingTab({ documents, loading, ocrLoading, onTriggerOCR, onView
   onTriggerOCR: (id: number) => void
   onViewDoc: (doc: GenealogyDocument) => void
 }) {
+  const { t } = useTranslation()
   const pending = documents.filter(d => d.status === 'pending')
   const processing = documents.filter(d => d.status === 'processing')
   const completed = documents.filter(d => d.status === 'ocr_complete' || d.status === 'verified')
@@ -519,7 +520,7 @@ function StatusSummary({ label, count, color }: { label: string; count: number; 
 // Record Linking Tab
 // ============================================================================
 
-function RecordLinkingTab({ projectId, links, persons, documents, loading, onAnalyze, onReview, onRefresh }: {
+function RecordLinkingTab({ projectId: _projectId, links, persons, documents, loading, onAnalyze, onReview, onRefresh }: {
   projectId: number
   links: RecordLink[]
   persons: PersonSummary[]
@@ -529,6 +530,7 @@ function RecordLinkingTab({ projectId, links, persons, documents, loading, onAna
   onReview: (linkId: number, status: 'confirmed' | 'rejected') => void
   onRefresh: () => void
 }) {
+  const { t } = useTranslation()
   function getEntityName(personId: number | null, docId: number | null) {
     if (personId) {
       const p = persons.find(x => x.id === personId)
@@ -789,6 +791,7 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
   ocrLoading: boolean
   onLinked: () => void
 }) {
+  const { t } = useTranslation()
   const [showLinkPerson, setShowLinkPerson] = useState(false)
   const [selectedPersonId, setSelectedPersonId] = useState('')
   const [roleInDoc, setRoleInDoc] = useState('')
@@ -799,11 +802,11 @@ function DocumentDetailModal({ doc, persons, projectId, onClose, onOCR, ocrLoadi
     if (!selectedPersonId) return
     try {
       setLinking(true)
-      await documentsApi.linkPerson(projectId, {
+      await documentsApi.linkPerson(projectId, clean({
         person_id: Number(selectedPersonId),
         document_id: doc.id,
         role_in_document: roleInDoc || undefined,
-      })
+      }))
       toast.success(t('genealogyDocuments.personLinkedToDocument'))
       setShowLinkPerson(false)
       setSelectedPersonId('')

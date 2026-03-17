@@ -38,8 +38,8 @@ interface SettingsSectionProps {
 export const SettingsSection: React.FC<SettingsSectionProps> = ({
   user,
   onUpdateProfile,
-  onLogout,
-  token,
+  onLogout: _onLogout,
+  token: _token,
 }) => {
   const { t } = useTranslation()
   // Profile editing state

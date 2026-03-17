@@ -34,7 +34,8 @@ export default function CatalogImageUpload({
       if (!files || files.length === 0) return
       setError(null)
 
-      const file = files[0]
+      const file = files[0]!
+      if (!file) return
 
       if (!ACCEPTED_TYPES.includes(file.type)) {
         setError('File must be an image (PNG, JPEG, GIF, or WebP)')

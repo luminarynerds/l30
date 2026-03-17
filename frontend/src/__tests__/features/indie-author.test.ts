@@ -106,7 +106,7 @@ class IndieAuthorService {
     }
   }
 
-  async deleteSeries(id: number): Promise<void> {
+  async deleteSeries(_id: number): Promise<void> {
     // no-op
   }
 
@@ -156,7 +156,7 @@ class IndieAuthorService {
     }
   }
 
-  async deleteEvent(id: number): Promise<void> {
+  async deleteEvent(_id: number): Promise<void> {
     // no-op
   }
 
@@ -216,7 +216,7 @@ class IndieAuthorService {
     }
   }
 
-  async deleteAnnouncement(id: number): Promise<void> {
+  async deleteAnnouncement(_id: number): Promise<void> {
     // no-op
   }
 
@@ -264,7 +264,7 @@ class IndieAuthorService {
     }
   }
 
-  async removeContributor(id: number): Promise<void> {
+  async removeContributor(_id: number): Promise<void> {
     // no-op
   }
 
@@ -339,7 +339,7 @@ describe('IndieAuthor Features', () => {
 
       expect(Array.isArray(results)).toBe(true)
       expect(results.length).toBeGreaterThan(0)
-      expect(results[0].author_id).toBe(1)
+      expect(results[0]!.author_id).toBe(1)
     })
 
     it('should handle empty series list', async () => {
@@ -399,7 +399,7 @@ describe('IndieAuthor Features', () => {
 
       expect(Array.isArray(results)).toBe(true)
       expect(results.length).toBeGreaterThan(0)
-      expect(results[0].creator_id).toBe(1)
+      expect(results[0]!.creator_id).toBe(1)
     })
 
     it('should handle events with null end_date', async () => {
@@ -459,7 +459,7 @@ describe('IndieAuthor Features', () => {
 
       expect(Array.isArray(results)).toBe(true)
       expect(results.length).toBeGreaterThan(0)
-      expect(results[0].publisher_id).toBe(1)
+      expect(results[0]!.publisher_id).toBe(1)
     })
   })
 
@@ -506,7 +506,7 @@ describe('IndieAuthor Features', () => {
 
       expect(Array.isArray(results)).toBe(true)
       expect(results.length).toBeGreaterThan(0)
-      expect(results[0].author_id).toBe(1)
+      expect(results[0]!.author_id).toBe(1)
     })
 
     it('should support multiple contributor roles', async () => {
@@ -514,7 +514,7 @@ describe('IndieAuthor Features', () => {
 
       for (const role of roles) {
         const data: ContributorCreate = {
-          name: `Contributor for ${rol}e}`,
+          name: `Contributor for ${role}`,
           role,
           author_id: 1,
         }

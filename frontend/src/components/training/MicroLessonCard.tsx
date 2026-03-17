@@ -227,7 +227,7 @@ export function MicroLessonList({
             key={lesson.id}
             lesson={lesson}
             variant={variant}
-            onStart={onStartLesson}
+            {...(onStartLesson !== undefined ? { onStart: onStartLesson } : {})}
           />
         ))}
       </div>

@@ -61,8 +61,13 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
   const { t } = useTranslation()
   const [showWarning, setShowWarning] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
-  const [formData, setFormData] = useState({
-    reason: '' as OverrideReason,
+  const [formData, setFormData] = useState<{
+    reason: OverrideReason | '';
+    description: string;
+    urgency_level: number;
+    requires_escalation: boolean;
+  }>({
+    reason: '',
     description: '',
     urgency_level: 3,
     requires_escalation: false,
@@ -360,6 +365,7 @@ export const FocusTimeOverrideResolution: React.FC<FocusTimeOverrideResolutionPr
   override,
   onSuccess,
 }) => {
+  const { t } = useTranslation()
   const [resolutionNotes, setResolutionNotes] = useState('')
 
   const resolveMutation = useMutation({

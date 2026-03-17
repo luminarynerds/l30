@@ -12,7 +12,6 @@ import type {
   SearchSourceConfig,
   SearchSource,
   FederatedSearchError,
-  SearchFilters,
 } from '../types/federated-search.types'
 
 // ==================== Constants ====================
@@ -292,7 +291,7 @@ function createFederatedSearchError(
   message: string,
   details?: Record<string, unknown>
 ): FederatedSearchError {
-  return { code, message, details }
+  return { code, message, ...(details !== undefined ? { details } : {}) }
 }
 
 /**

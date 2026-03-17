@@ -47,7 +47,7 @@ export default function PrintJobQueue({
 
     jobs.forEach((job) => {
       if (job.status in groups) {
-        groups[job.status as keyof typeof groups].push(job)
+        groups[job.status as keyof typeof groups]?.push(job)
       }
     })
 
@@ -107,7 +107,7 @@ export default function PrintJobQueue({
                 key={job.id}
                 job={job}
                 isSelected={selectedJobId === job.id}
-                onSelect={onSelectJob}
+                {...(onSelectJob !== undefined ? { onSelect: onSelectJob } : {})}
               />
             ))}
           </div>
@@ -126,7 +126,7 @@ export default function PrintJobQueue({
                 key={job.id}
                 job={job}
                 isSelected={selectedJobId === job.id}
-                onSelect={onSelectJob}
+                {...(onSelectJob !== undefined ? { onSelect: onSelectJob } : {})}
               />
             ))}
           </div>
@@ -145,7 +145,7 @@ export default function PrintJobQueue({
                 key={job.id}
                 job={job}
                 isSelected={selectedJobId === job.id}
-                onSelect={onSelectJob}
+                {...(onSelectJob !== undefined ? { onSelect: onSelectJob } : {})}
               />
             ))}
           </div>
@@ -164,7 +164,7 @@ export default function PrintJobQueue({
                 key={job.id}
                 job={job}
                 isSelected={selectedJobId === job.id}
-                onSelect={onSelectJob}
+                {...(onSelectJob !== undefined ? { onSelect: onSelectJob } : {})}
               />
             ))}
           </div>

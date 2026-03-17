@@ -112,7 +112,7 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
     )
   }
 
-  const earnings = earningsQuery.data
+  const _earnings = earningsQuery.data
   const earningsByEbook = earningsByEbookQuery.data || []
 
   const totalEarnings = earningsByEbook.reduce((sum, book) => sum + book.total_earnings, 0)

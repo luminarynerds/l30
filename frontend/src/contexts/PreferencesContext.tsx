@@ -72,8 +72,6 @@ const defaultPreferences: UserPreferences = {
   notification_preferences: {},
   email_digests_enabled: true,
   digest_frequency: 'daily',
-  quiet_hours_start: undefined,
-  quiet_hours_end: undefined,
   // Workflow and productivity settings
   workflow_templates: [],
   default_list_view: 'grid',

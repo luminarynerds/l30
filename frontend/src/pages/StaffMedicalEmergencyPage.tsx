@@ -813,7 +813,7 @@ function ActiveEmergencyCard({ alert, onRefresh }: { alert: any; onRefresh: () =
 
 export default function StaffMedicalEmergencyPage() {
   const { t } = useTranslation()
-  const { user, isLoading: authLoading } = useAuth();
+  const { _user, isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<'emergencies' | 'resources' | 'guides'>('emergencies');
 
   const { data: activeEmergencies, isLoading: emergenciesLoading, refetch: refetchEmergencies } = useQuery({

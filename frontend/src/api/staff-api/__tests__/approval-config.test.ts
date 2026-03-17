@@ -92,8 +92,8 @@ describe('Approval Configuration Service', () => {
 
       expect(result[0]).toHaveProperty('key');
       expect(result[0]).toHaveProperty('label');
-      expect(typeof result[0].key).toBe('string');
-      expect(typeof result[0].label).toBe('string');
+      expect(typeof result[0]!.key).toBe('string');
+      expect(typeof result[0]!.label).toBe('string');
     });
 
     it('should include all required status keys', async () => {

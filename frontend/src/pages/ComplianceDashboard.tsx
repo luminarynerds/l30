@@ -35,10 +35,10 @@ export default function ComplianceDashboard(): React.ReactElement {
   const { user } = useAuth();
   const { dashboard, alerts, isLoading, error, refreshDashboard } =
     useComplianceContext();
-  const alertsQuery = useComplianceAlerts();
+  const _alertsQuery = useComplianceAlerts();
 
-  const [sortField, setSortField] = useState<SortField>('due_date');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [sortField, _setSortField] = useState<SortField>('due_date');
+  const [sortDirection, _setSortDirection] = useState<SortDirection>('asc');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
 

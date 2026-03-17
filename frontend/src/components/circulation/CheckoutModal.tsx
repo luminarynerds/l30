@@ -90,7 +90,7 @@ export default function CheckoutModal({
 
   // Problem resolution state
   const [currentProblem, setCurrentProblem] = useState<CheckoutProblem | null>(null)
-  const [lastCheckedOutItem, setLastCheckedOutItem] = useState<any>(null)
+  const [_lastCheckedOutItem, setLastCheckedOutItem] = useState<any>(null)
 
   // Hold state
   const [holdItemId, setHoldItemId] = useState<number | null>(null)
@@ -282,7 +282,7 @@ export default function CheckoutModal({
 
       setIsPlacingHold(true)
       try {
-        const response: HoldResponse = await placeHold(token, itemId)
+        const _response: HoldResponse = await placeHold(token, itemId)
         toast.success('Hold placed successfully')
         setHoldItemId(null)
       } catch (error: unknown) {
@@ -512,7 +512,7 @@ export default function CheckoutModal({
                 <ProblemResolutionAlert
                   problem={currentProblem}
                   patronId={patronState.patron.id}
-                  onResolutionComplete={(result) => {
+                  onResolutionComplete={(_result) => {
                     toast.success('Resolution action completed')
                     setCurrentProblem(null)
                     // Reload patron checkouts/fines
@@ -522,7 +522,7 @@ export default function CheckoutModal({
                     }))
                   }}
                   onOverride={(actionType) => {
-                    toast.info(`${actionType} enabled - proceed with checkout`)
+                    toast(`${actionType} enabled - proceed with checkout`)
                     setCurrentProblem(null)
                     // Allow re-attempting checkout with override
                     barcodeInputRef.current?.focus()
@@ -674,7 +674,7 @@ export default function CheckoutModal({
                       </div>
                       <div className="ml-2 flex-shrink-0 text-right">
                         <div className="font-bold text-lsc-orange">
-                          ${typeof fine.amount === 'string' ? parseFloat(fine.amount).toFixed(2) : fine.amount.toFixed(2)}
+                          ${parseFloat(String(fine.amount)).toFixed(2)}
                         </div>
                       </div>
                     </div>

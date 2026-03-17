@@ -40,7 +40,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   onAction,
   variant = 'default',
 }) => {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   const variantStyles = {
     default: 'bg-cream dark:bg-earth-800',
     calm: 'bg-sage/10 dark:bg-sage/5',
@@ -145,7 +145,7 @@ export const EmptyLists: React.FC<{ onCreate?: () => void }> = ({ onCreate }) =>
     title="No reading lists"
     description="Create lists to organize items by topic, genre, or however you like. Lists are a great way to plan your reading and share recommendations."
     actionLabel="Create a List"
-    onAction={onCreate}
+    {...(onCreate !== undefined ? { onAction: onCreate } : {})}
     variant="encouraging"
   />
 )

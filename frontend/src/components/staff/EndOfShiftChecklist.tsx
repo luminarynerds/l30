@@ -131,7 +131,7 @@ export function EndOfShiftChecklist() {
     }
   };
 
-  const handleItemUpdate = async (itemId: number, newStatus: 'completed' | 'skipped', notes?: string) => {
+  const handleItemUpdate = async (itemId: number, newStatus: 'pending' | 'completed' | 'skipped', notes?: string) => {
     if (!session) return;
 
     try {
@@ -146,7 +146,7 @@ export function EndOfShiftChecklist() {
         setSession({
           ...session,
           checklist_items: session.checklist_items.map((item) =>
-            item.id === itemId ? { ...item, status: newStatus, notes } : item
+            item.id === itemId ? { ...item, status: newStatus, ...(notes !== undefined ? { notes } : {}) } : item
           ),
           items_completed: session.checklist_items.filter(
             (i) => (i.id === itemId ? newStatus === 'completed' : i.status === 'completed')
@@ -191,7 +191,7 @@ export function EndOfShiftChecklist() {
       });
 
       if (response.ok) {
-        const data = await response.json();
+        const _data = await response.json();
         setSession({ ...session, is_completed: true });
       }
     } catch (error) {
@@ -207,7 +207,12 @@ export function EndOfShiftChecklist() {
     return <div className="text-center py-8">{t('components.staff.endOfShiftChecklist.failedToLoadShiftSession')}</div>;
   }
 
-  const groupedItems = Object.groupBy(session.checklist_items, (item) => item.category);
+  const groupedItems: Record<string, ChecklistItem[]> = session.checklist_items.reduce((acc: Record<string, ChecklistItem[]>, item: ChecklistItem) => {
+    const key = item.category;
+    if (!acc[key]) acc[key] = [];
+    acc[key].push(item);
+    return acc;
+  }, {});
   const completionPercentage = (session.items_completed / session.total_items) * 100;
   const requiredIncomplete = session.checklist_items.filter(
     (i) => i.required && i.status !== 'completed'
@@ -281,7 +286,7 @@ export function EndOfShiftChecklist() {
       <div className="space-y-4">
         {Object.entries(groupedItems).map(([category, items]) => {
           const config = CATEGORY_CONFIG[category as keyof typeof CATEGORY_CONFIG];
-          const categoryComplete = items?.every((i) => i.status !== 'pending') || false;
+          const categoryComplete = items?.every((i: ChecklistItem) => i.status !== 'pending') || false;
 
           return (
             <Card key={category} className={categoryComplete ? 'bg-earth-50 dark:bg-earth-900' : ''}>
@@ -296,7 +301,7 @@ export function EndOfShiftChecklist() {
                   <div>
                     <h3 className="font-semibold">{config.label}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {items?.filter((i) => i.status === 'completed').length}/{items?.length} done
+                      {items?.filter((i: ChecklistItem) => i.status === 'completed').length}/{items?.length} done
                     </p>
                   </div>
                 </div>
@@ -312,7 +317,7 @@ export function EndOfShiftChecklist() {
 
               {expandedCategories.has(category) && (
                 <CardContent className="border-t space-y-4">
-                  {items?.map((item) => (
+                  {items?.map((item: ChecklistItem) => (
                     <div
                       key={item.id}
                       className={`flex gap-3 p-3 rounded-lg transition-colors ${

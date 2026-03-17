@@ -551,12 +551,12 @@ export default function ProfessionalDevelopmentPage() {
                           Question {currentQuestion} of {selectedModule.quizItems.length}
                         </h3>
                         <p className="text-earth-700 dark:text-earth-300 font-semibold mb-4">
-                          {selectedModule.quizItems[currentQuestion - 1].question}
+                          {selectedModule.quizItems[currentQuestion - 1]!.question}
                         </p>
                       </div>
 
                       <div className="space-y-3">
-                        {selectedModule.quizItems[currentQuestion - 1].options.map((option, idx) => (
+                        {selectedModule.quizItems[currentQuestion - 1]!.options.map((option, idx) => (
                           <label
                             key={idx}
                             className="flex items-center p-3 border border-earth-300 dark:border-earth-500 rounded-lg cursor-pointer hover:bg-earth-50 dark:hover:bg-earth-700 transition"

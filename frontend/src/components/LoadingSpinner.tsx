@@ -130,7 +130,7 @@ export function ButtonLoadingSpinner({
   return (
     <LoadingSpinner
       size="sm"
-      className={className}
+      {...(className !== undefined ? { className } : {})}
       color="currentColor"
       label={label}
     />

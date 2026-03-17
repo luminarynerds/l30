@@ -32,7 +32,7 @@ export default function AdminOrganizationFeaturesPage() {
       await refetch();
       toast.success(`"${label}" preset applied successfully`);
     } catch (error: unknown) {
-      toast.error(error?.message || 'Failed to apply preset');
+      toast.error(error instanceof Error ? error.message : 'Failed to apply preset');
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setApplyingPreset(false);
@@ -91,7 +91,7 @@ export default function AdminOrganizationFeaturesPage() {
       toast.success(t('admin.adminOrganizationFeatures.organizationFeaturesUpdatedSuccessfully'));
       setReason('');
     } catch (error: unknown) {
-      toast.error(error.response?.data?.detail || 'Failed to update organization features');
+      toast.error(error instanceof Error ? error.message : 'Failed to update organization features');
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
     } finally {
       setSaving(false);

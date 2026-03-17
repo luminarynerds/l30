@@ -29,7 +29,7 @@ const HoldQueueStatus: React.FC = () => {
   }
 
   const isWarning = holds.queue_health === 'warning';
-  const healthColor = isWarning ? 'red' : 'green';
+  const _healthColor = isWarning ? 'red' : 'green';
 
   const metrics = [
     {

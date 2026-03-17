@@ -24,14 +24,14 @@ interface UndoNotificationProps {
  */
 export function UndoNotification({
   id: _id,
-  actionType,
+  actionType: _actionType,
   actionDescription,
   timeWindowMinutes,
   onUndo,
   onDismiss,
   isLoading = false,
   success = false,
-  error = null,
+  error,
 }: UndoNotificationProps) {
   const [timeRemaining, setTimeRemaining] = useState(timeWindowMinutes);
   const [isExpired, setIsExpired] = useState(false);

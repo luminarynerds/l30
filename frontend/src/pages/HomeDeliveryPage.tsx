@@ -120,9 +120,9 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
   const [showCreateDeliveryModal, setShowCreateDeliveryModal] = useState(false);
   const [showCreateRouteModal, setShowCreateRouteModal] = useState(false);
   const [showDeliveryDetailModal, setShowDeliveryDetailModal] = useState(false);
-  const [showRouteDetailModal, setShowRouteDetailModal] = useState(false);
+  const [_showRouteDetailModal, setShowRouteDetailModal] = useState(false);
   const [selectedDelivery, setSelectedDelivery] = useState<Delivery | null>(null);
-  const [selectedRoute, setSelectedRoute] = useState<DeliveryRoute | null>(null);
+  const [_selectedRoute, setSelectedRoute] = useState<DeliveryRoute | null>(null);
 
   // Create delivery form
   const [newDeliveryEnrollmentId, setNewDeliveryEnrollmentId] = useState<number | null>(null);

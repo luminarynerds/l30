@@ -211,7 +211,7 @@ export function parseLcshSubdivisions(heading: string): {
 } {
   const parts = heading.split('--').map((part) => part.trim())
   return {
-    mainHeading: parts[0],
+    mainHeading: parts[0] ?? '',
     subdivisions: parts.slice(1),
   }
 }

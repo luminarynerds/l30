@@ -255,7 +255,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ['active-borrows'] })
     },
     onError: (error: unknown) => {
-      toast.error(error.message || 'Failed to borrow ebook')
+      toast.error(error instanceof Error ? error.message : 'Failed to borrow ebook')
     },
   })
 
@@ -265,7 +265,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       toast.success(`Added to waitlist for "${data.ebook_title}" (position ${data.position})`)
     },
     onError: (error: unknown) => {
-      toast.error(error.message || 'Failed to join waitlist')
+      toast.error(error instanceof Error ? error.message : 'Failed to join waitlist')
     },
   })
 

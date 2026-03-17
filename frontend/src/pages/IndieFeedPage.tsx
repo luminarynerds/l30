@@ -24,6 +24,7 @@ import {
   type BookCard as BookCardType,
   type ContentRating,
 } from '@/api/indie-api'
+import { clean } from '@/lib/utils'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -136,12 +137,12 @@ export default function IndieFeedPage(): React.ReactElement {
   } = useInfiniteQuery({
     queryKey: ['indie-feed', genre, contentRating],
     queryFn: ({ pageParam }) =>
-      getDiscoveryFeed({
+      getDiscoveryFeed(clean({
         cursor: pageParam,
         limit: 20,
         ...(genre ? { genre: genre } : {}),
         ...(contentRating ? { content_rating: contentRating } : {}),
-      }),
+      })),
     initialPageParam: undefined as number | undefined,
     getNextPageParam: (lastPage) => {
       if (lastPage.length < 20) return undefined

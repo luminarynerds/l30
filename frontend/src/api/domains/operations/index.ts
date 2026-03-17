@@ -4,3 +4,7 @@ export * from './link-health-api'
 export * from './organization-features-api'
 export * from './onboarding-api'
 export * from './releases-api'
+
+// ==================== Conflict Resolutions ====================
+// ALERT_SEVERITIES, AlertSeverity, getSeverityColor: monitoring-api vs link-health-api → prefer monitoring-api
+export { type AlertSeverity, ALERT_SEVERITIES, getSeverityColor } from './monitoring-api'

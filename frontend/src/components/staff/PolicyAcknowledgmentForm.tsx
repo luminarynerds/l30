@@ -49,7 +49,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
   const acknowledgeMutation = useMutation({
     mutationFn: (policyId: number) =>
       onboardingApi.acknowledgePolicy(onboardingId, policyId),
-    onSuccess: (data) => {
+    onSuccess: (_data) => {
       toast.success('Policy acknowledged successfully');
       onSuccess?.();
     },
@@ -68,7 +68,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
     setCheckedPolicies((prev) => new Set([...prev, policyId]));
   };
 
-  const mandatoryPolicies = policies.filter((p) => p.is_mandatory);
+  const mandatoryPolicies = policies.filter((p: { is_mandatory?: boolean }) => p.is_mandatory);
   const acknowledgedCount = checkedPolicies.size;
   const mandatoryCount = mandatoryPolicies.length;
 
@@ -101,7 +101,7 @@ export const PolicyAcknowledgmentForm: React.FC<PolicyAcknowledgmentFormProps> =
       <CardContent className="space-y-4">
         {policies && policies.length > 0 ? (
           <div className="space-y-3">
-            {policies.map((policy) => {
+            {policies.map((policy: { id: number; title: string; description?: string; is_mandatory?: boolean; document_url?: string }) => {
               const isAcknowledged = checkedPolicies.has(policy.id);
               const isMandatory = policy.is_mandatory;
 

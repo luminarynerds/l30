@@ -58,3 +58,7 @@ export * from './community-api'
 export * from './program-planning-api'
 export * from './panic-alert-api'
 export * from './attendance-api'
+
+// ==================== Conflict Resolutions ====================
+// createTemplate, listTemplates: law-enforcement-api vs program-planning-api → prefer program-planning-api
+export { createTemplate, listTemplates } from './program-planning-api'

@@ -46,6 +46,9 @@ export interface Hold {
   cancelled_by: string | null
   item_title: string | null
   item_author: string | null
+  is_ready?: boolean
+  queue_position?: number
+  placed_at?: string
 }
 
 export interface Fine {

@@ -83,7 +83,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
   // Fetch vendors
   const { data: vendors, isLoading: vendorsLoading } = useQuery({
     queryKey: ['database-vendors'],
-    queryFn: getVendors,
+    queryFn: getDatabaseVendors,
     enabled: activeTab === 'vendors',
   })
 
@@ -526,7 +526,7 @@ interface VendorsTabProps {
   isAdmin: boolean
 }
 
-function VendorsTab({ vendors, isLoading, isAdmin }: VendorsTabProps): React.ReactElement {
+function VendorsTab({ vendors, isLoading, isAdmin: _isAdmin }: VendorsTabProps): React.ReactElement {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">

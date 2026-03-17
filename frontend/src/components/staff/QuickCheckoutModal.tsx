@@ -64,7 +64,7 @@ export default function QuickCheckoutModal({
   }, [isOpen])
 
   // Handle escape key
-  const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
+  const _handleKeyDown = useCallback((event: React.KeyboardEvent) => {
     if (event.key === 'Escape' && !isLoading) {
       event.preventDefault()
       onClose()

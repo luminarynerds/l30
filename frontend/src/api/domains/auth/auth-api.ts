@@ -8,6 +8,7 @@ export interface User {
   email: string
   first_name: string
   last_name: string
+  full_name?: string
   role: 'SUPER_ADMIN' | 'ADMIN' | 'STAFF' | 'PATRON' | 'CHILD' | 'BOOKMOBILE' | 'HOMEBOND'
   is_active: boolean
   library_card: string | null
@@ -19,6 +20,11 @@ export interface User {
   onboarding_completed_at: string | null
   onboarding_skipped: boolean
   home_branch_id: number | null
+  ui_mode?: 'full' | 'essentials'
+  profile_image?: string | null
+  preferred_language?: string
+  patron_status?: string
+  last_login_at?: string
 }
 
 export interface RegisterData {
@@ -26,6 +32,7 @@ export interface RegisterData {
   password: string
   first_name: string
   last_name: string
+  full_name?: string
   phone?: string
   address?: string
 }
@@ -42,6 +49,8 @@ export interface TokenResponse {
   access_token: string
   token_type: string
   // refresh_token is now stored in httpOnly cookie, not returned in body
+  requires_2fa?: boolean
+  pending_token?: string
 }
 
 export interface RefreshTokenResponse {
@@ -124,13 +133,7 @@ export async function forgotPassword(email: string): Promise<MessageResponse> {
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      const detail = error.detail
-      const message = typeof detail === 'string'
-        ? detail
-        : Array.isArray(detail)
-          ? detail.map((d: { msg?: string }) => d.msg || String(d)).join('; ')
-          : 'Failed to send reset email'
-      throw new Error(message)
+      throw new Error(error.detail || 'Failed to send reset email')
     }
     throw error
   }

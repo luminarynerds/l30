@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2, Plus, Calendar, Clock, MapPin } from 'lucide-react';
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface OrientationItem {
   id: number
@@ -91,14 +92,14 @@ export const OrientationSchedulingForm: React.FC<OrientationSchedulingFormProps>
       return;
     }
 
-    createMutation.mutate({
+    createMutation.mutate(clean({
       activity_title: formData.activity_title,
       ...(formData.description ? { description: formData.description } : {}),
       scheduled_time: formData.scheduled_time,
       duration_minutes: parseInt(formData.duration_minutes),
       ...(formData.location ? { location: formData.location } : {}),
       facilitator_id: formData.facilitator_id ? parseInt(formData.facilitator_id) : undefined,
-    });
+    }));
   };
 
   const formatDateTime = (dateTime: string) => {

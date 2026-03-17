@@ -66,7 +66,7 @@ export default function AdminLearningPathFormPage() {
       }
       navigate("/staff/admin/learning-paths");
     } catch (err: unknown) {
-      toast.error(err.response?.data?.detail || "Failed to save");
+      toast.error(err instanceof Error ? err.message : "Failed to save");
       setSaving(false);
     }
   };

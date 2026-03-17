@@ -17,7 +17,7 @@ import { BrowserRouter, MemoryRouter } from 'react-router-dom'
 
 // Mock Layout component - replace with actual import when available
 const Layout = ({ children }: { children: React.ReactNode }) => {
-  const [contentDensity, setContentDensity] = React.useState<'comfortable' | 'compact' | 'spacious'>('comfortable')
+  const [contentDensity, _setContentDensity] = React.useState<'comfortable' | 'compact' | 'spacious'>('comfortable')
   const location = window.location.pathname
 
   React.useEffect(() => {

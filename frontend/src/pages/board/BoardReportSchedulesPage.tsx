@@ -31,7 +31,7 @@ const frequencyLabels = {
   annually: "Annually",
 };
 
-const dayNames = [
+const _dayNames = [
   "Sunday",
   "Monday",
   "Tuesday",

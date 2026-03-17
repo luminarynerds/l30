@@ -24,6 +24,7 @@ import {
 import StandardPageLayout from '@/components/StandardPageLayout'
 import api from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 // ==================== TypeScript Interfaces ====================
 
@@ -194,7 +195,7 @@ function formatReason(raw: string): string {
   return REASON_LABELS[raw] ?? raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
 
-function formatSource(raw: string): string {
+function _formatSource(raw: string): string {
   return SOURCE_LABELS[raw] ?? raw.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
 }
 
@@ -758,13 +759,13 @@ function CatalogMatchesSection({
     if (existing) {
       existing.bans.push({ state: report.state, ban_type: report.ban_type })
     } else {
-      groupedMap.set(key, {
+      groupedMap.set(key, clean({
         title: report.title,
         author: report.author,
         cover_url: report.cover_url,
         catalog_item_id: report.catalog_item_id,
         bans: [{ state: report.state, ban_type: report.ban_type }],
-      })
+      }))
     }
   }
 

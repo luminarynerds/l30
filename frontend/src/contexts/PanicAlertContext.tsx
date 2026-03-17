@@ -13,6 +13,7 @@ import {
 } from '@/api/panic-alert-api'
 import { usePanicAlertServiceWorker } from '@/hooks/usePanicAlertServiceWorker'
 import { useAuth } from './AuthContext'
+import { clean } from '@/lib/utils'
 
 export interface PanicAlertContextType {
   // Current alert state
@@ -120,14 +121,14 @@ export const PanicAlertProvider: React.FC<{
       setError(null)
 
       try {
-        const alert = await triggerPanicAlert({
+        const alert = await triggerPanicAlert(clean({
           activation_source: source,
           situation_notes: notes,
           metadata: {
             userAgent: navigator.userAgent,
             timestamp: new Date().toISOString(),
           },
-        })
+        }))
 
         setLastAlertTriggered(alert)
 

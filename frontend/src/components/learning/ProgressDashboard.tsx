@@ -3,7 +3,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
-import { learningApi, CourseProgressResponse } from '@/api/learning-api';
+import { learningAPI } from '@/api/learning-api';
+
+interface CourseProgressResponse {
+  completed_lessons: number;
+  total_lessons: number;
+  percentage: number;
+}
 import { ArrowRight, CheckCircle } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
@@ -24,7 +30,7 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({ courseId, 
   const loadProgress = async () => {
     setLoading(true);
     try {
-      const data = await learningApi.getCourseProgress(courseId);
+      const data = await learningAPI.getUserProgress(courseId);
       setProgress(data);
     } catch (error: any) {
       toast.error(t('components.learning.progressDashboard.failedToLoadProgressData'));

@@ -39,7 +39,6 @@ export interface RegretRecoveryConfirmDialogProps {
 }
 
 function DifficultyIcon({ difficulty }: { difficulty: RecoveryWindow['difficulty'] }) {
-  const { t } = useTranslation()
   switch (difficulty) {
     case 'self_service':
       return <User className="w-4 h-4 text-green-600 dark:text-green-400" />
@@ -125,6 +124,7 @@ export function RegretRecoveryConfirmDialog({
   onCancel,
   isLoading = false,
 }: RegretRecoveryConfirmDialogProps) {
+  const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
   const [typedConfirmation, setTypedConfirmation] = useState('')
   const cancelButtonRef = useRef<HTMLButtonElement>(null)

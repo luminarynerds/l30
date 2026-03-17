@@ -62,7 +62,7 @@ export default function LearnCatalogPage() {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('all');
   const [contentTypeFilter, setContentTypeFilter] = useState<ContentTypeFilter>('all');
 
-  const [error, setError] = useState<string | null>(null);
+  const [_error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     // Fetch courses - public endpoint shows patron-level courses for anonymous users

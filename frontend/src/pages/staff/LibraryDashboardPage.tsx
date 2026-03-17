@@ -21,7 +21,7 @@ import EmotionalSupportPanel from '@/components/staff/dashboard/EmotionalSupport
  * Displays all dashboard components in a responsive grid layout.
  */
 const LibraryDashboardPage: React.FC = () => {
-  const [autoRefresh, setAutoRefresh] = useState(true);
+  const [_autoRefresh, setAutoRefresh] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Fetch complete metrics

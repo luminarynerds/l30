@@ -12,7 +12,7 @@ interface HeroSectionProps {
 
 const HeroSection: React.FC<HeroSectionProps> = ({
   title,
-  subtitle,
+  subtitle: _subtitle,
   onSearch,
   showSearchChips = true,
 }) => {
@@ -59,7 +59,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({
             <React.Fragment key={i}>
               {line.split(/(<em>.*?<\/em>)/g).map((segment, j) => {
                 const emMatch = /^<em>(.*?<\/em>)$/.exec(segment)
-                if (emMatch) {
+                if (emMatch?.[1]) {
                   return (
                     <span key={j} className="text-sage-600 dark:text-lsc-orange italic">
                       {emMatch[1].replace(/<\/em>$/, '')}

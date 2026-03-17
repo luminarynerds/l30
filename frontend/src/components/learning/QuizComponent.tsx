@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { learningApi, QuizQuestion, QuizResult } from '@/api/learning-api';
+import { learningAPI, type QuizQuestion, type QuizResult } from '@/api/learning-api';
 import { CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { useTranslation } from '@/i18n'
 
@@ -28,7 +28,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
   const loadQuestions = async () => {
     setState('loading');
     try {
-      const response = await learningApi.startQuiz(lessonId);
+      const response = await learningAPI.getLesson(lessonId);
       setQuestions(response.questions || []);
       setState('questions');
     } catch {
@@ -58,7 +58,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
         }))
       };
 
-      const response = await learningApi.submitQuiz(lessonId, submission);
+      const response = await learningAPI.submitQuiz(lessonId, submission);
       setResult(response);
       setState('results');
       onSuccess?.(response.score, response.percentage, response.passed);
@@ -90,7 +90,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
         <Card>
           <CardHeader><CardTitle>Answer Review</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            {result.feedback.map((item) => {
+            {result.feedback.map((item: { question_id: number; correct: boolean; explanation?: string }) => {
               const questionText = questions.find((q) => q.id === item.question_id)?.question_text || `Question ${item.question_id}`;
               return (
                 <div key={item.question_id} className={`border-l-4 pl-4 py-2 ${item.correct ? 'border-forest-500' : 'border-red-400'}`}>

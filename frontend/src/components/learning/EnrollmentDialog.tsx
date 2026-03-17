@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
-import { learningApi } from '@/api/learning-api';
+import { learningAPI } from '@/api/learning-api';
 
 interface EnrollmentDialogProps {
   open: boolean;
@@ -30,7 +30,7 @@ export const EnrollmentDialog: React.FC<EnrollmentDialogProps> = ({
   const handleEnroll = async () => {
     setLoading(true);
     try {
-      await learningApi.enrollInCourse(courseId);
+      await learningAPI.enrollCourse(courseId);
       toast.success(`You are now enrolled in ${courseTitle}`);
       onOpenChange(false);
       onSuccess?.();

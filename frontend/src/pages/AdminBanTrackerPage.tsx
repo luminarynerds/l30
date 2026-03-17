@@ -951,6 +951,7 @@ function AllReportsTab({
   onSubmitReport: (e: React.FormEvent) => void
   submitting: boolean
 }) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4">
       {/* Toolbar */}
@@ -1277,6 +1278,7 @@ function LetterTemplatesTab({
   expandedId: number | null
   onToggleExpand: (id: number) => void
 }) {
+  const { t } = useTranslation()
   if (loading) {
     return (
       <div className="flex items-center justify-center h-48">

@@ -46,6 +46,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type ViewMode = "terminals" | "transactions"
 type ModalType = "terminal" | "detail" | null
@@ -137,12 +138,12 @@ export default function StaffSIP2Page(): React.ReactElement {
     setIsLoading(true)
     try {
       const isActive = terminalFilter === "all" ? undefined : terminalFilter === "active"
-      const response = await listTerminals(token, {
+      const response = await listTerminals(token, clean({
         page: terminalPage,
         limit: pageSize,
         ...(terminalSearch ? { search: terminalSearch } : {}),
         is_active: isActive,
-      })
+      }))
       setTerminals(response.terminals)
       setTerminalTotal(response.total)
     } catch (error: unknown) {
@@ -157,13 +158,13 @@ export default function StaffSIP2Page(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      const response = await listTransactions(token, {
+      const response = await listTransactions(token, clean({
         page: transactionPage,
         limit: pageSize,
         ...(transactionFilters.terminal_id ? { terminal_id: transactionFilters.terminal_id } : {}),
         ...(transactionFilters.command ? { command: transactionFilters.command } : {}),
         success: transactionFilters.success === "" ? undefined : transactionFilters.success === "true",
-      })
+      }))
       setTransactions(response.transactions)
       setTransactionTotal(response.total)
     } catch (error: unknown) {
@@ -198,7 +199,7 @@ export default function StaffSIP2Page(): React.ReactElement {
     setIsSaving(true)
     try {
       if (isEditing && selectedTerminal) {
-        await updateTerminal(token, selectedTerminal.terminal_id, {
+        await updateTerminal(token, selectedTerminal.terminal_id, clean({
           name: terminalForm.name.trim(),
           description: terminalForm.description.trim() || undefined,
           location: terminalForm.location.trim() || undefined,
@@ -209,10 +210,10 @@ export default function StaffSIP2Page(): React.ReactElement {
           allow_checkin: terminalForm.allow_checkin,
           allow_renewal: terminalForm.allow_renewal,
           allow_patron_info: terminalForm.allow_patron_info,
-        })
+        }))
         toast.success("Terminal updated successfully")
       } else {
-        await createTerminal(token, {
+        await createTerminal(token, clean({
           terminal_id: terminalForm.terminal_id.trim(),
           name: terminalForm.name.trim(),
           description: terminalForm.description.trim() || undefined,
@@ -224,7 +225,7 @@ export default function StaffSIP2Page(): React.ReactElement {
           allow_checkin: terminalForm.allow_checkin,
           allow_renewal: terminalForm.allow_renewal,
           allow_patron_info: terminalForm.allow_patron_info,
-        })
+        }))
         toast.success("Terminal created successfully")
       }
       setModalType(null)

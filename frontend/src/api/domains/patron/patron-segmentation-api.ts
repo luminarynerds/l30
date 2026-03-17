@@ -677,7 +677,7 @@ export function getTagColorClasses(color: string): string {
     pink: 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-400',
     gray: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
   }
-  return colorMap[color] || colorMap.gray
+  return colorMap[color] ?? colorMap.gray ?? ''
 }
 
 /**

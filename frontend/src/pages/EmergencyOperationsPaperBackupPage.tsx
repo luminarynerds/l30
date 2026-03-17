@@ -40,7 +40,7 @@ interface PaperSubmission {
 
 export default function EmergencyOperationsPaperBackupPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -57,7 +57,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
       return
     }
 
-    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }
@@ -81,7 +81,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
   const handleSyncSubmission = async (submissionId: number) => {
     try {
       setIsSyncing(true)
-      await emergencyOperationsAPI.dataSyncAPI.dataSync.queueSyncItem({
+      await emergencyOperationsAPI.dataSync.dataSync.queueSyncItem({
         sync_source: "paper_forms",
         entity_type: "paper_submission",
         entity_data: { submission_id: submissionId },
@@ -106,7 +106,7 @@ export default function EmergencyOperationsPaperBackupPage(): React.ReactElement
     try {
       setIsSyncing(true)
       for (const id of selectedSubmissions) {
-        await emergencyOperationsAPI.dataSyncAPI.dataSync.queueSyncItem({
+        await emergencyOperationsAPI.dataSync.dataSync.queueSyncItem({
           sync_source: "paper_forms",
           entity_type: "paper_submission",
           entity_data: { submission_id: id },

@@ -69,6 +69,7 @@ export interface FineHistoryResponse {
   patron_id: number
   patron_name: string
   fines: Fine[]
+  outstanding_fines?: Fine[]
   payments: PaymentHistory[]
   total_count: number
   total_fines_amount: number

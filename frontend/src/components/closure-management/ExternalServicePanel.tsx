@@ -37,7 +37,7 @@ interface ServiceItem {
 }
 
 export const ExternalServicePanel: React.FC<ExternalServicePanelProps> = ({
-  closureId,
+  _closureId,
   website,
   phoneMessage,
   socialMedia,

@@ -95,8 +95,8 @@ describe('Training Configuration Service', () => {
 
       expect(result[0]).toHaveProperty('key');
       expect(result[0]).toHaveProperty('label');
-      expect(typeof result[0].key).toBe('string');
-      expect(typeof result[0].label).toBe('string');
+      expect(typeof result[0]!.key).toBe('string');
+      expect(typeof result[0]!.label).toBe('string');
     });
   });
 
@@ -169,8 +169,8 @@ describe('Training Configuration Service', () => {
 
       expect(result[0]).toHaveProperty('key');
       expect(result[0]).toHaveProperty('label');
-      expect(typeof result[0].key).toBe('string');
-      expect(typeof result[0].label).toBe('string');
+      expect(typeof result[0]!.key).toBe('string');
+      expect(typeof result[0]!.label).toBe('string');
     });
   });
 

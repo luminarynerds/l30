@@ -11,16 +11,17 @@ import {
   getMarketingReminders,
   type ProgramTemplateListItem,
   type ProgramTemplate,
-  type SuccessMetricsResponse,
-  type ProgramMarketingMilestone,
+  type _SuccessMetricsResponse,
+  type _ProgramMarketingMilestone,
 } from '../api/program-planning-api'
 import {
   Shield, Plus, Copy, Trash2, FileText, DollarSign, Package,
   Calendar, Users, ClipboardCheck, BarChart3, Bell, ChevronRight,
-  Search, Filter, Star, Clock, Target, Loader2, BookOpen, X
+  Search, _Filter, Star, Clock, Target, Loader2, BookOpen, X
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 const TEMPLATE_CATEGORIES = [
   { value: '', label: 'All Categories' },
@@ -39,7 +40,7 @@ const TEMPLATE_CATEGORIES = [
   { value: 'other', label: 'Other' },
 ]
 
-const BUDGET_CATEGORIES = [
+const _BUDGET_CATEGORIES = [
   'supplies', 'food_beverage', 'speaker_fees', 'equipment_rental',
   'marketing', 'printing', 'venue', 'licenses', 'transportation',
   'decorations', 'prizes', 'miscellaneous',
@@ -60,7 +61,7 @@ type ActiveTab = 'templates' | 'reminders' | 'metrics'
 export default function ProgramPlanningPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const queryClient = useQueryClient()
+  const _queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<ActiveTab>('templates')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
@@ -205,7 +206,7 @@ function TemplateLibraryTab({
 
   const { data: templates, isLoading } = useQuery({
     queryKey: ['program-templates', categoryFilter, true],
-    queryFn: () => listTemplates({ category: categoryFilter || undefined, active_only: true }),
+    queryFn: () => listTemplates(clean({ category: categoryFilter || undefined, active_only: true })),
   })
 
   const deleteMutation = useMutation({
@@ -790,7 +791,7 @@ function MarketingRemindersTab() {
     queryFn: () => getMarketingReminders(daysAhead),
   })
 
-  const queryClient = useQueryClient()
+  const _queryClient = useQueryClient()
 
   return (
     <div>
@@ -858,10 +859,10 @@ function SuccessMetricsTab() {
 
   const { data: metricsData, isLoading } = useQuery({
     queryKey: ['success-metrics', programType],
-    queryFn: () => getSuccessMetrics({
+    queryFn: () => getSuccessMetrics(clean({
       program_type: programType || undefined,
       limit: 20,
-    }),
+    })),
   })
 
   return (

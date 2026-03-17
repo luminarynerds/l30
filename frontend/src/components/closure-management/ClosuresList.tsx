@@ -66,7 +66,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
     )
   }
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = new Date().toISOString().split('T')[0]!
   const activeClosure = closures.find(
     (c) => c.start_date <= today && c.end_date >= today
   )
@@ -215,7 +215,7 @@ export const ClosuresList: React.FC<ClosuresListProps> = ({
         <ClosureManagementPanel
           closure={selectedClosure}
           onClose={() => setSelectedClosure(null)}
-          onUpdate={(closure) => {
+          onUpdate={(_closure) => {
             // Update closure data
             onRefresh?.()
           }}

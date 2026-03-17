@@ -2,6 +2,7 @@ import React from "react"
 import { Loader2, X, Save } from "lucide-react"
 import { BookDropStatus, BOOK_DROP_STATUSES, BACKDATE_MODES, BackdateMode } from "@/api/book-drop-api"
 import { BookDropFormState } from "../hooks/useBookDrops"
+import { clean } from '@/lib/utils'
 
 interface BookDropDetailProps {
   form: BookDropFormState
@@ -169,7 +170,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                     min="1"
                     max="72"
                     value={form.backdate_hours || ""}
-                    onChange={(e) => onFormChange({ ...form, backdate_hours: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => onFormChange(clean({ ...form, backdate_hours: parseInt(e.target.value) || undefined }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
@@ -185,7 +186,7 @@ export const BookDropDetail: React.FC<BookDropDetailProps> = ({
                     min="1"
                     max="7"
                     value={form.backdate_days || ""}
-                    onChange={(e) => onFormChange({ ...form, backdate_days: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => onFormChange(clean({ ...form, backdate_days: parseInt(e.target.value) || undefined }))}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>

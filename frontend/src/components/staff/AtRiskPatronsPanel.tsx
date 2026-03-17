@@ -26,11 +26,6 @@ interface AtRiskPatron {
   reason: string
 }
 
-interface BulkActionResult {
-  success: number
-  failed: number
-  errors: string[]
-}
 
 interface AtRiskPatronsPanelProps {
   onRefresh?: () => void

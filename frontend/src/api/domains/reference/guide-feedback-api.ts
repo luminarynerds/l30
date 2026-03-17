@@ -48,7 +48,7 @@ export async function submitGuideFeedback(
     content_id: guideId,
     feedback_type: helpful ? 'helpful' : 'not_helpful',
     was_helpful: helpful,
-    comments: comment || undefined,
+    ...(comment ? { comments: comment } : {}),
   }
 
   try {

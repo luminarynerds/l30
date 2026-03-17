@@ -22,12 +22,13 @@ import {
   staffDeposit,
   staffRefund,
   type PatronAccountBalance,
-  type PatronTransaction,
+  type _PatronTransaction,
   type TransactionListResponse,
   type AccountPaymentMethod,
   type TransactionType,
 } from "../../../api/domains/staff/patron-account-api"
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface PatronAccountTabProps {
   selectedPatron: Patron | null
@@ -100,11 +101,11 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
   const loadTransactions = useCallback(async () => {
     if (!token || !selectedPatron) return
     try {
-      const data = await getPatronTransactions(token, selectedPatron.id, {
+      const data = await getPatronTransactions(token, selectedPatron.id, clean({
         page: txPage,
         per_page: 10,
         transaction_type: txFilter || undefined,
-      })
+      }))
       setTransactions(data)
     } catch {
       setTransactions(null)
@@ -131,11 +132,11 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
     }
     setIsDepositing(true)
     try {
-      await staffDeposit(token, selectedPatron.id, {
+      await staffDeposit(token, selectedPatron.id, clean({
         amount,
         payment_method: depositMethod,
         notes: depositNotes || undefined,
-      })
+      }))
       toast.success(`$${amount.toFixed(2)} deposited successfully`)
       setShowDepositModal(false)
       setDepositAmount("")
@@ -162,11 +163,11 @@ export function PatronAccountTab({ selectedPatron, token }: PatronAccountTabProp
     }
     setIsRefunding(true)
     try {
-      await staffRefund(token, selectedPatron.id, {
+      await staffRefund(token, selectedPatron.id, clean({
         amount,
         reason: refundReason,
         notes: refundNotes || undefined,
-      })
+      }))
       toast.success(`$${amount.toFixed(2)} refunded successfully`)
       setShowRefundModal(false)
       setRefundAmount("")

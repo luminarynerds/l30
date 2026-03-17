@@ -17,14 +17,14 @@ interface Props {
   onTasksProcessed?: (processed: Task[]) => void;
 }
 
-export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacationEnd, onTasksProcessed }) => {
+export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacationEnd, onTasksProcessed: _onTasksProcessed }) => {
   const { t } = useTranslation()
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [completed, setCompleted] = useState(0);
+  const [_completed, setCompleted] = useState(0);
 
   const daysBefore = Math.ceil((vacationStart.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
 
-  const updateTaskStatus = (taskId: string, newStatus: Task['status']) => {
+  const _updateTaskStatus = (taskId: string, newStatus: Task['status']) => {
     setTasks(prev => {
       const updated = prev.map(t => t.id === taskId ? { ...t, status: newStatus } : t);
       if (newStatus !== 'pending') {
@@ -34,7 +34,7 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
     });
   };
 
-  const getPriorityColor = (priority: string) => {
+  const _getPriorityColor = (priority: string) => {
     const colors: Record<string, string> = {
       high: 'bg-red-100 dark:bg-red-900/30 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300',
       medium: 'bg-yellow-100 dark:bg-yellow-900/30 border-yellow-300 dark:border-yellow-700 text-yellow-700 dark:text-yellow-300',
@@ -43,7 +43,7 @@ export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacation
     return colors[priority] || colors.medium;
   };
 
-  const getPriorityBadge = (priority: string) => {
+  const _getPriorityBadge = (priority: string) => {
     const icons: Record<string, string> = {
       high: '🔴',
       medium: '🟡',

@@ -13,6 +13,7 @@ import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
 import { useDebounce } from '@/hooks/useDebounce'
 import { Button } from '@/components/ui/Button'
+import { clean } from '@/lib/utils'
 
 interface SeriesInfo {
   series: string
@@ -32,11 +33,11 @@ export default function BrowseSeriesPage(): React.ReactElement {
   // Fetch all items to extract unique series
   const { data: allItems, isLoading } = useQuery({
     queryKey: ['catalog-all-series', debouncedSearch],
-    queryFn: () => searchCatalog({
+    queryFn: () => searchCatalog(clean({
       query: debouncedSearch || undefined,
       item_type: 'book',
       per_page: 1000,
-    }),
+    })),
     enabled: true,
   })
 

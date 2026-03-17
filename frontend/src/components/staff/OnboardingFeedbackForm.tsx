@@ -19,6 +19,7 @@ interface FeedbackItem {
   comments?: string
   is_anonymous?: boolean
   submitted_at: string
+  created_at?: string
 }
 
 interface SubmitFeedbackData {
@@ -244,7 +245,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold">
-                      {feedbackTypes.find((t) => t.value === item.feedback_type)
+                      {availableTypes.find((ft: FeedbackType) => ft.value === item.feedback_type)
                         ?.label || item.feedback_type}
                     </h3>
                     {item.is_anonymous && (
@@ -259,7 +260,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                         <Star
                           key={r}
                           className={`w-4 h-4 ${
-                            r <= item.rating
+                            r <= (item.rating ?? 0)
                               ? 'fill-yellow-400 text-yellow-400'
                               : 'text-earth-300 dark:text-earth-600'
                           }`}
@@ -300,7 +301,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                     {(
                       feedback
                         .filter((f) => f.rating)
-                        .reduce((sum, f) => sum + f.rating, 0) /
+                        .reduce((sum, f) => sum + (f.rating ?? 0), 0) /
                       feedback.filter((f) => f.rating).length
                     ).toFixed(1)}
                     /5

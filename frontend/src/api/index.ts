@@ -102,9 +102,7 @@ export {
 export { type SparqlBinding, type SparqlResults } from './sparql-api'
 
 // Explicit overrides for wildcard export conflicts.
-export { type ExternalResource, type ExternalResourceCreateData, createExternalResource, rateExternalResource } from './learning-api'
-export { type QuizQuestion, type QuizResult, type QuizSubmission, submitQuiz } from './learning-api'
-export { enrollInCourse } from './learning-api'
+export { type QuizQuestion, type QuizResult } from './learning-api'
 
 export { type ProxyConfiguration, type ProxyType, createProxyConfig, updateProxyConfig, deleteProxyConfig } from './databases-api'
 
@@ -149,6 +147,74 @@ export { getMyApplications } from './domains/patron'
 
 // Additional domain overrides
 export { downloadReport } from './domains/admin'
+
+// ==================== Cross-domain conflict resolutions ====================
+
+// unifiedSearch: catalog vs staff → prefer catalog (primary search)
+export { unifiedSearch } from './domains/catalog'
+
+// TransactionListResponse: circulation vs staff → prefer circulation
+export { type TransactionListResponse } from './domains/circulation'
+
+// BulkActionResponse: patron vs staff → prefer patron
+export { type BulkActionResponse } from './domains/patron'
+
+// getSkillLevels: staff vs makerspace → prefer staff
+export { getSkillLevels } from './domains/staff'
+
+// ISBNLookupResult: catalog vs admin → prefer catalog
+export { type ISBNLookupResult } from './domains/catalog'
+
+// Z3950Source: catalog vs admin → prefer catalog (already resolved in catalog barrel)
+export { type Z3950Source } from './domains/catalog'
+
+// createIncident: makerspace vs admin → prefer makerspace
+export { createIncident } from './domains/makerspace'
+
+// DiscussionReply, DiscussionThread: admin vs content → prefer content (book clubs)
+export { type DiscussionReply, type DiscussionThread } from './domains/content'
+
+// PaginationInfo: circulation vs content → prefer circulation
+export { type PaginationInfo } from './domains/circulation'
+
+// ResourceType: makerspace vs content → prefer makerspace
+export { type ResourceType } from './domains/makerspace'
+
+// createReply: staff vs content → prefer staff
+export { createReply } from './domains/staff'
+
+// createPlan, getPlan, updatePlan: admin vs services → prefer admin (strategic)
+export { createPlan, getPlan, updatePlan } from './domains/admin'
+
+// deleteTemplate, getTemplate, updateTemplate: admin vs services → prefer admin (strategic)
+export { deleteTemplate, getTemplate, updateTemplate } from './domains/admin'
+
+// DeliveryFrequency: patron vs services → prefer patron
+export { type DeliveryFrequency } from './domains/patron'
+
+// createEvaluation: staff vs services → prefer staff
+export { createEvaluation } from './domains/staff'
+
+// checkDuplicate: patron vs auth → prefer auth
+export { checkDuplicate } from './domains/auth'
+
+// TimelineEvent: admin vs reference → prefer admin (strategic)
+export { type TimelineEvent } from './domains/admin'
+
+// CourseEnrollment: learning vs reference → prefer learning
+export { type CourseEnrollment } from './domains/learning'
+
+// FeedbackType: staff vs reference → prefer reference
+export { type FeedbackType } from './domains/reference'
+
+// Author: staff vs operations → prefer staff
+export { type Author } from './domains/staff'
+
+// KnowledgeBaseEntry: reference vs library-agents-api → prefer reference
+export { type KnowledgeBaseEntry } from './domains/reference'
+
+// SubscriptionStatus: admin vs marketing-api → prefer admin
+export { type SubscriptionStatus } from './domains/admin'
 
 export * from './sparql-api'
 export * from './support-api'

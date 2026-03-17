@@ -22,7 +22,7 @@ interface ActiveBookingManagerProps {
 export default function ActiveBookingManager({ booking, onBookingUpdated }: ActiveBookingManagerProps) {
   const { t } = useTranslation()
   const [timeRemaining, setTimeRemaining] = useState<string>('');
-  const [canExtend, setCanExtend] = useState(true);
+  const [canExtend, _setCanExtend] = useState(true);
   const [releaseConfirm, setReleaseConfirm] = useState(false);
   const [extendMinutes, setExtendMinutes] = useState(15);
 

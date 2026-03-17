@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Users, Mail, Phone, Ticket } from "lucide-react";
+import { clean } from '@/lib/utils';
 
 interface GuestPassFormProps {
   onSubmit: (data: GuestPassFormData) => void;
@@ -49,10 +50,10 @@ export function GuestPassForm({ onSubmit, isLoading = false }: GuestPassFormProp
       return;
     }
 
-    onSubmit({
+    onSubmit(clean({
       ...formData,
       allowed_computer_types: selectedTypes.length > 0 ? selectedTypes : undefined,
-    });
+    }));
   };
 
   return (

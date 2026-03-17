@@ -32,6 +32,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 const CATEGORIES = [
   { value: 'general', label: 'General', icon: Info, color: 'blue' },
@@ -77,12 +78,12 @@ export default function AnnouncementsPage(): React.ReactElement {
   // Queries
   const { data: announcementsData, isLoading } = useQuery({
     queryKey: ['announcements', page, categoryFilter, isStaff],
-    queryFn: () => getAnnouncements({
+    queryFn: () => getAnnouncements(clean({
       ...(categoryFilter ? { category: categoryFilter } : {}),
       status: isStaff ? undefined : 'published',
       page,
       per_page: 10,
-    }),
+    })),
   })
 
   // Mutations

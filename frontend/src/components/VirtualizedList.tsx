@@ -55,7 +55,7 @@ export const VirtualizedList = React.memo(
   }: VirtualizedListProps<T>) => {
     const containerRef = useRef<HTMLDivElement>(null)
     const [scrollTop, setScrollTop] = useState(0)
-    const [containerWidth, setContainerWidth] = useState(0)
+    const [_containerWidth, setContainerWidth] = useState(0)
 
     // Calculate visible range
     const visibleCount = Math.ceil(containerHeight / itemHeight)
@@ -128,7 +128,7 @@ export const VirtualizedList = React.memo(
   }
 ) as <T,>(props: VirtualizedListProps<T>) => React.ReactElement
 
-VirtualizedList.displayName = 'VirtualizedList'
+;(VirtualizedList as { displayName?: string }).displayName = 'VirtualizedList'
 
 /**
  * Example: Patron List with Virtualization

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
-  BookOpen, Check, X, Loader2, ChevronDown, BarChart3,
+  BookOpen, Check, X, Loader2, _ChevronDown, BarChart3,
   Package, AlertTriangle, Star, Filter, CheckSquare, Square, FileText
 } from 'lucide-react'
 import toast from 'react-hot-toast'

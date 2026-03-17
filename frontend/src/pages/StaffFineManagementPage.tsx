@@ -4,16 +4,17 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Loader2, DollarSign, BarChart3, Clock, Search, AlertTriangle,
-  CheckCircle, XCircle, CreditCard, Ban, FileText, ChevronDown,
-  ChevronRight, Filter, Receipt, Calendar, TrendingUp, Users
+  CheckCircle, XCircle, CreditCard, Ban, FileText, _ChevronDown,
+  _ChevronRight, Filter, Receipt, Calendar, TrendingUp, Users
 } from "lucide-react"
 import toast from "react-hot-toast"
 import type {
-  Fine, FineStatus, FineType, PaymentMethod, PendingCheck,
+  Fine, FineType, PaymentMethod, PendingCheck,
   PaymentPlan, FineAnalytics,
 } from "../api/fines-api"
 import * as finesApi from "../api/fines-api"
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 // ============ Constants ============
 
@@ -94,10 +95,10 @@ function ActiveFinesTab({ token }: { token: string }) {
   const loadFines = useCallback(async () => {
     setLoading(true)
     try {
-      const result = await finesApi.getFines(token, {
+      const result = await finesApi.getFines(token, clean({
         status: statusFilter || undefined,
         fine_type: typeFilter || undefined,
-      })
+      }))
       setFines(result.fines || [])
     } catch (e: any) {
       toast.error(e.message || "Failed to load fines")
@@ -448,9 +449,9 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
 // ============ Payment Plans Tab ============
 
 function PaymentPlansTab({ token }: { token: string }) {
-  const [plans, setPlans] = useState<PaymentPlan[]>([])
-  const [loading, setLoading] = useState(true)
-  const [expandedPlan, setExpandedPlan] = useState<number | null>(null)
+  const [_plans, setPlans] = useState<PaymentPlan[]>([])
+  const [_loading, setLoading] = useState(true)
+  const [_expandedPlan, setExpandedPlan] = useState<number | null>(null)
 
   useEffect(() => {
     // Payment plans are per-patron, so we load from fines list and extract unique patrons

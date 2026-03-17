@@ -41,7 +41,7 @@ export function VolunteerTutorApprovalCards({
   onApprovalChange,
 }: VolunteerTutorApprovalCardsProps) {
   const { t } = useTranslation()
-  const [selectedTutors, setSelectedTutors] = useState<number[]>([])
+  const [_selectedTutors, setSelectedTutors] = useState<number[]>([])
   const [expandedTutor, setExpandedTutor] = useState<number | null>(null)
 
   const approveMutation = useMutation({
@@ -56,7 +56,7 @@ export function VolunteerTutorApprovalCards({
     },
   })
 
-  const updateMutation = useMutation({
+  const _updateMutation = useMutation({
     mutationFn: (data: { tutorId: number; updates: any }) =>
       techBookingAPI.updateVolunteerTutor(data.tutorId, data.updates),
     onSuccess: () => {

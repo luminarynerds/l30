@@ -42,8 +42,8 @@ import {
   getReciprocalLendingDashboard,
   type ILLPatronView,
   type ILLRequest,
-  type PartnerSearchResult,
-  type PartnerLibrary,
+  type _PartnerSearchResult,
+  type _PartnerLibrary,
   type ILLRequestStatus,
   type ILLFillRateReport,
   type ReciprocallLendingDashboard,
@@ -51,6 +51,7 @@ import {
 } from '../api/interlibrary-loan-api'
 import { listBranches, type Branch } from '../api/branch-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 // ==================== Status Styles ====================
 
@@ -73,7 +74,6 @@ const STATUS_COLORS: Record<ILLRequestStatus, string> = {
 }
 
 function StatusBadge({ status }: { status: ILLRequestStatus }) {
-  const { t } = useTranslation()
   const label = status.replace(/_/g, ' ')
   return (
     <span role="status" className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_COLORS[status] || 'bg-earth-100 text-earth-800 dark:text-earth-100'}`}>
@@ -114,14 +114,14 @@ function NewRequestForm({ token, onClose }: { token: string; onClose: () => void
 
   const createMutation = useMutation({
     mutationFn: () =>
-      createILLRequest(token, {
+      createILLRequest(token, clean({
         title,
         author: author || undefined,
         isbn: isbn || undefined,
         patron_notes: notes || undefined,
         needed_by: neededBy || undefined,
         pickup_branch_id: pickupBranchId || undefined,
-      }),
+      })),
     onSuccess: () => {
       toast.success(t('interlibraryLoan.interlibraryLoanRequestSubmitted'))
       queryClient.invalidateQueries({ queryKey: ['ill-my-requests'] })
@@ -453,6 +453,7 @@ function StaffRequestRow({
   request: ILLRequest
   token: string
 }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
 
   const autoSearchMutation = useMutation({
@@ -626,10 +627,10 @@ export default function InterlibraryLoanPage() {
   const { data: staffRequests, isLoading: loadingStaff } = useQuery({
     queryKey: ['ill-staff-requests', statusFilter],
     queryFn: () =>
-      staffListILLRequests(token!, {
+      staffListILLRequests(token!, clean({
         status: (statusFilter || undefined) as ILLRequestStatus | undefined,
         active_only: !statusFilter,
-      }),
+      })),
     enabled: !!token && !!isStaff && activeTab === 'staff-requests',
   })
 

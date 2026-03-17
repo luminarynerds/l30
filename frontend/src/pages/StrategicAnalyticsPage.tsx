@@ -234,9 +234,9 @@ function StatusDonutChart({ data }: { data: Record<string, number> }) {
 
   let cumulativePercentage = 0;
   const segments = statusOrder
-    .filter((status) => data[status] > 0)
+    .filter((status) => (data[status] ?? 0) > 0)
     .map((status) => {
-      const percentage = (data[status] / total) * 100;
+      const percentage = ((data[status] ?? 0) / total) * 100;
       const segment = {
         status,
         percentage,
@@ -251,7 +251,7 @@ function StatusDonutChart({ data }: { data: Record<string, number> }) {
     <div className="flex flex-col items-center">
       <div className="relative w-40 h-40 mb-4">
         <svg viewBox="0 0 100 100" className="transform -rotate-90">
-          {segments.map((segment, i) => {
+          {segments.map((segment, _i) => {
             const dashArray = `${segment.percentage * 2.51327} ${251.327 - segment.percentage * 2.51327}`;
             const dashOffset = -segment.offset * 2.51327;
             return (
@@ -558,7 +558,7 @@ export default function StrategicAnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<StrategicAnalytics | null>(null);
-  const [activePlan, setActivePlan] = useState<ActivePlan | null>(null);
+  const [_activePlan, setActivePlan] = useState<ActivePlan | null>(null);
   const [dateRange, setDateRange] = useState<"30d" | "90d" | "year" | "all">("all");
   const [refreshing, setRefreshing] = useState(false);
 

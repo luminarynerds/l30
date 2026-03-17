@@ -254,7 +254,7 @@ export const AllVariants: ButtonStory = {
    ICON BUTTON STORIES
    =============================================== */
 
-const iconButtonMeta: Meta<typeof IconButton> = {
+const _iconButtonMeta: Meta<typeof IconButton> = {
   title: 'Components/IconButton',
   component: IconButton,
   tags: ['autodocs'],

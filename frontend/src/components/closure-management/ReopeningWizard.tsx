@@ -33,8 +33,8 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
 
   const endDateObj = new Date(closureEndDate)
   const reopeningDateTime = new Date(closureEndDate)
-  reopeningDateTime.setHours(parseInt(scheduledTime.split(':')[0]))
-  reopeningDateTime.setMinutes(parseInt(scheduledTime.split(':')[1]))
+  reopeningDateTime.setHours(parseInt(scheduledTime.split(':')[0] ?? '0'))
+  reopeningDateTime.setMinutes(parseInt(scheduledTime.split(':')[1] ?? '0'))
 
   const steps: { id: WizardStep; label: string; icon: React.ReactNode }[] = [
     { id: 'message', label: 'Message', icon: <MessageSquare className="w-5 h-5" /> },
@@ -66,7 +66,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
     const stepOrder: WizardStep[] = ['message', 'timing', 'preview', 'confirm']
     const currentIndex = stepOrder.indexOf(step)
     if (currentIndex < stepOrder.length - 1) {
-      setStep(stepOrder[currentIndex + 1])
+      setStep(stepOrder[currentIndex + 1]!)
     }
   }
 
@@ -74,7 +74,7 @@ export const ReopeningWizard: React.FC<ReopeningWizardProps> = ({
     const stepOrder: WizardStep[] = ['message', 'timing', 'preview', 'confirm']
     const currentIndex = stepOrder.indexOf(step)
     if (currentIndex > 0) {
-      setStep(stepOrder[currentIndex - 1])
+      setStep(stepOrder[currentIndex - 1]!)
     }
   }
 

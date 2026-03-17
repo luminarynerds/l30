@@ -12,6 +12,7 @@ import {
 import type { Rubric, RubricAssessment as RubricAssessmentType, RubricCriterion } from './types';
 import { rubricsApi } from './api';
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface Props {
   rubric: Rubric;
@@ -105,23 +106,23 @@ export const RubricAssessment: React.FC<Props> = ({
 
       if (assessmentId) {
         // Update existing
-        assessment = await rubricsApi.updateAssessment(rubric.id, assessmentId, {
+        assessment = await rubricsApi.updateAssessment(rubric.id, assessmentId, clean({
           target_identifier: targetIdentifier.trim(),
           target_description: targetDescription.trim() || undefined,
           scores,
           notes,
           overall_notes: overallNotes.trim() || undefined,
-        });
+        }));
       } else {
         // Create new
-        assessment = await rubricsApi.createAssessment(rubric.id, {
+        assessment = await rubricsApi.createAssessment(rubric.id, clean({
           rubric_id: rubric.id,
           target_identifier: targetIdentifier.trim(),
           target_description: targetDescription.trim() || undefined,
           scores,
           notes,
           overall_notes: overallNotes.trim() || undefined,
-        });
+        }));
         setAssessmentId(assessment.id);
       }
 
@@ -154,23 +155,23 @@ export const RubricAssessment: React.FC<Props> = ({
       let assessment: RubricAssessmentType;
 
       if (assessmentId) {
-        assessment = await rubricsApi.updateAssessment(rubric.id, assessmentId, {
+        assessment = await rubricsApi.updateAssessment(rubric.id, assessmentId, clean({
           target_identifier: targetIdentifier.trim(),
           target_description: targetDescription.trim() || undefined,
           scores,
           notes,
           overall_notes: overallNotes.trim() || undefined,
           is_complete: true,
-        });
+        }));
       } else {
-        assessment = await rubricsApi.createAssessment(rubric.id, {
+        assessment = await rubricsApi.createAssessment(rubric.id, clean({
           rubric_id: rubric.id,
           target_identifier: targetIdentifier.trim(),
           target_description: targetDescription.trim() || undefined,
           scores,
           notes,
           overall_notes: overallNotes.trim() || undefined,
-        });
+        }));
         // Then mark complete
         assessment = await rubricsApi.updateAssessment(rubric.id, assessment.id, {
           is_complete: true,
@@ -277,7 +278,7 @@ export const RubricAssessment: React.FC<Props> = ({
             criterion={criterion}
             levels={levels}
             levelLabels={rubric.level_labels}
-            selectedScore={scores[String(criterion.id)]}
+            {...(scores[String(criterion.id)] !== undefined ? { selectedScore: scores[String(criterion.id)] } : {})}
             note={notes[String(criterion.id)] || ''}
             isNoteExpanded={expandedNotes[String(criterion.id)] || false}
             onScoreChange={(score) => handleScoreChange(criterion.id, score)}
@@ -388,6 +389,7 @@ const CriterionAssessment: React.FC<CriterionAssessmentProps> = ({
   onToggleNote,
   index,
 }) => {
+  const { t } = useTranslation()
   return (
     <div className="border border-earth-200 dark:border-earth-700 rounded-lg overflow-hidden">
       {/* Criterion Header */}

@@ -26,6 +26,7 @@ import {
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface HubData {
   id: number
@@ -50,7 +51,7 @@ interface HubData {
 
 export default function EmergencyOperationsCommunityHubPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -102,7 +103,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
       return
     }
 
-    if (!["admin", "director"].includes(user?.role?.toLowerCase())) {
+    if (!["admin", "director"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }
@@ -141,7 +142,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
 
     try {
       setIsSaving(true)
-      await emergencyOperationsAPI.communityResourceHub.createHub({
+      await emergencyOperationsAPI.communityResourceHub.createHub(clean({
         hub_name: form.hub_name,
         branch_id: 1, // Placeholder - would need branch selector
         location_description: form.location_description,
@@ -149,7 +150,7 @@ export default function EmergencyOperationsCommunityHubPage(): React.ReactElemen
         emergency_types: form.emergency_types,
         max_capacity: form.max_capacity,
         volunteer_coordinator_id: form.volunteer_coordinator_id,
-      })
+      }))
 
       toast.success(t('emergencyOperationsCommunityHub.communityHubCreatedSuccessfully'))
       setShowCreateModal(false)

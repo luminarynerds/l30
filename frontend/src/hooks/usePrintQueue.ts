@@ -88,7 +88,7 @@ export function usePrintQueue(options: UsePrintQueueOptions = {}): UsePrintQueue
         `${API_BASE}/print/queue`
       )
 
-      setJobs(response.data.jobs || [])
+      setJobs(response.jobs || [])
       setError(null)
       retryCountRef.current = 0
     } catch (err: any) {

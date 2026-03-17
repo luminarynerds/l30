@@ -23,3 +23,27 @@ export * from './consortium-api'
 export * from './z3950-admin-api'
 export * from './dmca-api'
 export * from './unified-compliance-api'
+
+// ==================== Conflict Resolutions ====================
+// Resolve duplicate exports between admin API files
+
+// deleteComment, updateComment: board-public-comments-api vs strategic-api
+export { deleteComment, updateComment } from './board-public-comments-api'
+
+// Fund: financial-reports-api vs acquisition-api
+export { type Fund } from './financial-reports-api'
+
+// addPOItem, createPurchaseOrder, getPurchaseOrder, getPurchaseOrders: acquisition-api vs acquisition-po-api
+export { addPOItem, createPurchaseOrder, getPurchaseOrder, getPurchaseOrders } from './acquisition-api'
+
+// UpcomingDeadline: strategic-api vs state-compliance-api
+export { type UpcomingDeadline } from './strategic-api'
+
+// createVendor, updateVendor: acquisition-api vs databases-api
+export { createVendor, updateVendor } from './acquisition-api'
+
+// getDashboard: databases-api vs unified-compliance-api
+export { getDashboard } from './databases-api'
+
+// PaginatedResponse: edi-api vs unified-compliance-api
+export { type PaginatedResponse } from './edi-api'

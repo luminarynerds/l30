@@ -156,7 +156,7 @@ export function FinesReviewSection() {
       {/* Fines List */}
       <div className="space-y-2">
         {finesData.fines.map(fine => {
-          const style = STATUS_STYLES[fine.status] || STATUS_STYLES.unpaid
+          const style = (STATUS_STYLES[fine.status] ?? STATUS_STYLES.unpaid)!
           const isExpanded = expandedFine === fine.id
 
           return (
@@ -208,7 +208,7 @@ export function FinesReviewSection() {
                     </div>
                   ) : payments[fine.id]?.length ? (
                     <div className="space-y-2">
-                      {payments[fine.id].map(p => (
+                      {payments[fine.id]?.map(p => (
                         <div key={p.id} className="flex items-center justify-between text-xs p-2 bg-white/50 dark:bg-earth-700/50 rounded-lg">
                           <div>
                             <span className="font-medium text-lsc-dark dark:text-lsc-cream">

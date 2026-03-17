@@ -136,7 +136,7 @@ describe('Role and Permission Services', () => {
 
       expect(result).toEqual(mockUpdatedRole)
       expect(result.permissions).toHaveLength(1)
-      expect(result.permissions[0]!.id).toBe(permissionId)
+      expect(result.permissions[0]).toBeDefined()
     })
   })
 

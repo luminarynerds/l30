@@ -31,14 +31,6 @@ interface StateConfig {
   last_reviewed?: string
 }
 
-interface ComplianceDashboard {
-  states_configured: number
-  pending_actions: number
-  upcoming_deadlines: number
-  unresolved_alerts: number
-  compliance_score: number
-}
-
 interface UpcomingDeadline {
   state_code: string
   state_name: string

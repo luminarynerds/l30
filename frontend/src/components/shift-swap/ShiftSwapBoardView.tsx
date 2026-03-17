@@ -18,7 +18,7 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
   listings,
   onListingClick,
   onQuickClaim,
-  isLoading = false,
+  _isLoading = false,
 }) => {
   const [claimingId, setClaimingId] = useState<number | null>(null)
 
@@ -28,7 +28,7 @@ export const ShiftSwapBoardView: React.FC<Props> = ({
   }
 
   const formatTime = (timeStr: string) => {
-    const [hours, minutes] = timeStr.split(':')
+    const [hours = '0', minutes = '00'] = timeStr.split(':')
     const hour = parseInt(hours)
     const ampm = hour >= 12 ? 'PM' : 'AM'
     const displayHour = hour % 12 || 12

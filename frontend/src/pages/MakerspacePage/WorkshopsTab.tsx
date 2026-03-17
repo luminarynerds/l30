@@ -99,7 +99,7 @@ const WorkshopsTab: React.FC<WorkshopsTabProps> = ({
                       {event.location}
                     </span>
                   )}
-                  {event.spots_remaining !== null && (
+                  {event.spots_remaining != null && (
                     <span className="flex items-center gap-1">
                       <Users aria-hidden="true" className="w-4 h-4" />
                       {event.spots_remaining > 0

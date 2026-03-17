@@ -14,6 +14,7 @@ export interface SemanticSearchResult {
   description: string | null
   cover_url: string | null
   format: string
+  item_type?: string
   subjects: string[] | null
   is_available: boolean
   relevance_score: number

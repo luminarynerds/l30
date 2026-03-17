@@ -32,7 +32,7 @@ function getAvailabilityBadge(status: string): { label: string; className: strin
   }
 }
 
-function getPrimaryAction(item: CatalogItem, format: FormatVariant): { label: string; variant: 'primary' | 'secondary' } {
+function getPrimaryAction(_item: CatalogItem, format: FormatVariant): { label: string; variant: 'primary' | 'secondary' } {
   if (format.item_type === 'ebook') {
     return format.status === 'available'
       ? { label: 'Borrow eBook Now', variant: 'primary' }

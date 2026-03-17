@@ -1,6 +1,28 @@
 import { useState, useEffect } from 'react'
 import { TrendingUp, Clock, BarChart3, Zap, Users, Package, Loader2 } from 'lucide-react'
-import type { EnhancedDashboardStats } from '@/api/staff/patron-api'
+interface EnhancedDashboardStats {
+  checkouts_today: number
+  returns_today: number
+  total_transactions_today: number
+  active_checkouts: number
+  ready_holds: number
+  pending_holds: number
+  items_on_hold_shelf: number
+  total_items_on_hold: number
+  busiest_hour: number
+  busiest_hour_activity: number
+  hourly_breakdown: Array<{ hour: number; checkouts: number; returns: number; total_activity: number }>
+  comparison: {
+    checkouts_today: number
+    returns_today: number
+    percent_change_from_last_week: number
+    percent_change_from_last_year: number
+  }
+  trending_items: Array<{ item_id: number; title: string; checkout_count: number }>
+  total_patrons: number
+  active_patrons_30d: number
+  overdue_count: number
+}
 
 interface EnhancedStatsPanelProps {
   stats: EnhancedDashboardStats | null
@@ -104,8 +126,8 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
         <div>
           <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-3">Activity by Hour</p>
           <div className="grid grid-cols-12 gap-1">
-            {stats.hourly_breakdown.map((hour) => {
-              const maxActivity = Math.max(...stats.hourly_breakdown.map(h => h.total_activity), 1)
+            {stats.hourly_breakdown.map((hour: { hour: number; checkouts: number; returns: number; total_activity: number }) => {
+              const maxActivity = Math.max(...stats.hourly_breakdown.map((h: { total_activity: number }) => h.total_activity), 1)
               const height = (hour.total_activity / maxActivity) * 100
               return (
                 <div
@@ -190,7 +212,7 @@ export function EnhancedStatsPanel({ stats, isLoading }: EnhancedStatsPanelProps
             Trending Now
           </h3>
           <div className="space-y-3">
-            {stats.trending_items.slice(0, 5).map((item, idx) => (
+            {stats.trending_items.slice(0, 5).map((item: { item_id: number; title: string; checkout_count: number }, idx: number) => (
               <div key={item.item_id} className="p-4 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
                 <div className="flex items-start justify-between">
                   <div className="flex-1 min-w-0">

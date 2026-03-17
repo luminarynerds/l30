@@ -5,7 +5,7 @@
  * Ensures proper loading state indication and accessibility
  */
 
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render } from "@testing-library/react"
 import { screen } from "@testing-library/react"
 import { axe } from 'jest-axe'

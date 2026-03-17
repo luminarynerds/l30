@@ -624,7 +624,7 @@ export default function BibframeCatalogPage(): React.ReactElement {
   const searchInputRef = useRef<HTMLInputElement>(null)
 
   // Derive sort params
-  const currentSort = SORT_OPTIONS.find((o) => o.value === sortValue) ?? SORT_OPTIONS[0]
+  const currentSort = (SORT_OPTIONS.find((o) => o.value === sortValue) ?? SORT_OPTIONS[0])!
 
   const hasFilters = Object.values(filters).some(Boolean)
   const hasSearch = Boolean(submittedQuery)

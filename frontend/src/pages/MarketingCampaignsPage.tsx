@@ -41,8 +41,8 @@ import {
   type MarketingCampaign,
   type CampaignCreate,
   type CampaignUpdate,
-  type MarketingAnalytics,
-  type NewsletterSubscription,
+  type _MarketingAnalytics,
+  type _NewsletterSubscription,
   type InterestCategory,
   type InterestCategoryCreate,
   getCampaignStatusLabel,
@@ -53,6 +53,7 @@ import {
   getFrequencyLabel,
 } from '@/api/marketing-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type TabId = 'campaigns' | 'subscribers' | 'analytics' | 'interests'
 
@@ -141,9 +142,9 @@ function CampaignsTab({ token }: { token: string }): React.ReactElement {
 
   const { data: campaignData, isLoading } = useQuery({
     queryKey: ['marketing-campaigns', filterStatus],
-    queryFn: () => getCampaigns(token, {
+    queryFn: () => getCampaigns(token, clean({
       status: filterStatus !== 'all' ? filterStatus as MarketingCampaign['status'] : undefined,
-    }),
+    })),
   })
 
   const { data: interests = [] } = useQuery({
@@ -452,6 +453,7 @@ function CampaignForm({
   onCancel: () => void
   isLoading: boolean
 }): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<CampaignCreate>({
     name: campaign?.name ?? '',
     description: campaign?.description ?? '',

@@ -32,7 +32,7 @@ interface PatronNotificationPreviewProps {
 export const PatronNotificationPreview: React.FC<
   PatronNotificationPreviewProps
 > = ({
-  closureId,
+  _closureId,
   closureReason,
   startDate,
   endDate,

@@ -58,7 +58,7 @@ vi.mock('@/lib/api-client', () => ({
     if (err && typeof err === 'object' && 'message' in err) return (err as any).message
     return fallback || 'Unknown error'
   }),
-  getUserMessage: vi.fn((err: unknown, fallback: string) => fallback),
+  getUserMessage: vi.fn((_err: unknown, fallback: string) => fallback),
 }))
 
 describe('Staff API', () => {
@@ -230,7 +230,7 @@ describe('Staff API', () => {
         sortDirection: 'desc',
       })
 
-      const call = vi.mocked(apiClient.fetchApi).mock.calls[0][0]
+      const call = vi.mocked(apiClient.fetchApi).mock.calls[0]![0]
       expect(call).toContain('fines_min=10')
       expect(call).toContain('fines_max=100')
       expect(call).toContain('has_overdue=has_overdue')

@@ -28,9 +28,10 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 function getColorForCategory(category?: string): string {
-  if (!category) return CATEGORY_COLORS.default
+  const fallback = CATEGORY_COLORS['default'] ?? 'bg-earth-600'
+  if (!category) return fallback
   const key = category.toLowerCase()
-  return CATEGORY_COLORS[key] || CATEGORY_COLORS.default
+  return CATEGORY_COLORS[key] ?? fallback
 }
 
 const defaultBooks: Book[] = [

@@ -42,7 +42,7 @@ export function AvailabilityCalendar({
   // Mock availability data - in real app, this would come from API
   const getTimeSlots = (date: Date): TimeSlot[] => {
     const dayOfWeek = date.getDay()
-    const hour = date.getHours()
+    const _hour = date.getHours()
 
     // Mock slots - show some availability
     return [
@@ -59,7 +59,7 @@ export function AvailabilityCalendar({
   const handleSlotSelect = (date: Date, time: string) => {
     setSelectedSlot({ date, time })
     const selectedDate = new Date(date)
-    const [hours, minutes] = time.split(':')
+    const [hours = '0', minutes = '0'] = time.split(':')
     selectedDate.setHours(parseInt(hours), parseInt(minutes))
     onSlotSelect(selectedDate, time)
   }

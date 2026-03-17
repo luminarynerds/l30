@@ -141,13 +141,7 @@ export async function registerForProgram(
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      const detail = error.detail
-      const message = typeof detail === 'string'
-        ? detail
-        : Array.isArray(detail)
-          ? detail.map((d: { msg?: string }) => d.msg || String(d)).join('; ')
-          : 'Registration failed'
-      throw new Error(message)
+      throw new Error(error.detail || 'Registration failed')
     }
     throw error
   }

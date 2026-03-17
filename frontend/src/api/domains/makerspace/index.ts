@@ -145,3 +145,6 @@ export { scheduleMaintenance } from './makerspace-api'
 export { formatStatus, getStatusColor } from './makerspace-api'
 export { endSession } from './rfid-api'
 export { createSecurityAlert, resolveSecurityAlert } from './rfid-api'
+
+// AvailabilityResponse: makerspace-api vs tech-booking-api → prefer makerspace-api
+export { type AvailabilityResponse } from './makerspace-api'

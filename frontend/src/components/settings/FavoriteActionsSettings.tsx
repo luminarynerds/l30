@@ -59,7 +59,7 @@ export function FavoriteActionsSettings() {
 
     const reordered = [...draft];
     const [current] = reordered.splice(index, 1);
-    reordered.splice(nextIndex, 0, current);
+    if (current) reordered.splice(nextIndex, 0, current);
     setDraft(reordered);
   };
 

@@ -29,7 +29,7 @@ import {
 } from "../api/comic-cataloging-api"
 import {
   BookOpen, Plus, Search, Loader2, X, BarChart3,
-  Book, Layers, Users, ArrowRight, Shield, ChevronDown, ChevronUp, RefreshCw,
+  Book, Layers, Users, ArrowRight, _Shield, ChevronDown, ChevronUp, RefreshCw,
 } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -674,11 +674,11 @@ function IssuesTab({ series }: IssuesTabProps) {
                       <strong>Content Warnings:</strong> {issue.content_warnings.join(", ")}
                     </p>
                   )}
-                  {variantCovers[issue.id] && variantCovers[issue.id].length > 0 && (
+                  {variantCovers[issue.id] && variantCovers[issue.id]!.length > 0 && (
                     <div>
-                      <strong>Variant Covers ({variantCovers[issue.id].length}):</strong>
+                      <strong>Variant Covers ({variantCovers[issue.id]!.length}):</strong>
                       <ul className="mt-1 space-y-1">
-                        {variantCovers[issue.id].map(vc => (
+                        {variantCovers[issue.id]!.map(vc => (
                           <li key={vc.id} className="text-earth-600 dark:text-earth-300">
                             {vc.variant_type}{vc.variant_name ? ` - ${vc.variant_name}` : ""}
                             {vc.cover_artist ? ` by ${vc.cover_artist}` : ""}

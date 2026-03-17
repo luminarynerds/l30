@@ -130,7 +130,7 @@ describe('EnhancedFormField Component', () => {
     it('shows checkmark icon when validation passes', async () => {
       const validationFn = (val: string) => val.length < 3 ? 'Too short' : null
       const onChange = vi.fn()
-      const user = userEvent.setup()
+      const _user = userEvent.setup()
 
       const { rerender } = render(
         <EnhancedFormField
@@ -358,7 +358,7 @@ describe('EnhancedFormField Component', () => {
 
     it('updates character count on input', async () => {
       const onChange = vi.fn()
-      const user = userEvent.setup()
+      const _user = userEvent.setup()
 
       const { rerender } = render(
         <EnhancedFormField

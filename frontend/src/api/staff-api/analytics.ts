@@ -65,8 +65,8 @@ function normalizeActivityItem(item: ActivityItem | BackendActivityItem, index: 
     id: index,
     type: item.activity_type,
     description: item.description,
-    patron_name: item.patron_name,
-    item_title: item.item_title,
+    ...(item.patron_name !== undefined ? { patron_name: item.patron_name } : {}),
+    ...(item.item_title !== undefined ? { item_title: item.item_title } : {}),
     timestamp: item.timestamp,
   }
 }
@@ -159,12 +159,12 @@ export async function getStaffDashboardStats(token: string): Promise<StaffDashbo
 
 export async function getStaffActivityFeed(token: string, limit = 10): Promise<ActivityItem[]> {
   try {
-    const response = await fetchApi<ActivityItem[] | { data: ActivityItem[] } | ActivityFeedResponse>(`/staff/dashboard/activity?limit=${limit}`, { token })
-    const activities = Array.isArray(response)
+    const response = await fetchApi<ActivityItem[] | { data?: ActivityItem[]; activities?: BackendActivityItem[] }>(`/staff/dashboard/activity?limit=${limit}`, { token })
+    const activities: (ActivityItem | BackendActivityItem)[] = Array.isArray(response)
       ? response
-      : response.data ?? response.activities ?? []
+      : (response.data ?? response.activities ?? [])
 
-    return activities.map((item, index) => normalizeActivityItem(item, index))
+    return activities.map((item: ActivityItem | BackendActivityItem, index: number) => normalizeActivityItem(item, index))
   } catch {
     return []
   }

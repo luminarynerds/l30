@@ -69,7 +69,6 @@ const DEFAULT_FINANCIAL_CONFIG: FinancialConfig = {
 };
 
 const formatCurrency = (value: number): string => {
-  const { t } = useTranslation()
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
@@ -93,7 +92,7 @@ interface FieldConfig {
   section: 'fines' | 'damage' | 'lost' | 'claims';
 }
 
-const FIELD_CONFIGS: FieldConfig[] = [
+const getFieldConfigs = (t: (key: string) => string): FieldConfig[] => [
   // Fine Policies
   {
     key: 'daily_fine_rate',
@@ -230,7 +229,7 @@ const FIELD_CONFIGS: FieldConfig[] = [
   },
 ];
 
-const SECTIONS = [
+const getSections = (t: (key: string) => string) => [
   {
     id: 'fines',
     label: 'Fine Policies',
@@ -259,6 +258,8 @@ const SECTIONS = [
 
 export default function AdminFinancialConfigPage() {
   const { t } = useTranslation()
+  const FIELD_CONFIGS = getFieldConfigs(t)
+  const SECTIONS = getSections(t)
   const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [saving, setSaving] = useState(false);
   const [reason, setReason] = useState('');

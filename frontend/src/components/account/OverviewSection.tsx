@@ -52,7 +52,6 @@ interface OverviewSectionProps {
  * Checks if a checkout is overdue
  */
 function isOverdue(dueDate: string): boolean {
-  const { t } = useTranslation()
   return new Date(dueDate) < new Date()
 }
 
@@ -76,6 +75,7 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
   checkoutLimit = 25,
   holdLimit = 10,
 }) => {
+  const { t: _t } = useTranslation()
   // Show skeleton while loading
   if (checkoutsLoading && holdsLoading) {
     return <OverviewSkeleton />
@@ -201,30 +201,28 @@ export const OverviewSection: React.FC<OverviewSectionProps> = ({
           icon={<Book className="w-6 h-6" />}
           label="Checked Out"
           value={activeCheckouts.length}
-          subtext={
-            overdueCheckouts.length > 0
-              ? `${overdueCheckouts.length} overdue`
-              : checkoutLimit
-              ? `of ${checkoutLimit} limit`
-              : undefined
-          }
+          {...(overdueCheckouts.length > 0
+            ? { subtext: `${overdueCheckouts.length} overdue` }
+            : checkoutLimit
+            ? { subtext: `of ${checkoutLimit} limit` }
+            : {}
+          )}
           status={checkoutStatus}
-          onClick={onTabChange ? () => onTabChange('checkouts') : undefined}
+          {...(onTabChange ? { onClick: () => onTabChange('checkouts') } : {})}
         />
 
         <StatCard
           icon={<Clock className="w-6 h-6" />}
           label="Holds"
           value={activeHolds.length}
-          subtext={
-            readyHolds.length > 0
-              ? `${readyHolds.length} ready for pickup`
-              : holdLimit
-              ? `of ${holdLimit} limit`
-              : undefined
-          }
+          {...(readyHolds.length > 0
+            ? { subtext: `${readyHolds.length} ready for pickup` }
+            : holdLimit
+            ? { subtext: `of ${holdLimit} limit` }
+            : {}
+          )}
           status={holdStatus}
-          onClick={onTabChange ? () => onTabChange('holds') : undefined}
+          {...(onTabChange ? { onClick: () => onTabChange('holds') } : {})}
         />
 
         <StatCard

@@ -18,13 +18,6 @@ interface ContentFlag {
   reviewer_notes: string | null;
 }
 
-interface Article {
-  id: number;
-  title: string;
-  content_type: string;
-  category: string;
-}
-
 const STATUS_STYLES: Record<string, { bg: string; text: string; icon: React.ComponentType<{ className?: string }> }> = {
   pending: { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-800 dark:text-yellow-300', icon: Clock },
   under_review: { bg: 'bg-earth-100 dark:bg-earth-800/30', text: 'text-earth-800 dark:text-lsc-orange-light', icon: Eye },
@@ -128,7 +121,7 @@ export default function ContentFlagsReview() {
       ) : (
         <div className="space-y-4">
           {flags.map(flag => {
-            const style = STATUS_STYLES[flag.status] || STATUS_STYLES.pending;
+            const style = (STATUS_STYLES[flag.status] ?? STATUS_STYLES.pending)!;
             const StatusIcon = style.icon;
 
             return (

@@ -13,6 +13,8 @@ import toast from 'react-hot-toast';
 // Achievement type definition
 interface Achievement {
   id: number;
+  slug?: string;
+  icon?: string;
   name: string;
   description: string;
   category: string;

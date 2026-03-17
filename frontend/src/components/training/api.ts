@@ -201,7 +201,7 @@ export const learningApi = {
     return fetchLearningApi('/gamification/stats');
   },
 
-  async getAchievements(): Promise<Array<{ id: number; slug: string; name: string; description: string; icon: string; xp_value: number; earned_at?: string }>> {
+  async getAchievements(): Promise<Array<{ id: number; slug: string; name: string; description: string; icon: string; xp_value: number; earned_at?: string; category?: string }>> {
     return fetchLearningApi('/gamification/my-achievements');
   },
 

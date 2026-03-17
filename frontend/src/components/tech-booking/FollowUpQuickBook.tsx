@@ -22,6 +22,7 @@ import {
 import { addDays, format } from 'date-fns'
 import * as techBookingAPI from '@/api/tech-booking-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface FollowUpQuickBookProps {
   originalBooking: techBookingAPI.BookingDetailResponse
@@ -54,7 +55,7 @@ export function FollowUpQuickBook({
       const endTime = new Date(startTime)
       endTime.setHours(11, 0, 0, 0) // 1 hour session
 
-      return techBookingAPI.createBooking({
+      return techBookingAPI.createBooking(clean({
         start_time: startTime.toISOString(),
         end_time: endTime.toISOString(),
         topic: originalBooking.topic,
@@ -63,7 +64,7 @@ export function FollowUpQuickBook({
         contact_name: originalBooking.contact_name,
         contact_email: originalBooking.contact_email,
         contact_phone: originalBooking.contact_phone,
-      })
+      }))
     },
     onSuccess: (booking) => {
       toast.success(t('components.techBooking.followUpQuickBook.followUpSessionBookedConfirmation'))

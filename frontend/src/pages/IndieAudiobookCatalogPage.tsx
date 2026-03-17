@@ -16,6 +16,7 @@ import {
 } from '@/api/indie-audiobook-api'
 import { AudiobookCard } from '@/components/indie/AudiobookCard'
 import { Button } from '@/components/ui/Button'
+import { clean } from '@/lib/utils'
 
 export function IndieAudiobookCatalogPage() {
   const [searchQuery, setSearchQuery] = useState('')
@@ -40,7 +41,7 @@ export function IndieAudiobookCatalogPage() {
       currentPage,
     ],
     queryFn: () =>
-      getAudiobookCatalog({
+      getAudiobookCatalog(clean({
         q: searchQuery,
         genre: selectedGenre,
         content_rating: contentRating,
@@ -49,7 +50,7 @@ export function IndieAudiobookCatalogPage() {
         sort: sortBy,
         page: currentPage,
         per_page: 20,
-      }),
+      })),
     staleTime: 1000 * 60 * 5, // 5 minutes
   })
 

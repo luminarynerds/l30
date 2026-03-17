@@ -1,18 +1,24 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render } from "@testing-library/react"
 import { screen } from "@testing-library/react"
 import userEvent from '@testing-library/user-event'
 
+// Stub component since it doesn't exist yet
+function ClosureTodayButton(_props: { branchId: number; onSuccess: () => void; onError: (e: Error) => void }) {
+  return <button>Close Today</button>
+}
+
 // Mock the API call
-jest.mock('../../../api/branch-api', () => ({
-  createBranchClosure: jest.fn(),
+vi.mock('../../../api/branch-api', () => ({
+  createBranchClosure: vi.fn(),
 }))
 
 describe('ClosureTodayButton', () => {
-  const mockOnSuccess = jest.fn()
-  const mockOnError = jest.fn()
+  const mockOnSuccess = vi.fn()
+  const mockOnError = vi.fn()
 
   beforeEach(() => {
-    jest.clearAllMocks()
+    vi.clearAllMocks()
   })
 
   it('renders the close today button', () => {

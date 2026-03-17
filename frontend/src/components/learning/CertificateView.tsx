@@ -2,7 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
-import { learningApi, CertificateResponse } from '@/api/learning-api';
+import { learningAPI } from '@/api/learning-api';
+
+interface CertificateResponse {
+  certificate_url: string;
+  issued_at: string;
+  course_title: string;
+}
 import { Download, Share2, Eye, Copy, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { COPY_FEEDBACK_DURATION_MS } from '@/constants/timeouts';
@@ -44,8 +50,8 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
   const loadCertificate = async () => {
     setLoading(true);
     try {
-      const certificates = await learningApi.listCertificates();
-      const cert = certificates.find((c) => c.course_id === courseId);
+      const certificates = await learningAPI.getCertificates();
+      const cert = certificates.find((c: CertificateResponse) => c.course_id === courseId);
       if (cert) {
         setCertificate(cert);
       }
@@ -60,7 +66,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      await learningApi.downloadCertificatePDF(courseId);
+      await learningAPI.downloadCertificatePDF(courseId);
       toast.success(t('components.learning.certificateView.yourCertificatePdfIsDownloading'));
     } catch (error: any) {
       toast.error(error?.message || 'Failed to download certificate');

@@ -50,7 +50,7 @@ export const PublicClosureAlert: React.FC<PublicClosureAlertProps> = ({
     return null
   }
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = new Date().toISOString().split('T')[0]!
   const isActive =
     closure.start_date <= today && closure.end_date >= today
 

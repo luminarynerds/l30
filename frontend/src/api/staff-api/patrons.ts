@@ -15,6 +15,7 @@ export interface Patron {
   role: string
   is_active: boolean
   library_card: string | null
+  library_card_number?: string | null
   phone: string | null
   address: string | null
   created_at: string
@@ -24,6 +25,7 @@ export interface Patron {
   current_holds: number
   photo_url?: string
   card_expires_at?: string
+  blocked?: boolean
   // Lifecycle status fields
   patron_status?: PatronStatus
   suspension_reason?: string | null
@@ -346,6 +348,8 @@ export interface AccountSettings {
   hold_limit: number
   saved_searches_count: number
   reading_lists_count: number
+  communication_preferences?: Record<string, unknown>
+  display_preferences?: Record<string, unknown>
 }
 
 export interface AccountSettingsUpdate {
@@ -530,6 +534,7 @@ export interface PatronActivity {
   staff_id: number | null
   staff_name: string | null
   activity_type: PatronActivityType
+  type?: PatronActivityType
   description: string
   item_id: number | null
   item_title: string | null

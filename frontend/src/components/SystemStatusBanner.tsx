@@ -19,9 +19,10 @@ import {
   X,
   ChevronDown,
   ChevronUp,
+  type LucideIcon,
 } from 'lucide-react'
 import { getHealthSummary, getSystemStatus, getRecentRecoveries } from '@/api/system-status-api'
-import type { HealthLevel, SystemStatusResponse, RecoveryItem } from '@/api/system-status-api'
+import type { HealthLevel } from '@/api/system-status-api'
 
 // Polling interval: 30 seconds when there are issues, 2 minutes when healthy
 const HEALTHY_POLL_INTERVAL = 120_000
@@ -232,7 +233,7 @@ export default function SystemStatusBanner() {
 interface BannerConfig {
   bg: string
   border: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: LucideIcon
   iconColor: string
   textColor: string
   subtextColor: string

@@ -465,11 +465,12 @@ function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
 // Settings Tab Component (Admin only)
 function SettingsTab({
   configs,
-  onUpdate,
+  _onUpdate,
 }: {
   configs: StreamingServiceConfig[]
   onUpdate: () => void
 }) {
+  const { t } = useTranslation()
   const { token } = useAuth()
 
   return (

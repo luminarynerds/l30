@@ -64,7 +64,7 @@ export interface PaginatedResponse<T> {
  * error responses, error is typed as `never`, so we check response.ok instead.
  */
 function unwrap<T>(
-  result: { data?: T; error?: unknown; response: Response },
+  result: { data?: T | undefined; error?: unknown | undefined; response: Response },
   fallbackMessage: string,
   statusMessages?: Record<number, string>,
 ): T {
@@ -91,7 +91,7 @@ export async function getMyCheckouts(): Promise<Checkout[]> {
 }
 
 export async function renewCheckout(checkoutId: number): Promise<Checkout> {
-  return unwrap(
+  return unwrap<Checkout>(
     await api.POST(`${API_BASE}/circulation/renew/{checkout_id}`, {
       params: { path: { checkout_id: checkoutId } },
     }),
@@ -167,7 +167,7 @@ export async function getMyFines(): Promise<Fine[]> {
 }
 
 export async function getMyFinesSummary(): Promise<FinesSummary> {
-  return unwrap(
+  return unwrap<FinesSummary>(
     await api.GET(`${API_BASE}/circulation/fines/summary`),
     'Failed to fetch fines summary',
   )

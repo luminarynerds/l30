@@ -40,13 +40,14 @@ import {
   getSessionHistory,
   getReconciliationReport,
   getDepositSlip,
-  type CashDrawer,
-  type CashDrawerSession,
-  type CashTransaction,
+  type _CashDrawer,
+  type _CashDrawerSession,
+  type _CashTransaction,
   type TransactionCategory,
   type TransactionDirection,
 } from "@/api/domains/staff/cash-drawer-api"
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 // ==================== Constants ====================
 
@@ -136,13 +137,13 @@ function TransactionForm({
 
   const mutation = useMutation({
     mutationFn: () =>
-      createTransaction(sessionId, {
+      createTransaction(sessionId, clean({
         direction,
         category,
         amount: parseFloat(amount),
         amount_tendered: amountTendered ? parseFloat(amountTendered) : undefined,
         description: description || undefined,
-      }),
+      })),
     onSuccess: () => {
       toast.success("Transaction recorded")
       setAmount("")
@@ -299,7 +300,7 @@ export default function CashDrawerPage() {
   // Auto-select first drawer
   useEffect(() => {
     if (drawersQuery.data?.length && !selectedDrawerId) {
-      setSelectedDrawerId(drawersQuery.data[0].id)
+      setSelectedDrawerId(drawersQuery.data[0]!.id)
     }
   }, [drawersQuery.data, selectedDrawerId])
 
@@ -324,11 +325,11 @@ export default function CashDrawerPage() {
 
   const closeMutation = useMutation({
     mutationFn: () =>
-      closeSession(selectedDrawerId!, {
+      closeSession(selectedDrawerId!, clean({
         counted_total: parseFloat(countedTotal),
         denomination_breakdown: useDenomGrid ? denomValues : undefined,
         notes: closingNotes || undefined,
-      }),
+      })),
     onSuccess: (data) => {
       if (data.status === "pending_approval") {
         toast(t('cashDrawer.sessionNeedsManagerApprovalDiscrepancy'), { icon: "⚠️" })

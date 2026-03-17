@@ -6,6 +6,7 @@ export class ApiError extends Error {
   status: number
   detail: string
   isAuthError: boolean
+  userMessage?: string
 
   constructor(message: string, status: number, detail: string) {
     super(message)
@@ -13,6 +14,7 @@ export class ApiError extends Error {
     this.status = status
     this.detail = detail
     this.isAuthError = status === 401 || status === 403
+    this.userMessage = detail
   }
 }
 

@@ -32,8 +32,7 @@ interface QueueDisplay {
 export const walkInRoomsApi = {
   // Get available rooms for walk-in booking
   async getAvailableRooms(): Promise<WalkInRoom[]> {
-    const response = await apiClient.get<WalkInRoom[]>('/walk-in/rooms/available');
-    return response.data;
+    return apiClient.get<WalkInRoom[]>('/walk-in/rooms/available');
   },
 
   // Create a walk-in reservation
@@ -41,20 +40,18 @@ export const walkInRoomsApi = {
     roomId: number,
     durationMinutes?: number
   ): Promise<WalkInReservation> {
-    const response = await apiClient.post<WalkInReservation>('/walk-in/reservations', {
+    return apiClient.post<WalkInReservation>('/walk-in/reservations', {
       room_id: roomId,
       duration_minutes: durationMinutes,
     });
-    return response.data;
   },
 
   // Release a room early
   async releaseRoomEarly(reservationId: number): Promise<{ status: string; message: string }> {
-    const response = await apiClient.post(
+    return apiClient.post(
       `/walk-in/reservations/${reservationId}/release-early`,
       {}
     );
-    return response.data;
   },
 
   // Extend a reservation
@@ -62,13 +59,12 @@ export const walkInRoomsApi = {
     reservationId: number,
     additionalMinutes: number
   ): Promise<{ status: string; message: string; new_end_time: string }> {
-    const response = await apiClient.post(
+    return apiClient.post(
       `/walk-in/reservations/${reservationId}/extend`,
       {
         additional_minutes: additionalMinutes,
       }
     );
-    return response.data;
   },
 
   // Record occupancy sensor reading
@@ -78,30 +74,26 @@ export const walkInRoomsApi = {
     confidence: number = 100,
     sensorType?: string
   ): Promise<{ status: string; sensor_id: number; message: string }> {
-    const response = await apiClient.post('/walk-in/sensor-reading', {
+    return apiClient.post('/walk-in/sensor-reading', {
       room_id: roomId,
       is_occupied: isOccupied,
       confidence,
       sensor_type: sensorType,
     });
-    return response.data;
   },
 
   // Get queue display for a room
   async getQueueDisplay(roomId: number): Promise<QueueDisplay> {
-    const response = await apiClient.get<QueueDisplay>(`/walk-in/queue-display/${roomId}`);
-    return response.data;
+    return apiClient.get<QueueDisplay>(`/walk-in/queue-display/${roomId}`);
   },
 
   // Get entrance display (all rooms)
   async getEntranceDisplay(): Promise<QueueDisplay[]> {
-    const response = await apiClient.get<QueueDisplay[]>('/walk-in/entrance-display');
-    return response.data;
+    return apiClient.get<QueueDisplay[]>('/walk-in/entrance-display');
   },
 
   // Auto-release rooms (called by background job)
   async autoReleaseRooms(roomId: number): Promise<{ status: string; released_count: number }> {
-    const response = await apiClient.post(`/walk-in/rooms/${roomId}/auto-release`, {});
-    return response.data;
+    return apiClient.post(`/walk-in/rooms/${roomId}/auto-release`, {});
   },
 };

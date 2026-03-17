@@ -18,3 +18,18 @@ export * from './indie-audiobook-api'
 export * from './download-tracking-api'
 export * from './contentFlagService'
 export * from './procurement-api'
+
+// ==================== Conflict Resolutions ====================
+// Resolve duplicate exports between content API files
+
+// LeaderboardEntry, getReadingLeaderboard: reading-gamification-api vs reading-minutes-api
+export { type LeaderboardEntry, getReadingLeaderboard } from './reading-gamification-api'
+
+// PlatformBreakdown: social-sharing-api vs sharing-analytics-api
+export { type PlatformBreakdown } from './social-sharing-api'
+
+// ContentRating, FileUploadResponse, WaitlistResponse: indie-api vs indie-audiobook-api
+export { type ContentRating, type FileUploadResponse, type WaitlistResponse } from './indie-api'
+
+// formatDuration: streaming-api vs indie-audiobook-api
+export { formatDuration } from './streaming-api'

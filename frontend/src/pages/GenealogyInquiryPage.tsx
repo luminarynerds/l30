@@ -48,7 +48,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG.new
+  const config = (STATUS_CONFIG[status] ?? STATUS_CONFIG.new)!
   return (
     <span className={clsx('inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium', config.color)}>
       {config.icon}
@@ -71,7 +71,7 @@ function InquiryProgressBar({ status }: { status: string }) {
       {STATUS_STEPS.slice(0, 3).map((step, idx) => {
         const isPast = idx < currentIdx
         const isCurrent = idx === currentIdx
-        const config = STATUS_CONFIG[step]
+        const config = STATUS_CONFIG[step]!
 
         return (
           <div key={step} className="flex items-center flex-1 last:flex-none">
@@ -113,7 +113,7 @@ function InquiryProgressBar({ status }: { status: string }) {
 
 function InquiryCard({ inquiry }: { inquiry: GenealogyInquiry }) {
   const [expanded, setExpanded] = useState(false)
-  const config = STATUS_CONFIG[inquiry.status] || STATUS_CONFIG.new
+  const config = (STATUS_CONFIG[inquiry.status] ?? STATUS_CONFIG.new)!
 
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 overflow-hidden">

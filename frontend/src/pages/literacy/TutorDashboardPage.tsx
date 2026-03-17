@@ -78,7 +78,7 @@ export const TutorDashboardPage: React.FC = () => {
           const sessions = await matchesRes.json();
 
           // Build upcoming sessions from API data
-          const now = new Date().toISOString().split('T')[0];
+          const now = new Date().toISOString().split('T')[0]!;
           const upcoming = sessions
             .filter((s: any) => s.scheduled_date >= now && s.status !== 'cancelled')
             .slice(0, 10)

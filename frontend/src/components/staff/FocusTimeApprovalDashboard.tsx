@@ -31,6 +31,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface ApprovalWithDetails extends FocusTimeApproval {
   staff_name?: string
@@ -58,9 +59,9 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
   // Approve mutation
   const approveMutation = useMutation({
     mutationFn: (approvalId: number) =>
-      approveFocusTimeRequest(approvalId, {
+      approveFocusTimeRequest(approvalId, clean({
         decision_comment: decisionComment || undefined,
-      }),
+      })),
     onSuccess: () => {
       toast.success(t('components.staff.focusTimeApprovalDashboard.focusTimeRequestApprovedSuccessfully'))
       setDecisionComment('')

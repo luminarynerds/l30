@@ -2,6 +2,7 @@ import { FormEvent, useMemo, useState } from 'react'
 import { Heart, Send } from 'lucide-react'
 import { submitPatronPositivity } from '../api/public-positivity-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 export default function PatronPositivityPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -25,7 +26,7 @@ export default function PatronPositivityPage(): React.ReactElement {
     if (trimmed.length < 10) { setError('Please write at least 10 characters.'); return }
     try {
       setIsSubmitting(true); setError(null)
-      await submitPatronPositivity({ entry_type: entryType, text: trimmed, patron_name: patronName.trim() || undefined, patron_email: patronEmail.trim() || undefined })
+      await submitPatronPositivity(clean({ entry_type: entryType, text: trimmed, patron_name: patronName.trim() || undefined, patron_email: patronEmail.trim() || undefined }))
       setSubmitted(true)
     } catch (err) { setError(err instanceof Error ? err.message : "We couldn't save that just yet. Please try again.") } finally { setIsSubmitting(false) }
   }

@@ -48,7 +48,7 @@ export default function StaffKnowledgeBase() {
     queryKey: ['kb-stats'],
     queryFn: async () => {
       try {
-        const [articlesRes, flagsRes, qaRes] = await Promise.all([
+        const [_articlesRes, flagsRes, qaRes] = await Promise.all([
           api.get('/staff-knowledge/articles', { params: { limit: 1 } }),
           api.get('/staff-knowledge/flags', { params: { status: 'pending' } }).catch(() => ({ data: [] })),
           api.get('/staff-knowledge/qa', { params: { answered_only: false, limit: 100 } }).catch(() => ({ data: [] })),

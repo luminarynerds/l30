@@ -6,7 +6,7 @@
  */
 
 import React from 'react'
-import { Merge2 } from 'lucide-react'
+import { Merge } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { DeduplicationInfo } from '../types/federated-search.types'
 
@@ -73,7 +73,7 @@ export function DeduplicationIndicator({
             )}
             aria-label={`Result merged from ${dedup.matchCount} sources with ${dedup.confidence}% confidence`}
           >
-            <Merge2 className="w-4 h-4" aria-hidden="true" />
+            <Merge className="w-4 h-4" aria-hidden="true" />
             <span>Merged ({dedup.matchCount})</span>
             <span aria-hidden="true" className="text-xs">
               ▼
@@ -157,7 +157,7 @@ export function DeduplicationIndicator({
           title={`Merged from ${dedup.matchCount} sources with ${dedup.confidence}% confidence`}
           aria-label={`Result merged from ${dedup.matchCount} sources with ${dedup.confidence}% confidence`}
         >
-          <Merge2 className="w-4 h-4" aria-hidden="true" />
+          <Merge className="w-4 h-4" aria-hidden="true" />
           <span>Merged ({dedup.matchCount})</span>
           <span className="text-xs opacity-75">{dedup.confidence}%</span>
         </div>

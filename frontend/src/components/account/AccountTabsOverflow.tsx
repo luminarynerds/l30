@@ -47,7 +47,7 @@ export function AccountTabsOverflow({
   const isSecondaryTabActive = secondaryTabs.some(t => t.id === activeTab)
 
   // Determine which tabs to display
-  const visibleTabs = isMobile
+  const _visibleTabs = isMobile
     ? primaryTabs
     : showMoreTabs || isSecondaryTabActive
       ? [...primaryTabs, ...secondaryTabs]
@@ -244,7 +244,7 @@ export function AccountTabsOverflow({
               aria-label="Account sections"
               aria-orientation="vertical"
             >
-              {allMobileTabs.map((tab, index) => {
+              {allMobileTabs.map((tab, _index) => {
                 const Icon = tab.icon
                 const isActive = activeTab === tab.id
 

@@ -6,6 +6,7 @@
  */
 
 import { fetchApi } from '@/lib/api-client'
+import { clean } from '@/lib/utils'
 
 // ── Types ──────────────────────────────────────────────────────
 
@@ -103,7 +104,7 @@ export function getStaffNotices(params?: {
   page?: number
   page_size?: number
 }): Promise<{ items: DmcaNoticeResponse[]; total: number }> {
-  return fetchApi('/indie/dmca/staff/notices', { params })
+  return fetchApi('/indie/dmca/staff/notices', clean({ params }))
 }
 
 export function getStaffNoticeDetail(id: number): Promise<DmcaNoticeResponse> {

@@ -347,7 +347,11 @@ export interface BoardDashboardSummary {
 export interface Fund {
   id: number
   name: string
+  code?: string
   description: string
+  fiscal_year?: number
+  allocated_amount?: number
+  current_balance?: number
   balance: number
   allocated: number
   spent: number

@@ -377,6 +377,7 @@ export function useAccessibility(): AccessibilityContextType {
 interface AllProvidersProps {
   children: ReactNode
   routerProps?: MemoryRouterProps
+  _routerProps?: MemoryRouterProps
 }
 
 /**

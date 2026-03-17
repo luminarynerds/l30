@@ -29,7 +29,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
   onClick,
   compact = false,
 }) => {
-  const [closure, setClosure] = useState<ClosureData | null>(null)
+  const [closure, _setClosure] = useState<ClosureData | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -50,7 +50,7 @@ export const ClosureStatusWidget: React.FC<ClosureStatusWidgetProps> = ({
     return null
   }
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = new Date().toISOString().split('T')[0]!
   const isActive =
     closure.start_date <= today && closure.end_date >= today
 

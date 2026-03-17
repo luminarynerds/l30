@@ -28,7 +28,7 @@ import {
   getPublicAuthorBooks,
   getAuthorEmbedUrl,
   generateSlug,
-  type AuthorProfilePublic,
+  type _AuthorProfilePublic,
   type BookCard,
   type ContentRating,
 } from '@/api/indie-api'

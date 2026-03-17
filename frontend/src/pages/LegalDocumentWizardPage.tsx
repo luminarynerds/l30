@@ -21,12 +21,12 @@ import {
   submitWizardAnswer,
   completeWizard,
   requestWizardHelp,
-  type FormFinderWizardResponse,
+  type _FormFinderWizardResponse,
   type FormFinderResultsResponse,
   type FormFinderQuestion,
-  type LegalForm,
-  type LegalGuideSummary,
-  type LegalFormPacketSummary,
+  type _LegalForm,
+  type _LegalGuideSummary,
+  type _LegalFormPacketSummary,
 } from '@/api/legal-api'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
@@ -43,7 +43,6 @@ interface WizardState {
 }
 
 function ProgressBar({ percentage }: { percentage: number }) {
-  const { t } = useTranslation()
   return (
     <div className="w-full bg-lsc-border dark:bg-earth-700 rounded-full h-2">
       <div
@@ -65,6 +64,7 @@ function QuestionCard({
   onAnswer: (answer: string | string[]) => void
   submitting: boolean
 }) {
+  const { t } = useTranslation()
   const [localAnswer, setLocalAnswer] = useState<string | string[]>(currentAnswer ?? '')
 
   useEffect(() => {

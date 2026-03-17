@@ -44,10 +44,14 @@ export interface MyEventRegistration {
 }
 
 export interface RegistrationCreate {
-  event_id: number
+  event_id?: number
   name?: string
   email?: string
   notes?: string
+  patron_name?: string
+  patron_email?: string
+  patron_phone?: string
+  reminder_requested?: boolean
 }
 
 export type Registration = MyEventRegistration

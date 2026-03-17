@@ -23,7 +23,7 @@ interface FamilyAccountSwitcherProps {
 
 export const FamilyAccountSwitcher: React.FC<FamilyAccountSwitcherProps> = ({
   currentUserName,
-  onAccountSelect,
+  onAccountSelect: _onAccountSelect,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [linkedAccounts, setLinkedAccounts] = useState<LinkedAccount[]>([]);

@@ -26,7 +26,7 @@ const ThemeVelocityChart: React.FC<Props> = ({ days = 90 }) => {
     '#f97316', // orange
   ];
 
-  const getColor = (index: number) => colors[index % colors.length];
+  const getColor = (index: number) => colors[index % colors.length] ?? '#6b7280';
 
   // Transform data for chart
   const chartData = (velocity?.metrics || []).map((metric) => ({
@@ -86,8 +86,8 @@ const ThemeVelocityChart: React.FC<Props> = ({ days = 90 }) => {
             formatter={(value, name) => {
               if (name === 'checkouts') return [value, 'Checkouts'];
               if (name === 'utilization') return [`${value}%`, 'Utilization'];
-              if (name === 'turnover') return [value.toFixed(2), 'Turnover'];
-              if (name === 'velocity') return [value.toFixed(2), 'Velocity Score'];
+              if (name === 'turnover') return [typeof value === 'number' ? (value as number).toFixed(2) : value, 'Turnover'];
+              if (name === 'velocity') return [typeof value === 'number' ? (value as number).toFixed(2) : value, 'Velocity Score'];
               return [value, name];
             }}
             cursor={{ fill: 'rgba(0, 0, 0, 0.1)' }}

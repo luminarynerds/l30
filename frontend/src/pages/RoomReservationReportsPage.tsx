@@ -216,7 +216,7 @@ function normalizeNoShowResponse(data: NoShowReport): NoShowTrackingResponse {
       patron_email: patron.email,
       no_show_count: patron.no_show_count,
     })),
-    weekly_trend: data.by_day_of_week.map((day) => ({
+    weekly_trend: data.by_day_of_week.map((day: { day_name: string; no_show_count: number }) => ({
       day: day.day_name,
       no_shows: day.no_show_count,
     })),
@@ -299,7 +299,7 @@ export default function RoomReservationReportsPage(): React.ReactElement {
     const firstRow = data[0]
     if (!firstRow) return
     const headers = Object.keys(firstRow).join(",")
-    const rows = data.map((row) => Object.values(row).join(",")).join("\n")
+    const _rows = data.map((row) => Object.values(row).join(",")).join("\n")
     const csv = `${headers}\${rows}`
     const blob = new Blob([csv], { type: "text/csv" })
     const url = URL.createObjectURL(blob)

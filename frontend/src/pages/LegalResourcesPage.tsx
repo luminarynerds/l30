@@ -31,12 +31,12 @@ import {
   getUpcomingLegalClinics,
   getLegalProviders,
   getLegalCollections,
-  type LegalTopic,
-  type LegalGuideSummary,
-  type LegalForm,
-  type LegalClinicSummary,
-  type LegalProviderSummary,
-  type LegalCollection,
+  type _LegalTopic,
+  type _LegalGuideSummary,
+  type _LegalForm,
+  type _LegalClinicSummary,
+  type _LegalProviderSummary,
+  type _LegalCollection,
 } from '@/api/legal-api'
 import LegalCollectionCard from '../components/legal/LegalCollectionCard'
 import ExpandableGuideCard from '../components/legal/ExpandableGuideCard'
@@ -223,7 +223,7 @@ export default function LegalResourcesPage(): React.ReactElement {
   })
 
   // Fetch legal providers
-  const { data: providersData, isLoading: providersLoading } = useQuery({
+  const { data: providersData, isLoading: _providersLoading } = useQuery({
     queryKey: ['legal-providers'],
     queryFn: () => getLegalProviders({ is_active: true, limit: 20 }),
   })

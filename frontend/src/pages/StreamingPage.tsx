@@ -45,7 +45,7 @@ type TabType = 'browse' | 'checkouts' | 'limits'
 
 export default function StreamingPage() {
   const { t } = useTranslation()
-  const { token, user, isAuthenticated } = useAuth()
+  const { token, _user, isAuthenticated } = useAuth()
   const [activeTab, setActiveTab] = useState<TabType>('browse')
   const [loading, setLoading] = useState(true)
   const [dashboard, setDashboard] = useState<PatronStreamingDashboard | null>(null)
@@ -207,7 +207,7 @@ function BrowseTab({ token, onCheckout }: { token: string; onCheckout: () => voi
       setSelectedItem(null)
       onCheckout()
     } catch (error: unknown) {
-      toast.error(error.message || 'Checkout failed')
+      toast.error(error instanceof Error ? error.message : 'Checkout failed')
     } finally {
       setCheckingOut(false)
     }
@@ -494,6 +494,7 @@ function CheckoutsTab({
   onReturn: () => void
   token: string
 }) {
+  const { t } = useTranslation()
   const [returningId, setReturningId] = useState<number | null>(null)
 
   const handleReturn = async (checkout: StreamingCheckout) => {
@@ -503,7 +504,7 @@ function CheckoutsTab({
       toast.success('Content returned successfully')
       onReturn()
     } catch (error: unknown) {
-      toast.error(error.message || 'Return failed')
+      toast.error(error instanceof Error ? error.message : 'Return failed')
     } finally {
       setReturningId(null)
     }

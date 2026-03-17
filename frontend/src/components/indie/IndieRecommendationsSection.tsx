@@ -62,7 +62,7 @@ export const IndieRecommendationsSection: React.FC = () => {
     }
   };
 
-  const sections: RecommendationSection[] = [
+  const _sections: RecommendationSection[] = [
     {
       title: 'Recommended For You',
       description: t('components.indie.indieRecommendationsSection.basedOnYourReadingHistory'),

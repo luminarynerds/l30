@@ -40,7 +40,7 @@ interface DashboardStats {
 
 export default function EmergencyOperationsDashboardPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -60,7 +60,7 @@ export default function EmergencyOperationsDashboardPage(): React.ReactElement {
       return
     }
 
-    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }

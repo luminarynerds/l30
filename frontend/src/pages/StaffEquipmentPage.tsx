@@ -44,11 +44,12 @@ type TabId = "equipment" | "checkouts" | "reservations" | "maintenance" | "alert
 
 const EQUIPMENT_TYPES: EquipmentType[] = [
   'laptop', 'hotspot', 'projector', 'tablet', 'e_reader', 'camera',
-  'audio_recorder', 'gaming_console', 'vr_headset', 'telescope', 'microscope', 'tools', 'other'
+  'audio_recorder', 'calculator', 'charger', 'headphones', 'keyboard', 'mouse',
+  'webcam', 'microphone', 'tripod', 'light_kit', 'gaming_console', 'vr_headset', 'telescope', 'other'
 ]
 
 const EQUIPMENT_STATUSES: EquipmentStatus[] = [
-  'available', 'checked_out', 'reserved', 'maintenance', 'retired', 'lost'
+  'available', 'checked_out', 'reserved', 'in_maintenance', 'damaged', 'lost', 'retired'
 ]
 
 const EQUIPMENT_CONDITIONS: EquipmentCondition[] = [
@@ -56,7 +57,8 @@ const EQUIPMENT_CONDITIONS: EquipmentCondition[] = [
 ]
 
 const MAINTENANCE_TYPES: MaintenanceType[] = [
-  'routine', 'repair', 'cleaning', 'inspection', 'upgrade', 'emergency'
+  'routine_check', 'cleaning', 'software_update', 'hardware_repair', 'battery_replacement',
+  'screen_repair', 'accessory_replacement', 'calibration', 'deep_clean', 'diagnostic', 'other'
 ]
 
 function getEquipmentIcon(type: EquipmentType | null) {
@@ -116,7 +118,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
   })
   const [maintenanceForm, setMaintenanceForm] = useState({
     equipment_id: 0,
-    maintenance_type: "routine" as MaintenanceType,
+    maintenance_type: "routine_check" as MaintenanceType,
     scheduled_date: "",
     description: "",
   })
@@ -270,7 +272,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
       setShowMaintenanceForm(false)
       setMaintenanceForm({
         equipment_id: 0,
-        maintenance_type: "routine",
+        maintenance_type: "routine_check" as MaintenanceType,
         scheduled_date: "",
         description: "",
       })
@@ -711,7 +713,7 @@ export default function StaffEquipmentPage(): React.ReactElement {
                   onClick={() => {
                     setMaintenanceForm({
                       equipment_id: 0,
-                      maintenance_type: "routine",
+                      maintenance_type: "routine_check" as MaintenanceType,
                       scheduled_date: "",
                       description: "",
                     })

@@ -145,9 +145,9 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                 <TableCell className="text-center">
                   {onboarding ? (
                     onboarding.all_policies_acknowledged ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" title="All policies acknowledged" />
+                      <span title="All policies acknowledged"><CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" /></span>
                     ) : (
-                      <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending policies" />
+                      <span title="Pending policies"><AlertCircle className="w-5 h-5 text-orange-600 mx-auto" /></span>
                     )
                   ) : (
                     <span className="text-xs text-earth-500 dark:text-earth-300">-</span>
@@ -156,9 +156,9 @@ export const StaffListWithOnboardingStatus: React.FC<StaffListWithOnboardingStat
                 <TableCell className="text-center">
                   {onboarding ? (
                     onboarding.all_systems_provisioned ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" title="All systems provisioned" />
+                      <span title="All systems provisioned"><CheckCircle2 className="w-5 h-5 text-green-600 mx-auto" /></span>
                     ) : (
-                      <AlertCircle className="w-5 h-5 text-orange-600 mx-auto" title="Pending system access" />
+                      <span title="Pending system access"><AlertCircle className="w-5 h-5 text-orange-600 mx-auto" /></span>
                     )
                   ) : (
                     <span className="text-xs text-earth-500 dark:text-earth-300">-</span>

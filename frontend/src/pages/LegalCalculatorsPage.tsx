@@ -26,6 +26,7 @@ import {
 } from '@/api/legal-api'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type CalcTab = 'deadline' | 'fee-waiver' | 'expungement'
 
@@ -533,13 +534,13 @@ function ExpungementCalculator() {
   ]
 
   const checkMutation = useMutation({
-    mutationFn: () => checkExpungementEligibility({
+    mutationFn: () => checkExpungementEligibility(clean({
       jurisdiction: form.jurisdiction,
       offense_category: form.offense_category,
       offense_type: form.offense_type || null,
       conviction_date: form.conviction_date,
       sentence_completed_date: form.sentence_completed_date || undefined,
-    }),
+    })),
     onSuccess: (data) => setResult(data),
     onError: () => toast.error(t('legalCalculators.failedToCheckEligibilityPlease2')),
   })

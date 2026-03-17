@@ -31,6 +31,12 @@ interface NotificationData {
 
 type NotificationType = 'email' | 'sms' | 'in_app'
 
+const NOTIFICATION_TEMPLATES: Array<{ id: string; name: string; notification_types: string[]; subject?: string; body: string }> = [
+  { id: 'overdue', name: 'Overdue Notice', notification_types: ['email', 'sms', 'in_app'], subject: 'Overdue Items', body: 'You have overdue items. Please return them as soon as possible.' },
+  { id: 'hold_ready', name: 'Hold Ready', notification_types: ['email', 'sms', 'in_app'], subject: 'Hold Ready for Pickup', body: 'Your held item is ready for pickup.' },
+  { id: 'account_update', name: 'Account Update', notification_types: ['email', 'in_app'], subject: 'Account Update', body: 'Your account has been updated.' },
+]
+
 // ==================== Component ====================
 
 export default function SendNotificationModal({
@@ -78,7 +84,7 @@ export default function SendNotificationModal({
   }, [selectedTemplate, availableTemplates])
 
   // Handle escape key
-  const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
+  const _handleKeyDown = useCallback((event: React.KeyboardEvent) => {
     if (event.key === 'Escape' && !isLoading) {
       event.preventDefault()
       onClose()
@@ -95,7 +101,7 @@ export default function SendNotificationModal({
       const data: NotificationData = {
         type: notificationType,
         template: selectedTemplate,
-        subject: notificationType === 'email' ? subject : undefined,
+        ...(notificationType === 'email' ? { subject } : {}),
         message: message.trim(),
       }
 
@@ -116,7 +122,7 @@ export default function SendNotificationModal({
   }
 
   // Filter templates by notification type
-  const filteredTemplates = NOTIFICATION_TEMPLATES.filter(t =>
+  const filteredTemplates = NOTIFICATION_TEMPLATES.filter((t: { notification_types: string[]; id: string; name: string }) =>
     t.notification_types.includes(notificationType)
   )
 
@@ -200,7 +206,7 @@ export default function SendNotificationModal({
                   onChange={(e) => setSelectedTemplate(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                 >
-                  {filteredTemplates.map((template) => (
+                  {filteredTemplates.map((template: { id: string; name: string }) => (
                     <option key={template.id} value={template.id}>
                       {template.name}
                     </option>

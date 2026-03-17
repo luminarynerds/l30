@@ -29,6 +29,7 @@ import {
   type EventSummary,
 } from '@/api/marketing-hub-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface AIContentGeneratorProps {
   onContentGenerated?: (text: string, contentType: string) => void
@@ -76,14 +77,14 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
   // Generate mutation
   const generateMutation = useMutation({
     mutationFn: () =>
-      generateContent(token!, {
+      generateContent(token!, clean({
         content_type: contentType,
         instructions,
         program_id: selectedProgramId,
         event_id: selectedEventId,
         tone: tone || undefined,
         temperature,
-      }),
+      })),
     onSuccess: (data) => {
       setResult(data)
       if (data.success && data.generated_text) {
@@ -98,7 +99,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
   // Save mutation
   const saveMutation = useMutation({
     mutationFn: () =>
-      saveContent(token!, {
+      saveContent(token!, clean({
         content_type: contentType,
         generated_text: result?.generated_text ?? '',
         user_prompt: instructions,
@@ -108,7 +109,7 @@ export default function AIContentGenerator({ onContentGenerated }: AIContentGene
         program_id: selectedProgramId,
         event_id: selectedEventId,
         context_data: result?.context_data ?? undefined,
-      }),
+      })),
     onSuccess: () => {
       toast.success(t('components.marketing.aIContentGenerator.contentSavedToHistory'))
     },

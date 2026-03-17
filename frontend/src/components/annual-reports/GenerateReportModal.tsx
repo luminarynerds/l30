@@ -20,7 +20,7 @@ export default function GenerateReportModal({
   fiscalYears,
 }: GenerateReportModalProps): React.ReactElement {
   const { t } = useTranslation()
-  const [fiscalYear, setFiscalYear] = useState<number>(fiscalYears[0])
+  const [fiscalYear, setFiscalYear] = useState<number>(fiscalYears[0] ?? new Date().getFullYear())
   const [stateCode, setStateCode] = useState<string>(states[0]?.code || '')
   const [libraryName, setLibraryName] = useState<string>('Little Schitt Creek')
 

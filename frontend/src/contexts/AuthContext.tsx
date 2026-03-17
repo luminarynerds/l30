@@ -43,6 +43,8 @@ interface TwoFactorRequired {
 interface AuthContextType {
   user: User | null
   token: string | null
+  accessToken?: string | null
+  proxyUser?: User | null
   isLoading: boolean
   isAuthenticated: boolean
   sessionExpired: boolean
@@ -113,8 +115,8 @@ function logSessionEvent(
   const event: SessionEvent = {
     type,
     timestamp: new Date(),
-    userId,
-    metadata,
+    ...(userId !== undefined ? { userId } : {}),
+    ...(metadata !== undefined ? { metadata } : {}),
   }
 
   // Add to in-memory log
@@ -219,7 +221,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
 
     if (wasAbsoluteTimeout) {
       setSessionExpired(true)
-      logSessionEvent('session_absolute_timeout', currentUserId, {
+      logSessionEvent('session_absolute_timeout', currentUserId?.toString(), {
         reason: 'Maximum session duration exceeded',
       })
       toast.error('Your session has reached its maximum duration. Please sign in again.', {
@@ -228,7 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       })
     } else if (wasSessionTimeout) {
       setSessionExpired(true)
-      logSessionEvent('session_timeout', currentUserId, {
+      logSessionEvent('session_timeout', currentUserId?.toString(), {
         reason: 'Session expired due to inactivity',
       })
       toast.error('Your session has expired. Please sign in again.', {
@@ -265,7 +267,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       lastActivityRef.current = Date.now() // Reset activity on successful refresh
 
       if (isSessionRefresh) {
-        logSessionEvent('session_refresh', user?.id, {
+        logSessionEvent('session_refresh', user?.id?.toString(), {
           refreshedAt: new Date().toISOString(),
         })
       }
@@ -310,7 +312,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     // Session expires after 15 minutes, so show warning at 13 minutes
     const warningDelay = REFRESH_INTERVAL_MS + (REFRESH_INTERVAL_MS / 2) - TIMEOUT_WARNING_MS
     timeoutWarningTimerRef.current = window.setTimeout(() => {
-      logSessionEvent('session_warning_shown', user?.id)
+      logSessionEvent('session_warning_shown', user?.id?.toString())
       setShowTimeoutWarning(true)
       setTimeoutSeconds(120)
     }, warningDelay)
@@ -370,7 +372,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }, [user, resetWarningTimer])
 
   const handleExtendSession = useCallback(async () => {
-    logSessionEvent('session_extend', user?.id, {
+    logSessionEvent('session_extend', user?.id?.toString(), {
       extendedAt: new Date().toISOString(),
     })
     setShowTimeoutWarning(false)
@@ -444,7 +446,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     setSessionStartTime(startTime)
 
     // Log session start event
-    logSessionEvent('session_start', userData.id, {
+    logSessionEvent('session_start', userData.id.toString(), {
       loginMethod: isCardLogin ? 'card' : 'email',
       startedAt: startTime.toISOString(),
     })
@@ -463,7 +465,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     const startTime = new Date()
     setSessionStartTime(startTime)
 
-    logSessionEvent('session_start', userData.id, {
+    logSessionEvent('session_start', userData.id.toString(), {
       loginMethod: '2fa',
       startedAt: startTime.toISOString(),
     })
@@ -485,7 +487,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     const startTime = new Date()
     setSessionStartTime(startTime)
 
-    logSessionEvent('session_start', userData.id, {
+    logSessionEvent('session_start', userData.id.toString(), {
       loginMethod: 'magic_link',
       startedAt: startTime.toISOString(),
     })
@@ -504,7 +506,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
     const duration = getSessionDuration()
 
     // Log logout event before clearing
-    logSessionEvent('session_logout', currentUserId, {
+    logSessionEvent('session_logout', currentUserId?.toString(), {
       sessionDurationMs: duration,
       loggedOutAt: new Date().toISOString(),
     })
@@ -528,7 +530,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
   }
 
   const handleDismissWarning = useCallback(() => {
-    logSessionEvent('session_warning_dismissed', user?.id)
+    logSessionEvent('session_warning_dismissed', user?.id?.toString())
     setShowTimeoutWarning(false)
   }, [user?.id])
 

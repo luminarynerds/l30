@@ -10,6 +10,7 @@ import {
   DuplicateCheckResult
 } from '@/api/purchase-requests-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 const MATERIAL_TYPES: { value: RequestMaterialType; label: string }[] = [
   { value: 'book', label: 'Book' },
@@ -122,13 +123,13 @@ export default function PurchaseRequestPage(): React.ReactElement {
     if (!token || !form.title.trim()) return
     setIsSubmitting(true)
     try {
-      await submitPurchaseRequest({
+      await submitPurchaseRequest(clean({
         ...form,
         author: form.author || undefined,
         isbn: form.isbn || undefined,
         publisher: form.publisher || undefined,
         patron_notes: form.patron_notes || undefined,
-      }, token)
+      }), token)
       toast.success('Purchase request submitted! We\'ll review it soon.')
       setForm({ title: '', author: '', isbn: '', material_type: 'book', publisher: '', publication_year: undefined, patron_notes: '' })
       setDupCheck(null)

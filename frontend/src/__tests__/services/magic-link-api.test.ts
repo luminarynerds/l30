@@ -45,7 +45,7 @@ describe('Magic Link API', () => {
 
       await requestMagicLink('patron@library.test')
 
-      const call = vi.mocked(apiClient.fetchApi).mock.calls[0]
+      const call = vi.mocked(apiClient.fetchApi).mock.calls[0]!
       const body = call[1]?.body as { email: string }
       expect(body.email).toBe('patron@library.test')
     })

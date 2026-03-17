@@ -151,7 +151,7 @@ interface DashboardData {
 }
 
 // Color palette for journeys
-const JOURNEY_COLORS: Record<JourneyType, string> = {
+const _JOURNEY_COLORS: Record<JourneyType, string> = {
   search_to_hold: '#3b82f6',
   register: '#ef4444',
   renewal: '#10b981',
@@ -221,13 +221,13 @@ const FunnelChart: React.FC<{
         <div className="text-center">
           <div className="text-xs text-earth-600 dark:text-earth-300">Avg Time</div>
           <div className="font-semibold">
-            {(stages[stages.length - 1]?.avg_time_to_stage_ms / 1000).toFixed(1)}s
+            {((stages[stages.length - 1]?.avg_time_to_stage_ms ?? 0) / 1000).toFixed(1)}s
           </div>
         </div>
         <div className="text-center">
           <div className="text-xs text-earth-600 dark:text-earth-300">Median Time</div>
           <div className="font-semibold">
-            {(stages[stages.length - 1]?.median_time_to_stage_ms / 1000).toFixed(1)}s
+            {((stages[stages.length - 1]?.median_time_to_stage_ms ?? 0) / 1000).toFixed(1)}s
           </div>
         </div>
         <div className="text-center">
@@ -250,7 +250,7 @@ const DropOffAnalysis: React.FC<{
   journey_type: string
   dropoff_points: DropOffPoint[]
   abandonment_rate: number
-}> = ({ journey_type, dropoff_points, abandonment_rate }) => {
+}> = ({ journey_type: _journey_type, dropoff_points, abandonment_rate }) => {
   if (dropoff_points.length === 0) {
     return (
       <div className="p-8 text-center text-earth-600 dark:text-earth-300">
@@ -417,19 +417,19 @@ const SegmentMetricsView: React.FC<{
                 <div>
                   <div className="text-xs text-earth-600 dark:text-earth-300">Completion Rate</div>
                   <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
-                    {accessibilitySegments[0].completion_rate.toFixed(1)}%
+                    {accessibilitySegments[0]!.completion_rate.toFixed(1)}%
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-earth-600 dark:text-earth-300">Sessions</div>
                   <div className="text-2xl font-bold text-lsc-orange dark:text-lsc-orange-light">
-                    {accessibilitySegments[0].total_sessions}
+                    {accessibilitySegments[0]!.total_sessions}
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-earth-600 dark:text-earth-300">Error Rate</div>
                   <div className="text-2xl font-bold text-red-600">
-                    {accessibilitySegments[0].error_rate.toFixed(1)}%
+                    {accessibilitySegments[0]!.error_rate.toFixed(1)}%
                   </div>
                 </div>
               </div>
@@ -455,7 +455,7 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
       const response = await fetchApi<unknown>(`${API_BASE}/analytics/journeys?hours=${timePeriod}`, {
         method: 'GET',
       })
-      return response.data
+      return (response as Record<string, unknown>).data
     },
     staleTime: 1000 * 30, // 30 seconds
     refetchInterval: autoRefresh ? 1000 * 30 : false,

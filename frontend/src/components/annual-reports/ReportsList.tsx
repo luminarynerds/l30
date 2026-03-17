@@ -87,7 +87,7 @@ export default function ReportsList({
                     </div>
                   </td>
                   <td className="px-6 py-4 text-sm text-earth-700 dark:text-earth-200">
-                    {formatDate(report.created_at)}
+                    {formatDate(String(report.created_at ?? ''))}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">

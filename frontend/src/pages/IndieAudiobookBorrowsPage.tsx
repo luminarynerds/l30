@@ -20,10 +20,7 @@ import { Card } from '@/components/ui/card'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyStateCard } from '@/components/ui/EmptyState'
 import { useTranslation } from '@/i18n'
-
-interface BorrowWithPlayer extends AudiobookBorrow {
-  showPlayer: boolean
-}
+import { clean } from '@/lib/utils'
 
 interface BorrowCardProps {
   borrow: AudiobookBorrow
@@ -46,7 +43,6 @@ interface ReturnModalProps {
 }
 
 const getTimeUntilDue = (dueAt: string): { days: number; hours: number; isOverdue: boolean } => {
-  const { t } = useTranslation()
   const now = new Date()
   const due = new Date(dueAt)
   const diff = due.getTime() - now.getTime()
@@ -64,7 +60,9 @@ const BorrowCard: FC<BorrowCardProps> = ({
   onTogglePlayer,
   onReturn,
   timeUntilDue,
-}) => (
+}) => {
+  const { t } = useTranslation()
+  return (
   <Card className="overflow-hidden">
     <div
       className="p-6 cursor-pointer hover:bg-lsc-cream/50 dark:hover:bg-earth-800/50 transition-colors"
@@ -204,7 +202,8 @@ const BorrowCard: FC<BorrowCardProps> = ({
       </div>
     )}
   </Card>
-)
+  )
+}
 
 const ReturnModal: FC<ReturnModalProps> = ({
   borrowId,
@@ -217,6 +216,7 @@ const ReturnModal: FC<ReturnModalProps> = ({
   review,
   onReviewChange,
 }) => {
+  const { t } = useTranslation()
   if (!isOpen) return null
 
   return (
@@ -332,11 +332,11 @@ export function IndieAudiobookBorrowsPage() {
   }
 
   const handleReturnConfirm = (borrowId: number) => {
-    returnMutation.mutate({
+    returnMutation.mutate(clean({
       borrowId,
       rating: returnRating > 0 ? returnRating : undefined,
       review: returnReview || undefined,
-    })
+    }))
   }
 
   if (isLoading) {
