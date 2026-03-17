@@ -10,6 +10,7 @@ Comprehensive service for managing lost items including:
 - Track complete workflow history
 """
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -31,6 +32,9 @@ from ..models.lost_damaged import (
     LostDamagedSettings
 )
 from ..models.user import User
+from . import operations_audit_service as ops_audit
+
+logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
@@ -159,6 +163,7 @@ class LostItemWorkflowService:
         report_notes: Optional[str] = None,
         custom_replacement_cost: Optional[Decimal] = None,
         send_notification: bool = True,
+        commit: bool = True,
     ) -> LostItemWorkflowResult:
         """
         Mark an item as lost with full workflow processing.
@@ -309,9 +314,25 @@ class LostItemWorkflowService:
 
         await self.db.flush()
 
-        # Send notification
+        # Audit log for fine creation
+        if fine:
+            await ops_audit.log_fine_assessed(
+                db=self.db, patron=checkout.user, fine=fine, checkout=checkout
+            )
+
+        if commit:
+            try:
+                await self.db.commit()
+            except Exception:
+                await self.db.rollback()
+                logger.exception("Failed to mark item as lost")
+                raise
+        else:
+            await self.db.flush()
+
+        # Send notification only after successful commit
         notification_sent = False
-        if send_notification and checkout.user and checkout.user.email:
+        if commit and send_notification and checkout.user and checkout.user.email:
             if workflow_settings.notify_patron_on_lost:
                 notification_sent = await self._send_lost_item_notification(
                     patron=checkout.user,
@@ -321,21 +342,20 @@ class LostItemWorkflowService:
                     lost_type=lost_type,
                 )
 
-        await self.db.commit()
-
         # Re-fetch lost record with relationships to avoid MissingGreenlet
         # on lazy-load when serializing the response
-        refetch_result = await self.db.execute(
-            select(LostItemRecord)
-            .options(
-                selectinload(LostItemRecord.patron),
-                selectinload(LostItemRecord.catalog_item),
-                selectinload(LostItemRecord.item_copy),
-                selectinload(LostItemRecord.fine),
+        if commit:
+            refetch_result = await self.db.execute(
+                select(LostItemRecord)
+                .options(
+                    selectinload(LostItemRecord.patron),
+                    selectinload(LostItemRecord.catalog_item),
+                    selectinload(LostItemRecord.item_copy),
+                    selectinload(LostItemRecord.fine),
+                )
+                .where(LostItemRecord.id == lost_record.id)
             )
-            .where(LostItemRecord.id == lost_record.id)
-        )
-        lost_record = refetch_result.scalar_one_or_none() or lost_record
+            lost_record = refetch_result.scalar_one_or_none() or lost_record
 
         return LostItemWorkflowResult(
             success=True,
@@ -473,7 +493,14 @@ class LostItemWorkflowService:
             else:
                 lost_record.catalog_item.status = ItemStatus.available
 
-        # Send notification
+        try:
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
+            logger.exception("Failed to process found item")
+            raise
+
+        # Send notification only after successful commit
         notification_sent = False
         if send_notification and lost_record.patron and lost_record.patron.email:
             if workflow_settings.notify_patron_on_found:
@@ -482,8 +509,6 @@ class LostItemWorkflowService:
                     item=lost_record.catalog_item,
                     credit_amount=credit_amount,
                 )
-
-        await self.db.commit()
 
         return FoundItemResult(
             success=True,
@@ -530,7 +555,12 @@ class LostItemWorkflowService:
         if lost_record.item_copy:
             lost_record.item_copy.condition = ItemCondition.WITHDRAWN
 
-        await self.db.commit()
+        try:
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
+            logger.exception("Failed to write off lost item")
+            raise
 
         return LostItemWorkflowResult(
             success=True,
@@ -653,9 +683,37 @@ class LostItemWorkflowService:
                     lost_type=LostItemType.OVERDUE_CONVERSION,
                     reported_by=system_user,
                     report_notes=f"Auto-converted from overdue after {threshold_days} days",
-                    send_notification=True,
+                    send_notification=False,
+                    commit=False,
                 )
                 results.append(result)
+
+        # Single commit after processing all items to avoid releasing locks mid-iteration
+        if not dry_run and results:
+            try:
+                await self.db.commit()
+            except Exception:
+                await self.db.rollback()
+                logger.exception("Failed to auto-convert overdue items to lost")
+                raise
+
+            # Send notifications after successful commit
+            for checkout, wf_result in zip(overdue_checkouts, results):
+                if wf_result.success and checkout.user and checkout.user.email:
+                    wf_settings = await self.get_settings(
+                        checkout.item_copy.location if checkout.item_copy else None
+                    )
+                    if wf_settings.notify_patron_on_lost:
+                        cost = wf_result.replacement_cost
+                        if cost:
+                            days_overdue = max(0, (datetime.now(timezone.utc) - checkout.due_date).days) if checkout.due_date else 0
+                            await self._send_lost_item_notification(
+                                patron=checkout.user,
+                                item=checkout.item,
+                                cost_breakdown=cost,
+                                days_overdue=days_overdue,
+                                lost_type=LostItemType.OVERDUE_CONVERSION,
+                            )
 
         return results
 

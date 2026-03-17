@@ -204,13 +204,7 @@ async def make_partial_payment(
     fine.notes = (fine.notes or "") + payment_note
 
     try:
-        # Commit payment record and fine update
-        await db.commit()
-        await db.refresh(fine)
-        await db.refresh(payment_record)
-        _track_payment("partial_payment", payment_data.amount, staff_user.id)
-
-        # Create audit log entry (after successful commit)
+        # Create audit log entry before commit so it's in the same transaction
         audit_details = {
             "fine_id": fine.id,
             "fine_type": fine.fine_type.value,
@@ -238,6 +232,12 @@ async def make_partial_payment(
             details=audit_details,
             request=request,
         )
+
+        # Commit payment record, audit log, and fine update together
+        await db.commit()
+        await db.refresh(fine)
+        await db.refresh(payment_record)
+        _track_payment("partial_payment", payment_data.amount, staff_user.id)
 
         log_msg = (
             f"Partial payment recorded on fine {fine_id}: "

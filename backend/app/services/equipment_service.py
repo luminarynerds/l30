@@ -407,7 +407,7 @@ async def checkout_equipment(
         select(EquipmentCheckout).where(
             EquipmentCheckout.equipment_id == equipment_id,
             EquipmentCheckout.status == "active",
-        )
+        ).with_for_update()
     )
     if existing.scalar_one_or_none():
         raise HTTPException(
@@ -416,13 +416,14 @@ async def checkout_equipment(
         )
 
     # Check patron's equipment checkout limit (default 3)
-    active_count_result = await db.execute(
-        select(func.count()).select_from(EquipmentCheckout).where(
+    # Lock patron's active checkout rows to prevent concurrent limit bypass
+    locked_checkouts = await db.execute(
+        select(EquipmentCheckout).where(
             EquipmentCheckout.user_id == patron_id,
             EquipmentCheckout.status.in_(["active", "overdue"]),
-        )
+        ).with_for_update()
     )
-    active_count = active_count_result.scalar() or 0
+    active_count = len(locked_checkouts.scalars().all())
     max_equipment_checkouts = 3  # Could be made configurable
 
     if active_count >= max_equipment_checkouts:
@@ -465,7 +466,12 @@ async def checkout_equipment(
     if reservation:
         reservation.status = ReservationStatus.CHECKED_OUT
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        logger.exception("Failed to checkout equipment")
+        raise
     await db.refresh(checkout)
     return checkout
 
@@ -592,7 +598,12 @@ async def return_equipment(
     # Resolve any overdue alerts
     await _resolve_overdue_alerts(db, checkout_id)
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        logger.exception("Failed to return equipment")
+        raise
     await db.refresh(checkout)
     return checkout
 
@@ -695,7 +706,12 @@ async def renew_equipment_checkout(
     if notes:
         checkout.checkout_notes = (checkout.checkout_notes or "") + f"\nRenewal: {notes}"
 
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        logger.exception("Failed to renew equipment checkout")
+        raise
     await db.refresh(checkout)
     return checkout
 

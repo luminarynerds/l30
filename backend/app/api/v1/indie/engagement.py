@@ -5,7 +5,7 @@ Handles patron following of indie authors, reviews, ratings, and analytics.
 """
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, desc
+from sqlalchemy import select, func, desc, update
 from typing import List, Optional
 from datetime import datetime
 from ....core.database import get_db
@@ -132,8 +132,12 @@ async def follow_author(
     )
     db.add(follow)
 
-    # Update author follower count
-    author.total_followers = (author.total_followers or 0) + 1
+    # Update author follower count (atomic SQL increment)
+    await db.execute(
+        update(IndieAuthor)
+        .where(IndieAuthor.id == author_id)
+        .values(total_followers=func.coalesce(IndieAuthor.total_followers, 0) + 1)
+    )
 
     await db.commit()
 
@@ -160,13 +164,12 @@ async def unfollow_author(
     if not follow:
         raise HTTPException(status_code=404, detail="Not following this author")
 
-    # Update author follower count
-    author_result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.id == author_id)
+    # Update author follower count (atomic SQL decrement, floor at 0)
+    await db.execute(
+        update(IndieAuthor)
+        .where(IndieAuthor.id == author_id)
+        .values(total_followers=func.greatest(func.coalesce(IndieAuthor.total_followers, 0) - 1, 0))
     )
-    author = author_result.scalars().first()
-    if author:
-        author.total_followers = max(0, (author.total_followers or 1) - 1)
 
     await db.delete(follow)
     await db.commit()

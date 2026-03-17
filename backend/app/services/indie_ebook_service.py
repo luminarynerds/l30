@@ -978,6 +978,14 @@ class IndieLendingService:
         """
         Borrow an ebook if available.
         """
+        # Re-fetch ebook with row lock to prevent concurrent over-borrowing
+        locked_result = await db.execute(
+            select(IndieEbook).where(IndieEbook.id == ebook.id).with_for_update()
+        )
+        ebook = locked_result.scalar_one_or_none()
+        if not ebook:
+            raise ValueError("Ebook not found")
+
         if not ebook.is_available:
             raise ValueError("This ebook is not available for borrowing")
 
@@ -1032,15 +1040,14 @@ class IndieLendingService:
         if author:
             author.total_borrows += 1
 
-        db.add(borrow)
-        await db.commit()
-        await db.refresh(borrow)
-
-        # Increment subscription counter if card exists
+        # Increment subscription counter if card exists (same transaction)
         if card:
             card.borrows_this_month += 1
             card.total_borrows += 1
-            await db.commit()
+
+        db.add(borrow)
+        await db.commit()
+        await db.refresh(borrow)
 
         await self._invalidate_indie_caches(ebook.id)
 
