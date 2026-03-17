@@ -84,7 +84,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     queryKey: ['teacher-dashboard', defaultSchoolId],
     queryFn: async () => {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || '${API_BASE}'}/school-partnerships/teacher-dashboard/${defaultSchoolId}`,
+        `${import.meta.env.VITE_API_URL || '/api/v1'}/school-partnerships/teacher-dashboard/${defaultSchoolId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -106,7 +106,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     queryKey: ['school-programs', defaultSchoolId],
     queryFn: async () => {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || '${API_BASE}'}/school-partnerships/schools/${defaultSchoolId}/programs`,
+        `${import.meta.env.VITE_API_URL || '/api/v1'}/school-partnerships/schools/${defaultSchoolId}/programs`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -127,7 +127,7 @@ export default function TeacherReadingDashboardPage(): React.ReactElement {
     queryKey: ['school-badges', defaultSchoolId],
     queryFn: async () => {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL || '${API_BASE}'}/school-partnerships/schools/${defaultSchoolId}/badges`,
+        `${import.meta.env.VITE_API_URL || '/api/v1'}/school-partnerships/schools/${defaultSchoolId}/badges`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
