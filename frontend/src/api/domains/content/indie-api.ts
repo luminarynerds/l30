@@ -117,7 +117,7 @@ export interface PreorderPublic {
   genre: string | null
   release_date: string | null
   hold_count: number
-  content_rating: string
+  content_rating: ContentRating
   is_preorder: boolean
 }
 
