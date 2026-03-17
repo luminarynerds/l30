@@ -695,6 +695,30 @@ export async function verifyAuthor(authorId: number, data: {
   }
 }
 
+// ==================== Ebook Metadata Admin API ====================
+
+export async function updateEbookMetadata(
+  ebookId: number,
+  data: { genre?: string; subjects?: string[] }
+): Promise<{ ebook_id: number; genre: string; subjects: string[] }> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<{ ebook_id: number; genre: string; subjects: string[] }>(
+      `/indie/admin/content/${ebookId}/metadata`,
+      {
+        method: 'PATCH',
+        ...(token ? { token } : {}),
+        body: data,
+      }
+    )
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to update ebook metadata')
+    }
+    throw error
+  }
+}
+
 // ==================== MARC Cataloging API ====================
 
 export interface MARCNoteField {
