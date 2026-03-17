@@ -251,6 +251,8 @@ def register_catalog_extended_routers(app: FastAPI) -> None:
     app.include_router(series_management.router, prefix="/api/v1")
     app.include_router(unified_search.router, prefix="/api/v1")
     app.include_router(z3950_cataloging.router, prefix="/api/v1")
+    federated_search = _lazy_import('app.api.v1.federated_search')
+    app.include_router(federated_search.router, prefix="/api/v1")
     try:
         semantic_search = _lazy_import('app.api.v1.semantic_search')
         app.include_router(semantic_search.router, prefix="/api/v1")
