@@ -65,11 +65,7 @@ function ApplicationForm({ mode, onSuccess }: {
             manuscript_title: title.trim() || undefined,
             manuscript: file || undefined,
           })),
-    onSuccess: async () => {
-      // Invalidate and immediately refetch to show new status
-      await new Promise(resolve => setTimeout(resolve, 100))
-      onSuccess()
-    },
+    onSuccess,
     onError: (err: Error) => setError(err.message),
   })
 
@@ -489,9 +485,9 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
       {/* Application Form */}
       <ApplicationForm
         mode="initial"
-        onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: ['indie', 'my-application'], refetchType: 'active' })
-          queryClient.invalidateQueries({ queryKey: ['author-profile'], refetchType: 'active' })
+        onSuccess={async () => {
+          await queryClient.refetchQueries({ queryKey: ['indie', 'my-application'] })
+          await queryClient.refetchQueries({ queryKey: ['author-profile'] })
         }}
       />
 
