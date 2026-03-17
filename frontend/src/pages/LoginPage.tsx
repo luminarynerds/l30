@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
-import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle, Shield, BookOpen, Fingerprint } from 'lucide-react'
+import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle, Shield, BookOpen } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { browseIndieCatalog } from '@/api/indie-api'
 import { useAuth } from '../contexts/AuthContext'
@@ -454,13 +454,6 @@ function IndieShowcase(): React.ReactElement | null {
             )}
           </div>
         ))}
-      </div>
-
-      <div className="flex items-center justify-center gap-2 px-4 py-3 bg-earth-50 dark:bg-earth-800/50 rounded-xl">
-        <Fingerprint className="w-4 h-4 text-lsc-orange flex-shrink-0" aria-hidden="true" />
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
-          Protected by <strong className="font-semibold text-lsc-dark/80 dark:text-lsc-cream/80">Social DRM</strong> — invisible forensic watermarks trace every download to protect authors while keeping your reading experience friction-free.
-        </p>
       </div>
 
       <div className="text-center mt-3">
