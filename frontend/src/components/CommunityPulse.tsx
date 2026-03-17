@@ -83,14 +83,14 @@ function isLibraryOpen(): boolean {
   const now = new Date()
   const day = now.getDay()
   const hour = now.getHours()
-  if (day === 0) return hour >= 13 && hour < 17
+  if (day === 0) return hour >= 9 && hour < 20
   if (day === 5 || day === 6) return hour >= 10 && hour < 18
   return hour >= 9 && hour < 20
 }
 
 function getTodayHours(): string {
   const day = new Date().getDay()
-  if (day === 0) return '1:00 PM \u2013 5:00 PM'
+  if (day === 0) return '9:00 AM \u2013 8:00 PM'
   if (day === 5 || day === 6) return '10:00 AM \u2013 6:00 PM'
   return '9:00 AM \u2013 8:00 PM'
 }

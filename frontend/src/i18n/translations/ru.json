@@ -1474,7 +1474,7 @@
     "phoneHours": "Mon-Thu: 9 AM - 8 PM",
     "phoneHoursFriSat": "Fri-Sat: 10 AM - 6 PM",
     "phoneHoursMonThu": "Mon-Thu: 9 AM - 8 PM",
-    "phoneHoursSun": "Sun: 1 PM - 5 PM",
+    "phoneHoursSun": "Sun: 9 AM - 8 PM",
     "selectSubject": "Select a subject...",
     "sendMessage": "Send Us a Message",
     "sendMessageBtn": "Send Message",
@@ -1510,7 +1510,7 @@
     "systemStatusText2": "shows if services are up or down in real-time. No login needed.",
     "timeFriSat": "10:00 AM - 6:00 PM",
     "timeMonThur": "9:00 AM - 8:00 PM",
-    "timeSunday": "1:00 PM - 5:00 PM",
+    "timeSunday": "9:00 AM - 8:00 PM",
     "viewAllFaqs": "View All FAQs",
     "viewSystemStatus": "View System Status",
     "yourEmail": "your.email@example.com",
@@ -1998,7 +1998,7 @@
     "termsOfService": "Условия использования",
     "timesFriSat": "10 AM – 6 PM",
     "timesMonThu": "9 AM – 8 PM",
-    "timesSunday": "1 PM – 5 PM"
+    "timesSunday": "9 AM – 8 PM"
   },
   "forms": {
     "changesSaved": "Changes saved successfully",
@@ -2127,7 +2127,7 @@
       "sunday": "Воскресенье",
       "timeFriSat": "10 AM - 6 PM",
       "timeMonThur": "9 AM - 8 PM",
-      "timeSunday": "1 PM - 5 PM",
+      "timeSunday": "9 AM - 8 PM",
       "title": "Часы работы"
     },
     "intents": {

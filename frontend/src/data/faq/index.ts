@@ -25,6 +25,7 @@ import { systemStatusCategory } from './system-status'
 import { youthResourcesCategory } from './youth-resources'
 import { intellectualFreedomCategory } from './intellectual-freedom'
 import { cannabisEducationCategory } from './cannabis-education'
+import { ebookProtectionCategory } from './ebook-protection'
 
 // Re-export individual categories for granular imports
 export {
@@ -44,6 +45,7 @@ export {
   youthResourcesCategory,
   intellectualFreedomCategory,
   cannabisEducationCategory,
+  ebookProtectionCategory,
 }
 
 // Combined array for backwards compatibility (preserves original order)
@@ -66,4 +68,5 @@ export const faqCategories: FAQCategory[] = [
   youthResourcesCategory,
   intellectualFreedomCategory,
   cannabisEducationCategory,
+  ebookProtectionCategory,
 ]

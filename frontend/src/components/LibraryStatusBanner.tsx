@@ -17,7 +17,7 @@ interface LibraryStatusBannerProps {
 
 // Library hours configuration
 const LIBRARY_HOURS: Record<number, { open: number; close: number } | null> = {
-  0: { open: 13, close: 17 },  // Sunday: 1 PM - 5 PM
+  0: { open: 9, close: 20 },   // Sunday: 9 AM - 8 PM
   1: { open: 9, close: 20 },   // Monday: 9 AM - 8 PM
   2: { open: 9, close: 20 },   // Tuesday: 9 AM - 8 PM
   3: { open: 9, close: 20 },   // Wednesday: 9 AM - 8 PM

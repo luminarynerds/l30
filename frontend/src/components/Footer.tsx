@@ -17,7 +17,7 @@ import { useTranslation } from '../i18n/I18nContext'
 
 // Library hours configuration
 const LIBRARY_HOURS = {
-  0: { open: 13, close: 17 },
+  0: { open: 9, close: 20 },
   1: { open: 9, close: 20 },
   2: { open: 9, close: 20 },
   3: { open: 9, close: 20 },
