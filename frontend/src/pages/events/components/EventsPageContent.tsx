@@ -170,6 +170,21 @@ export default function EventsPage(): React.ReactElement {
     return data.data.find(e => e.is_featured) ?? null
   }, [data, showPastEvents, viewMode])
 
+  // Collect IDs of events shown in the "For You" carousel so they can be excluded from the main list
+  const recommendedEventIds = useMemo(() => {
+    if (showPastEvents || !data) return new Set<number>()
+    const { categories = [], audiences = [] } = personalization.preferences
+    if (categories.length === 0 && audiences.length === 0) return new Set<number>()
+    const now = new Date()
+    return new Set(
+      data.data
+        .filter(e => personalization.matchesPreferences(e.category, e.audience))
+        .filter(e => new Date(e.start_time) > now)
+        .slice(0, 6)
+        .map(e => e.id)
+    )
+  }, [data, showPastEvents, personalization])
+
   return (
     <div className="space-y-6 events-page-container">
       {/* Utility controls */}
@@ -351,7 +366,7 @@ export default function EventsPage(): React.ReactElement {
                   // Filter out events already shown in featured for non-past view
                   const nonFeaturedStandalone = showPastEvents
                     ? standalone
-                    : standalone.filter((e) => !e.is_featured)
+                    : standalone.filter((e) => !e.is_featured && !recommendedEventIds.has(e.id))
 
                   return (
                     <>
