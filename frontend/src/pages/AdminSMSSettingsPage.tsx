@@ -15,7 +15,6 @@ import {
   TestTube2,
   BarChart3,
   Phone,
-  Clock,
   Send,
   Bell,
 } from "lucide-react"

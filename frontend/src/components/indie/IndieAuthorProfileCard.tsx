@@ -74,7 +74,7 @@ export const IndieAuthorProfileCard: React.FC<IndieAuthorProfileCardProps> = ({
         onFollowChange?.(true);
       }
     } catch (err: unknown) {
-      const _errorMessage = err instanceof Error ? err.message : 'Failed to update follow status';
+      // Error handling: log and capture
       if (import.meta.env.DEV) {
         Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
       }

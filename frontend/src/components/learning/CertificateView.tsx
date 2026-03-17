@@ -9,6 +9,7 @@ interface CertificateResponse {
   certificate_number: string;
   issued_at: string;
   course_title: string;
+  course_id: number;
 }
 import { Download, Share2, Eye, Copy, CheckCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';

@@ -209,7 +209,7 @@ function getAvatarStyles(agent: LibraryAgent): { bg: string; text: string } {
   }
   // Extract base color name from e.g. "bg-earth-500" -> "blue"
   const raw = agent.avatar_color?.replace(/^bg-/, '').replace(/-\d+$/, '') || 'orange'
-  return colorMap[raw] || colorMap['orange']
+  return colorMap[raw] ?? colorMap['orange']!
 }
 
 // ==================== Avatar ====================
@@ -471,8 +471,8 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
         role: 'agent',
         content: response.response,
         timestamp: new Date(),
-        conversationId: (response as unknown as Record<string, unknown>).conversation_id as number | undefined,
-        suggestedFollowups: response.suggested_followups || undefined,
+        ...((response as unknown as Record<string, unknown>).conversation_id != null ? { conversationId: (response as unknown as Record<string, unknown>).conversation_id as number } : {}),
+        ...(response.suggested_followups ? { suggestedFollowups: response.suggested_followups } : {}),
       }])
     } catch {
       setError('Unable to get a response right now. Please try again.')
@@ -757,7 +757,6 @@ function KnowledgeBaseSection() {
 // ==================== Main Page ====================
 
 export default function LibraryAgentsPage(): React.ReactElement {
-  const { t } = useTranslation()
   const { token } = useAuth()
   const [agents, setAgents] = useState<LibraryAgent[]>([])
   const [isLoading, setIsLoading] = useState(true)

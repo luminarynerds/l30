@@ -36,13 +36,6 @@ const TIER_COLORS: { [key: string]: string } = {
   PLATINUM: 'bg-purple-100 dark:bg-purple-900/30 border-purple-300 dark:border-purple-700 text-purple-900 dark:text-purple-200',
 }
 
-const _TIER_DESCRIPTIONS: { [key: string]: string } = {
-  BRONZE: 'Basic partnership with standard library services',
-  SILVER: 'Enhanced services with dedicated programs',
-  GOLD: 'Premium services with librarian consultations',
-  PLATINUM: 'VIP services with dedicated staff liaison',
-}
-
 export default function PartnershipTierManagementPage() {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(true)

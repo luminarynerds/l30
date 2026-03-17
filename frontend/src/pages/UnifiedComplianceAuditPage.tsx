@@ -20,7 +20,6 @@ import {
   CheckCircle2,
   ChevronRight,
   ClipboardCheck,
-  Clock,
   Eye,
   FileBarChart,
   FileText,
@@ -31,7 +30,6 @@ import {
   Shield,
   ShieldAlert,
   Users,
-  XCircle,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';

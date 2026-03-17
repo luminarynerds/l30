@@ -263,13 +263,33 @@ export default function FastBookDropProcessPage(): React.ReactElement {
 
     setIsProcessing(true)
     try {
-      const result: FastProcessingResponse = await fastProcessingScan(
+      const scanResult = await fastProcessingScan(
         token,
         activeSession.id,
         barcode.trim(),
         false,
         undefined
       )
+      const checkInResult = scanResult.result
+      const result: FastProcessingResponse = {
+        check_in_result_id: checkInResult?.id ?? 0,
+        barcode: checkInResult?.barcode ?? barcode.trim(),
+        status: checkInResult?.status ?? 'unknown',
+        sort_destination: checkInResult?.sort_destination ?? null,
+        sort_color: (checkInResult as Record<string, unknown>)?.sort_color as string ?? 'gray',
+        sort_sound: (checkInResult as Record<string, unknown>)?.sort_sound as string ?? 'default',
+        hold_patron_name: checkInResult?.hold_patron_name ?? null,
+        destination_branch: checkInResult?.destination_branch ?? null,
+        requires_damage_check: scanResult.requires_damage_check ?? false,
+        exception_message: (checkInResult as Record<string, unknown>)?.exception_message as string | null ?? null,
+        destination_summary: {
+          total: scanResult.destination_summary?.total_items ?? 0,
+          shelve: scanResult.destination_summary?.destinations?.['shelve'] ?? 0,
+          holds: scanResult.destination_summary?.holds_count ?? 0,
+          transit: scanResult.destination_summary?.transit_count ?? 0,
+          exceptions: scanResult.destination_summary?.destinations?.['exceptions'] ?? 0,
+        },
+      }
 
       setLastResult(result)
       playSound(result.sort_sound)

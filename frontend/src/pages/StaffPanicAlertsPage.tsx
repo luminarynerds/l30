@@ -1,6 +1,5 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { usePanicAlert } from '../contexts/PanicAlertContext'
 import {
@@ -10,7 +9,6 @@ import {
   Clock,
   Loader2,
   RefreshCw,
-  User,
   MapPin,
   AlertTriangle,
 } from 'lucide-react'
@@ -20,7 +18,6 @@ import { useTranslation } from '@/i18n'
 
 export default function StaffPanicAlertsPage(): React.ReactElement {
   const { t } = useTranslation()
-  const _navigate = useNavigate()
   const { user } = useAuth()
   const { activeAlerts, activeAlertsLoading, loadActiveAlerts } = usePanicAlert()
 

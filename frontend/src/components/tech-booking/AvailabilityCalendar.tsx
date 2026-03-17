@@ -42,7 +42,6 @@ export function AvailabilityCalendar({
   // Mock availability data - in real app, this would come from API
   const getTimeSlots = (date: Date): TimeSlot[] => {
     const dayOfWeek = date.getDay()
-    const _hour = date.getHours()
 
     // Mock slots - show some availability
     return [

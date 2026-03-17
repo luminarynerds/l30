@@ -4,8 +4,8 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Loader2, DollarSign, BarChart3, Clock, Search, AlertTriangle,
-  CheckCircle, XCircle, CreditCard, Ban, FileText, _ChevronDown,
-  _ChevronRight, Filter, Receipt, Calendar, TrendingUp, Users
+  CheckCircle, XCircle, CreditCard, Ban, FileText,
+  Filter, Calendar, TrendingUp
 } from "lucide-react"
 import toast from "react-hot-toast"
 import type {
@@ -63,7 +63,6 @@ const PAYMENT_METHOD_LABELS: Record<string, string> = {
 }
 
 function fineTypeIcon(type: FineType) {
-  const { t } = useTranslation()
   switch (type) {
     case "overdue": return <Clock className="h-4 w-4" />
     case "lost_item": return <Search className="h-4 w-4" />
@@ -449,9 +448,9 @@ function WaiveModal({ fine, token, onClose, onSuccess }: {
 // ============ Payment Plans Tab ============
 
 function PaymentPlansTab({ token }: { token: string }) {
-  const [_plans, setPlans] = useState<PaymentPlan[]>([])
+  const [_plans, _setPlans] = useState<PaymentPlan[]>([])
   const [_loading, setLoading] = useState(true)
-  const [_expandedPlan, setExpandedPlan] = useState<number | null>(null)
+  const [_expandedPlan, _setExpandedPlan] = useState<number | null>(null)
 
   useEffect(() => {
     // Payment plans are per-patron, so we load from fines list and extract unique patrons

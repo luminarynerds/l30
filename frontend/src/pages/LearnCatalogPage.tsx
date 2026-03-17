@@ -315,7 +315,7 @@ export default function LearnCatalogPage() {
               };
               return (
                 <Link key={course.id} to={`/learn/course/${course.id}`} className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-1 transition-all overflow-hidden group">
-                    <div className="relative"><CourseThumbnail title={course.title} thumbnailUrl={course.thumbnail_url} className="w-full" />
+                    <div className="relative"><CourseThumbnail title={course.title} {...(course.thumbnail_url ? { thumbnailUrl: course.thumbnail_url } : {})} className="w-full" />
                     <div className={`absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${badge.color}`}><BadgeIcon aria-hidden="true" className="w-3 h-3" />{badge.label}</div>
                     {course.difficulty && (
                       <div className={`absolute bottom-3 left-3 px-2 py-1 rounded-full text-xs font-medium capitalize ${difficultyColors[course.difficulty]}`}>

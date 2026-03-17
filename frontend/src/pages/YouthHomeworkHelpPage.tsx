@@ -125,7 +125,7 @@ export default function YouthHomeworkHelpPage(): React.ReactElement {
     queryKey: ['external-resources', sortBy, topicFilter],
     queryFn: async () => {
       const params = new URLSearchParams()
-      if (sortBy && sortBy !== '') {
+      if (sortBy) {
         params.append('difficulty', sortBy)
       }
       if (topicFilter) {

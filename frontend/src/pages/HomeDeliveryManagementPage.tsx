@@ -16,7 +16,6 @@ import {
   createRoute,
   updateDeliveryStatus,
   updateEnrollment,
-  updateReadingPreferences,
   getReadingPreferences,
   HomeDeliveryApplication,
   HomeDeliveryEnrollment,
@@ -36,14 +35,9 @@ import {
   MapPin,
   BarChart3,
   Clock,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
   Loader2,
   Plus,
   Search,
-  Filter,
-  ChevronRight,
   Package,
   Star,
   Calendar,
@@ -61,8 +55,7 @@ type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'delive
 
 export default function HomeDeliveryManagementPage() {
   const { t } = useTranslation()
-  const { user } = useAuth();
-  const _navigate = useNavigate();
+  const { user: _user } = useAuth();
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [loading, setLoading] = useState(true);
 

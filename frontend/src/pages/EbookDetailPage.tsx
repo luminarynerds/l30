@@ -26,7 +26,6 @@ import {
   getMetisLibEbook,
   borrowMetisLibEbook,
   placeMetisLibHold,
-  type _MetisLibEbook,
 } from '@/api/domains/catalog/metislib-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'

@@ -3,8 +3,8 @@
  * Review queue for submitted audiobooks with audio playback and approval workflow
  */
 
-import React, { useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useQuery, useMutation } from '@tanstack/react-query'
 import { API_BASE } from '@/api/types';
 import {
   Loader2,
@@ -17,7 +17,6 @@ import {
   Clock,
   User,
   FileAudio,
-  Star,
   Volume2,
   Headphones,
 } from 'lucide-react'
@@ -29,7 +28,6 @@ import { useTranslation } from '@/i18n'
 
 // Placeholder API function - would be implemented in production
 async function getAudiobooksForReview() {
-  const { t } = useTranslation()
   const response = await fetch(`${API_BASE}/staff/audiobooks/review-queue?status=submitted&limit=20`)
   if (!response.ok) throw new Error('Failed to fetch review queue')
   return response.json()

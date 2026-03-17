@@ -8,12 +8,10 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
-  User,
   Mail,
   Phone,
   Badge as BadgeIcon,
   CheckCircle,
-  XCircle,
   Star,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -41,7 +39,7 @@ export function VolunteerTutorApprovalCards({
   onApprovalChange,
 }: VolunteerTutorApprovalCardsProps) {
   const { t } = useTranslation()
-  const [_selectedTutors, setSelectedTutors] = useState<number[]>([])
+  const [_selectedTutors, _setSelectedTutors] = useState<number[]>([])
   const [expandedTutor, setExpandedTutor] = useState<number | null>(null)
 
   const approveMutation = useMutation({
@@ -56,17 +54,6 @@ export function VolunteerTutorApprovalCards({
     },
   })
 
-  const _updateMutation = useMutation({
-    mutationFn: (data: { tutorId: number; updates: any }) =>
-      techBookingAPI.updateVolunteerTutor(data.tutorId, data.updates),
-    onSuccess: () => {
-      toast.success('Tutor updated')
-      onApprovalChange()
-    },
-    onError: (error: any) => {
-      toast.error(error?.message || 'Failed to update tutor')
-    },
-  })
 
   const pendingTutors = tutors.filter((t) => t.approval_status === 'pending')
   const approvedTutors = tutors.filter((t) => t.approval_status === 'approved')

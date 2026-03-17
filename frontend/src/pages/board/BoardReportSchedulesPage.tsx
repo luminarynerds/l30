@@ -31,16 +31,6 @@ const frequencyLabels = {
   annually: "Annually",
 };
 
-const _dayNames = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
-
 export default function BoardReportSchedulesPage() {
   const { t } = useTranslation()
   const [schedules, setSchedules] = useState<ReportSchedule[]>([]);
@@ -263,6 +253,15 @@ export default function BoardReportSchedulesPage() {
           }}
         />
       )}
+
+      <DestructiveActionDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Schedule"
+        message="Are you sure you want to delete this schedule? This action cannot be undone."
+        isLoading={deleting !== null}
+        onConfirm={confirmDeleteSchedule}
+        onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
+      />
     </div>
   );
 }
@@ -282,21 +281,11 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
     frequency: "monthly",
     day_of_month: 1,
     time_of_day: "09:00",
-    recipient_emails: [],
+    recipient_emails: [] as string[],
     report_format: "both",
     include_comparison: true,
   });
   const [emailInput, setEmailInput] = useState("");
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleting, setDeleting] = useState<number | null>(null);
-  const [pendingDeleteId, setPendingDeleteId] = useState<number | null>(null);
-  const confirmDeleteSchedule = async () => {
-    if (pendingDeleteId === null) return;
-    setDeleting(pendingDeleteId);
-    setPendingDeleteId(null);
-    setShowDeleteConfirm(false);
-    setDeleting(null);
-  };
 
   useEffect(() => {
     if (scheduleId) {
@@ -354,7 +343,6 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
   };
 
   return (
-    <>
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-y-auto">
       <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full my-8">
         <div className="p-6">
@@ -521,15 +509,5 @@ function ScheduleFormModal({ scheduleId, onClose, onSuccess }: ScheduleFormModal
         </div>
       </div>
     </div>
-
-      <DestructiveActionDialog
-        isOpen={showDeleteConfirm}
-        title="Delete Schedule"
-        message="Are you sure you want to delete this schedule? This action cannot be undone."
-        isLoading={deleting !== null}
-        onConfirm={confirmDeleteSchedule}
-        onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
-      />
-    </>
   );
 }

@@ -10,8 +10,8 @@ export interface StatsDateRange {
 export function useBookDropStats() {
   const [statisticsSummary, setStatisticsSummary] = useState<StatisticsSummary | null>(null)
   const [statsDateRange, setStatsDateRange] = useState<StatsDateRange>({
-    start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
-    end: new Date().toISOString().split("T")[0],
+    start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0] ?? '',
+    end: new Date().toISOString().split("T")[0] ?? '',
   })
   const [isLoading, setIsLoading] = useState(false)
 

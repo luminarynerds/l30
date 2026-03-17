@@ -334,7 +334,7 @@ export default function PrintableBarcode({
   className = '',
   'aria-label': ariaLabel,
 }: PrintableBarcodeProps): React.ReactElement {
-  const { _binary, bars, textValue } = useMemo(() => {
+  const { binary: _binary, bars, textValue } = useMemo(() => {
     let binaryData: string
     let displayValue = value
 

@@ -138,29 +138,6 @@ export default function FamilyReadingChallengesPage() {
     }
   }
 
-  const handleUpdateProgress = async (regId: string, minutes: number, books: number) => {
-    try {
-      const response = await fetch(
-        `${API_BASE}/school-partnerships/family-challenges/registrations/${regId}/update`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ minutesRead: minutes, booksRead: books }),
-        }
-      )
-
-      if (response.ok) {
-        toast.success('Progress updated!')
-        fetchRegistrations()
-      }
-    } catch (error) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(t('familyReadingChallenges.failedToUpdateProgress'))
-    }
-  }
-
-  const themes = [...new Set(challenges.map((c) => c.theme))]
-
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">

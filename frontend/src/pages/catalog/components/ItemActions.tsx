@@ -72,9 +72,9 @@ export function ItemActions({
         resourceType="book"
         resourceId={item.id}
         title={item.title}
-        description={item.description || undefined}
-        author={item.author || undefined}
-        imageUrl={item.cover_url || undefined}
+        {...(item.description ? { description: item.description } : {})}
+        {...(item.author ? { author: item.author } : {})}
+        {...(item.cover_url ? { imageUrl: item.cover_url } : {})}
         variant="default"
         showCount={true}
         platforms={['copy_link', 'bluesky', 'mastodon', 'email']}
@@ -122,7 +122,6 @@ export function ItemActions({
       {user && token && (
         <div className="relative" ref={dropdownRef}>
           <Button variant="secondary"
-            ref={addToListButtonRef}
             onClick={() => setShowListDropdown(!showListDropdown)}
             aria-expanded={showListDropdown}
             aria-haspopup="menu"

@@ -12,19 +12,15 @@ import toast from "react-hot-toast"
 import {
   Banknote,
   Plus,
-  Minus,
   CheckCircle,
   AlertTriangle,
   FileText,
   Download,
   X,
   DollarSign,
-  Clock,
   ArrowUpCircle,
   ArrowDownCircle,
   RotateCcw,
-  ChevronDown,
-  ChevronUp,
   History,
   Calculator,
 } from "lucide-react"
@@ -40,9 +36,6 @@ import {
   getSessionHistory,
   getReconciliationReport,
   getDepositSlip,
-  type _CashDrawer,
-  type _CashDrawerSession,
-  type _CashTransaction,
   type TransactionCategory,
   type TransactionDirection,
 } from "@/api/domains/staff/cash-drawer-api"
@@ -84,7 +77,6 @@ function DenominationGrid({
   values: Record<string, number>
   onChange: (vals: Record<string, number>) => void
 }) {
-  const { t } = useTranslation()
   const total = useMemo(
     () =>
       DENOMINATION_CONFIG.reduce(

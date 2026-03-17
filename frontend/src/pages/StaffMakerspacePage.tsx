@@ -5,18 +5,18 @@ import { useAuth } from "../contexts/AuthContext"
 import { EntityStatus, WorkflowStatus } from "@/constants/statuses"
 import { StaffLayout } from '../components/staff/StaffLayout'
 import {
-  Cpu, Loader2, _Search, Plus, Clock, Calendar, Users,
-  AlertTriangle, _Wrench, Package, BarChart3, FileCheck,
+  Cpu, Loader2, Plus, Clock, Calendar, Users,
+  AlertTriangle, Package, BarChart3, FileCheck,
   Play, CheckCircle, XCircle, Pause, Truck, DollarSign,
   ChevronRight, RefreshCw
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
-  _getResources, getQueueStatus, getStatusColor, formatResourceType, formatStatus,
+  getStatusColor, formatResourceType, formatStatus,
   getStaffCertifications, getExpiringCertifications, getCertificationTypes,
   suspendCertification, reinstateCertification, getCertificationStatusColor,
-  type ResourceSummary, type _QueueItem, type Job, type CertificationStatus,
-  type StaffCertificationListItem, type _CertificationType
+  type ResourceSummary, type CertificationStatus, type JobStatus,
+  type StaffCertificationListItem
 } from "../api/makerspace-api"
 import { fetchApi } from "@/lib/api-client"
 import { useTranslation } from '@/i18n'
@@ -104,7 +104,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
   })
 
   // Fetch certification types for reference
-  const { data: certTypesData } = useQuery({
+  const { data: _certTypesData } = useQuery({
     queryKey: ["makerspace-certification-types"],
     queryFn: () => getCertificationTypes(),
     enabled: activeTab === "certifications",
@@ -358,7 +358,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
                             <td className="py-3">
                               <span
                                 className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${getStatusColor(
-                                  job.status as unknown
+                                  job.status as JobStatus
                                 )}`}
                               >
                                 {formatStatus(job.status)}

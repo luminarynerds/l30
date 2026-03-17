@@ -25,7 +25,6 @@ import CatalogItemThumbnail from './CatalogItemThumbnail'
 import {
   FORMAT_ICONS,
   SENSORY_WARNINGS,
-  getItemIcon,
   formatItemType,
   getStatusConfig,
   getReadingTimeEstimate,

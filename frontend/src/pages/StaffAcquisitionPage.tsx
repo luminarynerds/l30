@@ -319,6 +319,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       fund_name: po.fund_name,
       status: po.status,
       total_amount: po.total_amount,
+      total_items: 0,
       notes: null,
       items: [],
       created_by_id: 0
@@ -468,7 +469,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
 
       {showReceiveModal && selectedPO && (
         <ReceiveItemsModal
-          po={selectedPO}
+          po={selectedPO as PurchaseOrderDetail}
           token={token || ""}
           onClose={() => {
             setShowReceiveModal(false)

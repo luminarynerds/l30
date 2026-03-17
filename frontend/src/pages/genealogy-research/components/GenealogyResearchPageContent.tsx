@@ -1,10 +1,10 @@
 import { useEffect, useState} from 'react'
 import {
   GitBranch, FileText, Clock, Users, Search, Plus, ChevronRight,
-  Lightbulb, Link2, Dna, _FolderOpen, Settings, Eye, Edit3,
-  _Trash2, Check, X, AlertTriangle, Star, MessageSquare, Loader,
-  Globe, _BookOpen, ArrowRight, UserPlus, Shield, Filter, RefreshCw,
-  _Pin, CheckCircle, Circle
+  Lightbulb, Link2, Dna, FolderOpen, Eye,
+  Trash2, Check, X, AlertTriangle, Star, MessageSquare, Loader,
+  Globe, BookOpen, ArrowRight, Shield,
+  Pin, CheckCircle, Circle
 } from 'lucide-react'
 import {
   researchProjectsApi,
@@ -404,7 +404,7 @@ function FamilyTreeTab({ projectId }: { projectId: number }) {
   async function loadTree() {
     try {
       setLoading(true)
-      const { _personsApi, familyTreeApi } = await import('@/api/genealogy-research-api')
+      const { personsApi: _personsApi, familyTreeApi } = await import('@/api/genealogy-research-api')
       const data = await familyTreeApi.get(projectId)
       setPersons(data.nodes || [])
       setRelationships(data.relationships || [])

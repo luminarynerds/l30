@@ -3,15 +3,19 @@ import { AlertCircle, CheckCircle } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
 
-interface ConfirmDialogProps {
+export interface ConfirmDialogProps {
   isOpen: boolean
   title: string
   message: React.ReactNode
   confirmText?: string
+  /** Alias for confirmText */
+  confirmLabel?: string
   cancelText?: string
   confirmVariant?: 'danger' | 'warning' | 'success' | 'primary'
   onConfirm: () => void | Promise<void>
-  onCancel: () => void
+  onCancel?: () => void
+  /** Alias for onCancel */
+  onClose?: () => void
   loading?: boolean
 }
 
@@ -19,13 +23,17 @@ export default function ConfirmDialog({
   isOpen,
   title,
   message,
-  confirmText = 'Yes, proceed',
+  confirmText: confirmTextProp,
+  confirmLabel,
   cancelText = 'Go back',
   confirmVariant = 'primary',
   onConfirm,
-  onCancel,
+  onCancel: onCancelProp,
+  onClose,
   loading: externalLoading,
 }: ConfirmDialogProps): React.ReactElement | null {
+  const confirmText = confirmTextProp ?? confirmLabel ?? 'Yes, proceed'
+  const onCancel = onCancelProp ?? onClose ?? (() => {})
   const [loading, setLoading] = useState(false)
   const confirmButtonRef = useRef<HTMLButtonElement>(null)
   const cancelButtonRef = useRef<HTMLButtonElement>(null)

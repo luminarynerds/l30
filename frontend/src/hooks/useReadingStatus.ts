@@ -9,8 +9,6 @@ import {
   removeReadingStatus,
   getReadingStats,
   type ShelfStatus,
-  type ReadingStatusRecord,
-  type ReadingStats,
 } from '@/api/domains/content/reading-status-api'
 
 const SHELF_LABELS: Record<ShelfStatus, string> = {

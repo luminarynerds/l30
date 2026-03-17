@@ -3,7 +3,6 @@ import { Loader2, X, AlertCircle } from 'lucide-react'
 import { updateRole, deleteRole, type Role } from '@/api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
 import { useFormModal } from '../hooks/useFormModal'
-import { extractErrorMessage } from '../lib/api-helpers'
 import { notifySuccess, notifyError, TOAST_MESSAGES } from '../utils/toastNotifications'
 import { AccessibleModal } from './training/AccessibleModal'
 import ConfirmDialog from './ConfirmDialog'
@@ -74,7 +73,6 @@ export default function EditRoleModal({
       onSuccess()
       onClose()
     } catch (err) {
-      const _message = extractErrorMessage(err, TOAST_MESSAGES.role.deleteError)
       notifyError(err, TOAST_MESSAGES.role.deleteError)
     } finally {
       setDeleting(false)

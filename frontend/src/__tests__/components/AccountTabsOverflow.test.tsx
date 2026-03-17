@@ -309,7 +309,7 @@ describe('AccountTabsOverflow', () => {
       // Find a tab to click - looking for any primary tab
       const allTabs = screen.getAllByRole('tab')
       if (allTabs.length > 1) {
-        await user.click(allTabs[1])
+        await user.click(allTabs[1]!)
         expect(mockOnTabChange).toHaveBeenCalled()
       }
     })

@@ -13,10 +13,8 @@ import { API_BASE } from '@/api/types';
 import {
   Calendar,
   BookOpen,
-  Wifi,
   Users,
   Trophy,
-  Clock,
   ArrowRight,
 } from 'lucide-react'
 import api from '@/lib/api-client'

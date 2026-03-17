@@ -33,7 +33,6 @@ const CATEGORY_COLORS: Record<string, string> = {
 }
 
 function formatDate(dateStr: string): string {
-  const { t } = useTranslation()
   const d = new Date(dateStr)
   const now = new Date()
   const diff = now.getTime() - d.getTime()

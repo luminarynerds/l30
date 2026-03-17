@@ -121,7 +121,7 @@ export default function CourseDetailPage() {
         user_name: 'You',
         rating: userRating,
         comment: userComment,
-        created_at: new Date().toISOString().split('T')[0],
+        created_at: new Date().toISOString().split('T')[0] ?? '',
       };
       setReviews(prev => [newReview, ...prev]);
       setRatingSummary(prev => prev ? {
@@ -343,9 +343,9 @@ export default function CourseDetailPage() {
                 )}
                 <button
                   onClick={handleEnroll}
-                  disabled={enrolling || (prerequisites && !prerequisites.all_met)}
+                  disabled={enrolling || !!(prerequisites && !prerequisites.all_met)}
                   className="bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 disabled:cursor-not-allowed text-white px-8 py-3 rounded-xl font-medium w-fit"
-                  aria-disabled={prerequisites && !prerequisites.all_met}
+                  aria-disabled={!!(prerequisites && !prerequisites.all_met)}
                 >
                   {enrolling ? 'Enrolling...' : 'Enroll Now - Free'}
                 </button>

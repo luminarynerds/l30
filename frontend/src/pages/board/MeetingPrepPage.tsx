@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   ArrowLeft, FileText, Vote, DollarSign, Shield, CheckCircle,
-  Download, ChevronDown, ChevronRight, Clock, _AlertTriangle,
-  Calendar, _Users, Loader2
+  Download, ChevronDown, ChevronRight, Clock,
+  Calendar
 } from 'lucide-react'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useTranslation } from '@/i18n'
@@ -19,7 +19,6 @@ interface CollapsibleSectionProps {
 }
 
 function CollapsibleSection({ title, icon: Icon, count, badge, badgeColor, children, defaultOpen = false }: CollapsibleSectionProps) {
-  const { t } = useTranslation()
   const [isOpen, setIsOpen] = useState(defaultOpen)
 
   return (

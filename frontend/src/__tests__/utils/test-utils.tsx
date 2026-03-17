@@ -420,7 +420,7 @@ interface AllProvidersProps {
  * Wrapper component that provides all necessary providers for testing
  * NOTE: MemoryRouter is NOT included here to avoid nested routers
  */
-function AllProviders({ children, _routerProps }: AllProvidersProps) {
+function AllProviders({ children }: AllProvidersProps) {
   const queryClient = createTestQueryClient()
 
   return (

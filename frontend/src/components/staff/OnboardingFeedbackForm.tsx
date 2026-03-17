@@ -94,12 +94,6 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
     });
   };
 
-  const getRatingColor = (rating: number) => {
-    if (rating >= 4) return 'text-green-600';
-    if (rating >= 3) return 'text-yellow-600';
-    return 'text-red-600';
-  };
-
   const getRatingLabel = (rating: number) => {
     const labels = {
       1: 'Poor',
@@ -245,7 +239,7 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold">
-                      {availableTypes.find((ft: FeedbackType) => ft.value === item.feedback_type)
+                      {availableTypes.find((ft: FeedbackType) => ft.key === item.feedback_type)
                         ?.label || item.feedback_type}
                     </h3>
                     {item.is_anonymous && (

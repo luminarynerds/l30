@@ -13,19 +13,16 @@ import {
   Download,
   RefreshCw,
   Loader2,
-  Calendar,
   Clock,
   Package,
   CheckCircle,
   AlertTriangle,
   FileText,
-  ChevronDown,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
   getHomeDeliverySummary,
   getDeliveryAnalytics,
-  getVolunteerAnalytics,
   getServiceAnalytics,
   getDeliveryReports,
   getPatronReports,
@@ -34,9 +31,6 @@ import {
   getVolunteerRecognition,
   getApplicationPipeline,
   requestExport,
-  HomeDeliveryDeliveryReport,
-  HomeDeliveryPatronReport,
-  HomeDeliveryVolunteerReport,
 } from '../api/homeDeliveryApi';
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
@@ -58,7 +52,6 @@ function StatCard({
   color?: string;
   trend?: { direction: 'up' | 'down'; value: string };
 }) {
-  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-start justify-between mb-2">
@@ -264,7 +257,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
               <StatCard
                 label="Avg Rating"
                 value={summary.average_delivery_rating?.toFixed(1) ?? 'N/A'}
-                sub={summary.average_delivery_rating ? '/ 5.0' : undefined}
+                {...(summary.average_delivery_rating ? { sub: '/ 5.0' } : {})}
                 icon={<Star className="w-5 h-5 text-yellow-500" />}
               />
             </div>

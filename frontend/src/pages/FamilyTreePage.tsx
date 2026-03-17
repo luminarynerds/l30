@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  GitBranch, _Users, Plus, X, Check, ChevronRight, Loader,
-  Edit3, Trash2, _Heart, User, Clock, Link2, AlertCircle,
-  ChevronDown, ChevronUp, _ArrowUpDown
+  GitBranch, Plus, X, Loader,
+  Edit3, Trash2, User, Clock, Link2,
+  ChevronDown, ChevronUp
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -456,12 +456,12 @@ function PersonDetailPanel({
   person,
   timeline,
   timelineLoading,
-  projectId,
+  projectId: _projectId,
   onEdit,
   onDelete,
   onClose,
   onAddEvent,
-  onTimelineRefresh,
+  onTimelineRefresh: _onTimelineRefresh,
 }: {
   person: Person
   timeline: TimelineEvent[]

@@ -11,6 +11,7 @@ import {
   StreamingServiceConfig,
   formatServiceName,
   formatContentType,
+  type StreamingContentType,
 } from '../api/streaming-api'
 import {
   Play,
@@ -18,7 +19,6 @@ import {
   Users,
   TrendingUp,
   BarChart3,
-  PieChart,
   Settings,
   RefreshCw,
   Loader2,
@@ -28,7 +28,6 @@ import {
   Music,
   AlertTriangle,
   CheckCircle,
-  Calendar,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -259,7 +258,7 @@ function OverviewTab({ stats }: { stats: StreamingDashboardStats }) {
                     <div className="flex-1">
                       <div className="flex justify-between mb-1">
                         <span className="text-sm font-medium text-earth-700 dark:text-earth-200">
-                          {formatContentType(type as unknown)}
+                          {formatContentType(type as StreamingContentType)}
                         </span>
                         <span className="text-sm text-earth-600 dark:text-earth-300">{count}</span>
                       </div>
@@ -465,13 +464,13 @@ function BudgetsTab({ budgets }: { budgets: StreamingBudget[] }) {
 // Settings Tab Component (Admin only)
 function SettingsTab({
   configs,
-  _onUpdate,
+  onUpdate: _onUpdate,
 }: {
   configs: StreamingServiceConfig[]
   onUpdate: () => void
 }) {
   const { t } = useTranslation()
-  const { token } = useAuth()
+  const { token: _token } = useAuth()
 
   return (
     <div className="space-y-6">

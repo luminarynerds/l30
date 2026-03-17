@@ -12,10 +12,8 @@ import {
   Calendar,
   Eye,
   Search,
-  Filter,
   TrendingUp,
   TrendingDown,
-  Clock,
   CheckCircle,
   AlertCircle,
   X,
@@ -41,8 +39,6 @@ import {
   type MarketingCampaign,
   type CampaignCreate,
   type CampaignUpdate,
-  type _MarketingAnalytics,
-  type _NewsletterSubscription,
   type InterestCategory,
   type InterestCategoryCreate,
   getCampaignStatusLabel,
@@ -1040,7 +1036,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
       <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscribers by Interest</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {analytics.subscribers_by_interest.map((item, index) => (
+          {analytics.subscribers_by_interest.map((item, _index) => (
             <div key={item.interest} className="text-center p-4 bg-lsc-cream/50 dark:bg-lsc-brown/30 rounded-xl">
               <p className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
                 {item.count.toLocaleString()}
@@ -1055,7 +1051,7 @@ function AnalyticsTab({ token }: { token: string }): React.ReactElement {
       <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-4">Subscriber Growth Trend</h3>
         <div className="h-48 flex items-end gap-1">
-          {analytics.subscriber_trend.slice(-30).map((point, index) => {
+          {analytics.subscriber_trend.slice(-30).map((point, _index) => {
             const maxCount = Math.max(...analytics.subscriber_trend.map((p) => p.count))
             const minCount = Math.min(...analytics.subscriber_trend.map((p) => p.count))
             const range = maxCount - minCount || 1

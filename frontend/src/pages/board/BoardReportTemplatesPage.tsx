@@ -217,6 +217,15 @@ export default function BoardReportTemplatesPage() {
           }}
         />
       )}
+
+      <DestructiveActionDialog
+        isOpen={showDeleteConfirm}
+        title="Delete Template"
+        message="Are you sure you want to delete this template? This action cannot be undone."
+        isLoading={deleting !== null}
+        onConfirm={confirmDeleteTemplate}
+        onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
+      />
     </div>
   );
 }
@@ -281,7 +290,6 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
   };
 
   return (
-    <>
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white dark:bg-earth-900 rounded-lg shadow-lg max-w-md w-full">
         <div className="p-6">
@@ -375,15 +383,5 @@ function TemplateFormModal({ templateId, onClose, onSuccess }: TemplateFormModal
         </div>
       </div>
     </div>
-
-      <DestructiveActionDialog
-        isOpen={showDeleteConfirm}
-        title="Delete Template"
-        message="Are you sure you want to delete this template? This action cannot be undone."
-        isLoading={deleting !== null}
-        onConfirm={confirmDeleteTemplate}
-        onCancel={() => { setShowDeleteConfirm(false); setPendingDeleteId(null); }}
-      />
-    </>
   );
 }

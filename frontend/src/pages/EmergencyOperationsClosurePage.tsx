@@ -16,7 +16,6 @@ import {
   Calendar,
   MapPin,
   Clock,
-  Send,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react"
@@ -44,7 +43,7 @@ interface ClosureData {
 
 export default function EmergencyOperationsClosurePage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -76,8 +75,6 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
   })
 
   const areas = ["Main Floor", "Children's Area", "Teen Area", "Adult Area", "Reference Section", "Makerspace"]
-  const services = ["Circulation", "Catalog Search", "Patron Services", "Events", "Programs"]
-
   useEffect(() => {
     if (!isAuthenticated) {
       navigate("/auth/login")

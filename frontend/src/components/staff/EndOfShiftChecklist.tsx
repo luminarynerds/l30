@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -191,7 +191,7 @@ export function EndOfShiftChecklist() {
       });
 
       if (response.ok) {
-        const _data = await response.json();
+        await response.json();
         setSession({ ...session, is_completed: true });
       }
     } catch (error) {

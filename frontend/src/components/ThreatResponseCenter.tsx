@@ -134,29 +134,6 @@ export const ThreatResponseCenter: React.FC = () => {
     }
   };
 
-  const _handleEvacuation = async (routeId: number, rallyPointId: number) => {
-    if (!activeAlert) return;
-
-    try {
-      await fetch(`/api/v1/threat-response/alerts/${activeAlert.id}/evacuate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          evacuation_route_id: routeId,
-          rally_point_id: rallyPointId,
-        }),
-      });
-
-      toast.error(t('components.threatResponseCenter.evacuationInitiatedProceedToRally'), {
-        duration: Infinity,
-        icon: '🚪',
-      });
-    } catch (error: unknown) {
-      toast.error(t('components.threatResponseCenter.failedToInitiateEvacuation'));
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)));
-    }
-  };
-
   const handleAllClear = async () => {
     if (!activeAlert) return;
 

@@ -77,7 +77,7 @@ export const FocusTimeEmergencyOverride: React.FC<FocusTimeEmergencyOverrideProp
     mutationFn: () =>
       createFocusTimeOverride({
         focus_block_id: focusBlockId,
-        reason: formData.reason,
+        reason: formData.reason as OverrideReason,
         description: formData.description,
         urgency_level: formData.urgency_level,
         requires_escalation: formData.requires_escalation,

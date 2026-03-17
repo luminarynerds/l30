@@ -116,15 +116,7 @@ describe('Role and Permission Services', () => {
         id: roleId,
         name: 'Admin',
         description: 'Administrator role',
-        permissions: [
-          {
-            id: permissionId,
-            code: 'circulation.checkout',
-            name: 'Checkout Items',
-            description: 'Allow checkouts',
-            category: 'circulation',
-          },
-        ],
+        permissions: ['circulation.checkout'],
       }
 
       mockFetch.mockResolvedValueOnce({
@@ -241,14 +233,14 @@ describe('Role and Permission Services', () => {
       const mockPermissions: Permission[] = [
         {
           id: 1,
-          code: template.permissionCodes[0],
+          code: template.permissionCodes[0] ?? '',
           name: 'Permission 1',
           description: 'Test permission 1',
           category: 'circulation',
         },
         {
           id: 2,
-          code: template.permissionCodes[1],
+          code: template.permissionCodes[1] ?? '',
           name: 'Permission 2',
           description: 'Test permission 2',
           category: 'circulation',
@@ -259,7 +251,7 @@ describe('Role and Permission Services', () => {
         id: roleId,
         name: 'Admin',
         description: 'Administrator role',
-        permissions: mockPermissions,
+        permissions: mockPermissions.map(p => p.code),
       }
 
       mockFetch.mockResolvedValueOnce({

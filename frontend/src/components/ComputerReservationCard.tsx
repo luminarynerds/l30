@@ -1,15 +1,13 @@
 /** React component for displaying and booking a computer. */
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Computer, ComputerType } from "../types/computer";
 import {
-  Monitor,
   Accessibility,
   Wifi,
   Printer,
   MapPin,
   Clock,
-  Users,
 } from "lucide-react";
 
 interface ComputerReservationCardProps {

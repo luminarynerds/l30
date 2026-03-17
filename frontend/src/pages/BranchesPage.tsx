@@ -60,7 +60,7 @@ export function BranchesPage() {
       {/* Branch finder */}
       <div className="bg-white dark:bg-earth-800 rounded-lg shadow-sm p-4 sm:p-6">
         <BranchFinder
-          branchTypes={selectedFilter === 'bookmobile' ? ['bookmobile'] : undefined}
+          {...(selectedFilter === 'bookmobile' ? { branchTypes: ['bookmobile'] as const } : {})}
           onSelectBranch={handleSelectBranch}
           showBookmobileFeatures={selectedFilter === 'bookmobile'}
         />

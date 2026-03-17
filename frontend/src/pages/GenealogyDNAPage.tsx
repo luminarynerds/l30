@@ -1,18 +1,16 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Dna, Plus, Loader, _X, Check, Users, AlertCircle, Info,
-  _ChevronDown, ChevronUp, ExternalLink, Search, RefreshCw,
+  Dna, Plus, Loader, X, Users, Info,
+  ExternalLink,
   TrendingUp, Database
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   dnaApi,
   personsApi,
-  externalRefsApi,
   type DNAProfile,
   type DNAMatch,
   type PersonSummary,
-  type _ExternalReference,
 } from '@/api/genealogy-research-api'
 import { useTranslation } from '@/i18n'
 

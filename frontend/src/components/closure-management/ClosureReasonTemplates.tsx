@@ -6,7 +6,6 @@ import {
   Users,
   Wrench,
   Plus,
-  Copy,
   CheckCircle,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'

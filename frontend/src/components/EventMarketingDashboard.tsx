@@ -7,7 +7,6 @@ import {
   Mail,
   Printer,
   Globe,
-  MoreVertical,
   CheckCircle,
   XCircle,
   Clock,

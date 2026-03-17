@@ -151,14 +151,14 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="font-medium">{system.system_name}</p>
+                        <p className="font-medium">{system.name}</p>
                         <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">
                           {system.description}
                         </p>
                       </div>
                       <div className="text-right">
                         <Badge variant="outline" className="mb-1">
-                          {system.access_type}
+                          {system.name}
                         </Badge>
                         {isRequested && (
                           <CheckCircle2 className="w-5 h-5 text-green-600 mx-auto mt-1" />

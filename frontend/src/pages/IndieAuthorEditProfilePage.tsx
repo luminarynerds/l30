@@ -20,7 +20,6 @@ import { useAuth } from '@/contexts/AuthContext'
 import {
   getMyAuthorProfile,
   updateMyAuthorProfile,
-  type _IndieAuthor,
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'

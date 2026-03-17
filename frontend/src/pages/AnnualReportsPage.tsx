@@ -7,7 +7,6 @@ import {
   listAnnualReports,
   generateAnnualReport,
   AnnualReport,
-  ReportListResponse,
 } from '../api/annual-reports-api'
 import GenerateReportModal from '../components/annual-reports/GenerateReportModal'
 import ReportsList from '../components/annual-reports/ReportsList'
@@ -77,7 +76,7 @@ export default function AnnualReportsPage(): React.ReactElement {
 
     setRefreshing(true)
     try {
-      const _newReport = await generateAnnualReport(token, {
+      await generateAnnualReport(token, {
         fiscal_year: fiscalYear,
         state_code: stateCode,
         library_name: libraryName,

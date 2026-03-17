@@ -327,7 +327,7 @@ describe("ReadingLogsReview", () => {
 
       // Find and click approve button (first one)
       const approveButtons = screen.getAllByTitle("Approve")
-      await user.click(approveButtons[0])
+      await user.click(approveButtons[0]!)
 
       await waitFor(() => {
         expect(mockToastSuccess).toHaveBeenCalledWith(expect.stringContaining("approved"))
@@ -349,7 +349,7 @@ describe("ReadingLogsReview", () => {
 
       // Find and click reject button
       const rejectButtons = screen.getAllByTitle("Reject")
-      await user.click(rejectButtons[0])
+      await user.click(rejectButtons[0]!)
 
       // Modal should appear
       await waitFor(() => {
@@ -395,7 +395,7 @@ describe("ReadingLogsReview", () => {
       })
 
       const approveButtons = screen.getAllByTitle("Approve")
-      await user.click(approveButtons[0])
+      await user.click(approveButtons[0]!)
 
       await waitFor(() => {
         expect(mockToastError).toHaveBeenCalledWith(expect.stringContaining("Failed to review"))

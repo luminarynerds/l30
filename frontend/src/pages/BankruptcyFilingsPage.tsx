@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Landmark, Search, ExternalLink, Loader2 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
-import { useTranslation } from '@/i18n'
 import {
   getRecentFilings,
   searchFilings,
@@ -18,8 +17,6 @@ const DATE_RANGE_OPTIONS = [
 ] as const
 
 export default function BankruptcyFilingsPage(): React.ReactElement {
-  const { t } = useTranslation()
-
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCourt, setSelectedCourt] = useState('')
   const [selectedDays, setSelectedDays] = useState(7)

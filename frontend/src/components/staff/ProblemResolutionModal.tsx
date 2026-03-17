@@ -2,7 +2,6 @@ import React, { useState } from "react"
 import { API_BASE } from '@/api/types';
 import {
   AlertTriangle,
-  ArrowRight,
   CheckCircle,
   AlertCircle,
   AlertOctagon,
@@ -58,7 +57,7 @@ export default function ProblemResolutionModal({
   onClose,
   onActionExecuted,
   onRetryCheckout,
-  _isLoading = false,
+  isLoading: _isLoading = false,
 }: ProblemResolutionModalProps): React.ReactElement {
   const { t } = useTranslation()
   const [selectedAction, setSelectedAction] = useState<ResolutionAction | null>(null)
@@ -76,12 +75,13 @@ export default function ProblemResolutionModal({
   const colors = severityColors[problem.severity as keyof typeof severityColors] || severityColors.warning
 
   // Severity icon
-  const SeverityIcon = {
+  const severityIconMap = {
     info: Info,
     warning: AlertTriangle,
     error: AlertCircle,
     critical: AlertOctagon,
-  }[problem.severity as keyof typeof SeverityIcon] || AlertTriangle
+  }
+  const SeverityIcon = severityIconMap[problem.severity as keyof typeof severityIconMap] || AlertTriangle
 
   // Action icon mapping
   const ActionIcons: Record<string, React.ComponentType<any>> = {

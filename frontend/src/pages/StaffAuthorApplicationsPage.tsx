@@ -6,7 +6,6 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Users,
-  FileText,
   Clock,
   CheckCircle,
   XCircle,
@@ -15,7 +14,6 @@ import {
   ChevronDown,
   ChevronUp,
   Calendar,
-  Video,
   MessageSquare,
   Loader2,
   Phone,

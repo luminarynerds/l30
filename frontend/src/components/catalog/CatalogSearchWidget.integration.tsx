@@ -100,7 +100,7 @@ export function ChildrensBooksSearch() {
  * Search for fiction with pre-filtered category
  */
 export function FictionSearch() {
-  const [filters, setFilters] = React.useState({
+  const [_filters, _setFilters] = React.useState({
     category: 'Fiction',
   })
 
@@ -124,7 +124,7 @@ export function FictionSearch() {
  * Results page showing search query and results
  */
 export function SearchResultsPage({ query }: { query: string }) {
-  const [resultCount, setResultCount] = React.useState(0)
+  const [resultCount, _setResultCount] = React.useState(0)
 
   return (
     <div className="min-h-screen bg-white dark:bg-earth-800">
@@ -332,7 +332,7 @@ export function SearchDashboardWidget() {
  */
 export function SearchWithRecommendations() {
   const [selectedItem, setSelectedItem] = React.useState<CatalogItem | null>(null)
-  const [recommendations, setRecommendations] = React.useState<CatalogItem[]>([])
+  const [recommendations, _setRecommendations] = React.useState<CatalogItem[]>([])
 
   const handleSelectItem = (item: CatalogItem) => {
     setSelectedItem(item)

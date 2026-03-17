@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useQuery, useMutation } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
 import {
   BookOpen,
   Search,
@@ -10,7 +9,6 @@ import {
   ThumbsUp,
   Tag,
   ChevronRight,
-  Filter,
   Loader2,
   X,
 } from 'lucide-react'
@@ -22,7 +20,6 @@ import {
   getReadAlikes,
   getFAQs,
   type KnowledgeBaseEntry,
-  type _ReadAlike,
 } from '@/api/knowledge-base-api'
 import { useTranslation } from '@/i18n'
 
@@ -106,8 +103,6 @@ export default function KnowledgeBasePage(): React.ReactElement {
     }
     return colors[type] || colors.guide
   }
-
-  const _isLoading = loadingEntries || loadingFaqs || loadingReadAlikes
 
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
@@ -194,14 +189,14 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {entriesData?.items.map((entry: { id: number; title: string; content_type?: string; category?: string; summary?: string; tags?: string[]; view_count?: number }) => (
+                {entriesData?.items.map((entry) => (
                   <div
                     key={entry.id}
                     onClick={() => setSelectedEntry(entry)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedEntry(entry))(); } }}
                     className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5 cursor-pointer hover:shadow-md transition-shadow"
                   >
                     <div className="flex items-center gap-2 mb-3">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(entry.entry_type)}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(entry.entry_type ?? 'guide')}`}>
                         {entry.entry_type}
                       </span>
                       <span className="text-xs text-earth-600 dark:text-earth-300">{entry.category}</span>
@@ -276,7 +271,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
             ) : (
               <div className="space-y-3">
-                {faqsData?.items.map((faq: { id: number; question: string; answer: string; category?: string }) => (
+                {faqsData?.map((faq: KnowledgeBaseEntry) => (
                   <details
                     key={faq.id}
                     className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 group"
@@ -304,7 +299,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
             )}
 
-            {faqsData?.items.length === 0 && (
+            {faqsData?.length === 0 && (
               <div className="text-center py-12 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
                 <HelpCircle className="w-12 h-12 text-earth-300 dark:text-earth-300 mx-auto mb-4" />
                 <p className="text-earth-600 dark:text-earth-300">No FAQs found.</p>
@@ -345,7 +340,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
             ) : readAlikesData?.items && readAlikesData.items.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {readAlikesData.items.map((rec: { title: string; author?: string; reason?: string }, index: number) => (
+                {readAlikesData.items.map((rec, index: number) => (
                   <div
                     key={index}
                     className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5"
@@ -356,19 +351,11 @@ export default function KnowledgeBasePage(): React.ReactElement {
                       </div>
                       <div>
                         <p className="text-xs text-earth-600 dark:text-earth-300 mb-1">
-                          If you liked "{rec.source_title}" by {rec.source_author}
+                          If you liked "{rec.if_you_liked}" by {rec.if_you_liked_author}
                         </p>
-                        <h4 className="font-semibold text-earth-900 dark:text-earth-100">{rec.recommended_title}</h4>
-                        <p className="text-sm text-earth-600 dark:text-earth-300">by {rec.recommended_author}</p>
+                        <h4 className="font-semibold text-earth-900 dark:text-earth-100">{rec.then_try}</h4>
+                        <p className="text-sm text-earth-600 dark:text-earth-300">by {rec.then_try_author}</p>
                         <p className="text-sm text-earth-600 dark:text-earth-300 mt-2">{rec.reason}</p>
-                        {rec.catalog_item_id && (
-                          <Link
-                            to={`/catalog/${rec.catalog_item_id}`}
-                            className="inline-flex items-center gap-1 mt-2 text-sm text-lsc-orange hover:underline"
-                          >
-                            View in Catalog <ChevronRight className="w-4 h-4" />
-                          </Link>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -388,7 +375,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(selectedEntry.entry_type)}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getTypeBadge(selectedEntry.entry_type ?? 'guide')}`}>
                     {selectedEntry.entry_type}
                   </span>
                   <span className="text-sm text-earth-600 dark:text-earth-300">{selectedEntry.category}</span>

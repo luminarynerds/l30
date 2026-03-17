@@ -470,8 +470,7 @@ export default function EventsPage(): React.ReactElement {
       {selectedEvent && (
         <RegistrationModal
           event={selectedEvent}
-          onClose={() => setSelectedEvent(null)}
-          onRegistrationSuccess={handleRegistrationSuccess}
+          onClose={() => { setSelectedEvent(null) }}
         />
       )}
 

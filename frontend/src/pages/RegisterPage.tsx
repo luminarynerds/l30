@@ -60,7 +60,7 @@ const getPasswordStrength = (password: string): { score: number; label: string; 
     'bg-green-600'
   ]
 
-  return { score, label: labels[score], color: colors[score] }
+  return { score, label: labels[score] ?? '', color: colors[score] ?? '' }
 }
 
 export default function RegisterPage(): React.ReactElement {
@@ -81,7 +81,7 @@ export default function RegisterPage(): React.ReactElement {
   const [duplicateChecking, setDuplicateChecking] = useState(false)
   const [duplicateError, setDuplicateError] = useState<string | null>(null)
   const [cardDelivery, setCardDelivery] = useState<'print' | 'text' | null>(null)
-  const [_scanningLicense, setScanningLicense] = useState(false)
+  const [_scanningLicense, _setScanningLicense] = useState(false)
   const [licenseData, _setLicenseData] = useState<Record<string, string> | null>(null)
   const [addressSuggestions, setAddressSuggestions] = useState<AddressSuggestion[]>([])
   const [showAddressSuggestions, setShowAddressSuggestions] = useState(false)

@@ -5,18 +5,15 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   FileText,
-  Settings,
   RefreshCw,
   Loader2,
   Plus,
   Save,
   Edit2,
   Trash2,
-  CheckCircle,
   AlertTriangle,
   TestTube2,
   BarChart3,
-  Send,
   Download,
   X,
   Server,
@@ -437,9 +434,9 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                                 is_enabled: profile.is_enabled,
                                 edi_standard: profile.edi_standard,
                                 transport_protocol: profile.transport_protocol,
-                                transport_host: profile.transport_host || undefined,
-                                transport_port: profile.transport_port || undefined,
-                                transport_username: profile.transport_username || undefined,
+                                ...(profile.transport_host ? { transport_host: profile.transport_host } : {}),
+                                ...(profile.transport_port ? { transport_port: profile.transport_port } : {}),
+                                ...(profile.transport_username ? { transport_username: profile.transport_username } : {}),
                                 supports_orders: profile.supports_orders,
                                 supports_ordrsp: profile.supports_ordrsp,
                                 supports_desadv: profile.supports_desadv,
@@ -632,7 +629,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
                   <input
                     type="number"
                     value={profileForm.transport_port || ""}
-                    onChange={(e) => setProfileForm({ ...profileForm, transport_port: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => setProfileForm({ ...profileForm, ...(parseInt(e.target.value) ? { transport_port: parseInt(e.target.value) } : {}) })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -678,7 +675,7 @@ export default function AdminEDISettingsPage(): React.ReactElement {
         confirmText="Yes, delete it"
         cancelText="Keep it"
         confirmVariant="danger"
-        onConfirm={() => deleteConfirm !== null && handleDeleteProfile(deleteConfirm)}
+        onConfirm={() => { if (deleteConfirm !== null) handleDeleteProfile(deleteConfirm) }}
         onCancel={() => setDeleteConfirm(null)}
         loading={isDeleting}
       />

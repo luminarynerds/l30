@@ -13,13 +13,10 @@ import {
   Edit2,
   Trash2,
   Globe,
-  Eye,
   X,
   Code,
   FileText,
   Image,
-  Link2,
-  AlertCircle,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import ConfirmDialog from "../components/ConfirmDialog"
@@ -539,7 +536,7 @@ export default function AdminMetaTagsPage(): React.ReactElement {
         confirmText="Yes, delete it"
         cancelText="Keep it"
         confirmVariant="danger"
-        onConfirm={() => deleteConfirm !== null && handleDelete(deleteConfirm)}
+        onConfirm={() => { if (deleteConfirm !== null) handleDelete(deleteConfirm) }}
         onCancel={() => setDeleteConfirm(null)}
         loading={isDeleting}
       />

@@ -639,8 +639,8 @@ export default function BibframeCatalogPage(): React.ReactElement {
     ...(debouncedFilters.language ? { language: debouncedFilters.language } : {}),
     ...(debouncedFilters.year_min ? { year_min: Number(debouncedFilters.year_min) } : {}),
     ...(debouncedFilters.year_max ? { year_max: Number(debouncedFilters.year_max) } : {}),
-    sort_by: currentSort.sort_by,
-    sort_direction: currentSort.sort_direction,
+    ...(currentSort.sort_by ? { sort_by: currentSort.sort_by } : {}),
+    ...(currentSort.sort_direction ? { sort_direction: currentSort.sort_direction } : {}),
     page: currentPage,
     per_page: 20,
   }

@@ -5,7 +5,6 @@ import { API_BASE } from '@/api/types';
 import {
   Activity,
   Database,
-  Server,
   Wifi,
   Clock,
   RefreshCw,
@@ -78,7 +77,6 @@ interface DashboardResponse {
 /* ---------- Helpers ---------- */
 
 function statusIcon(s: string) {
-  const { t } = useTranslation()
   switch (s) {
     case 'healthy':
       return <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />;
@@ -289,7 +287,7 @@ export default function AdminSystemHealthPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* PostgreSQL */}
                 <DependencyCard title="PostgreSQL" icon={Database} check={data.checks.database}>
-                  {data.checks.database.version && (
+                  {!!data.checks.database.version && (
                     <MetricRow label="Version" value={String(data.checks.database.version)} />
                   )}
                   {data.checks.database.pool_size !== undefined && (
@@ -310,13 +308,13 @@ export default function AdminSystemHealthPage() {
 
                 {/* Redis */}
                 <DependencyCard title="Redis" icon={Zap} check={data.checks.redis}>
-                  {data.checks.redis.version && (
+                  {!!data.checks.redis.version && (
                     <MetricRow label="Version" value={String(data.checks.redis.version)} />
                   )}
                   {data.checks.redis.connected_clients !== undefined && (
                     <MetricRow label="Connected clients" value={String(data.checks.redis.connected_clients)} />
                   )}
-                  {data.checks.redis.used_memory_human && (
+                  {!!data.checks.redis.used_memory_human && (
                     <MetricRow label="Memory usage" value={String(data.checks.redis.used_memory_human)} />
                   )}
                   {data.checks.redis.uptime_days !== undefined && (

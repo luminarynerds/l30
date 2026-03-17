@@ -9,22 +9,14 @@ import {
   BookOpen,
   User,
   Star,
-  Clock,
   Users,
   AlertCircle,
-  CheckCircle,
   Loader2,
   Share2,
-  ExternalLink,
-  BookMarked,
   Calendar,
   Globe,
-  Tag,
   ShieldCheck,
-  Copy,
   Code,
-  Rss,
-  ShoppingCart,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -33,14 +25,10 @@ import {
   getPublicBookDetail,
   getPublicBookReviews,
   getPublicBookRecommendations,
-  borrowEbook,
-  joinWaitlist,
   getBookEmbedUrl,
   generateSlug,
-  type _BookDetailPublic,
   type BookCard,
   type PublicReview,
-  type _ContentRating,
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
@@ -56,7 +44,6 @@ function formatGenre(genre: string): string {
 }
 
 function StarRating({ rating }: { rating: number }): React.ReactElement {
-  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map((star) => (
@@ -136,7 +123,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
   const { t } = useTranslation()
   const { settings } = useAccessibility()
   const { slug } = useParams<{ slug: string }>()
-  const { user } = useAuth()
+  const { user: _user } = useAuth()
   const queryClient = useQueryClient()
 
   const { data: book, isLoading, error } = useQuery({
@@ -157,26 +144,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
     enabled: !!slug,
   })
 
-  const _borrowMutation = useMutation({
-    mutationFn: borrowEbook,
-    onSuccess: (data) => {
-      toast.success(`Successfully borrowed "${data.ebook_title}"!`)
-      queryClient.invalidateQueries({ queryKey: ['indie-book', slug] })
-    },
-    onError: (error: unknown) => {
-      toast.error(error instanceof Error ? error.message : 'Failed to borrow ebook')
-    },
-  })
-
-  const _waitlistMutation = useMutation({
-    mutationFn: joinWaitlist,
-    onSuccess: (data) => {
-      toast.success(`Added to waitlist (position ${data.position})`)
-    },
-    onError: (error: unknown) => {
-      toast.error(error instanceof Error ? error.message : 'Failed to join waitlist')
-    },
-  })
 
   const handleShare = async () => {
     const url = window.location.href
@@ -245,8 +212,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
   }
 
   const ratingInfo = getRatingInfo(book.content_rating)
-  const _isAvailable = book.available_copies > 0
-
   return (
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
@@ -318,7 +283,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <User className="w-5 h-5" />
                 {book.author_pen_name}
                 {book.author_verified && (
-                  <ShieldCheck className="w-4 h-4 text-earth-500" title="Verified Author" />
+                  <ShieldCheck className="w-4 h-4 text-earth-500" aria-label="Verified Author" />
                 )}
               </Link>
             </div>

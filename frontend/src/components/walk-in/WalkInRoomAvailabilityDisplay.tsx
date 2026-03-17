@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, MapPin, RefreshCw } from 'lucide-react'
 import { walkInRoomsApi } from '../../api/walk-in-rooms-api';

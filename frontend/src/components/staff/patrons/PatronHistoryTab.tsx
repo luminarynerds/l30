@@ -15,10 +15,8 @@ import {
   Ban,
   Activity,
   User,
-  AlertTriangle,
   UserPlus,
   Edit3,
-  PauseCircle,
 } from "lucide-react"
 import {
   PatronActivityListResponse,

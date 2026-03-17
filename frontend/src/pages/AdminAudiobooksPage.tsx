@@ -8,15 +8,12 @@ import { useQuery } from '@tanstack/react-query'
 import { API_BASE } from '@/api/types';
 import {
   Loader2,
-  AlertCircle,
   TrendingUp,
   Users,
   Music,
   Award,
   Download,
   Clock,
-  Filter,
-  BarChart3,
   Heart,
   Calendar,
 } from 'lucide-react'

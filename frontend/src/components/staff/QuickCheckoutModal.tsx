@@ -5,7 +5,7 @@
  * Allows barcode entry and immediate checkout without navigating away.
  */
 
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { ShoppingCart, Loader2, CheckCircle, AlertTriangle, Barcode } from 'lucide-react'
 import { staffCheckoutItem } from '@/api/staff-api'
 import type { Patron } from '@/api/staff-api'
@@ -62,14 +62,6 @@ export default function QuickCheckoutModal({
       }
     }
   }, [isOpen])
-
-  // Handle escape key
-  const _handleKeyDown = useCallback((event: React.KeyboardEvent) => {
-    if (event.key === 'Escape' && !isLoading) {
-      event.preventDefault()
-      onClose()
-    }
-  }, [isLoading, onClose])
 
   // Handle checkout submission
   const handleCheckout = async (e: React.FormEvent) => {

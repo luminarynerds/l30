@@ -354,16 +354,6 @@ export default function StaffPicksPage(): React.ReactElement {
     })
   }
 
-  const _formatDateTime = (dateStr: string | null) => {
-    if (!dateStr) return "Never"
-    return new Date(dateStr).toLocaleString("en-US", {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    })
-  }
-
   if (authLoading || isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -610,7 +600,7 @@ export default function StaffPicksPage(): React.ReactElement {
                           resourceType="staff_pick"
                           resourceId={selectedList.id}
                           title={selectedList.title}
-                          description={selectedList.description || undefined}
+                          {...(selectedList.description ? { description: selectedList.description } : {})}
                           variant="compact"
                           showCount={true}
                           platforms={['copy_link', 'bluesky', 'mastodon', 'email']}

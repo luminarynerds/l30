@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import { DollarSign, TrendingUp, TrendingDown, Download, Loader2 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { API_BASE } from '../api/types'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 

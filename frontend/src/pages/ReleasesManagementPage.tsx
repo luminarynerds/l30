@@ -3,7 +3,6 @@ import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
   Plus,
-  Edit2,
   RefreshCw,
   X,
   Loader2,
@@ -1030,7 +1029,7 @@ export default function ReleasesManagementPage(): React.ReactElement {
                   <option value={0}>Select a fund...</option>
                   {funds.map((f) => (
                     <option key={f.id} value={f.id}>
-                      {f.name} (${f.current_balance.toLocaleString()} available)
+                      {f.name} (${(f.current_balance ?? 0).toLocaleString()} available)
                     </option>
                   ))}
                 </select>

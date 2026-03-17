@@ -12,12 +12,8 @@ import {
   XCircle,
   AlertCircle,
   Play,
-  Pause,
-  RotateCcw,
   Eye,
   EyeOff,
-  Filter,
-  Download,
   TrendingUp,
 } from "lucide-react"
 import toast from "react-hot-toast"
@@ -39,7 +35,7 @@ interface SyncItem {
 
 export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
@@ -79,7 +75,7 @@ export default function EmergencyOperationsDataSyncPage(): React.ReactElement {
     try {
       setIsLoading(false) // After first load, just update quietly
       const [items, stats] = await Promise.all([
-        emergencyOperationsAPI.dataSync.getPendingSyncItems(filterEntityType, 200),
+        emergencyOperationsAPI.dataSync.getPendingSyncItems(filterEntityType ?? undefined, 200),
         emergencyOperationsAPI.dataSync.getSyncStatistics(),
       ])
 

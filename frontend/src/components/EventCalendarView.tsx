@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useCallback } from 'react'
 import { API_BASE } from '@/api/types';
 import {
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   Clock,

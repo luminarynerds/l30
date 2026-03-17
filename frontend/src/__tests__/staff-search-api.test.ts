@@ -27,7 +27,9 @@ describe('staff-search-api', () => {
     const result = await unifiedSearch('alice')
 
     expect(result.success).toBe(false)
-    expect(result.error).toBe('Authentication required')
+    if (!result.success) {
+      expect(result.error).toBe('Authentication required')
+    }
     expect(fetchApiMock).not.toHaveBeenCalled()
   })
 
@@ -37,7 +39,9 @@ describe('staff-search-api', () => {
     const result = await getRecentSearches(5)
 
     expect(result.success).toBe(false)
-    expect(result.error).toBe('Authentication required')
+    if (!result.success) {
+      expect(result.error).toBe('Authentication required')
+    }
     expect(fetchApiMock).not.toHaveBeenCalled()
   })
 

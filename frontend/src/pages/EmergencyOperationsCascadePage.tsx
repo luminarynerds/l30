@@ -15,12 +15,8 @@ import {
   Users,
   Clock,
   Send,
-  Edit2,
-  Trash2,
   Play,
-  CheckCircle2,
   AlertCircle,
-  PhoneOff,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
@@ -50,7 +46,7 @@ interface CascadeContact {
 
 export default function EmergencyOperationsCascadePage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)

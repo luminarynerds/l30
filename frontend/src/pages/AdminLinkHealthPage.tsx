@@ -31,8 +31,6 @@ import {
   Zap,
   Shield,
   Trash2,
-  ChevronDown,
-  ChevronRight,
   Check,
   X,
   Play,
@@ -1287,7 +1285,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   <input
                     type="number"
                     value={configForm.default_check_interval_minutes || ""}
-                    onChange={(e) => setConfigForm({ ...configForm, default_check_interval_minutes: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => setConfigForm({ ...configForm, ...(parseInt(e.target.value) ? { default_check_interval_minutes: parseInt(e.target.value) } : {}) })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -1298,7 +1296,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   <input
                     type="number"
                     value={configForm.default_timeout_seconds || ""}
-                    onChange={(e) => setConfigForm({ ...configForm, default_timeout_seconds: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => setConfigForm({ ...configForm, ...(parseInt(e.target.value) ? { default_timeout_seconds: parseInt(e.target.value) } : {}) })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -1309,7 +1307,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   <input
                     type="number"
                     value={configForm.max_redirects || ""}
-                    onChange={(e) => setConfigForm({ ...configForm, max_redirects: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => setConfigForm({ ...configForm, ...(parseInt(e.target.value) ? { max_redirects: parseInt(e.target.value) } : {}) })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -1320,7 +1318,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   <input
                     type="number"
                     value={configForm.alert_on_consecutive_failures || ""}
-                    onChange={(e) => setConfigForm({ ...configForm, alert_on_consecutive_failures: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => setConfigForm({ ...configForm, ...(parseInt(e.target.value) ? { alert_on_consecutive_failures: parseInt(e.target.value) } : {}) })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -1331,7 +1329,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   <input
                     type="number"
                     value={configForm.degraded_response_time_ms || ""}
-                    onChange={(e) => setConfigForm({ ...configForm, degraded_response_time_ms: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => setConfigForm({ ...configForm, ...(parseInt(e.target.value) ? { degraded_response_time_ms: parseInt(e.target.value) } : {}) })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -1342,7 +1340,7 @@ export default function AdminLinkHealthPage(): React.ReactElement {
                   <input
                     type="number"
                     value={configForm.keep_history_days || ""}
-                    onChange={(e) => setConfigForm({ ...configForm, keep_history_days: parseInt(e.target.value) || undefined })}
+                    onChange={(e) => setConfigForm({ ...configForm, ...(parseInt(e.target.value) ? { keep_history_days: parseInt(e.target.value) } : {}) })}
                     className="w-full px-3 py-2 border border-lsc-border dark:border-earth-700 rounded-lg bg-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>

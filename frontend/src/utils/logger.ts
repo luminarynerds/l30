@@ -14,10 +14,6 @@ interface ImportMetaEnv {
   VITE_APP_VERSION?: string
 }
 
-interface ImportMeta {
-  readonly env: ImportMetaEnv
-}
-
 export enum LogLevel {
   DEBUG = 'debug',
   INFO = 'info',
@@ -55,8 +51,8 @@ export async function initErrorReporting(): Promise<void> {
       captureException: (err, ctx) =>
         Sentry.captureException(err, { extra: ctx as Record<string, unknown> }),
       captureMessage: (msg, level) =>
-        Sentry.captureMessage(msg, level as unknown as string),
-      addBreadcrumb: (crumb) => Sentry.addBreadcrumb(crumb as unknown),
+        Sentry.captureMessage(msg, level as Parameters<typeof Sentry.captureMessage>[1]),
+      addBreadcrumb: (crumb) => Sentry.addBreadcrumb(crumb as Parameters<typeof Sentry.addBreadcrumb>[0]),
     }
     console.info('[Logger] Sentry initialized')
   } catch {

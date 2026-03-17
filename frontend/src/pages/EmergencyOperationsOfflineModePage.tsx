@@ -8,9 +8,7 @@ import {
   Wifi,
   AlertTriangle,
   CheckCircle2,
-  Clock,
   ChevronLeft,
-  Save,
   X,
   Loader2,
   RefreshCw,
@@ -23,7 +21,7 @@ import { useTranslation } from '@/i18n'
 
 export default function EmergencyOperationsOfflineModePage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)

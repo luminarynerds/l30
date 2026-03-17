@@ -100,7 +100,6 @@ function ResourceCard({ resource, expanded, onToggle }: {
   expanded: boolean
   onToggle: () => void
 }): React.ReactElement {
-  const { t } = useTranslation()
   const resourceId = sanitizeId(resource.name)
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow">
@@ -271,7 +270,7 @@ function ResourceCard({ resource, expanded, onToggle }: {
                 service={resource.exitStrategy.service}
                 cancelSteps={resource.exitStrategy.steps}
                 timeline={resource.exitStrategy.timeline}
-                alternativePromo={resource.exitStrategy.alternativePromo}
+                {...(resource.exitStrategy.alternativePromo ? { alternativePromo: resource.exitStrategy.alternativePromo } : {})}
                 defaultExpanded={false}
               />
             )}

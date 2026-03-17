@@ -1,5 +1,5 @@
-interface SettingsSectionProps {
-  title: string;
+export interface SettingsSectionProps {
+  title?: string;
   description?: string;
   children: React.ReactNode;
 }

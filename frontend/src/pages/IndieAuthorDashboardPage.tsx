@@ -58,7 +58,6 @@ function StatCard({ icon, label, value, subtext }: {
   value: string | number
   subtext?: string
 }): React.ReactElement {
-  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
       <div className="flex items-center gap-3">

@@ -24,7 +24,6 @@ import {
   requestDeletion,
   cancelDeletionRequest,
   DeletionEligibility,
-  DataExport,
 } from '../../api/privacy-api'
 import { useTranslation } from '@/i18n'
 

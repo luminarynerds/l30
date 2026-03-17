@@ -618,7 +618,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
               Meeting & Conference Rooms
             </h3>
             <div className="grid md:grid-cols-2 gap-6 mb-12">
-              {facilities.map((room: { name: string; features: string; capacity: string; equipment: string[] }) => (
+              {facilities.map((room: { name: string; features: string; capacity: string; equipment: string[]; hourlyRate?: string }) => (
                 <div
                   key={room.name}
                   className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700"

@@ -184,10 +184,10 @@ export default function ReadingMinutesPage(): React.ReactElement {
         {/* Status Tab */}
         {activeTab === 'status' && (
           <StatusView
-            status={status}
+            {...(status ? { status } : {})}
             isLoading={isLoadingStatus}
             error={statusError}
-            onRefresh={refetchStatus}
+            onRefresh={() => { refetchStatus() }}
             onLogReading={() => setActiveTab('log')}
           />
         )}
@@ -195,7 +195,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
         {/* Log Reading Tab */}
         {activeTab === 'log' && (
           <LogReadingView
-            status={status}
+            {...(status ? { status } : {})}
             minutes={minutes}
             setMinutes={setMinutes}
             note={note}
@@ -208,10 +208,10 @@ export default function ReadingMinutesPage(): React.ReactElement {
         {/* Leaderboard Tab */}
         {activeTab === 'leaderboard' && (
           <LeaderboardView
-            leaderboard={leaderboard}
+            {...(leaderboard ? { leaderboard } : {})}
             isLoading={isLoadingLeaderboard}
             error={leaderboardError}
-            currentUserId={user?.id}
+            {...(user?.id != null ? { currentUserId: user.id } : {})}
           />
         )}
       </div>
@@ -522,7 +522,7 @@ function LeaderboardView({
   leaderboard,
   isLoading,
   error,
-  currentUserId,
+  currentUserId: _currentUserId,
 }: {
   leaderboard?: LeaderboardEntry[]
   isLoading: boolean

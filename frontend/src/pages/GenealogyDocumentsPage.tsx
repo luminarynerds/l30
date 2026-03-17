@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  FileText, Upload, Search, _Filter, Loader, Plus, X, Check,
-  Eye, Link2, AlertTriangle, Clock, RefreshCw, _Tag, ChevronDown,
-  FileImage, _File, BookOpen, Scroll, Users
+  FileText, Upload, Search, Loader, Plus, X, Check,
+  Eye, Link2, AlertTriangle, Clock, RefreshCw, ChevronDown,
+  FileImage, Scroll, Users
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {

@@ -86,7 +86,6 @@ const DEFAULT_FLAG_TYPE_CONFIG = {
 
 // Helper functions to get config with guaranteed non-undefined values
 const getStatusConfig = (status: string): { bg: string; text: string; icon: React.ReactNode } => {
-  const { t } = useTranslation()
   return STATUS_CONFIG[status] ?? DEFAULT_STATUS_CONFIG
 }
 const getFlagTypeConfig = (flagType: string): { label: string; color: string } => {

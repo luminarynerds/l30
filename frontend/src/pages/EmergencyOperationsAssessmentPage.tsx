@@ -9,15 +9,8 @@ import {
   Plus,
   X,
   Loader2,
-  CheckCircle2,
-  AlertCircle,
   Save,
-  Upload,
   FileText,
-  Camera,
-  MapPin,
-  Zap,
-  DollarSign,
   ClipboardList,
 } from "lucide-react"
 import toast from "react-hot-toast"
@@ -25,7 +18,7 @@ import { useTranslation } from '@/i18n'
 
 export default function EmergencyOperationsAssessmentPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)

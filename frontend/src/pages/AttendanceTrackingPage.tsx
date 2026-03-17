@@ -20,7 +20,7 @@ import { useAuth } from '../contexts/AuthContext'
 import toast from 'react-hot-toast'
 import {
   BarChart3, CalendarCheck, CreditCard, Hash, Mail, Plus,
-  QrCode, _Search, TrendingUp, UserCheck, UserPlus, Users,
+  QrCode, TrendingUp, UserCheck, UserPlus, Users,
   X, Loader2, DollarSign, ClipboardCheck, CheckCircle2,
   Lock, ArrowRight, RefreshCw,
 } from 'lucide-react'
@@ -29,7 +29,6 @@ import {
   listAttendanceSessions,
   getAttendanceSession,
   closeAttendanceSession,
-  finalizeAttendanceSession,
   checkInLibraryCard,
   checkInWalkIn,
   updateHeadCount,
@@ -38,7 +37,6 @@ import {
   getAttendanceDashboard,
   getROIReport,
   type AttendanceSession,
-  type _CheckIn,
   type AttendanceDashboard,
   type ROIReport,
 } from '../api/attendance-api'
@@ -295,7 +293,7 @@ function DashboardTab() {
                 </tr>
               </thead>
               <tbody>
-                {dashboard.recent_sessions.map((s: Record<string, unknown>) => (
+                {dashboard.recent_sessions.map((s) => (
                   <tr key={s.id as number} className="border-b dark:border-gray-700 last:border-0">
                     <td className="py-2 pr-4 font-medium text-gray-900 dark:text-white">
                       {s.session_name as string}
@@ -461,7 +459,7 @@ function SessionsTab({
 
 function CheckInTab({
   selectedSessionId,
-  onSelectSession,
+  onSelectSession: _onSelectSession,
 }: {
   selectedSessionId: number | null
   onSelectSession: (id: number | null) => void
@@ -902,7 +900,7 @@ function CreateSessionModal({
   onCreated: (session: AttendanceSession) => void
 }) {
   const [name, setName] = useState('')
-  const [sessionDate, setSessionDate] = useState(new Date().toISOString().split('T')[0])
+  const [sessionDate, setSessionDate] = useState(new Date().toISOString().split('T')[0] ?? '')
   const [headCountMode, setHeadCountMode] = useState(false)
   const [eventCost, setEventCost] = useState('')
   const [surveyEnabled, setSurveyEnabled] = useState(true)

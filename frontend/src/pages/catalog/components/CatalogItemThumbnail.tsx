@@ -68,7 +68,7 @@ const FALLBACK_GRADIENTS: { from: string; to: string }[] = [
 ]
 
 function getTheme(title: string, itemType?: string): ThemeMatch {
-  const icon = ITEM_TYPE_ICONS[itemType || ''] || ITEM_TYPE_ICONS.other
+  const icon = ITEM_TYPE_ICONS[itemType || ''] ?? ITEM_TYPE_ICONS['other']!
   const lower = title.toLowerCase()
 
   for (const [keywords, gradient] of THEME_KEYWORDS) {
@@ -79,7 +79,7 @@ function getTheme(title: string, itemType?: string): ThemeMatch {
 
   // Deterministic fallback based on title hash
   const hash = [...title].reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0)
-  const fallback = FALLBACK_GRADIENTS[Math.abs(hash) % FALLBACK_GRADIENTS.length]
+  const fallback = FALLBACK_GRADIENTS[Math.abs(hash) % FALLBACK_GRADIENTS.length]!
   return { icon, ...fallback }
 }
 

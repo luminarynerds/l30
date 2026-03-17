@@ -20,7 +20,6 @@ import type {
   UpdateSetting,
 } from '../types/accessibility.types';
 import { DEFAULT_SETTINGS } from '../config/defaults.config';
-import { useTranslation } from '@/i18n';
 import {
   useSettingsPersistence,
   loadSettingsFromStorage,
@@ -45,7 +44,6 @@ function AccessibilityErrorBoundary({
   children: ReactNode;
   onError?: (error: Error) => void;
 }) {
-  const { t } = useTranslation()
   const [hasError, setHasError] = useState(false);
   const [_error, setError] = useState<Error | null>(null);
 

@@ -34,7 +34,6 @@ interface PatronMergeDialogsProps {
 }
 
 function MatchBadge({ type, score }: { type: string; score: number }) {
-  const { t } = useTranslation()
   const color =
     score >= 90
       ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"

@@ -80,7 +80,9 @@ class IndieAuthorService {
   async createSeries(data: SeriesCreate): Promise<Series> {
     return {
       id: 1,
-      ...data,
+      title: data.title,
+      description: data.description ?? null,
+      author_id: data.author_id,
       created_at: new Date().toISOString(),
       updated_at: null,
     }
@@ -127,7 +129,12 @@ class IndieAuthorService {
   async createEvent(data: EventCreate): Promise<Event> {
     return {
       id: 1,
-      ...data,
+      title: data.title,
+      description: data.description ?? null,
+      start_date: data.start_date,
+      end_date: data.end_date ?? null,
+      location: data.location ?? null,
+      creator_id: data.creator_id,
       created_at: new Date().toISOString(),
       updated_at: null,
     }
@@ -180,7 +187,10 @@ class IndieAuthorService {
   async createAnnouncement(data: AnnouncementCreate): Promise<Announcement> {
     return {
       id: 1,
-      ...data,
+      title: data.title,
+      content: data.content,
+      published_at: data.published_at ?? null,
+      publisher_id: data.publisher_id,
       created_at: new Date().toISOString(),
       updated_at: null,
     }

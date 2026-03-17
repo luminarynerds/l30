@@ -4,7 +4,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import {
   Settings, Cpu, Sparkles, TestTube, BarChart3, Save, RefreshCw,
-  CheckCircle, XCircle, AlertCircle, Loader2, Download, _ChevronDown, ChevronUp,
+  CheckCircle, XCircle, AlertCircle, Loader2, Download,
   Shield, Bot, Gauge, ScrollText, Plus, Trash2, ToggleLeft, ToggleRight, Edit3
 } from "lucide-react";
 import api from "../api/api";
@@ -153,7 +153,6 @@ const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
 // ============================================================================
 
 function SectionCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const { t } = useTranslation()
   return (
     <div className={`bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6 ${className}`}>
       {children}

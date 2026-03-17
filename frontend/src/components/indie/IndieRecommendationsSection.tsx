@@ -18,13 +18,6 @@ interface IndieBook {
   total_borrows: number;
 }
 
-interface RecommendationSection {
-  title: string;
-  description: string;
-  endpoint: string;
-  icon: React.ReactNode;
-}
-
 export const IndieRecommendationsSection: React.FC = () => {
   const { t } = useTranslation()
   const [recommendations, setRecommendations] = useState<IndieBook[]>([]);
@@ -61,27 +54,6 @@ export const IndieRecommendationsSection: React.FC = () => {
       setLoading(false);
     }
   };
-
-  const _sections: RecommendationSection[] = [
-    {
-      title: 'Recommended For You',
-      description: t('components.indie.indieRecommendationsSection.basedOnYourReadingHistory'),
-      endpoint: 'recommendations',
-      icon: <Heart className="w-5 h-5 text-lsc-orange" />,
-    },
-    {
-      title: 'Trending Now',
-      description: t('components.indie.indieRecommendationsSection.popularIndieBooksThisWeek'),
-      endpoint: 'trending',
-      icon: <TrendingUp className="w-5 h-5 text-lsc-orange" />,
-    },
-    {
-      title: 'Top Rated',
-      description: t('components.indie.indieRecommendationsSection.highestRatedIndieEbooksBy'),
-      endpoint: 'topRated',
-      icon: <Star className="w-5 h-5 text-lsc-orange" />,
-    },
-  ];
 
   if (loading) {
     return (

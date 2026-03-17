@@ -4,8 +4,6 @@ import { API_BASE } from '@/api/types';
 import {
   AlertTriangle,
   Mail,
-  Ban,
-  DollarSign,
   Loader2,
   RefreshCw,
   Filter,

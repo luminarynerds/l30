@@ -68,7 +68,7 @@ const STATUS_STYLES: Record<EDIInvoiceStatus, string> = {
 const statusLabel = (status: EDIInvoiceStatus): string =>
   status.replace("_", " ")
 
-export default function EDIInvoicesTab({ token }: EDIInvoicesTabProps) {
+export default function EDIInvoicesTab({ token: _token }: EDIInvoicesTabProps) {
   const { t } = useTranslation()
   const [invoices, setInvoices] = useState<EDIInvoice[]>([])
   const [total, setTotal] = useState(0)

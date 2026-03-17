@@ -100,7 +100,7 @@ export default function StaffCatalogPage() {
                 items={catalogItems}
                 isLoading={isLoadingList}
                 onSelectItem={selectItem}
-                selectedId={selectedItem?.id}
+                {...(selectedItem?.id != null ? { selectedId: selectedItem.id } : {})}
               />
 
               {/* Pagination */}

@@ -23,7 +23,7 @@ export function FinePaymentModal({
   onClose,
   onPaymentSuccess,
   balance,
-  patronId,
+  patronId: _patronId,
   fineId,
 }: FinePaymentModalProps) {
   const { t } = useTranslation()

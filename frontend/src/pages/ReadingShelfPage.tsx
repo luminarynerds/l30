@@ -205,7 +205,7 @@ export default function ReadingShelfPage() {
             </Link>
           </div>
         ) : (
-          <ul className="space-y-3" aria-label={`Books ${TABS[activeTab].label}`}>
+          <ul className="space-y-3" aria-label={`Books ${TABS[activeTab]?.label ?? ''}`}>
             {filteredBooks.map((entry) => {
               const item = entry.catalog_item
               const isExpanded = expandedNotes.has(entry.id)

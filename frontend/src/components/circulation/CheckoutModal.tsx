@@ -15,10 +15,7 @@ import {
   CheckCircle,
   XCircle,
   Barcode,
-  Clock,
   AlertCircle,
-  BookOpen,
-  DollarSign,
 } from 'lucide-react'
 import {
   searchPatrons,
@@ -200,7 +197,7 @@ export default function CheckoutModal({
         const fineHistory = await getPatronFineHistory(token, patron.id)
         setPatronState(prev => ({
           ...prev,
-          fines: fineHistory.outstanding_fines || [],
+          fines: (fineHistory.outstanding_fines || []) as unknown as Fine[],
           loadingFines: false,
         }))
       } catch (error: unknown) {
@@ -282,7 +279,7 @@ export default function CheckoutModal({
 
       setIsPlacingHold(true)
       try {
-        const _response: HoldResponse = await placeHold(token, itemId)
+        await placeHold(token, itemId)
         toast.success('Hold placed successfully')
         setHoldItemId(null)
       } catch (error: unknown) {

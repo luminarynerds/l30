@@ -4,7 +4,7 @@
  * Shows the patron their fines, balances, and payment history.
  */
 import { useState, useEffect, useCallback } from 'react'
-import { DollarSign, Clock, CheckCircle, AlertCircle, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
+import { Clock, CheckCircle, AlertCircle, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { fetchApi } from '../../api/fetchApi'
 

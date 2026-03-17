@@ -53,7 +53,6 @@ export function NetworkError({
   message,
   className = '',
 }: NetworkErrorProps) {
-  const { t } = useTranslation()
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [isRetrying, setIsRetrying] = useState(false)
 

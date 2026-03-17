@@ -4,10 +4,10 @@ import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
 import { API_BASE as API_ROOT } from '@/api/types';
 import {
-  Loader2, Radio, Tag, ShoppingCart, RotateCcw, Shield, _Search, Plus,
-  AlertTriangle, CheckCircle, XCircle, Wifi, WifiOff, Settings, _Play,
-  _Square, BookOpen, MapPin, Package, RefreshCw, X, Check, Zap, PlugZap,
-  _Unplug, RefreshCcw
+  Loader2, Radio, Tag, ShoppingCart, RotateCcw, Shield, Plus,
+  AlertTriangle, CheckCircle, XCircle, Wifi, WifiOff, Settings,
+  Package, RefreshCw, X, Check, Zap, PlugZap,
+  RefreshCcw
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useReconnectingWebSocket, type WebSocketMessage, type ConnectionState } from "../hooks/useReconnectingWebSocket"
@@ -364,7 +364,7 @@ export default function StaffRFIDPage(): React.ReactElement {
     connectionState,
     reconnectAttempts,
     reconnect,
-    _isConnected,
+    isConnected: _isConnected,
     lastError: wsError,
   } = useReconnectingWebSocket({
     url: getWebSocketUrl(),

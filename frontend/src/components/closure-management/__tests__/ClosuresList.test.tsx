@@ -21,11 +21,8 @@ const mockClosures = [
     events_canceled: true,
     programs_rescheduled: false,
     closure_documentation: 'HVAC failure affecting all zones',
-    reopening_announcement: null,
     created_at: new Date().toISOString(),
     created_by_id: 1,
-    updated_by_id: null,
-    updated_at: null,
   },
 ]
 

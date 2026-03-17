@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import {
-  Search, Sparkles, BookOpen, Users, Gem, _ArrowRight, Loader,
-  _ChevronDown, X, Clock, TrendingUp, Library,
+  Search, Sparkles, BookOpen, Users, Gem, Loader,
+  Clock,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import {
@@ -25,7 +25,6 @@ import { clean } from '@/lib/utils'
 
 // ==================== Constants ====================
 
-const DEBOUNCE_MS = 250
 const AUTOCOMPLETE_DEBOUNCE_MS = 150
 
 type SearchMode = 'semantic' | 'hybrid' | 'hidden-gems' | 'similar-authors'
@@ -104,7 +103,7 @@ function SearchResultCard({
           {result.cover_url ? (
             <img src={result.cover_url} alt="" className="w-full h-full object-cover" />
           ) : (
-            <CatalogItemThumbnail title={result.title} itemType={result.item_type} size="sm" />
+            <CatalogItemThumbnail title={result.title} {...(result.item_type ? { itemType: result.item_type } : {})} size="sm" />
           )}
         </div>
 
@@ -303,7 +302,6 @@ export function SemanticSearch() {
   const [totalResults, setTotalResults] = useState(0)
   const [authorQuery, setAuthorQuery] = useState('')
   const [gemSubject, setGemSubject] = useState('')
-  const [showModeSelector, setShowModeSelector] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const searchInputRef = useRef<HTMLInputElement>(null)
@@ -468,7 +466,6 @@ export function SemanticSearch() {
       <div className="flex items-center gap-2 mb-4">
         {SEARCH_MODES.map((m) => {
           const Icon = m.icon
-          const isActive = mode === m.id
           return (
             <Button variant="primary"
               key={m.id}

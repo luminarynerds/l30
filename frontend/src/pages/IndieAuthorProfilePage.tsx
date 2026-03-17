@@ -13,7 +13,6 @@ import {
   AlertCircle,
   ExternalLink,
   ShieldCheck,
-  Calendar,
   Code,
   Globe,
   BookMarked,
@@ -27,8 +26,6 @@ import {
   getPublicAuthorDetail,
   getPublicAuthorBooks,
   getAuthorEmbedUrl,
-  generateSlug,
-  type _AuthorProfilePublic,
   type BookCard,
   type ContentRating,
 } from '@/api/indie-api'
@@ -43,6 +40,9 @@ const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: strin
   nc17: { label: 'NC-17', color: 'bg-red-200 text-red-800 dark:bg-red-900 dark:text-red-200' },
   e: { label: 'Everyone', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
   e10: { label: 'Everyone 10+', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  teen: { label: 'Teen', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
+  mature: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
 }
 
 function BookCard({ book }: { book: BookCard }): React.ReactElement {
@@ -206,7 +206,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   {author.pen_name}
                 </h1>
                 {author.verified && (
-                  <ShieldCheck className="w-6 h-6 text-earth-500" title="Verified Author" />
+                  <ShieldCheck className="w-6 h-6 text-earth-500" aria-label="Verified Author" />
                 )}
               </div>
 
@@ -281,8 +281,8 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   resourceType="author_profile"
                   resourceId={author.id}
                   title={author.pen_name}
-                  description={author.bio || undefined}
-                  imageUrl={author.profile_image_url || undefined}
+                  {...(author.bio ? { description: author.bio } : {})}
+                  {...(author.profile_image_url ? { imageUrl: author.profile_image_url } : {})}
                   variant="compact"
                   showCount={true}
                   platforms={['copy_link', 'bluesky', 'mastodon', 'email']}

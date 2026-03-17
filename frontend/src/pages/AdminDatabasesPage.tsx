@@ -25,8 +25,6 @@ import {
   Trash2,
   ExternalLink,
   Search,
-  Filter,
-  ChevronDown,
   Calendar,
   RefreshCw,
 } from 'lucide-react'

@@ -1135,7 +1135,7 @@ export default function SemanticSearchPage() {
           </div>
 
           <button
-            onClick={executeSearch}
+            onClick={() => executeSearch()}
             disabled={loading}
             className={clsx(
               'px-5 py-3 rounded-xl text-white text-sm font-semibold disabled:opacity-50 transition-all shadow-sm hover:shadow-md active:shadow-sm',
@@ -1275,8 +1275,8 @@ export default function SemanticSearchPage() {
           searchTime={searchTime}
           totalResults={totalResults}
           mode={mode}
-          wasCached={wasCached}
-          crossBreakdown={crossData?.source_breakdown}
+          {...(wasCached ? { wasCached } : {})}
+          {...(crossData?.source_breakdown ? { crossBreakdown: crossData.source_breakdown } : {})}
           searchModes={SEARCH_MODES}
         />
       )}

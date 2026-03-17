@@ -23,7 +23,6 @@ import {
   deleteCohort,
   addCohortMember,
   removeCohortMember,
-  addCohortTraining,
   removeCohortTraining,
   type Cohort,
   type CohortCreateData,
@@ -52,7 +51,6 @@ export default function TrainingCohortsPage(): React.ReactElement {
     description: '',
     start_date: '',
     end_date: '',
-    max_members: undefined,
   })
 
   // Queries
@@ -142,7 +140,6 @@ export default function TrainingCohortsPage(): React.ReactElement {
       description: '',
       start_date: '',
       end_date: '',
-      max_members: undefined,
     })
   }
 
@@ -151,8 +148,8 @@ export default function TrainingCohortsPage(): React.ReactElement {
     setFormData({
       name: cohort.name,
       description: cohort.description || '',
-      start_date: cohort.start_date.split('T')[0],
-      end_date: cohort.end_date?.split('T')[0] || '',
+      start_date: cohort.start_date.split('T')[0] ?? '',
+      end_date: cohort.end_date?.split('T')[0] ?? '',
       ...(cohort.max_members ? { max_members: cohort.max_members } : {}),
     })
     setShowModal(true)
@@ -472,7 +469,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
                   <input
                     type="number"
                     value={formData.max_members || ''}
-                    onChange={(e) => setFormData({ ...formData, max_members: e.target.value ? parseInt(e.target.value) : undefined })}
+                    onChange={(e) => setFormData({ ...formData, ...(e.target.value ? { max_members: parseInt(e.target.value) } : {}) })}
                     min="1"
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
@@ -555,7 +552,7 @@ export default function TrainingCohortsPage(): React.ReactElement {
         <ConfirmDialog
           isOpen={!!deleteConfirm}
           onClose={() => setDeleteConfirm(null)}
-          onConfirm={() => deleteConfirm && deleteMutation.mutate(deleteConfirm.id)}
+          onConfirm={() => { if (deleteConfirm) deleteMutation.mutate(deleteConfirm.id) }}
           title="Delete Cohort"
           message={`Are you sure you want to delete "${deleteConfirm?.name}"? This will remove all member assignments.`}
           confirmLabel="Delete"

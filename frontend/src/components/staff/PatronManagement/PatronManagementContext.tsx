@@ -56,7 +56,7 @@ type StatusFilter = "all" | "active" | "blocked"
 type FinesSubTab = "unpaid" | "history" | "payments" | "plan" | "analytics"
 type CommunicationSubTab = "notes" | "messages" | "compose"
 
-interface PatronManagementContextType {
+export interface PatronManagementContextType {
   // Auth
   token: string | null
   isAuthenticated: boolean
@@ -321,7 +321,7 @@ interface PatronManagementContextType {
   setIsCardScanOpen: (open: boolean) => void
 }
 
-const PatronManagementContext = createContext<PatronManagementContextType | undefined>(undefined)
+export const PatronManagementContext = createContext<PatronManagementContextType | undefined>(undefined)
 
 export const usePatronManagement = (): PatronManagementContextType => {
   const context = useContext(PatronManagementContext)

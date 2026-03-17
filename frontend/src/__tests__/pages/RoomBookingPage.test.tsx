@@ -369,7 +369,7 @@ describe('RoomBookingPage Edge Cases', () => {
 
       // Select a slot
       const slotButtons = screen.getAllByText('60 min')
-      await user.click(slotButtons[0])
+      await user.click(slotButtons[0]!)
 
       // Set guest count above capacity
       const guestInput = getGuestInput()
@@ -415,7 +415,7 @@ describe('RoomBookingPage Edge Cases', () => {
 
       // Select a slot
       const slotButtons = screen.getAllByText('60 min')
-      await user.click(slotButtons[0])
+      await user.click(slotButtons[0]!)
 
       // Don't fill name/email - submit via fireEvent to bypass native validation
       const form = document.querySelector('form') as HTMLFormElement
@@ -475,7 +475,7 @@ describe('RoomBookingPage Edge Cases', () => {
       })
 
       const slotButtons = screen.getAllByText('60 min')
-      await user.click(slotButtons[0])
+      await user.click(slotButtons[0]!)
 
       await user.type(screen.getByPlaceholderText('John Doe'), 'Test User')
       await user.type(screen.getByPlaceholderText('john@example.com'), 'test@example.com')
@@ -568,7 +568,7 @@ describe('RoomBookingPage Edge Cases', () => {
       })
 
       const slotButtons = screen.getAllByText('60 min')
-      await user.click(slotButtons[0])
+      await user.click(slotButtons[0]!)
 
       await user.type(screen.getByPlaceholderText('John Doe'), 'Test User')
       await user.type(screen.getByPlaceholderText('john@example.com'), 'test@example.com')
@@ -649,7 +649,7 @@ describe('RoomBookingPage Edge Cases', () => {
       })
 
       const slotButtons = screen.getAllByText('60 min')
-      await user.click(slotButtons[0])
+      await user.click(slotButtons[0]!)
       await user.type(screen.getByPlaceholderText('John Doe'), 'Test User')
       await user.type(screen.getByPlaceholderText('john@example.com'), 'test@example.com')
 
@@ -691,7 +691,7 @@ describe('RoomBookingPage Edge Cases', () => {
       })
 
       const slotButtons = screen.getAllByText('60 min')
-      await user.click(slotButtons[0])
+      await user.click(slotButtons[0]!)
 
       await user.type(screen.getByPlaceholderText('John Doe'), 'Test User')
       await user.type(screen.getByPlaceholderText('john@example.com'), 'test@example.com')
@@ -751,7 +751,7 @@ describe('RoomBookingPage Edge Cases', () => {
       })
 
       const slotButtons = screen.getAllByText('60 min')
-      await user.click(slotButtons[0])
+      await user.click(slotButtons[0]!)
 
       expect(screen.getByRole('button', { name: /reserve room/i })).toBeInTheDocument()
     })

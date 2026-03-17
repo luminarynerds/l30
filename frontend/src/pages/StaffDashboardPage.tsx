@@ -4,11 +4,10 @@ import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from "../components/staff/StaffLayout"
 import { getStaffDashboardStats, getStaffActivityFeed, StaffDashboardStats, ActivityItem } from "../api/api"
-import { getEnhancedDashboardStats } from "@/api/reports-api"
+import { getEnhancedDashboardStats, type EnhancedDashboardStats } from "@/api/reports-api"
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
 import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOverview"
 import ItemLifecyclePipeline from "../components/staff/dashboard/ItemLifecyclePipeline"
-import type { EnhancedDashboardStats } from "@/api/reports-api"
 import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote } from "lucide-react"
 import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
 import toast from "react-hot-toast"
@@ -24,7 +23,7 @@ const NON_URGENT_TASKS = [
   "Non-critical shelf audits"
 ]
 
-export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads"
+export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads" | "program-planning" | "marketing-hub" | "campaigns"
 
 interface SidebarCategory {
   id: string
@@ -34,7 +33,6 @@ interface SidebarCategory {
 }
 
 function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
-  const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
   const isAdmin = user && ['ADMIN', 'SUPER_ADMIN'].includes(user.role)
@@ -71,14 +69,14 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       id: "services",
       label: "Patron Services",
       icon: <Heart aria-hidden="true" className="w-4 h-4" />,
-      items: [
+      items: ([
         { id: "reading", label: "Reading Review", icon: <BookOpen aria-hidden="true" className="w-5 h-5" />, path: "/staff/reading-review" },
         { id: "home-delivery", label: "Home Delivery", icon: <Home aria-hidden="true" className="w-5 h-5" />, path: "/staff/home-delivery" },
         ...(illEnabled ? [{ id: "interlibrary-loan", label: "Interlibrary Loan", icon: <ArrowRightLeft aria-hidden="true" className="w-5 h-5" />, path: "/staff/interlibrary-loan" }] : []),
         { id: "staff-picks", label: "Staff Picks", icon: <ListChecks aria-hidden="true" className="w-5 h-5" />, path: "/staff/picks" },
         { id: "indie-review", label: "Indie Review", icon: <PenTool aria-hidden="true" className="w-5 h-5" />, path: "/staff/indie-review" },
         { id: "program-planning", label: "Program Planning", icon: <ClipboardCheck aria-hidden="true" className="w-5 h-5" />, path: "/staff/program-planning" },
-      ]
+      ] as { id: StaffTab; label: string; icon: React.ReactNode; path: string }[])
     },
     {
       id: "development",

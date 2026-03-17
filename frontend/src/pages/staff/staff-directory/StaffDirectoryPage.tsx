@@ -99,7 +99,7 @@ export default function StaffDirectoryPage() {
                 staff={staffList}
                 isLoading={isLoadingList}
                 onSelectStaff={selectStaff}
-                selectedId={selectedStaff?.id}
+                {...(selectedStaff?.id != null ? { selectedId: selectedStaff.id } : {})}
               />
 
               {/* Pagination */}

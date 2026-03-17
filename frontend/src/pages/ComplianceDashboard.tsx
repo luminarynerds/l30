@@ -13,7 +13,6 @@ import {
   CheckCircle2,
   Clock,
   FileText,
-  Heart,
   Shield,
   Briefcase,
   Users,
@@ -32,11 +31,9 @@ type SortDirection = 'asc' | 'desc';
 
 export default function ComplianceDashboard(): React.ReactElement {
   const { t } = useTranslation()
-  const { user } = useAuth();
+  const { user: _user } = useAuth();
   const { dashboard, alerts, isLoading, error, refreshDashboard } =
     useComplianceContext();
-  const _alertsQuery = useComplianceAlerts();
-
   const [sortField, _setSortField] = useState<SortField>('due_date');
   const [sortDirection, _setSortDirection] = useState<SortDirection>('asc');
   const [severityFilter, setSeverityFilter] = useState<string>('all');

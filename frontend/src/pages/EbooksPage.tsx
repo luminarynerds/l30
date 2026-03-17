@@ -30,7 +30,6 @@ import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 
 function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'normal' | 'large' }): React.ReactElement {
-  const { t } = useTranslation()
   const [coverFailed, setCoverFailed] = useState(false)
   const isLarge = size === 'large'
 

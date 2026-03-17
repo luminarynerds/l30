@@ -46,7 +46,6 @@ const STATUS_CONFIG: Record<PayoutStatus, { label: string; color: string; icon: 
 }
 
 function PayoutDetailModal({ payoutId, onClose }: { payoutId: number; onClose: () => void }): React.ReactElement {
-  const { t } = useTranslation()
   const detailQuery = useQuery({
     queryKey: ['indie', 'payout-detail', payoutId],
     queryFn: () => getPayoutDetail(payoutId),

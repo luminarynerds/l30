@@ -56,7 +56,6 @@ interface MonthlyCompletion {
 }
 
 function getSimulatedDueDate(enrolledAt: string): Date {
-  const { t } = useTranslation()
   try {
     const enrolled = new Date(enrolledAt);
     return new Date(enrolled.getTime() + 30 * 24 * 60 * 60 * 1000);

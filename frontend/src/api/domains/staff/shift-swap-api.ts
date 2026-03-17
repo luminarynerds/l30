@@ -41,6 +41,18 @@ interface SwapPreferences {
   notification_sms?: boolean
   min_reliability_score?: number
   blacklist_user_ids?: number[]
+  wants_extra_hours?: boolean
+  preferred_shift_types?: string[]
+  preferred_branches?: number[]
+  preferred_days_of_week?: string[]
+  days_available?: string[]
+  earliest_available_time?: string
+  latest_available_time?: string
+  max_extra_hours_per_week?: number
+  max_consecutive_days?: number
+  auto_claim_compatible?: boolean
+  unavailable_dates?: string[]
+  notes?: string
 }
 
 const buildQueryString = (params?: QueryParams): string => {

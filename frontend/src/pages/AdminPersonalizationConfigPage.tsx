@@ -299,7 +299,7 @@ export default function AdminPersonalizationConfigPage() {
 
           const newOptions = [...config.options];
           const newIndex = direction === 'up' ? index - 1 : index + 1;
-          [newOptions[index], newOptions[newIndex]] = [newOptions[newIndex], newOptions[index]];
+          [newOptions[index], newOptions[newIndex]] = [newOptions[newIndex]!, newOptions[index]!];
 
           return {
             ...config,

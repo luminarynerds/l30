@@ -35,12 +35,9 @@ import {
   Save,
   Mail,
   Download,
-  BarChart3,
   RefreshCw,
   ChevronRight,
   AlertTriangle,
-  CheckCircle,
-  XCircle,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'

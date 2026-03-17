@@ -14,7 +14,6 @@ import {
   Megaphone,
   Bell,
   ClipboardList,
-  X,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -27,7 +26,7 @@ import {
   type MarketingCampaign,
   type CampaignCreate,
   type CampaignUpdate,
-  type _InterestCategory,
+  type InterestCategory,
   getCampaignStatusLabel,
   getCampaignStatusColor,
   getCampaignTypeLabel,

@@ -103,7 +103,6 @@ interface StatCardProps {
 }
 
 function StatCard({ title, value, icon: Icon, color, description }: StatCardProps): React.ReactElement {
-  const { t } = useTranslation()
   const colorClasses: Record<string, string> = {
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400',
     yellow: 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600 dark:text-yellow-400',
@@ -1282,7 +1281,7 @@ export default function AdminCannabisPage(): React.ReactElement {
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null)
 
   const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
-  const isStaff = isAdmin || user?.role === 'STAFF' || user?.role === 'DIRECTOR'
+  const isStaff = isAdmin || user?.role === 'STAFF' || (user?.role as string) === 'DIRECTOR'
 
   // Queries
   const { data: strainsData, isLoading: strainsLoading } = useQuery({

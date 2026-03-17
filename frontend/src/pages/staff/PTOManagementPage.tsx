@@ -92,7 +92,7 @@ export const PTOManagementPage: React.FC = () => {
   const getDateStr = (daysAhead: number): string => {
     const date = new Date();
     date.setDate(date.getDate() + daysAhead);
-    return date.toISOString().split('T')[0];
+    return date.toISOString().split('T')[0] ?? '';
   };
 
   const handleFormSubmit = async (data: PTORequestData) => {

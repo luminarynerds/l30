@@ -3,7 +3,7 @@
  * Display audiobook details, borrow/waitlist options, and recommendations
  */
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Loader2, AlertCircle, Star, Clock, Users, Download } from 'lucide-react'
@@ -360,11 +360,7 @@ export function IndieAudiobookDetailPage() {
 
             {/* Recommendations */}
             {audiobook.genre && (
-              <IndieRecommendationsSection
-                genre={audiobook.genre}
-                excludeId={audiobook.id}
-                title="Similar Audiobooks"
-              />
+              <IndieRecommendationsSection />
             )}
           </div>
         </div>

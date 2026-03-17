@@ -30,7 +30,6 @@ import {
   formatInstanceType,
   formatCarrierType,
   getAuthorityUrl,
-  type _AuthoritySource,
 } from '@/api/linked-data-api'
 
 interface BibframeWorkDetailProps {

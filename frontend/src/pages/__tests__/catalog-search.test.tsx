@@ -377,33 +377,6 @@ function makeCatalogItem(overrides: Partial<MockCatalogItem> = {}): MockCatalogI
   }
 }
 
-function _makeSearchResult(items: MockCatalogItem[], total?: number) {
-  return {
-    items,
-    total: total ?? items.length,
-    page: 1,
-    per_page: 20,
-    pages: Math.max(1, Math.ceil((total ?? items.length) / 20)),
-    facets: {
-      item_type: [
-        { value: 'book', count: 10 },
-        { value: 'audiobook', count: 5 },
-        { value: 'ebook', count: 3 },
-        { value: 'dvd', count: 2 },
-      ],
-      status: [
-        { value: 'available', count: 12 },
-        { value: 'checked_out', count: 8 },
-      ],
-      publication_year: [],
-      location: [
-        { value: 'Main Library', count: 8 },
-        { value: 'Downtown Branch', count: 6 },
-      ],
-    },
-  }
-}
-
 function makeUnifiedSearchResult(items: MockCatalogItem[], total?: number) {
   return {
     query: '',
@@ -894,7 +867,7 @@ describe('Catalog Search', () => {
       })
 
       // Click a format checkbox in the sidebar filter
-      const bookCheckbox = screen.getAllByRole('checkbox', { name: /book/i })[0]
+      const bookCheckbox = screen.getAllByRole('checkbox', { name: /book/i })[0]!
       await userEvent.click(bookCheckbox)
 
       await waitFor(() => {
@@ -1120,7 +1093,7 @@ describe('Catalog Search', () => {
       })
 
       // Click a format checkbox in the sidebar to change filters
-      const bookCheckbox = screen.getAllByRole('checkbox', { name: /book/i })[0]
+      const bookCheckbox = screen.getAllByRole('checkbox', { name: /book/i })[0]!
       await userEvent.click(bookCheckbox)
 
       await waitFor(() => {

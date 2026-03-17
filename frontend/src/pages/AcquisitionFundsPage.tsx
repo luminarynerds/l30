@@ -100,10 +100,10 @@ export default function AcquisitionFundsPage(): React.ReactElement {
     setEditingFund(fund)
     setFormData({
       name: fund.name,
-      code: fund.code,
+      code: fund.code ?? '',
       description: fund.description || '',
-      fiscal_year: fund.fiscal_year,
-      allocated_amount: fund.allocated_amount,
+      fiscal_year: fund.fiscal_year ?? currentYear,
+      allocated_amount: fund.allocated_amount ?? 0,
     })
     setShowModal(true)
   }
@@ -111,7 +111,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (editingFund) {
-      updateMutation.mutate({ id: editingFund.id, data: { name: formData.name, description: formData.description } })
+      updateMutation.mutate({ id: editingFund.id, data: { name: formData.name, ...(formData.description ? { description: formData.description } : {}) } })
     } else {
       createMutation.mutate(formData)
     }
@@ -310,7 +310,7 @@ export default function AcquisitionFundsPage(): React.ReactElement {
                         </td>
                         <td className="py-3 px-4 text-right">
                           <button
-                            onClick={() => openEditModal(fund as Fund)}
+                            onClick={() => openEditModal(fund as unknown as Fund)}
                             className="p-1 text-earth-600 hover:text-earth-700 dark:text-earth-300 dark:hover:text-earth-200"
                           >
                             <Edit className="w-4 h-4" />

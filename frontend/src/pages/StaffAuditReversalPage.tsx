@@ -5,7 +5,6 @@ import { StaffLayout } from '../components/staff/StaffLayout'
 import { API_BASE } from '@/api/types';
 import {
   RotateCcw,
-  Search,
   RefreshCw,
   Loader2,
   AlertTriangle,
@@ -16,7 +15,6 @@ import {
   ChevronRight,
   X,
   History,
-  FileText,
   Shield,
 } from "lucide-react"
 import toast from "react-hot-toast"

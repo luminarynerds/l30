@@ -21,6 +21,9 @@ export const CONTENT_RATING_MAP: Record<ContentRating, RatingInfo> = {
   r:    { label: 'R',         color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
   m:    { label: 'Mature',    color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
   nc17: { label: 'NC-17',     color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+  general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  teen:    { label: 'Teen',     color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
+  mature:  { label: 'Mature',   color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
 }
 
 export const UNRATED: RatingInfo = {

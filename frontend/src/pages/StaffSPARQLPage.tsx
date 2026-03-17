@@ -7,7 +7,6 @@ import { API_BASE } from '@/api/types';
 import {
   Code,
   Play,
-  RefreshCw,
   Loader2,
   Copy,
   Download,

@@ -62,7 +62,6 @@ const MAINTENANCE_TYPES: MaintenanceType[] = [
 ]
 
 function getEquipmentIcon(type: EquipmentType | null) {
-  const { t } = useTranslation()
   const iconClass = "w-5 h-5"
   switch (type) {
     case 'laptop': return <Laptop className={iconClass} />

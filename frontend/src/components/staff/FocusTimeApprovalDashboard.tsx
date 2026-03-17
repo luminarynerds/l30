@@ -19,9 +19,7 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  User,
   AlertCircle,
-  BookOpen,
 } from 'lucide-react'
 import {
   Dialog,
@@ -110,7 +108,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
           work_type: blockDetails.block.work_type,
           start_time: blockDetails.block.start_time,
           end_time: blockDetails.block.end_time,
-          description: blockDetails.block.description,
+          description: blockDetails.block.description ?? undefined,
         })
       }
     } catch (error) {

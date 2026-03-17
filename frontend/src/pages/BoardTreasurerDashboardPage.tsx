@@ -10,7 +10,6 @@ import {
   EyeOff,
   BarChart3,
   Calendar,
-  Loader2,
   Lock,
 } from 'lucide-react'
 import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns'
@@ -95,7 +94,6 @@ const StatCard: React.FC<StatCardProps> = ({
   loading,
   onClick,
 }) => {
-  const { t } = useTranslation()
   const colorMap = {
     blue: 'bg-earth-50 dark:bg-earth-800/20 text-lsc-orange dark:text-lsc-orange-light border-earth-200 dark:border-earth-700',
     green: 'bg-green-50 dark:bg-green-900/20 text-green-600 border-green-200 dark:border-green-800',

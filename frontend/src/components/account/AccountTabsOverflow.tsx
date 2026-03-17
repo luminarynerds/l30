@@ -46,13 +46,6 @@ export function AccountTabsOverflow({
   // Auto-expand "More" if the active tab is a secondary one
   const isSecondaryTabActive = secondaryTabs.some(t => t.id === activeTab)
 
-  // Determine which tabs to display
-  const _visibleTabs = isMobile
-    ? primaryTabs
-    : showMoreTabs || isSecondaryTabActive
-      ? [...primaryTabs, ...secondaryTabs]
-      : primaryTabs
-
   const handleTabClick = (tabId: string) => {
     onTabChange(tabId)
   }

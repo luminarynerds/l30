@@ -6,7 +6,6 @@ import type { CatalogItem } from '@/api/api'
 import {
   FORMAT_ICONS,
   SENSORY_WARNINGS,
-  getItemIcon,
   formatItemType,
   getStatusConfig,
   getContentTones,

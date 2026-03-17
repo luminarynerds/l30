@@ -4,7 +4,6 @@ import { useAuth } from '../contexts/AuthContext'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Brain,
-  Database,
   Zap,
   RefreshCw,
   Play,
@@ -15,10 +14,8 @@ import {
   AlertCircle,
   Loader2,
   BarChart3,
-  Clock,
   Users,
   Gem,
-  Settings,
   ArrowRight,
   TrendingUp,
   Activity,
@@ -31,8 +28,6 @@ import { PageShell } from '../components/shells'
 import {
   getSemanticHealth,
   getEmbeddingStats,
-  type _EmbeddingHealthResponse,
-  type _EmbeddingStatsResponse,
 } from '../api/domains/catalog/semantic-search-api'
 import { fetchApi } from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
@@ -231,7 +226,7 @@ function StatCard({
 // ==================== Accordion Section ====================
 
 function AccordionSection({
-  _id,
+  id: _id,
   title,
   icon,
   badge,

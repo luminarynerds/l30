@@ -86,7 +86,7 @@ export default function GuidesIndexPage(): React.ReactElement {
   return (
     <StandardPageLayout
       title="Step-by-Step Guides"
-      description="Easy-to-follow guides created by our library staff. Each one walks you through a task with clear steps, helpful tips, and troubleshooting advice."
+      subtitle="Easy-to-follow guides created by our library staff. Each one walks you through a task with clear steps, helpful tips, and troubleshooting advice."
     >
       <div className="max-w-4xl mx-auto">
         <div className="bg-lsc-cream dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 mb-8 flex items-start gap-4">

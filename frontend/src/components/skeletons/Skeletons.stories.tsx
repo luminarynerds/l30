@@ -130,27 +130,6 @@ export const ManyColumns: SkeletonTableStory = {
    COMPACT TABLE SKELETON
    =============================================== */
 
-const _compactTableMeta: Meta<typeof SkeletonTableCompact> = {
-  title: 'Loading/Skeleton Table Compact',
-  component: SkeletonTableCompact,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Compact skeleton table for smaller UI sections. Uses a simplified row layout instead of full table markup.
-
-**Use Cases:**
-- Sidebar lists
-- Dashboard widgets
-- Compact data displays
-        `,
-      },
-    },
-  },
-};
-
 export const CompactDefault: StoryObj<typeof SkeletonTableCompact> = {
   args: {
     rows: 3,
@@ -168,27 +147,6 @@ export const CompactFewItems: StoryObj<typeof SkeletonTableCompact> = {
 /* ===============================================
    STAFF STATS CARDS SKELETON
    =============================================== */
-
-const _statsCardsMeta: Meta<typeof StaffStatsCardsSkeleton> = {
-  title: 'Loading/Staff Stats Cards',
-  component: StaffStatsCardsSkeleton,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Skeleton for staff stats cards used in dashboards. Shows placeholder for icon, value, and label.
-
-**Responsive:**
-- 1 column on mobile
-- 2 columns on tablet
-- 4 columns on desktop
-        `,
-      },
-    },
-  },
-};
 
 export const StatsCards: StoryObj<typeof StaffStatsCardsSkeleton> = {
   args: {
@@ -225,27 +183,6 @@ export const StatsCardsMany: StoryObj<typeof StaffStatsCardsSkeleton> = {
 /* ===============================================
    STAFF LIST SKELETON
    =============================================== */
-
-const _listMeta: Meta<typeof StaffListSkeleton> = {
-  title: 'Loading/Staff List',
-  component: StaffListSkeleton,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Skeleton for staff list items (patrons, items, etc.). Shows placeholder for avatar, content, and action buttons.
-
-**Layout:**
-- Avatar/icon placeholder
-- Title and metadata placeholders
-- Action button placeholders
-        `,
-      },
-    },
-  },
-};
 
 export const List: StoryObj<typeof StaffListSkeleton> = {
   args: {
@@ -294,31 +231,6 @@ export const ListItem: StoryObj<typeof StaffListItemSkeleton> = {
    STAFF PAGE SKELETONS
    =============================================== */
 
-const _pageWithTabsMeta: Meta<typeof StaffPageWithTabsSkeleton> = {
-  title: 'Loading/Staff Page With Tabs',
-  component: StaffPageWithTabsSkeleton,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Complete page skeleton for staff pages with tabs. Includes:
-- Page header with title and action button
-- Tab navigation
-- Stats cards
-- Content area with list
-
-**Use Cases:**
-- Patron management pages
-- Item management pages
-- Staff dashboard pages
-        `,
-      },
-    },
-  },
-};
-
 export const PageWithTabs: StoryObj<typeof StaffPageWithTabsSkeleton> = {
   render: () => <StaffPageWithTabsSkeleton />,
 };
@@ -326,30 +238,6 @@ export const PageWithTabs: StoryObj<typeof StaffPageWithTabsSkeleton> = {
 /* ===============================================
    STAFF DASHBOARD PANEL
    =============================================== */
-
-const _dashboardPanelMeta: Meta<typeof StaffDashboardPanelSkeleton> = {
-  title: 'Loading/Staff Dashboard Panel',
-  component: StaffDashboardPanelSkeleton,
-  tags: ['autodocs'],
-  parameters: {
-    layout: 'padded',
-    docs: {
-      description: {
-        component: `
-Skeleton for staff dashboard panels. Shows placeholder for:
-- Panel header with icon and title
-- Action button
-- List of items with details
-
-**Use Cases:**
-- Dashboard widgets
-- Recent activity panels
-- Quick action panels
-        `,
-      },
-    },
-  },
-};
 
 export const DashboardPanel: StoryObj<typeof StaffDashboardPanelSkeleton> = {
   render: () => <StaffDashboardPanelSkeleton />,

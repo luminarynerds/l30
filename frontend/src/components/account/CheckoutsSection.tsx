@@ -9,7 +9,6 @@ import {
   Book,
   Calendar,
   Clock,
-  AlertCircle,
 } from 'lucide-react'
 import { Checkout } from '../../api/api'
 import { useLanguage } from '../../i18n/I18nContext'

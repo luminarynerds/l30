@@ -16,7 +16,7 @@
  * - Volunteer dashboard
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -24,11 +24,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Calendar, Clock, Award, Heart, Users, CheckCircle2, AlertCircle, TrendingUp, Gift } from 'lucide-react'
 import { volunteerApi } from '@/api/domains/admin/volunteer-api';
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { getVolunteerRoles, getSkillLevels } from '@/api/staff-api/volunteers';
 import type { VolunteerRoleOption, SkillLevelOption } from '@/api/staff-api/volunteers';
 import { useTranslation } from '@/i18n'
@@ -111,7 +110,6 @@ interface Appreciation {
 export const VolunteerDashboard: React.FC = () => {
   const { t: _t } = useTranslation()
   const [activeTab, setActiveTab] = useState('overview');
-  const _queryClient = useQueryClient();
 
   // Fetch volunteer profile
   const { data: profile, isLoading: profileLoading } = useQuery({

@@ -87,7 +87,6 @@ interface AgeVerificationGateProps {
 }
 
 function AgeVerificationGate({ onVerify, isSubmitting, onSubmit }: AgeVerificationGateProps): React.ReactElement {
-  const { t } = useTranslation()
   const [birthDate, setBirthDate] = useState('')
   const [error, setError] = useState('')
   const [agreed, setAgreed] = useState(false)

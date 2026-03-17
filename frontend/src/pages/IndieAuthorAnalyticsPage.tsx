@@ -11,16 +11,9 @@ import {
   BookOpen,
   Star,
   AlertCircle,
-  Loader2,
-  Calendar,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-import {
-  getEarningsByEbook,
-  getAuthorEarnings,
-  type EarningsByEbook,
-} from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
 
 function MetricCard({
@@ -36,7 +29,6 @@ function MetricCard({
   change?: number
   unit?: string
 }): React.ReactElement {
-  const { t } = useTranslation()
   const isPositive = !change || change >= 0
 
   return (
@@ -112,7 +104,6 @@ export default function IndieAuthorAnalyticsPage(): React.ReactElement {
     )
   }
 
-  const _earnings = earningsQuery.data
   const earningsByEbook = earningsByEbookQuery.data || []
 
   const totalEarnings = earningsByEbook.reduce((sum, book) => sum + book.total_earnings, 0)

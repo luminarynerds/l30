@@ -70,7 +70,6 @@ const CONDITION_COLORS: Record<string, string> = {
 // ============ Sub-components ============
 
 function CrewScoreBadge({ score }: { score: number | null }) {
-  const { t } = useTranslation()
   if (score === null || score === undefined) return null
   let color = "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
   if (score >= 75) color = "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"

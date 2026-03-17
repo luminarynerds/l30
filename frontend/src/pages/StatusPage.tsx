@@ -141,14 +141,6 @@ function formatTime(date: Date): string {
   })
 }
 
-function _formatDate(date: Date): string {
-  return date.toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  })
-}
-
 function formatDateTime(date: Date): string {
   return date.toLocaleString('en-US', {
     month: 'short',

@@ -19,7 +19,6 @@ interface ReadingRulerProps {
 }
 
 function ReadingRuler({ enabled, onToggle }: ReadingRulerProps) {
-  const { t } = useTranslation()
   const [position, setPosition] = useState(200);
   const [rulerHeight, setRulerHeight] = useState(80);
 

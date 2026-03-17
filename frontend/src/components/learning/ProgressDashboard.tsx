@@ -9,6 +9,11 @@ interface CourseProgressResponse {
   completed_lessons: number;
   total_lessons: number;
   percentage: number;
+  course_title?: string;
+  progress_percentage: number;
+  in_progress_lessons?: number;
+  next_lesson_id?: number;
+  next_lesson_title?: string;
 }
 import { ArrowRight, CheckCircle } from 'lucide-react'
 import { useTranslation } from '@/i18n'

@@ -8,7 +8,6 @@ import {
   Trash2,
   ScanBarcode,
   ClipboardList,
-  AlertTriangle,
   CheckCircle,
   XCircle,
   History,
@@ -19,9 +18,6 @@ import {
 import toast from 'react-hot-toast'
 import {
   getInventoryCopies,
-  getInventoryCopy,
-  createInventoryCopy,
-  updateInventoryCopy,
   withdrawCopy,
   getCopyConditionHistory,
   logConditionChange,
@@ -33,7 +29,6 @@ import {
   completeInventoryAudit,
   type ItemCopy,
   type InventoryAudit,
-  type _ConditionHistory,
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation } from '@/i18n'
@@ -742,7 +737,7 @@ export default function InventoryManagementPage(): React.ReactElement {
         <ConfirmDialog
           isOpen={showWithdrawConfirm}
           onClose={() => setShowWithdrawConfirm(false)}
-          onConfirm={() => selectedCopy && withdrawMutation.mutate(selectedCopy.id)}
+          onConfirm={() => { if (selectedCopy) withdrawMutation.mutate(selectedCopy.id) }}
           title="Withdraw Item"
           message={`Are you sure you want to withdraw "${selectedCopy?.catalog_item?.title ?? 'this item'}"? This action cannot be undone.`}
           confirmLabel="Withdraw"

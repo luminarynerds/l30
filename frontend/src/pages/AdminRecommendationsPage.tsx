@@ -19,7 +19,6 @@ import {
   Save,
   Trash2,
   AlertCircle,
-  CheckCircle,
   Info,
   TrendingUp,
   Users,

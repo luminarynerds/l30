@@ -53,7 +53,7 @@ export default function LearnPage() {
   const [lastLesson, setLastLessonState] = useState<LastLesson | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [_error, setError] = useState<string | null>(null);
   const dailyTip = useMemo(() => getDailyTip(), []);
 
   useEffect(() => {
@@ -82,10 +82,10 @@ export default function LearnPage() {
     }
 
     Promise.all(fetchPromises).then(([courses, paths, enrolled]) => {
-      setAllCourses(courses);
-      setLearningPaths(paths);
+      setAllCourses(courses as RecommendedCourse[]);
+      setLearningPaths(paths as LearningPath[]);
       if (enrolled) {
-        setEnrolledCourses(enrolled);
+        setEnrolledCourses(enrolled as EnrolledCourse[]);
       }
     }).catch((err) => {
       Sentry.captureException(err instanceof Error ? err : new Error(String(err)));
@@ -617,11 +617,11 @@ export default function LearnPage() {
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 shadow-sm border border-lsc-border dark:border-earth-700">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center flex-shrink-0">
-                  <dailyTip.icon aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+                  {dailyTip && <dailyTip.icon aria-hidden="true" className="w-5 h-5 text-amber-600 dark:text-amber-400" />}
                 </div>
                 <div>
                   <h3 className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 uppercase tracking-wide mb-1">{t('learn.tipOfTheDay')}</h3>
-                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{dailyTip.tip}</p>
+                  <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">{dailyTip?.tip}</p>
                 </div>
               </div>
             </div>

@@ -16,9 +16,7 @@ import {
   Trash2,
   Wrench,
   ArrowUpDown,
-  Package,
   FileWarning,
-  CheckCircle,
   Users,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -33,11 +31,8 @@ import {
   bulkWriteOffLostItems,
   bulkAssignMending,
   bulkUpdateMendingPriority,
-  type _BulkMarkLostRequest,
   type BulkMarkLostResponse,
-  type _BulkWriteOffRequest,
   type BulkWriteOffResponse,
-  type _BulkMendingAssignRequest,
   type BulkMendingAssignResponse,
 } from '@/api/staff-api'
 import { useTranslation } from '@/i18n'
@@ -268,6 +263,7 @@ export default function BulkItemOperations({
       }
       assignMendingResolverRef.current?.(errorResult)
       assignMendingResolverRef.current = null
+      return errorResult
     }
   }, [token, assignToStaffId, mendingPriority, onOperationComplete])
 
@@ -305,6 +301,7 @@ export default function BulkItemOperations({
       }
       priorityResolverRef.current?.(errorResult)
       priorityResolverRef.current = null
+      return errorResult
     }
   }, [token, newPriority, onOperationComplete])
 

@@ -28,34 +28,10 @@ import {
 } from '@/components/ui/select'
 import toast from 'react-hot-toast'
 import {
-  AlertCircle,
-  TrendingDown,
-  TrendingUp,
   Activity,
-  Target,
-  Clock,
   AlertTriangle,
   RefreshCw,
-  Download,
 } from 'lucide-react'
-import {
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-  Cell,
-  PieChart,
-  Pie,
-} from 'recharts'
-
 import { fetchApi } from '@/lib/api-client'
 import { clsx as cn } from '@/utils/helpers'
 
@@ -148,15 +124,6 @@ interface DashboardData {
   alerts: RegressionAlert[]
   real_time_enabled: boolean
   next_real_time_update_in_seconds: number
-}
-
-// Color palette for journeys
-const _JOURNEY_COLORS: Record<JourneyType, string> = {
-  search_to_hold: '#3b82f6',
-  register: '#ef4444',
-  renewal: '#10b981',
-  account_self_service: '#f59e0b',
-  staff_checkin: '#8b5cf6',
 }
 
 // Funnel Chart Component
@@ -451,11 +418,11 @@ export const JourneyAnalyticsDashboard: React.FC = () => {
   // Fetch dashboard data
   const { data: dashboardData, isLoading, refetch } = useQuery<DashboardData>({
     queryKey: ['journeyDashboard', timePeriod],
-    queryFn: async () => {
+    queryFn: async (): Promise<DashboardData> => {
       const response = await fetchApi<unknown>(`${API_BASE}/analytics/journeys?hours=${timePeriod}`, {
         method: 'GET',
       })
-      return (response as Record<string, unknown>).data
+      return (response as Record<string, unknown>).data as DashboardData
     },
     staleTime: 1000 * 30, // 30 seconds
     refetchInterval: autoRefresh ? 1000 * 30 : false,

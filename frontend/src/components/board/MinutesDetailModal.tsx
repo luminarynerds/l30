@@ -116,7 +116,7 @@ Generated on: ${new Date().toLocaleDateString()}
                 Meeting Sections
               </h3>
               <div className="space-y-3">
-                {minutes.sections.map((section: Record<string, string>, index: number) => (
+                {(minutes.sections as Array<Record<string, string>>).map((section, index) => (
                   <div key={section.id ?? `section-${section.title}-${index}`} className="p-4 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">
                     <p className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                       {section.title || `Section ${index + 1}`}

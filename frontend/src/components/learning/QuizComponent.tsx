@@ -51,12 +51,10 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
 
     setSubmitting(true);
     try {
-      const submission = {
-        answers: Object.entries(answers).map(([qId, optionIndex]) => ({
-          question_id: parseInt(qId, 10),
-          selected_option_index: optionIndex,
-        }))
-      };
+      const submission: Record<string, string> = {}
+      for (const [qId, optionIndex] of Object.entries(answers)) {
+        submission[qId] = String(optionIndex)
+      }
 
       const response = await learningAPI.submitQuiz(lessonId, submission);
       setResult(response);
@@ -80,7 +78,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
           <CardHeader><CardTitle className={result.passed ? 'text-green-900 dark:text-green-300' : 'text-yellow-900 dark:text-yellow-300'}>Quiz Completed</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <div className="text-center">
-              <p className="text-4xl font-bold">{result.percentage.toFixed(1)}%</p>
+              <p className="text-4xl font-bold">{(result.percentage ?? 0).toFixed(1)}%</p>
               <p className="text-lg font-semibold mt-2">{result.score} out of {result.total_questions} correct</p>
               {result.passed ? <div className="mt-4 flex items-center justify-center gap-2 text-green-700 dark:text-green-300"><CheckCircle className="w-5 h-5" /><span>Passed! Great job!</span></div> : <div className="mt-4 flex items-center justify-center gap-2 text-yellow-700 dark:text-yellow-300"><AlertCircle className="w-5 h-5" /><span>{t('components.learning.quiz.notQuiteThereYetReview')}</span></div>}
             </div>
@@ -90,7 +88,7 @@ export const QuizComponent: React.FC<QuizComponentProps> = ({ lessonId, onSucces
         <Card>
           <CardHeader><CardTitle>Answer Review</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            {result.feedback.map((item: { question_id: number; correct: boolean; explanation?: string }) => {
+            {(result.feedback ?? []).map((item: { question_id: number; correct: boolean; explanation?: string }) => {
               const questionText = questions.find((q) => q.id === item.question_id)?.question_text || `Question ${item.question_id}`;
               return (
                 <div key={item.question_id} className={`border-l-4 pl-4 py-2 ${item.correct ? 'border-forest-500' : 'border-red-400'}`}>

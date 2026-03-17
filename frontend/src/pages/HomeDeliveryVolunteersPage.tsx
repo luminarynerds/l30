@@ -28,18 +28,14 @@ import {
   listVolunteers,
   getVolunteer,
   updateVolunteerStatus,
-  updateVolunteer,
   getVolunteerHours,
   logVolunteerHours,
   verifyVolunteerHours,
   getVolunteerSchedule,
   createScheduleEntry,
   deleteScheduleEntry,
-  listRoutes,
   DeliveryVolunteer,
   VolunteerStatus,
-  VolunteerHourLog,
-  VolunteerSchedule,
 } from '../api/homeDeliveryApi';
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
@@ -65,7 +61,6 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 function formatDate(d: string): string {
-  const { t } = useTranslation()
   return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
@@ -141,7 +136,7 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
     enabled: !!token,
   });
 
-  const { data: volunteerDetail } = useQuery({
+  const { data: _volunteerDetail } = useQuery({
     queryKey: ['home-delivery-volunteer-detail', selectedVolunteer?.id],
     queryFn: () => getVolunteer(selectedVolunteer!.id),
     enabled: !!selectedVolunteer?.id && showVolunteerDetail,

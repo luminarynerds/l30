@@ -227,7 +227,7 @@ export default function BoardReportsPage() {
         ? `${API_BASE}/board/reports/${reportId}/powerpoint`
         : `${API_BASE}/board/reports/${reportId}/pdf`;
 
-      const response = await api.get(endpoint, { responseType: "blob" });
+      const response = await api.get(endpoint);
       const url = window.URL.createObjectURL(new Blob([response]));
       const link = document.createElement("a");
       link.href = url;
@@ -716,10 +716,10 @@ function CollectionPieChart({ data }: { data: ReportStats }) {
             outerRadius={100}
             paddingAngle={5}
             dataKey="value"
-            label={({ name, percent }: { name: string; percent?: number }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`}
+            label={({ name, percent }: { name: string; percent: number }) => `${name} ${(percent * 100).toFixed(0)}%`}
           >
             {chartData.map((_entry, index) => (
-              <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
+              <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]!} />
             ))}
           </Pie>
           <Tooltip />
@@ -1126,8 +1126,8 @@ function BoardReportGeneratorForm({ onClose, onSuccess }: GeneratorFormProps) {
     try {
       setLoading(true);
       await api.post(`${API_BASE}/board/reports/generate`, {
-        start_date: new Date(formData.start_date).toISOString(),
-        end_date: new Date(formData.end_date).toISOString(),
+        start_date: new Date(formData.start_date ?? '').toISOString(),
+        end_date: new Date(formData.end_date ?? '').toISOString(),
         include_comparison: formData.include_comparison,
         export_format: formData.export_format,
         send_to_emails: formData.send_to_emails.length > 0 ? formData.send_to_emails : undefined,

@@ -11,14 +11,10 @@ import {
   Plus,
   Search,
   RefreshCw,
-  CheckCircle,
-  XCircle,
-  AlertCircle,
   Loader2,
   ChevronRight,
   X,
   Eye,
-  Settings,
   Route,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -26,13 +22,11 @@ import {
   listDeliveries,
   createDelivery,
   updateDeliveryStatus,
-  updateDelivery,
   listRoutes,
   createRoute,
   assignDeliveriesToRoute,
   optimizeRoute,
   updateRouteStatus,
-  getRoute,
   listEnrollments,
   listVolunteers,
   DeliveryStatus,
@@ -60,7 +54,6 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 function getStatusColor(status: string): string {
-  const { t } = useTranslation()
   return STATUS_COLORS[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300';
 }
 
@@ -114,7 +107,7 @@ export default function HomeDeliveryDeliveryPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState('');
   const [deliveryStatusFilter, setDeliveryStatusFilter] = useState<DeliveryStatus | ''>('');
   const [routeStatusFilter, setRouteStatusFilter] = useState<RouteStatus | ''>('');
-  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0] ?? '');
 
   // Modal states
   const [showCreateDeliveryModal, setShowCreateDeliveryModal] = useState(false);

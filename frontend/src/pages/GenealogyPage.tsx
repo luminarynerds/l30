@@ -11,7 +11,6 @@ import { useTranslation } from '@/i18n'
 // ============================================================================
 
 function StatCard({ value, label, icon }: { value: number; label: string; icon: React.ReactNode }) {
-  const { t } = useTranslation()
   return (
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 text-center">
       <div className="flex justify-center mb-2 text-lsc-orange dark:text-lsc-orange-light">

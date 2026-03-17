@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import QRCode from 'qrcode.react';
+import { useRef } from 'react';
+import { QRCodeSVG as QRCode } from 'qrcode.react';
 import { Download, Copy } from 'lucide-react';
 import { useTranslation } from '@/i18n'
 

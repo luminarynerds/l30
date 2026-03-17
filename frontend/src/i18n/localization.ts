@@ -67,8 +67,6 @@ export function formatLongDate(date: Date | string | number, language: Language)
  * Format a time (e.g., "2:30 PM" or "14:30")
  */
 export function formatTime(date: Date | string | number, language: Language, use24Hour?: boolean): string {
-  const _locale = getLocale(language)
-
   // Default to locale preference if not specified
   const hour12 = use24Hour === undefined ? undefined : !use24Hour
 

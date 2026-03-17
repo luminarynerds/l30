@@ -137,7 +137,7 @@ export default function BoardMeetingsPage() {
     setSearchLoading(true);
     try {
       const response = await searchMeetings({ ...params, limit: 50 });
-      setSearchResults(response.results);
+      setSearchResults(response.results as BoardMeeting[]);
       setSearchTotal(response.total);
     } catch (_err) {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));

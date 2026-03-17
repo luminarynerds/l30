@@ -9,17 +9,12 @@ import {
   Plus,
   X,
   Loader2,
-  AlertTriangle,
   CheckCircle2,
   AlertCircle,
-  DollarSign,
   TrendingUp,
   BarChart3,
   Eye,
   EyeOff,
-  Filter,
-  Calendar,
-  Zap,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
@@ -43,12 +38,12 @@ interface RecoveryProject {
 
 export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
   const [projects, setProjects] = useState<RecoveryProject[]>([])
-  const [_statistics, setStatistics] = useState<any>(null)
+  const [_statistics, _setStatistics] = useState<any>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [expandedProject, setExpandedProject] = useState<number | null>(null)
   const [isSaving, setIsSaving] = useState(false)

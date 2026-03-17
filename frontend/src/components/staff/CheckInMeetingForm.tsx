@@ -14,7 +14,6 @@ import {
   Plus,
   Calendar,
   Clock,
-  Users,
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
@@ -168,7 +167,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   };
 
   const getPeriodLabel = (period: string) => {
-    return availablePeriods.find((p: CheckInPeriod) => p.value === period)?.label || period;
+    return availablePeriods.find((p: CheckInPeriod) => p.key === period)?.label || period;
   };
 
   return (
@@ -300,8 +299,8 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
             meetings
               .sort(
                 (a, b) =>
-                  availablePeriods.findIndex((p: CheckInPeriod) => p.value === a.period) -
-                  availablePeriods.findIndex((p: CheckInPeriod) => p.value === b.period)
+                  availablePeriods.findIndex((p: CheckInPeriod) => p.key === a.period) -
+                  availablePeriods.findIndex((p: CheckInPeriod) => p.key === b.period)
               )
               .map((meeting) => (
                 <div

@@ -5,7 +5,7 @@
  * in your application.
  */
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import CatalogSearchWidget, { type CatalogSearchWidgetProps, type CatalogItem as WidgetCatalogItem } from './CatalogSearchWidget'
 
 // ==================== Basic Usage ====================

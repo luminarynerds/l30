@@ -13,12 +13,8 @@ import {
   AlertCircle,
   FileText,
   Clock,
-  User,
-  Building2,
-  TrendingUp,
   Eye,
   EyeOff,
-  Save,
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
@@ -45,11 +41,11 @@ interface InsuranceClaim {
 
 export default function EmergencyOperationsInsurancePage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, token: _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
-  const [claims, setClaims] = useState<InsuranceClaim[]>([])
+  const [claims, _setClaims] = useState<InsuranceClaim[]>([])
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [expandedClaim, setExpandedClaim] = useState<number | null>(null)
   const [isSaving, setIsSaving] = useState(false)

@@ -15,7 +15,7 @@ interface LegalCollectionCardProps {
 
 export default function LegalCollectionCard({
   collection,
-  _onViewClick,
+  onViewClick: _onViewClick,
   relatedCollections,
   onRelatedCollectionClick
 }: LegalCollectionCardProps): React.ReactElement {

@@ -436,6 +436,7 @@ export interface AccessibilitySettings {
     reduceVisualStimulation?: boolean;
     reduceAudioStimulation?: boolean;
     reduceTactileFeedback?: boolean;
+    reduceMotion?: boolean;
   };
 }
 

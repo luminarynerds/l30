@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Calendar, AlertCircle, CheckCircle, Lightbulb, FileText, Users } from 'lucide-react';
 import { useTranslation } from '@/i18n'
 

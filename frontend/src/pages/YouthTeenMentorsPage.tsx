@@ -4,14 +4,11 @@ import {
   Heart,
   Calendar,
   Clock,
-  CheckCircle,
   AlertCircle,
   Award,
   MessageSquare,
   Zap,
   TrendingUp,
-  MapPin,
-  Phone,
 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
@@ -108,7 +105,7 @@ export default function YouthTeenMentorsPage(): React.ReactElement {
     e.preventDefault()
     const newLog: HourLog = {
       id: String(hourLogs.length + 1),
-      date: new Date().toISOString().split('T')[0],
+      date: new Date().toISOString().split('T')[0] ?? '',
       hours: parseFloat(newHourLog.hours),
       description: newHourLog.description,
       status: 'pending',

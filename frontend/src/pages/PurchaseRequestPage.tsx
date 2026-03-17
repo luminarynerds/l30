@@ -72,7 +72,6 @@ export default function PurchaseRequestPage(): React.ReactElement {
     isbn: '',
     material_type: 'book',
     publisher: '',
-    publication_year: undefined,
     patron_notes: '',
   })
 
@@ -131,7 +130,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
         patron_notes: form.patron_notes || undefined,
       }), token)
       toast.success('Purchase request submitted! We\'ll review it soon.')
-      setForm({ title: '', author: '', isbn: '', material_type: 'book', publisher: '', publication_year: undefined, patron_notes: '' })
+      setForm({ title: '', author: '', isbn: '', material_type: 'book', publisher: '', patron_notes: '' })
       setDupCheck(null)
       setActiveTab('history')
       setPage(1)
@@ -271,7 +270,7 @@ export default function PurchaseRequestPage(): React.ReactElement {
                 min={1800}
                 max={2100}
                 value={form.publication_year || ''}
-                onChange={(e) => setForm({ ...form, publication_year: e.target.value ? parseInt(e.target.value) : undefined })}
+                onChange={(e) => setForm({ ...form, ...(e.target.value ? { publication_year: parseInt(e.target.value) } : {}) })}
                 placeholder="Optional"
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500 focus:border-transparent"
               />

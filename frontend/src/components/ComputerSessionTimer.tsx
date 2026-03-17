@@ -1,6 +1,6 @@
 /** React component for displaying session timer with warnings. */
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ComputerSession } from "../types/computer";
 import { Clock, AlertTriangle, Zap } from "lucide-react";
 

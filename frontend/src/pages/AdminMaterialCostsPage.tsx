@@ -22,20 +22,15 @@ import {
   Search,
   RefreshCw,
   Download,
-  Upload,
   Eye,
   EyeOff,
   CheckCircle,
-  AlertTriangle,
   TrendingUp,
   Layers,
-  Settings,
   History,
   ExternalLink,
   X,
   Save,
-  ChevronDown,
-  ChevronUp,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -60,9 +55,6 @@ import {
   type MaterialCostEntry,
   type MaterialCostEntryCreate,
   type MaterialCostCategory,
-  type _CostReportSummary,
-  type _CostComparisonReport,
-  type _CostTrendData,
 } from '../api/material-cost-admin-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
@@ -70,9 +62,7 @@ import { clean } from '@/lib/utils'
 type TabType = 'dashboard' | 'costs' | 'categories' | 'reports'
 
 export default function AdminMaterialCostsPage(): React.ReactElement {
-  const { t } = useTranslation()
   const { user } = useAuth()
-  const _queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<number | ''>('')

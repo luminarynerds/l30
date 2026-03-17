@@ -10,7 +10,6 @@ import {
   AlertCircle,
   ChevronRight,
   Calendar,
-  Phone,
   Info,
   Scale,
   FileText,
@@ -58,7 +57,7 @@ function DeadlineCalculator() {
   const [form, setForm] = useState({
     rule_id: '',
     rule_slug: '',
-    start_date: new Date().toISOString().split('T')[0],
+    start_date: new Date().toISOString().split('T')[0] ?? '',
     reminder_email: '',
     enable_reminders: false,
     user_notes: '',

@@ -166,11 +166,10 @@ describe('DiscretePanicButton', () => {
   })
 
   it('should reset tap count after timeout', () => {
-    let _tapCount = 0
     const tapResetTimeout = 500 // ms
 
     const resetTimer = setTimeout(() => {
-      _tapCount = 0
+      // Reset tap count
     }, tapResetTimeout)
 
     expect(typeof resetTimer).toBe('object')
