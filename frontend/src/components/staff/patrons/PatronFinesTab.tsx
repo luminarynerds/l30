@@ -4,6 +4,7 @@ import { Patron } from "../../../api/api"
 import { FinePaymentModal } from "./FinePaymentModal"
 import { WaiveFineModal } from './WaiveFineModal'
 import { PatronFinesList } from './PatronFinesList'
+import FineDetailPanel from './FineDetailPanel'
 
 interface PatronFinesTabProps {
   selectedPatron: Patron | null
@@ -78,6 +79,11 @@ export function PatronFinesTab({ selectedPatron, onFineUpdated }: PatronFinesTab
           refreshKey={refreshKey}
         />
       )}
+
+      {/* Detailed fine breakdown with item context and payment history */}
+      <div className="mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
+        <FineDetailPanel patronId={selectedPatron.id} />
+      </div>
 
       {selectedFineId && (
         <FinePaymentModal

@@ -429,3 +429,52 @@ export async function waiveFine(
     throw error
   }
 }
+
+// ==================== Fine Detail Types ====================
+
+export interface FinePaymentDetail {
+  id: number
+  amount: number
+  payment_method: string
+  notes: string | null
+  receipt_number: string | null
+  processed_by_name: string | null
+  created_at: string
+}
+
+export interface FineDetailItem {
+  id: number
+  fine_type: string
+  status: string
+  amount: number
+  amount_paid: number
+  balance: number
+  description: string | null
+  notes: string | null
+  created_at: string
+  paid_at: string | null
+  waived_at: string | null
+  waived_by_name: string | null
+  item_title: string | null
+  item_author: string | null
+  item_type: string | null
+  item_barcode: string | null
+  checked_out_at: string | null
+  due_date: string | null
+  returned_at: string | null
+  explanation: string
+  payments: FinePaymentDetail[]
+}
+
+export interface FineDetailResponse {
+  patron_id: number
+  patron_name: string
+  patron_email: string | null
+  total_fines: number
+  total_outstanding: number
+  fines: FineDetailItem[]
+}
+
+export async function getPatronFinesDetail(patronId: number): Promise<FineDetailResponse> {
+  return fetchApi<FineDetailResponse>(`/staff/fines/patron/${patronId}/detail`)
+}

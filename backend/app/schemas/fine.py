@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from ..models.fine import (
     FineStatus,
@@ -281,3 +281,58 @@ class FineHistoryResponse(BaseModel):
     total_fines_amount: Decimal
     total_paid_amount: Decimal
     current_balance: Decimal
+
+
+# ==================== Fine Detail Schemas ====================
+
+
+class FinePaymentDetail(BaseModel):
+    id: int
+    amount: Decimal
+    payment_method: str
+    notes: str | None = None
+    receipt_number: str | None = None
+    processed_by_name: str | None = None
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class FineDetailItem(BaseModel):
+    """A fine with full context — item, checkout timeline, payments, explanation."""
+    id: int
+    fine_type: str
+    status: str
+    amount: Decimal
+    amount_paid: Decimal
+    balance: Decimal
+    description: str | None = None
+    notes: str | None = None
+    created_at: datetime
+    paid_at: datetime | None = None
+    waived_at: datetime | None = None
+    waived_by_name: str | None = None
+    # Item context
+    item_title: str | None = None
+    item_author: str | None = None
+    item_type: str | None = None
+    item_barcode: str | None = None
+    # Checkout timeline
+    checked_out_at: datetime | None = None
+    due_date: datetime | None = None
+    returned_at: datetime | None = None
+    # Computed
+    explanation: str
+    # Expandable detail
+    payments: list[FinePaymentDetail] = []
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class FineDetailResponse(BaseModel):
+    patron_id: int
+    patron_name: str
+    patron_email: str | None = None
+    total_fines: int
+    total_outstanding: Decimal
+    fines: list[FineDetailItem]
