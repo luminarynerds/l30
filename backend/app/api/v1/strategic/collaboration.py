@@ -181,7 +181,6 @@ async def list_notifications(
     return [NotificationResponse.model_validate(n) for n in notifications]
 
 
-@router.get("/notifications/{notification_id}/read")
 @router.put("/notifications/{notification_id}/read")
 async def mark_notification_read(
     notification_id: int,
@@ -193,7 +192,6 @@ async def mark_notification_read(
     return {"message": "Notification marked as read"}
 
 
-@router.get("/notifications/mark-all-read")
 @router.post("/notifications/mark-all-read")
 async def mark_all_notifications_read(
     current_user: User = Depends(get_current_user),

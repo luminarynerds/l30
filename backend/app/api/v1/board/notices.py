@@ -27,7 +27,6 @@ router = APIRouter(tags=["board-notices"])
 # ============ Notice Generation Endpoints ============
 
 
-@router.get("/board/meetings/{meeting_id}/notice/generate", response_model=NoticeResponse)
 @router.post("/board/meetings/{meeting_id}/notice/generate", response_model=NoticeResponse)
 async def generate_meeting_notice(
     meeting_id: int,
@@ -162,7 +161,6 @@ async def generate_meeting_notice(
     )
 
 
-@router.get("/board/meetings/{meeting_id}/notice/post")
 @router.post("/board/meetings/{meeting_id}/notice/post")
 async def post_meeting_notice(
     meeting_id: int,
@@ -380,7 +378,6 @@ async def get_compliance_report(
     return compliance_reports
 
 
-@router.get("/board/meetings/{meeting_id}/notice/publish")
 @router.post("/board/meetings/{meeting_id}/notice/publish")
 async def publish_meeting_notice(
     meeting_id: int,
@@ -419,7 +416,6 @@ async def publish_meeting_notice(
     }
 
 
-@router.get("/board/meetings/{meeting_id}/notice/posting/{location}")
 @router.delete("/board/meetings/{meeting_id}/notice/posting/{location}")
 async def remove_posting_location(
     meeting_id: int,

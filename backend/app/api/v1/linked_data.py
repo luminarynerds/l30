@@ -955,8 +955,6 @@ async def get_subject(
     }
 
 
-@router.get("/subjects", response_model=SubjectResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("30/minute")
 @router.post("/subjects", response_model=SubjectResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_subject(

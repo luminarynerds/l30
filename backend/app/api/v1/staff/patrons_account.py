@@ -348,7 +348,6 @@ async def find_duplicate_patrons(
     )
 
 
-@router.get("/merge/preview", response_model=MergePreview)
 @router.post("/merge/preview", response_model=MergePreview)
 async def preview_patron_merge(
     merge_request: MergeRequest,
@@ -417,8 +416,6 @@ async def preview_patron_merge(
     )
 
 
-@router.get("/merge", response_model=MergeResponse)
-@limiter.limit("5/minute")
 @router.post("/merge", response_model=MergeResponse)
 @limiter.limit("5/minute")
 async def merge_patron_records(
@@ -956,8 +953,6 @@ async def get_library_card_data(
     )
 
 
-@router.get("/{patron_id}/card-printed", response_model=CardPrintedResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("30/minute")
 @router.post("/{patron_id}/card-printed", response_model=CardPrintedResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def log_card_printed(
@@ -1352,8 +1347,6 @@ async def get_estate_outstanding_items(
     )
 
 
-@router.get("/{patron_id}/estate-contact")
-@limiter.limit("30/minute")
 @router.put("/{patron_id}/estate-contact")
 @limiter.limit("30/minute")
 async def update_estate_contact(
@@ -1407,8 +1400,6 @@ async def update_estate_contact(
     }
 
 
-@router.get("/{patron_id}/estate-resolved")
-@limiter.limit("10/minute")
 @router.post("/{patron_id}/estate-resolved")
 @limiter.limit("10/minute")
 async def mark_estate_resolved(

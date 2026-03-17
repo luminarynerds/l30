@@ -331,7 +331,6 @@ async def add_skill_question(
     return db_question
 
 
-@router.get("/skills/{skill_id}/questions/{question_id}")
 @router.delete("/skills/{skill_id}/questions/{question_id}")
 async def delete_skill_question(
     skill_id: int,
@@ -360,7 +359,6 @@ async def delete_skill_question(
     return {"message": "Question deleted"}
 
 
-@router.get("/skills/{skill_id}/questions/reorder")
 @router.post("/skills/{skill_id}/questions/reorder")
 async def reorder_skill_questions(
     skill_id: int,

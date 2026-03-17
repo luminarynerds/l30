@@ -496,8 +496,6 @@ async def get_multi_room_availability(
 # Reservation Booking (Authenticated)
 # ============================================================================
 
-@router.get("/{room_id}/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("10/minute")
 @router.post("/{room_id}/reservations", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_reservation(
@@ -877,8 +875,6 @@ async def cancel_my_reservation(
     return None
 
 
-@router.get("/my/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
-@limiter.limit("10/minute")
 @router.post("/my/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
 @limiter.limit("10/minute")
 async def check_in_to_reservation(

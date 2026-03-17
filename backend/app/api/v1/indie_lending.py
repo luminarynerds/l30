@@ -239,7 +239,6 @@ async def return_ebook(
 # Waitlist Endpoints
 # ============================================================================
 
-@router.get("/waitlist/{ebook_id}", response_model=WaitlistResponse)
 @router.post("/waitlist/{ebook_id}", response_model=WaitlistResponse)
 async def join_waitlist(
     ebook_id: int,

@@ -46,7 +46,7 @@ class PerfectionismAntidotesService:
 
         return self._antidote_to_dict(antidote) if antidote else None
 
-    def create_antidote(self, antidote_type: AntidoteType, title: str, reminder_text: str,
+    async def create_antidote(self, antidote_type: AntidoteType, title: str, reminder_text: str,
                        description: str = None, advice: str = None, example: str = None) -> Dict:
         """Create a new antidote"""
         # Check if already exists
@@ -66,8 +66,8 @@ class PerfectionismAntidotesService:
             example_scenario=example
         )
         self.db.add(antidote)
-        self.db.commit()
-        self.db.refresh(antidote)
+        await self.db.commit()
+        await self.db.refresh(antidote)
 
         return self._antidote_to_dict(antidote)
 
@@ -98,7 +98,7 @@ class PerfectionismAntidotesService:
 
         return result
 
-    def track_antidote_application(self, user_id: int, antidote_id: int,
+    async def track_antidote_application(self, user_id: int, antidote_id: int,
                                   action: str = "acknowledged") -> Dict:
         """Track user engagement with an antidote (acknowledged or applied)"""
         user_antidote = self.db.query(UserAntidote).filter(
@@ -131,8 +131,8 @@ class PerfectionismAntidotesService:
             elif user_antidote.times_applied >= 2:
                 user_antidote.adoption_status = AdoptionStatus.TRYING
 
-        self.db.commit()
-        self.db.refresh(user_antidote)
+        await self.db.commit()
+        await self.db.refresh(user_antidote)
 
         return {
             "user_adoption_id": user_antidote.id,
@@ -142,7 +142,7 @@ class PerfectionismAntidotesService:
             "adoption_status": user_antidote.adoption_status.value
         }
 
-    def mark_favorite(self, user_id: int, antidote_id: int, is_favorite: bool = True) -> Dict:
+    async def mark_favorite(self, user_id: int, antidote_id: int, is_favorite: bool = True) -> Dict:
         """Mark antidote as favorite"""
         user_antidote = self.db.query(UserAntidote).filter(
             and_(
@@ -159,8 +159,8 @@ class PerfectionismAntidotesService:
             self.db.add(user_antidote)
 
         user_antidote.is_favorite = is_favorite
-        self.db.commit()
-        self.db.refresh(user_antidote)
+        await self.db.commit()
+        await self.db.refresh(user_antidote)
 
         return {"is_favorite": user_antidote.is_favorite}
 
@@ -168,7 +168,7 @@ class PerfectionismAntidotesService:
     # COACHING SESSIONS
     # ========================================================================
 
-    def create_coaching_session(self, user_id: int, topic: str, challenge: str,
+    async def create_coaching_session(self, user_id: int, topic: str, challenge: str,
                                coach_id: int = None, antidote_id: int = None) -> Dict:
         """Create a new coaching session"""
         session = CoachingSession(
@@ -181,8 +181,8 @@ class PerfectionismAntidotesService:
             scheduled_at=datetime.now(timezone.utc)
         )
         self.db.add(session)
-        self.db.commit()
-        self.db.refresh(session)
+        await self.db.commit()
+        await self.db.refresh(session)
 
         return self._session_to_dict(session)
 
@@ -198,7 +198,7 @@ class PerfectionismAntidotesService:
         sessions = query.order_by(desc(CoachingSession.scheduled_at)).all()
         return [self._session_to_dict(s) for s in sessions]
 
-    def update_coaching_session(self, session_id: int, updates: Dict) -> Dict:
+    async def update_coaching_session(self, session_id: int, updates: Dict) -> Dict:
         """Update a coaching session"""
         session = self.db.query(CoachingSession).filter(
             CoachingSession.id == session_id
@@ -222,8 +222,8 @@ class PerfectionismAntidotesService:
         if "progress_made" in updates:
             session.progress_made = updates["progress_made"]
 
-        self.db.commit()
-        self.db.refresh(session)
+        await self.db.commit()
+        await self.db.refresh(session)
 
         return self._session_to_dict(session)
 
@@ -231,7 +231,7 @@ class PerfectionismAntidotesService:
     # PROGRESS MILESTONES
     # ========================================================================
 
-    def create_milestone(self, user_id: int, title: str, what_happened: str,
+    async def create_milestone(self, user_id: int, title: str, what_happened: str,
                         milestone_type: str, what_learned: str = None,
                         how_felt: str = None) -> Dict:
         """Record a user milestone in overcoming perfectionism"""
@@ -245,8 +245,8 @@ class PerfectionismAntidotesService:
             how_felt=how_felt
         )
         self.db.add(milestone)
-        self.db.commit()
-        self.db.refresh(milestone)
+        await self.db.commit()
+        await self.db.refresh(milestone)
 
         return self._milestone_to_dict(milestone)
 
@@ -262,7 +262,7 @@ class PerfectionismAntidotesService:
         milestones = query.order_by(desc(ProgressMilestone.created_at)).all()
         return [self._milestone_to_dict(m) for m in milestones]
 
-    def celebrate_milestone(self, milestone_id: int) -> Dict:
+    async def celebrate_milestone(self, milestone_id: int) -> Dict:
         """Mark a milestone as celebrated"""
         milestone = self.db.query(ProgressMilestone).filter(
             ProgressMilestone.id == milestone_id
@@ -273,8 +273,8 @@ class PerfectionismAntidotesService:
 
         milestone.is_celebrated = True
         milestone.celebration_date = datetime.now(timezone.utc)
-        self.db.commit()
-        self.db.refresh(milestone)
+        await self.db.commit()
+        await self.db.refresh(milestone)
 
         return self._milestone_to_dict(milestone)
 
@@ -282,7 +282,7 @@ class PerfectionismAntidotesService:
     # DAILY REMINDERS
     # ========================================================================
 
-    def send_daily_reminder(self, user_id: int, antidote_id: int, reminder_text: str) -> Dict:
+    async def send_daily_reminder(self, user_id: int, antidote_id: int, reminder_text: str) -> Dict:
         """Send a daily reminder to user"""
         reminder = DailyReminder(
             user_id=user_id,
@@ -291,8 +291,8 @@ class PerfectionismAntidotesService:
             reminder_date=datetime.now(timezone.utc)
         )
         self.db.add(reminder)
-        self.db.commit()
-        self.db.refresh(reminder)
+        await self.db.commit()
+        await self.db.refresh(reminder)
 
         return self._reminder_to_dict(reminder)
 
@@ -307,7 +307,7 @@ class PerfectionismAntidotesService:
 
         return [self._reminder_to_dict(r) for r in reminders]
 
-    def acknowledge_reminder(self, reminder_id: int, reflection: str = None) -> Dict:
+    async def acknowledge_reminder(self, reminder_id: int, reflection: str = None) -> Dict:
         """Mark reminder as acknowledged"""
         reminder = self.db.query(DailyReminder).filter(
             DailyReminder.id == reminder_id
@@ -320,8 +320,8 @@ class PerfectionismAntidotesService:
         reminder.acknowledged_at = datetime.now(timezone.utc)
         reminder.user_reflection = reflection
 
-        self.db.commit()
-        self.db.refresh(reminder)
+        await self.db.commit()
+        await self.db.refresh(reminder)
 
         return self._reminder_to_dict(reminder)
 
@@ -329,7 +329,7 @@ class PerfectionismAntidotesService:
     # MANAGER COACHING MODEL
     # ========================================================================
 
-    def create_manager_model(self, manager_id: int, commitment: str = None,
+    async def create_manager_model(self, manager_id: int, commitment: str = None,
                            boundaries: str = None, mistake_sharing: str = None,
                            grace_examples: str = None) -> Dict:
         """Record manager's balance modeling"""
@@ -341,8 +341,8 @@ class PerfectionismAntidotesService:
             grace_examples=grace_examples
         )
         self.db.add(model)
-        self.db.commit()
-        self.db.refresh(model)
+        await self.db.commit()
+        await self.db.refresh(model)
 
         return self._manager_model_to_dict(model)
 
@@ -354,14 +354,14 @@ class PerfectionismAntidotesService:
 
         return self._manager_model_to_dict(model) if model else None
 
-    def update_manager_model(self, manager_id: int, updates: Dict) -> Dict:
+    async def update_manager_model(self, manager_id: int, updates: Dict) -> Dict:
         """Update manager's balance modeling"""
         model = self.db.query(ManagerCoachingModel).filter(
             ManagerCoachingModel.manager_id == manager_id
         ).first()
 
         if not model:
-            return self.create_manager_model(manager_id, **updates)
+            return await self.create_manager_model(manager_id, **updates)
 
         if "personal_commitment" in updates:
             model.personal_commitment = updates["personal_commitment"]
@@ -376,8 +376,8 @@ class PerfectionismAntidotesService:
         if "observed_improvements" in updates:
             model.observed_improvements = updates["observed_improvements"]
 
-        self.db.commit()
-        self.db.refresh(model)
+        await self.db.commit()
+        await self.db.refresh(model)
 
         return self._manager_model_to_dict(model)
 

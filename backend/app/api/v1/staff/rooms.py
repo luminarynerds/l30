@@ -242,8 +242,6 @@ async def deactivate_room(
     return None
 
 
-@router.get("/{room_id:int}/activate")
-@limiter.limit("10/minute")
 @router.post("/{room_id:int}/activate")
 @limiter.limit("10/minute")
 async def activate_room(
@@ -469,8 +467,6 @@ async def get_reservation_details(
     )
 
 
-@router.get("/reservations/{reservation_id:int}/approve", response_model=ReservationResponse)
-@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id:int}/approve", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def approve_reservation(
@@ -563,8 +559,6 @@ async def approve_reservation(
     )
 
 
-@router.get("/reservations/{reservation_id:int}/cancel", response_model=ReservationResponse)
-@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id:int}/cancel", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def staff_cancel_reservation(
@@ -632,8 +626,6 @@ async def staff_cancel_reservation(
     )
 
 
-@router.get("/reservations/override", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("10/minute")
 @router.post("/reservations/override", response_model=ReservationResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("10/minute")
 async def create_override_booking(
@@ -731,8 +723,6 @@ async def create_override_booking(
     )
 
 
-@router.get("/reservations/{reservation_id:int}/check-in", response_model=ReservationResponse)
-@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id:int}/check-in", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def staff_check_in_patron(

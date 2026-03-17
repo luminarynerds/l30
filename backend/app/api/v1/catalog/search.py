@@ -294,8 +294,6 @@ async def advanced_catalog_search(
     return response_data
 
 
-@router.get("/search/advanced", response_model=CatalogSimpleSearchResponse)
-@limiter.limit("60/minute")
 @router.post("/search/advanced", response_model=CatalogSimpleSearchResponse)
 @limiter.limit("60/minute")
 async def simple_advanced_search(

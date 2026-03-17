@@ -308,7 +308,6 @@ async def update_strain_review_response(
     return response
 
 
-@router.get("/strain-response/{response_id}")
 @router.delete("/strain-response/{response_id}")
 async def delete_strain_review_response(
     response_id: int,
@@ -334,7 +333,6 @@ async def delete_strain_review_response(
     return {"success": True}
 
 
-@router.get("/strain-response/{response_id}/approve", response_model=StrainReviewResponseResponse)
 @router.post("/strain-response/{response_id}/approve", response_model=StrainReviewResponseResponse)
 async def approve_strain_review_response(
     response_id: int,

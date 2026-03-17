@@ -500,7 +500,6 @@ async def submit_for_approval(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
-@router.get("/purchase-orders/{po_id}/approve", response_model=PurchaseOrderResponse)
 @router.patch("/purchase-orders/{po_id}/approve", response_model=PurchaseOrderResponse)
 async def approve_purchase_order(
     po_id: int,
@@ -544,7 +543,6 @@ async def approve_purchase_order(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
-@router.get("/purchase-orders/{po_id}/reject", response_model=PurchaseOrderResponse)
 @router.patch("/purchase-orders/{po_id}/reject", response_model=PurchaseOrderResponse)
 async def reject_purchase_order(
     po_id: int,
@@ -590,7 +588,6 @@ async def reject_purchase_order(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
-@router.get("/purchase-orders/{po_id}/submit", response_model=PurchaseOrderResponse)
 @router.patch("/purchase-orders/{po_id}/submit", response_model=PurchaseOrderResponse)
 async def submit_to_vendor(
     po_id: int,
@@ -616,7 +613,6 @@ async def submit_to_vendor(
 # ============ Receiving ============
 
 
-@router.get("/purchase-orders/{po_id}/receive", response_model=PurchaseOrderResponse)
 @router.patch("/purchase-orders/{po_id}/receive", response_model=PurchaseOrderResponse)
 async def receive_order(
     po_id: int,
@@ -717,7 +713,6 @@ async def download_purchase_order_pdf(
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
-@router.get("/purchase-orders/{po_id}/email-vendor")
 @router.post("/purchase-orders/{po_id}/email-vendor")
 async def email_purchase_order_to_vendor(
     po_id: int,

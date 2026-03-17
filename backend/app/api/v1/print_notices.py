@@ -53,7 +53,6 @@ router = APIRouter(prefix="/staff/print-notices", tags=["staff-print-notices"])
 # Address Validation Endpoints
 # =============================================================================
 
-@router.get("/validate-address", response_model=AddressValidationResponse)
 @router.post("/validate-address", response_model=AddressValidationResponse)
 async def validate_patron_address(
     address_data: AddressValidationRequest,
@@ -98,7 +97,6 @@ async def validate_patron_address(
 # Patron Notice Preference Endpoints
 # =============================================================================
 
-@router.get("/patrons/{patron_id}/notice-preference")
 @router.put("/patrons/{patron_id}/notice-preference")
 async def update_patron_notice_preference(
     patron_id: int,
@@ -158,7 +156,6 @@ async def update_patron_notice_preference(
     return {"message": "Notice preference updated successfully"}
 
 
-@router.get("/patrons/{patron_id}/address-status")
 @router.put("/patrons/{patron_id}/address-status")
 async def update_patron_address_status(
     patron_id: int,
@@ -190,8 +187,6 @@ async def update_patron_address_status(
 # Print Notice Queue Endpoints
 # =============================================================================
 
-@router.get("/notices/overdue", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("30/minute")
 @router.post("/notices/overdue", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_overdue_notice(
@@ -214,8 +209,6 @@ async def create_overdue_notice(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/notices/fine", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("30/minute")
 @router.post("/notices/fine", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_fine_notice(
@@ -238,8 +231,6 @@ async def create_fine_notice(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/notices/hold-ready", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("30/minute")
 @router.post("/notices/hold-ready", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_hold_ready_notice(
@@ -262,8 +253,6 @@ async def create_hold_ready_notice(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/notices/account-expiring", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("30/minute")
 @router.post("/notices/account-expiring", response_model=PrintNoticeResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_account_expiring_notice(
@@ -773,8 +762,6 @@ async def mark_batch_mailed(
 # Returned Mail Handling
 # =============================================================================
 
-@router.get("/notices/{notice_id}/returned", response_model=PrintNoticeResponse)
-@limiter.limit("30/minute")
 @router.post("/notices/{notice_id}/returned", response_model=PrintNoticeResponse)
 @limiter.limit("30/minute")
 async def mark_notice_returned(
@@ -802,8 +789,6 @@ async def mark_notice_returned(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/notices/bulk-returned")
-@limiter.limit("10/minute")
 @router.post("/notices/bulk-returned")
 @limiter.limit("10/minute")
 async def mark_notices_bulk_returned(

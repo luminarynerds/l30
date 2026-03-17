@@ -647,7 +647,7 @@ class StaffScheduleFairnessService:
 
         return all_violations
 
-    def log_violations(
+    async def log_violations(
         self, branch_id: int, violations: List[FairnessRuleViolation]
     ) -> List[ShiftConstraintViolation]:
         """
@@ -688,10 +688,10 @@ class StaffScheduleFairnessService:
             self.db.add(record)
             created.append(record)
 
-        self.db.commit()
+        await self.db.commit()
         return created
 
-    def calculate_schedule_metrics(
+    async def calculate_schedule_metrics(
         self, staff_id: int, branch_id: Optional[int], period_start: date, period_end: date
     ) -> ScheduleBalanceMetrics:
         """
@@ -848,6 +848,6 @@ class StaffScheduleFairnessService:
         metrics.calculated_at = datetime.now()
 
         self.db.add(metrics)
-        self.db.commit()
+        await self.db.commit()
 
         return metrics

@@ -165,7 +165,6 @@ async def update_reader(
     return reader
 
 
-@router.get("/readers/{reader_id}/heartbeat", response_model=RFIDReaderResponse)
 @router.post("/readers/{reader_id}/heartbeat", response_model=RFIDReaderResponse)
 async def reader_heartbeat(
     reader_id: int,
@@ -275,7 +274,6 @@ async def get_tag(
     return response
 
 
-@router.get("/tags/program", response_model=RFIDTagProgramResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/tags/program", response_model=RFIDTagProgramResponse, status_code=status.HTTP_201_CREATED)
 async def program_tag(
     request: RFIDTagProgramRequest,
@@ -336,7 +334,6 @@ async def update_tag(
     return tag
 
 
-@router.get("/tags/{tag_id}/security", response_model=RFIDTagResponse)
 @router.post("/tags/{tag_id}/security", response_model=RFIDTagResponse)
 async def set_tag_security(
     tag_id: str,
@@ -424,7 +421,6 @@ async def get_session(
     return response
 
 
-@router.get("/sessions/{session_id}/end", response_model=RFIDSessionResponse)
 @router.post("/sessions/{session_id}/end", response_model=RFIDSessionResponse)
 async def end_session(
     session_id: int,
@@ -458,7 +454,6 @@ async def get_session_scans(
     return [RFIDScanResponse.model_validate(s) for s in scans]
 
 
-@router.get("/sessions/{session_id}/scan", response_model=RFIDScanResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/sessions/{session_id}/scan", response_model=RFIDScanResponse, status_code=status.HTTP_201_CREATED)
 async def record_scan(
     session_id: int,
@@ -698,7 +693,6 @@ async def create_security_alert(
     return alert
 
 
-@router.get("/security/alerts/{alert_id}/resolve", response_model=SecurityAlertResponse)
 @router.post("/security/alerts/{alert_id}/resolve", response_model=SecurityAlertResponse)
 async def resolve_security_alert(
     alert_id: int,
@@ -785,7 +779,6 @@ async def process_inventory_scan(
 # ============ Shelf Reading ============
 
 
-@router.get("/shelf-read/start", response_model=RFIDSessionResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/shelf-read/start", response_model=RFIDSessionResponse, status_code=status.HTTP_201_CREATED)
 async def start_shelf_read(
     request: ShelfReadRequest,
@@ -822,7 +815,6 @@ async def get_shelf_read_results(
 # ============ Missing Items ============
 
 
-@router.get("/missing-items", response_model=list[MissingItemResponse])
 @router.post("/missing-items", response_model=list[MissingItemResponse])
 async def find_missing_items(
     request: MissingItemsRequest,

@@ -165,7 +165,6 @@ async def update_visit(
     return response
 
 
-@router.get("/visits/{visit_id}/complete", response_model=OutreachVisitResponse)
 @router.post("/visits/{visit_id}/complete", response_model=OutreachVisitResponse)
 async def complete_visit(
     visit_id: int,
@@ -205,7 +204,6 @@ async def complete_visit(
     return response
 
 
-@router.get("/visits/{visit_id}/cancel", response_model=OutreachVisitResponse)
 @router.post("/visits/{visit_id}/cancel", response_model=OutreachVisitResponse)
 async def cancel_visit(
     visit_id: int,

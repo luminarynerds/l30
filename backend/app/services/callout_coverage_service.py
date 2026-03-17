@@ -78,7 +78,7 @@ class CalloutCoverageService:
             handled_by_id=handled_by_id,
         )
         self.db.add(request)
-        self.db.flush()
+        await self.db.flush()
 
         # Auto-search for candidates
         candidates = await self._find_candidates(request)
@@ -86,7 +86,7 @@ class CalloutCoverageService:
         request.staff_contacted_count = len(candidates)
         request.auto_match_attempted = True
 
-        self.db.commit()
+        await self.db.commit()
         return request
 
     async def get_coverage_candidates(
@@ -138,7 +138,7 @@ class CalloutCoverageService:
             covering_shift.is_holiday = original.is_holiday
 
         self.db.add(covering_shift)
-        self.db.flush()
+        await self.db.flush()
 
         # Update request
         request.covering_staff_id = covering_staff_id
@@ -147,7 +147,7 @@ class CalloutCoverageService:
         request.resolved_at = datetime.now()
         request.resolution_notes = notes
 
-        self.db.commit()
+        await self.db.commit()
         return request
 
     async def get_open_requests(
@@ -185,7 +185,7 @@ class CalloutCoverageService:
         if response == "accepted":
             return await self.assign_coverage(request_id, staff_id)
 
-        self.db.commit()
+        await self.db.commit()
         return request
 
     async def _find_candidates(self, request: CalloutCoverageRequest) -> List[Dict]:

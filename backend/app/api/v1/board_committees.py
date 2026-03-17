@@ -136,7 +136,6 @@ async def update_committee(
     return db_committee
 
 
-@router.get("/{committee_id}/dissolve")
 @router.post("/{committee_id}/dissolve")
 async def dissolve_committee(
     committee_id: int,
@@ -273,7 +272,6 @@ async def add_committee_member(
     return db_member
 
 
-@router.get("/{committee_id}/members/{member_id}", response_model=CommitteeMemberResponse)
 @router.put("/{committee_id}/members/{member_id}", response_model=CommitteeMemberResponse)
 async def update_committee_member(
     committee_id: int,
@@ -321,7 +319,6 @@ async def update_committee_member(
     return db_member
 
 
-@router.get("/{committee_id}/members/{member_id}/remove")
 @router.post("/{committee_id}/members/{member_id}/remove")
 async def remove_committee_member(
     committee_id: int,

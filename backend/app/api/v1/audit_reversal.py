@@ -186,7 +186,6 @@ async def check_can_revert(
     return await check_if_reversible(audit_log_id, admin_user, db)
 
 
-@router.get("/{audit_log_id}/revert", response_model=ReversalResponse)
 @router.post("/{audit_log_id}/revert", response_model=ReversalResponse)
 async def revert_audit_action(
     audit_log_id: int,

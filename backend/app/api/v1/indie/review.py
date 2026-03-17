@@ -141,7 +141,6 @@ async def get_ebook_for_review(
     return ebook
 
 
-@router.get("/staff/ebooks/{ebook_id}/review", response_model=IndieEbookResponse)
 @router.post("/staff/ebooks/{ebook_id}/review", response_model=IndieEbookResponse)
 async def submit_staff_review(
     ebook_id: int,
@@ -261,7 +260,6 @@ async def get_pending_author_verifications(
     return [IndieAuthorResponse.model_validate(a) for a in authors]
 
 
-@router.get("/staff/authors/{author_id}/verify", response_model=IndieAuthorResponse)
 @router.post("/staff/authors/{author_id}/verify", response_model=IndieAuthorResponse)
 async def verify_author(
     author_id: int,

@@ -220,8 +220,6 @@ async def delete_role(
 # =============================================================================
 
 
-@router.get("/{role_id}/permissions/{permission_id}", response_model=RoleResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("20/minute")
 @router.post("/{role_id}/permissions/{permission_id}", response_model=RoleResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("20/minute")
 async def add_permission_to_role(

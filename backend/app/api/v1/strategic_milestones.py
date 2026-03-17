@@ -188,7 +188,6 @@ async def update_milestone(
     return milestone
 
 
-@router.get("/milestones/{milestone_id}")
 @router.delete("/milestones/{milestone_id}")
 async def delete_milestone(
     milestone_id: int,

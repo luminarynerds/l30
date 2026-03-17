@@ -147,8 +147,6 @@ async def update_resource(
     return MakerspaceResourceResponse.model_validate(resource)
 
 
-@router.get("/resources/{resource_id}/status", response_model=MakerspaceResourceResponse)
-@limiter.limit("30/minute")
 @router.patch("/resources/{resource_id}/status", response_model=MakerspaceResourceResponse)
 @limiter.limit("30/minute")
 async def update_resource_status(
@@ -435,8 +433,6 @@ async def list_reservations(
     )
 
 
-@router.get("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
-@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/approve", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def approve_reservation(
@@ -461,8 +457,6 @@ async def approve_reservation(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
-@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/check-in", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def check_in_reservation(
@@ -487,8 +481,6 @@ async def check_in_reservation(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/reservations/{reservation_id}/check-out", response_model=ReservationResponse)
-@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/check-out", response_model=ReservationResponse)
 @limiter.limit("30/minute")
 async def check_out_reservation(
@@ -517,8 +509,6 @@ async def check_out_reservation(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
 
-@router.get("/reservations/{reservation_id}/no-show")
-@limiter.limit("30/minute")
 @router.post("/reservations/{reservation_id}/no-show")
 @limiter.limit("30/minute")
 async def mark_no_show(
@@ -1169,8 +1159,6 @@ async def complete_maintenance(
 # Payments
 # =============================================================================
 
-@router.get("/payments", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("30/minute")
 @router.post("/payments", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 async def create_payment(
@@ -1194,8 +1182,6 @@ async def create_payment(
     return PaymentResponse.model_validate(payment)
 
 
-@router.get("/payments/{payment_id}/refund", response_model=PaymentResponse)
-@limiter.limit("10/minute")
 @router.post("/payments/{payment_id}/refund", response_model=PaymentResponse)
 @limiter.limit("10/minute")
 async def refund_payment(

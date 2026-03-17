@@ -156,7 +156,6 @@ async def update_proxy_config(
     return config
 
 
-@router.get("/proxy-configs/{config_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/proxy-configs/{config_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_proxy_config(
     config_id: int,

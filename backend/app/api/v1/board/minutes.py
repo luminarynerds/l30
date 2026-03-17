@@ -121,7 +121,6 @@ async def get_meeting_minutes(
     return minutes
 
 
-@router.get("/{meeting_id}/minutes/approve", response_model=BoardMinutesResponse)
 @router.post("/{meeting_id}/minutes/approve", response_model=BoardMinutesResponse, status_code=status.HTTP_200_OK)
 async def approve_minutes(
     meeting_id: int,

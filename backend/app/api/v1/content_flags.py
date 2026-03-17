@@ -256,7 +256,6 @@ async def get_flag_details(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
-@router.get("/{flag_id}/resolve", response_model=ContentFlagResponse)
 @router.patch("/{flag_id}/resolve", response_model=ContentFlagResponse)
 async def resolve_flag(
     flag_id: int,
@@ -335,7 +334,6 @@ async def resolve_flag(
         raise InternalServerError(code=ErrorCode.DATABASE_ERROR)
 
 
-@router.get("/{flag_id}/feedback", response_model=ContentFlagResponse)
 @router.post("/{flag_id}/feedback", response_model=ContentFlagResponse)
 async def submit_flag_feedback(
     flag_id: int,

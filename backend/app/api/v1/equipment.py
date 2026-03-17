@@ -194,7 +194,6 @@ async def update_equipment(
     return EquipmentResponse.model_validate(equipment)
 
 
-@router.get("/{equipment_id}/retire", response_model=EquipmentResponse)
 @router.post("/{equipment_id}/retire", response_model=EquipmentResponse)
 async def retire_equipment(
     equipment_id: int,
@@ -317,7 +316,6 @@ async def checkout_equipment(
     )
 
 
-@router.get("/return/{checkout_id}", response_model=EquipmentCheckoutResponse)
 @router.post("/return/{checkout_id}", response_model=EquipmentCheckoutResponse)
 async def return_equipment(
     checkout_id: int,
@@ -367,7 +365,6 @@ async def return_equipment(
     )
 
 
-@router.get("/return/barcode/{barcode}", response_model=EquipmentCheckoutResponse)
 @router.post("/return/barcode/{barcode}", response_model=EquipmentCheckoutResponse)
 async def return_equipment_by_barcode(
     barcode: str,
@@ -417,7 +414,6 @@ async def return_equipment_by_barcode(
     )
 
 
-@router.get("/renew/{checkout_id}", response_model=EquipmentCheckoutResponse)
 @router.post("/renew/{checkout_id}", response_model=EquipmentCheckoutResponse)
 async def renew_equipment_checkout(
     checkout_id: int,

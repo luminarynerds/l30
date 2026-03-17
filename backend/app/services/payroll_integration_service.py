@@ -136,7 +136,7 @@ class PayrollIntegrationService:
             records.append(record)
             staff_weekly_hours[sid][week_start] += actual_hours
 
-        self.db.commit()
+        await self.db.commit()
         return records
 
     async def export_payroll(
@@ -193,7 +193,7 @@ class PayrollIntegrationService:
             logger.error(f"Payroll export failed: {e}")
 
         self.db.add(batch)
-        self.db.commit()
+        await self.db.commit()
         return batch, data
 
     async def get_payroll_summary(
@@ -278,7 +278,7 @@ class PayrollIntegrationService:
             record.approved_by_id = approved_by_id
             record.approved_at = datetime.now()
 
-        self.db.commit()
+        await self.db.commit()
         return len(records)
 
     def _export_csv(self, records: List[PayrollRecord]) -> str:

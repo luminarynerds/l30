@@ -231,7 +231,6 @@ async def delete_template(
     return {"message": "Template deleted"}
 
 
-@router.get("/templates/seed")
 @router.post("/templates/seed")
 async def seed_default_templates(
     current_user: User = Depends(get_current_user),

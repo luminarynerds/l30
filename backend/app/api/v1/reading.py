@@ -679,7 +679,6 @@ async def get_pending_logs(
     return responses
 
 
-@router.get("/{log_id}/review")
 @router.post("/{log_id}/review")
 async def review_reading_log(
     log_id: int,

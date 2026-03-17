@@ -62,7 +62,6 @@ def require_staff(user: User = Depends(get_current_user)) -> User:
 # Bulk Operations
 # =============================================================================
 
-@router.get("/partners/bulk-status-update")
 @router.post("/partners/bulk-status-update")
 async def bulk_update_partner_status(
     partner_ids: list[int],
@@ -90,7 +89,6 @@ async def bulk_update_partner_status(
     return {"updated_count": updated_count, "new_status": new_status.value}
 
 
-@router.get("/visits/bulk-cancel")
 @router.post("/visits/bulk-cancel")
 async def bulk_cancel_visits(
     visit_ids: list[int],
@@ -524,7 +522,6 @@ async def export_institutional_cards_csv(
 # Statistics & Reports
 # =============================================================================
 
-@router.get("/statistics/regenerate")
 @router.post("/statistics/regenerate")
 async def regenerate_statistics(
     period_start: date,
@@ -1002,7 +999,6 @@ async def create_notification_template(
     return OutreachNotificationTemplateResponse.model_validate(template)
 
 
-@router.get("/notification-templates/preview")
 @router.post("/notification-templates/preview")
 async def preview_notification(
     template_id: int,

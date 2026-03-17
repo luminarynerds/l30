@@ -417,7 +417,6 @@ async def get_sync_status(
         await service.close()
 
 
-@router.get("/sync")
 @router.post("/sync")
 async def trigger_sync(
     sync_options: GutenbergSyncTrigger,

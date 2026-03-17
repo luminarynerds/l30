@@ -62,7 +62,6 @@ async def list_providers(
     )
 
 
-@router.get("/providers/search", response_model=LegalServiceProviderListResponse)
 @router.post("/providers/search", response_model=LegalServiceProviderListResponse)
 async def search_providers(
     search_request: LegalServiceProviderSearchRequest,

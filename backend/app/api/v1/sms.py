@@ -116,7 +116,6 @@ class BulkSMSRequest(BaseModel):
 # Phone Verification Endpoints
 # ============================================================================
 
-@router.get("/verify/initiate")
 @router.post("/verify/initiate")
 async def initiate_phone_verification(
     request: PhoneVerificationRequest,
@@ -149,7 +148,6 @@ async def initiate_phone_verification(
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
-@router.get("/verify/confirm")
 @router.post("/verify/confirm")
 async def confirm_phone_verification(
     request: VerifyCodeRequest,
@@ -185,7 +183,6 @@ async def confirm_phone_verification(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.get("/verify/resend")
 @router.post("/verify/resend")
 async def resend_verification_code(
     request: PhoneVerificationRequest,
@@ -286,7 +283,6 @@ async def update_sms_preferences(
     }
 
 
-@router.get("/phone")
 @router.delete("/phone")
 async def remove_verified_phone(
     current_user: User = Depends(get_current_user),
@@ -480,7 +476,6 @@ def verify_twilio_signature(request: Request, body: bytes) -> bool:
         return False
 
 
-@router.get("/webhook/status")
 @router.post("/webhook/status")
 async def twilio_status_callback(
     request: Request,
@@ -530,7 +525,6 @@ async def twilio_status_callback(
     return Response(content="", media_type="text/xml")
 
 
-@router.get("/webhook/incoming")
 @router.post("/webhook/incoming")
 async def twilio_incoming_message(
     request: Request,
@@ -590,7 +584,6 @@ async def twilio_incoming_message(
 # Staff Endpoints
 # ============================================================================
 
-@router.get("/staff/send")
 @router.post("/staff/send")
 async def staff_send_sms(
     request: SendAdHocSMSRequest,
@@ -650,7 +643,6 @@ async def staff_send_sms(
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
 
 
-@router.get("/staff/bulk")
 @router.post("/staff/bulk")
 async def staff_bulk_sms(
     request: BulkSMSRequest,

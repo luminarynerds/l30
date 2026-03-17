@@ -107,7 +107,6 @@ async def create_motion(
     return db_motion
 
 
-@router.get("/motions/{motion_id}/second", response_model=MotionResponse)
 @router.post("/motions/{motion_id}/second", response_model=MotionResponse)
 async def second_motion(
     motion_id: int,
@@ -144,7 +143,6 @@ async def second_motion(
     return db_motion
 
 
-@router.get("/motions/{motion_id}/open-discussion", response_model=MotionResponse)
 @router.post("/motions/{motion_id}/open-discussion", response_model=MotionResponse)
 async def open_motion_discussion(
     motion_id: int,
@@ -169,7 +167,6 @@ async def open_motion_discussion(
     return db_motion
 
 
-@router.get("/motions/{motion_id}/close-discussion", response_model=MotionResponse)
 @router.post("/motions/{motion_id}/close-discussion", response_model=MotionResponse)
 async def close_motion_discussion(
     motion_id: int,
@@ -198,7 +195,6 @@ async def close_motion_discussion(
     return db_motion
 
 
-@router.get("/motions/{motion_id}/record-outcome", response_model=MotionResponse)
 @router.post("/motions/{motion_id}/record-outcome", response_model=MotionResponse)
 async def record_motion_outcome(
     motion_id: int,
@@ -229,7 +225,6 @@ async def record_motion_outcome(
     return db_motion
 
 
-@router.get("/motions/{motion_id}/table", response_model=MotionResponse)
 @router.post("/motions/{motion_id}/table", response_model=MotionResponse)
 async def table_motion(
     motion_id: int,
@@ -257,7 +252,6 @@ async def table_motion(
     return db_motion
 
 
-@router.get("/motions/{motion_id}/refer", response_model=MotionResponse)
 @router.post("/motions/{motion_id}/refer", response_model=MotionResponse)
 async def refer_motion(
     motion_id: int,
@@ -292,7 +286,6 @@ async def refer_motion(
     return db_motion
 
 
-@router.get("/motions/{motion_id}/withdraw", response_model=MotionResponse)
 @router.post("/motions/{motion_id}/withdraw", response_model=MotionResponse)
 async def withdraw_motion(
     motion_id: int,
@@ -344,7 +337,6 @@ async def update_motion(
     return db_motion
 
 
-@router.get("/motions/{motion_id}")
 @router.delete("/motions/{motion_id}")
 async def delete_motion(
     motion_id: int,
@@ -466,7 +458,6 @@ async def update_resolution(
     return db_resolution
 
 
-@router.get("/resolutions/{resolution_id}/propose", response_model=ResolutionResponse)
 @router.post("/resolutions/{resolution_id}/propose", response_model=ResolutionResponse)
 async def propose_resolution(
     resolution_id: int,
@@ -500,7 +491,6 @@ async def propose_resolution(
     return db_resolution
 
 
-@router.get("/resolutions/{resolution_id}/adopt", response_model=ResolutionResponse)
 @router.post("/resolutions/{resolution_id}/adopt", response_model=ResolutionResponse)
 async def adopt_resolution(
     resolution_id: int,
@@ -538,7 +528,6 @@ async def adopt_resolution(
     return db_resolution
 
 
-@router.get("/resolutions/{resolution_id}/publish", response_model=ResolutionResponse)
 @router.post("/resolutions/{resolution_id}/publish", response_model=ResolutionResponse)
 async def publish_resolution(
     resolution_id: int,
@@ -564,7 +553,6 @@ async def publish_resolution(
     return db_resolution
 
 
-@router.get("/resolutions/{resolution_id}/supersede", response_model=ResolutionResponse)
 @router.post("/resolutions/{resolution_id}/supersede", response_model=ResolutionResponse)
 async def supersede_resolution(
     resolution_id: int,
@@ -607,7 +595,6 @@ async def supersede_resolution(
     return new_resolution
 
 
-@router.get("/resolutions/{resolution_id}/rescind", response_model=ResolutionResponse)
 @router.post("/resolutions/{resolution_id}/rescind", response_model=ResolutionResponse)
 async def rescind_resolution(
     resolution_id: int,

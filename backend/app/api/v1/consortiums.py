@@ -257,7 +257,6 @@ async def update_member(
     return member
 
 
-@router.get("/members/{member_id}/suspend", response_model=ConsortiumMemberResponse)
 @router.post("/members/{member_id}/suspend", response_model=ConsortiumMemberResponse)
 async def suspend_member(
     member_id: int,
@@ -276,7 +275,6 @@ async def suspend_member(
     return member
 
 
-@router.get("/members/{member_id}/activate", response_model=ConsortiumMemberResponse)
 @router.post("/members/{member_id}/activate", response_model=ConsortiumMemberResponse)
 async def activate_member(
     member_id: int,
@@ -405,7 +403,6 @@ async def get_patron_link(
     return link
 
 
-@router.get("/patron-links/{user_id}/{member_id}/block")
 @router.post("/patron-links/{user_id}/{member_id}/block")
 async def block_patron_at_member(
     user_id: int,
@@ -428,7 +425,6 @@ async def block_patron_at_member(
 # BILLING ENDPOINTS
 # =============================================================================
 
-@router.get("/{consortium_id}/billing/generate")
 @router.post("/{consortium_id}/billing/generate")
 async def generate_billing(
     consortium_id: int,

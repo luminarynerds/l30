@@ -150,7 +150,6 @@ async def update_review(
     return StrainReviewResponse.model_validate(review)
 
 
-@router.get("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/reviews/{review_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_review(
     review_id: int,
@@ -180,7 +179,6 @@ async def delete_review(
     return None
 
 
-@router.get("/reviews/{review_id}/helpful")
 @router.post("/reviews/{review_id}/helpful")
 async def vote_review_helpful(
     review_id: int,

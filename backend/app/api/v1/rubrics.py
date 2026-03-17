@@ -286,7 +286,6 @@ async def delete_rubric(
 # ===== CRITERIA ENDPOINTS =====
 
 
-@router.get("/{rubric_id}/criteria", response_model=RubricCriterionResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/{rubric_id}/criteria", response_model=RubricCriterionResponse, status_code=status.HTTP_201_CREATED)
 async def add_criterion(
     rubric_id: int,
@@ -324,7 +323,6 @@ async def add_criterion(
     return RubricCriterionResponse.model_validate(criterion)
 
 
-@router.get("/{rubric_id}/criteria/bulk", response_model=List[RubricCriterionResponse], status_code=status.HTTP_201_CREATED)
 @router.post("/{rubric_id}/criteria/bulk", response_model=List[RubricCriterionResponse], status_code=status.HTTP_201_CREATED)
 async def add_criteria_bulk(
     rubric_id: int,
@@ -402,7 +400,6 @@ async def update_criterion(
     return RubricCriterionResponse.model_validate(criterion)
 
 
-@router.get("/{rubric_id}/criteria/{criterion_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/{rubric_id}/criteria/{criterion_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_criterion(
     rubric_id: int,

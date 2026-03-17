@@ -424,7 +424,6 @@ async def get_circulation_report_range(
     }
 
 
-@router.get("/reports/sync-from-overdrive")
 @router.post("/reports/sync-from-overdrive")
 async def sync_circulation_stats_from_overdrive(
     start_date: date = Query(..., description="Start date"),
@@ -502,7 +501,6 @@ async def get_sync_status(
     )
 
 
-@router.get("/sync/catalog")
 @router.post("/sync/catalog")
 async def sync_catalog_from_overdrive(
     limit: int = Query(100, ge=1, le=1000, description="Number of items to sync"),
@@ -583,7 +581,6 @@ async def sync_catalog_from_overdrive(
         )
 
 
-@router.get("/sync/link-to-local")
 @router.post("/sync/link-to-local")
 async def link_overdrive_to_local_catalog(
     current_user: User = Depends(require_admin),

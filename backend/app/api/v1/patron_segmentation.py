@@ -373,7 +373,6 @@ async def delete_tag(
     await db.commit()
 
 
-@router.get("/tags/seed", response_model=TagListResponse)
 @router.post("/tags/seed", response_model=TagListResponse)
 async def seed_system_tags(
     staff_user: User = Depends(require_admin),

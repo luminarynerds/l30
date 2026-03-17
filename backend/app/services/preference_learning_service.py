@@ -99,7 +99,7 @@ class PreferenceLearningService:
                 self.db.add(new_pref)
                 results.append(new_pref)
 
-        self.db.commit()
+        await self.db.commit()
         return results
 
     async def get_staff_preferences(self, staff_id: int) -> List[LearnedPreference]:
@@ -128,7 +128,7 @@ class PreferenceLearningService:
                 pref.confidence = min(1.0, pref.confidence + 0.2)
             else:
                 pref.confidence = max(0.0, pref.confidence - 0.3)
-            self.db.commit()
+            await self.db.commit()
 
         return pref
 
