@@ -21,6 +21,7 @@ from .indie_author import (
     ContentRating, ReviewDecision, ReviewType, BorrowStatus,
     FieldOrigin, RoyaltyTransactionStatus, PayoutFrequency
 )
+from .staff_author_list import StaffAuthorList, StaffAuthorListItem  # noqa: F401
 from .ebook_access_card import (
     EbookAccessCard, EbookCardStatus, EbookCardTier, EbookCardTierConfig
 )

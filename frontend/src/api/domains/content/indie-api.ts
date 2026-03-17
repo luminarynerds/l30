@@ -2018,3 +2018,40 @@ export async function decideApplication(authorId: number, data: {
 export function getManuscriptDownloadUrl(authorId: number): string {
   return `/api/v1/indie/application/${authorId}/manuscript`
 }
+
+// ==================== Staff Author Lists ====================
+
+export interface AuthorBriefResponse {
+  id: number
+  pen_name: string
+  bio?: string
+  profile_image_url?: string
+  approved_books: number
+  total_borrows: number
+  trust_level: number
+}
+
+export interface StaffAuthorListItemResponse {
+  id: number
+  author_id: number
+  author: AuthorBriefResponse
+  staff_note?: string
+  display_order: number
+  added_at: string
+}
+
+export interface StaffAuthorListDetailResponse {
+  id: number
+  title: string
+  description?: string
+  slug: string
+  is_active: boolean
+  display_order: number
+  items_count: number
+  items: StaffAuthorListItemResponse[]
+  created_at?: string
+}
+
+export async function getPublicAuthorLists(): Promise<StaffAuthorListDetailResponse[]> {
+  return fetchApi('/api/v1/indie/author-lists')
+}
