@@ -77,6 +77,13 @@ class OrganizationFeatures(Base, TimestampMixin):
     printing_enabled = Column(Boolean, nullable=False, default=True)
     ama_enabled = Column(Boolean, nullable=False, default=False)
 
+    # Reading shelf expansion toggles
+    reading_shelf_enabled = Column(Boolean, nullable=False, default=True)
+    reading_goals_enabled = Column(Boolean, nullable=False, default=False)
+    reading_challenges_enabled = Column(Boolean, nullable=False, default=False)
+    shelf_recommendations_enabled = Column(Boolean, nullable=False, default=False)
+    shelf_data_export_enabled = Column(Boolean, nullable=False, default=True)
+
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)
     enabled_themes = Column(JSONB, nullable=False, default=list)

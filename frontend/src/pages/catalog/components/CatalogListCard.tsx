@@ -30,6 +30,7 @@ import {
 } from '@/pages/catalog/utils/catalogHelpers'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
 import { SHELF_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
+import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 // Re-export for backwards compat (other files may import from here)
@@ -141,7 +142,7 @@ export default function CatalogListCard({
       <div className="flex gap-[18px] items-start">
         {/* Cover image - 80x120, hidden in simplified view or when images disabled */}
         {!simplifiedView && showImages && (
-          <div className="w-20 min-w-[80px] h-[120px] rounded-lg flex-shrink-0 overflow-hidden shadow-sm">
+          <div className="relative w-20 min-w-[80px] h-[120px] rounded-lg flex-shrink-0 overflow-hidden shadow-sm">
             {hasCover ? (
               <img
                 src={coverSrc!}
@@ -153,6 +154,9 @@ export default function CatalogListCard({
             ) : (
               <CatalogItemThumbnail title={item.title} itemType={item.item_type} size="sm" />
             )}
+            <div className="absolute top-1 left-1">
+              <ShelfBookmark catalogItemId={item.id} />
+            </div>
           </div>
         )}
 
