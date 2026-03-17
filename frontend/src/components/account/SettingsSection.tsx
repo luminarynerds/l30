@@ -319,7 +319,7 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
             Control your reading history and privacy settings.
           </p>
-          <label className="flex items-center space-x-3 cursor-pointer">
+          <label className="flex items-start space-x-3 cursor-pointer">
             <input
               type="checkbox"
               checked={user?.track_reading_history || false}
@@ -328,21 +328,23 @@ export const SettingsSection: React.FC<SettingsSectionProps> = ({
                   await onUpdateProfile({ track_reading_history: e.target.checked })
                   toast.success(
                     e.target.checked
-                      ? 'Reading history tracking enabled'
-                      : 'Reading history tracking disabled'
+                      ? 'Your borrowing history will now be saved'
+                      : 'Your borrowing history will no longer be saved'
                   )
                 } catch (_err) {
                   toast.error(t('components.account.settingsSection.failedToUpdatePrivacySettings'))
                 }
               }}
-              className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
+              className="mt-0.5 w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-orange dark:focus:ring-amber-400"
             />
             <div>
               <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                Track My Reading History
+                Remember what I've borrowed
               </div>
-              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
-                When enabled, your checkout history will be saved and visible in the History tab
+              <div className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-0.5">
+                {user?.track_reading_history
+                  ? 'Your past checkouts are saved so you can look back at what you\'ve read. Uncheck to stop saving.'
+                  : 'Your checkout history is private and not saved after return. Check this box to start keeping a record.'}
               </div>
             </div>
           </label>
