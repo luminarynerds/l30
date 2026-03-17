@@ -6,8 +6,9 @@ from decimal import Decimal
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.exceptions import InternalServerError
@@ -25,8 +26,11 @@ from ....models.fine import (
 from ....models.user import User
 from ....schemas.fine import (
     FineCreate,
+    FineDetailItem,
+    FineDetailResponse,
     FineListResponse,
     FinePayment,
+    FinePaymentDetail,
     FineResponse,
     FineWaive,
 )
@@ -582,4 +586,162 @@ async def record_payment(
         patron_name=f"{patron.first_name} {patron.last_name}" if patron else None,
         patron_email=patron.email if patron else None,
         patron_library_card=patron.library_card if patron else None,
+    )
+
+
+# ==================== Patron Fine Detail ====================
+
+
+def _build_fine_explanation(fine, item: dict, balance) -> str:
+    """Build a human-readable explanation of how a fine was incurred."""
+    title = item.get("title", "Unknown item")
+    item_type = item.get("item_type", "item")
+
+    fine_type_val = fine.fine_type.value if hasattr(fine.fine_type, 'value') else fine.fine_type
+    if fine_type_val == "lost_item":
+        base = f"Lost item: \"{title}\" ({item_type}). Replacement fee ${fine.amount}."
+    elif fine_type_val == "damaged_item":
+        base = f"Damaged: \"{title}\" ({item_type}). Repair/replacement fee ${fine.amount}."
+    elif fine_type_val == "overdue":
+        base = f"Overdue: \"{title}\" ({item_type})."
+        if fine.checkout and fine.checkout.due_date and fine.checkout.returned_at:
+            days_late = (fine.checkout.returned_at.date() - fine.checkout.due_date.date()).days
+            if days_late > 0:
+                base += f" {days_late} day{'s' if days_late != 1 else ''} late."
+    else:
+        base = f"Fee: \"{title}\" ({item_type}). ${fine.amount}."
+
+    # Add payment status
+    status_val = fine.status.value if hasattr(fine.status, 'value') else str(fine.status)
+    if status_val == "paid":
+        base += " Paid in full."
+    elif status_val == "waived":
+        base += " Waived."
+    elif status_val == "partial":
+        base += f" ${fine.amount_paid} paid, ${balance} remaining."
+    else:
+        base += f" ${balance} outstanding."
+
+    return base
+
+
+@router.get("/fines/patron/{patron_id}/detail", response_model=FineDetailResponse)
+async def get_patron_fines_detail(
+    patron_id: int,
+    staff_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all fines for a patron with full item/checkout context and payment history."""
+    # Get patron
+    patron = await db.execute(select(User).where(User.id == patron_id))
+    patron_user = patron.scalar_one_or_none()
+    if not patron_user:
+        raise HTTPException(status_code=404, detail="Patron not found")
+
+    # Get all fines with relationships
+    fines_result = await db.execute(
+        select(Fine)
+        .options(
+            selectinload(Fine.checkout),
+            selectinload(Fine.payment_history),
+            selectinload(Fine.waived_by),
+        )
+        .where(Fine.user_id == patron_id)
+        .order_by(Fine.created_at.desc())
+    )
+    fines = fines_result.scalars().all()
+
+    # For each fine, get the catalog item through the checkout
+    fine_details = []
+    checkout_ids = [f.checkout_id for f in fines if f.checkout_id]
+
+    # Batch fetch catalog items through checkouts
+    items_by_checkout = {}
+    if checkout_ids:
+        items_result = await db.execute(
+            text("""
+                SELECT c.id as checkout_id, ci.title, ci.author, ci.item_type, ci.barcode
+                FROM checkouts c
+                JOIN catalog_items ci ON c.item_id = ci.id
+                WHERE c.id = ANY(:ids)
+            """),
+            {"ids": checkout_ids}
+        )
+        for row in items_result.fetchall():
+            items_by_checkout[row[0]] = {
+                "title": row[1], "author": row[2],
+                "item_type": row[3], "barcode": row[4],
+            }
+
+    # Also batch fetch payment processor names
+    processor_ids = set()
+    for fine in fines:
+        for payment in (fine.payment_history or []):
+            if payment.processed_by_id:
+                processor_ids.add(payment.processed_by_id)
+
+    processors_by_id = {}
+    if processor_ids:
+        proc_result = await db.execute(select(User).where(User.id.in_(processor_ids)))
+        processors_by_id = {u.id: f"{u.first_name} {u.last_name}" for u in proc_result.scalars().all()}
+
+    total_outstanding = Decimal("0.00")
+
+    for fine in fines:
+        balance = fine.amount - fine.amount_paid
+        if fine.status not in (FineStatus.paid, FineStatus.waived):
+            total_outstanding += balance
+
+        # Get item context
+        item = items_by_checkout.get(fine.checkout_id, {})
+
+        # Build explanation
+        explanation = _build_fine_explanation(fine, item, balance)
+
+        # Build payment details
+        payments = []
+        for p in sorted(fine.payment_history or [], key=lambda x: x.created_at):
+            payments.append(FinePaymentDetail(
+                id=p.id,
+                amount=p.amount,
+                payment_method=p.payment_method.value if hasattr(p.payment_method, 'value') else str(p.payment_method),
+                notes=p.notes,
+                receipt_number=p.receipt_number,
+                processed_by_name=processors_by_id.get(p.processed_by_id),
+                created_at=p.created_at,
+            ))
+
+        fine_details.append(FineDetailItem(
+            id=fine.id,
+            fine_type=fine.fine_type.value if hasattr(fine.fine_type, 'value') else str(fine.fine_type),
+            status=fine.status.value if hasattr(fine.status, 'value') else str(fine.status),
+            amount=fine.amount,
+            amount_paid=fine.amount_paid,
+            balance=balance,
+            description=fine.description,
+            notes=fine.notes,
+            created_at=fine.created_at,
+            paid_at=fine.paid_at,
+            waived_at=fine.waived_at,
+            waived_by_name=f"{fine.waived_by.first_name} {fine.waived_by.last_name}" if fine.waived_by else None,
+            item_title=item.get("title"),
+            item_author=item.get("author"),
+            item_type=item.get("item_type"),
+            item_barcode=item.get("barcode"),
+            checked_out_at=fine.checkout.checked_out_at if fine.checkout else None,
+            due_date=fine.checkout.due_date if fine.checkout else None,
+            returned_at=fine.checkout.returned_at if fine.checkout else None,
+            explanation=explanation,
+            payments=payments,
+        ))
+
+    patron_name = f"{patron_user.first_name} {patron_user.last_name}"
+
+    return FineDetailResponse(
+        patron_id=patron_id,
+        patron_name=patron_name,
+        patron_email=patron_user.email,
+        total_fines=len(fines),
+        total_outstanding=total_outstanding,
+        fines=fine_details,
     )
