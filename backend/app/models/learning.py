@@ -67,7 +67,7 @@ class Course(Base, TimestampMixin):
     sensory_warning = Column(Text)
     quiz_passing_threshold = Column(Integer, default=70)  # Minimum percentage to pass quizzes (default 70%)
     xp_reward = Column(Integer, default=100)  # XP earned for completing course
-    prerequisite_course_ids = Column(JSONB, default=[])  # Array of course IDs that must be completed first
+    prerequisite_course_ids = Column(JSONB, default=list)  # Array of course IDs that must be completed first
 
     # Relationships
     modules = relationship(
@@ -233,7 +233,7 @@ class LessonProgress(Base):
     )
     status = Column(String(20), default="not_started")
     quiz_score = Column(Integer)
-    variants_viewed = Column(JSONB, default=[])  # track which variants user explored
+    variants_viewed = Column(JSONB, default=list)  # track which variants user explored
     scroll_position = Column(Float)  # percentage (0-100) for resume functionality
     started_at = Column(DateTime(timezone=True))
     completed_at = Column(DateTime(timezone=True))
@@ -269,27 +269,27 @@ class UserPreferences(Base):
 
     # Personalization features
     # Dashboard layout customization
-    dashboard_layout = Column(JSONB, default={})  # custom dashboard widget configuration
+    dashboard_layout = Column(JSONB, default=dict)  # custom dashboard widget configuration
     sidebar_collapsed = Column(Boolean, default=False)
     compact_mode = Column(Boolean, default=False)
 
     # Favorite actions and shortcuts
-    favorite_actions = Column(JSONB, default=[])  # list of pinned favorite action IDs
-    action_shortcuts = Column(JSONB, default={})  # custom keyboard shortcut mappings
+    favorite_actions = Column(JSONB, default=list)  # list of pinned favorite action IDs
+    action_shortcuts = Column(JSONB, default=dict)  # custom keyboard shortcut mappings
 
     # Notification preferences
-    notification_preferences = Column(JSONB, default={})  # notification type preferences
+    notification_preferences = Column(JSONB, default=dict)  # notification type preferences
     email_digests_enabled = Column(Boolean, default=True)
     digest_frequency = Column(String(20), default="daily")  # daily, weekly, monthly
     quiet_hours_start = Column(String(5))  # HH:MM format
     quiet_hours_end = Column(String(5))  # HH:MM format
 
     # Workflow and productivity settings
-    workflow_templates = Column(JSONB, default=[])  # saved workflow templates
+    workflow_templates = Column(JSONB, default=list)  # saved workflow templates
     default_list_view = Column(String(20), default="grid")  # grid, list, card
     auto_expand_details = Column(Boolean, default=False)
     keyboard_shortcuts_enabled = Column(Boolean, default=True)
-    search_filters_saved = Column(JSONB, default={})  # saved filter configurations
+    search_filters_saved = Column(JSONB, default=dict)  # saved filter configurations
 
     # Productivity settings
     focus_timer_duration = Column(Integer, default=25)  # minutes
@@ -331,7 +331,7 @@ class QuizAttempt(Base):
     score = Column(Integer, default=0)  # Number of correct answers
     passed = Column(Boolean, default=False)
     answers = Column(
-        JSONB, default=[]
+        JSONB, default=list
     )  # [{question_id, selected_option_index, is_correct}]
     started_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_at = Column(DateTime(timezone=True))
@@ -442,7 +442,7 @@ class ExternalResource(Base):
     provider = Column(String(100), default="data.org", index=True)
     resource_type = Column(String(50))  # course, toolkit, article, playbook
     difficulty = Column(String(20), default="beginner")
-    topics = Column(JSONB, default=[])  # ['AI', 'Ethics', 'Governance']
+    topics = Column(JSONB, default=list)  # ['AI', 'Ethics', 'Governance']
     access_level = Column(String(20), default="patron")
     estimated_minutes = Column(Integer)
     is_featured = Column(Boolean, default=False, index=True)
@@ -479,6 +479,10 @@ class ExternalResourceEnrollment(Base):
     completion_date = Column(DateTime(timezone=True))
     rating = Column(Integer)  # 1-5 stars
     notes = Column(Text)
+
+    # Timestamps
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
     resource = relationship("ExternalResource", back_populates="enrollments")

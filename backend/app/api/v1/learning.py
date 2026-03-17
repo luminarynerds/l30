@@ -24,38 +24,25 @@ from ...schemas.learning import (
     ExternalResourceEnrollmentResponse, ExternalResourceEnrollmentWithResource,
     ModuleCreate, ModuleUpdate, ModuleResponse,
     LessonCreate, LessonUpdate, LessonResponse,
-    CoursePrerequisitesStatus, PrerequisiteCourseInfo
+    CoursePrerequisitesStatus, PrerequisiteCourseInfo,
+    UserPreferencesResponse
 )
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import can_access_course, is_admin, is_staff_or_admin, require_staff
 from datetime import datetime, timezone
 
 router = APIRouter(prefix="/learning", tags=["learning"])
 
 
-def can_access_course(user: User, course: Course) -> bool:
-    """Check if user has permission to access a course based on role and access_level."""
-    if course.access_level == "patron":
-        return True
-    if course.access_level == "staff" and user.role in [UserRole.STAFF, UserRole.ADMIN]:
-        return True
-    if course.access_level == "admin" and user.role == UserRole.ADMIN:
-        return True
-    return False
-
-
-def is_admin(user: User) -> bool:
-    return user.role == UserRole.ADMIN
-
-
-def is_staff_or_admin(user: User) -> bool:
-    return user.role in [UserRole.STAFF, UserRole.ADMIN]
+MAX_PREREQUISITE_DEPTH = 10
 
 
 async def check_circular_prerequisites(
     db: AsyncSession,
     course_id: int,
     new_prerequisite_ids: List[int],
-    visited: Optional[set] = None
+    visited: Optional[set] = None,
+    depth: int = 0,
 ) -> bool:
     """
     Check if adding new prerequisites would create a circular dependency.
@@ -64,7 +51,12 @@ async def check_circular_prerequisites(
     A cycle exists if:
     - course_id is in new_prerequisite_ids (direct self-reference)
     - Any prerequisite (or prerequisite's prerequisite, etc.) eventually requires course_id
+
+    Enforces a maximum depth to prevent runaway recursion.
     """
+    if depth >= MAX_PREREQUISITE_DEPTH:
+        return True  # Treat excessively deep chains as circular
+
     if visited is None:
         visited = set()
 
@@ -92,7 +84,9 @@ async def check_circular_prerequisites(
 
             # Recursively check deeper levels
             if prereq_prereqs:
-                if await check_circular_prerequisites(db, course_id, prereq_prereqs, visited):
+                if await check_circular_prerequisites(
+                    db, course_id, prereq_prereqs, visited, depth + 1
+                ):
                     return True
 
     return False
@@ -321,12 +315,9 @@ async def get_course_prerequisites(
 async def create_course(
     course_in: CourseCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new course (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can create courses")
-
     # Validate prerequisite course IDs exist if provided
     prereq_ids = course_in.prerequisite_course_ids or []
     if prereq_ids:
@@ -354,12 +345,9 @@ async def update_course(
     course_id: int,
     course_update: CourseUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a course (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can update courses")
-
     course = await get_or_404(db, Course, course_id, "Course not found")
 
     update_data = course_update.model_dump(exclude_unset=True)
@@ -402,12 +390,9 @@ async def update_course(
 async def delete_course(
     course_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Delete a course (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can delete courses")
-
     course = await get_or_404(db, Course, course_id, "Course not found")
 
     await db.delete(course)
@@ -418,12 +403,9 @@ async def delete_course(
 @router.get("/admin/courses", response_model=List[CourseListItem])
 async def list_all_courses_admin(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """List all courses including unpublished (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can access this endpoint")
-
     # Subquery for module counts per course
     module_counts = (
         select(Module.course_id, func.count(Module.id).label("module_count"))
@@ -477,12 +459,9 @@ async def create_module(
     course_id: int,
     module_in: ModuleCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new module in a course (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can create modules")
-
     course_result = await db.execute(select(Course).where(Course.id == course_id))
     if not course_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
@@ -501,12 +480,9 @@ async def update_module(
     module_id: int,
     module_update: ModuleUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a module (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can update modules")
-
     result = await db.execute(
         select(Module).options(selectinload(Module.lessons)).where(Module.id == module_id)
     )
@@ -524,17 +500,13 @@ async def update_module(
     return module
 
 
-@router.get("/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
 @router.delete("/modules/{module_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_module(
     module_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Delete a module and all its lessons (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can delete modules")
-
     module = await get_or_404(db, Module, module_id, "Module not found")
 
     await db.delete(module)
@@ -545,18 +517,14 @@ async def delete_module(
 # ============ LESSONS ============
 
 
-@router.get("/modules/{module_id}/lessons", response_model=LessonResponse, status_code=status.HTTP_201_CREATED)
 @router.post("/modules/{module_id}/lessons", response_model=LessonResponse, status_code=status.HTTP_201_CREATED)
 async def create_lesson(
     module_id: int,
     lesson_in: LessonCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new lesson in a module (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can create lessons")
-
     module_result = await db.execute(select(Module).where(Module.id == module_id))
     if not module_result.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Module not found")
@@ -575,12 +543,9 @@ async def update_lesson(
     lesson_id: int,
     lesson_update: LessonUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update a lesson (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can update lessons")
-
     result = await db.execute(
         select(Lesson).options(selectinload(Lesson.variants)).where(Lesson.id == lesson_id)
     )
@@ -602,12 +567,9 @@ async def update_lesson(
 async def delete_lesson(
     lesson_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Delete a lesson (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can delete lessons")
-
     lesson = await get_or_404(db, Lesson, lesson_id, "Lesson not found")
 
     await db.delete(lesson)
@@ -676,7 +638,11 @@ async def enroll_in_course(
 
     enrollment = Enrollment(user_id=current_user.id, course_id=course_id)
     db.add(enrollment)
-    await db.commit()
+    try:
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        raise
     await db.refresh(enrollment)
     return enrollment
 
@@ -860,12 +826,9 @@ async def get_external_resource(
 async def create_external_resource(
     resource_in: ExternalResourceCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new external resource (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can create resources")
-
     # Check if URL already exists
     existing = await db.execute(
         select(ExternalResource).where(ExternalResource.source_url == resource_in.source_url)
@@ -873,7 +836,7 @@ async def create_external_resource(
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Resource with this URL already exists")
 
-    resource = ExternalResource(**resource_in.dict())
+    resource = ExternalResource(**resource_in.model_dump())
     db.add(resource)
     await db.commit()
     await db.refresh(resource)
@@ -885,15 +848,12 @@ async def update_external_resource(
     resource_id: int,
     resource_in: ExternalResourceUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update an external resource (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can update resources")
-
     resource = await get_or_404(db, ExternalResource, resource_id, "Resource not found")
 
-    update_data = resource_in.dict(exclude_unset=True)
+    update_data = resource_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(resource, field, value)
 
@@ -907,12 +867,9 @@ async def update_external_resource(
 async def delete_external_resource(
     resource_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Delete an external resource (staff/admin only)."""
-    if not is_staff_or_admin(current_user):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only staff and admins can delete resources")
-
     resource = await get_or_404(db, ExternalResource, resource_id, "Resource not found")
 
     await db.delete(resource)
@@ -1179,40 +1136,9 @@ async def get_external_resources__resource_id__rate(
     return enrollment
 
 
-def _prefs_to_dict(prefs: UserPreferences) -> dict:
-    """Convert UserPreferences model to dict for API response."""
-    return {
-        "id": prefs.id,
-        "user_id": prefs.user_id,
-        "theme": prefs.theme or "system",
-        "font_size": prefs.font_size or "medium",
-        "dyslexia_font": prefs.dyslexia_font or False,
-        "reduced_motion": prefs.reduced_motion or False,
-        "high_contrast": prefs.high_contrast or False,
-        "focus_mode": prefs.focus_mode or "balanced",
-        "hide_streaks": prefs.hide_streaks or False,
-        "hide_gamification": prefs.hide_gamification or False,
-        "preferred_content_variant": prefs.preferred_content_variant or "default",
-        "dashboard_layout": prefs.dashboard_layout or {},
-        "sidebar_collapsed": prefs.sidebar_collapsed or False,
-        "compact_mode": prefs.compact_mode or False,
-        "favorite_actions": prefs.favorite_actions or [],
-        "action_shortcuts": prefs.action_shortcuts or {},
-        "notification_preferences": prefs.notification_preferences or {},
-        "email_digests_enabled": prefs.email_digests_enabled if prefs.email_digests_enabled is not None else True,
-        "digest_frequency": prefs.digest_frequency or "daily",
-        "quiet_hours_start": prefs.quiet_hours_start,
-        "quiet_hours_end": prefs.quiet_hours_end,
-        "workflow_templates": prefs.workflow_templates or [],
-        "default_list_view": prefs.default_list_view or "grid",
-        "auto_expand_details": prefs.auto_expand_details or False,
-        "keyboard_shortcuts_enabled": prefs.keyboard_shortcuts_enabled if prefs.keyboard_shortcuts_enabled is not None else True,
-        "search_filters_saved": prefs.search_filters_saved or {},
-        "focus_timer_duration": prefs.focus_timer_duration or 25,
-        "break_duration": prefs.break_duration or 5,
-        "enable_focus_timer": prefs.enable_focus_timer or False,
-        "enable_break_reminders": prefs.enable_break_reminders or False,
-    }
+def _prefs_to_response(prefs: UserPreferences) -> UserPreferencesResponse:
+    """Convert UserPreferences model to response schema."""
+    return UserPreferencesResponse.model_validate(prefs)
 
 
 @router.get("/preferences")
@@ -1232,7 +1158,7 @@ async def get_preferences(
         await db.commit()
         await db.refresh(prefs)
 
-    return _prefs_to_dict(prefs)
+    return _prefs_to_response(prefs)
 
 
 @router.put("/preferences")
@@ -1269,5 +1195,5 @@ async def update_preferences(
     await db.commit()
     await db.refresh(prefs)
 
-    return _prefs_to_dict(prefs)
+    return _prefs_to_response(prefs)
 

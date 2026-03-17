@@ -9,90 +9,10 @@ import { logger } from '@/utils/logger';
 import { UserStatsCard, GentleProgress, CourseThumbnail } from '../components/training';
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import type { EnrolledCourse, RecentlyViewedCourse, RecommendedCourse, LearningPath, LastLesson } from '../types/learning';
+import { getRecentlyViewed, getLastLesson } from '../services/learning-storage';
 
-interface EnrolledCourse {
-  course: { id: number; title: string; description: string; estimated_minutes: number | null; difficulty?: string; };
-  enrollment: { id: number; enrolled_at: string; completed_at: string | null; };
-  progress_percentage: number;
-  completed_lessons: number;
-  total_lessons: number;
-}
-
-interface RecentlyViewedCourse {
-  id: number;
-  title: string;
-  viewedAt: string;
-}
-
-interface RecommendedCourse {
-  id: number;
-  title: string;
-  description: string;
-  difficulty?: string;
-  estimated_minutes: number | null;
-  reason: string;
-}
-
-interface LearningPath {
-  id: number;
-  title: string;
-  description: string | null;
-  total_courses: number;
-  progress?: number;
-  is_enrolled?: boolean;
-}
-
-interface LastLesson {
-  lessonId: number;
-  lessonTitle: string;
-  courseId: number;
-  courseTitle: string;
-  viewedAt: string;
-}
-
-// Recently viewed courses and last lesson tracking
-// Uses localStorage as offline cache; will sync to backend when
-// POST ${API_BASE}/learning/courses/{id}/view and GET ${API_BASE}/learning/my-recent-courses
-// endpoints are available.
-const RECENTLY_VIEWED_KEY = 'lsc_recently_viewed_courses';
-const LAST_LESSON_KEY = 'lsc_last_lesson';
-
-const getRecentlyViewedFromStorage = (): RecentlyViewedCourse[] => {
-  try {
-    const stored = localStorage.getItem(RECENTLY_VIEWED_KEY);
-    return stored ? JSON.parse(stored) : [];
-  } catch { return []; }
-};
-
-export const getRecentlyViewed = async (): Promise<RecentlyViewedCourse[]> => {
-  try {
-    return await api.get<RecentlyViewedCourse[]>(`${API_BASE}/learning/my-recent-courses`);
-  } catch {}
-  return getRecentlyViewedFromStorage();
-};
-
-export const addToRecentlyViewed = async (course: { id: number; title: string }) => {
-  // Always update localStorage for offline access
-  const recent = getRecentlyViewedFromStorage().filter(c => c.id !== course.id);
-  recent.unshift({ id: course.id, title: course.title, viewedAt: new Date().toISOString() });
-  localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recent.slice(0, 5)));
-  try { await api.post(`${API_BASE}/learning/courses/${course.id}/view`); } catch {}
-};
-
-// Last lesson tracking for quick resume
-export const getLastLesson = async (): Promise<LastLesson | null> => {
-  try {
-    const stored = localStorage.getItem(LAST_LESSON_KEY);
-    return stored ? JSON.parse(stored) : null;
-  } catch { return null; }
-};
-
-export const setLastLesson = async (lesson: LastLesson) => {
-  localStorage.setItem(LAST_LESSON_KEY, JSON.stringify(lesson));
-  try {
-    await api.put(`${API_BASE}/learning/lessons/${lesson.lessonId}/position`, { position: lesson.position || 0 });
-  } catch {}
-};
+export { addToRecentlyViewed, setLastLesson } from '../services/learning-storage';
 
 // Daily learning tips
 const LEARNING_TIPS = [

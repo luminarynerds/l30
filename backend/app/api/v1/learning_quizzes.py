@@ -26,23 +26,9 @@ from ...models.user import User, UserRole
 from ...schemas.learning import QuizResult, QuizSubmission
 from ...services.quiz_service import QuizService
 from .auth import get_current_user
+from .dependencies import can_access_course, is_staff_or_admin
 
 router = APIRouter(prefix="/learning", tags=["learning-quizzes"])
-
-
-def can_access_course(user: User, course: Course) -> bool:
-    """Check if user has permission to access a course based on role and access_level."""
-    if course.access_level == "patron":
-        return True
-    if course.access_level == "staff" and user.role in [UserRole.STAFF, UserRole.ADMIN]:
-        return True
-    if course.access_level == "admin" and user.role == UserRole.ADMIN:
-        return True
-    return False
-
-
-def is_staff_or_admin(user: User) -> bool:
-    return user.role in [UserRole.STAFF, UserRole.ADMIN]
 
 
 @router.post("/lessons/{lesson_id}/quiz/submit", response_model=QuizResult)

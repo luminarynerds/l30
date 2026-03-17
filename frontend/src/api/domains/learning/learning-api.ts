@@ -3,6 +3,9 @@
  * Handles all learning-related API calls (courses, lessons, progress tracking)
  */
 
+import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
+
 // Type definitions
 export interface Course {
   id: number
@@ -53,96 +56,74 @@ export interface QuizResult {
   correct_answers: number
 }
 
-// API Base and helper
-const API_BASE = import.meta.env.VITE_API_BASE || '/api/v1'
-
-async function apiGet<T>(endpoint: string, options?: { params?: Record<string, any> }): Promise<T> {
-  const url = new URL(`${API_BASE}${endpoint}`, window.location.origin)
-  if (options?.params) {
-    Object.entries(options.params).forEach(([key, value]) => {
-      url.searchParams.set(key, String(value))
-    })
-  }
-  const response = await fetch(url, {
-    method: 'GET',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-  })
-  if (!response.ok) throw new Error(`API error: ${response.status}`)
-  return response.json()
-}
-
-async function apiPost<T>(endpoint: string, body?: any): Promise<T> {
-  const requestBody: string | null = body ? JSON.stringify(body) : null
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: requestBody,
-    credentials: 'include',
-  })
-  if (!response.ok) throw new Error(`API error: ${response.status}`)
-  return response.json()
-}
-
-async function apiPut<T>(endpoint: string, body?: any): Promise<T> {
-  const requestBody: string | null = body ? JSON.stringify(body) : null
-  const response = await fetch(`${API_BASE}${endpoint}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: requestBody,
-    credentials: 'include',
-  })
-  if (!response.ok) throw new Error(`API error: ${response.status}`)
-  return response.json()
-}
-
 // API Endpoints
 export const learningAPI = {
   // Courses
   listCourses: async (published_only: boolean = true) => {
-    const params = published_only ? { published: 'true' } : {}
-    return apiGet('/learning/courses', { params })
+    const token = getAccessToken()
+    const params = published_only ? '?published=true' : ''
+    return fetchApi(`/learning/courses${params}`, { ...(token ? { token } : {}) })
   },
 
   getCourse: async (courseId: number) => {
-    return apiGet(`/learning/courses/${courseId}`)
+    const token = getAccessToken()
+    return fetchApi(`/learning/courses/${courseId}`, { ...(token ? { token } : {}) })
   },
 
   // Enrollment
   enrollCourse: async (courseId: number) => {
-    return apiPost(`/learning/enroll/${courseId}`)
+    const token = getAccessToken()
+    return fetchApi(`/learning/courses/${courseId}/enroll`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+    })
   },
 
   getEnrollments: async () => {
-    return apiGet('/learning/my-enrollments')
+    const token = getAccessToken()
+    return fetchApi('/learning/my-courses', { ...(token ? { token } : {}) })
   },
 
   // Lessons
   getLesson: async (lessonId: number) => {
-    return apiGet(`/learning/lessons/${lessonId}`)
+    const token = getAccessToken()
+    return fetchApi(`/learning/lessons/${lessonId}`, { ...(token ? { token } : {}) })
   },
 
   updateLessonProgress: async (lessonId: number, progress: Partial<LessonProgress>) => {
-    return apiPut(`/learning/lessons/${lessonId}/progress`, progress)
+    const token = getAccessToken()
+    return fetchApi(`/learning/lessons/${lessonId}/progress`, {
+      method: 'PUT',
+      body: progress,
+      ...(token ? { token } : {}),
+    })
   },
 
   // Quiz
   submitQuiz: async (lessonId: number, answers: Record<string, string>) => {
-    return apiPost(`/learning/lessons/${lessonId}/quiz-submit`, { answers })
+    const token = getAccessToken()
+    return fetchApi(`/learning/lessons/${lessonId}/quiz/submit`, {
+      method: 'POST',
+      body: { answers },
+      ...(token ? { token } : {}),
+    })
   },
 
   // Progress tracking
   getUserProgress: async (courseId: number) => {
-    return apiGet(`/learning/courses/${courseId}/progress`)
+    const token = getAccessToken()
+    return fetchApi(`/learning/progress/${courseId}`, { ...(token ? { token } : {}) })
   },
 
   // Certificates
   getCertificates: async () => {
-    return apiGet('/learning/certificates')
+    const token = getAccessToken()
+    return fetchApi('/learning/certificates', { ...(token ? { token } : {}) })
   },
 
   verifyCertificate: async (certificateId: string) => {
-    return apiGet(`/learning/certificates/${certificateId}/verify`)
+    const token = getAccessToken()
+    return fetchApi(`/learning/certificates/${certificateId}/verify`, { ...(token ? { token } : {}) })
   },
 }
 

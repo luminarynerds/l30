@@ -190,6 +190,17 @@ def check_admin_access(user: User) -> None:
         )
 
 
+def can_access_course(user: User, course) -> bool:
+    """Check if user has permission to access a course based on role and access_level."""
+    if course.access_level == "patron":
+        return True
+    if course.access_level == "staff" and is_staff_or_admin(user):
+        return True
+    if course.access_level == "admin" and is_admin(user):
+        return True
+    return False
+
+
 # =============================================================================
 # Cannabis Content Access Dependencies
 # =============================================================================
