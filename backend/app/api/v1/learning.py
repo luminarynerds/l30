@@ -190,12 +190,17 @@ async def list_courses(
         .where(Course.is_published == True)
     )
 
-    if current_user is None:
-        query = query.where(Course.access_level == "patron")
-    elif current_user.role == UserRole.PATRON:
+    # Filter courses by access level based on user role:
+    # - Anonymous / Patron: patron-level only
+    # - Staff: patron + staff
+    # - Admin / Director / Super Admin: all access levels (no filter)
+    if current_user is None or current_user.role == UserRole.PATRON:
         query = query.where(Course.access_level == "patron")
     elif current_user.role == UserRole.STAFF:
         query = query.where(Course.access_level.in_(["patron", "staff"]))
+    elif not is_admin(current_user):
+        # Safety net: unknown or future roles default to patron-level access
+        query = query.where(Course.access_level == "patron")
 
     result = await db.execute(query.order_by(Course.created_at.desc()))
     rows = result.all()
@@ -237,15 +242,18 @@ async def get_course(
     if not course:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
+    # Unpublished courses are only visible to staff/admin
     if not course.is_published and not (current_user and is_staff_or_admin(current_user)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found")
 
-    if current_user and not can_access_course(current_user, course):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this course"
-        )
-
-    if not current_user and course.access_level != "patron":
+    # Check access level: anonymous users can only see patron courses,
+    # authenticated users are checked via can_access_course
+    if not current_user:
+        if course.access_level != "patron":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this course"
+            )
+    elif not can_access_course(current_user, course):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="You don't have access to this course"
         )
