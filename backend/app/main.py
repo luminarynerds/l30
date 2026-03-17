@@ -40,6 +40,8 @@ from .api.v1 import auth, catalog, releases, events, circulation, staff, cohorts
 from .api.v1 import reading, reading_programs
 from .api.v1 import ai_tools, announcements, community, organization_features
 from .api.v1 import library_agents
+from .api.v1 import reading_status
+from .api.v1 import reviews as reviews_router
 from .api.v1 import metislib_ebooks, patron_requests, site_search
 from .api.v1 import rooms, system_status, panic_alert
 from .api.v1 import account_security
@@ -263,6 +265,8 @@ app.include_router(library_agents.router, prefix="/api/v1", dependencies=[Depend
 # --- Reading programs ---
 app.include_router(reading.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
 app.include_router(reading_programs.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+app.include_router(reading_status.router, prefix="/api/v1")
+app.include_router(reviews_router.router, prefix="/api/v1")
 
 # --- Notifications ---
 app.include_router(announcements.router, prefix="/api/v1", dependencies=[Depends(require_notifications_enabled)])
