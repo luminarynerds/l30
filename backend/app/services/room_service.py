@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import and_, func, or_, select, text
+from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -615,14 +615,13 @@ async def process_no_shows(db: AsyncSession) -> int:
     for reservation in no_shows:
         reservation.status = ReservationStatus.no_show
 
-        # Track no-show count for patron
+        # Track no-show count for patron (atomic SQL increment)
         if reservation.patron_id:
-            patron_result = await db.execute(
-                select(User).where(User.id == reservation.patron_id)
+            await db.execute(
+                update(User)
+                .where(User.id == reservation.patron_id)
+                .values(room_reservation_no_show_count=func.coalesce(User.room_reservation_no_show_count, 0) + 1)
             )
-            patron = patron_result.scalar_one_or_none()
-            if patron:
-                patron.room_reservation_no_show_count += 1
 
         # Notify waitlist when a slot becomes available - room becomes available for walk-ins
         room_result = await db.execute(

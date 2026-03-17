@@ -59,6 +59,13 @@ async def get_active_session(db: AsyncSession, drawer_id: int) -> CashDrawerSess
 async def open_session(
     db: AsyncSession, drawer_id: int, staff_id: int, opening_float: Decimal,
 ) -> CashDrawerSession:
+    # Lock the drawer row to serialize concurrent open_session calls
+    drawer_result = await db.execute(
+        select(CashDrawer).where(CashDrawer.id == drawer_id).with_for_update()
+    )
+    if not drawer_result.scalar_one_or_none():
+        raise ValueError("Drawer not found")
+
     existing = await get_active_session(db, drawer_id)
     if existing:
         raise ValueError("Drawer already has an active session")

@@ -11,6 +11,7 @@ Comprehensive service for managing damaged items including:
 - Restore repaired items to circulation
 """
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -32,6 +33,9 @@ from ..models.lost_damaged import (
     MendingQueue, LostDamagedSettings
 )
 from ..models.user import User
+from . import operations_audit_service as ops_audit
+
+logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
@@ -304,7 +308,12 @@ class DamagedItemWorkflowService:
             checkout.status = CheckoutStatus.returned_damaged
             checkout.returned_at = now
 
-        await self.db.commit()
+        try:
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
+            logger.exception("Failed to report damage")
+            raise
 
         # Re-fetch damage record with relationships to avoid MissingGreenlet
         # on lazy-load when serializing the response
@@ -401,16 +410,12 @@ class DamagedItemWorkflowService:
                 damage_record.fine_id = fine.id
                 damage_record.charge_amount = amount
 
-                # Send notification to patron
-                if send_notification and damage_record.patron and damage_record.patron.email:
-                    workflow_settings = await self.get_settings()
-                    if workflow_settings.notify_patron_on_damaged_charge:
-                        notification_sent = await self._send_damage_charge_notification(
-                            patron=damage_record.patron,
-                            item=damage_record.catalog_item,
-                            charge_amount=amount,
-                            damage_description=damage_record.damage_description,
-                        )
+                # Audit log for damage fine creation
+                patron = await self.db.get(User, damage_record.patron_id)
+                if patron:
+                    await ops_audit.log_fine_assessed(
+                        db=self.db, patron=patron, fine=fine
+                    )
 
         if is_repairable:
             damage_record.status = DamagedItemStatus.REPAIRABLE
@@ -424,7 +429,23 @@ class DamagedItemWorkflowService:
             if damage_record.catalog_item:
                 damage_record.catalog_item.status = ItemStatus.damaged_withdrawn
 
-        await self.db.commit()
+        try:
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
+            logger.exception("Failed to complete damage assessment")
+            raise
+
+        # Send notification only after successful commit
+        if fine and send_notification and damage_record.patron and damage_record.patron.email:
+            workflow_settings = await self.get_settings()
+            if workflow_settings.notify_patron_on_damaged_charge:
+                notification_sent = await self._send_damage_charge_notification(
+                    patron=damage_record.patron,
+                    item=damage_record.catalog_item,
+                    charge_amount=fine.amount,
+                    damage_description=damage_record.damage_description,
+                )
 
         return DamagedItemWorkflowResult(
             success=True,
@@ -516,7 +537,12 @@ class DamagedItemWorkflowService:
         if damage_record.catalog_item:
             damage_record.catalog_item.status = ItemStatus.in_mending
 
-        await self.db.commit()
+        try:
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
+            logger.exception("Failed to send item to mending")
+            raise
 
         return DamagedItemWorkflowResult(
             success=True,
@@ -593,7 +619,12 @@ class DamagedItemWorkflowService:
         if damage_record.catalog_item:
             damage_record.catalog_item.status = ItemStatus.available
 
-        await self.db.commit()
+        try:
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
+            logger.exception("Failed to complete repair")
+            raise
 
         return RepairResult(
             success=True,
@@ -658,15 +689,11 @@ class DamagedItemWorkflowService:
                 damage_record.fine_id = fine.id
                 damage_record.charge_amount = amount
 
-                if send_notification and damage_record.patron and damage_record.patron.email:
-                    workflow_settings = await self.get_settings()
-                    if workflow_settings.notify_patron_on_damaged_charge:
-                        notification_sent = await self._send_damage_charge_notification(
-                            patron=damage_record.patron,
-                            item=damage_record.catalog_item,
-                            charge_amount=amount,
-                            damage_description=damage_record.damage_description,
-                        )
+                # Audit log for damage fine creation
+                if damage_record.patron:
+                    await ops_audit.log_fine_assessed(
+                        db=self.db, patron=damage_record.patron, fine=fine
+                    )
 
         # Update damage record
         damage_record.status = DamagedItemStatus.WITHDRAWN
@@ -681,7 +708,23 @@ class DamagedItemWorkflowService:
         if damage_record.catalog_item:
             damage_record.catalog_item.status = ItemStatus.damaged_withdrawn
 
-        await self.db.commit()
+        try:
+            await self.db.commit()
+        except Exception:
+            await self.db.rollback()
+            logger.exception("Failed to withdraw damaged item")
+            raise
+
+        # Send notification only after successful commit
+        if fine and send_notification and damage_record.patron and damage_record.patron.email:
+            workflow_settings = await self.get_settings()
+            if workflow_settings.notify_patron_on_damaged_charge:
+                notification_sent = await self._send_damage_charge_notification(
+                    patron=damage_record.patron,
+                    item=damage_record.catalog_item,
+                    charge_amount=fine.amount,
+                    damage_description=damage_record.damage_description,
+                )
 
         return DamagedItemWorkflowResult(
             success=True,
