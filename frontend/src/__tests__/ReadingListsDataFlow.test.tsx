@@ -186,7 +186,7 @@ const AllProviders = ({ children }: { children: ReactNode }) => (
 )
 
 const renderWithProviders = (ui: React.ReactElement) => {
-  return render(ui, { wrapper: AllProviders })
+  return render(<AllProviders>{ui}</AllProviders>)
 }
 
 describe('Reading Lists Data Flow', () => {
