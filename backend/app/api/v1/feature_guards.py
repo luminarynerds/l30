@@ -173,3 +173,6 @@ require_email_notifications_enabled = _make_feature_guard(
 require_banned_books_tracking_enabled = _make_feature_guard(
     "banned_books_tracking_enabled", "Banned books tracking"
 )
+require_ama_enabled = _make_feature_guard(
+    "ama_enabled", "Author AMA"
+)
