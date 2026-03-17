@@ -255,7 +255,10 @@ async def download_ebook(
     result = await db.execute(
         select(IndieEbookBorrow)
         .options(selectinload(IndieEbookBorrow.ebook))
-        .where(IndieEbookBorrow.access_token == access_token)
+        .where(
+            IndieEbookBorrow.access_token == access_token,
+            IndieEbookBorrow.user_id == current_user.id,
+        )
     )
     borrow = result.scalar_one_or_none()
 

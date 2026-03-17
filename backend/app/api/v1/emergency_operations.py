@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from .auth import get_current_user
+from .dependencies import require_staff, require_admin
 from ...models import User, UserRole
 from ...schemas.emergency_operations import (
     # Offline Mode
@@ -121,7 +122,7 @@ async def create_paper_form(
 @router.post("/paper-submissions", response_model=PaperSubmissionResponse)
 async def submit_paper_form(
     data: PaperSubmissionCreate,
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db)
 ):
     """Submit a completed paper form"""
@@ -135,7 +136,7 @@ async def submit_paper_form(
         item_barcode=data.item_barcode,
         patron_name=data.patron_name,
         notes=data.notes,
-        created_by_id=current_user.id
+        created_by_id=staff_user.id
     )
     return submission
 
@@ -164,7 +165,7 @@ async def get_pending_submissions(
 @router.post("/sync-queue", response_model=DataSyncItemResponse)
 async def queue_sync_item(
     data: DataSyncItemCreate,
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db)
 ):
     """Queue an item for synchronization"""
@@ -175,7 +176,7 @@ async def queue_sync_item(
         entity_data=data.entity_data,
         priority=data.priority,
         entity_id=data.entity_id,
-        created_by_id=current_user.id
+        created_by_id=staff_user.id
     )
     return sync_item
 
@@ -300,10 +301,10 @@ async def execute_cascade(
 
 @router.get("/cascades", response_model=List[CascadeResponse])
 async def get_active_cascades(
-    current_user: User = Depends(get_current_user),
+    admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
-    """Get active emergency contact cascades"""
+    """Get active emergency contact cascades (admin only - exposes staff phone numbers)"""
     cascades = await EmergencyContactService.get_active_cascades(db=db)
     return cascades
 
@@ -432,7 +433,7 @@ async def create_recovery_project(
 async def add_damaged_item(
     project_id: int,
     data: DamagedItemCreate,
-    current_user: User = Depends(get_current_user),
+    staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db)
 ):
     """Add a damaged item to recovery project"""

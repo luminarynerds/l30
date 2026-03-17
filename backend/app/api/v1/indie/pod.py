@@ -232,14 +232,18 @@ async def lulu_webhook(
     settings = get_settings()
     body = await request.body()
 
-    # Verify webhook signature if secret is configured
+    # Verify webhook signature
     if settings.lulu_webhook_secret:
         signature = request.headers.get("x-lulu-signature", "")
+        if not signature:
+            raise HTTPException(status_code=401, detail="Missing webhook signature")
         expected = hmac.new(
             settings.lulu_webhook_secret.encode(), body, hashlib.sha256
         ).hexdigest()
         if not hmac.compare_digest(signature, expected):
             raise HTTPException(status_code=401, detail="Invalid webhook signature")
+    else:
+        logger.warning("lulu_webhook_secret not configured — processing without signature verification")
 
     import json
     payload = json.loads(body)
@@ -256,13 +260,18 @@ async def stripe_pod_webhook(
     settings = get_settings()
     body = await request.body()
 
-    # Verify Stripe webhook signature if secret is configured
+    # Verify Stripe webhook signature
     if settings.stripe_pod_webhook_secret:
         signature = request.headers.get("stripe-signature", "")
-        # In production, use stripe.Webhook.construct_event()
-        # For now, basic HMAC check
         if not signature:
             raise HTTPException(status_code=401, detail="Missing Stripe signature")
+        expected = hmac.new(
+            settings.stripe_pod_webhook_secret.encode(), body, hashlib.sha256
+        ).hexdigest()
+        if not hmac.compare_digest(expected, signature):
+            raise HTTPException(status_code=401, detail="Invalid webhook signature")
+    else:
+        logger.warning("stripe_pod_webhook_secret not configured — processing without signature verification")
 
     import json
     event = json.loads(body)

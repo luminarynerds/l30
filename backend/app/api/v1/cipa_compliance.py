@@ -561,7 +561,7 @@ async def start_computer_session(
     request: Request,
     session_request: ComputerSessionStart,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    staff_user: User = Depends(require_staff),
 ):
     """
     Start a new computer session.
@@ -585,7 +585,7 @@ async def start_computer_session(
         )
 
     # Determine patron info
-    patron_id = session_request.patron_id or (current_user.id if current_user else None)
+    patron_id = session_request.patron_id
     is_minor = False
     patron_type = None
 
@@ -668,7 +668,7 @@ async def end_computer_session(
     session_id: int,
     end_request: Optional[ComputerSessionEnd] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user_optional),
+    staff_user: User = Depends(require_staff),
 ):
     """
     End a computer session.

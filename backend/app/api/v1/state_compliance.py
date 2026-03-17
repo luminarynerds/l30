@@ -452,7 +452,7 @@ async def get_effective_compliance(
 async def list_regulations(
     jurisdiction_type: Optional[str] = Query(None, description="federal, state, or local"),
     jurisdiction_code: Optional[str] = Query(None, description="State code for state/local"),
-    status: Optional[str] = Query(None, description="proposed, pending, enacted, effective, repealed"),
+    status_filter: Optional[str] = Query(None, description="Filter by status: proposed, pending, enacted, effective, repealed"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff_or_higher),
 ):
@@ -464,13 +464,13 @@ async def list_regulations(
     from ...models.state_compliance import RegulationChangeStatus
 
     status_enum = None
-    if status:
+    if status_filter:
         try:
-            status_enum = RegulationChangeStatus(status)
+            status_enum = RegulationChangeStatus(status_filter)
         except ValueError:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid status: {status}"
+                detail=f"Invalid status: {status_filter}"
             )
 
     service = StateComplianceService(db)

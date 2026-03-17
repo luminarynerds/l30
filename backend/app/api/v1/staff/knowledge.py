@@ -111,6 +111,7 @@ async def get_knowledge_articles(
     published_only: bool = Query(True),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get knowledge articles with optional filtering"""
@@ -133,6 +134,7 @@ async def search_articles(
     q: str = Query(..., min_length=2),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Full-text search across articles"""
@@ -170,7 +172,7 @@ async def search_articles(
 
 
 @router.get("/articles/{article_id}", response_model=StaffKnowledgeArticleWithVersions)
-async def get_article(article_id: int, db: AsyncSession = Depends(get_db)):
+async def get_article(article_id: int, current_user: User = Depends(require_staff), db: AsyncSession = Depends(get_db)):
     """Get a specific article with version history"""
     result = await db.execute(
         select(StaffKnowledgeArticle)
@@ -296,6 +298,7 @@ async def create_decision_tree(
 async def get_decision_trees(
     category: Optional[str] = Query(None),
     published_only: bool = Query(True),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get decision trees"""
@@ -311,7 +314,7 @@ async def get_decision_trees(
 
 
 @router.get("/decision-trees/{tree_id}", response_model=DecisionTreeResponse)
-async def get_decision_tree(tree_id: int, db: AsyncSession = Depends(get_db)):
+async def get_decision_tree(tree_id: int, current_user: User = Depends(require_staff), db: AsyncSession = Depends(get_db)):
     """Get a specific decision tree"""
     tree = await get_or_404(db, DecisionTree, tree_id, "Decision tree not found")
 
@@ -379,6 +382,7 @@ async def create_video_tutorial(
 async def get_video_tutorials(
     category: Optional[str] = Query(None),
     published_only: bool = Query(True),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get video tutorials"""
@@ -394,7 +398,7 @@ async def get_video_tutorials(
 
 
 @router.get("/video-tutorials/{video_id}", response_model=VideoTutorialResponse)
-async def get_video_tutorial(video_id: int, db: AsyncSession = Depends(get_db)):
+async def get_video_tutorial(video_id: int, current_user: User = Depends(require_staff), db: AsyncSession = Depends(get_db)):
     """Get a specific video tutorial"""
     video = await get_or_404(db, VideoTutorial, video_id, "Video tutorial not found")
 
@@ -467,7 +471,7 @@ async def get_user_onboarding_checklists(
     db: AsyncSession = Depends(get_db),
 ):
     """Get onboarding checklists for a user (staff or self)"""
-    if current_user.id != user_id and not current_user.role == "staff":
+    if current_user.id != user_id and current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Not authorized")
 
     result = await db.execute(
@@ -489,7 +493,7 @@ async def update_onboarding_checklist(
     checklist = await get_or_404(db, OnboardingChecklist, checklist_id, "Checklist not found")
 
     # Check authorization
-    if current_user.id != checklist.user_id and not current_user.role == "staff":
+    if current_user.id != checklist.user_id and current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Not authorized")
 
     if checklist_update.title is not None:
@@ -538,6 +542,7 @@ async def get_qa_questions(
     answered_only: bool = Query(False),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get Q&A questions"""

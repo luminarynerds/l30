@@ -3,6 +3,7 @@
 import os
 from datetime import datetime, timezone
 from typing import Any, List, Optional
+from urllib.parse import urlparse
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
@@ -23,6 +24,29 @@ from .dependencies import check_admin_access, require_admin
 from .auth import get_current_user
 
 router = APIRouter(prefix="/admin/ai", tags=["admin-ai"])
+
+
+# ============ SSRF Protection ============
+
+
+def _validate_ollama_url(url: str) -> None:
+    """Prevent SSRF by validating Ollama URL."""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        raise HTTPException(status_code=400, detail="Invalid Ollama URL scheme")
+    # Block cloud metadata and internal networks
+    blocked_hosts = ["169.254.169.254", "metadata.google.internal", "metadata.internal"]
+    if parsed.hostname in blocked_hosts:
+        raise HTTPException(status_code=400, detail="Blocked URL target")
+    blocked_prefixes = [
+        "10.", "172.16.", "172.17.", "172.18.", "172.19.", "172.20.", "172.21.",
+        "172.22.", "172.23.", "172.24.", "172.25.", "172.26.", "172.27.",
+        "172.28.", "172.29.", "172.30.", "172.31.", "192.168.",
+    ]
+    if any(parsed.hostname.startswith(p) for p in blocked_prefixes):
+        # Allow localhost and known Docker service names for local Ollama
+        if parsed.hostname not in ("localhost", "127.0.0.1", "ollama", "l30-ollama"):
+            raise HTTPException(status_code=400, detail="Blocked internal URL target")
 
 
 # ============ Pydantic Schemas ============
@@ -146,6 +170,8 @@ async def get_ollama_status(
     if config and config.config_value:
         base_url = config.config_value.get("base_url", base_url)
 
+    _validate_ollama_url(base_url)
+
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.get(f"{base_url}/api/tags")
@@ -194,6 +220,8 @@ async def test_generation(
     base_url = OLLAMA_BASE_URL
     if ollama_config and ollama_config.config_value:
         base_url = ollama_config.config_value.get("base_url", base_url)
+
+    _validate_ollama_url(base_url)
 
     result = await db.execute(
         select(AIConfiguration).where(AIConfiguration.config_key == "meeting_brief")
@@ -265,6 +293,8 @@ async def pull_ollama_model(
     base_url = OLLAMA_BASE_URL
     if config and config.config_value:
         base_url = config.config_value.get("base_url", base_url)
+
+    _validate_ollama_url(base_url)
 
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:

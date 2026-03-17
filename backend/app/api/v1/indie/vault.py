@@ -270,14 +270,14 @@ async def download_vault_ebook(
 @router.post("/test/orders/{order_id}/approve", response_model=OrderApproveResponse)
 async def test_approve_order(
     order_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """Approve a pending order and issue a digital access card without payment.
 
     This endpoint exists for testing and demo purposes. It transitions a
     PENDING order to COMPLETED and creates an active DigitalAccessCard.
-    Any authenticated user can call this endpoint during development.
+    Restricted to admin users only.
     When Stripe integration is live, real approvals will happen via webhook.
     """
     service = get_digital_access_service()

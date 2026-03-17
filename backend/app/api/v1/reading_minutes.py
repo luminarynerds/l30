@@ -182,7 +182,7 @@ async def get_reading_leaderboard(
     return [
         {
             "rank": i + 1,
-            "name": f"{u.first_name} {u.last_name[0]}.",
+            "name": f"Reader #{i + 1}" if u.role == UserRole.CHILD else f"{u.first_name} {u.last_name[0]}.",
             "minutes_logged": u.reading_minutes_logged,
             "is_you": u.id == current_user.id,
         }
