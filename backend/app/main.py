@@ -46,6 +46,7 @@ from .api.v1 import ai_tools, announcements, community, organization_features
 from .api.v1 import library_agents
 from .api.v1 import reading_status
 from .api.v1 import reading_goals
+from .api.v1 import shelf_export
 from .api.v1 import reviews as reviews_router
 from .api.v1 import amas as amas_router
 from .api.v1 import metislib_ebooks, patron_requests, site_search
@@ -272,6 +273,7 @@ app.include_router(reading.router, prefix="/api/v1", dependencies=[Depends(requi
 app.include_router(reading_programs.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
 app.include_router(reading_status.router, prefix="/api/v1", dependencies=[Depends(require_reading_shelf_enabled)])
 app.include_router(reading_goals.router, prefix="/api/v1", dependencies=[Depends(require_reading_goals_enabled)])
+app.include_router(shelf_export.router, prefix="/api/v1", dependencies=[Depends(require_shelf_data_export_enabled)])
 app.include_router(reviews_router.router, prefix="/api/v1")
 
 # --- Author AMAs ---
