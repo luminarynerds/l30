@@ -142,7 +142,7 @@ export default function IndieMySubscriptionPage() {
           className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 font-medium"
         >
           <BookOpen className="w-5 h-5" />
-          Browse Subscription Plans
+          Get Your Indie Card
         </Link>
       </div>
     )
