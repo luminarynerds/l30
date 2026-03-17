@@ -13,6 +13,7 @@ import {
 } from '../utils/catalogHelpers'
 import { getMoodTags } from '../utils/catalogItemUtils'
 import { SHELF_TOP_BORDER_COLORS, SHELF_STATUS_LABELS } from '@/hooks/useShelfStatusMap'
+import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 // ---------------------------------------------------------------------------
@@ -119,6 +120,11 @@ export default function CatalogGridCard({ item, source, shelfStatus }: CatalogGr
             {getSourceLabel(source)}
           </span>
         )}
+
+        {/* Shelf bookmark - top-left */}
+        <div className="absolute top-2 left-2">
+          <ShelfBookmark catalogItemId={item.id} />
+        </div>
       </div>
 
       {/* Title & author */}
