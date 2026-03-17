@@ -44,27 +44,29 @@ admin_router = APIRouter(prefix="/admin/ebook-access-cards", tags=["admin-ebook-
 DEFAULT_TIERS = {
     EbookCardTier.BASIC: {
         "display_name": "Basic",
-        "description": "Great for casual readers. Borrow up to 5 indie ebooks per month.",
+        "description": "Legacy tier – no longer available.",
         "annual_fee": 25.00,
         "max_concurrent_borrows": 2,
         "max_monthly_borrows": 5,
         "author_royalty_share_pct": 40.0,
+        "is_available": False,
     },
     EbookCardTier.STANDARD: {
-        "display_name": "Standard",
-        "description": "Our most popular plan. Borrow up to 15 indie ebooks per month.",
+        "display_name": "Indie Card",
+        "description": "Unlimited access to our indie ebook collection. $35/year, read everything.",
         "annual_fee": 35.00,
-        "max_concurrent_borrows": 5,
-        "max_monthly_borrows": 15,
+        "max_concurrent_borrows": 10,
+        "max_monthly_borrows": 999,
         "author_royalty_share_pct": 40.0,
     },
     EbookCardTier.UNLIMITED: {
         "display_name": "Unlimited",
-        "description": "For avid readers. Unlimited monthly borrows with up to 10 at a time.",
+        "description": "Legacy tier – no longer available.",
         "annual_fee": 50.00,
         "max_concurrent_borrows": 10,
         "max_monthly_borrows": 999,
         "author_royalty_share_pct": 40.0,
+        "is_available": False,
     },
 }
 
@@ -93,7 +95,7 @@ async def _get_tier_config(tier: EbookCardTier, db: AsyncSession) -> dict:
             "author_royalty_share_pct": config.author_royalty_share_pct,
         }
     defaults = DEFAULT_TIERS.get(tier, DEFAULT_TIERS[EbookCardTier.STANDARD])
-    return {**defaults, "is_available": True}
+    return {**{"is_available": True}, **defaults}
 
 
 # ============================================================================
