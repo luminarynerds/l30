@@ -52,6 +52,7 @@ from ...services.overdrive_service import (
     OverDriveService,
     get_overdrive_service,
 )
+from ...core.encryption import encrypt_token, decrypt_token
 from .auth import get_current_user
 from app.core.datetime_utils import utc_now
 
@@ -77,7 +78,7 @@ async def get_patron_token(
         )
     )
     token_record = result.scalar_one_or_none()
-    return token_record.access_token if token_record else None
+    return decrypt_token(token_record.access_token) if token_record else None
 
 
 async def require_overdrive_enabled():
@@ -187,13 +188,13 @@ async def authenticate_patron(
         existing_token = result.scalar_one_or_none()
 
         if existing_token:
-            existing_token.access_token = token_data["access_token"]
+            existing_token.access_token = encrypt_token(token_data["access_token"])
             existing_token.expires_at = expires_at
             existing_token.refreshed_at = utc_now()
         else:
             new_token = OverDrivePatronToken(
                 user_id=current_user.id,
-                access_token=token_data["access_token"],
+                access_token=encrypt_token(token_data["access_token"]),
                 token_type=token_data.get("token_type", "bearer"),
                 expires_at=expires_at,
             )

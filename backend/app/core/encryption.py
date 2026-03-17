@@ -25,6 +25,8 @@ Usage:
     plain_phone = decrypt_pii(user.phone)
 """
 
+import base64
+import hashlib
 import logging
 from typing import Optional
 
@@ -238,3 +240,28 @@ class EncryptedPIIField:
     def __set__(self, obj, value):
         encrypted = encrypt_pii(value)
         setattr(obj, self.storage_attr, encrypted)
+
+
+def _get_token_fernet():
+    """Derive a Fernet key from SECRET_KEY for token encryption."""
+    from cryptography.fernet import Fernet
+    from .config import get_settings
+    settings = get_settings()
+    key_bytes = hashlib.sha256(settings.secret_key.encode()).digest()
+    fernet_key = base64.urlsafe_b64encode(key_bytes)
+    return Fernet(fernet_key)
+
+
+def encrypt_token(plaintext: str) -> str:
+    """Encrypt a token string for at-rest storage."""
+    f = _get_token_fernet()
+    return f.encrypt(plaintext.encode()).decode()
+
+
+def decrypt_token(ciphertext: str) -> str:
+    """Decrypt a token string. Falls back to returning as-is for unencrypted legacy data."""
+    try:
+        f = _get_token_fernet()
+        return f.decrypt(ciphertext.encode()).decode()
+    except Exception:
+        return ciphertext

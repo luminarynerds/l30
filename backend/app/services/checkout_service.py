@@ -319,9 +319,11 @@ async def return_checkout(
         item.status = ItemStatus.on_hold
         next_hold.status = HoldStatus.ready
         next_hold.notified_at = utc_now()
-        # Get user-specific hold expiry
-        settings = await get_user_role_settings(user, db)
-        hold_expiry = settings.hold_duration_days if settings else 7
+        # Get waiting patron's role settings for hold expiry (not the returning user's)
+        waiting_patron_result = await db.execute(select(User).where(User.id == next_hold.user_id))
+        waiting_patron = waiting_patron_result.scalar_one_or_none()
+        waiting_settings = await get_user_role_settings(waiting_patron, db) if waiting_patron else None
+        hold_expiry = waiting_settings.hold_duration_days if waiting_settings else 7
         next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
     else:
         item.status = ItemStatus.available
