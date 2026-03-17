@@ -22,9 +22,10 @@ logger = logging.getLogger(__name__)
 
 # Redis key for the cached feature snapshot
 _CACHE_KEY = "org_features:snapshot"
-# Short TTL ensures stale data is never served for long, even if
-# invalidation fails. 5 seconds balances freshness with DB load.
-_CACHE_TTL_SECONDS = 5
+# TTL ensures stale data is never served for long, even if
+# invalidation fails. 60 seconds is safe since toggles rarely change
+# and invalidate_cache() is called on every update.
+_CACHE_TTL_SECONDS = 60
 
 
 class OrganizationFeaturesService:
@@ -46,7 +47,7 @@ class OrganizationFeaturesService:
                 return None
             return json.loads(raw)
         except Exception:
-            logger.debug("Redis cache miss for feature toggles")
+            logger.warning("Redis cache miss for feature toggles", exc_info=True)
             return None
 
     @staticmethod
@@ -66,7 +67,7 @@ class OrganizationFeaturesService:
                     data[col.name] = val.isoformat()
             await redis.set(_CACHE_KEY, json.dumps(data), ex=_CACHE_TTL_SECONDS)
         except Exception:
-            logger.debug("Failed to set Redis cache for feature toggles")
+            logger.warning("Failed to set Redis cache for feature toggles", exc_info=True)
 
     @staticmethod
     async def invalidate_cache() -> None:
@@ -77,7 +78,7 @@ class OrganizationFeaturesService:
                 return
             await redis.delete(_CACHE_KEY)
         except Exception:
-            logger.debug("Failed to invalidate feature toggle cache")
+            logger.warning("Failed to invalidate feature toggle cache", exc_info=True)
 
     # ------------------------------------------------------------------
     # Defaults
@@ -126,7 +127,7 @@ class OrganizationFeaturesService:
             marketing_enabled=True,
             streaming_enabled=True,
             staff_scheduling_enabled=True,
-            beta_features_enabled=True,
+            beta_features_enabled=False,
             cannabis_info_enabled=True,
             storytime_enabled=True,
             digital_access_enabled=True,
@@ -248,7 +249,7 @@ class OrganizationFeaturesService:
         # Slow path: DB query (also repopulates cache)
         try:
             features = await OrganizationFeaturesService.get_or_create_features(db)
-            return getattr(features, feature_name, False)
+            return getattr(features, feature_name, True)
         except ProgrammingError as e:
             if "organization_features" in str(e) or "relation" in str(e).lower():
                 logger.debug(
@@ -256,5 +257,5 @@ class OrganizationFeaturesService:
                     feature_name,
                 )
                 default_features = OrganizationFeaturesService._create_default_features_instance()
-                return getattr(default_features, feature_name, False)
+                return getattr(default_features, feature_name, True)
             raise
