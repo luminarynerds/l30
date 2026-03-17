@@ -184,7 +184,7 @@ export default function AdminDashboardPage() {
   const featureFlagsEnabled = features
     ? Object.keys(features)
         .filter((key) => key.endsWith('_enabled'))
-        .filter((key) => (features as Record<string, unknown>)[key] === true).length
+        .filter((key) => (features as unknown as Record<string, unknown>)[key] === true).length
     : 0;
 
   const personalizedCount =

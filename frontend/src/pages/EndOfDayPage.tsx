@@ -273,7 +273,7 @@ export default function EndOfDayPage(): React.ReactElement {
     return () => clearInterval(interval)
   }, [session])
 
-  const branchLocation = (user as Record<string, unknown>)?.branch_location as string || "Main Library"
+  const branchLocation = (user as unknown as Record<string, unknown>)?.branch_location as string || "Main Library"
 
   const startSession = useCallback(async () => {
     setIsLoading(true)

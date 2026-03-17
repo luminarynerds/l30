@@ -10,6 +10,7 @@ import {
   type StaffListResult,
 } from '@/api/staff-api'
 import toast from 'react-hot-toast'
+import { clean } from '@/lib/utils'
 
 interface UseStaffReturn {
   staffList: StaffMember[]
@@ -41,9 +42,9 @@ export function useStaff(token: string | null): UseStaffReturn {
       if (!token) return
       setIsLoadingList(true)
       try {
-        const result: StaffListResult = await listStaff(token, page, perPage, {
+        const result: StaffListResult = await listStaff(token, page, perPage, clean({
           search: searchQuery || undefined,
-        })
+        }))
         setStaffList(result.staff)
         setTotalStaff(result.total)
         setCurrentPage(page)

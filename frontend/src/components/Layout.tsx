@@ -166,7 +166,7 @@ export default function Layout(): React.ReactElement {
 
   // Apply content density to document root
   useEffect(() => {
-    const contentDensity = (preferences as Record<string, unknown>).content_density || 'comfortable'
+    const contentDensity = (preferences as unknown as Record<string, unknown>)?.content_density || 'comfortable'
     document.documentElement.setAttribute('data-content-density', String(contentDensity))
   }, [preferences])
 

@@ -13,6 +13,7 @@ import {
   CheckInResult,
 } from "@/api/book-drop-api"
 import toast from "react-hot-toast"
+import { clean } from '@/lib/utils'
 
 export interface SessionFormState {
   branch_location: string
@@ -67,12 +68,12 @@ export function useBookDropProcessing() {
       }
       setIsSaving(true)
       try {
-        const session = await startCheckInSession(token, {
+        const session = await startCheckInSession(token, clean({
           branch_location: sessionForm.branch_location,
           book_drop_id: sessionForm.book_drop_id,
           ...(sessionForm.workstation_id ? { workstation_id: sessionForm.workstation_id } : {}),
           ...(sessionForm.backdate_to ? { backdate_to: sessionForm.backdate_to } : {}),
-        })
+        }))
         toast.success(`Session ${session.session_code} started`)
         setCurrentSession(session)
         setSessionForm(defaultSessionForm)
