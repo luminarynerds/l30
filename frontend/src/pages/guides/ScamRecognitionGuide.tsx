@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
 import GuidedWalkthrough, { type WalkthroughStep } from '@/components/GuidedWalkthrough'
-import { AlertCircle } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
 const _buildSteps = (t: (key: string) => string): WalkthroughStep[] => [

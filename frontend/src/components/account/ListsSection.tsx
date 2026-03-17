@@ -17,7 +17,7 @@ import {
   Lock,
   Globe,
 } from 'lucide-react'
-import { ReadingList, ReadingListWithItems, ListItem } from '../../api/api'
+import { ReadingList, ReadingListWithItems } from '../../api/api'
 import ConfirmDialog from '../ConfirmDialog'
 
 interface ListsSectionProps {

@@ -5,7 +5,7 @@
 
 import React, { useState, FC } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Loader2, AlertCircle, Music, Star, X } from 'lucide-react'
+import { Loader2, AlertCircle, Music, Star } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { API_BASE } from '@/api/types';
 import {
@@ -16,7 +16,7 @@ import {
 } from '@/api/indie-audiobook-api'
 import { AudiobookPlayerComponent } from '@/components/indie/AudiobookPlayerComponent'
 import { Button } from '@/components/ui/Button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Modal } from '@/components/ui/Modal'
 import { EmptyStateCard } from '@/components/ui/EmptyState'
 import { useTranslation } from '@/i18n'

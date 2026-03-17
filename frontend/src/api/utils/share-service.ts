@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/browser"
  * Social sharing utilities for generating share URLs and tracking shares
  */
 
-import { fetchApi, getErrorMessage } from '@/lib/api-client'
+import { fetchApi } from '@/lib/api-client'
 
 export type SharePlatform = 'bluesky' | 'mastodon' | 'reddit' | 'email' | 'copy_link' | 'whatsapp' | 'telegram'
 export type ShareableResourceType = 'book' | 'event' | 'reading_list' | 'author_profile' | 'staff_pick'

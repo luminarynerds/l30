@@ -5,9 +5,8 @@ import * as Sentry from "@sentry/browser"
  */
 
 import React, { useState } from 'react'
-import { Star, Clock, Loader2, AlertCircle } from 'lucide-react'
+import { Star, Clock, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import toast from 'react-hot-toast'
 import { formatDurationFriendly } from '@/api/indie-audiobook-api'
 
 interface AudiobookCardProps {

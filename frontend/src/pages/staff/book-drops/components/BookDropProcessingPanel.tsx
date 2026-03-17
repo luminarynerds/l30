@@ -1,5 +1,5 @@
 import React from "react"
-import { Loader2, Activity, Square, Package, Play, History, ArrowRight } from "lucide-react"
+import { Loader2, Activity, Square, Package, Play, History } from "lucide-react"
 import { CheckInSession } from "@/api/book-drop-api"
 import { useTranslation } from '@/i18n'
 

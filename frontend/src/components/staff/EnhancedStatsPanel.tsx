@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { TrendingUp, Clock, BarChart3, AlertCircle, Zap, Users, Package, Loader2 } from 'lucide-react'
+import { TrendingUp, Clock, BarChart3, Zap, Users, Package, Loader2 } from 'lucide-react'
 import type { EnhancedDashboardStats } from '@/api/staff/patron-api'
 
 interface EnhancedStatsPanelProps {

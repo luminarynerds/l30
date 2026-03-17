@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CreditCard, CheckCircle, AlertCircle, Clock, ArrowRight, User, Mail, Phone, MapPin, Calendar, IdCard } from 'lucide-react'
+import { CreditCard, CheckCircle, AlertCircle, Clock, User, Mail, MapPin, IdCard } from 'lucide-react'
 import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
 import { useTranslation } from '@/i18n'
 

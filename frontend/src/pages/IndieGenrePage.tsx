@@ -2,7 +2,7 @@
  * Genre/Category Page
  * SEO-friendly page for browsing books by genre
  */
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { useParams, Link, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {

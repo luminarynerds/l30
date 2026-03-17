@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Image, X } from 'lucide-react'
-import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
 
 export interface VariantCover {

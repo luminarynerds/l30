@@ -1,6 +1,5 @@
-import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Play, Clock } from 'lucide-react';
+import { Play } from 'lucide-react'
 import api from '../../api/api';
 import { useTranslation } from '@/i18n'
 

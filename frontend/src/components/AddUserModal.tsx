@@ -1,14 +1,12 @@
 import React, { useState, useRef } from 'react'
 import { Loader2, Eye, EyeOff } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { createUser, type CreateUserData } from '../api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
 import { useFormModal } from '../hooks/useFormModal'
-import { extractErrorMessage } from '../lib/api-helpers'
 import { VALIDATORS } from '../utils/validation'
 import { Modal } from './ui/Modal'
-import { USER_ROLES, USER_PASSWORD_CONSTRAINTS, USER_EMAIL_PATTERN } from '../constants/userManagement'
-import { notifySuccess, notifyError, TOAST_MESSAGES } from '../utils/toastNotifications'
+import { USER_ROLES } from '../constants/userManagement'
+import { notifySuccess, TOAST_MESSAGES } from '../utils/toastNotifications'
 
 interface AddUserModalProps {
   isOpen: boolean

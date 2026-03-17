@@ -5,9 +5,9 @@
  */
 
 import { useState } from 'react'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Plus, X, Eye, Send, CheckCircle, BookOpen } from 'lucide-react'
+import { Plus, Eye, Send, CheckCircle, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'

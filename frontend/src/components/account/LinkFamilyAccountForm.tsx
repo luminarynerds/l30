@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle, XCircle, Loader } from 'lucide-react';
+import { CheckCircle, XCircle, Loader } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
 interface LinkFamilyAccountFormProps {

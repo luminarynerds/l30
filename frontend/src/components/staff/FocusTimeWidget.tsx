@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { getFocusTimeBlocks, getPendingFocusTimeApprovals } from '@/api/focus-time-api'
-import { Clock, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react'
+import { Clock, AlertCircle, ArrowRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/i18n'
 

@@ -6,7 +6,7 @@
  */
 
 import React from 'react'
-import { ExternalLink, Check, AlertCircle } from 'lucide-react'
+import { ExternalLink, Check } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { ResultAttribution } from '../types/federated-search.types'
 

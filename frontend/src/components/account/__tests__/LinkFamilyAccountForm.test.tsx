@@ -2,7 +2,7 @@
  * Tests for LinkFamilyAccountForm component
  */
 
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { LinkFamilyAccountForm } from '../LinkFamilyAccountForm';
 import { API_BASE } from '@/api/types'

@@ -1,13 +1,11 @@
 import React from 'react'
 import { Loader2 } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { updateUser, type AdminUser, type UpdateUserData } from '../api/staff-api'
 import { useAuth } from '../contexts/AuthContext'
 import { useFormModal } from '../hooks/useFormModal'
-import { extractErrorMessage } from '../lib/api-helpers'
 import { Modal } from './ui/Modal'
 import { USER_ROLES, USER_STATUS_OPTIONS } from '../constants/userManagement'
-import { notifySuccess, notifyError, TOAST_MESSAGES } from '../utils/toastNotifications'
+import { notifySuccess, TOAST_MESSAGES } from '../utils/toastNotifications'
 
 interface EditUserModalProps {
   user: AdminUser

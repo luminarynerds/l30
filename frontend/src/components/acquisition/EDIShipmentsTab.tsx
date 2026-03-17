@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react"
-import { Loader2, Package, Truck, ExternalLink, Eye, X } from "lucide-react"
+import { Loader2, Package, Truck, ExternalLink, X } from "lucide-react"
 import toast from "react-hot-toast"
 import {
   getShipmentNotices,

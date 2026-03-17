@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
-import { Upload, X, Star, Loader2, Trash2, GripVertical } from 'lucide-react'
+import { Upload, Star, Loader2, Trash2 } from 'lucide-react'
 import type { CatalogImage } from '@/api/catalog-api'
 import {
   uploadCatalogImage,

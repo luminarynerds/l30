@@ -6,7 +6,7 @@
 import React, { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Loader2, AlertCircle, Star, Clock, Users, Download, Heart } from 'lucide-react'
+import { Loader2, AlertCircle, Star, Clock, Users, Download } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   getAudiobookDetail,
@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { IndieAuthorProfileCard } from '@/components/indie/IndieAuthorProfileCard'
 import { IndieRecommendationsSection } from '@/components/indie/IndieRecommendationsSection'
-import { formatDurationFriendly, formatDuration } from '@/api/indie-audiobook-api'
+import { formatDurationFriendly } from '@/api/indie-audiobook-api'
 
 export function IndieAudiobookDetailPage() {
   const { id } = useParams<{ id: string }>()

@@ -1,12 +1,12 @@
 import { useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowRight, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import type { CatalogItem } from '@/api/api'
 import type { FormatVariant } from '../hooks/useRelatedFormats'
 import type { HoldPositionInfo } from '../hooks/useHoldPosition'
-import { getStatusConfig, formatItemType } from '../utils/catalogItemUtils'
+import { getStatusConfig } from '../utils/catalogItemUtils'
 import { WaitlistTimeline } from './WaitlistTimeline'
 
 interface FormatTabsProps {

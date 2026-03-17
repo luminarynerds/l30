@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, Clock, MapPin, RefreshCw } from 'lucide-react';
+import { AlertCircle, MapPin, RefreshCw } from 'lucide-react'
 import { walkInRoomsApi } from '../../api/walk-in-rooms-api';
 import { useTranslation } from '@/i18n'
 

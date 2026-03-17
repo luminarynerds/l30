@@ -4,7 +4,7 @@
  * Displays new courses, features, and updates to users.
  * Dismissible with localStorage persistence to remember user preferences.
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react'
 import { Link } from 'react-router-dom';
 import {
   X,

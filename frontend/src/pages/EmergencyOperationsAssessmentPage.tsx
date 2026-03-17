@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
@@ -21,7 +21,6 @@ import {
   ClipboardList,
 } from "lucide-react"
 import toast from "react-hot-toast"
-import { emergencyOperationsAPI } from "../api/emergency-operations-api"
 import { useTranslation } from '@/i18n'
 
 export default function EmergencyOperationsAssessmentPage(): React.ReactElement {

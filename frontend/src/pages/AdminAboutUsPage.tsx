@@ -2,7 +2,6 @@ import { useState } from "react"
 import { useAuth } from "../contexts/AuthContext"
 import { Cookie, Cat } from "lucide-react"
 import toast from "react-hot-toast"
-import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 
 interface CookieForm {

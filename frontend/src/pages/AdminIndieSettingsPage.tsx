@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Settings, Save, DollarSign, Users, Shield, Upload } from 'lucide-react'
+import { Settings, Save, DollarSign, Users, Shield } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { StaffLayout } from '../components/staff/StaffLayout';
 import api from '@/lib/api-client'

@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react"
 import { API_BASE } from '@/api/types';
 import {
   Download,

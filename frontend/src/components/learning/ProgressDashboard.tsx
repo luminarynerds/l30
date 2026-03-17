@@ -4,7 +4,7 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
 import { learningApi, CourseProgressResponse } from '@/api/learning-api';
-import { ArrowRight, CheckCircle, Clock } from 'lucide-react';
+import { ArrowRight, CheckCircle } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 
 interface ProgressDashboardProps {

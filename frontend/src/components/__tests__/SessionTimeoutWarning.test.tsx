@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render } from "@testing-library/react"
-import { screen, within } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import { axe } from 'jest-axe'
 import userEvent from '@testing-library/user-event'
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 
 // Component interfaces - to be implemented
 interface SessionTimeoutWarningProps {

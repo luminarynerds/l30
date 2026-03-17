@@ -5,11 +5,11 @@
  */
 
 import { useState, useEffect } from 'react'
-import { Play, Pause, StopCircle, CheckCircle, Clock } from 'lucide-react'
+import { Play, Pause, CheckCircle, Clock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { format, differenceInMinutes } from 'date-fns'
+import { differenceInMinutes } from 'date-fns'
 import * as techBookingAPI from '@/api/tech-booking-api'
 import { useTranslation } from '@/i18n'
 

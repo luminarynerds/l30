@@ -1,8 +1,6 @@
-import React from 'react'
-import { render, fireEvent } from "@testing-library/react"
-import { screen, waitFor } from "@testing-library/react"
+import { render } from "@testing-library/react"
+import { screen } from "@testing-library/react"
 import userEvent from '@testing-library/user-event'
-import { CloseTodayButton } from '../CloseTodayButton'
 
 // Mock the API call
 jest.mock('../../../api/branch-api', () => ({

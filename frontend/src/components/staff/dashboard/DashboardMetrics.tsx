@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { CircleCheck, AlertTriangle, BookOpen, Users, Clock, TrendingUp } from 'lucide-react';
+import { CircleCheck, AlertTriangle, BookOpen, Clock, TrendingUp } from 'lucide-react'
 import { CirculationSnapshot, HoldQueueStatus, CollectionHealthResponse } from '@/services/dashboardApi';
 
 interface Props {
