@@ -23,6 +23,7 @@ from ...models.indie_author import (
     IndieAuthor, IndieEbook, EbookSubmissionReview,
     AuthorVerificationStatus, EbookSubmissionStatus, ReviewDecision, ReviewType
 )
+from ...models.circulation import Hold, HoldStatus
 from ...schemas.indie_author import (
     IndieAuthorResponse, IndieAuthorVerificationRequest, IndieEbookResponse,
     StaffReviewRequest, StaffReviewQueueItem, StaffReviewQueueResponse
@@ -83,6 +84,20 @@ async def get_staff_review_queue(
     result = await db.execute(query)
     ebooks = result.scalars().all()
 
+    # Fetch hold counts for preorder items in a single query
+    preorder_item_ids = [e.catalog_item_id for e in ebooks if e.catalog_item_id]
+    hold_counts = {}
+    if preorder_item_ids:
+        hold_result = await db.execute(
+            select(Hold.item_id, func.count(Hold.id))
+            .where(
+                Hold.item_id.in_(preorder_item_ids),
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
+            )
+            .group_by(Hold.item_id)
+        )
+        hold_counts = dict(hold_result.all())
+
     items = [
         StaffReviewQueueItem(
             ebook_id=e.id,
@@ -94,7 +109,9 @@ async def get_staff_review_queue(
             ai_flagged_issues=e.ai_flagged_issues or [],
             content_rating=e.content_rating,
             file_format=e.file_format,
-            word_count=e.word_count
+            word_count=e.word_count,
+            is_preorder=e.is_preorder,
+            hold_count=hold_counts.get(e.catalog_item_id, 0) if e.catalog_item_id else 0,
         )
         for e in ebooks
     ]
