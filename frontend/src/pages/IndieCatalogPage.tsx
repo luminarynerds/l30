@@ -36,8 +36,16 @@ import {
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
 import NewThisWeekSection from '@/components/indie/NewThisWeekSection'
+import ShareButton from '@/components/ShareButton'
+import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
 import { getRatingInfo } from '@/utils/content-ratings'
+
+function formatGenre(genre: string): string {
+  return genre
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+}
 
 const GENRES = [
   'Fiction',
@@ -63,6 +71,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
   isBorrowing: boolean
 }): React.ReactElement {
   const { user } = useAuth()
+  const { settings } = useAccessibility()
   const isAvailable = ebook.available_copies > 0
   const ratingInfo = getRatingInfo(ebook.content_rating)
 
@@ -105,7 +114,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {ebook.genre && (
               <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded">
-                {ebook.genre}
+                {formatGenre(ebook.genre)}
               </span>
             )}
             <span className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}>
@@ -132,10 +141,12 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
                 {ebook.average_rating.toFixed(1)} ({ebook.rating_count})
               </span>
             )}
-            <span className="flex items-center gap-1">
-              <Users className="w-3 h-3" />
-              {ebook.total_borrows} borrows
-            </span>
+            {!settings.noFOMO && ebook.total_borrows > 0 && (
+              <span className="flex items-center gap-1">
+                <Users className="w-3 h-3" />
+                {ebook.total_borrows} readers
+              </span>
+            )}
             <span className="flex items-center gap-1">
               <Clock className="w-3 h-3" />
               {ebook.borrow_duration_days} days
@@ -163,6 +174,15 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
             >
               View Details
             </Link>
+            <ShareButton
+              resourceType="book"
+              resourceId={ebook.id}
+              title={ebook.title}
+              variant="compact"
+              platforms={['copy_link', 'email', 'whatsapp']}
+              {...(ebook.author_pen_name ? { author: ebook.author_pen_name } : {})}
+              {...(ebook.cover_url ? { imageUrl: ebook.cover_url } : {})}
+            />
             {user && (
               <>
                 {isAvailable ? (
