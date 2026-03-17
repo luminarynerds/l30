@@ -104,8 +104,8 @@ export default function HomePage(): React.ReactElement {
 
   // Fetch active announcements for banner
   const { data: announcementsData } = useQuery({
-    queryKey: ['announcements', { status: 'published', per_page: 3 }],
-    queryFn: () => getAnnouncements({ status: 'published', per_page: 3 }),
+    queryKey: ['announcements', { homepage: true, per_page: 3 }],
+    queryFn: () => getAnnouncements({ active_only: true, homepage_only: true, per_page: 3 }),
     enabled: !isEssentialsMode,
   })
 
@@ -175,7 +175,7 @@ export default function HomePage(): React.ReactElement {
   }
 
   const activeAnnouncements = announcementsData?.items?.filter(
-    (a) => !a.expires_at || new Date(a.expires_at) > new Date()
+    (a) => !a.ends_at || new Date(a.ends_at) > new Date()
   )?.filter((a) => !dismissedIds.includes(a.id))
 
   return (
@@ -196,14 +196,12 @@ export default function HomePage(): React.ReactElement {
                 key={announcement.id}
                 to="/announcements"
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg motion-safe:transition-colors text-earth-900 dark:text-earth-50 no-underline ${
-                  announcement.priority === 'urgent' || announcement.priority === 'high'
+                  announcement.priority === 'urgent' || announcement.priority === 'important'
                     ? 'bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800'
-                    : announcement.category === 'closure'
-                      ? 'bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800'
-                      : 'bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700'
+                    : 'bg-earth-50 dark:bg-earth-900 border border-earth-200 dark:border-earth-700'
                 }`}
               >
-                {announcement.priority === 'urgent' || announcement.priority === 'high' ? (
+                {announcement.priority === 'urgent' || announcement.priority === 'important' ? (
                   <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0" aria-hidden="true" />
                 ) : (
                   <Info className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
@@ -212,11 +210,6 @@ export default function HomePage(): React.ReactElement {
                   <span className="text-sm font-semibold text-earth-900 dark:text-earth-50">
                     {announcement.title}
                   </span>
-                  {announcement.summary && (
-                    <span className="text-sm text-earth-600 dark:text-earth-300 ml-2">
-                      — {announcement.summary}
-                    </span>
-                  )}
                 </div>
                 <button
                   onClick={(e) => dismissAnnouncement(announcement.id, e)}
