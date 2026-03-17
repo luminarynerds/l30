@@ -75,6 +75,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     sip2_rfid_enabled = Column(Boolean, nullable=False, default=True)
     signage_enabled = Column(Boolean, nullable=False, default=True)
     printing_enabled = Column(Boolean, nullable=False, default=True)
+    ama_enabled = Column(Boolean, nullable=False, default=False)
 
     # Array Configurations (stored as JSONB arrays)
     enabled_focus_modes = Column(JSONB, nullable=False, default=list)

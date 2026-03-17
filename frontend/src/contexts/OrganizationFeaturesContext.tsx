@@ -31,6 +31,7 @@ export interface OrganizationFeatures {
   genealogy_enabled: boolean;
   free_ebooks_enabled: boolean;
   outreach_enabled: boolean;
+  ama_enabled: boolean;
   enabled_focus_modes: string[];
   enabled_themes: string[];
   enabled_fonts: string[];
@@ -77,6 +78,7 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   genealogy_enabled: true,
   free_ebooks_enabled: true,
   outreach_enabled: true,
+  ama_enabled: false,
   enabled_focus_modes: [],
   enabled_themes: [],
   enabled_fonts: [],

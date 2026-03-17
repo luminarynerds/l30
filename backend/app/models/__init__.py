@@ -8,6 +8,7 @@ from .catalog import CatalogItem, ItemType, ItemStatus, CatalogingStatus
 from .event import Event
 from .event_registration import EventRegistration, RegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
+from .ama_session import AmaSession, AmaQuestion, AmaQuestionUpvote, AmaSessionStatus, QuestionModerationStatus
 from .review_response import EventReviewResponse, StrainReviewResponse, IndieEbookReviewResponse
 from .cannabis_strain import StrainReview, ReviewHelpfulVote, StrainReviewEditHistory, CannabisStrain
 from .indie_author import (
@@ -1000,6 +1001,8 @@ __all__ = [
     'CatalogItem', 'ItemType', 'ItemStatus', 'CatalogingStatus',
     # Events
     'Event', 'EventRegistration', 'RegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
+    # AMA
+    'AmaSession', 'AmaQuestion', 'AmaQuestionUpvote', 'AmaSessionStatus', 'QuestionModerationStatus',
     # Cannabis Strain Reviews
     'StrainReview', 'StrainReviewResponse',
     # Indie Ebook Reviews

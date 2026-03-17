@@ -13,6 +13,7 @@ from .services.schedulers.main import init_scheduler
 from .middleware.logging_middleware import RequestLoggingMiddleware
 from .api.v1.feature_guards import (
     require_acquisition_enabled, require_ai_tools_enabled,
+    require_ama_enabled,
     require_banned_books_tracking_enabled, require_beta_features_enabled,
     require_board_features_enabled, require_book_clubs_enabled,
     require_cannabis_info_enabled, require_collection_management_enabled,
@@ -42,6 +43,7 @@ from .api.v1 import ai_tools, announcements, community, organization_features
 from .api.v1 import library_agents
 from .api.v1 import reading_status
 from .api.v1 import reviews as reviews_router
+from .api.v1 import amas as amas_router
 from .api.v1 import metislib_ebooks, patron_requests, site_search
 from .api.v1 import rooms, system_status, panic_alert
 from .api.v1 import account_security
@@ -267,6 +269,9 @@ app.include_router(reading.router, prefix="/api/v1", dependencies=[Depends(requi
 app.include_router(reading_programs.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
 app.include_router(reading_status.router, prefix="/api/v1")
 app.include_router(reviews_router.router, prefix="/api/v1")
+
+# --- Author AMAs ---
+app.include_router(amas_router.router, prefix="/api/v1/amas", tags=["Author AMAs"], dependencies=[Depends(require_ama_enabled)])
 
 # --- Notifications ---
 app.include_router(announcements.router, prefix="/api/v1", dependencies=[Depends(require_notifications_enabled)])
