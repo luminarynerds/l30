@@ -201,6 +201,8 @@ class CatalogItem(Base, TimestampMixin):
     favorites = relationship(
         "Favorite", back_populates="catalog_item", cascade="all, delete-orphan"
     )
+    reading_statuses = relationship("ReadingStatus", back_populates="catalog_item", cascade="all, delete-orphan")
+    reviews = relationship("Review", back_populates="catalog_item", cascade="all, delete-orphan")
     list_items = relationship(
         "ListItem", back_populates="catalog_item", cascade="all, delete-orphan"
     )

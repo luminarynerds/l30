@@ -31,6 +31,8 @@ from .collectible_card import CollectibleCard, CardEdition
 from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite
+from .reading_status import ReadingStatus, ShelfStatus
+from .review import Review
 from .reading_list import ReadingList, ListItem
 from .inventory import ItemCopy, ConditionChange, InventoryAudit
 from .acquisition import Vendor, Fund, PurchaseOrder, PurchaseOrderItem

@@ -276,6 +276,8 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select"
     )
+    reading_statuses = relationship("ReadingStatus", back_populates="user", cascade="all, delete-orphan")
+    reviews = relationship("Review", back_populates="user", cascade="all, delete-orphan")
     # NOTE: Commented out - ReadingList model doesn't exist
     reading_lists = relationship(
         "ReadingList",
