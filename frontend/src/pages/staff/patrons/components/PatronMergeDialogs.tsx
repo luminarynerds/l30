@@ -184,6 +184,7 @@ function MergePreviewPanel({
   onExecute: () => void
   onBack: () => void
 }) {
+  const { t } = useTranslation()
   const [confirmed, setConfirmed] = useState(false)
 
   const toggleOption = (key: keyof typeof mergeOptions) => {
