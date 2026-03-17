@@ -31,6 +31,7 @@ class FineUpdate(BaseModel):
 
 class FinePayment(BaseModel):
     amount: Decimal = Field(..., gt=0, description="Payment amount")
+    payment_method: PaymentMethod = PaymentMethod.cash
     notes: str | None = Field(None, max_length=1000)
 
 

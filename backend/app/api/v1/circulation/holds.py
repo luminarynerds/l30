@@ -223,7 +223,6 @@ async def place_hold(
     # Check for collection alerts after hold is created
     await check_high_demand_hold_alert(db, hold.item_id)
     await check_long_hold_queue_alert(db, hold.item_id)
-    await db.commit()
 
     # Invalidate catalog cache since item status may have changed
     await invalidate_catalog_cache()
@@ -392,7 +391,7 @@ async def cancel_hold(
         select(Hold)
         .where(
             Hold.item_id == item_id,
-            Hold.status == HoldStatus.pending,
+            Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
         .order_by(Hold.position)
         .with_for_update()
