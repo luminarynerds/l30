@@ -48,6 +48,7 @@ const ReadingGamificationPage = lazy(() => import('../pages/ReadingGamificationP
 const CertificateVerificationPage = lazy(() => import('../pages/CertificateVerificationPage'))
 const PublicReadingListsPage = lazy(() => import('../pages/PublicReadingListsPage'))
 const PublicReadingListDetailPage = lazy(() => import('../pages/PublicReadingListDetailPage'))
+const StaffReviewsPage = lazy(() => import('../pages/StaffReviewsPage'))
 const StreamingPage = lazy(() => import('../pages/StreamingPage'))
 const GutenbergPage = lazy(() => import('../pages/GutenbergPage'))
 const RubricsPage = lazy(() => import('../pages/RubricsPage'))
@@ -251,6 +252,7 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="certificates/verify" element={withFeature('gamification_enabled', <CertificateVerificationPage />)} />
       <Route path="public-reading-lists" element={<PublicReadingListsPage />} />
       <Route path="public-reading-lists/:id" element={<PublicReadingListDetailPage />} />
+      <Route path="staff-reviews" element={<StaffReviewsPage />} />
       <Route path="tech-support" element={<Navigate to="/tech" replace />} />
       <Route path="self-service-tech" element={<Navigate to="/tech" replace />} />
       <Route path="hotspot" element={<Navigate to="/catalog?q=hotspot" replace />} />
