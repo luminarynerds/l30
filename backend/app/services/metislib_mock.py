@@ -242,6 +242,53 @@ class MetisLibMockClient:
             "status": "pending",
         }
 
+    # ---- Orders (Staff Procurement) ----
+
+    _next_order_id: int = 3000
+    _order_history: list[dict] = []
+
+    async def create_order(self, ebook_id: int, copies: int, po_number: str | None = None) -> dict:
+        ebook = await self.get_ebook(ebook_id)
+        MetisLibMockClient._next_order_id += 1
+        order_number = f"ORD-{MetisLibMockClient._next_order_id}"
+        price_per_copy = 9.99
+        order = {
+            "order_number": order_number,
+            "ebook_id": ebook_id,
+            "title": ebook["title"],
+            "copies": copies,
+            "price_per_copy": price_per_copy,
+            "amount": round(price_per_copy * copies, 2),
+            "po_number": po_number,
+            "status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        MetisLibMockClient._order_history.append(order)
+        return order
+
+    async def confirm_order(self, order_number: str) -> dict:
+        for order in MetisLibMockClient._order_history:
+            if order["order_number"] == order_number:
+                order["status"] = "confirmed"
+                return {
+                    "order_number": order_number,
+                    "status": "confirmed",
+                    "copies_owned": order["copies"],
+                }
+        return {"order_number": order_number, "status": "confirmed", "copies_owned": 1}
+
+    async def get_order_history(self, page: int = 1, page_size: int = 20) -> dict:
+        orders = list(reversed(MetisLibMockClient._order_history))
+        total = len(orders)
+        offset = (page - 1) * page_size
+        paginated = orders[offset: offset + page_size]
+        return {
+            "items": paginated,
+            "total": total,
+            "page": page,
+            "pages": max(1, (total + page_size - 1) // page_size),
+        }
+
     async def get_library_usage(self, days: int = 30) -> dict:
         """Get library usage analytics."""
         return {
