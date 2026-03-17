@@ -18,7 +18,7 @@ export const ROUTE_MODULE_MAP = {
     '/genealogy/archives',
     '/genealogy/research',
   ],
-  legal: ['/legal', '/legal/calculators', '/legal/wizard', '/banned-books', '/intellectual-freedom', '/ban-tracker', '/advocacy'],
+  legal: ['/legal', '/legal/calculators', '/legal/wizard', '/legal/bankruptcy', '/banned-books', '/intellectual-freedom', '/ban-tracker', '/advocacy'],
   domainSubrouters: ['/staff/*', '/admin/*', '/board/*', '/indie/*', '/learn/*'],
 } as const
 
