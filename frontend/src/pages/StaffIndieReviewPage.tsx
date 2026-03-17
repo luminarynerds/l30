@@ -1041,7 +1041,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
           Indie Author Reviews
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-          Review submitted ebooks and verify new authors. Coffee recommended.
+          Review submitted eBooks and verify new authors. Coffee recommended.
         </p>
       </div>
 
@@ -1170,7 +1170,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                 All caught up!
               </h3>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                No ebooks waiting for review. Time for that coffee break.
+                No eBooks waiting for review. Time for that coffee break.
               </p>
             </div>
           )}

@@ -89,7 +89,7 @@ export default function EbookDetailPage(): React.ReactElement {
 
   useEffect(() => {
     if (ebook) {
-      document.title = `${ebook.title} | Ebooks | LSC Library`
+      document.title = `${ebook.title} | eBooks | LSC Library`
     }
     return () => { document.title = 'LSC Library' }
   }, [ebook])
@@ -107,13 +107,13 @@ export default function EbookDetailPage(): React.ReactElement {
       <div className="max-w-5xl mx-auto px-4 py-16 text-center">
         <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Ebook Not Found
+          eBook Not Found
         </h1>
         <p className="text-earth-500 dark:text-earth-400 mb-4">
-          This ebook may have been removed or is temporarily unavailable.
+          This eBook may have been removed or is temporarily unavailable.
         </p>
         <Link to="/ebooks" className="text-lsc-orange hover:underline">
-          Browse ebooks
+          Browse eBooks
         </Link>
       </div>
     )
@@ -132,7 +132,7 @@ export default function EbookDetailPage(): React.ReactElement {
       <nav className="flex items-center gap-2 text-sm text-earth-500 dark:text-earth-400">
         <Link to="/ebooks" className="flex items-center gap-1 hover:text-lsc-orange transition-colors">
           <ArrowLeft className="w-4 h-4" />
-          Ebooks
+          eBooks
         </Link>
         <span>/</span>
         <span className="text-lsc-dark dark:text-lsc-cream truncate">{ebook.title}</span>

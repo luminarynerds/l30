@@ -294,7 +294,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           </h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-          Ebooks written by people from around here. Your neighbor might be a novelist.
+          eBooks written by people from around here. Your neighbor might be a novelist.
           (Okay, probably not Greg from the hardware store. But you never know.)
         </p>
         {!user && (
@@ -355,8 +355,8 @@ export default function IndieCatalogPage(): React.ReactElement {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search indie ebooks..."
-              aria-label="Search indie ebooks"
+              placeholder="Search indie eBooks..."
+              aria-label="Search indie eBooks"
               className="w-full pl-10 pr-4 py-3 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
             />
           </div>
@@ -452,7 +452,7 @@ export default function IndieCatalogPage(): React.ReactElement {
         <div className="text-center py-8">
           <AlertCircle className="w-12 h-12 mx-auto mb-4 text-red-500" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-2">
-            Unable to load ebooks right now.
+            Unable to load eBooks right now.
           </p>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             Please refresh the page or try again in a few minutes. If the problem continues, call (555) 867-5309.
@@ -465,8 +465,8 @@ export default function IndieCatalogPage(): React.ReactElement {
           <div className="flex items-center justify-between">
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
               {data.total === 0
-                ? 'No ebooks found'
-                : `Showing ${data.items.length} of ${data.total} ebooks`}
+                ? 'No eBooks found'
+                : `Showing ${data.items.length} of ${data.total} eBooks`}
             </p>
           </div>
 
@@ -486,7 +486,7 @@ export default function IndieCatalogPage(): React.ReactElement {
             <div className="text-center py-12">
               <BookOpen className="w-16 h-16 mx-auto mb-4 text-lsc-dark/30 dark:text-lsc-cream/30" />
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-                No indie ebooks found. Try adjusting your filters.
+                No indie eBooks found. Try adjusting your filters.
               </p>
             </div>
           )}

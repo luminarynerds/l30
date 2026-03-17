@@ -57,7 +57,7 @@ function DownloadStatsTab() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard label={t('monitoring.totalDownloads', 'Total Downloads')} value={stats?.total_downloads ?? 0} icon={Download} />
         <StatCard label={t('monitoring.uniqueUsers', 'Unique Users')} value={stats?.unique_users ?? 0} icon={Shield} />
-        <StatCard label={t('monitoring.uniqueEbooks', 'Unique Ebooks')} value={stats?.unique_ebooks ?? 0} icon={BarChart3} />
+        <StatCard label={t('monitoring.uniqueEbooks', 'Unique eBooks')} value={stats?.unique_ebooks ?? 0} icon={BarChart3} />
         <StatCard label={t('monitoring.periodDays', 'Period (days)')} value={stats?.period_days ?? 0} icon={Eye} />
       </div>
 

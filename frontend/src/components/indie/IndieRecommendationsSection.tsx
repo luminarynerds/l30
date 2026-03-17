@@ -140,7 +140,7 @@ export const IndieRecommendationsSection: React.FC = () => {
           </h2>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
-          Highest-rated indie ebooks by the community
+          Highest-rated indie eBooks by the community
         </p>
         {topRated.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">

@@ -1,5 +1,5 @@
 /**
- * MetisLib Ebooks Page — L30 Design
+ * MetisLib eBooks Page — L30 Design
  * Dark glass aesthetic with horizontal scroll sections
  */
 import { useState } from 'react'
@@ -265,7 +265,7 @@ export default function EbooksPage(): React.ReactElement {
           </div>
           <div>
             <h2 className="font-serif text-xl font-bold text-lsc-dark dark:text-white">
-              {debouncedQuery ? `Results for "${debouncedQuery}"` : 'All Ebooks'}
+              {debouncedQuery ? `Results for "${debouncedQuery}"` : 'All eBooks'}
             </h2>
             {catalog && (
               <p className="text-xs text-earth-400 dark:text-white/40">

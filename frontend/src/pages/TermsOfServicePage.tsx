@@ -120,20 +120,20 @@ export default function TermsOfServicePage(): React.ReactElement {
           </ul>
         </div>
 
-        {/* Digital Resources and Ebooks */}
+        {/* Digital Resources and eBooks */}
         <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-10 h-10 bg-lsc-cream dark:bg-lsc-brown rounded-xl flex items-center justify-center">
               <BookHeadphones aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
             </div>
             <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-              Digital Resources and Ebooks
+              Digital Resources and eBooks
             </h3>
           </div>
           <ul className="space-y-2 text-lsc-dark/70 dark:text-lsc-cream/80 text-sm">
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-              Ebooks and audiobooks are available for borrowing with a valid library card
+              eBooks and audiobooks are available for borrowing with a valid library card
             </li>
             <li className="flex items-start gap-2">
               <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>

@@ -47,7 +47,7 @@ export default function AdminIndieAnalyticsPage() {
 
   const stats = [
     { label: 'Authors', value: o?.total_authors ?? 0, sub: `${o?.verified_authors ?? 0} verified`, icon: Users },
-    { label: 'Ebooks', value: o?.total_ebooks ?? 0, sub: `${o?.approved_ebooks ?? 0} approved`, icon: BookOpen },
+    { label: 'eBooks', value: o?.total_ebooks ?? 0, sub: `${o?.approved_ebooks ?? 0} approved`, icon: BookOpen },
     { label: 'Borrows', value: o?.total_borrows ?? 0, sub: `${o?.active_borrows ?? 0} active`, icon: TrendingUp },
     { label: 'Revenue', value: fmt(o?.total_revenue ?? 0), sub: 'all time', icon: BarChart3 },
   ]

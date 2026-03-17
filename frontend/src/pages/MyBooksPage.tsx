@@ -360,7 +360,7 @@ export default function MyBooksPage(): React.ReactElement {
           My Books
         </h1>
         <p className="text-earth-500 dark:text-earth-400 mb-4">
-          Sign in to view your borrowed ebooks.
+          Sign in to view your borrowed eBooks.
         </p>
         <Link to="/login" className="text-lsc-orange hover:underline">Sign in</Link>
       </div>
@@ -428,7 +428,7 @@ export default function MyBooksPage(): React.ReactElement {
           </div>
         </div>
         <div className="flex gap-2">
-          <Link to="/ebooks" className="text-sm text-lsc-orange hover:underline">Browse ebooks</Link>
+          <Link to="/ebooks" className="text-sm text-lsc-orange hover:underline">Browse eBooks</Link>
           <span className="text-earth-300 dark:text-earth-600">|</span>
           <Link to="/indie" className="text-sm text-lsc-orange hover:underline">Browse indie</Link>
         </div>
@@ -472,8 +472,8 @@ export default function MyBooksPage(): React.ReactElement {
             {metislib.error && indie.error
               ? 'Unable to load your books. Please try again later.'
               : metislib.error
-                ? 'Unable to load library ebooks. Showing indie borrows only.'
-                : 'Unable to load indie borrows. Showing library ebooks only.'}
+                ? 'Unable to load library eBooks. Showing indie borrows only.'
+                : 'Unable to load indie borrows. Showing library eBooks only.'}
           </p>
         </div>
       )}
@@ -507,7 +507,7 @@ export default function MyBooksPage(): React.ReactElement {
               to="/ebooks"
               className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
             >
-              <Library className="w-4 h-4" /> Library Ebooks
+              <Library className="w-4 h-4" /> Library eBooks
             </Link>
             <Link
               to="/indie"

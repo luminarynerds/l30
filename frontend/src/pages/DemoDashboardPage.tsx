@@ -88,11 +88,11 @@ const TIERS: Tier[] = [
     description: 'Your library, beyond the building',
     locked: false,
     features: [
-      { id: 'ebooks', name: 'Ebooks & Audiobooks', description: 'Digital lending with DRM-free options', href: '/digital' },
+      { id: 'ebooks', name: 'eBooks & Audiobooks', description: 'Digital lending with DRM-free options', href: '/digital' },
       { id: 'indie_vault', name: 'Indie Vault', description: 'Support local authors with digital access cards', href: '/digital' },
       { id: 'streaming', name: 'Streaming', description: 'Video and music streaming for patrons', href: '/streaming' },
       { id: 'databases', name: 'Database Subscriptions', description: 'Research databases and digital resources', href: '/databases' },
-      { id: 'gutenberg', name: 'Free Ebooks', description: 'Project Gutenberg and Standard Ebooks integration', href: '/gutenberg' },
+      { id: 'gutenberg', name: 'Free eBooks', description: 'Project Gutenberg and Standard Ebooks integration', href: '/gutenberg' },
     ],
   },
   {

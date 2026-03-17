@@ -347,7 +347,7 @@ export function getSourceLabel(source: ContentSource | string): string {
     local: 'Physical Catalog',
     palace: 'Palace Project',
     kanopy: 'Kanopy',
-    indie: 'Indie Ebooks',
+    indie: 'Indie eBooks',
   }
   return labels[source] || source
 }

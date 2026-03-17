@@ -131,7 +131,7 @@ export default function IndieMySubscriptionPage() {
           No Active Subscription
         </h1>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
-          You don't have an active ebook access card yet. Subscribe to start borrowing indie ebooks.
+          You don't have an active eBook access card yet. Subscribe to start borrowing indie eBooks.
         </p>
         <Link
           to="/indie/vault/subscribe"
