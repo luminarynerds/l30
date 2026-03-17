@@ -34,10 +34,6 @@ function formatDate(iso: string): string {
   })
 }
 
-function tierLabel(tier: string): string {
-  return tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase()
-}
-
 function statusBadge(status: string): string {
   switch (status) {
     case 'active':
@@ -148,18 +144,6 @@ export default function IndieMySubscriptionPage() {
     )
   }
 
-  // Usage bar calculations
-  const isUnlimited = card.max_monthly_borrows >= 999
-  const usagePercent = isUnlimited
-    ? 0
-    : Math.min(100, Math.round((card.borrows_this_month / card.max_monthly_borrows) * 100))
-  const usageBarColor =
-    usagePercent >= 90
-      ? 'bg-red-500'
-      : usagePercent >= 70
-        ? 'bg-amber-500'
-        : 'bg-lsc-orange'
-
   const daysLeft = Math.max(
     0,
     Math.ceil((new Date(card.expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
@@ -200,18 +184,18 @@ export default function IndieMySubscriptionPage() {
 
         {/* Card Body */}
         <div className="p-6 space-y-6">
-          {/* Tier and Fee */}
+          {/* Plan and Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <div>
               <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Plan</p>
               <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                {tierLabel(card.tier)}
+                Indie Card
               </p>
             </div>
             <div>
               <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider mb-1">Annual Fee</p>
               <p className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-                ${card.annual_fee.toFixed(2)}
+                ${card.annual_fee.toFixed(2)}/yr
               </p>
             </div>
             <div>
@@ -241,33 +225,16 @@ export default function IndieMySubscriptionPage() {
             </div>
           </div>
 
-          {/* Monthly Usage Bar */}
+          {/* This Month */}
           <div className="border-t border-earth-200 dark:border-earth-700 pt-4">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center justify-between">
               <p className="text-xs text-earth-500 dark:text-earth-400 uppercase tracking-wider">
-                Monthly Usage
+                This Month
               </p>
               <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                {isUnlimited ? (
-                  <>{card.borrows_this_month} borrows (unlimited)</>
-                ) : (
-                  <>{card.borrows_this_month} / {card.max_monthly_borrows}</>
-                )}
+                {card.borrows_this_month} borrow{card.borrows_this_month !== 1 ? 's' : ''}
               </p>
             </div>
-            {!isUnlimited && (
-              <div className="w-full h-3 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all ${usageBarColor}`}
-                  style={{ width: `${usagePercent}%` }}
-                />
-              </div>
-            )}
-            {isUnlimited && (
-              <div className="w-full h-3 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
-                <div className="h-full rounded-full bg-lsc-orange/30 w-full" />
-              </div>
-            )}
           </div>
 
           {/* Can Borrow Status */}
