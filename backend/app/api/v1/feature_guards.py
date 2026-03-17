@@ -81,3 +81,95 @@ require_patron_portal_enabled = _make_feature_guard(
 require_self_checkout_enabled = _make_feature_guard(
     "self_checkout_enabled", "Self-checkout"
 )
+
+# Guards for additional feature toggles (complete coverage)
+require_legal_services_enabled = _make_feature_guard(
+    "legal_services_enabled", "Legal services"
+)
+require_strategic_planning_enabled = _make_feature_guard(
+    "strategic_planning_enabled", "Strategic planning"
+)
+require_literacy_programs_enabled = _make_feature_guard(
+    "literacy_programs_enabled", "Literacy programs"
+)
+require_tech_services_enabled = _make_feature_guard(
+    "tech_services_enabled", "Technology services"
+)
+require_emergency_services_enabled = _make_feature_guard(
+    "emergency_services_enabled", "Emergency services"
+)
+require_compliance_enabled = _make_feature_guard(
+    "compliance_enabled", "Compliance"
+)
+require_volunteers_enabled = _make_feature_guard(
+    "volunteers_enabled", "Volunteers"
+)
+require_notifications_enabled = _make_feature_guard(
+    "notifications_enabled", "Notifications"
+)
+require_marketing_enabled = _make_feature_guard(
+    "marketing_enabled", "Marketing"
+)
+require_streaming_enabled = _make_feature_guard(
+    "streaming_enabled", "Streaming"
+)
+require_staff_scheduling_enabled = _make_feature_guard(
+    "staff_scheduling_enabled", "Staff scheduling"
+)
+require_beta_features_enabled = _make_feature_guard(
+    "beta_features_enabled", "Beta features"
+)
+require_cannabis_info_enabled = _make_feature_guard(
+    "cannabis_info_enabled", "Cannabis information"
+)
+require_storytime_enabled = _make_feature_guard(
+    "storytime_enabled", "Storytime"
+)
+require_digital_access_enabled = _make_feature_guard(
+    "digital_access_enabled", "Digital access"
+)
+require_collection_management_enabled = _make_feature_guard(
+    "collection_management_enabled", "Collection management"
+)
+require_patron_engagement_enabled = _make_feature_guard(
+    "patron_engagement_enabled", "Patron engagement"
+)
+require_staff_wellness_enabled = _make_feature_guard(
+    "staff_wellness_enabled", "Staff wellness"
+)
+require_faq_chatbot_enabled = _make_feature_guard(
+    "faq_chatbot_enabled", "FAQ chatbot"
+)
+require_financial_reports_enabled = _make_feature_guard(
+    "financial_reports_enabled", "Financial reports"
+)
+require_book_clubs_enabled = _make_feature_guard(
+    "book_clubs_enabled", "Book clubs"
+)
+require_overdrive_enabled = _make_feature_guard(
+    "overdrive_enabled", "OverDrive"
+)
+require_sip2_rfid_enabled = _make_feature_guard(
+    "sip2_rfid_enabled", "SIP2/RFID"
+)
+require_signage_enabled = _make_feature_guard(
+    "signage_enabled", "Signage"
+)
+require_printing_enabled = _make_feature_guard(
+    "printing_enabled", "Printing"
+)
+require_gamification_enabled = _make_feature_guard(
+    "gamification_enabled", "Gamification"
+)
+require_reading_programs_enabled = _make_feature_guard(
+    "reading_programs_enabled", "Reading programs"
+)
+require_community_features_enabled = _make_feature_guard(
+    "community_features_enabled", "Community features"
+)
+require_email_notifications_enabled = _make_feature_guard(
+    "email_notifications_enabled", "Email notifications"
+)
+require_banned_books_tracking_enabled = _make_feature_guard(
+    "banned_books_tracking_enabled", "Banned books tracking"
+)
