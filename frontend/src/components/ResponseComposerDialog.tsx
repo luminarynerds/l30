@@ -67,7 +67,8 @@ export default function ResponseComposerDialog({
       onSuccess?.()
     },
     onError: (error: unknown) => {
-      const message = (error as Record<string, unknown>)?.response?.data?.detail as string || 'Failed to submit response'
+      const axiosErr = error as { response?: { data?: { detail?: string } } }
+      const message = axiosErr?.response?.data?.detail || 'Failed to submit response'
       setError(message)
       toast.error(message)
     },

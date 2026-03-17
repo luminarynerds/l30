@@ -50,13 +50,13 @@ interface CascadeContact {
 
 export default function EmergencyOperationsCascadePage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
   const [cascades, setCascades] = useState<CascadeData[]>([])
   const [selectedCascade, setSelectedCascade] = useState<CascadeData | null>(null)
-  const [cascadeContacts, setCascadeContacts] = useState<CascadeContact[]>([])
+  const [cascadeContacts, _setCascadeContacts] = useState<CascadeContact[]>([])
   const [showCreateCascadeModal, setShowCreateCascadeModal] = useState(false)
   const [showExecuteModal, setShowExecuteModal] = useState(false)
   const [showAddContactModal, setShowAddContactModal] = useState(false)
@@ -108,7 +108,7 @@ export default function EmergencyOperationsCascadePage(): React.ReactElement {
       return
     }
 
-    if (!["admin", "director"].includes(user?.role?.toLowerCase())) {
+    if (!["admin", "director"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }

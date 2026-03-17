@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { BookOpen, Search, CheckCircle, Plus } from 'lucide-react';
 import { patronRequestsApi, LibrarySearchResult } from '../api/domains/patron-requests-api';
+import { clean } from '@/lib/utils';
 
 export default function BookRequestPage() {
   const { ebookId } = useParams<{ ebookId: string }>();
@@ -43,12 +44,12 @@ export default function BookRequestPage() {
     if (!selected || !ebookId) return;
     setLoading(true);
     try {
-      const res = await patronRequestsApi.submitRequest({
+      const res = await patronRequestsApi.submitRequest(clean({
         ebook_id: parseInt(ebookId),
         library_directory_id: selected.id,
         patron_email: email || undefined,
         source: 'booktok',
-      });
+      }));
       setResponse({ message: res.message, is_connected: res.is_connected });
       setSubmitted(true);
     } catch {
@@ -63,11 +64,11 @@ export default function BookRequestPage() {
     setAddingLib(true);
     setAddError('');
     try {
-      const res = await patronRequestsApi.addLibrary({
+      const res = await patronRequestsApi.addLibrary(clean({
         name: newLibName.trim(),
         city: newLibCity.trim() || undefined,
         state: newLibState.trim() || undefined,
-      });
+      }));
       setSelected({ id: res.id, name: res.name, city: newLibCity.trim() || null, state: newLibState.trim() || null, is_connected: false });
       setShowAddForm(false);
       setNewLibName('');

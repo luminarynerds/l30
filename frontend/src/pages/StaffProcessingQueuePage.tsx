@@ -198,7 +198,7 @@ export default function StaffProcessingQueuePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             {COLUMNS.map((col) => {
               const items = getColumnItems(col.id)
-              const colors = COLUMN_COLORS[col.color]
+              const colors = COLUMN_COLORS[col.color]!
               const Icon = col.icon
               const isLastColumn = col.id === "ready_to_shelve"
 

@@ -39,6 +39,7 @@ import {
   HomeDeliveryVolunteerReport,
 } from '../api/homeDeliveryApi';
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type Tab = 'overview' | 'deliveries' | 'patrons' | 'volunteers' | 'satisfaction' | 'export';
 
@@ -133,7 +134,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
 
   const { data: serviceAnalytics, isLoading: serviceLoading } = useQuery({
     queryKey: ['home-delivery-service-analytics', analyticsStart, analyticsEnd],
-    queryFn: () => getServiceAnalytics({ start_date: analyticsStart, end_date: analyticsEnd }),
+    queryFn: () => getServiceAnalytics(clean({ start_date: analyticsStart, end_date: analyticsEnd })),
     enabled: !!token && activeTab === 'overview',
   });
 
@@ -175,7 +176,7 @@ export default function HomeDeliveryReportsPage(): React.ReactElement {
 
   const { data: deliveryAnalytics } = useQuery({
     queryKey: ['home-delivery-delivery-analytics', analyticsStart, analyticsEnd],
-    queryFn: () => getDeliveryAnalytics({ start_date: analyticsStart, end_date: analyticsEnd }),
+    queryFn: () => getDeliveryAnalytics(clean({ start_date: analyticsStart, end_date: analyticsEnd })),
     enabled: !!token && activeTab === 'deliveries',
   });
 

@@ -33,7 +33,7 @@ import {
   completeInventoryAudit,
   type ItemCopy,
   type InventoryAudit,
-  type ConditionHistory,
+  type _ConditionHistory,
 } from '@/api/api'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation } from '@/i18n'

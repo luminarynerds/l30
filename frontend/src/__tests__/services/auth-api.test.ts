@@ -61,7 +61,7 @@ describe('Auth API', () => {
 
       await login('user@test.com', 'mypassword')
 
-      const call = vi.mocked(apiClient.fetchApi).mock.calls[0]
+      const call = vi.mocked(apiClient.fetchApi).mock.calls[0]!
       const body = call[1]?.body as { email: string; password: string }
       expect(body.email).toBe('user@test.com')
       expect(body.password).toBe('mypassword')
@@ -256,7 +256,7 @@ describe('Auth API', () => {
 
       await logout('my-auth-token')
 
-      const call = vi.mocked(apiClient.fetchApi).mock.calls[0]
+      const call = vi.mocked(apiClient.fetchApi).mock.calls[0]!
       expect(call[1]?.token).toBe('my-auth-token')
     })
   })

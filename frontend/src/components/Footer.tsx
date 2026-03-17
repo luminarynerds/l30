@@ -54,7 +54,7 @@ function getLibraryStatus(): { isOpen: boolean; statusText: string; statusKey: s
     if (nextDay === (day + 1) % 7) {
       return { isOpen: false, statusText: `Opens tomorrow at ${time}`, statusKey: 'footer.opensTomorrow', statusParams: { time } }
     }
-    return { isOpen: false, statusText: `Opens ${DAY_NAMES[nextDay]} at ${time}`, statusKey: 'footer.opensOnDay', statusParams: { day: DAY_NAMES[nextDay], time } }
+    return { isOpen: false, statusText: `Opens ${DAY_NAMES[nextDay] ?? ''} at ${time}`, statusKey: 'footer.opensOnDay', statusParams: { day: DAY_NAMES[nextDay] ?? '', time } }
   }
 }
 

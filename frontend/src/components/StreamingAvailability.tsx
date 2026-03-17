@@ -7,6 +7,7 @@ import {
   checkoutStreamingContent,
   CatalogStreamingAvailability,
   StreamingCatalogItem,
+  StreamingService,
   formatServiceName,
   formatContentType,
   formatDuration,
@@ -121,7 +122,7 @@ export default function StreamingAvailability({
     return (
       <div className="flex items-center gap-2 flex-wrap">
         {availability.streaming_options.map((option) => {
-          const serviceLabel = option.service_name ? formatServiceName(option.service_name as unknown) : 'streaming service'
+          const serviceLabel = option.service_name ? formatServiceName(option.service_name as StreamingService) : 'streaming service'
           return (
             <a
               key={option.id}
@@ -153,7 +154,7 @@ export default function StreamingAvailability({
 
       <div className="space-y-3">
         {availability.streaming_options.map((option) => {
-          const serviceLabel = option.service_name ? formatServiceName(option.service_name as unknown) : 'streaming service'
+          const serviceLabel = option.service_name ? formatServiceName(option.service_name as StreamingService) : 'streaming service'
           return (
           <div
             key={option.id}

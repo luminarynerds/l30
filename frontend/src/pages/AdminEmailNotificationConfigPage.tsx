@@ -106,7 +106,7 @@ const NOTIFICATION_TEMPLATES: NotificationTemplate[] = [
 
 export default function AdminEmailNotificationConfigPage() {
   const { t } = useTranslation()
-  const { features, loading: contextLoading, refetch } = useOrganizationFeatures();
+  const { _features, loading: contextLoading, refetch } = useOrganizationFeatures();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testingEmail, setTestingEmail] = useState(false);

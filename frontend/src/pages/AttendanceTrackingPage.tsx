@@ -20,7 +20,7 @@ import { useAuth } from '../contexts/AuthContext'
 import toast from 'react-hot-toast'
 import {
   BarChart3, CalendarCheck, CreditCard, Hash, Mail, Plus,
-  QrCode, Search, TrendingUp, UserCheck, UserPlus, Users,
+  QrCode, _Search, TrendingUp, UserCheck, UserPlus, Users,
   X, Loader2, DollarSign, ClipboardCheck, CheckCircle2,
   Lock, ArrowRight, RefreshCw,
 } from 'lucide-react'
@@ -38,11 +38,12 @@ import {
   getAttendanceDashboard,
   getROIReport,
   type AttendanceSession,
-  type CheckIn,
+  type _CheckIn,
   type AttendanceDashboard,
   type ROIReport,
 } from '../api/attendance-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 const AGE_RANGES = [
   { value: '0-5', label: 'Child (0-5)' },
@@ -333,12 +334,13 @@ function SessionsTab({
   onCreateSession: () => void
   onSelectSession: (id: number) => void
 }) {
+  const { t } = useTranslation()
   const [page, setPage] = useState(1)
   const [statusFilter, setStatusFilter] = useState<string>('')
 
   const { data, isLoading } = useQuery({
     queryKey: ['attendance-sessions', page, statusFilter],
-    queryFn: () => listAttendanceSessions({ page, per_page: 20, status: statusFilter || undefined }),
+    queryFn: () => listAttendanceSessions(clean({ page, per_page: 20, status: statusFilter || undefined })),
   })
 
   return (
@@ -464,6 +466,7 @@ function CheckInTab({
   selectedSessionId: number | null
   onSelectSession: (id: number | null) => void
 }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [checkInMode, setCheckInMode] = useState<'card' | 'walkin' | 'headcount'>('card')
   const [cardNumber, setCardNumber] = useState('')
@@ -686,12 +689,12 @@ function CheckInTab({
             <form
               onSubmit={(e) => {
                 e.preventDefault()
-                walkInMutation.mutate({
+                walkInMutation.mutate(clean({
                   session_id: session.id,
                   guest_name: walkInName || undefined,
                   guest_email: walkInEmail || undefined,
                   age_range: walkInAge,
-                })
+                }))
               }}
               className="space-y-3"
             >

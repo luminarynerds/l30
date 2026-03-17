@@ -37,12 +37,13 @@ import {
   joinWaitlist,
   getBookEmbedUrl,
   generateSlug,
-  type BookDetailPublic,
+  type _BookDetailPublic,
   type BookCard,
   type PublicReview,
-  type ContentRating,
+  type _ContentRating,
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
 
@@ -156,24 +157,24 @@ export default function IndieBookDetailPage(): React.ReactElement {
     enabled: !!slug,
   })
 
-  const borrowMutation = useMutation({
+  const _borrowMutation = useMutation({
     mutationFn: borrowEbook,
     onSuccess: (data) => {
       toast.success(`Successfully borrowed "${data.ebook_title}"!`)
       queryClient.invalidateQueries({ queryKey: ['indie-book', slug] })
     },
     onError: (error: unknown) => {
-      toast.error(error.message || 'Failed to borrow ebook')
+      toast.error(error instanceof Error ? error.message : 'Failed to borrow ebook')
     },
   })
 
-  const waitlistMutation = useMutation({
+  const _waitlistMutation = useMutation({
     mutationFn: joinWaitlist,
     onSuccess: (data) => {
       toast.success(`Added to waitlist (position ${data.position})`)
     },
     onError: (error: unknown) => {
-      toast.error(error.message || 'Failed to join waitlist')
+      toast.error(error instanceof Error ? error.message : 'Failed to join waitlist')
     },
   })
 
@@ -181,11 +182,11 @@ export default function IndieBookDetailPage(): React.ReactElement {
     const url = window.location.href
     if (navigator.share) {
       try {
-        await navigator.share({
+        await navigator.share(clean({
           title: book?.title,
           text: `Check out "${book?.title}" by ${book?.author_pen_name}`,
           url,
-        })
+        }))
       } catch {
         // User cancelled or share failed
       }
@@ -244,7 +245,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
   }
 
   const ratingInfo = getRatingInfo(book.content_rating)
-  const isAvailable = book.available_copies > 0
+  const _isAvailable = book.available_copies > 0
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">

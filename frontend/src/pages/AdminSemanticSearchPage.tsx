@@ -31,11 +31,12 @@ import { PageShell } from '../components/shells'
 import {
   getSemanticHealth,
   getEmbeddingStats,
-  type EmbeddingHealthResponse,
-  type EmbeddingStatsResponse,
+  type _EmbeddingHealthResponse,
+  type _EmbeddingStatsResponse,
 } from '../api/domains/catalog/semantic-search-api'
 import { fetchApi } from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 // ==================== Types ====================
 
@@ -230,7 +231,7 @@ function StatCard({
 // ==================== Accordion Section ====================
 
 function AccordionSection({
-  id,
+  _id,
   title,
   icon,
   badge,
@@ -1135,7 +1136,7 @@ export default function AdminSemanticSearchPage() {
                   </select>
                 </div>
                 <button
-                  onClick={() => gemMutation.mutate({ source_collection: gemSource || undefined, batch_size: 500 })}
+                  onClick={() => gemMutation.mutate(clean({ source_collection: gemSource || undefined, batch_size: 500 }))}
                   disabled={gemMutation.isPending}
                   className="inline-flex items-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium rounded-xl disabled:opacity-50 transition-colors"
                 >

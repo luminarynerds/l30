@@ -172,9 +172,9 @@ export function WorkflowCard({
         >
           <StepByStepGuide
             steps={steps}
-            onStepChange={onStepChange}
-            markedComplete={markedComplete}
-            onMarkComplete={onMarkComplete}
+            {...(onStepChange !== undefined ? { onStepChange } : {})}
+            {...(markedComplete !== undefined ? { markedComplete } : {})}
+            {...(onMarkComplete !== undefined ? { onMarkComplete } : {})}
           />
         </div>
       )}

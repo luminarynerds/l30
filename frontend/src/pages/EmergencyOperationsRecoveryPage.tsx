@@ -24,6 +24,7 @@ import {
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface RecoveryProject {
   id: number
@@ -42,12 +43,12 @@ interface RecoveryProject {
 
 export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
   const [projects, setProjects] = useState<RecoveryProject[]>([])
-  const [statistics, setStatistics] = useState<any>(null)
+  const [_statistics, setStatistics] = useState<any>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [expandedProject, setExpandedProject] = useState<number | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -78,7 +79,7 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
       return
     }
 
-    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }
@@ -107,13 +108,13 @@ export default function EmergencyOperationsRecoveryPage(): React.ReactElement {
 
     try {
       setIsSaving(true)
-      await emergencyOperationsAPI.collectionRecovery.createProject({
+      await emergencyOperationsAPI.collectionRecovery.createProject(clean({
         project_name: form.project_name,
         disaster_type: form.disaster_type,
         disaster_date: form.disaster_date,
         affected_areas: form.affected_areas,
         estimated_items_affected: form.estimated_items_affected,
-      })
+      }))
 
       toast.success(t('emergencyOperationsRecovery.recoveryProjectCreatedSuccessfully'))
       setShowCreateModal(false)

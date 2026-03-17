@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   getStaffNotices,
@@ -92,7 +93,7 @@ function AuditTrail({ noticeId }: { noticeId: number }) {
 
 // ── Strike count ───────────────────────────────────────────────
 
-function StrikeCount({ authorId }: { authorId?: number }) {
+function _StrikeCount({ authorId }: { authorId?: number }) {
   const { t } = useTranslation()
   const { data } = useQuery<DmcaStrikeResponse[]>({
     queryKey: ['dmca-strikes', authorId],
@@ -131,7 +132,7 @@ function NoticeRow({ notice }: { notice: DmcaNoticeResponse }) {
 
   const review = useMutation({
     mutationFn: (decision: 'approved' | 'rejected') =>
-      reviewNotice(notice.id, { decision, notes: notes || undefined }),
+      reviewNotice(notice.id, clean({ decision, notes: notes || undefined })),
     onSuccess: (_, decision) => {
       toast.success(
         decision === 'approved'
@@ -316,11 +317,11 @@ export default function StaffDmcaReviewPage() {
   const { data, isLoading } = useQuery({
     queryKey: ['dmca-staff-notices', statusFilter, page],
     queryFn: () =>
-      getStaffNotices({
+      getStaffNotices(clean({
         status: statusFilter || undefined,
         page,
         page_size: pageSize,
-      }),
+      })),
     staleTime: 30_000,
   })
 

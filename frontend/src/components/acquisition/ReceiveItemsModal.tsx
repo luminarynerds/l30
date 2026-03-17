@@ -34,7 +34,6 @@ interface ReceiveItemsModalProps {
 const API_BASE = "/api/v1/acquisition"
 
 async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
-  const { t } = useTranslation()
   const res = await fetch(API_BASE + endpoint, {
     ...options,
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
@@ -47,9 +46,10 @@ async function apiFetch<T>(token: string, endpoint: string, options: RequestInit
 }
 
 export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: ReceiveItemsModalProps) {
+  const { t } = useTranslation()
   const [receivedQuantities, setReceivedQuantities] = useState<Record<number, number>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [allReceived, setAllReceived] = useState(false)
+  const [_allReceived, setAllReceived] = useState(false)
 
   // Initialize received quantities from current state
   useEffect(() => {
@@ -78,10 +78,10 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
     if (!token) return
 
     const items = po.items
-      .filter((item) => receivedQuantities[item.id] > item.received_quantity)
+      .filter((item) => (receivedQuantities[item.id] ?? 0) > item.received_quantity)
       .map((item) => ({
         item_id: item.id,
-        received_quantity: receivedQuantities[item.id],
+        received_quantity: receivedQuantities[item.id] ?? 0,
       }))
 
     if (items.length === 0) {
@@ -105,8 +105,8 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
     }
   }
 
-  const totalReceiving = po.items.reduce((sum, item) => sum + Math.max(0, receivedQuantities[item.id] - item.received_quantity) * Number(item.unit_price), 0)
-  const anyChanges = po.items.some((item) => receivedQuantities[item.id] > item.received_quantity)
+  const totalReceiving = po.items.reduce((sum, item) => sum + Math.max(0, (receivedQuantities[item.id] ?? 0) - item.received_quantity) * Number(item.unit_price), 0)
+  const anyChanges = po.items.some((item) => (receivedQuantities[item.id] ?? 0) > item.received_quantity)
   const remainingItems = po.items.filter((item) => item.received_quantity < item.quantity)
 
   return (
@@ -169,7 +169,7 @@ export default function ReceiveItemsModal({ po, token, onClose, onSuccess }: Rec
                     <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
                       {remainingItems.map((item) => {
                         const remaining = item.quantity - item.received_quantity
-                        const nowReceiving = receivedQuantities[item.id] - item.received_quantity
+                        const nowReceiving = (receivedQuantities[item.id] ?? 0) - item.received_quantity
                         const lineTotal = nowReceiving * Number(item.unit_price)
                         return (
                           <tr key={item.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown/30">

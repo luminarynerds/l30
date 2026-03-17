@@ -35,6 +35,7 @@ import {
 } from '../api/releases-api'
 import { getVendors, getFunds, type Vendor, type Fund } from '../api/acquisition-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type ActiveTab = 'releases' | 'authors' | 'settings'
 
@@ -163,13 +164,13 @@ export default function ReleasesManagementPage(): React.ReactElement {
     }
     setIsSubmitting(true)
     try {
-      await createAuthor({
+      await createAuthor(clean({
         name: authorForm.name.trim(),
         google_id: authorForm.google_id?.trim() || undefined,
         image_url: authorForm.image_url?.trim() || undefined,
         bio: authorForm.bio?.trim() || undefined,
         website: authorForm.website?.trim() || undefined,
-      })
+      }))
       toast.success('Author created successfully')
       setShowForm(false)
       setAuthorForm({ name: '', google_id: '', image_url: '', bio: '', website: '' })

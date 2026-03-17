@@ -50,7 +50,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
 }) => {
   const { t } = useTranslation()
   const [showOutcomeForm, setShowOutcomeForm] = useState(false);
-  const [outcome, setOutcome] = useState<'passed' | 'failed' | null>(null);
+  const [outcome, setOutcome] = useState<'passed' | 'failed' | 'extended' | null>(null);
   const [notes, setNotes] = useState('');
 
   const updateMutation = useMutation({
@@ -143,7 +143,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
             </div>
             <div>
               <p className="text-xs text-earth-600 dark:text-earth-300">Current Status</p>
-              <Badge className={getStatusColor(onboarding.probation_status)}>
+              <Badge className={getStatusColor(onboarding.probation_status ?? '')}>
                 {onboarding.probation_status}
               </Badge>
             </div>
@@ -200,12 +200,12 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
         {/* Current Status Overview */}
         <div className="flex items-center justify-between p-4 border rounded-lg bg-earth-50 dark:bg-earth-900">
           <div className="flex items-center gap-3">
-            {getStatusIcon(onboarding.probation_status)}
+            {getStatusIcon(onboarding.probation_status ?? '')}
             <div>
               <p className="font-semibold capitalize">
                 {onboarding.probation_status === 'active'
                   ? 'Currently on Probation'
-                  : `Probation ${onboarding.probation_status.charAt(0).toUpperCase() + onboarding.probation_status.slice(1)}`}
+                  : `Probation ${(onboarding.probation_status ?? '').charAt(0).toUpperCase() + (onboarding.probation_status ?? '').slice(1)}`}
               </p>
               {onboarding.probation_status === 'active' && (
                 <p className="text-sm text-earth-600 dark:text-earth-300">
@@ -349,7 +349,7 @@ export const ProbationManagementForm: React.FC<ProbationManagementFormProps> = (
               : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
           }`}>
             <div className="flex items-center gap-3 mb-2">
-              {getStatusIcon(onboarding.probation_status)}
+              {getStatusIcon(onboarding.probation_status ?? '')}
               <h4 className="font-semibold">
                 {onboarding.probation_status === 'passed'
                   ? 'Probation Completed Successfully'

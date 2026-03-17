@@ -20,9 +20,10 @@ import { useAuth } from '@/contexts/AuthContext'
 import {
   getMyAuthorProfile,
   updateMyAuthorProfile,
-  type IndieAuthor,
+  type _IndieAuthor,
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 export default function IndieAuthorEditProfilePage(): React.ReactElement {
   const { t } = useTranslation()
@@ -164,14 +165,14 @@ export default function IndieAuthorEditProfilePage(): React.ReactElement {
       return
     }
 
-    updateMutation.mutate({
+    updateMutation.mutate(clean({
       pen_name: formData.pen_name,
       bio: formData.bio || undefined,
       profile_image_url: formData.profile_image_url || undefined,
       website_url: formData.website_url || undefined,
       goodreads_url: formData.goodreads_url || undefined,
       amazon_author_url: formData.amazon_author_url || undefined,
-    })
+    }))
   }
 
   return (

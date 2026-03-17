@@ -23,7 +23,6 @@ const READING_LEVEL_LABELS: Record<string, string> = {
 }
 
 const formatReadingLevel = (readingLevel: string): string => {
-  const { t } = useTranslation()
   return READING_LEVEL_LABELS[readingLevel] || readingLevel.replace(/_/g, ' ')
 }
 
@@ -43,6 +42,7 @@ export default function ExpandableGuideCard({
   guide,
   onFeedback,
 }: ExpandableGuideCardProps): React.ReactElement {
+  const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
@@ -173,7 +173,7 @@ export default function ExpandableGuideCard({
               <div className="space-y-2 text-sm">
                 {guide.cost_breakdown.map((item: CostBreakdownItem, idx) => (
                   <div key={idx} className="flex justify-between items-start">
-                    <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{item.name || item}</span>
+                    <span className="text-lsc-dark/70 dark:text-lsc-cream/80">{item.name || String(item)}</span>
                     {typeof item === 'object' && item.amount && (
                       <span className="font-medium text-lsc-dark dark:text-earth-50">${item.amount}</span>
                     )}
@@ -248,7 +248,7 @@ export default function ExpandableGuideCard({
             id={guide.id}
             type="guide"
             title={guide.title}
-            description={guide.summary}
+            {...(guide.summary != null ? { description: guide.summary } : {})}
             showLabel={true}
           />
 

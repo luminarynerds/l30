@@ -2,13 +2,11 @@ import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   ArrowLeft, FileText, Vote, DollarSign, Shield, CheckCircle,
-  Download, ChevronDown, ChevronRight, Clock, AlertTriangle,
-  Calendar, Users, Loader2
+  Download, ChevronDown, ChevronRight, Clock, _AlertTriangle,
+  Calendar, _Users, Loader2
 } from 'lucide-react'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useTranslation } from '@/i18n'
-
-type PrepSection = 'agenda' | 'motions' | 'financials' | 'compliance' | 'action-items' | 'previous-minutes'
 
 interface CollapsibleSectionProps {
   title: string
@@ -61,6 +59,7 @@ function CollapsibleSection({ title, icon: Icon, count, badge, badgeColor, child
 }
 
 export default function MeetingPrepPage(): React.ReactElement {
+  const { t } = useTranslation()
   const { meetingId } = useParams<{ meetingId: string }>()
 
   return (

@@ -66,8 +66,8 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
             {allImages.length > 0 ? (
               <>
                 <img
-                  src={allImages[safeIndex].url}
-                  alt={allImages[safeIndex].alt}
+                  src={allImages[safeIndex]!.url}
+                  alt={allImages[safeIndex]!.alt}
                   className="w-full h-full object-cover"
                   loading="lazy"
                 />

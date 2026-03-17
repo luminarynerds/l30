@@ -21,7 +21,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import clsx from 'clsx';
-import { AlertCircle, TrendingUp, TrendingDown, Users, Share2, Download, Filter } from 'lucide-react';
+import { AlertCircle, TrendingUp, TrendingDown, Users, Share2, Download, Filter, type LucideIcon } from 'lucide-react';
 
 import {
   getSharingDashboard,
@@ -86,7 +86,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
     queryKey: ['sharing-analytics', selectedDays, selectedResourceTypes],
     queryFn: () => getSharingDashboard({
       days: selectedDays,
-      resourceTypes: selectedResourceTypes.length > 0 ? selectedResourceTypes : undefined,
+      ...(selectedResourceTypes.length > 0 ? { resourceTypes: selectedResourceTypes } : {}),
     }),
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
@@ -402,7 +402,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 cx="50%"
                 cy="50%"
                 outerRadius={100}
-                label={({ platform, percentage }) =>
+                label={({ platform, percentage }: { platform: string; percentage: number }) =>
                   `${getPlatformDisplayName(platform)} ${percentage.toFixed(0)}%`
                 }
               >
@@ -623,7 +623,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
 interface MetricCardProps {
   title: string;
   value: string | number;
-  icon?: React.ComponentType<{ className?: string }>;
+  icon?: LucideIcon;
   trend?: {
     direction: 'up' | 'down' | 'stable';
     change_percentage: number;

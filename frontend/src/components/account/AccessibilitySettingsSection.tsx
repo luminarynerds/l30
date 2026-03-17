@@ -45,7 +45,7 @@ interface SettingToggleProps {
 }
 
 function SettingToggle({ label, description, checked, onChange, icon, disabled }: SettingToggleProps) {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   return (
     <label className="flex items-start gap-4 p-4 rounded-xl bg-white dark:bg-lsc-brown border-2 border-transparent hover:border-lsc-orange/30 transition-colors cursor-pointer group">
       <div className="flex-shrink-0 mt-0.5">

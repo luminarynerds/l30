@@ -94,9 +94,9 @@ describe('Onboarding Configuration Service', () => {
       expect(result[0]).toHaveProperty('key');
       expect(result[0]).toHaveProperty('label');
       expect(result[0]).toHaveProperty('days_offset');
-      expect(typeof result[0].key).toBe('string');
-      expect(typeof result[0].label).toBe('string');
-      expect(typeof result[0].days_offset).toBe('number');
+      expect(typeof result[0]!.key).toBe('string');
+      expect(typeof result[0]!.label).toBe('string');
+      expect(typeof result[0]!.days_offset).toBe('number');
     });
 
     it('should validate days_offset is positive integer', async () => {

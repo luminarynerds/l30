@@ -19,6 +19,7 @@ import { Search, Mic, X, Loader2, AlertCircle } from 'lucide-react'
 import { staffSearchService } from '../services/staff-search-service';
 import type { StaffSearchResponse, StaffSearchResult } from '../api/staff-search-api';
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type EntityType = 'patron' | 'item' | 'checkout' | 'event' | 'all';
 
@@ -38,7 +39,7 @@ export function AdvancedStaffSearchModal({
   const [selectedType, setSelectedType] = useState<EntityType>('all');
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [_currentPage, setCurrentPage] = useState(1);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -165,12 +166,12 @@ export function AdvancedStaffSearchModal({
           ? undefined
           : [selectedType === 'all' ? '' : selectedType];
 
-      const response = await staffSearchService.search(searchQuery, {
+      const response = await staffSearchService.search(searchQuery, clean({
         page: 1,
         per_page: 20,
         types: types as string[] | undefined,
         useCache: true,
-      });
+      }));
 
       if (response) {
         setResults(response);

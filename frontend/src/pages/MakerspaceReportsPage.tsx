@@ -133,7 +133,7 @@ export default function MakerspaceReportsPage(): React.ReactElement {
   const exportToCSV = (data: unknown[], filename: string) => {
     if (data.length === 0) return
     const headers = Object.keys(data[0] as object).join(",")
-    const rows = data.map(row => Object.values(row as object).join(",")).join("\n")
+    const _rows = data.map(row => Object.values(row as object).join(",")).join("\n")
     const csv = `${headers}\${rows}`
     const blob = new Blob([csv], { type: "text/csv" })
     const url = URL.createObjectURL(blob)

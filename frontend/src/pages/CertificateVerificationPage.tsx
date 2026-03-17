@@ -17,7 +17,7 @@ import {
   verifyCertificate,
   getMyCertificates,
   downloadCertificate,
-  type Certificate,
+  type _Certificate,
 } from '@/api/api'
 import { useAuth } from '@/contexts/AuthContext'
 import toast from 'react-hot-toast'
@@ -33,7 +33,7 @@ export default function CertificateVerificationPage(): React.ReactElement {
   const [searchedCode, setSearchedCode] = useState(initialCode)
 
   // Verification query
-  const { data: verificationResult, isLoading: verifying, error: verifyError } = useQuery({
+  const { data: verificationResult, isLoading: verifying, error: _verifyError } = useQuery({
     queryKey: ['certificate', 'verify', searchedCode],
     queryFn: () => verifyCertificate(searchedCode),
     enabled: !!searchedCode,

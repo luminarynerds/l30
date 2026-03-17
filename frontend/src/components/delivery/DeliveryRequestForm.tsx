@@ -16,6 +16,7 @@ import {
   DeliveryFrequency,
   DeliveryRequest,
 } from '@/api/delivery-request-api'
+import { clean } from '@/lib/utils'
 
 interface DeliveryRequestFormProps {
   itemId: number
@@ -47,12 +48,12 @@ export const DeliveryRequestForm: React.FC<DeliveryRequestFormProps> = ({
     setError(null)
 
     try {
-      const request = await createDeliveryRequest(token, {
+      const request = await createDeliveryRequest(token, clean({
         item_id: itemId,
         frequency,
         delivery_notes: deliveryNotes || undefined,
         preferred_window: preferredWindow || undefined,
-      })
+      }))
 
       setSuccess(true)
       setFrequency('once')

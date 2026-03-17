@@ -19,6 +19,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface CheckInMeeting {
   id: number
@@ -140,7 +141,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
       return;
     }
 
-    scheduleMutation.mutate({
+    scheduleMutation.mutate(clean({
       period: formData.period,
       scheduled_date: formData.scheduled_date,
       ...(formData.scheduled_time ? { scheduled_time: formData.scheduled_time } : {}),
@@ -148,7 +149,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
         ? parseInt(formData.scheduled_with_id)
         : undefined,
       topics: formData.topics ? formData.topics.split('\n').filter((t) => t) : [],
-    });
+    }));
   };
 
   const handleCompleteMeeting = (meetingId: number) => {
@@ -167,7 +168,7 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
   };
 
   const getPeriodLabel = (period: string) => {
-    return periods.find((p) => p.value === period)?.label || period;
+    return availablePeriods.find((p: CheckInPeriod) => p.value === period)?.label || period;
   };
 
   return (
@@ -299,8 +300,8 @@ export const CheckInMeetingForm: React.FC<CheckInMeetingFormProps> = ({
             meetings
               .sort(
                 (a, b) =>
-                  periods.findIndex((p) => p.value === a.period) -
-                  periods.findIndex((p) => p.value === b.period)
+                  availablePeriods.findIndex((p: CheckInPeriod) => p.value === a.period) -
+                  availablePeriods.findIndex((p: CheckInPeriod) => p.value === b.period)
               )
               .map((meeting) => (
                 <div

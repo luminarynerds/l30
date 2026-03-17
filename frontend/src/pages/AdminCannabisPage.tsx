@@ -70,6 +70,7 @@ import {
   type StaffQAResponse,
 } from '../api/cannabis-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 // ============================================================================
 // TYPES & CONSTANTS
@@ -339,6 +340,7 @@ function StrainsTab({
   onDelete,
   onVerify,
 }: StrainsTabProps): React.ReactElement {
+  const { t } = useTranslation()
   return (
     <div className="space-y-4">
       {/* Toolbar */}
@@ -1500,7 +1502,7 @@ export default function AdminCannabisPage(): React.ReactElement {
           queue={moderationQueue ?? []}
           isLoading={moderationLoading}
           onApprove={(id) => moderateMutation.mutate({ reviewId: id, action: 'approved' })}
-          onReject={(id, reason) => moderateMutation.mutate({ reviewId: id, action: 'rejected', reason })}
+          onReject={(id, reason) => moderateMutation.mutate(clean({ reviewId: id, action: 'rejected', reason }))}
         />
       )}
 

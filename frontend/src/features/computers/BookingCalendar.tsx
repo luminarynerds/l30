@@ -9,7 +9,7 @@ interface BookingCalendarProps {
 
 export function BookingCalendar({ computerId, onSlotSelect }: BookingCalendarProps) {
   const { slots, loading, fetchAvailability } = useAvailability()
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]!)
 
   useEffect(() => {
     fetchAvailability(selectedDate, computerId)

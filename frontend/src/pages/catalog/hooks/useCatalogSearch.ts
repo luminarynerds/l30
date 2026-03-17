@@ -12,6 +12,7 @@ import { useCatalogDebouncedFilters } from '@/pages/catalog/hooks/useCatalogDebo
 import { FORMAT_LABELS } from '@/pages/catalog/utils/catalogHelpers'
 import { useCatalogViewMode } from '@/pages/catalog/hooks/useCatalogViewMode'
 import { itemMatchesReadingTime, itemMatchesTopic, itemMatchesAccess } from '@/pages/catalog/utils/catalogFilterData'
+import { clean } from '@/lib/utils'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -404,14 +405,14 @@ export function useCatalogSearch() {
       const limit = preferPagination ? 20 : 100
       const offset = preferPagination ? (currentPage - 1) * 20 : 0
 
-      const response = await unifiedSearch({
+      const response = await unifiedSearch(clean({
         query: activeQuery || '*',
         formats,
         sources,
         available_only: availableOnly,
         limit,
         offset,
-      })
+      }))
 
       const items: CatalogDisplayItem[] = response.results.map(toDisplayItem)
 

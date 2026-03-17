@@ -172,7 +172,7 @@ export interface DailyDetailsParams {
 }
 
 // Build query string from params object
-function buildQueryString(params?: Record<string, unknown>): string {
+function buildQueryString(params?: Record<string, unknown> | object): string {
   if (!params || Object.keys(params).length === 0) {
     return ''
   }

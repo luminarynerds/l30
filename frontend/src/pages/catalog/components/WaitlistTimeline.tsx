@@ -93,7 +93,7 @@ export function WaitlistTimeline({
               <div
                 className={clsx(
                   'flex-1 h-1 mx-1 rounded',
-                  nodes[idx + 1].state === 'future' ? 'bg-lsc-border dark:bg-earth-600 border-dashed' : 'bg-lsc-orange/60'
+                  nodes[idx + 1]?.state === 'future' ? 'bg-lsc-border dark:bg-earth-600 border-dashed' : 'bg-lsc-orange/60'
                 )}
               />
             )}

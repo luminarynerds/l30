@@ -44,15 +44,16 @@ import {
   getLegalGlossaryTerms,
   getLegalReviewCycles,
   getLegalTopics,
-  type LegalClinicSummary,
-  type LegalProviderSummary,
-  type LegalForm,
-  type LegalGuideSummary,
+  type _LegalClinicSummary,
+  type _LegalProviderSummary,
+  type _LegalForm,
+  type _LegalGuideSummary,
   type LegalTopic,
-  type DeadlineRule,
-  type LegalGlossaryTerm,
+  type _DeadlineRule,
+  type _LegalGlossaryTerm,
 } from '@/api/legal-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type AdminTab =
   | 'overview'
@@ -438,7 +439,7 @@ export default function AdminLegalPage(): React.ReactElement {
 
   const { data: formsData, isLoading: formsLoading } = useQuery({
     queryKey: ['legal-forms-admin', searchQuery],
-    queryFn: () => getLegalForms({ query: searchQuery || undefined, limit: 50 }),
+    queryFn: () => getLegalForms(clean({ query: searchQuery || undefined, limit: 50 })),
     enabled: activeTab === 'forms' || activeTab === 'overview',
   })
 

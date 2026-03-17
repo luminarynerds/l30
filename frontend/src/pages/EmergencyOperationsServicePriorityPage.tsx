@@ -43,11 +43,11 @@ interface ServicePriority {
 
 export default function EmergencyOperationsServicePriorityPage(): React.ReactElement {
   const { t } = useTranslation()
-  const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, _token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [isLoading, setIsLoading] = useState(true)
-  const [services, setServices] = useState<ServicePriority[]>([])
+  const [services, _setServices] = useState<ServicePriority[]>([])
   const [filterPriority, setFilterPriority] = useState<string | null>(null)
   const [filterCategory, setFilterCategory] = useState<string | null>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -90,7 +90,7 @@ export default function EmergencyOperationsServicePriorityPage(): React.ReactEle
       return
     }
 
-    if (!["admin", "director"].includes(user?.role?.toLowerCase())) {
+    if (!["admin", "director"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }

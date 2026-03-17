@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Settings, Save, DollarSign, Users, Shield } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -35,19 +35,22 @@ export default function AdminIndieSettingsPage() {
 
   const { data: settings, isLoading } = useQuery<PlatformSettings>({
     queryKey: ['indie-admin-settings'],
-    queryFn: () => api.get(`${API_BASE}/indie/admin/settings`),
+    queryFn: () => api.get<PlatformSettings>(`${API_BASE}/indie/admin/settings`),
     staleTime: 5 * 60 * 1000,
-    onSuccess: (data: PlatformSettings) => {
-      setForm({
-        commission_rate: data.commission_rate,
-        min_payout_threshold: data.min_payout_threshold,
-        max_upload_size_mb: data.max_upload_size_mb,
-        auto_approve_verified: data.auto_approve_verified,
-        require_isbn: data.require_isbn,
-        max_active_submissions: data.max_active_submissions,
-      })
-    },
   })
+
+  useEffect(() => {
+    if (settings) {
+      setForm({
+        commission_rate: settings.commission_rate,
+        min_payout_threshold: settings.min_payout_threshold,
+        max_upload_size_mb: settings.max_upload_size_mb,
+        auto_approve_verified: settings.auto_approve_verified,
+        require_isbn: settings.require_isbn,
+        max_active_submissions: settings.max_active_submissions,
+      })
+    }
+  }, [settings])
 
   const updateMutation = useMutation({
     mutationFn: (updates: Partial<typeof form>) =>

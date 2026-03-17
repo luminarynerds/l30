@@ -192,7 +192,7 @@ export default function SelfServiceTechSupportHub(): React.ReactElement {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
-  const [expandedFAQ, setExpandedFAQ] = useState<string | null>(null)
+  const [_expandedFAQ, setExpandedFAQ] = useState<string | null>(null)
 
   const filteredGuides = guides.filter((guide) => {
     const matchesSearch =

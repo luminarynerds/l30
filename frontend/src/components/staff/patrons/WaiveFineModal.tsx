@@ -22,7 +22,7 @@ export function WaiveFineModal({
   onClose,
   onWaiveSuccess,
   balance,
-  patronId,
+  _patronId,
   fineId,
 }: WaiveFineModalProps) {
   const [reason, setReason] = useState('')

@@ -92,8 +92,8 @@ describe('Volunteer Configuration Service', () => {
 
       expect(result[0]).toHaveProperty('key');
       expect(result[0]).toHaveProperty('label');
-      expect(typeof result[0].key).toBe('string');
-      expect(typeof result[0].label).toBe('string');
+      expect(typeof result[0]!.key).toBe('string');
+      expect(typeof result[0]!.label).toBe('string');
     });
 
     it('should handle timeout errors', async () => {
@@ -184,8 +184,8 @@ describe('Volunteer Configuration Service', () => {
 
       expect(result[0]).toHaveProperty('key');
       expect(result[0]).toHaveProperty('label');
-      expect(typeof result[0].key).toBe('string');
-      expect(typeof result[0].label).toBe('string');
+      expect(typeof result[0]!.key).toBe('string');
+      expect(typeof result[0]!.label).toBe('string');
     });
 
     it('should validate all four standard skill levels are present', async () => {

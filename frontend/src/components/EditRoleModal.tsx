@@ -74,7 +74,7 @@ export default function EditRoleModal({
       onSuccess()
       onClose()
     } catch (err) {
-      const message = extractErrorMessage(err, TOAST_MESSAGES.role.deleteError)
+      const _message = extractErrorMessage(err, TOAST_MESSAGES.role.deleteError)
       notifyError(err, TOAST_MESSAGES.role.deleteError)
     } finally {
       setDeleting(false)

@@ -34,7 +34,7 @@ export default function EssentialsHomePage() {
   const today = now.getDay()
 
   const { isOpen, statusText } = useMemo(() => {
-    const hours = LIBRARY_HOURS[today]
+    const hours = LIBRARY_HOURS[today] ?? { open: 9, close: 20 }
     const currentTime = now.getHours() + now.getMinutes() / 60
     const open = currentTime >= hours.open && currentTime < hours.close
     if (open) {
@@ -44,7 +44,7 @@ export default function EssentialsHomePage() {
       return { isOpen: false, statusText: `Opens at ${formatTime(hours.open)}` }
     }
     const nextDay = (today + 1) % 7
-    const nextHours = LIBRARY_HOURS[nextDay]
+    const nextHours = LIBRARY_HOURS[nextDay] ?? { open: 9, close: 20 }
     return { isOpen: false, statusText: `Opens ${DAY_NAMES[nextDay]} at ${formatTime(nextHours.open)}` }
   }, [now, today])
 
@@ -203,7 +203,7 @@ export default function EssentialsHomePage() {
             <table className="w-full text-sm" role="table">
               <tbody>
                 {[0, 1, 2, 3, 4, 5, 6].map((day) => {
-                  const hours = LIBRARY_HOURS[day]
+                  const hours = LIBRARY_HOURS[day] ?? { open: 9, close: 20 }
                   const isToday = day === today
                   return (
                     <tr

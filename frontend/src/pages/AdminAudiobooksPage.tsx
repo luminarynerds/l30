@@ -36,19 +36,6 @@ async function getAudiobooksList(filters?: any) {
   return response.json()
 }
 
-interface AudiobookStats {
-  total_audiobooks: number
-  published_audiobooks: number
-  pending_review: number
-  total_authors: number
-  total_borrows: number
-  active_borrows: number
-  total_listeners: number
-  avg_rating: number
-  total_hours_listened: number
-  revenue_generated: number
-}
-
 interface AdminAudiobook {
   id: number
   title: string

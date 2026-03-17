@@ -529,7 +529,7 @@ export default function LibrarianConsultationPage() {
     try {
       const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${selectedSchool.id}`)
       if (response.ok) {
-        const data: LibrarianConsultationSlot[] = await response.json()
+        const data: ConsultationSlot[] = await response.json()
         setAllSlots(data)
       }
     } catch (error) {
@@ -589,7 +589,7 @@ export default function LibrarianConsultationPage() {
     }
   }
 
-  const handleCancelRegistration = async (attendeeId: number, slotId: number) => {
+  const handleCancelRegistration = async (_attendeeId: number, slotId: number) => {
     try {
       const response = await fetch(`/api/v1/school-partnerships/consultation-slots/${slotId}/unregister`, {
         method: 'DELETE',

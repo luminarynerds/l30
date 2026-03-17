@@ -64,11 +64,11 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
   // Swipe down to close gesture
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
-    touchStartY.current = e.touches[0].clientY
+    touchStartY.current = e.touches[0]?.clientY ?? 0
   }, [])
 
   const handleTouchMove = useCallback((e: React.TouchEvent) => {
-    touchEndY.current = e.touches[0].clientY
+    touchEndY.current = e.touches[0]?.clientY ?? 0
   }, [])
 
   const handleTouchEnd = useCallback(() => {
@@ -363,9 +363,9 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                       { to: '/staff', label: t('navigation.staff'), icon: Briefcase },
                       { to: '/staff/circulation', label: 'Circulation', icon: ArrowRightLeft },
                       { to: '/staff/acquisition', label: 'Acquisitions', icon: ShoppingCart },
-                      { to: '/staff/indie-dmca', label: t('nav.dmcaReview', 'DMCA Review'), icon: Scale },
-                      { to: '/staff/indie-verification', label: t('nav.verificationQueue', 'Verification Queue'), icon: Feather },
-                      { to: '/staff/indie-downloads', label: t('nav.downloadMonitor', 'Download Monitor'), icon: Monitor },
+                      { to: '/staff/indie-dmca', label: t('nav.dmcaReview') || 'DMCA Review', icon: Scale },
+                      { to: '/staff/indie-verification', label: t('nav.verificationQueue') || 'Verification Queue', icon: Feather },
+                      { to: '/staff/indie-downloads', label: t('nav.downloadMonitor') || 'Download Monitor', icon: Monitor },
                     ].map(({ to, label, icon: Icon }) => (
                       <Link
                         key={to}

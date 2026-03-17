@@ -81,8 +81,8 @@ export default function RegisterPage(): React.ReactElement {
   const [duplicateChecking, setDuplicateChecking] = useState(false)
   const [duplicateError, setDuplicateError] = useState<string | null>(null)
   const [cardDelivery, setCardDelivery] = useState<'print' | 'text' | null>(null)
-  const [scanningLicense, setScanningLicense] = useState(false)
-  const [licenseData, setLicenseData] = useState<Record<string, string> | null>(null)
+  const [_scanningLicense, setScanningLicense] = useState(false)
+  const [licenseData, _setLicenseData] = useState<Record<string, string> | null>(null)
   const [addressSuggestions, setAddressSuggestions] = useState<AddressSuggestion[]>([])
   const [showAddressSuggestions, setShowAddressSuggestions] = useState(false)
 

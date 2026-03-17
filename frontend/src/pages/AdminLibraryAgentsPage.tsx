@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import {
-  Bot, Plus, Edit2, ToggleLeft, ToggleRight, Trash2, Search,
+  Bot, Plus, Edit2, ToggleLeft, ToggleRight, _Trash2, Search,
   MessageCircle, ThumbsUp, ThumbsDown, BarChart2, BookOpen, Loader,
   ChevronDown, ChevronUp, Users, TrendingUp, Clock, Star, Tag,
   AlertCircle, Check, X
@@ -30,6 +30,7 @@ import type {
 } from '../api/library-agents-api'
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 // ==================== Helpers ====================
 
@@ -461,7 +462,7 @@ function AgentsTab({
   onEdit,
   onToggle,
   isTogglingId,
-  token,
+  _token,
 }: {
   agents: LibraryAgent[]
   onEdit: (agent: LibraryAgent) => void
@@ -469,6 +470,7 @@ function AgentsTab({
   isTogglingId: number | null
   token: string
 }) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-3">
       {agents.length === 0 && (
@@ -962,7 +964,7 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
     if (!token) return
     const load = async () => {
       try {
-        const data = await getAgents(token, { is_active: undefined })
+        const data = await getAgents(token, clean({ is_active: undefined }))
         setAgents(data)
       } catch {
         setAgentsError('Unable to load agents.')

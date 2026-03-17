@@ -6,7 +6,7 @@ import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnif
 interface ConfirmDialogProps {
   isOpen: boolean
   title: string
-  message: string
+  message: React.ReactNode
   confirmText?: string
   cancelText?: string
   confirmVariant?: 'danger' | 'warning' | 'success' | 'primary'

@@ -109,9 +109,9 @@ interface Appreciation {
 // ============================================================================
 
 export const VolunteerDashboard: React.FC = () => {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   const [activeTab, setActiveTab] = useState('overview');
-  const queryClient = useQueryClient();
+  const _queryClient = useQueryClient();
 
   // Fetch volunteer profile
   const { data: profile, isLoading: profileLoading } = useQuery({
@@ -311,7 +311,7 @@ interface ShiftsTabProps {
 
 const ShiftsTab: React.FC<ShiftsTabProps> = ({ availableRoles = [] }) => {
   const [showSignupDialog, setShowSignupDialog] = useState(false);
-  const { data: shifts, isLoading } = useQuery({
+  const { data: shifts, isLoading: _isLoading } = useQuery({
     queryKey: ['volunteer', 'shifts', 'available'],
     queryFn: () => volunteerApi.getAvailableShifts(),
   });

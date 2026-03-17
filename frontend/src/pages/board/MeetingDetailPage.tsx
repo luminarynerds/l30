@@ -117,7 +117,7 @@ export default function MeetingDetailPage() {
     } catch (err: unknown) {
       const error = err as Record<string, unknown>;
       if (error.response && typeof error.response === 'object' && 'data' in error.response && typeof (error.response as Record<string, unknown>).data === 'object' && 'detail' in (error.response as Record<string, unknown>).data) {
-        setError((error.response as Record<string, Record<string, unknown>>).data.detail as string);
+        setError(((error.response as Record<string, Record<string, unknown>>).data?.detail as string) ?? "Failed to generate brief.");
       } else {
         setError("Failed to generate brief. Make sure Ollama is running.");
       }

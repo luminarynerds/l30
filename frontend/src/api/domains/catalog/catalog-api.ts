@@ -125,6 +125,11 @@ export interface CatalogItem {
   dimensions: string | null
   material: string | null
   kit_contents: string | null
+
+  // Additional metadata
+  category?: string | null
+  language?: string | null
+  pages?: number | null
 }
 
 // ==================== Suggestion Types ====================

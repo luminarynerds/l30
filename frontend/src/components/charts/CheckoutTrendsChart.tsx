@@ -25,7 +25,6 @@ function AccessibleDataTable({
   formatDate: (dateStr: string) => string
   comparisonMode: "none" | "previous_period" | "previous_year"
 }) {
-  const { t } = useTranslation()
   if (data.length === 0) return null
 
   return (
@@ -59,6 +58,7 @@ export default function CheckoutTrendsChart({
   onDataPointClick,
   comparisonMode = "none"
 }: CheckoutTrendsChartProps): React.ReactElement {
+  const { t } = useTranslation()
   const handleClick = (data: unknown) => {
     if (onDataPointClick && data && typeof data === 'object' && 'activePayload' in data) {
       const payload = data.activePayload as Array<{ payload: { date: string } }>

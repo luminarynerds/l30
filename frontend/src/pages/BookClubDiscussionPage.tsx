@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
-  ArrowLeft, MessageCircle, Send, Pin, Clock, User
+  ArrowLeft, MessageCircle, Send, _Pin, Clock, User
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { useTranslation } from '@/i18n'

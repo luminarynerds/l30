@@ -38,7 +38,7 @@ export function AudiobookCard({
   total_copies,
   onBorrow,
   onWaitlist,
-  isLoading = false,
+  _isLoading = false,
 }: AudiobookCardProps) {
   const [actionLoading, setActionLoading] = useState(false)
   const isAvailable = available_copies > 0

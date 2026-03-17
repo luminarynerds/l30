@@ -48,7 +48,7 @@ export default function ReviewResponsesSection({
   // Fetch responses
   const { data: responses = [], isLoading } = useQuery({
     queryKey: [`review-responses-${reviewType}`, responseId],
-    queryFn: () => api.get(responseId, true),
+    queryFn: () => api.get(responseId!, true),
   })
 
   // Delete mutation
@@ -63,7 +63,8 @@ export default function ReviewResponsesSection({
       toast.success('Response deleted')
     },
     onError: (error: unknown) => {
-      const errorMessage = (error as Record<string, unknown>)?.response?.data?.detail as string || 'Failed to delete response'
+      const axiosErr = error as { response?: { data?: { detail?: string } } }
+      const errorMessage = axiosErr?.response?.data?.detail || 'Failed to delete response'
       toast.error(errorMessage)
     },
   })

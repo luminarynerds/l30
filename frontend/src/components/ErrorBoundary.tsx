@@ -147,7 +147,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error }
   }
 
-  componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+  componentDidCatch(error: Error, _errorInfo: React.ErrorInfo): void {
     Sentry.captureException(error)
   }
 

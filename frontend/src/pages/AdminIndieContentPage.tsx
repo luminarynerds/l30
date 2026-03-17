@@ -13,6 +13,7 @@ import {
   type ProcurementCatalogResponse,
   type OrderHistoryResponse,
 } from '@/api/domains/content/procurement-api'
+import { clean } from '@/lib/utils'
 
 interface ContentItem {
   id: number
@@ -103,7 +104,7 @@ export default function AdminIndieContentPage() {
 
   const { data: catalogData, isLoading: catalogLoading } = useQuery<ProcurementCatalogResponse>({
     queryKey: ['procurement-catalog', catalogPage, catalogSearch],
-    queryFn: () => getProcurementCatalog({ q: catalogSearch || undefined, page: catalogPage, per_page: 20 }),
+    queryFn: () => getProcurementCatalog(clean({ q: catalogSearch || undefined, page: catalogPage, per_page: 20 })),
     staleTime: 30_000,
     enabled: activeTab === 'acquire',
   })
@@ -176,11 +177,11 @@ export default function AdminIndieContentPage() {
 
   const handleConfirmPurchase = () => {
     if (!purchaseTarget) return
-    purchaseMutation.mutate({
+    purchaseMutation.mutate(clean({
       ebook_id: purchaseTarget.ebook_id,
       copies: purchaseTarget.copies,
       po_number: poNumber || undefined,
-    })
+    }))
   }
 
   return (
@@ -294,11 +295,11 @@ export default function AdminIndieContentPage() {
                               rows={2}
                             />
                             <div className="flex gap-1">
-                              <button onClick={() => reviewMutation.mutate({ id: item.id, decision: 'approve', notes: reviewNotes, content_rating_override: ratingOverride || undefined })}
+                              <button onClick={() => reviewMutation.mutate(clean({ id: item.id, decision: 'approve', notes: reviewNotes, content_rating_override: ratingOverride || undefined }))}
                                 className="px-2 py-1 text-xs bg-sage-500 text-white rounded hover:bg-sage-600">Approve</button>
-                              <button onClick={() => reviewMutation.mutate({ id: item.id, decision: 'reject', notes: reviewNotes, content_rating_override: ratingOverride || undefined })}
+                              <button onClick={() => reviewMutation.mutate(clean({ id: item.id, decision: 'reject', notes: reviewNotes, content_rating_override: ratingOverride || undefined }))}
                                 className="px-2 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600">Reject</button>
-                              <button onClick={() => reviewMutation.mutate({ id: item.id, decision: 'needs_revision', notes: reviewNotes, content_rating_override: ratingOverride || undefined })}
+                              <button onClick={() => reviewMutation.mutate(clean({ id: item.id, decision: 'needs_revision', notes: reviewNotes, content_rating_override: ratingOverride || undefined }))}
                                 className="px-2 py-1 text-xs bg-amber-500 text-white rounded hover:bg-amber-600">Revise</button>
                               <button onClick={() => { setReviewingId(null); setReviewNotes(''); setRatingOverride('') }}
                                 className="px-2 py-1 text-xs border border-earth-300 dark:border-earth-600 rounded">Cancel</button>

@@ -44,7 +44,7 @@ const useBreadcrumbs = (): BreadcrumbItem[] => {
 
   // Build breadcrumbs from path segments
   let currentPath = ''
-  segments.forEach((segment, index) => {
+  segments.forEach((segment, _index) => {
     currentPath += `/${segment}`
 
     // Check if this is a dynamic ID (all digits)
@@ -68,7 +68,7 @@ const useBreadcrumbs = (): BreadcrumbItem[] => {
 }
 
 // Wrapper for router context
-const createWrapper = (initialPath: string) => {
+const createWrapper = (_initialPath: string) => {
   return ({ children }: { children: ReactNode }) => (
     <BrowserRouter>
       <Routes>
@@ -404,7 +404,7 @@ describe('useBreadcrumbs Hook', () => {
         const { result } = renderHookWithRouter(path)
 
         const lastBreadcrumb = result.current[result.current.length - 1]
-        expect(lastBreadcrumb.label).toBe(expectedLast)
+        expect(lastBreadcrumb!.label).toBe(expectedLast)
       })
     })
   })

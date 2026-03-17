@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react'
 import {
-  Search, Sparkles, BookOpen, Users, Gem, ArrowRight, Loader,
-  ChevronDown, X, Clock, TrendingUp, Library,
+  Search, Sparkles, BookOpen, Users, Gem, _ArrowRight, Loader,
+  _ChevronDown, X, Clock, TrendingUp, Library,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import {
@@ -21,6 +21,7 @@ import {
   type HiddenGemResult,
 } from '@/api/domains/catalog/semantic-search-api'
 import CatalogItemThumbnail from '@/pages/catalog/components/CatalogItemThumbnail'
+import { clean } from '@/lib/utils'
 
 // ==================== Constants ====================
 
@@ -345,7 +346,7 @@ export function SemanticSearch() {
     if (mode === 'hidden-gems') {
       setLoading(true)
       try {
-        const result = await getHiddenGems({ subject: gemSubject || undefined, limit: 20 })
+        const result = await getHiddenGems(clean({ subject: gemSubject || undefined, limit: 20 }))
         setGems(result.gems)
         setTotalResults(result.total)
         setSearchTime(result.search_time_ms)

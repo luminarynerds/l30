@@ -67,7 +67,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
     }
   }
 
-  const toggleArray = (array: string[] | number[], value: any) => {
+  const toggleArray = <T extends string | number>(array: T[], value: T): T[] => {
     if (array.includes(value)) {
       return array.filter(item => item !== value)
     } else {
@@ -152,7 +152,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
                         <input
                           type="checkbox"
                           checked={preferences.days_available.includes(day)}
-                          onChange={(e) => setPreferences({
+                          onChange={(_e) => setPreferences({
                             ...preferences,
                             days_available: toggleArray(preferences.days_available, day)
                           })}
@@ -198,7 +198,7 @@ export const PreferencesPanel: React.FC<Props> = ({ onClose }) => {
                         <input
                           type="checkbox"
                           checked={preferences.preferred_shift_types.includes(type)}
-                          onChange={(e) => setPreferences({
+                          onChange={(_e) => setPreferences({
                             ...preferences,
                             preferred_shift_types: toggleArray(preferences.preferred_shift_types, type)
                           })}

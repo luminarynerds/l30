@@ -16,6 +16,7 @@ import type {
 } from "../api/weeding-api"
 import * as weedingApi from "../api/weeding-api"
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 // ============ Constants ============
 
@@ -222,12 +223,12 @@ function CandidatesTab({ token }: { token: string }) {
   const load = useCallback(async () => {
     setLoading(true)
     try {
-      const result = await weedingApi.listCandidates(token, {
+      const result = await weedingApi.listCandidates(token, clean({
         status: statusFilter || undefined,
         reason: reasonFilter || undefined,
         page,
         per_page: 25,
-      })
+      }))
       setCandidates(result.items)
       setTotal(result.total)
     } catch (err: unknown) {
@@ -431,6 +432,7 @@ function CandidateRow({
   onReject: () => void
   onWithdraw: (method: DisposalMethod) => void
 }) {
+  const { t } = useTranslation()
   const dispInfo = c.disposition_recommendation ? DISPOSITION_LABELS[c.disposition_recommendation] : null
 
   return (

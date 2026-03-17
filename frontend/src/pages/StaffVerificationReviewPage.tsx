@@ -28,6 +28,7 @@ import {
   type EvidenceStatus,
 } from '@/api/verification-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
 
@@ -53,7 +54,7 @@ function QueueRow({ item }: { item: VerificationQueueItem }): React.ReactElement
 
   const mutation = useMutation({
     mutationFn: (status: 'approved' | 'rejected' | 'additional_needed') =>
-      reviewEvidence(item.id, { status, notes: reviewNotes || undefined }),
+      reviewEvidence(item.id, clean({ status, notes: reviewNotes || undefined })),
     onSuccess: (_data, status) => {
       queryClient.invalidateQueries({ queryKey: ['indie', 'verification-queue'] })
       setMessage({ type: 'success', text: `Evidence ${status}.` })

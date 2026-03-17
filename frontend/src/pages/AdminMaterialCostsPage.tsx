@@ -60,18 +60,19 @@ import {
   type MaterialCostEntry,
   type MaterialCostEntryCreate,
   type MaterialCostCategory,
-  type CostReportSummary,
-  type CostComparisonReport,
-  type CostTrendData,
+  type _CostReportSummary,
+  type _CostComparisonReport,
+  type _CostTrendData,
 } from '../api/material-cost-admin-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type TabType = 'dashboard' | 'costs' | 'categories' | 'reports'
 
 export default function AdminMaterialCostsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const queryClient = useQueryClient()
+  const _queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState<number | ''>('')
@@ -319,6 +320,7 @@ function CostEntriesTab({
   setShowInactive,
   isAdmin,
 }: CostEntriesTabProps): React.ReactElement {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [editingEntry, setEditingEntry] = useState<MaterialCostEntry | null>(null)
   const [showCreateForm, setShowCreateForm] = useState(false)
@@ -333,11 +335,11 @@ function CostEntriesTab({
   const { data: costsData, isLoading } = useQuery({
     queryKey: ['admin-material-costs', categoryFilter, showInactive, searchQuery],
     queryFn: () =>
-      getAdminMaterialCosts({
+      getAdminMaterialCosts(clean({
         ...(categoryFilter ? { category_id: categoryFilter } : {}),
         is_active: showInactive ? undefined : true,
         ...(searchQuery ? { search: searchQuery } : {}),
-      }),
+      })),
   })
 
   // Delete mutation

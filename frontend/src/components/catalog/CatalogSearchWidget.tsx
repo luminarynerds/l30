@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button'
 
 // ==================== Types ====================
 
-interface CatalogItem {
+export interface CatalogItem {
   id: string
   title: string
   author: string
@@ -303,9 +303,10 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
     // ==================== Helpers ====================
 
     const getCategoryColor = (category?: string): string => {
-      if (!category) return CATEGORY_COLORS.default
+      const fallback = CATEGORY_COLORS['default'] ?? 'bg-earth-600'
+      if (!category) return fallback
       const key = category.toLowerCase().replace(/\s+/g, '-')
-      return CATEGORY_COLORS[key] || CATEGORY_COLORS.default
+      return CATEGORY_COLORS[key] ?? fallback
     }
 
     const getAvailabilityColor = (status: string): string => {
@@ -553,7 +554,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                     <div className="relative w-full aspect-[3/4] overflow-hidden bg-lsc-cream dark:bg-earth-800">
                       {hasCover ? (
                         <img
-                          src={item.cover_url}
+                          src={item.cover_url ?? undefined}
                           alt={`Cover of ${item.title}`}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           loading="lazy"

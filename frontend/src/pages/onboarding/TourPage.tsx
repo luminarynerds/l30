@@ -75,7 +75,7 @@ export default function TourPage(): React.ReactElement {
     navigate('/catalog')
   }
 
-  const panel = TOUR_PANELS[activePanel]
+  const panel = TOUR_PANELS[activePanel]!
 
   return (
     <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">

@@ -73,7 +73,7 @@ export function MetricChart({
               <Bar
                 key={dk.key}
                 dataKey={dk.key}
-                fill={dk.color || defaultColors[index % defaultColors.length]}
+                fill={dk.color ?? defaultColors[index % defaultColors.length] ?? '#6b7280'}
                 name={dk.name || dk.key}
                 radius={[4, 4, 0, 0]}
               />
@@ -82,7 +82,7 @@ export function MetricChart({
                 key={dk.key}
                 type="monotone"
                 dataKey={dk.key}
-                stroke={dk.color || defaultColors[index % defaultColors.length]}
+                stroke={dk.color ?? defaultColors[index % defaultColors.length] ?? '#6b7280'}
                 name={dk.name || dk.key}
                 strokeWidth={2}
                 dot={false}

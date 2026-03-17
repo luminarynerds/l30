@@ -1,6 +1,7 @@
 import React from 'react'
 import { DiscretePanicButton } from './DiscretePanicButton'
 import { usePanicAlertShortcut } from '@/hooks/usePanicAlertShortcut'
+import { clean } from '@/lib/utils'
 
 interface PanicAlertSystemProps {
   enableKeyboardShortcut?: boolean
@@ -17,12 +18,12 @@ const PanicKeyboardShortcut: React.FC<{
   enabled: boolean
   onTriggered?: () => void
 }> = ({ enabled, onTriggered }) => {
-  usePanicAlertShortcut({
+  usePanicAlertShortcut(clean({
     enabled,
     onTriggered,
     requireHold: true,
     holdDurationMs: 500,
-  })
+  }))
   return null
 }
 
@@ -39,7 +40,7 @@ export const PanicAlertSystem: React.FC<PanicAlertSystemProps> = ({
     <>
       <PanicKeyboardShortcut
         enabled={enableKeyboardShortcut}
-        onTriggered={onAlertTriggered}
+        {...(onAlertTriggered !== undefined ? { onTriggered: onAlertTriggered } : {})}
       />
       <DiscretePanicButton
         visible={showButton}
@@ -47,7 +48,7 @@ export const PanicAlertSystem: React.FC<PanicAlertSystemProps> = ({
         requireDoubleTap={buttonRequireDoubleTap}
         requireHold={buttonRequireHold}
         holdDurationMs={holdDurationMs}
-        onTriggered={onAlertTriggered}
+        {...(onAlertTriggered !== undefined ? { onTriggered: onAlertTriggered } : {})}
       />
     </>
   )

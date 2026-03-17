@@ -20,7 +20,6 @@ import { useTranslation } from '@/i18n'
 
 // Type helper to safely access metric properties
 function getMetric(report: AnnualReport, key: string): number | undefined {
-  const { t } = useTranslation()
   const value = report[key]
   return typeof value === 'number' ? value : undefined
 }
@@ -47,6 +46,7 @@ export default function ReportDetailsModal({
   report,
   onClose,
 }: ReportDetailsModalProps): React.ReactElement {
+  const { t } = useTranslation()
   const { token } = useAuth()
   const [activeTab, setActiveTab] = useState<'overview' | 'statistics' | 'yoy' | 'validation'>(
     'overview'

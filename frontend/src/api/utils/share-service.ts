@@ -99,7 +99,7 @@ export function appendUtmParams(
 /**
  * Generate URL-encoded text for sharing
  */
-function encodeShareText(text: string): string {
+function _encodeShareText(text: string): string {
   return encodeURIComponent(text)
 }
 
@@ -217,7 +217,7 @@ export function getShareUrl(platform: SharePlatform, resource: ShareableResource
 /**
  * Open a share URL in a new window (for social media)
  */
-export function openShareWindow(url: string, platform: SharePlatform, title: string = 'Share'): Window | null {
+export function openShareWindow(url: string, platform: SharePlatform, _title: string = 'Share'): Window | null {
   // Use default dimensions for social media share windows
   const width = 600
   const height = 400
@@ -372,10 +372,10 @@ export function buildShareableResource(
     type,
     id,
     title,
-    description: options?.description,
-    author: options?.author,
-    date: options?.date,
-    imageUrl: options?.imageUrl,
+    ...(options?.description !== undefined ? { description: options.description } : {}),
+    ...(options?.author !== undefined ? { author: options.author } : {}),
+    ...(options?.date !== undefined ? { date: options.date } : {}),
+    ...(options?.imageUrl !== undefined ? { imageUrl: options.imageUrl } : {}),
     url: options?.customUrl || getCurrentPageUrl(),
   }
 }

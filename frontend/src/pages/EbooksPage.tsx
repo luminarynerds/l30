@@ -27,6 +27,7 @@ import {
   type MetisLibEbook,
 } from '@/api/domains/catalog/metislib-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 function EbookCard({ ebook, size = 'normal' }: { ebook: MetisLibEbook; size?: 'normal' | 'large' }): React.ReactElement {
   const { t } = useTranslation()
@@ -149,12 +150,12 @@ export default function EbooksPage(): React.ReactElement {
 
   const { data: catalog, isLoading } = useQuery({
     queryKey: ['metislib-ebooks', debouncedQuery, page, sourceType],
-    queryFn: () => browseMetisLibEbooks({
+    queryFn: () => browseMetisLibEbooks(clean({
       q: debouncedQuery || undefined,
       source_type: sourceType,
       page,
       per_page: 24,
-    }),
+    })),
   })
 
   const sortedItems = (() => {

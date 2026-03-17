@@ -9,7 +9,7 @@ import { Language, getTranslation, isRTL, loadLanguage, isLanguageLoaded } from 
 interface I18nContextType {
   language: Language
   setLanguage: (lang: Language) => void
-  t: (key: string, params?: Record<string, unknown>) => string
+  t: (key: string, paramsOrFallback?: Record<string, unknown> | string) => string
   isRTL: boolean
 }
 
@@ -81,10 +81,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  // Translation function
+  // Translation function - supports params object or string fallback
   const t = useCallback(
-    (key: string, params?: Record<string, unknown>) => {
-      return getTranslation(key, language, params)
+    (key: string, paramsOrFallback?: Record<string, unknown> | string) => {
+      if (typeof paramsOrFallback === 'string') {
+        const result = getTranslation(key, language)
+        return result === key ? paramsOrFallback : result
+      }
+      return getTranslation(key, language, paramsOrFallback)
     },
     [language]
   )

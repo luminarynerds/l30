@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from '@/i18n';
 import toast from "react-hot-toast";
 import api from "../api/api";
 import { BookOpen, ArrowRight, Loader2 } from "lucide-react";
@@ -39,7 +40,7 @@ export default function AdminCourseTemplatesPage() {
 
       // Create modules and lessons
       for (let i = 0; i < template.modules.length; i++) {
-        const moduleTemplate = template.modules[i];
+        const moduleTemplate = template.modules[i]!;
 
         const moduleResponse = await api.post(`/learning/courses/${courseId}/modules`, {
           title: moduleTemplate.title,
@@ -51,7 +52,7 @@ export default function AdminCourseTemplatesPage() {
 
         // Create lessons
         for (let j = 0; j < moduleTemplate.lessons.length; j++) {
-          const lessonTemplate = moduleTemplate.lessons[j];
+          const lessonTemplate = moduleTemplate.lessons[j]!;
 
           await api.post(`/learning/modules/${moduleId}/lessons`, {
             title: lessonTemplate.title,
@@ -161,7 +162,6 @@ export default function AdminCourseTemplatesPage() {
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
             <h2 className="text-xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Create from "{selectedTemplate.name}"
-import { useTranslation } from '@/i18n'
             </h2>
 
             <div className="mb-6">

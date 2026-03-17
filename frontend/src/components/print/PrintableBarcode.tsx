@@ -196,7 +196,7 @@ function encodeCode39(value: string): string {
   let binary = ''
 
   // Add start character
-  binary += patternToBinary(CODE39_PATTERNS['*'])
+  binary += patternToBinary(CODE39_PATTERNS['*']!)
   binary += '0' // Inter-character gap
 
   // Encode each character
@@ -211,7 +211,7 @@ function encodeCode39(value: string): string {
   }
 
   // Add stop character
-  binary += patternToBinary(CODE39_PATTERNS['*'])
+  binary += patternToBinary(CODE39_PATTERNS['*']!)
 
   return binary
 }
@@ -287,7 +287,7 @@ function code128ToBinary(codes: number[]): string {
 function binaryToSvgBars(
   binary: string,
   width: number,
-  height: number
+  _height: number
 ): { x: number; width: number }[] {
   const bars: { x: number; width: number }[] = []
   const unitWidth = width / binary.length
@@ -334,7 +334,7 @@ export default function PrintableBarcode({
   className = '',
   'aria-label': ariaLabel,
 }: PrintableBarcodeProps): React.ReactElement {
-  const { binary, bars, textValue } = useMemo(() => {
+  const { _binary, bars, textValue } = useMemo(() => {
     let binaryData: string
     let displayValue = value
 

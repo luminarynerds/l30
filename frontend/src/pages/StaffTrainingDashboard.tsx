@@ -198,7 +198,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
       queryClient.invalidateQueries({ queryKey: ["all-courses"] });
       toast.success("Enrolled successfully!");
     },
-    onError: (err: unknown) => toast.error(err.message || "Failed to enroll"),
+    onError: (err: unknown) => toast.error(err instanceof Error ? err.message : "Failed to enroll"),
   });
 
   const availableCourses = useMemo(() => {

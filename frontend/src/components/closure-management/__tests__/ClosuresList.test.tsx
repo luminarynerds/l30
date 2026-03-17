@@ -6,8 +6,8 @@ const mockClosures = [
   {
     id: 1,
     branch_id: 1,
-    start_date: new Date().toISOString().split('T')[0],
-    end_date: new Date().toISOString().split('T')[0],
+    start_date: new Date().toISOString().split('T')[0] ?? '',
+    end_date: new Date().toISOString().split('T')[0] ?? '',
     reason: 'Emergency Closure',
     description: 'HVAC failure',
     patrons_with_holds_notified: true,

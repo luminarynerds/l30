@@ -27,11 +27,12 @@ import {
   type MarketingCampaign,
   type CampaignCreate,
   type CampaignUpdate,
-  type InterestCategory,
+  type _InterestCategory,
   getCampaignStatusLabel,
   getCampaignStatusColor,
   getCampaignTypeLabel,
 } from '@/api/marketing-api'
+import { clean } from '@/lib/utils'
 import CampaignForm from './CampaignForm'
 import CampaignViewModal from './CampaignViewModal'
 
@@ -46,9 +47,9 @@ export default function CampaignsTab({ token }: { token: string }): React.ReactE
 
   const { data: campaignData, isLoading } = useQuery({
     queryKey: ['marketing-campaigns', filterStatus],
-    queryFn: () => getCampaigns(token, {
+    queryFn: () => getCampaigns(token, clean({
       status: filterStatus !== 'all' ? filterStatus as MarketingCampaign['status'] : undefined,
-    }),
+    })),
   })
 
   const { data: interests = [] } = useQuery({

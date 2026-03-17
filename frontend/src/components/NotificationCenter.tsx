@@ -12,7 +12,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Bell, BookOpen, Clock, DollarSign, Award, Library,
-  X, Check, CheckCheck, ChevronDown, Wifi, WifiOff,
+  X, Check, CheckCheck, _ChevronDown, Wifi, WifiOff,
 } from 'lucide-react'
 import useLibraryEvents, {
   type LibraryChannel,

@@ -29,6 +29,7 @@ import {
   CHECKLIST_LABELS,
   type AuthorApplication,
 } from '@/api/domains/content/indie-api'
+import { clean } from '@/lib/utils'
 
 const INPUT_CLASS =
   'w-full px-4 py-2.5 rounded-lg border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange'
@@ -59,11 +60,11 @@ function ApplicationForm({ mode, onSuccess }: {
             agreement_accepted: agreed,
             manuscript: file!,
           })
-        : resubmitApplication({
+        : resubmitApplication(clean({
             author_statement: statement.trim() || undefined,
             manuscript_title: title.trim() || undefined,
             manuscript: file || undefined,
-          }),
+          })),
     onSuccess,
     onError: (err: Error) => setError(err.message),
   })
@@ -211,7 +212,7 @@ function ApplicationForm({ mode, onSuccess }: {
 // ============================================================================
 
 function StatusView({ app, onRefresh }: { app: AuthorApplication; onRefresh: () => void }) {
-  const navigate = useNavigate()
+  const _navigate = useNavigate()
   const status = app.application_status
 
   // Approved -> go to dashboard

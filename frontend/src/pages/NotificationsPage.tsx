@@ -336,7 +336,7 @@ export default function NotificationsPage(): React.ReactElement {
     }
   }
 
-  const getNotificationIcon = (type: string) => {
+  const getNotificationIcon = (type: string): { icon: React.ElementType; colorClass: string; bgClass: string; label: string } => {
     return notificationConfig[type] || notificationConfig.progress
   }
 

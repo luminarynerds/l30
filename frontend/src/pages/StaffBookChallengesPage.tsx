@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  Plus, Search, Filter, ChevronLeft, ChevronRight, Loader2,
+  Plus, _Search, Filter, ChevronLeft, ChevronRight, Loader2,
   Eye, Edit, MessageSquare, BarChart3, BookOpen, AlertTriangle
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -25,6 +25,7 @@ import {
   type ChallengeReason,
 } from '../api/api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 const STATUS_OPTIONS: ChallengeStatus[] = [
   'RECEIVED', 'UNDER_REVIEW', 'COMMITTEE_REVIEW', 'BOARD_REVIEW',
@@ -58,7 +59,7 @@ export default function StaffBookChallengesPage() {
   // Fetch challenges
   const { data: challengesData, isLoading } = useQuery({
     queryKey: ['staffChallenges', page, statusFilter],
-    queryFn: () => getChallenges(accessToken!, { page, perPage, status: statusFilter || undefined }),
+    queryFn: () => getChallenges(accessToken!, clean({ page, perPage, status: statusFilter || undefined })),
     enabled: !!accessToken,
   })
 
@@ -358,6 +359,7 @@ function CreateChallengeModal({
   onCreate: (data: BookChallengeCreate) => void
   isLoading: boolean
 }) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<BookChallengeCreate>({
     title: '',
     author: '',

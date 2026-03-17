@@ -67,7 +67,7 @@ const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; cl
 
 function TypeBadge({ type }: { type: string }) {
   const { t } = useTranslation()
-  const config = FEEDBACK_TYPE_CONFIG[type] || FEEDBACK_TYPE_CONFIG.other;
+  const config = (FEEDBACK_TYPE_CONFIG[type] ?? FEEDBACK_TYPE_CONFIG.other)!;
   const Icon = config.icon;
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${config.classes}`}>
@@ -78,7 +78,7 @@ function TypeBadge({ type }: { type: string }) {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
+  const config = (STATUS_CONFIG[status] ?? STATUS_CONFIG.pending)!;
   const Icon = config.icon;
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${config.classes}`}>

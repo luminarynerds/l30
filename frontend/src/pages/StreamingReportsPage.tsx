@@ -47,7 +47,7 @@ export default function StreamingReportsPage() {
       setReport(data)
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error(error.message || 'Failed to load report')
+      toast.error(error instanceof Error ? error.message : 'Failed to load report')
     } finally {
       setLoading(false)
     }

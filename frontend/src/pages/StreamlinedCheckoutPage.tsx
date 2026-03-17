@@ -28,7 +28,7 @@ interface CheckoutError {
 export const StreamlinedCheckoutPage: React.FC = () => {
   const { t } = useTranslation()
   const navigate = useNavigate();
-  const { user, token } = useAuth();
+  const { _user, token } = useAuth();
   const barcodeInputRef = useRef<HTMLInputElement>(null);
 
   // State management
@@ -48,8 +48,8 @@ export const StreamlinedCheckoutPage: React.FC = () => {
   const [printInProgress, setPrintInProgress] = useState(false);
 
   // Audio feedback
-  const successAudioRef = useRef<HTMLAudioElement>(null);
-  const errorAudioRef = useRef<HTMLAudioElement>(null);
+  const _successAudioRef = useRef<HTMLAudioElement>(null);
+  const _errorAudioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     // Focus barcode input
@@ -106,6 +106,7 @@ export const StreamlinedCheckoutPage: React.FC = () => {
       }
 
       const patron = result.patrons[0];
+      if (!patron) return;
 
       // Check patron status
       if (patron.patron_status === 'blocked') {

@@ -85,7 +85,7 @@ export default function GettingStartedChecklist({
         onItemClick={handleItemClick}
         onDismiss={dismissChecklist}
         showDismiss={showDismiss}
-        className={className}
+        {...(className !== undefined ? { className } : {})}
       />
     );
   }

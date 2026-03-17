@@ -17,6 +17,7 @@ import {
   type EbookFormat,
 } from '@/api/indie-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 const STATUS_CAN_EDIT: EbookSubmissionStatus[] = ['draft', 'revision_requested', 'rejected']
 const STATUS_CAN_SUBMIT: EbookSubmissionStatus[] = ['draft', 'revision_requested']
@@ -111,7 +112,7 @@ export function useIndieBookForm() {
     onAutoSaveToServer: useCallback(() => {
       // Only auto-save to server for existing drafts
       if (!isNew && ebook?.submission_status === 'draft' && title.trim() && description.trim()) {
-        updateMutation.mutate({
+        updateMutation.mutate(clean({
           title: title.trim(),
           description: description.trim(),
           content_rating: contentRating,
@@ -123,7 +124,7 @@ export function useIndieBookForm() {
           content_warnings: contentWarnings.length ? contentWarnings : undefined,
           ...(coverUrl ? { cover_url: coverUrl } : {}),
           ...(purchaseUrl ? { purchase_url: purchaseUrl } : {}),
-        })
+        }))
       }
     }, [isNew, ebook?.submission_status, title, description, contentRating, genre, subjects, language, isbn, publicationYear, contentWarnings, coverUrl, purchaseUrl]),
   })

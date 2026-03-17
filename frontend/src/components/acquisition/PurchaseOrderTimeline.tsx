@@ -92,7 +92,7 @@ export default function PurchaseOrderTimeline({
   const isCancelled = normalizedStatus === 'cancelled'
 
   // Build timeline data from history or infer from current status
-  const getStepData = (step: { status: POStatus; label: string }, index: number): TimelineStep => {
+  const getStepData = (step: { status: POStatus; label: string }, _index: number): TimelineStep => {
     const historyEntry = statusHistory.find(h => h.status === step.status)
 
     // For created/draft status

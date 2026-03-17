@@ -31,7 +31,7 @@ export function useLazyHook<T>(loader: LazyHookLoader<T>): HookFunction<T> {
         setHookModule(() => module.default)
         setLoading(false)
       })
-      .catch((error) => {
+      .catch((_error) => {
         Sentry.captureMessage('Failed to lazy load hook:', 'warning')
         setLoading(false)
       })

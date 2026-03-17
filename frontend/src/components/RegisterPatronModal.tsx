@@ -1,7 +1,28 @@
 import React, { useState } from 'react'
 import { Loader2, Eye, EyeOff } from 'lucide-react'
-import { registerPatron, type RegisterPatronData } from '../api/staff-api/patrons'
 import { useAuth } from '../contexts/AuthContext'
+import { API_BASE } from '../api/types'
+
+interface RegisterPatronData {
+  email: string
+  password: string
+  first_name: string
+  last_name: string
+  phone?: string
+  address?: string
+}
+
+async function registerPatron(token: string, data: RegisterPatronData): Promise<void> {
+  const res = await fetch(`${API_BASE}/staff/patrons/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(data),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: 'Registration failed' }))
+    throw new Error(err.detail || 'Registration failed')
+  }
+}
 import { useFormModal } from '../hooks/useFormModal'
 import { VALIDATORS } from '../utils/validation'
 import { Modal } from './ui/Modal'

@@ -228,7 +228,7 @@ export const EMPTY_STATE_MESSAGES = {
  */
 export function getRandomLoadingMessage(): string {
   const randomIndex = Math.floor(Math.random() * LOADING_MESSAGES.length)
-  return LOADING_MESSAGES[randomIndex]
+  return LOADING_MESSAGES[randomIndex] ?? 'Loading...'
 }
 
 /**

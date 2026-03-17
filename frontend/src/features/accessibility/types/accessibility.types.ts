@@ -426,6 +426,17 @@ export interface AccessibilitySettings {
 
   /** Maximum session time warning threshold in minutes (0 = disabled) */
   sessionTimeWarningMinutes: number;
+
+  // ========================================
+  // Sensory Settings
+  // ========================================
+
+  /** Sensory sensitivity configuration */
+  sensory?: {
+    reduceVisualStimulation?: boolean;
+    reduceAudioStimulation?: boolean;
+    reduceTactileFeedback?: boolean;
+  };
 }
 
 // ==========================================================================

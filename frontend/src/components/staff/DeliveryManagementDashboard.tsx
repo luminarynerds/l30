@@ -24,6 +24,7 @@ import {
   markInDelivery,
   markDelivered,
 } from '@/api/delivery-request-api'
+import { clean } from '@/lib/utils'
 
 interface DeliveryManagementDashboardProps {
   token: string
@@ -59,10 +60,10 @@ export const DeliveryManagementDashboard: React.FC<
     setLoading(true)
     setError(null)
     try {
-      const data = await listDeliveryRequests(token, {
+      const data = await listDeliveryRequests(token, clean({
         status: statusFilter || undefined,
         limit: 100,
-      })
+      }))
       setRequests(data)
     } catch (err) {
       setError(

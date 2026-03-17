@@ -24,15 +24,7 @@ import { useTranslation } from '@/i18n'
 
 // ==================== Types ====================
 
-interface FinancialMetric {
-  label: string
-  value: number | string
-  unit?: string
-  format?: 'currency' | 'number' | 'percentage'
-  trend?: number
-  icon: React.ReactNode
-  color: string
-}
+
 
 interface RevenueSummaryData {
   total_revenue: number

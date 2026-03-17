@@ -349,7 +349,7 @@ export const FormExample: StoryObj<typeof Modal> = {
    STAT CARD STORIES
    =============================================== */
 
-const statCardMeta: Meta<typeof StatCard> = {
+const _statCardMeta: Meta<typeof StatCard> = {
   title: 'Components/StatCard',
   component: StatCard,
   tags: ['autodocs'],

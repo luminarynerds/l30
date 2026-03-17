@@ -31,9 +31,10 @@ export const CloseTodayButton: React.FC<CloseTodayButtonProps> = ({
 
     setIsLoading(true)
     try {
+      const today = new Date().toISOString().split('T')[0] ?? ''
       const closure = await createBranchClosure(branchId, {
-        start_date: new Date().toISOString().split('T')[0],
-        end_date: new Date().toISOString().split('T')[0],
+        start_date: today,
+        end_date: today,
         reason,
         description: documentation || undefined,
         is_system_wide: false,

@@ -265,7 +265,7 @@ export default function ExpandableFormCard({
             id={form.id}
             type="form"
             title={form.title || form.plain_language_title || 'Form'}
-            description={form.description}
+            {...(form.description != null ? { description: form.description } : {})}
             showLabel={true}
           />
 

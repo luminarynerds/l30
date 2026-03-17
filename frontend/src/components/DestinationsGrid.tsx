@@ -50,7 +50,7 @@ const DestinationsGrid: React.FC<DestinationsGridProps> = React.memo(({
   title = 'Popular Destinations',
   destinations = defaultDestinations,
 }) => {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   return (
     <div className="mb-16">
       <h2 className="text-2xl font-bold font-serif mb-6 text-lsc-dark dark:text-lsc-cream">

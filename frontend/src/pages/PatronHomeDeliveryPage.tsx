@@ -50,6 +50,7 @@ import {
   type HomeDeliveryApplicationStatus,
 } from '@/api/homeDeliveryApi'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type TabId = 'apply' | 'enrollment' | 'deliveries' | 'preferences' | 'requests'
 
@@ -458,7 +459,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
     }
     setSubmitting(true)
     try {
-      const app = await createHomeDeliveryApplication({
+      const app = await createHomeDeliveryApplication(clean({
         reason: reason.trim(),
         delivery_address: address.trim(),
         contact_phone: phone.trim(),
@@ -469,7 +470,7 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
         medical_documentation: medicalDoc,
         alternate_contact_name: altName.trim() || undefined,
         alternate_contact_phone: altPhone.trim() || undefined,
-      })
+      }))
       onSubmitted(app)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to submit application.')
@@ -595,13 +596,13 @@ function EnrollmentTab({
   async function handleSave() {
     setSaving(true)
     try {
-      const updated = await updateMyEnrollment({
+      const updated = await updateMyEnrollment(clean({
         delivery_instructions: instructions.trim() || undefined,
         contact_phone: contactPhone.trim() || undefined,
         preferred_day: prefDay || undefined,
         preferred_time_start: prefTimeStart || undefined,
         preferred_time_end: prefTimeEnd || undefined,
-      })
+      }))
       onEnrollmentUpdated(updated)
       setEditing(false)
       toast.success('Enrollment updated.')
@@ -615,9 +616,9 @@ function EnrollmentTab({
   async function handlePause() {
     setSaving(true)
     try {
-      const updated = await pauseMyEnrollment({
+      const updated = await pauseMyEnrollment(clean({
         reason: pauseReason.trim() || undefined,
-      })
+      }))
       onEnrollmentUpdated(updated)
       setShowPauseForm(false)
       setPauseReason('')
@@ -1008,7 +1009,7 @@ function DeliveryTimeline({ delivery }: { delivery: Delivery }) {
   ]
 
   if (delivery.status === 'delivery_failed') {
-    steps.push({ label: 'Failed', date: delivery.delivery_failed_at, done: true })
+    steps.push(clean({ label: 'Failed', date: delivery.delivery_failed_at, done: true }))
   }
 
   return (
@@ -1052,10 +1053,10 @@ function FeedbackForm({
     }
     setSubmitting(true)
     try {
-      await submitDeliveryFeedback(deliveryId, {
+      await submitDeliveryFeedback(deliveryId, clean({
         overall_rating: rating,
         comments: comments.trim() || undefined,
-      })
+      }))
       toast.success(t('patronHomeDelivery.thankYouForYourFeedback'))
       onSubmitted()
     } catch (err) {
@@ -1141,7 +1142,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
     e.preventDefault()
     setSaving(true)
     try {
-      await updateMyReadingPreferences({
+      await updateMyReadingPreferences(clean({
         preferred_genres: selectedGenres,
         excluded_genres: excludedGenres,
         favorite_authors: favoriteAuthors,
@@ -1151,7 +1152,7 @@ function PreferencesTab({ enrollment }: { enrollment: HomeDeliveryEnrollment }) 
         prefers_audiobooks: audiobooks,
         prefers_short_books: shortBooks,
         notes: notes.trim() || undefined,
-      })
+      }))
       toast.success('Reading preferences saved.')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to save preferences.')
@@ -1485,12 +1486,12 @@ function ItemRequestForm({
     }
     setSubmitting(true)
     try {
-      const req = await createItemRequest({
+      const req = await createItemRequest(clean({
         request_type: requestType,
         request_details: details.trim() || undefined,
         priority,
         notes: reqNotes.trim() || undefined,
-      })
+      }))
       onSubmitted(req)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to submit request.')

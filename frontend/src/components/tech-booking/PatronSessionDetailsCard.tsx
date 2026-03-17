@@ -37,7 +37,7 @@ export function PatronSessionDetailsCard({
 
   const startTime = new Date(booking.start_time)
   const endTime = new Date(booking.end_time)
-  const duration = Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60))
+  const _duration = Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60))
 
   const impact = booking.impact_tracking
   const confidenceImprovement = impact

@@ -43,7 +43,7 @@ function QuickAction({
   disabled = false,
   badge,
 }: QuickActionProps) {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   const [isLoading, setIsLoading] = useState(false)
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle')
 
@@ -177,6 +177,7 @@ export const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
   onRenewAll,
   onPayFines,
 }) => {
+  const { t } = useTranslation()
   const hasRenewableItems = activeCheckouts > 0
   const hasFines = outstandingFines > 0
   const hasReadyHolds = readyHoldsCount > 0

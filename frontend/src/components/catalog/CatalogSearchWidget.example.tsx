@@ -6,8 +6,7 @@
  */
 
 import React, { useState } from 'react'
-import CatalogSearchWidget, { type CatalogSearchWidgetProps } from './CatalogSearchWidget'
-import type { CatalogItem } from '@/api/catalog-api'
+import CatalogSearchWidget, { type CatalogSearchWidgetProps, type CatalogItem as WidgetCatalogItem } from './CatalogSearchWidget'
 
 // ==================== Basic Usage ====================
 
@@ -15,7 +14,7 @@ import type { CatalogItem } from '@/api/catalog-api'
  * Basic search widget with default configuration
  */
 export function BasicCatalogSearch() {
-  const handleSelectItem = (item: CatalogItem) => {
+  const handleSelectItem = (item: WidgetCatalogItem) => {
     console.log('Selected item:', item)
     // Navigate to detail page or open modal
   }
@@ -68,7 +67,7 @@ export function MinimalCatalogSearch() {
  * Complete implementation with modal for item details
  */
 export function FullCatalogSearch() {
-  const [selectedItem, setSelectedItem] = useState<CatalogItem | null>(null)
+  const [selectedItem, setSelectedItem] = useState<WidgetCatalogItem | null>(null)
   const [showDetail, setShowDetail] = useState(false)
 
   return (
@@ -142,7 +141,7 @@ export function CatalogPage() {
 // ==================== Helper Component: Item Detail Modal ====================
 
 interface ItemDetailModalProps {
-  item: CatalogItem
+  item: WidgetCatalogItem
   onClose: () => void
 }
 

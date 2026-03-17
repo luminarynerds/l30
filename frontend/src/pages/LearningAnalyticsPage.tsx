@@ -57,9 +57,9 @@ export default function LearningAnalyticsPage() {
   const [enrolledCourses, setEnrolledCourses] = useState<EnrolledCourse[]>([]);
   const [userStats, setUserStats] = useState<UserStats | null>(null);
   const [weeklyActivity, setWeeklyActivity] = useState<WeeklyActivityResponse | null>(null);
-  const [recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
+  const [_recentActivity, setRecentActivity] = useState<RecentActivity[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [_error, setError] = useState<string | null>(null);
 
   // Check if gamification is hidden (pressure-free mode)
   const hideGamification = preferences?.hide_gamification || false;
@@ -269,7 +269,7 @@ export default function LearningAnalyticsPage() {
                 This Week's Activity
               </h2>
               <div className="flex items-end justify-between gap-2 h-40">
-                {analytics.weeklyProgress.map((day, idx) => (
+                {analytics.weeklyProgress.map((day, _idx) => (
                   <div key={day.day} className="flex-1 flex flex-col items-center">
                     <div
                       className={`w-full rounded-t-lg transition-all ${

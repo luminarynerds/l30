@@ -130,7 +130,7 @@ export const ManyColumns: SkeletonTableStory = {
    COMPACT TABLE SKELETON
    =============================================== */
 
-const compactTableMeta: Meta<typeof SkeletonTableCompact> = {
+const _compactTableMeta: Meta<typeof SkeletonTableCompact> = {
   title: 'Loading/Skeleton Table Compact',
   component: SkeletonTableCompact,
   tags: ['autodocs'],
@@ -169,7 +169,7 @@ export const CompactFewItems: StoryObj<typeof SkeletonTableCompact> = {
    STAFF STATS CARDS SKELETON
    =============================================== */
 
-const statsCardsMeta: Meta<typeof StaffStatsCardsSkeleton> = {
+const _statsCardsMeta: Meta<typeof StaffStatsCardsSkeleton> = {
   title: 'Loading/Staff Stats Cards',
   component: StaffStatsCardsSkeleton,
   tags: ['autodocs'],
@@ -226,7 +226,7 @@ export const StatsCardsMany: StoryObj<typeof StaffStatsCardsSkeleton> = {
    STAFF LIST SKELETON
    =============================================== */
 
-const listMeta: Meta<typeof StaffListSkeleton> = {
+const _listMeta: Meta<typeof StaffListSkeleton> = {
   title: 'Loading/Staff List',
   component: StaffListSkeleton,
   tags: ['autodocs'],
@@ -294,7 +294,7 @@ export const ListItem: StoryObj<typeof StaffListItemSkeleton> = {
    STAFF PAGE SKELETONS
    =============================================== */
 
-const pageWithTabsMeta: Meta<typeof StaffPageWithTabsSkeleton> = {
+const _pageWithTabsMeta: Meta<typeof StaffPageWithTabsSkeleton> = {
   title: 'Loading/Staff Page With Tabs',
   component: StaffPageWithTabsSkeleton,
   tags: ['autodocs'],
@@ -327,7 +327,7 @@ export const PageWithTabs: StoryObj<typeof StaffPageWithTabsSkeleton> = {
    STAFF DASHBOARD PANEL
    =============================================== */
 
-const dashboardPanelMeta: Meta<typeof StaffDashboardPanelSkeleton> = {
+const _dashboardPanelMeta: Meta<typeof StaffDashboardPanelSkeleton> = {
   title: 'Loading/Staff Dashboard Panel',
   component: StaffDashboardPanelSkeleton,
   tags: ['autodocs'],

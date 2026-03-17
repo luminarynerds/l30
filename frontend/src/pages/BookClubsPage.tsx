@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Users, BookOpen, Calendar, Search, Filter, MessageCircle,
-  ArrowRight, MapPin, Loader2
+  _ArrowRight, MapPin, Loader2
 } from 'lucide-react'
 import { EmptyState } from '../components/ui/EmptyState'
 import { listBookClubs, type BookClubListItem } from '../api/book-clubs-api'
+import { clean } from '@/lib/utils'
 
 const SAMPLE_GENRES = ['Fiction', 'Mystery', 'Sci-Fi', 'Non-Fiction', 'Biography', 'History']
 
@@ -22,10 +23,10 @@ export default function BookClubsPage(): React.ReactElement {
     setError(null)
 
     const timeout = setTimeout(() => {
-      listBookClubs({
+      listBookClubs(clean({
         search: searchQuery || undefined,
         genre: selectedGenre || undefined,
-      })
+      }))
         .then((res) => {
           if (!cancelled) {
             setClubs(res.clubs)

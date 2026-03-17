@@ -12,6 +12,7 @@ export interface Fund {
   available_amount: number
   encumbered_amount: number
   spent_amount: number
+  current_balance?: number
   status: 'active' | 'inactive' | 'closed'
   created_at: string
 }

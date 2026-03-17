@@ -175,7 +175,7 @@ export const SubtleVariant: EmptyStateStory = {
    EMPTY STATE CARD
    =============================================== */
 
-const emptyStateCardMeta: Meta<typeof EmptyStateCard> = {
+const _emptyStateCardMeta: Meta<typeof EmptyStateCard> = {
   title: 'Feedback/Empty State Card',
   component: EmptyStateCard,
   tags: ['autodocs'],
@@ -205,7 +205,7 @@ export const CardVariant: StoryObj<typeof EmptyStateCard> = {
    EMPTY STATE INLINE
    =============================================== */
 
-const emptyStateInlineMeta: Meta<typeof EmptyStateInline> = {
+const _emptyStateInlineMeta: Meta<typeof EmptyStateInline> = {
   title: 'Feedback/Empty State Inline',
   component: EmptyStateInline,
   tags: ['autodocs'],
@@ -235,7 +235,7 @@ export const Inline: StoryObj<typeof EmptyStateInline> = {
    ERROR ALERT STORIES
    =============================================== */
 
-const errorAlertMeta: Meta<typeof ErrorAlert> = {
+const _errorAlertMeta: Meta<typeof ErrorAlert> = {
   title: 'Feedback/Error Alert',
   component: ErrorAlert,
   tags: ['autodocs'],
@@ -379,7 +379,7 @@ export const LongMessage: StoryObj<typeof ErrorAlert> = {
    ERROR ALERT COMPACT
    =============================================== */
 
-const errorAlertCompactMeta: Meta<typeof ErrorAlertCompact> = {
+const _errorAlertCompactMeta: Meta<typeof ErrorAlertCompact> = {
   title: 'Feedback/Error Alert Compact',
   component: ErrorAlertCompact,
   tags: ['autodocs'],
@@ -420,7 +420,7 @@ export const CompactInfo: StoryObj<typeof ErrorAlertCompact> = {
    NETWORK ERROR STORIES
    =============================================== */
 
-const networkErrorMeta: Meta<typeof NetworkError> = {
+const _networkErrorMeta: Meta<typeof NetworkError> = {
   title: 'Feedback/Network Error',
   component: NetworkError,
   tags: ['autodocs'],
@@ -548,7 +548,7 @@ export const CustomMessage: StoryObj<typeof NetworkError> = {
    OFFLINE INDICATOR
    =============================================== */
 
-const offlineIndicatorMeta: Meta<typeof OfflineIndicator> = {
+const _offlineIndicatorMeta: Meta<typeof OfflineIndicator> = {
   title: 'Feedback/Offline Indicator',
   component: OfflineIndicator,
   tags: ['autodocs'],

@@ -12,7 +12,6 @@ interface EDIShipmentsTabProps {
 }
 
 const formatDate = (d: string | null): string => {
-  const { t } = useTranslation()
   if (!d) return "-"
   return new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 }
@@ -28,6 +27,7 @@ const buildTrackingUrl = (carrier: string | null, tracking: string | null): stri
 }
 
 export default function EDIShipmentsTab({ token }: EDIShipmentsTabProps) {
+  const { t } = useTranslation()
   const [shipments, setShipments] = useState<EDIShipmentNotice[]>([])
   const [total, setTotal] = useState(0)
   const [page, setPage] = useState(1)

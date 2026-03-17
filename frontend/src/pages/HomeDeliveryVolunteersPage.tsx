@@ -42,6 +42,7 @@ import {
   VolunteerSchedule,
 } from '../api/homeDeliveryApi';
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type Tab = 'roster' | 'availability' | 'hours';
 
@@ -154,10 +155,10 @@ export default function HomeDeliveryVolunteersPage(): React.ReactElement {
 
   const { data: scheduleData } = useQuery({
     queryKey: ['home-delivery-volunteer-schedule', scheduleVolunteerId],
-    queryFn: () => getVolunteerSchedule(scheduleVolunteerId!, {
+    queryFn: () => getVolunteerSchedule(scheduleVolunteerId!, clean({
       start_date: new Date().toISOString().split('T')[0],
       end_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    }),
+    })),
     enabled: !!scheduleVolunteerId,
   });
 

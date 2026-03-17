@@ -26,6 +26,7 @@ import {
   type SavedContent,
 } from '@/api/marketing-hub-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type TabId = 'create' | 'history' | 'campaigns' | 'analytics'
 
@@ -119,11 +120,11 @@ function HistoryTab({ token }: { token: string }): React.ReactElement {
   const { data, isLoading } = useQuery({
     queryKey: ['marketing-hub-history', filterType, favoritesOnly],
     queryFn: () =>
-      getSavedContent(token, {
+      getSavedContent(token, clean({
         content_type: filterType !== 'all' ? (filterType as ContentType) : undefined,
         favorites_only: favoritesOnly,
         limit: 50,
-      }),
+      })),
   })
 
   const deleteMutation = useMutation({

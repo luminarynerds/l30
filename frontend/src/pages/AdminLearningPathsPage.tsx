@@ -75,7 +75,7 @@ export default function AdminLearningPathsPage() {
               </tr>
             </thead>
             <tbody className="bg-lsc-white dark:bg-earth-800 divide-y divide-lsc-border dark:divide-earth-700">
-              {paths.map((path: unknown) => (
+              {paths.map((path: { id: number; title: string; status: string; is_public: boolean; total_courses?: number }) => (
                 <tr key={path.id} className="hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50">
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-lsc-dark dark:text-lsc-cream">{path.title}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-lsc-dark/70 dark:text-lsc-cream/70 capitalize">{path.status}</td>

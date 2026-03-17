@@ -292,7 +292,7 @@ export default function EventFilters({
         <FilterSection
           title={t('events.filters.filterByCategory')}
           icon={<Layers className="w-4 h-4" />}
-          isExpanded={expandedSections.category}
+          isExpanded={expandedSections.category ?? false}
           onToggle={() => toggleSection('category')}
           hasActiveFilter={!!filters.category}
         >
@@ -312,7 +312,7 @@ export default function EventFilters({
         <FilterSection
           title={t('events.filters.filterByAudience')}
           icon={<Users className="w-4 h-4" />}
-          isExpanded={expandedSections.audience}
+          isExpanded={expandedSections.audience ?? false}
           onToggle={() => toggleSection('audience')}
           hasActiveFilter={!!filters.audience}
         >
@@ -333,7 +333,7 @@ export default function EventFilters({
           <FilterSection
             title={t('events.filters.filterByTag')}
             icon={<Tag className="w-4 h-4" />}
-            isExpanded={expandedSections.tags}
+            isExpanded={expandedSections.tags ?? false}
             onToggle={() => toggleSection('tags')}
             hasActiveFilter={!!filters.tag}
           >

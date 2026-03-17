@@ -20,7 +20,7 @@ import { useTranslation } from '@/i18n'
 
 export default function StaffPanicAlertsPage(): React.ReactElement {
   const { t } = useTranslation()
-  const navigate = useNavigate()
+  const _navigate = useNavigate()
   const { user } = useAuth()
   const { activeAlerts, activeAlertsLoading, loadActiveAlerts } = usePanicAlert()
 

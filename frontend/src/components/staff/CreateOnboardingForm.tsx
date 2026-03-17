@@ -16,6 +16,7 @@ import toast from 'react-hot-toast';
 import { onboardingApi } from '@/api/onboarding-api';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface CreateOnboardingData {
   user_id: number
@@ -76,7 +77,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
       return;
     }
 
-    createMutation.mutate({
+    createMutation.mutate(clean({
       user_id: parseInt(formData.user_id),
       position: formData.position,
       department: formData.department,
@@ -85,7 +86,7 @@ export const CreateOnboardingForm: React.FC<CreateOnboardingFormProps> = ({ onSu
       manager_id: formData.manager_id ? parseInt(formData.manager_id) : undefined,
       buddy_mentor_id: formData.buddy_mentor_id ? parseInt(formData.buddy_mentor_id) : undefined,
       ...(formData.probation_end_date ? { probation_end_date: formData.probation_end_date } : {}),
-    });
+    }));
   };
 
   const handleChange = (field: string, value: string) => {

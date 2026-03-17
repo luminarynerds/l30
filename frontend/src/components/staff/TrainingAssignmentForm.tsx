@@ -153,7 +153,7 @@ export const TrainingAssignmentForm: React.FC<TrainingAssignmentFormProps> = ({
                         </SelectItem>
                       ))
                     ) : (
-                      <SelectItem value="" disabled>
+                      <SelectItem value="" aria-disabled="true" className="opacity-50 pointer-events-none">
                         No modules available
                       </SelectItem>
                     )}

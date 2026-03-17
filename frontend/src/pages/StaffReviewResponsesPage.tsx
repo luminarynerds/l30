@@ -41,7 +41,7 @@ import {
   type ModerationStatus,
   type PendingResponseItem,
   type PendingReviewItem,
-  type ReviewResponseStats,
+  type _ReviewResponseStats,
   type CreateReviewResponseRequest,
 } from '@/api/review-response-api'
 import { clsx, formatDate } from '@/utils/helpers'
@@ -301,6 +301,7 @@ function ComposeResponseModal({
   onSubmit: (content: string) => void
   isSubmitting: boolean
 }): React.ReactElement {
+  const { t } = useTranslation()
   const [content, setContent] = useState('')
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -437,6 +438,7 @@ function RejectionModal({
   isSubmitting: boolean
   count: number
 }): React.ReactElement {
+  const { t } = useTranslation()
   const [reason, setReason] = useState('')
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -674,34 +676,25 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
   // Fetch stats
   const { data: stats } = useQuery({
     queryKey: ['review-response-stats'],
-    queryFn: async () => {
-      const response = await reviewResponseStaffAPI.getStats()
-      return response.data
-    },
+    queryFn: () => reviewResponseStaffAPI.getStats(),
     enabled: isStaff,
   })
 
   // Fetch pending responses
   const { data: pendingData, isLoading: pendingLoading } = useQuery({
     queryKey: ['pending-responses', page],
-    queryFn: async () => {
-      const response = await reviewResponseStaffAPI.getPendingResponses(page, perPage)
-      return response.data
-    },
+    queryFn: () => reviewResponseStaffAPI.getPendingResponses(page, perPage),
     enabled: isStaff && activeTab === 'pending',
   })
 
   // Fetch reviews needing response
   const { data: needingResponseData, isLoading: needingResponseLoading } = useQuery({
     queryKey: ['reviews-needing-response', typeFilter, page],
-    queryFn: async () => {
-      const response = await reviewResponseStaffAPI.getReviewsNeedingResponse(
-        typeFilter || undefined,
-        page,
-        perPage
-      )
-      return response.data
-    },
+    queryFn: () => reviewResponseStaffAPI.getReviewsNeedingResponse(
+      typeFilter || undefined,
+      page,
+      perPage
+    ),
     enabled: isStaff && activeTab === 'needing-response',
   })
 
@@ -788,11 +781,11 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
 
   const handleBatchReject = useCallback((reason: string) => {
     if (selectedResponses.length === 0 || !pendingData) return
-    const firstResponse = pendingData.items.find(r => selectedResponses.includes(r.id))
+    const firstResponse = pendingData.items.find((r: { id: number }) => selectedResponses.includes(r.id))
     if (firstResponse) {
       // For simplicity, reject one at a time (in production would use batch endpoint)
       selectedResponses.forEach((id) => {
-        const response = pendingData.items.find(r => r.id === id)
+        const response = pendingData.items.find((r: { id: number }) => r.id === id)
         if (response) {
           rejectMutation.mutate({ responseId: id, reviewType: response.review_type, reason })
         }
@@ -970,7 +963,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
                 <button
                   onClick={() => {
                     selectedResponses.forEach(id => {
-                      const response = pendingData?.items.find(r => r.id === id)
+                      const response = pendingData?.items.find((r: { id: number }) => r.id === id)
                       if (response) {
                         approveMutation.mutate({ responseId: id, reviewType: response.review_type })
                       }
@@ -992,7 +985,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             </div>
           ) : pendingData && pendingData.items.length > 0 ? (
             <div className="space-y-4">
-              {pendingData.items.map((response) => (
+              {pendingData.items.map((response: { id: number; review_type: string; review_id: number; content: string; reviewer_name?: string; rating?: number }) => (
                 <PendingResponseCard
                   key={response.id}
                   response={response}
@@ -1079,7 +1072,7 @@ export default function StaffReviewResponsesPage(): React.ReactElement {
             </div>
           ) : needingResponseData && needingResponseData.items.length > 0 ? (
             <div className="space-y-4">
-              {needingResponseData.items.map((review) => (
+              {needingResponseData.items.map((review: { review_type: string; review_id: number; content: string; reviewer_name?: string }) => (
                 <ReviewNeedingResponseCard
                   key={`${review.review_type}-${review.review_id}`}
                   review={review}

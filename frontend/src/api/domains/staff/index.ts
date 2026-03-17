@@ -11,3 +11,25 @@ export * from './staff-search-api'
 export * from './staff-message-board-api'
 export * from './walk-in-rooms-api'
 export * from './training-api'
+
+// ==================== Conflict Resolutions ====================
+// Fine-related types/functions: ../../staff-api vs ./staff-fines-api → prefer staff-fines-api (domain-specific)
+export {
+  type Fine,
+  type FineCreateRequest,
+  type FinePaymentRequest,
+  type FineStatus,
+  type FineType,
+  type PartialPaymentRequest,
+  type PartialPaymentResponse,
+  type PaymentHistory,
+  type PaymentMethod,
+  type PaymentPlan,
+  type PaymentPlanFrequency,
+  type PaymentPlanStatus,
+  createFine,
+  createPaymentPlan,
+  makePartialPayment,
+  payFine,
+  waiveFine,
+} from './staff-fines-api'

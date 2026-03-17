@@ -66,6 +66,8 @@ export interface LegalGuideSummary {
   is_featured: boolean
   topic_id: number | null
   topic_name: string | null
+  helpful_count?: number
+  not_helpful_count?: number
 }
 
 export interface LegalGuideListResponse {

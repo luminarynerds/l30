@@ -195,7 +195,7 @@ export function TooltipTrigger({
     <Tooltip
       id={id}
       content={content}
-      title={title}
+      {...(title !== undefined ? { title } : {})}
       position={position}
       persistent={false}
       showOnce={false}

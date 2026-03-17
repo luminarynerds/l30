@@ -31,6 +31,7 @@ import {
   type StaffApplicationQueueItem,
 } from '@/api/domains/content/indie-api'
 import { getAccessToken } from '@/utils/tokenStore'
+import { clean } from '@/lib/utils'
 
 const STATUS_BADGES: Record<string, { label: string; color: string }> = {
   submitted: { label: 'New', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
@@ -156,12 +157,12 @@ function DecisionForm({ authorId, onDone }: { authorId: number; onDone: () => vo
 
   const mut = useMutation({
     mutationFn: (decision: 'approved' | 'deferred' | 'rejected') =>
-      decideApplication(authorId, {
+      decideApplication(authorId, clean({
         checklist,
         decision,
         notes: notes.trim() || undefined,
         rejection_type: decision === 'rejected' ? rejType : undefined,
-      }),
+      })),
     onSuccess: onDone,
   })
 
@@ -270,7 +271,7 @@ function ApplicationCard({
   onToggle: () => void
   onRefresh: () => void
 }) {
-  const badge = STATUS_BADGES[app.application_status] || STATUS_BADGES.submitted
+  const badge = (STATUS_BADGES[app.application_status] ?? STATUS_BADGES.submitted)!
 
   const handleDownload = async () => {
     const token = getAccessToken()

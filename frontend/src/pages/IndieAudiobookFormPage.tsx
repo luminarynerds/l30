@@ -44,7 +44,7 @@ export function IndieAudiobookFormPage() {
   const [step, setStep] = useState<FormStep>('metadata')
   const [formData, setFormData] = useState<AudiobookFormData>(DEFAULT_FORM_DATA)
   const [audioFile, setAudioFile] = useState<File | null>(null)
-  const [coverImage, setCoverImage] = useState<File | null>(null)
+  const [_coverImage, setCoverImage] = useState<File | null>(null)
   const [audiobookId, setAudiobookId] = useState<number | null>(null)
   const [newWarning, setNewWarning] = useState('')
 

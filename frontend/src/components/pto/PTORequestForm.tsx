@@ -50,7 +50,7 @@ export const PTORequestForm: React.FC<PTORequestFormProps> = ({
   const [error, setError] = useState<string>('');
   const [conflicts, setConflicts] = useState<any[]>([]);
   const [documentationFile, setDocumentationFile] = useState<File | null>(null);
-  const [checkingConflicts, setCheckingConflicts] = useState(false);
+  const [_checkingConflicts, setCheckingConflicts] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;

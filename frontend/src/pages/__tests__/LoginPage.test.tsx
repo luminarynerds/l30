@@ -84,7 +84,7 @@ describe('LoginPage', () => {
 
     it('shows session expired banner when sessionExpired is true', () => {
       // Override the mock for this test
-      vi.mocked(vi.importMock('../../contexts/AuthContext')).useAuth = () => ({
+      (vi.mocked(vi.importMock('../../contexts/AuthContext')) as any).useAuth = () => ({
         login: mockLogin,
         isAuthenticated: false,
         sessionExpired: true,

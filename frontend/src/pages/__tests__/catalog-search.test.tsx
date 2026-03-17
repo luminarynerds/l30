@@ -377,7 +377,7 @@ function makeCatalogItem(overrides: Partial<MockCatalogItem> = {}): MockCatalogI
   }
 }
 
-function makeSearchResult(items: MockCatalogItem[], total?: number) {
+function _makeSearchResult(items: MockCatalogItem[], total?: number) {
   return {
     items,
     total: total ?? items.length,

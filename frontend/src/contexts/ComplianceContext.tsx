@@ -5,7 +5,7 @@
 
 import { createContext, useContext, ReactNode, useCallback, useState, useEffect } from 'react';
 import { useComplianceDashboard, useComplianceAlerts } from '../hooks/useComplianceApi';
-import type { ComplianceContextType, ComplianceDashboardOverview, DeadlineAlert } from '@/types/compliance';
+import type { ComplianceContextType } from '@/types/compliance';
 
 const ComplianceContext = createContext<ComplianceContextType | null>(null);
 

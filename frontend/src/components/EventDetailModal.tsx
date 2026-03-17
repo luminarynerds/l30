@@ -147,7 +147,7 @@ const avatarColors = [
 
 // Share button component
 function ShareButtons({ event }: { event: Event }) {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   const eventUrl = `${window.location.origin}/events?event=${event.id}`
   const startDate = new Date(event.start_time)
   const formattedDate = startDate.toLocaleDateString('en-US', {
@@ -161,9 +161,9 @@ function ShareButtons({ event }: { event: Event }) {
       resourceType="event"
       resourceId={event.id}
       title={event.title}
-      description={event.description || undefined}
+      {...(event.description ? { description: event.description } : {})}
       date={formattedDate}
-      imageUrl={event.image_url || undefined}
+      {...(event.image_url ? { imageUrl: event.image_url } : {})}
       customUrl={eventUrl}
       variant="default"
       showCount={true}

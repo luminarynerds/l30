@@ -77,7 +77,7 @@ export default function AdminSiteSettingsPage() {
       const data = await api.get<LibrarySystem[]>(`${API_BASE}/branches/systems`);
       setSystems(data);
       if (data.length > 0) {
-        setSelectedSystemId(data[0].id);
+        setSelectedSystemId(data[0]!.id);
       }
     } catch (error: unknown) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)));

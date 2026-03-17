@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface FocusTimeSchedulerProps {
   onSuccess?: () => void
@@ -160,7 +161,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
       }
     }
 
-    createMutation.mutate({
+    createMutation.mutate(clean({
       start_time: startTime.toISOString(),
       end_time: endTime.toISOString(),
       work_type: formData.work_type,
@@ -170,7 +171,7 @@ export const FocusTimeScheduler: React.FC<FocusTimeSchedulerProps> = ({ onSucces
         : undefined,
       is_recurring: formData.is_recurring,
       recurrence_rule: formData.recurrence_rule || undefined,
-    })
+    }))
   }
 
   const settings = settingsData?.settings

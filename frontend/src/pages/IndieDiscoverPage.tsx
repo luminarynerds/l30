@@ -28,7 +28,7 @@ import {
   getCollectionList,
   getRssFeedUrl,
   type BookCard,
-  type DiscoveryPageData,
+  type _DiscoveryPageData,
   type ContentRating,
 } from '@/api/indie-api'
 

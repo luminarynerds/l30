@@ -26,9 +26,10 @@ import {
   getMetisLibEbook,
   borrowMetisLibEbook,
   placeMetisLibHold,
-  type MetisLibEbook,
+  type _MetisLibEbook,
 } from '@/api/domains/catalog/metislib-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 export default function EbookDetailPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -73,11 +74,11 @@ export default function EbookDetailPage(): React.ReactElement {
     const url = window.location.href
     if (navigator.share) {
       try {
-        await navigator.share({
+        await navigator.share(clean({
           title: ebook?.title,
           text: `Check out "${ebook?.title}" by ${ebook?.author_name}`,
           url,
-        })
+        }))
       } catch {
         // User cancelled
       }
@@ -297,7 +298,7 @@ export default function EbookDetailPage(): React.ReactElement {
               </div>
               <div>
                 <dt className="text-earth-500 dark:text-earth-400">Type</dt>
-                <dd className="font-medium text-lsc-dark dark:text-lsc-cream capitalize">{ebook.entry_type.replace('_', ' ')}</dd>
+                <dd className="font-medium text-lsc-dark dark:text-lsc-cream capitalize">{(ebook.entry_type ?? '').replace('_', ' ')}</dd>
               </div>
             </dl>
           </div>

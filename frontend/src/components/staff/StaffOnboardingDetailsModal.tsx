@@ -138,9 +138,9 @@ export const StaffOnboardingDetailsModal: React.FC<StaffOnboardingDetailsModalPr
   onClose,
 }) => {
   const { t } = useTranslation()
-  const [isLoading, setIsLoading] = useState(false);
+  const [_isLoading, setIsLoading] = useState(false);
 
-  const acknowledgePolicy = async (policyId: number) => {
+  const _acknowledgePolicy = async (policyId: number) => {
     try {
       setIsLoading(true);
       await onboardingApi.acknowledgePolicy(onboarding.id, policyId);

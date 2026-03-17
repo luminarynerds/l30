@@ -5,18 +5,20 @@ import { useDashboardLayout } from '../../hooks/useDashboardLayout';
 import { SettingsSection } from './SettingsSection';
 import { SaveBar } from './SaveBar';
 
+const WIDGET_DEFAULTS = { position: { x: 0, y: 0 }, size: { width: 1, height: 1 }, settings: {} } as const;
+
 const LAYOUT_PRESETS = {
   focused: [
-    { id: 'my-tasks', type: 'My Tasks' },
-    { id: 'notifications', type: 'Notifications' },
-    { id: 'quick-actions', type: 'Quick Actions' },
+    { id: 'my-tasks', type: 'My Tasks', ...WIDGET_DEFAULTS },
+    { id: 'notifications', type: 'Notifications', ...WIDGET_DEFAULTS },
+    { id: 'quick-actions', type: 'Quick Actions', ...WIDGET_DEFAULTS },
   ],
   analytics: [
-    { id: 'kpis', type: 'KPI Snapshot' },
-    { id: 'reports', type: 'Reports' },
-    { id: 'activity-feed', type: 'Activity Feed' },
+    { id: 'kpis', type: 'KPI Snapshot', ...WIDGET_DEFAULTS },
+    { id: 'reports', type: 'Reports', ...WIDGET_DEFAULTS },
+    { id: 'activity-feed', type: 'Activity Feed', ...WIDGET_DEFAULTS },
   ],
-} as const;
+};
 
 export function DashboardLayoutSettings() {
   const { layout, updateLayout } = useDashboardLayout();
@@ -48,7 +50,7 @@ export function DashboardLayoutSettings() {
   const handleReorderWidget = (fromIndex: number, toIndex: number) => {
     const newLayout = [...draft];
     const [item] = newLayout.splice(fromIndex, 1);
-    newLayout.splice(toIndex, 0, item);
+    if (item) newLayout.splice(toIndex, 0, item);
     setDraft(newLayout);
   };
 

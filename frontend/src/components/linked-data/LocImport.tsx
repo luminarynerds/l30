@@ -27,6 +27,7 @@ import {
   type LocImportResult,
 } from '@/api/linked-data-api'
 import { useTranslation } from '@/i18n/I18nContext'
+import { clean } from '@/lib/utils'
 
 interface LocImportProps {
   /** Authentication token */
@@ -105,12 +106,12 @@ export default function LocImport({
     try {
       const importResult = await importFromLoc(
         result.uri,
-        {
+        clean({
           createWork: importOptions.createWork,
           createInstance: importOptions.createInstance,
           linkAuthorities: importOptions.linkAuthorities,
           catalogItemId,
-        },
+        }),
         token
       )
 

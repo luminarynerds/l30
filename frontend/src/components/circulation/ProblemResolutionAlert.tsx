@@ -22,12 +22,12 @@ import {
   Lock,
   Gift,
   CreditCard,
-  ArrowsH,
-  ID,
+  ArrowLeftRight,
+  BadgeCheck,
   ShieldCheck,
   BookmarkIcon,
   PhoneIcon,
-  UserTieIcon,
+  UserIcon,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -93,16 +93,16 @@ const iconMap: { [key: string]: React.ReactNode } = {
   check: <Check size={16} />,
   'lock-open': <Lock size={16} className="transform rotate-180" />,
   'exclamation-triangle': <AlertTriangle size={16} />,
-  refresh: <ArrowsH size={16} />,
+  refresh: <ArrowLeftRight size={16} />,
   'credit-card': <CreditCard size={16} />,
   gift: <Gift size={16} />,
-  'id-card': <ID size={16} />,
+  'id-card': <BadgeCheck size={16} />,
   'shield-check': <ShieldCheck size={16} />,
   bookmark: <BookmarkIcon size={16} />,
   phone: <PhoneIcon size={16} />,
-  'user-tie': <UserTieIcon size={16} />,
+  'user-tie': <UserIcon size={16} />,
   'plus': <span className="text-lg font-bold">+</span>,
-  'arrows-h': <ArrowsH size={16} />,
+  'arrows-h': <ArrowLeftRight size={16} />,
   'check-circle': <Check size={16} />,
 }
 
@@ -160,7 +160,7 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
     }
 
     // Map action types to API endpoints
-    const apiMap: { [key: string]: string } = {
+    const apiMap: Record<string, string | null> = {
       waive: `/staff/resolution/waive-fines/${patronId}`,
       pay: `/staff/resolution/record-payment/${patronId}`,
       renew_card: `/staff/resolution/renew-card/${patronId}`,

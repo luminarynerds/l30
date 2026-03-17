@@ -43,7 +43,7 @@ const guideRelationships: Record<string, RelatedGuide[]> = {
 }
 
 export default function RelatedGuides({ currentGuideId }: RelatedGuidesProps): React.ReactElement | null {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   const related = guideRelationships[currentGuideId]
 
   if (!related || related.length === 0) {

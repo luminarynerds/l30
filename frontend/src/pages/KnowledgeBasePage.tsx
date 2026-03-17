@@ -22,7 +22,7 @@ import {
   getReadAlikes,
   getFAQs,
   type KnowledgeBaseEntry,
-  type ReadAlike,
+  type _ReadAlike,
 } from '@/api/knowledge-base-api'
 import { useTranslation } from '@/i18n'
 
@@ -107,7 +107,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
     return colors[type] || colors.guide
   }
 
-  const isLoading = loadingEntries || loadingFaqs || loadingReadAlikes
+  const _isLoading = loadingEntries || loadingFaqs || loadingReadAlikes
 
   return (
     <div className="min-h-screen bg-earth-50 dark:bg-earth-900">
@@ -194,7 +194,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {entriesData?.items.map((entry) => (
+                {entriesData?.items.map((entry: { id: number; title: string; content_type?: string; category?: string; summary?: string; tags?: string[]; view_count?: number }) => (
                   <div
                     key={entry.id}
                     onClick={() => setSelectedEntry(entry)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => setSelectedEntry(entry))(); } }}
@@ -276,7 +276,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
             ) : (
               <div className="space-y-3">
-                {faqsData?.items.map((faq) => (
+                {faqsData?.items.map((faq: { id: number; question: string; answer: string; category?: string }) => (
                   <details
                     key={faq.id}
                     className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 group"
@@ -345,7 +345,7 @@ export default function KnowledgeBasePage(): React.ReactElement {
               </div>
             ) : readAlikesData?.items && readAlikesData.items.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {readAlikesData.items.map((rec, index) => (
+                {readAlikesData.items.map((rec: { title: string; author?: string; reason?: string }, index: number) => (
                   <div
                     key={index}
                     className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-5"
@@ -404,10 +404,10 @@ export default function KnowledgeBasePage(): React.ReactElement {
                     {entryDetail?.content || selectedEntry.content}
                   </p>
                 </div>
-                {selectedEntry.tags && selectedEntry.tags.length > 0 && (
+                {selectedEntry.tags && (Array.isArray(selectedEntry.tags) ? selectedEntry.tags : [selectedEntry.tags]).length > 0 && (
                   <div className="mt-6 flex items-center gap-2 flex-wrap">
                     <Tag aria-hidden="true" className="w-4 h-4 text-earth-500 dark:text-earth-300" />
-                    {selectedEntry.tags.map((tag) => (
+                    {(Array.isArray(selectedEntry.tags) ? selectedEntry.tags : [selectedEntry.tags]).map((tag: string) => (
                       <span key={tag} className="px-2 py-0.5 bg-earth-100 dark:bg-earth-700 rounded text-sm text-earth-600 dark:text-earth-300">
                         {tag}
                       </span>

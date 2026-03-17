@@ -133,6 +133,7 @@ export interface CannabisStrainSummary {
   avg_rating: number | null
   review_count: number
   image_url: string | null
+  is_verified?: boolean
 }
 
 export interface CannabisStrain extends CannabisStrainSummary {

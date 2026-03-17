@@ -31,6 +31,7 @@ interface InsuranceClaim {
   claim_number?: string | null
   insurance_company: string
   agent_name: string
+  agent_email?: string | null
   initial_damage_estimate: number
   final_damage_amount?: number | null
   claimed_amount?: number | null
@@ -71,7 +72,7 @@ export default function EmergencyOperationsInsurancePage(): React.ReactElement {
       return
     }
 
-    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }

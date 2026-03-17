@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  GitBranch, Users, Plus, X, Check, ChevronRight, Loader,
-  Edit3, Trash2, Heart, User, Clock, Link2, AlertCircle,
-  ChevronDown, ChevronUp, ArrowUpDown
+  GitBranch, _Users, Plus, X, Check, ChevronRight, Loader,
+  Edit3, Trash2, _Heart, User, Clock, Link2, AlertCircle,
+  ChevronDown, ChevronUp, _ArrowUpDown
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -321,6 +321,7 @@ function TreeVisualization({
   selectedNodeId: number | null
   onSelectNode: (id: number) => void
 }) {
+  const { t } = useTranslation()
   // Group persons by generation using parent-child relationships
   const generations = computeGenerations(nodes, relationships)
 
@@ -757,6 +758,7 @@ function EditPersonModal({ projectId, person, onClose, onSaved }: {
   onClose: () => void
   onSaved: () => void
 }) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     given_names: person.given_names,
     surname: person.surname || '',
@@ -877,6 +879,7 @@ function AddRelationshipModal({ projectId, anchorPersonId, persons, onClose, onC
   onClose: () => void
   onCreated: () => void
 }) {
+  const { t } = useTranslation()
   const anchor = persons.find(p => p.id === anchorPersonId)
   const [targetPersonId, setTargetPersonId] = useState('')
   const [relationshipType, setRelationshipType] = useState<RelationshipType>('parent')
@@ -992,6 +995,7 @@ function AddTimelineEventModal({ projectId, personId, onClose, onCreated }: {
   onClose: () => void
   onCreated: () => void
 }) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     event_type: 'birth',
     title: '',

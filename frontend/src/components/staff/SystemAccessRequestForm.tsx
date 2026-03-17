@@ -54,7 +54,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
 }) => {
   const { t } = useTranslation()
   const [showRequestForm, setShowRequestForm] = useState(false);
-  const [selectedSystem, setSelectedSystem] = useState<number | null>(null);
+  const [_selectedSystem, setSelectedSystem] = useState<number | null>(null);
 
   // Fetch available systems
   const { data: systems = [] } = useQuery({
@@ -130,7 +130,7 @@ export const SystemAccessRequestForm: React.FC<SystemAccessRequestFormProps> = (
           <div className="p-4 border rounded-lg bg-earth-50 dark:bg-earth-900 space-y-3">
             <h3 className="font-semibold">{t('components.staff.systemAccessRequestForm.selectSystemToRequestAccess')}</h3>
             <div className="space-y-2">
-              {systems.map((system) => {
+              {systems.map((system: { id: number; name: string; description?: string }) => {
                 const prov = getProvisioning(system.id);
                 const isRequested = !!prov;
 

@@ -55,13 +55,14 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type Tab = 'dashboard' | 'applications' | 'enrollments' | 'volunteers' | 'deliveries' | 'routes' | 'preferences' | 'reports';
 
 export default function HomeDeliveryManagementPage() {
   const { t } = useTranslation()
   const { user } = useAuth();
-  const navigate = useNavigate();
+  const _navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
   const [loading, setLoading] = useState(true);
 
@@ -145,11 +146,11 @@ export default function HomeDeliveryManagementPage() {
     if (!selectedApplication) return;
 
     try {
-      await reviewApplication(selectedApplication.id, {
+      await reviewApplication(selectedApplication.id, clean({
         status,
         ...(reviewNotes ? { review_notes: reviewNotes } : {}),
         denial_reason: status === 'denied' ? denialReason : undefined,
-      });
+      }));
 
       toast.success(`Application ${status}`);
 
@@ -172,13 +173,13 @@ export default function HomeDeliveryManagementPage() {
 
   const handleApproveVolunteer = async (volunteer: DeliveryVolunteer) => {
     try {
-      await updateVolunteerStatus(volunteer.id, {
+      await updateVolunteerStatus(volunteer.id, clean({
         status: 'active',
         background_check_completed: true,
         background_check_date: new Date().toISOString().split('T')[0],
         training_completed: true,
         training_date: new Date().toISOString().split('T')[0],
-      });
+      }));
       toast.success('Volunteer approved');
       loadData();
     } catch (error: unknown) {

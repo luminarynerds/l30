@@ -46,7 +46,7 @@ interface ClosureManagementPanelProps {
 export const ClosureManagementPanel: React.FC<ClosureManagementPanelProps> = ({
   closure,
   onClose,
-  onUpdate,
+  _onUpdate,
 }) => {
   const { t } = useTranslation()
   const [activeTab, setActiveTab] = useState<

@@ -484,7 +484,7 @@ function ChatInterface({ agent, token }: { agent: LibraryAgent; token: string | 
 
   const handleFeedback = async (msgIndex: number, helpful: boolean) => {
     const msg = messages[msgIndex]
-    if (!msg.conversationId || msg.feedbackGiven) return
+    if (!msg || !msg.conversationId || msg.feedbackGiven) return
     try {
       await submitAgentFeedback(msg.conversationId, helpful)
       setMessages(prev => prev.map((m, i) =>

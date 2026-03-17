@@ -67,7 +67,7 @@ export function formatLongDate(date: Date | string | number, language: Language)
  * Format a time (e.g., "2:30 PM" or "14:30")
  */
 export function formatTime(date: Date | string | number, language: Language, use24Hour?: boolean): string {
-  const locale = getLocale(language)
+  const _locale = getLocale(language)
 
   // Default to locale preference if not specified
   const hour12 = use24Hour === undefined ? undefined : !use24Hour
@@ -192,7 +192,7 @@ export function formatFileSize(bytes: number, language: Language): string {
  * Parse a localized date string to Date object
  * Note: This is best-effort and may not work for all formats
  */
-export function parseLocalizedDate(dateString: string, language: Language): Date | null {
+export function parseLocalizedDate(dateString: string, _language: Language): Date | null {
   try {
     // Try native parsing first
     const date = new Date(dateString)
@@ -218,7 +218,7 @@ export function getFirstDayOfWeek(language: Language): number {
 /**
  * Format a duration in milliseconds to human readable format
  */
-export function formatDuration(ms: number, language: Language): string {
+export function formatDuration(ms: number, _language: Language): string {
   const seconds = Math.floor(ms / 1000)
   const minutes = Math.floor(seconds / 60)
   const hours = Math.floor(minutes / 60)

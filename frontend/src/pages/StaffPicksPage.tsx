@@ -354,7 +354,7 @@ export default function StaffPicksPage(): React.ReactElement {
     })
   }
 
-  const formatDateTime = (dateStr: string | null) => {
+  const _formatDateTime = (dateStr: string | null) => {
     if (!dateStr) return "Never"
     return new Date(dateStr).toLocaleString("en-US", {
       month: "short",

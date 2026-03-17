@@ -96,7 +96,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
   const [stats, setStats] = useState<LEStats | null>(null)
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  const [searchQuery, setSearchQuery] = useState("")
+  const [_searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("")
   // ========== DETAIL PANEL STATE ==========
   const [selectedRequest, setSelectedRequest] = useState<LawEnforcementRequestDetail | null>(null)
@@ -108,7 +108,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
   // ========== MODALS STATE ==========
   const [showCreateModal, setShowCreateModal] = useState(false)
-  const [showEditModal, setShowEditModal] = useState(false)
+  const [_showEditModal, setShowEditModal] = useState(false)
   const [showWorkflowModal, setShowWorkflowModal] = useState(false)
 
   // ========== FORMS STATE ==========
@@ -123,7 +123,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     description: "",
   })
 
-  const [editRequest, setEditRequest] = useState<Partial<LawEnforcementRequest> | null>(null)
+  const [_editRequest, setEditRequest] = useState<Partial<LawEnforcementRequest> | null>(null)
 
   // ========== WORKFLOW ACTION STATE ==========
   const [workflowAction, setWorkflowAction] = useState<{
@@ -300,7 +300,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     await fetchAuditLog(request.id)
   }
 
-  const handleEditRequest = async (updates: Partial<LawEnforcementRequest>) => {
+  const _handleEditRequest = async (updates: Partial<LawEnforcementRequest>) => {
     if (!token || !selectedRequest) return
     try {
       const response = await fetch(`${API_BASE}/law-enforcement/requests/${selectedRequest.id}`, {
@@ -1147,7 +1147,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
                       {/* Timeline */}
                       <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-lsc-border dark:bg-earth-700" />
                       <div className="space-y-6 pl-12">
-                        {auditLog.map((entry, idx) => (
+                        {auditLog.map((entry, _idx) => (
                           <div key={entry.id} className="relative">
                             <div className="absolute -left-8 top-2 w-4 h-4 bg-lsc-orange rounded-full border-4 border-lsc-white dark:border-earth-800" />
                             <div className="bg-lsc-cream dark:bg-earth-700/30 rounded-lg p-3">

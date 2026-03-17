@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Dna, Plus, Loader, X, Check, Users, AlertCircle, Info,
-  ChevronDown, ChevronUp, ExternalLink, Search, RefreshCw,
+  Dna, Plus, Loader, _X, Check, Users, AlertCircle, Info,
+  _ChevronDown, ChevronUp, ExternalLink, Search, RefreshCw,
   TrendingUp, Database
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -12,7 +12,7 @@ import {
   type DNAProfile,
   type DNAMatch,
   type PersonSummary,
-  type ExternalReference,
+  type _ExternalReference,
 } from '@/api/genealogy-research-api'
 import { useTranslation } from '@/i18n'
 
@@ -539,6 +539,7 @@ function AddDNAProfileModal({ projectId, persons, onClose, onCreated }: {
   onClose: () => void
   onCreated: () => void
 }) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     person_id: '',
     test_type: 'autosomal',
@@ -668,6 +669,7 @@ function AddDNAMatchModal({ profileId, projectId, profiles, onClose, onCreated }
   onClose: () => void
   onCreated: () => void
 }) {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState({
     profile2_id: '',
     shared_centimorgans: '',

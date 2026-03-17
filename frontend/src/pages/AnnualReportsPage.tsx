@@ -77,7 +77,7 @@ export default function AnnualReportsPage(): React.ReactElement {
 
     setRefreshing(true)
     try {
-      const newReport = await generateAnnualReport(token, {
+      const _newReport = await generateAnnualReport(token, {
         fiscal_year: fiscalYear,
         state_code: stateCode,
         library_name: libraryName,

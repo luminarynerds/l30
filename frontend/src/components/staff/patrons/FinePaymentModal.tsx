@@ -5,6 +5,7 @@ import { makePartialPayment, type PaymentMethod } from '@/api/staff-api'
 import { getAccessToken } from '@/utils/tokenStore'
 import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface FinePaymentModalProps {
   isOpen: boolean
@@ -67,11 +68,11 @@ export function FinePaymentModal({
           return
         }
 
-        await makePartialPayment(token, fineId, {
+        await makePartialPayment(token, fineId, clean({
           amount,
           payment_method: paymentMethod,
           notes: notes || undefined,
-        })
+        }))
 
         toast.success(`Payment of $${amount.toFixed(2)} recorded successfully`)
         onPaymentSuccess?.()

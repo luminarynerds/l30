@@ -20,7 +20,7 @@ export const ListingDetailsModal: React.FC<Props> = ({
   listing,
   onClose,
   onClaim,
-  onRefresh,
+  _onRefresh,
 }) => {
   const { t } = useTranslation()
   const [loading, setLoading] = useState(false)
@@ -44,7 +44,7 @@ export const ListingDetailsModal: React.FC<Props> = ({
   }
 
   const formatTime = (timeStr: string) => {
-    const [hours, minutes] = timeStr.split(':')
+    const [hours = '0', minutes = '00'] = timeStr.split(':')
     const hour = parseInt(hours)
     const ampm = hour >= 12 ? 'PM' : 'AM'
     const displayHour = hour % 12 || 12

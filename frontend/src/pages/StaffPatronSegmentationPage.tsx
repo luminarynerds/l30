@@ -44,6 +44,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type ViewMode = "tags" | "groups"
 type ModalType = "tag" | "group" | "message" | "stats" | null
@@ -165,19 +166,19 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
     setIsSaving(true)
     try {
       if (isEditing) {
-        await updateTag(token, tagForm.id, {
+        await updateTag(token, tagForm.id, clean({
           name: tagForm.name.trim(),
           color: tagForm.color,
           description: tagForm.description.trim() || undefined,
           is_active: tagForm.is_active,
-        })
+        }))
         toast.success("Tag updated successfully")
       } else {
-        await createTag(token, {
+        await createTag(token, clean({
           name: tagForm.name.trim(),
           color: tagForm.color,
           description: tagForm.description.trim() || undefined,
-        })
+        }))
         toast.success("Tag created successfully")
       }
       setModalType(null)
@@ -215,21 +216,21 @@ export default function StaffPatronSegmentationPage(): React.ReactElement {
     setIsSaving(true)
     try {
       if (isEditing) {
-        await updateGroup(token, groupForm.id, {
+        await updateGroup(token, groupForm.id, clean({
           name: groupForm.name.trim(),
           description: groupForm.description.trim() || undefined,
           allow_self_join: groupForm.allow_self_join,
           ...(groupForm.max_members ? { max_members: groupForm.max_members } : {}),
           is_active: groupForm.is_active,
-        })
+        }))
         toast.success("Group updated successfully")
       } else {
-        await createGroup(token, {
+        await createGroup(token, clean({
           name: groupForm.name.trim(),
           description: groupForm.description.trim() || undefined,
           allow_self_join: groupForm.allow_self_join,
           ...(groupForm.max_members ? { max_members: groupForm.max_members } : {}),
-        })
+        }))
         toast.success("Group created successfully")
       }
       setModalType(null)

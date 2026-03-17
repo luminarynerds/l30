@@ -3,15 +3,27 @@ import { fetchApi } from '@/lib/api-client'
 export interface KnowledgeBaseEntry {
   id: number
   category: string
+  entry_type?: string
   title: string
+  summary?: string | null
   content: string
-  tags: string | null
+  tags: string | string[] | null
   is_featured: boolean
   view_count: number
   helpful_count: number
   added_by_name: string | null
   created_at: string
   updated_at: string
+}
+
+export interface KnowledgeBasePaginatedResponse {
+  items: KnowledgeBaseEntry[]
+  total: number
+}
+
+export interface ReadAlikePaginatedResponse {
+  items: ReadAlike[]
+  total: number
 }
 
 export interface ReadAlike {
@@ -28,16 +40,28 @@ export interface ReadAlike {
 export async function getKnowledgeBaseEntries(params?: {
   category?: string
   search?: string
+  q?: string
+  entry_type?: string
   featured_only?: boolean
   limit?: number
-}): Promise<KnowledgeBaseEntry[]> {
+  page?: number
+  per_page?: number
+}): Promise<KnowledgeBasePaginatedResponse> {
   const searchParams = new URLSearchParams()
   if (params?.category) searchParams.append('category', params.category)
   if (params?.search) searchParams.append('search', params.search)
+  if (params?.q) searchParams.append('q', params.q)
+  if (params?.entry_type) searchParams.append('entry_type', params.entry_type)
   if (params?.featured_only) searchParams.append('featured_only', 'true')
   if (params?.limit) searchParams.append('limit', String(params.limit))
+  if (params?.page) searchParams.append('page', String(params.page))
+  if (params?.per_page) searchParams.append('per_page', String(params.per_page))
   const qs = searchParams.toString()
-  return fetchApi(`/knowledge${qs ? `?${qs}` : ''}`)
+  const result = await fetchApi<KnowledgeBaseEntry[] | KnowledgeBasePaginatedResponse>(`/knowledge${qs ? `?${qs}` : ''}`)
+  if (Array.isArray(result)) {
+    return { items: result, total: result.length }
+  }
+  return result
 }
 
 export async function getKnowledgeBaseEntry(id: number): Promise<KnowledgeBaseEntry> {
@@ -51,12 +75,16 @@ export async function markEntryHelpful(id: number): Promise<void> {
 export async function getReadAlikes(params?: {
   title?: string
   author?: string
-}): Promise<ReadAlike[]> {
+}): Promise<ReadAlikePaginatedResponse> {
   const searchParams = new URLSearchParams()
   if (params?.title) searchParams.append('search', params.title)
   if (params?.author) searchParams.append('search', params.author)
   const qs = searchParams.toString()
-  return fetchApi(`/knowledge/read-alikes${qs ? `?${qs}` : ''}`)
+  const result = await fetchApi<ReadAlike[] | ReadAlikePaginatedResponse>(`/knowledge/read-alikes${qs ? `?${qs}` : ''}`)
+  if (Array.isArray(result)) {
+    return { items: result, total: result.length }
+  }
+  return result
 }
 
 export async function getFAQs(params?: {

@@ -150,7 +150,7 @@ export default function AdminCourseBulkImportPage() {
 
         // Create modules and lessons
         for (let i = 0; i < course.modules.length; i++) {
-          const moduleData = course.modules[i];
+          const moduleData = course.modules[i]!;
 
           const moduleResponse = await api.post(`/learning/courses/${courseId}/modules`, {
             title: moduleData.title,
@@ -162,7 +162,7 @@ export default function AdminCourseBulkImportPage() {
 
           // Create lessons
           for (let j = 0; j < moduleData.lessons.length; j++) {
-            const lessonData = moduleData.lessons[j];
+            const lessonData = moduleData.lessons[j]!;
 
             await api.post(`/learning/modules/${moduleId}/lessons`, {
               title: lessonData.title,

@@ -19,13 +19,12 @@ interface Props {
 }
 
 const formatDate = (dateStr: string) => {
-  const { t } = useTranslation()
   const date = new Date(dateStr)
   return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
 const formatTime = (timeStr: string) => {
-  const [hours, minutes] = timeStr.split(':')
+  const [hours = '0', minutes = '00'] = timeStr.split(':')
   const hour = parseInt(hours)
   const ampm = hour >= 12 ? 'PM' : 'AM'
   const displayHour = hour % 12 || 12
@@ -66,7 +65,7 @@ const getStatusClass = (status: string) => {
   }
 }
 
-const ListingSummary: React.FC<{ listing?: Listing; label: string }> = ({ listing, label }) => {
+const ListingSummary: React.FC<{ listing?: Listing | undefined; label: string }> = ({ listing, label }) => {
   if (!listing) return <div className="match-listing-summary">No listing data</div>
 
   return (
@@ -95,6 +94,7 @@ export const MatchesPanel: React.FC<Props> = ({
   onRunMatching,
   onRefresh,
 }) => {
+  const { t } = useTranslation()
   const [runningMatch, setRunningMatch] = React.useState(false)
   const [actionInProgress, setActionInProgress] = React.useState<number | null>(null)
 

@@ -23,6 +23,7 @@ import {
   type LeaderboardEntry,
 } from '@/api/reading-minutes-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type ViewTab = 'status' | 'log' | 'leaderboard'
 
@@ -61,7 +62,7 @@ export default function ReadingMinutesPage(): React.ReactElement {
   const logMutation = useMutation({
     mutationFn: () => {
       if (!token) throw new Error('Not authenticated')
-      return logReadingTime(token, { minutes, note: note.trim() || undefined })
+      return logReadingTime(token, clean({ minutes, note: note.trim() || undefined }))
     },
     onSuccess: (data) => {
       toast.success(data.message)
@@ -232,6 +233,7 @@ function StatusView({
   onRefresh: () => void
   onLogReading: () => void
 }): React.ReactElement {
+  const { t } = useTranslation()
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
@@ -385,6 +387,7 @@ function LogReadingView({
   isSubmitting: boolean
   onSubmit: () => void
 }): React.ReactElement {
+  const { t } = useTranslation()
   const canLog = status && !status.is_clear && status.minutes_remaining > 0
 
   // Quick select options
@@ -526,6 +529,7 @@ function LeaderboardView({
   error: Error | null
   currentUserId?: number
 }): React.ReactElement {
+  const { t } = useTranslation()
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-12">

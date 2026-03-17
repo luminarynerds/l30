@@ -6,7 +6,7 @@ import api from '@/lib/api-client';
 import toast from 'react-hot-toast';
 import { API_BASE } from '@/api/types';
 import {
-  Settings, Save, RefreshCw, AlertTriangle, Check, ChevronDown, ChevronUp,
+  Settings, Save, RefreshCw, AlertTriangle, _Check, ChevronDown, ChevronUp,
   Users, BookOpen, Clock, Shield, Loader2, Info
 } from 'lucide-react';
 import { StaffLayout } from '../components/staff/StaffLayout'

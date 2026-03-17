@@ -5,18 +5,18 @@ import { useAuth } from "../contexts/AuthContext"
 import { EntityStatus, WorkflowStatus } from "@/constants/statuses"
 import { StaffLayout } from '../components/staff/StaffLayout'
 import {
-  Cpu, Loader2, Search, Plus, Clock, Calendar, Users,
-  AlertTriangle, Wrench, Package, BarChart3, FileCheck,
+  Cpu, Loader2, _Search, Plus, Clock, Calendar, Users,
+  AlertTriangle, _Wrench, Package, BarChart3, FileCheck,
   Play, CheckCircle, XCircle, Pause, Truck, DollarSign,
   ChevronRight, RefreshCw
 } from "lucide-react"
 import toast from "react-hot-toast"
 import {
-  getResources, getQueueStatus, getStatusColor, formatResourceType, formatStatus,
+  _getResources, getQueueStatus, getStatusColor, formatResourceType, formatStatus,
   getStaffCertifications, getExpiringCertifications, getCertificationTypes,
   suspendCertification, reinstateCertification, getCertificationStatusColor,
-  type ResourceSummary, type QueueItem, type Job, type CertificationStatus,
-  type StaffCertificationListItem, type CertificationType
+  type ResourceSummary, type _QueueItem, type Job, type CertificationStatus,
+  type StaffCertificationListItem, type _CertificationType
 } from "../api/makerspace-api"
 import { fetchApi } from "@/lib/api-client"
 import { useTranslation } from '@/i18n'
@@ -45,7 +45,7 @@ export default function StaffMakerspacePage(): React.ReactElement {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabId>("queue")
-  const [selectedJob, setSelectedJob] = useState<QueueJob | null>(null)
+  const [_selectedJob, setSelectedJob] = useState<QueueJob | null>(null)
   const [certStatusFilter, setCertStatusFilter] = useState<CertificationStatus | "">("")
   const [suspendModalCert, setSuspendModalCert] = useState<StaffCertificationListItem | null>(null)
   const [suspendReason, setSuspendReason] = useState("")

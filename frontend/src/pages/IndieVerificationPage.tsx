@@ -32,6 +32,7 @@ import {
   type EvidenceStatus,
 } from '@/api/verification-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 const LEVEL_NAMES = [
   'Unverified',
@@ -85,7 +86,7 @@ export default function IndieVerificationPage(): React.ReactElement {
   })
 
   const submitMutation = useMutation({
-    mutationFn: () => submitEvidence({ evidence_type: evidenceType, url, notes: notes || undefined }),
+    mutationFn: () => submitEvidence(clean({ evidence_type: evidenceType, url, notes: notes || undefined })),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['indie'] })
       setUrl('')

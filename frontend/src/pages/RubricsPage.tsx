@@ -5,6 +5,7 @@ import { Scale, Search, Star, Loader2 } from 'lucide-react'
 import { RubricCard } from '../components/rubrics/RubricCard';
 import { rubricsApi } from '../components/rubrics/api';
 import type { Rubric } from '../components/rubrics/types';
+import { clean } from '@/lib/utils';
 
 /**
  * Public page listing all available rubrics for assessment.
@@ -29,11 +30,11 @@ export default function RubricsPage() {
   const loadRubrics = async () => {
     try {
       setLoading(true);
-      const data = await rubricsApi.list({
+      const data = await rubricsApi.list(clean({
         ...(selectedCategory ? { category: selectedCategory } : {}),
         is_featured: showFeaturedOnly ? true : undefined,
         ...(search ? { search: search } : {}),
-      });
+      }));
       setRubrics(data);
     } catch (_err) {
       setError(_err instanceof Error ? _err.message : 'Failed to load rubrics');

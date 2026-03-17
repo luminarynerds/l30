@@ -58,7 +58,7 @@ export default function ProblemResolutionModal({
   onClose,
   onActionExecuted,
   onRetryCheckout,
-  isLoading = false,
+  _isLoading = false,
 }: ProblemResolutionModalProps): React.ReactElement {
   const { t } = useTranslation()
   const [selectedAction, setSelectedAction] = useState<ResolutionAction | null>(null)
@@ -351,7 +351,7 @@ export default function ProblemResolutionModal({
                 onClick={handleExecuteAction}
                 disabled={
                   actionInProgress ||
-                  (selectedAction.required_input && !inputValue)
+                  (!!selectedAction.required_input && !inputValue)
                 }
                 className="w-full bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-earth-400 text-white py-2 px-4 rounded-lg font-medium transition-colors"
               >

@@ -19,6 +19,7 @@ import {
   type SharingConfig,
 } from '@/api/share-service'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface ShareButtonProps {
   /**
@@ -209,13 +210,13 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       setShareInProgress(platform)
       setIsLoading(true)
 
-      const resource = buildShareableResource(resourceType, resourceId, title, {
+      const resource = buildShareableResource(resourceType, resourceId, title, clean({
         description,
         author,
         date,
         imageUrl,
         customUrl,
-      })
+      }))
 
       const success = await shareResource(platform, resource)
 

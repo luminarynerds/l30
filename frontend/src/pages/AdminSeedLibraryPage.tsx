@@ -62,6 +62,7 @@ import {
   type CannabisEvent,
 } from '../api/cannabis-api'
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 type TabType = 'dashboard' | 'strains' | 'moderation' | 'education' | 'events'
 
@@ -299,7 +300,7 @@ export default function AdminSeedLibraryPage(): React.ReactElement {
           isLoading={moderationLoading}
           onApprove={(id) => moderateMutation.mutate({ reviewId: id, action: 'approved' })}
           onReject={(id, reason) =>
-            moderateMutation.mutate({ reviewId: id, action: 'rejected', reason })
+            moderateMutation.mutate(clean({ reviewId: id, action: 'rejected', reason }))
           }
         />
       )}
@@ -773,6 +774,7 @@ function ModerationTab({
   onApprove,
   onReject,
 }: ModerationTabProps): React.ReactElement {
+  const { t } = useTranslation()
   const [rejectReason, setRejectReason] = useState('')
   const [rejectingId, setRejectingId] = useState<number | null>(null)
 
@@ -1085,6 +1087,7 @@ function StrainFormModal({
   onSave,
   onClose,
 }: StrainFormModalProps): React.ReactElement {
+  const { t } = useTranslation()
   const [formData, setFormData] = useState<CannabisStrainCreate>({
     name: strain?.name ?? '',
     strain_type: strain?.strain_type ?? 'hybrid',

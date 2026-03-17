@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState} from 'react'
 import {
   GitBranch, FileText, Clock, Users, Search, Plus, ChevronRight,
-  Lightbulb, Link2, Dna, FolderOpen, Settings, Eye, Edit3,
-  Trash2, Check, X, AlertTriangle, Star, MessageSquare, Loader,
-  Globe, BookOpen, ArrowRight, UserPlus, Shield, Filter, RefreshCw,
-  Pin, CheckCircle, Circle
+  Lightbulb, Link2, Dna, _FolderOpen, Settings, Eye, Edit3,
+  _Trash2, Check, X, AlertTriangle, Star, MessageSquare, Loader,
+  Globe, _BookOpen, ArrowRight, UserPlus, Shield, Filter, RefreshCw,
+  _Pin, CheckCircle, Circle
 } from 'lucide-react'
 import {
   researchProjectsApi,
@@ -16,6 +16,7 @@ import {
   type SearchResult,
 } from '@/api/genealogy-research-api'
 
+import toast from 'react-hot-toast'
 import { useGenealogyProjects } from '@/pages/genealogy-research/hooks/useGenealogyProjects'
 import { GENEALOGY_TABS, type TabId } from '@/pages/genealogy-research/utils/genealogyTabs'
 import { useTranslation } from '@/i18n'
@@ -392,7 +393,7 @@ function StatCard({ icon, label, value, color }: {
 function FamilyTreeTab({ projectId }: { projectId: number }) {
   const { t } = useTranslation();
   const [persons, setPersons] = useState<any[]>([])
-  const [relationships, setRelationships] = useState<any[]>([])
+  const [_relationships, setRelationships] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [showAddPerson, setShowAddPerson] = useState(false)
 
@@ -403,7 +404,7 @@ function FamilyTreeTab({ projectId }: { projectId: number }) {
   async function loadTree() {
     try {
       setLoading(true)
-      const { personsApi, familyTreeApi } = await import('@/api/genealogy-research-api')
+      const { _personsApi, familyTreeApi } = await import('@/api/genealogy-research-api')
       const data = await familyTreeApi.get(projectId)
       setPersons(data.nodes || [])
       setRelationships(data.relationships || [])
@@ -1627,7 +1628,7 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
 // Settings Tab
 // ============================================================================
 
-function ProjectSettingsTab({ project, onUpdate }: {
+function ProjectSettingsTab({ project, onUpdate: _onUpdate }: {
   project: ResearchProject
   onUpdate: (project: ResearchProject) => void
 }) {

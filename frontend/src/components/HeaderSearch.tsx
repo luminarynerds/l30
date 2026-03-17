@@ -390,7 +390,7 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
       const transcript = Array.from(event.results)
-        .map((result) => result[0].transcript)
+        .map((result) => result[0]?.transcript ?? '')
         .join('')
       setQuery(transcript)
     }

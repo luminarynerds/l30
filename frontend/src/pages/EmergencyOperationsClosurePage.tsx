@@ -23,6 +23,7 @@ import {
 import toast from "react-hot-toast"
 import { emergencyOperationsAPI } from "../api/emergency-operations-api"
 import { useTranslation } from '@/i18n'
+import { clean } from '@/lib/utils'
 
 interface ClosureData {
   id: number
@@ -36,6 +37,7 @@ interface ClosureData {
   patrons_notified: boolean
   staff_notified: boolean
   services_affected?: string[] | null
+  areas_affected?: string[] | null
   interim_services?: string | null
   created_at: string
 }
@@ -82,7 +84,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
       return
     }
 
-    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase())) {
+    if (!["admin", "director", "manager"].includes(user?.role?.toLowerCase() ?? '')) {
       navigate("/")
       return
     }
@@ -111,14 +113,14 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
 
     try {
       setIsSaving(true)
-      await emergencyOperationsAPI.buildingClosure.createClosure({
+      await emergencyOperationsAPI.buildingClosure.createClosure(clean({
         closure_reason: form.closure_reason,
         reason_details: form.reason_details,
         closure_start: form.closure_start,
         ...(form.estimated_reopening ? { estimated_reopening: form.estimated_reopening } : {}),
         areas_affected: form.areas_affected.length > 0 ? form.areas_affected : undefined,
         severity_level: form.severity_level,
-      })
+      }))
 
       toast.success(t('emergencyOperationsClosure.buildingClosureCreatedSuccessfully'))
       setShowCreateModal(false)
@@ -254,7 +256,7 @@ export default function EmergencyOperationsClosurePage(): React.ReactElement {
                             <div>
                               <strong className="block">Affected Areas:</strong>
                               <div className="flex flex-wrap gap-1 mt-1">
-                                {closure.areas_affected.map((area) => (
+                                {closure.areas_affected.map((area: string) => (
                                   <span
                                     key={area}
                                     className="px-2 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-800 dark:text-orange-300 rounded text-xs font-semibold"

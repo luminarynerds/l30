@@ -30,7 +30,7 @@ interface VersionHistoryProps {
  */
 export function VersionHistory({
   entityType,
-  entityId,
+  entityId: _entityId,
   history,
   isLoading = false,
   onRestore,

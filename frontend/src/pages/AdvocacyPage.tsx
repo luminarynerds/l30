@@ -81,7 +81,6 @@ interface MostBannedBook {
 }
 
 function normalizeBanStats(raw: BanStatsRaw): BanStatsNormalized {
-  const { t } = useTranslation()
   return {
     total_reports: raw.total_reports ?? 0,
     total_states: raw.total_states ?? 0,
@@ -114,7 +113,7 @@ interface ResourceItem {
   url: string
 }
 
-const RESOURCES: ResourceItem[] = [
+const getResources = (t: (key: string) => string): ResourceItem[] => [
   {
     name: 'American Library Association (ALA)',
     description: t('advocacy.officeForIntellectualFreedom'),
@@ -346,6 +345,7 @@ function RepLevelSection({
 
 export default function AdvocacyPage(): React.ReactElement {
   const { t } = useTranslation()
+  const RESOURCES = getResources(t)
   // Section 1: Rep lookup state
   const [address, setAddress] = useState('')
   const [isLookingUp, setIsLookingUp] = useState(false)
