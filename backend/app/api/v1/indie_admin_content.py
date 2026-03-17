@@ -181,3 +181,41 @@ async def review_content(
         details["content_rating_override"] = action.content_rating_override
     await log_indie_action(db, current_user.id, action_map.get(action.decision, "INDIE_CONTENT_APPROVED"), "indie_ebook", ebook_id, details)
     return {"status": action.decision, "ebook_id": ebook_id}
+
+
+class UpdateEbookMetadata(BaseModel):
+    genre: Optional[str] = None
+    subjects: Optional[List[str]] = None
+
+
+@router.patch("/{ebook_id}/metadata", response_model=dict)
+async def update_ebook_metadata(
+    ebook_id: int,
+    update: UpdateEbookMetadata,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update genre and/or subject tags on an indie ebook."""
+    _require_admin(current_user)
+    ebook = await db.get(IndieEbook, ebook_id)
+    if not ebook:
+        raise HTTPException(status_code=404, detail="Ebook not found")
+
+    changes = {}
+    if update.genre is not None:
+        changes["genre"] = {"old": ebook.genre, "new": update.genre}
+        ebook.genre = update.genre
+    if update.subjects is not None:
+        changes["subjects"] = {"old": ebook.subjects, "new": update.subjects}
+        ebook.subjects = update.subjects
+
+    if not changes:
+        raise HTTPException(status_code=400, detail="No fields to update")
+
+    await db.commit()
+    await log_indie_action(
+        db, current_user.id, "INDIE_METADATA_UPDATED",
+        "indie_ebook", ebook_id, {"title": ebook.title, "changes": changes},
+    )
+    logger.info("Admin metadata update: ebook=%s, changes=%s, staff=%s", ebook_id, changes, current_user.id)
+    return {"ebook_id": ebook_id, "genre": ebook.genre, "subjects": ebook.subjects}
