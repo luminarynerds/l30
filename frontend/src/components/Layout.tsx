@@ -454,6 +454,19 @@ export default function Layout(): React.ReactElement {
                               <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                             </Link>
 
+                            {user?.indie_author && (
+                              <Link
+                                to="/indie/dashboard"
+                                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              >
+                                <span className="flex items-center gap-3">
+                                  <Feather aria-hidden="true" className="w-4 h-4" />
+                                  Author Dashboard
+                                </span>
+                                <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                              </Link>
+                            )}
+
                             {isStaffUser && (
                               <>
                                 {/* Staff links */}
