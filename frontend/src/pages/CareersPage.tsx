@@ -41,209 +41,210 @@ interface JobListing {
 
 const jobListings: JobListing[] = [
   {
-    id: 'ai-librarian-specialist',
-    title: 'AI Librarian Specialist',
-    department: 'Digital Services',
+    id: 'community-intelligence-librarian',
+    title: 'Community Intelligence Librarian',
+    department: 'Strategy & Services',
     type: 'full-time',
     location: 'Main Branch - Little Schitt Creek Regional Library',
-    salary: '$52,000 - $68,000',
-    description: 'Join our innovative Digital Services team as an AI Librarian Specialist! You\'ll be at the forefront of integrating artificial intelligence into library services, helping patrons navigate AI tools, and ensuring our community stays informed about emerging technologies. This is a unique opportunity to blend traditional library science with cutting-edge AI literacy.',
+    salary: '$68,000 - $85,000',
+    description: 'This is our lead librarian role for a new era. You won\'t just answer reference questions — you\'ll orchestrate an ecosystem of AI-powered search, semantic discovery, reading analytics, and patron services that serves 30,000+ community members. You\'ll own the strategy for how humans and intelligent systems work together to make information accessible, from a grandmother learning to fact-check headlines to a teen building their first AI project in our Makerspace.',
     responsibilities: [
-      'Develop and lead AI literacy programs for patrons of all ages',
-      'Assist patrons with AI-powered research tools and chatbots',
-      'Curate and maintain our AI tools collection and digital resources',
-      'Create educational materials about responsible AI use',
-      'Collaborate with staff to integrate AI into existing library services',
-      'Monitor AI trends and recommend new tools and services',
-      'Lead workshops on topics like prompt engineering, AI ethics, and fact-checking AI outputs',
-      'Support the "Ask a Librarian" AI-assisted reference service',
+      'Own the patron experience across AI-assisted reference, semantic search, and personalized recommendations',
+      'Design and evolve literacy programs spanning AI, legal resources, genealogy research, and digital citizenship',
+      'Interpret reading analytics and circulation data to shape collection development and community programming',
+      'Lead the "Ask a Librarian" service combining human expertise with AI-assisted research tools',
+      'Manage relationships with consortium partners and school reading programs',
+      'Develop staff training on emerging tools — from prompt engineering to privacy compliance (CIPA, GDPR/CCPA)',
+      'Coordinate with the board on strategic direction, presenting data-driven service proposals',
+      'Serve as the bridge between patrons who are tech-hesitant and patrons who are tech-native',
     ],
     qualifications: [
-      'Master\'s degree in Library Science (MLS/MLIS) or related field',
-      'Minimum 2 years of experience in public library services',
-      'Demonstrated knowledge of AI tools and applications',
-      'Strong communication and teaching skills',
-      'Passion for technology and lifelong learning',
-      'Commitment to equitable access to information',
+      'MLS/MLIS or equivalent professional experience (we value demonstrated skill over credentials)',
+      '3+ years in public library services, community education, or information architecture',
+      'Deep fluency with AI tools — not just using them, but evaluating, critiquing, and teaching them',
+      'Track record of designing programs that serve diverse and multigenerational audiences',
+      'Data literacy: comfortable interpreting analytics dashboards and translating insights into action',
+      'Understanding of privacy regulations and ethical data stewardship',
     ],
     preferred: [
-      'Experience with prompt engineering and large language models',
-      'Background in digital literacy instruction',
-      'Familiarity with AI ethics and bias issues',
-      'Experience developing educational curricula',
+      'Experience managing or mentoring a team',
+      'Background in legal information services, genealogy, or specialized reference',
+      'Familiarity with linked data, BIBFRAME, or modern metadata standards',
+      'Comfort navigating board governance and institutional partnerships',
     ],
     icon: Brain,
     featured: true,
   },
   {
-    id: 'ai-reference-clerk',
-    title: 'AI Reference Clerk',
-    department: 'Reference Services',
+    id: 'discovery-systems-librarian',
+    title: 'Discovery & Systems Librarian',
+    department: 'Technical Services & Platforms',
     type: 'full-time',
     location: 'Main Branch - Little Schitt Creek Regional Library',
-    salary: '$38,000 - $46,000',
-    description: 'We\'re looking for a tech-savvy Reference Clerk to join our team! You\'ll work alongside our AI Librarian Specialist to provide cutting-edge reference services, assist patrons with AI-powered research tools, and help demystify technology for our community. Perfect for someone who loves both books and bots!',
+    salary: '$62,000 - $78,000',
+    description: 'You\'ll be the person who makes our catalog smart. L30 runs on semantic vector search, AI-enhanced metadata, MARC/BIBFRAME/Linked Data cataloging, RFID inventory management, and integrations with OverDrive, Z39.50, SIP2, and EDI vendor systems. This role is half librarian, half systems thinker — you understand why a subject heading matters AND why a vector embedding makes discovery better. You\'ll ensure that when a patron searches for "books like the one my book club read last month about resilience," they actually find what they need.',
     responsibilities: [
-      'Provide reference assistance using both traditional and AI-powered tools',
-      'Help patrons evaluate AI-generated information for accuracy',
-      'Assist with AI literacy program delivery and support',
-      'Maintain and organize digital resources and AI tool subscriptions',
-      'Document patron interactions and gather feedback on AI services',
-      'Support the circulation desk during peak hours',
-      'Assist with cataloging items enhanced with AI metadata',
-      'Create user guides for AI tools in our collection',
+      'Manage and evolve our AI-powered semantic search and discovery systems (pgvector, embeddings)',
+      'Maintain cataloging standards across MARC, BIBFRAME, and Linked Data workflows',
+      'Oversee RFID inventory operations, batch processing, and collection analytics',
+      'Manage vendor integrations: OverDrive webhooks, EDI transactions, Z39.50/SIP2 protocols',
+      'Quality-check AI-generated metadata, subject headings, and recommendation outputs',
+      'Drive the indie author platform\'s cataloging and discoverability pipeline',
+      'Build and maintain collection analytics — weeding reports, acquisition trends, usage patterns',
+      'Collaborate with acquisitions on data-driven selection and vendor management',
     ],
     qualifications: [
-      'Bachelor\'s degree in Library Science, Information Science, or related field',
-      'Strong customer service orientation',
-      'Comfortable using various AI tools and chatbots',
-      'Excellent written and verbal communication skills',
-      'Ability to explain complex technology in simple terms',
-      'Basic understanding of research methodologies',
+      'Strong understanding of library cataloging (MARC, RDA) and modern metadata standards',
+      'Experience with integrated library systems — comfort with both the librarian and technical side',
+      'Familiarity with search systems, relevance tuning, or information retrieval concepts',
+      'Ability to evaluate AI-generated content for accuracy and bias',
+      'Analytical mindset: comfortable with data, reports, and systems troubleshooting',
+      'Collaborative approach — this role touches every department',
     ],
     preferred: [
-      'Experience in public library settings',
-      'Familiarity with integrated library systems (ILS)',
-      'Interest in emerging technologies',
-      'Multilingual skills (Spanish a plus)',
+      'Experience with BIBFRAME, Linked Data, or semantic web technologies',
+      'Familiarity with vector databases or embedding-based search',
+      'Background in digital preservation or digital asset management',
+      'Experience with EDI, SIP2, or vendor integration workflows',
     ],
-    icon: Bot,
+    icon: Search,
+    featured: true,
   },
   {
-    id: 'digital-collections-clerk',
-    title: 'Digital Collections Clerk',
-    department: 'Technical Services',
+    id: 'community-services-navigator',
+    title: 'Community Services Navigator',
+    department: 'Patron Services',
     type: 'full-time',
-    location: 'Main Branch - Little Schitt Creek Regional Library',
-    salary: '$36,000 - $44,000',
-    description: 'Help us bring our collections into the AI age! As Digital Collections Clerk, you\'ll work with our team to enhance catalog records using AI tools, manage digital assets, and ensure our patrons can discover the resources they need. If you love organizing information and working with technology, this role is for you.',
-    responsibilities: [
-      'Use AI tools to enhance catalog records with improved metadata',
-      'Process and organize digital materials including eBooks and streaming content',
-      'Assist with AI-powered batch processing of catalog updates',
-      'Quality check AI-generated descriptions and subject headings',
-      'Support interlibrary loan digital requests',
-      'Maintain digital preservation standards',
-      'Generate reports on collection usage and trends using AI analytics',
-      'Collaborate with vendors on digital content integration',
-    ],
-    qualifications: [
-      'Associate\'s degree or equivalent experience in library services',
-      'Attention to detail and organizational skills',
-      'Comfort with database systems and digital tools',
-      'Basic understanding of cataloging principles',
-      'Ability to work independently and as part of a team',
-      'Interest in AI and automation technologies',
-    ],
-    preferred: [
-      'Experience with MARC records and library cataloging',
-      'Knowledge of Dublin Core or other metadata standards',
-      'Experience with content management systems',
-      'Background in data entry or records management',
-    ],
-    icon: FileText,
-  },
-  {
-    id: 'youth-ai-literacy-coordinator',
-    title: 'Youth AI Literacy Coordinator',
-    department: 'Youth Services',
-    type: 'part-time',
     location: 'All Branches',
-    salary: '$22 - $28/hour',
-    description: 'Inspire the next generation of critical thinkers! We\'re seeking a creative Youth AI Literacy Coordinator to develop and lead engaging programs that teach children and teens about artificial intelligence, digital citizenship, and critical thinking. Make learning about AI fun, accessible, and age-appropriate!',
+    salary: '$48,000 - $60,000',
+    description: 'Modern libraries are more than books — they\'re where people come for help. L30 supports legal aid (bankruptcy filing, document templates, legal clinics), genealogy and DNA research, home delivery for homebound patrons, and crisis response. This role is for someone who understands that a library card can be the most powerful tool a person owns. You\'ll guide patrons through complex life moments using our specialized service platforms, connecting technology with genuine human care.',
     responsibilities: [
-      'Design AI literacy curricula for K-12 age groups',
-      'Lead hands-on workshops introducing kids to AI concepts',
-      'Create interactive activities around AI ethics and critical thinking',
-      'Develop summer reading program components focused on technology',
-      'Collaborate with local schools on AI education initiatives',
-      'Train other youth services staff on AI literacy basics',
-      'Evaluate and recommend age-appropriate AI tools and resources',
-      'Create take-home activities and family AI exploration guides',
+      'Guide patrons through legal resource tools — document templates, provider directories, clinic scheduling',
+      'Support genealogy and local history research using AI-enhanced tools and DNA resource guides',
+      'Coordinate the home delivery program: volunteer scheduling, patron applications, route management',
+      'Operate as a first responder during library emergency situations using our emergency ops platform',
+      'Manage patron segmentation and outreach campaigns to reach underserved community members',
+      'Facilitate reading programs, family reading challenges, and book club coordination',
+      'Support accessibility needs using our neuro-inclusive and assistive technology tools',
+      'Track and report on community impact metrics for board presentations and grant applications',
     ],
     qualifications: [
-      'Bachelor\'s degree in Education, Library Science, or related field',
-      'Experience working with children and teens in educational settings',
-      'Knowledge of child development and learning principles',
-      'Enthusiasm for technology and its role in education',
-      'Strong presentation and facilitation skills',
-      'Creative approach to curriculum development',
+      'Experience in social services, community health, public library work, or nonprofit program delivery',
+      'Genuine comfort working with people in vulnerable situations — legal stress, grief, isolation',
+      'Strong organizational skills for managing volunteers, schedules, and multi-branch coordination',
+      'Ability to learn and navigate complex software platforms quickly',
+      'Cultural competency and multilingual ability (any language valued)',
+      'Commitment to patron privacy and confidentiality',
     ],
     preferred: [
-      'Teaching certification or experience',
-      'Background in STEM education',
-      'Experience with coding education for youth',
-      'Familiarity with educational technology tools',
+      'Background in legal aid, social work, or community health navigation',
+      'Experience with genealogy research tools or local history archives',
+      'Volunteer management or program coordination experience',
+      'Familiarity with accessibility standards and assistive technologies',
+    ],
+    icon: Heart,
+  },
+  {
+    id: 'creative-technology-librarian',
+    title: 'Creative Technology Librarian',
+    department: 'Innovation & Making',
+    type: 'full-time',
+    location: 'Main Branch - Little Schitt Creek Regional Library',
+    salary: '$52,000 - $65,000',
+    description: 'Our Makerspace, AI writing assistant, podcasting tools, indie author platform, and seed library aren\'t separate programs — they\'re all part of a creative ecosystem that helps people make things. You\'ll run this ecosystem. From a retiree self-publishing their memoir to a teenager learning to use AI for their first podcast, you\'ll help people move from consumer to creator. This role requires someone who is part teacher, part maker, and part cheerleader.',
+    responsibilities: [
+      'Manage the Makerspace: equipment training, project support, safety protocols, and scheduling',
+      'Support indie authors through our publishing platform — listings, reviews, marketplace, lending systems',
+      'Lead workshops on AI-assisted writing, podcasting, and creative tools',
+      'Maintain the seed library and coordinate growing guides and community garden partnerships',
+      'Develop maker programming for all ages — from kids\' STEM projects to adult digital literacy',
+      'Curate and evaluate new creative technology tools for patron use',
+      'Build partnerships with local artists, authors, and maker communities',
+      'Track engagement and outcomes to demonstrate program value',
+    ],
+    qualifications: [
+      'Hands-on experience with maker tools, creative technology, or digital media production',
+      'Teaching or facilitation experience — you can make a 3D printer feel approachable',
+      'Familiarity with self-publishing workflows and/or creative writing',
+      'Comfort with AI creative tools (writing assistants, image generation, audio tools)',
+      'Strong community-building instincts',
+      'Ability to manage equipment, budgets, and vendor relationships',
+    ],
+    preferred: [
+      'Experience running a makerspace, fab lab, or community workshop',
+      'Background in digital media, journalism, or creative arts',
+      'Knowledge of horticulture or seed saving (for our seed library)',
+      'Experience with indie publishing platforms or author services',
+    ],
+    icon: Lightbulb,
+  },
+  {
+    id: 'youth-futures-coordinator',
+    title: 'Youth Futures Coordinator',
+    department: 'Youth Services',
+    type: 'full-time',
+    location: 'All Branches',
+    salary: '$48,000 - $58,000',
+    description: 'The kids using our library today will graduate into a world where AI is as normal as the internet. This role exists to make sure they\'re ready — not just as users, but as critical thinkers, creators, and informed citizens. You\'ll design programs that go beyond "here\'s how ChatGPT works" into real digital citizenship, computational thinking, ethical reasoning, and creative confidence. You\'ll work across our AI tools, Makerspace, reading programs, and school partnerships.',
+    responsibilities: [
+      'Design and deliver AI literacy, digital citizenship, and computational thinking curricula for K-12',
+      'Lead hands-on workshops in the Makerspace tailored for young makers and teen creators',
+      'Develop age-appropriate programming around emerging tech, media literacy, and information evaluation',
+      'Manage school reading partnerships and coordinate with local educators',
+      'Run summer reading programs with integrated technology and creative components',
+      'Create family-oriented programs that help parents and kids learn together',
+      'Evaluate and curate age-appropriate digital tools, apps, and AI resources',
+      'Train other youth services staff on technology integration and best practices',
+    ],
+    qualifications: [
+      'Experience working with children and teens in educational or library settings',
+      'Strong curriculum design skills — can translate complex ideas into engaging, age-appropriate activities',
+      'Comfort with technology: AI tools, maker equipment, coding platforms, digital media',
+      'Understanding of child development across age groups',
+      'Excellent facilitation and classroom management skills',
+      'Creative, energetic, and genuinely excited about young people\'s potential',
+    ],
+    preferred: [
+      'Teaching certification or formal education background',
+      'Experience with STEM/STEAM education programs',
+      'Background in youth coding, robotics, or maker education',
+      'Familiarity with children\'s and YA literature for readers\' advisory',
     ],
     icon: GraduationCap,
   },
   {
-    id: 'ai-systems-assistant',
-    title: 'AI Systems Assistant',
-    department: 'Technology Services',
-    type: 'part-time',
+    id: 'data-privacy-operations-specialist',
+    title: 'Data & Privacy Operations Specialist',
+    department: 'Technology & Compliance',
+    type: 'full-time',
     location: 'Main Branch - Little Schitt Creek Regional Library',
-    salary: '$20 - $25/hour',
-    description: 'Join our Technology Services team as an AI Systems Assistant! You\'ll help maintain our AI-powered services, troubleshoot technical issues, and ensure our digital tools run smoothly. Great opportunity for someone pursuing a career in library technology or information science.',
+    salary: '$58,000 - $72,000',
+    description: 'Libraries have always been guardians of intellectual freedom, and in 2030 that means data privacy. L30 handles patron reading histories, AI interaction logs, legal research records, and children\'s data — all of which require careful stewardship. You\'ll manage our compliance frameworks (CIPA, GDPR, CCPA), maintain our privacy infrastructure, oversee system health, and ensure that our AI tools serve patrons without surveilling them. This is a role for someone who believes privacy is a public good.',
     responsibilities: [
-      'Monitor and maintain AI-powered library systems',
-      'Troubleshoot issues with AI chatbots and automated services',
-      'Assist patrons with technical problems using AI tools',
-      'Document system processes and create user guides',
-      'Support the Technology Specialist with Makerspace equipment',
-      'Help configure and test new AI tools before public release',
-      'Gather and organize user feedback on AI services',
-      'Assist with staff training on new technology',
+      'Manage CIPA, GDPR/CCPA compliance workflows including consent management and data deletion requests',
+      'Oversee system health: monitoring dashboards, cache performance, API status, and incident response',
+      'Audit AI systems for bias, data leakage, and privacy risks on a regular cadence',
+      'Handle public records requests and coordinate with law enforcement within legal boundaries',
+      'Maintain security protocols including patron data encryption, access controls, and threat monitoring',
+      'Develop and deliver staff training on data privacy, security awareness, and incident reporting',
+      'Manage the technology stack alongside vendors: system updates, integrations, and troubleshooting',
+      'Document policies and procedures for data handling across all library services',
     ],
     qualifications: [
-      'Currently pursuing or completed degree in Computer Science, IT, or Library Science',
-      'Basic understanding of AI/ML concepts',
-      'Strong problem-solving skills',
-      'Excellent communication abilities',
-      'Customer service orientation',
-      'Ability to learn new technologies quickly',
+      'Experience in IT operations, data privacy, compliance, or information security',
+      'Understanding of privacy regulations (CIPA, COPPA, GDPR, CCPA, or state equivalents)',
+      'Comfort with system administration: monitoring tools, databases, API integrations',
+      'Ability to translate technical privacy concepts for non-technical staff and patrons',
+      'Meticulous attention to detail and documentation',
+      'Strong ethical compass around data stewardship and intellectual freedom',
     ],
     preferred: [
-      'Experience with Python or JavaScript',
-      'Familiarity with API integrations',
-      'Previous help desk or technical support experience',
-      'Interest in library services and public service',
+      'Experience in library, education, or public sector IT/privacy',
+      'Familiarity with Python, PostgreSQL, or Redis administration',
+      'CIPP, CISSP, or similar certification',
+      'Background in policy writing or compliance auditing',
     ],
-    icon: Sparkles,
-  },
-  {
-    id: 'research-discovery-clerk',
-    title: 'Research & Discovery Clerk',
-    department: 'Reference Services',
-    type: 'part-time',
-    location: 'Elmdale Branch',
-    salary: '$18 - $22/hour',
-    description: 'Love helping people find information? As a Research & Discovery Clerk, you\'ll use a combination of traditional research skills and modern AI tools to help patrons discover resources, conduct research, and navigate our growing digital collections. Perfect for detail-oriented individuals who enjoy detective work!',
-    responsibilities: [
-      'Assist patrons with research questions using AI-enhanced search tools',
-      'Help users navigate databases, eBooks, and streaming services',
-      'Teach basic AI search and research techniques',
-      'Create pathfinders and research guides on popular topics',
-      'Support genealogy and local history research requests',
-      'Maintain awareness of new AI research tools and databases',
-      'Provide readers\' advisory using AI recommendation systems',
-      'Document common research patterns to improve services',
-    ],
-    qualifications: [
-      'Associate\'s degree or equivalent library experience',
-      'Strong research and information literacy skills',
-      'Customer service experience',
-      'Comfort with digital tools and online databases',
-      'Good communication and interpersonal skills',
-      'Patience and willingness to teach',
-    ],
-    preferred: [
-      'Experience with academic or public library research',
-      'Familiarity with genealogy research',
-      'Knowledge of local history resources',
-      'Experience teaching or tutoring',
-    ],
-    icon: Search,
+    icon: FileText,
   },
 ];
 
@@ -251,35 +252,35 @@ const benefits = [
   'Comprehensive health, dental, and vision insurance',
   'Generous paid time off and sick leave',
   'State pension/retirement plan participation',
-  'Professional development and conference funding',
-  'Tuition reimbursement for library science degrees',
-  'Flexible scheduling options',
+  'Professional development budget — conferences, certifications, courses (you choose)',
+  'Tuition reimbursement for library science, IT, social work, or related degrees',
+  'Flexible and hybrid scheduling where role allows',
   'Free library card with extended borrowing privileges',
-  'Access to all Makerspace equipment and tools',
-  'Staff book club and wellness programs',
-  'Quiet reading time during slow periods (really!)',
+  'Full access to Makerspace equipment and creative tools',
+  'Dedicated learning time — 4 hours/month for professional growth on the clock',
+  'Staff book club, wellness programs, and quiet reading time (really!)',
 ];
 
 const values = [
   {
     icon: Heart,
     title: 'Community First',
-    description: 'We believe everyone deserves access to information and technology, regardless of their background or experience level.',
+    description: 'A library card should be the great equalizer. Every service we build — from AI search to legal aid to home delivery — exists to serve people who need it most.',
   },
   {
     icon: BookOpen,
-    title: 'Lifelong Learning',
-    description: 'We\'re committed to growing alongside our community, constantly learning about new technologies and ways to serve.',
+    title: 'Radical Learning',
+    description: 'We don\'t just help patrons learn — we learn constantly ourselves. Our staff are expected to grow, experiment, and stay curious about new tools and community needs.',
   },
   {
     icon: Users,
-    title: 'Inclusive Environment',
-    description: 'Our library is a welcoming space for everyone. We value diverse perspectives and experiences on our team.',
+    title: 'Dignity & Privacy',
+    description: 'What a patron reads, researches, or asks for help with is their business. We guard intellectual freedom and data privacy as core professional values.',
   },
   {
     icon: Sparkles,
-    title: 'Innovation with Heart',
-    description: 'We embrace new technology not for its own sake, but because it helps us better serve our patrons.',
+    title: 'Technology as Care',
+    description: 'We don\'t adopt technology to be impressive. We adopt it because it helps a homebound patron get books, a family find legal resources, or a kid discover a love of making.',
   },
 ];
 
@@ -306,13 +307,13 @@ export default function CareersPage(): React.ReactElement {
                 </h2>
                 <div className="prose prose-earth dark:prose-invert max-w-none">
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    We're not your grandmother's library (though your grandmother would love it here). At Little Schitt Creek Regional Library, we're blending 70+ years of community service with cutting-edge AI technology to create something truly special.
+                    We're not your grandmother's library — though your grandmother would love it here, and she might be using our genealogy DNA tools to find a cousin she didn't know about.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    Our team includes traditional librarians, tech enthusiasts, cat wranglers (we have four feline staff members), and everything in between. We believe that the best libraries combine the warmth of human connection with the power of modern technology.
+                    L30 is a next-generation library platform that powers everything from AI-assisted research and semantic search to legal aid resources, indie author publishing, a seed library, Makerspace workshops, and home delivery for homebound patrons. Our team runs all of it — librarians, technologists, community navigators, makers, privacy specialists, and yes, four feline staff members.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
-                    Whether you're a seasoned library professional or someone passionate about AI and community service, we'd love to hear from you. We're growing our digital services team and looking for people who share our vision of accessible, innovative library services.
+                    We're hiring people who believe a library card is the most powerful tool in a community. People who can teach a teenager to evaluate AI outputs, help a retiree self-publish a memoir, guide a family through bankruptcy resources with dignity, and keep patron data safe while doing it all. If that sounds like you, keep reading.
                   </p>
                 </div>
               </div>
@@ -328,7 +329,7 @@ export default function CareersPage(): React.ReactElement {
             Thinking About Becoming A Librarian?
           </h2>
           <p className="text-earth-600 dark:text-earth-300 text-center mb-10 max-w-2xl mx-auto">
-            Interested in a career in library science? Here's what you need to know about the pathway to becoming a professional librarian.
+            The 2030 librarian is part educator, part technologist, part community advocate. Here's what the pathway looks like.
           </p>
 
           <div className="grid md:grid-cols-3 gap-6 mb-8">
@@ -339,7 +340,7 @@ export default function CareersPage(): React.ReactElement {
               </div>
               <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Education</h3>
               <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
-                Most librarian positions require a Master of Library Science (MLS) or Master of Library and Information Science (MLIS) degree from an ALA-accredited program.
+                An MLS/MLIS opens doors, but we value demonstrated skill and diverse backgrounds. Library science, social work, IT, education, and community health all prepare you for this work.
               </p>
               <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
                 <li className="flex items-start gap-2">
@@ -360,7 +361,7 @@ export default function CareersPage(): React.ReactElement {
               </div>
               <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Career Paths</h3>
               <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
-                Librarians work in diverse settings and specializations, from public libraries to corporate research centers.
+                Modern library roles span community services, technology, data privacy, creative programming, and specialized reference — far beyond the traditional desk.
               </p>
               <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
                 <li className="flex items-start gap-2">
@@ -381,7 +382,7 @@ export default function CareersPage(): React.ReactElement {
               </div>
               <h3 className="font-bold text-lsc-dark dark:text-lsc-cream mb-3 text-lg">Professional Growth</h3>
               <p className="text-sm text-earth-600 dark:text-earth-300 mb-4">
-                Librarians engage in continuous learning and professional development throughout their careers.
+                The field is evolving fast. We invest in continuous learning — certifications, conferences, and dedicated on-the-clock growth time for every staff member.
               </p>
               <ul className="space-y-2 text-sm text-earth-600 dark:text-earth-300">
                 <li className="flex items-start gap-2">
@@ -462,7 +463,7 @@ export default function CareersPage(): React.ReactElement {
             Open Positions
           </h2>
           <p className="text-earth-600 dark:text-earth-300 text-center mb-10 max-w-2xl mx-auto">
-            We're expanding our AI and digital services team. Find your perfect role below.
+            Six roles. Each one reflects what a modern library actually needs — not just tech skills, but the human judgment to wield them well.
           </p>
 
           <div className="space-y-6">
