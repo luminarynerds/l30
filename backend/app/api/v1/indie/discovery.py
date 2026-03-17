@@ -261,7 +261,15 @@ async def get_book_detail(
     if settings.metislib_enabled:
         client = get_metislib_client()
         try:
-            return await client.get_ebook(ebook_id)
+            data = await client.get_ebook(ebook_id)
+            # Normalize nullable array fields that frontend expects as []
+            data.setdefault("content_warnings", [])
+            data.setdefault("subjects", [])
+            if data.get("content_warnings") is None:
+                data["content_warnings"] = []
+            if data.get("subjects") is None:
+                data["subjects"] = []
+            return data
         except MetisLibNotFound:
             raise HTTPException(status_code=404, detail="Book not found")
         except MetisLibUnavailable:
