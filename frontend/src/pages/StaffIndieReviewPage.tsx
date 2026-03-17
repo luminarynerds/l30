@@ -25,6 +25,8 @@ import {
   Plus,
   X,
   Save,
+  Pencil,
+  Check,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx, formatDate } from '@/utils/helpers'
@@ -40,6 +42,7 @@ import {
   updateEbookMARCData,
   getExportMARCUrl,
   exportBatchMARC,
+  updateEbookMetadata,
   type StaffReviewQueueItem,
   type IndieAuthor,
   type ContentRating,
@@ -64,6 +67,23 @@ const AI_ISSUE_COLORS: Record<string, string> = {
   content_violation: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
   spam: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
 }
+
+const KNOWN_GENRES = [
+  'Literary Fiction',
+  'Cozy Fantasy',
+  'Romance',
+  'Thriller',
+  'Science Fiction',
+  'Speculative Fiction',
+  'Middle Grade',
+  'Horror',
+  'Mystery',
+  'Historical Fiction',
+  'Fantasy',
+  'Biography',
+  'Poetry',
+  'Children',
+]
 
 function ReviewQueueCard({ item, onExpand, isExpanded }: {
   item: StaffReviewQueueItem
@@ -161,6 +181,9 @@ function ReviewDetailPanel({ ebookId, onClose }: {
   const [notes, setNotes] = useState('')
   const [rejectionReason, setRejectionReason] = useState('')
   const [ratingOverride, setRatingOverride] = useState<ContentRating | ''>('')
+  const [editingGenre, setEditingGenre] = useState(false)
+  const [genreValue, setGenreValue] = useState('')
+  const [newSubject, setNewSubject] = useState('')
 
   const { data: ebook, isLoading } = useQuery({
     queryKey: ['review-ebook', ebookId],
@@ -173,6 +196,19 @@ function ReviewDetailPanel({ ebookId, onClose }: {
       setRatingOverride(ebook.content_rating as ContentRating)
     }
   }, [ebook?.content_rating])
+
+  const updateMetadataMutation = useMutation({
+    mutationFn: ({ ebookId: id, data }: { ebookId: number; data: { genre?: string; subjects?: string[] } }) =>
+      updateEbookMetadata(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['review-ebook', ebookId] })
+      queryClient.invalidateQueries({ queryKey: ['staff-review-queue'] })
+      toast.success('Updated successfully')
+    },
+    onError: () => {
+      toast.error('Failed to update')
+    },
+  })
 
   const reviewMutation = useMutation({
     mutationFn: () => {
@@ -238,7 +274,68 @@ function ReviewDetailPanel({ ebookId, onClose }: {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Genre</label>
-              <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.genre || 'Not specified'}</p>
+              {editingGenre ? (
+                <div className="flex items-center gap-1 mt-0.5">
+                  <input
+                    list="genre-options"
+                    value={genreValue}
+                    onChange={(e) => setGenreValue(e.target.value)}
+                    className="text-sm px-2 py-1 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream w-full"
+                    placeholder="Enter genre"
+                    autoFocus
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        updateMetadataMutation.mutate(
+                          { ebookId: ebook.id, data: { genre: genreValue } },
+                          { onSuccess: () => setEditingGenre(false) }
+                        )
+                      } else if (e.key === 'Escape') {
+                        setEditingGenre(false)
+                      }
+                    }}
+                  />
+                  <datalist id="genre-options">
+                    {KNOWN_GENRES.map((g) => (
+                      <option key={g} value={g} />
+                    ))}
+                  </datalist>
+                  <button
+                    onClick={() => {
+                      updateMetadataMutation.mutate(
+                        { ebookId: ebook.id, data: { genre: genreValue } },
+                        { onSuccess: () => setEditingGenre(false) }
+                      )
+                    }}
+                    disabled={updateMetadataMutation.isPending}
+                    className="p-1 text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300"
+                    title="Save genre"
+                  >
+                    <Check className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setEditingGenre(false)}
+                    className="p-1 text-lsc-dark/50 hover:text-lsc-dark dark:text-lsc-cream/50 dark:hover:text-lsc-cream"
+                    title="Cancel"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1 group">
+                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.genre || 'Not specified'}</p>
+                  <button
+                    onClick={() => {
+                      setGenreValue(ebook.genre || '')
+                      setEditingGenre(true)
+                    }}
+                    className="p-0.5 text-lsc-dark/30 hover:text-lsc-orange dark:text-lsc-cream/30 dark:hover:text-lsc-orange opacity-0 group-hover:opacity-100 transition-opacity"
+                    title="Edit genre"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
             <div>
               <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Language</label>
@@ -246,18 +343,61 @@ function ReviewDetailPanel({ ebookId, onClose }: {
             </div>
           </div>
 
-          {ebook.subjects && ebook.subjects.length > 0 && (
-            <div>
-              <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Tags</label>
-              <div className="flex flex-wrap gap-1 mt-1">
-                {ebook.subjects.map((s, i) => (
-                  <span key={i} className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-600 rounded">
-                    {s}
-                  </span>
-                ))}
+          <div>
+            <label className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">Tags</label>
+            <div className="flex flex-wrap gap-1 mt-1 items-center">
+              {(ebook.subjects || []).map((s, i) => (
+                <span key={i} className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-600 rounded inline-flex items-center gap-1 group/tag">
+                  {s}
+                  <button
+                    onClick={() => {
+                      const updated = (ebook.subjects || []).filter((_, idx) => idx !== i)
+                      updateMetadataMutation.mutate({ ebookId: ebook.id, data: { subjects: updated } })
+                    }}
+                    disabled={updateMetadataMutation.isPending}
+                    className="text-lsc-dark/30 hover:text-red-500 dark:text-lsc-cream/30 dark:hover:text-red-400 opacity-0 group-hover/tag:opacity-100 transition-opacity"
+                    title={`Remove "${s}"`}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+              <div className="inline-flex items-center gap-0.5">
+                <input
+                  type="text"
+                  value={newSubject}
+                  onChange={(e) => setNewSubject(e.target.value)}
+                  placeholder="Add tag"
+                  className="text-xs px-2 py-0.5 rounded border border-lsc-border dark:border-earth-600 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream w-24"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && newSubject.trim()) {
+                      e.preventDefault()
+                      const updated = [...(ebook.subjects || []), newSubject.trim()]
+                      updateMetadataMutation.mutate(
+                        { ebookId: ebook.id, data: { subjects: updated } },
+                        { onSuccess: () => setNewSubject('') }
+                      )
+                    }
+                  }}
+                />
+                <button
+                  onClick={() => {
+                    if (!newSubject.trim()) return
+                    const updated = [...(ebook.subjects || []), newSubject.trim()]
+                    updateMetadataMutation.mutate(
+                      { ebookId: ebook.id, data: { subjects: updated } },
+                      { onSuccess: () => setNewSubject('') }
+                    )
+                  }}
+                  disabled={!newSubject.trim() || updateMetadataMutation.isPending}
+                  className="p-0.5 text-lsc-dark/50 hover:text-lsc-orange dark:text-lsc-cream/50 dark:hover:text-lsc-orange disabled:opacity-30 disabled:cursor-not-allowed"
+                  title="Add tag"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
-          )}
+          </div>
 
           {ebook.content_warnings && ebook.content_warnings.length > 0 && (
             <div>
