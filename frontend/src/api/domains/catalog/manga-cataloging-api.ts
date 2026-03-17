@@ -237,7 +237,7 @@ export async function fetchCoverFromISBN(isbn: string): Promise<{ isbn: string; 
 export async function getSeriesInfo(seriesTitle: string): Promise<SeriesInfo> {
   const token = getAccessToken()
   return fetchApi(`/manga-cataloging/series/${encodeURIComponent(seriesTitle)}/info`,
-    ...(token ? { token } : {})
+    token ? { token } : {}
   )
 }
 

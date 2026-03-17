@@ -192,7 +192,7 @@ export default function StaffTrainingDashboard(): React.ReactElement {
   });
 
   const enrollMutation = useMutation({
-    mutationFn: (courseId: number) => (learningApi as unknown).enrollInCourse(courseId),
+    mutationFn: (courseId: number) => (learningApi as Record<string, any>).enrollInCourse(courseId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["my-courses"] });
       queryClient.invalidateQueries({ queryKey: ["all-courses"] });

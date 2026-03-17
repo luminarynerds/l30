@@ -547,7 +547,7 @@ export async function getItems(
 
   return fetchApi<PaginatedResponse<BibframeItem>>(
     `${BASE_PATH}/items?${searchParams}`,
-    ...(token ? { token } : {})
+    token ? { token } : {}
   )
 }
 
@@ -589,7 +589,7 @@ export async function createContributor(
 // --- Subjects ---
 
 export async function getSubject(id: number, token?: string): Promise<BibframeSubject> {
-  return fetchApi<BibframeSubject>(`${BASE_PATH}/subjects/${id}`, ...(token ? { token } : {}))
+  return fetchApi<BibframeSubject>(`${BASE_PATH}/subjects/${id}`, token ? { token } : {})
 }
 
 export async function createSubject(
