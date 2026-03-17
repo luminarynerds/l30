@@ -11,7 +11,23 @@ import { MemoryRouter, MemoryRouterProps } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { vi } from "vitest"
 import { createContext, useContext, useState, useCallback } from "react"
-import type { User, RegisterData, UpdateProfileData } from "../../api/api"
+import type { User } from "../../api/domains/auth/auth-api"
+
+interface RegisterData {
+  email: string
+  password: string
+  first_name: string
+  last_name: string
+  full_name?: string
+}
+
+interface UpdateProfileData {
+  first_name?: string
+  last_name?: string
+  full_name?: string
+  phone?: string
+  address?: string
+}
 import { UnifiedAccessibilityProvider } from "../../features/accessibility/context/UnifiedAccessibilityContext"
 import { I18nProvider } from "../../i18n/I18nContext"
 
@@ -53,16 +69,26 @@ function TestAuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (credential: string, _secret: string) => {
     setIsLoading(true)
     // Mock login
-    const mockUser: User = {
+    const mockUser = {
       id: 1,
       email: credential,
+      first_name: "Test",
+      last_name: "User",
       full_name: "Test User",
+      role: "PATRON" as const,
+      is_active: true,
+      library_card: null,
       phone: "",
+      address: null,
+      email_verified: true,
+      track_reading_history: true,
+      created_at: new Date().toISOString(),
+      onboarding_completed_at: null,
+      onboarding_skipped: false,
+      home_branch_id: null,
       profile_image: null,
       preferred_language: "en",
-      patron_status: "active",
-      last_login_at: new Date().toISOString(),
-    }
+    } satisfies User
     setUser(mockUser)
     setToken("mock-token-" + Date.now())
     setIsLoading(false)
@@ -74,15 +100,25 @@ function TestAuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const register = useCallback(async (data: RegisterData): Promise<User> => {
-    const mockUser: User = {
+    const mockUser = {
       id: 1,
       email: data.email,
+      first_name: data.first_name,
+      last_name: data.last_name,
       full_name: data.full_name || "Test User",
+      role: "PATRON" as const,
+      is_active: true,
+      library_card: null,
       phone: "",
+      address: null,
+      email_verified: true,
+      track_reading_history: true,
+      created_at: new Date().toISOString(),
+      onboarding_completed_at: null,
+      onboarding_skipped: false,
+      home_branch_id: null,
       profile_image: null,
       preferred_language: "en",
-      patron_status: "active",
-      last_login_at: new Date().toISOString(),
     }
     await login(data.email, data.password)
     return mockUser

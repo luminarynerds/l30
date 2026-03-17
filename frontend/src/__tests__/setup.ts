@@ -24,7 +24,7 @@ class MockIntersectionObserver {
     // Immediately trigger with isIntersecting: true so elements become visible
     setTimeout(() => {
       callback(
-        [{ isIntersecting: true, target: document.createElement('div') } as IntersectionObserverEntry],
+        [{ isIntersecting: true, target: document.createElement('div') } as unknown as IntersectionObserverEntry],
         this as unknown as IntersectionObserver,
       )
     }, 0)

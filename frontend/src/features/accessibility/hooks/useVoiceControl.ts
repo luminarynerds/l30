@@ -77,7 +77,7 @@ type SpeechRecognitionConstructor = new () => SpeechRecognition;
 const getBrowserSpeechRecognition = (): SpeechRecognitionConstructor | null => {
   if (typeof window === 'undefined') return null;
 
-  const win = window as Window & {
+  const win = window as unknown as Window & {
     SpeechRecognition?: SpeechRecognitionConstructor;
     webkitSpeechRecognition?: SpeechRecognitionConstructor;
   };

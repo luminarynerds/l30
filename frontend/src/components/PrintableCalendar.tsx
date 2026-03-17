@@ -61,7 +61,7 @@ export default function PrintableCalendar({
   const sortedEventsByDay = useMemo(() => {
     const sorted: Record<number, Event[]> = {}
     Object.keys(eventsByDay).forEach(day => {
-      sorted[Number(day)] = [...eventsByDay[Number(day)]].sort(
+      sorted[Number(day)] = [...(eventsByDay[Number(day)] || [])].sort(
         (a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
       )
     })
