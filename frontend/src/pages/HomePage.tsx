@@ -48,9 +48,9 @@ function isLibraryOpen(): boolean {
   const day = now.getDay() // 0 = Sunday, 1 = Monday, etc.
   const hour = now.getHours()
 
-  // Sunday: 1 PM - 5 PM
+  // Sunday: 9 AM - 8 PM (updated March 2026)
   if (day === 0) {
-    return hour >= 13 && hour < 17
+    return hour >= 9 && hour < 20
   }
   // Friday-Saturday: 10 AM - 6 PM
   if (day === 5 || day === 6) {

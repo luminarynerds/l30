@@ -1483,7 +1483,7 @@
     "phoneHours": "Lun-Jue: 9 AM - 8 PM",
     "phoneHoursFriSat": "Fri-Sat: 10 AM - 6 PM",
     "phoneHoursMonThu": "Mon-Thu: 9 AM - 8 PM",
-    "phoneHoursSun": "Sun: 1 PM - 5 PM",
+    "phoneHoursSun": "Sun: 9 AM - 8 PM",
     "selectSubject": "Selecciona un asunto...",
     "sendMessage": "Envíanos un mensaje",
     "sendMessageBtn": "Enviar mensaje",
@@ -1525,7 +1525,7 @@
     "systemStatusText2": "shows if services are up or down in real-time. No login needed.",
     "timeFriSat": "10:00 AM - 6:00 PM",
     "timeMonThur": "9:00 AM - 8:00 PM",
-    "timeSunday": "1:00 PM - 5:00 PM",
+    "timeSunday": "9:00 AM - 8:00 PM",
     "viewAllFaqs": "Ver todas las preguntas frecuentes",
     "viewSystemStatus": "Ver estado del sistema",
     "yourEmail": "tu.correo@ejemplo.com",
@@ -2014,7 +2014,7 @@
     "termsOfService": "Términos de servicio",
     "timesFriSat": "10 AM – 6 PM",
     "timesMonThu": "9 AM – 8 PM",
-    "timesSunday": "1 PM – 5 PM"
+    "timesSunday": "9 AM – 8 PM"
   },
   "forms": {
     "changesSaved": "Cambios guardados exitosamente",
@@ -2327,7 +2327,7 @@
       "sunday": "Domingo",
       "timeFriSat": "10 AM - 6 PM",
       "timeMonThur": "9 AM - 8 PM",
-      "timeSunday": "1 PM - 5 PM",
+      "timeSunday": "9 AM - 8 PM",
       "title": "Cuándo estamos abiertos"
     },
     "intents": {

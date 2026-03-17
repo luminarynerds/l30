@@ -148,7 +148,7 @@ export default function ContactPage(): React.ReactElement {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             Mon-Thu: 9 AM - 8 PM<br />
             Fri-Sat: 10 AM - 6 PM<br />
-            Sun: 1 PM - 5 PM
+            Sun: 9 AM - 8 PM
           </p>
         </div>
 
@@ -209,7 +209,7 @@ export default function ContactPage(): React.ReactElement {
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-brown rounded-xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Sunday</h3>
-            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">1:00 PM - 5:00 PM</p>
+            <p className="text-lsc-orange dark:text-lsc-orange-light font-semibold">9:00 AM - 8:00 PM</p>
           </div>
           <div className="bg-lsc-cream dark:bg-lsc-dark/20 rounded-xl p-4">
             <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-2">Holidays</h3>

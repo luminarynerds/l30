@@ -15,7 +15,7 @@ export function getDemoResponse(userMessage: string): string {
     return "*judges silently but approves* 😹\n\n\"Remarkably Bright\" or \"Daisy Jones & The Six\" by Taylor Jenkins Reid will have you laughing. For something drier, try Christopher Moore's novels.\n\nWe've got a whole humor section. I may judge your taste, but I respect it."
   }
   if (lower.includes('library hours') || lower.includes('hour')) {
-    return "*stretches* ⏰\n\nWe're open:\nMonday-Thursday: 9 AM - 8 PM\nFriday-Saturday: 10 AM - 6 PM\nSunday: 1 PM - 5 PM\n\nWe're here to help!"
+    return "*stretches* ⏰\n\nWe're open:\nMonday-Thursday: 9 AM - 8 PM\nFriday-Saturday: 10 AM - 6 PM\nSunday: 9 AM - 8 PM\n\nWe're here to help!"
   }
   if (lower.includes('wifi') || lower.includes('password')) {
     return "*tail swish* 🔐\n\nThe WiFi password is: SCLibrary2019!\n\nI could tell you I judge people who ask me this, but honestly... I do."
