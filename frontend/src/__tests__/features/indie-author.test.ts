@@ -573,7 +573,7 @@ describe('IndieAuthor Features', () => {
 
       const result = await service.createSeries(data)
 
-      expect(result.description).toBeUndefined()
+      expect(result.description).toBeNull()
     })
 
     it('should handle null values in optional fields', async () => {
