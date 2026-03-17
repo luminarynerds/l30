@@ -43,7 +43,7 @@ const LEVEL_NAMES = [
 
 const LEVEL_DESCRIPTIONS = [
   'Submit identity evidence to begin verification.',
-  'Your identity has been confirmed. You can now publish ebooks.',
+  'Your identity has been confirmed. You can now publish eBooks.',
   'Tax and payment information verified. You can receive payouts.',
   'Fully trusted author with expedited review and higher limits.',
 ]
@@ -232,7 +232,7 @@ export default function IndieVerificationPage(): React.ReactElement {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {[
-                { level: 1, label: 'Identity Verified', desc: 'Publish ebooks, appear in search results, basic author profile.' },
+                { level: 1, label: 'Identity Verified', desc: 'Publish eBooks, appear in search results, basic author profile.' },
                 { level: 2, label: 'Payment Ready', desc: 'Receive payouts, set custom pricing, access sales analytics.' },
                 { level: 3, label: 'Trusted Author', desc: 'Expedited content review, higher upload limits, featured placement eligibility.' },
               ].map((item) => (

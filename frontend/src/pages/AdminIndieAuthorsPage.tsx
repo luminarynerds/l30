@@ -118,7 +118,7 @@ export default function AdminIndieAuthorsPage() {
                   <tr>
                     <th className="text-left px-4 py-3 font-medium">Author</th>
                     <th className="text-left px-4 py-3 font-medium">Status</th>
-                    <th className="text-right px-4 py-3 font-medium">Ebooks</th>
+                    <th className="text-right px-4 py-3 font-medium">eBooks</th>
                     <th className="text-right px-4 py-3 font-medium">Earnings</th>
                     <th className="text-center px-4 py-3 font-medium">Stripe</th>
                     <th className="text-right px-4 py-3 font-medium">Actions</th>

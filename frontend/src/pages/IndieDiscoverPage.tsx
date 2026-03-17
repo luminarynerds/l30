@@ -199,7 +199,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
             Discover Local Stories
           </h1>
           <p className="text-lg text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto mb-6">
-            {data.total_books} ebooks from {data.total_authors} local authors.
+            {data.total_books} eBooks from {data.total_authors} local authors.
             Your neighbor might just be your next favorite writer.
           </p>
           <div className="flex flex-wrap justify-center gap-4">

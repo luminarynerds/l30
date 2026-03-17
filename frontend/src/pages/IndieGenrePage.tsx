@@ -160,7 +160,7 @@ export default function IndieGenrePage(): React.ReactElement {
   // Set page title
   useEffect(() => {
     if (data) {
-      document.title = `${data.genre} Books | Indie Ebooks`
+      document.title = `${data.genre} Books | Indie eBooks`
     }
     return () => { document.title = 'LSC Library' }
   }, [data])

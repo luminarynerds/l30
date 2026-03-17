@@ -58,7 +58,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
                 </h2>
               </div>
               <p className="text-sm text-earth-500 dark:text-white/50 line-clamp-3">
-                {collection.description || 'A curated collection of ebooks.'}
+                {collection.description || 'A curated collection of eBooks.'}
               </p>
             </div>
           ))}
@@ -72,7 +72,7 @@ export default function EbookCollectionsPage(): React.ReactElement {
           <h3 className="font-serif text-lg text-lsc-dark dark:text-white/80 mb-1">No collections yet</h3>
           <p className="text-earth-500 dark:text-white/40 mb-6">Curated collections are coming soon.</p>
           <Link to="/ebooks" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-lsc-orange text-white font-medium hover:bg-lsc-orange/90 transition-colors">
-            Browse All Ebooks
+            Browse All eBooks
           </Link>
         </div>
       )}

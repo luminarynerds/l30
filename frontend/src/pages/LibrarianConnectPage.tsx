@@ -22,7 +22,7 @@ export default function LibrarianConnectPage() {
       <section className="py-20 px-4">
         <div className="max-w-3xl mx-auto text-center">
           <h1 className="text-4xl md:text-5xl font-serif font-bold text-earth-900 dark:text-earth-50 mb-6">
-            Your Patrons Want Indie Ebooks
+            Your Patrons Want Indie eBooks
           </h1>
           <p className="text-xl text-earth-600 dark:text-earth-300 mb-8 leading-relaxed">
             Patrons are requesting indie titles at your library. Connect to our shared
