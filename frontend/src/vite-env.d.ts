@@ -1,4 +1,3 @@
-import { API_BASE } from '@/api/types'
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {

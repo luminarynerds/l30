@@ -27,7 +27,8 @@ from ...schemas.event import (
 )
 from ...schemas.event_registration import (RegistrationCreate,
                                            RegistrationListResponse,
-                                           RegistrationResponse)
+                                           RegistrationResponse,
+                                           MyEventRegistrationResponse)
 from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
                                      EventReviewSummary, EventReviewDetailResponse,
                                      ReviewModerationAction, ReviewModerationQueue,
@@ -230,19 +231,24 @@ async def list_events(
     )
 
 
-@router.get("/my-registrations")
+@router.get("/my-registrations", response_model=list[MyEventRegistrationResponse])
 async def get_my_registrations(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get current user's event registrations."""
+    """Get current user's event registrations with full event details."""
     result = await db.execute(
         select(
             EventRegistration.id,
             EventRegistration.event_id,
             EventRegistration.status,
+            EventRegistration.registered_at,
+            EventRegistration.reminder_requested,
             Event.title,
             Event.start_time,
+            Event.end_time,
+            Event.location,
+            Event.category,
         )
         .join(Event, Event.id == EventRegistration.event_id)
         .where(EventRegistration.patron_email == current_user.email)
@@ -251,13 +257,18 @@ async def get_my_registrations(
     )
     rows = result.all()
     return [
-        {
-            "id": row.id,
-            "event_id": row.event_id,
-            "event_title": row.title or "Unknown Event",
-            "event_date": row.start_time.isoformat() if row.start_time else None,
-            "status": row.status,
-        }
+        MyEventRegistrationResponse(
+            id=row.id,
+            event_id=row.event_id,
+            status=row.status,
+            registered_at=row.registered_at,
+            reminder_requested=row.reminder_requested or False,
+            event_title=row.title or "Unknown Event",
+            event_start_time=row.start_time,
+            event_end_time=row.end_time,
+            event_location=row.location,
+            event_category=row.category,
+        )
         for row in rows
     ]
 

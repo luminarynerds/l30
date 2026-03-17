@@ -478,8 +478,8 @@ class IndieEbookBorrow(Base):
         if user_role in ["staff", "admin", "super_admin", "director"]:
             return True
         # Author can only delete within 24 hours of posting
-        if self.user_id == user_id and self.review_created_at:
-            time_elapsed = datetime.now(timezone.utc) - self.review_created_at
+        if self.user_id == user_id and self.review_submitted_at:
+            time_elapsed = datetime.now(timezone.utc) - self.review_submitted_at
             return time_elapsed <= timedelta(hours=24)
         return False
 

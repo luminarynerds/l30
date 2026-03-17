@@ -432,7 +432,7 @@ class TestReaderReviewsAndResponses:
         # Reader leaves review
         borrow.rating = 5
         borrow.review_text = "Amazing book! I loved every page."
-        borrow.review_created_at = utc_now()
+        borrow.review_submitted_at = utc_now()
         await test_db.commit()
         await test_db.refresh(borrow)
 
@@ -454,7 +454,7 @@ class TestReaderReviewsAndResponses:
                 access_token=f"token_{rating}",
                 rating=rating,
                 review_text=f"Rating: {rating} stars",
-                review_created_at=utc_now(),
+                review_submitted_at=utc_now(),
             )
             test_db.add(borrow)
 
@@ -482,7 +482,7 @@ class TestReaderReviewsAndResponses:
             access_token="test_token",
             rating=5,
             review_text="Loved this book!",
-            review_created_at=utc_now(),
+            review_submitted_at=utc_now(),
         )
         test_db.add(borrow)
         await test_db.commit()
@@ -513,7 +513,7 @@ class TestReaderReviewsAndResponses:
             access_token="test_token",
             rating=5,
             review_text="Great book",
-            review_created_at=utc_now(),
+            review_submitted_at=utc_now(),
         )
         test_db.add(borrow)
         await test_db.commit()
@@ -1009,7 +1009,7 @@ class TestIndieAuthorIntegrationWorkflow:
         # 7. Reader leaves review
         borrow.rating = 5
         borrow.review_text = "Excellent book!"
-        borrow.review_created_at = utc_now()
+        borrow.review_submitted_at = utc_now()
         await test_db.commit()
         await test_db.refresh(borrow)
         assert borrow.rating == 5

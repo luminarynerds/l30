@@ -390,9 +390,9 @@ async def delete_review(
     is_author = borrow.user_id == current_user.id
     is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]
 
-    if is_author and borrow.review_created_at:
+    if is_author and borrow.review_submitted_at:
         # Author can only delete within 24 hours
-        time_elapsed = datetime.now(tz.utc) - borrow.review_created_at
+        time_elapsed = datetime.now(tz.utc) - borrow.review_submitted_at
         if time_elapsed > timedelta(hours=24):
             raise HTTPException(
                 status_code=403,
@@ -517,7 +517,7 @@ async def get_borrows__borrow_id__review_status(
     - eligible: True if user can post/edit a review
     - reason: Explanation if not eligible
     - can_edit_existing: True if user can edit an existing review
-    - existing_review_created_at: When existing review was created (if any)
+    - existing_review_submitted_at: When existing review was created (if any)
     """
     result = await db.execute(
         select(IndieEbookBorrow)
@@ -530,7 +530,7 @@ async def get_borrows__borrow_id__review_status(
             "eligible": False,
             "reason": "Borrow record not found",
             "can_edit_existing": False,
-            "existing_review_created_at": None
+            "existing_review_submitted_at": None
         }
 
     # Must be the user who borrowed it
@@ -539,7 +539,7 @@ async def get_borrows__borrow_id__review_status(
             "eligible": False,
             "reason": "You do not have permission to review this borrow",
             "can_edit_existing": False,
-            "existing_review_created_at": None
+            "existing_review_submitted_at": None
         }
 
     # Must have returned the book to review it
@@ -548,7 +548,7 @@ async def get_borrows__borrow_id__review_status(
             "eligible": False,
             "reason": "You must return the ebook before posting a review",
             "can_edit_existing": False,
-            "existing_review_created_at": None
+            "existing_review_submitted_at": None
         }
 
     # Check if review exists and if it's soft-deleted
@@ -558,20 +558,20 @@ async def get_borrows__borrow_id__review_status(
             "eligible": False,
             "reason": "This review has been deleted and cannot be edited (contact staff if you need it restored)",
             "can_edit_existing": False,
-            "existing_review_created_at": borrow.review_created_at
+            "existing_review_submitted_at": borrow.review_submitted_at
         }
 
     # Check if existing review can be edited (within 24 hours)
     can_edit_existing = False
-    if has_review and borrow.review_created_at and not borrow.is_review_deleted:
-        time_elapsed = datetime.now(tz.utc) - borrow.review_created_at
+    if has_review and borrow.review_submitted_at and not borrow.is_review_deleted:
+        time_elapsed = datetime.now(tz.utc) - borrow.review_submitted_at
         can_edit_existing = time_elapsed <= timedelta(hours=24)
 
     return {
         "eligible": True,
         "reason": None,
         "can_edit_existing": can_edit_existing,
-        "existing_review_created_at": borrow.review_created_at
+        "existing_review_submitted_at": borrow.review_submitted_at
     }
 
 

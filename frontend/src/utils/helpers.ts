@@ -16,10 +16,24 @@ export function safeInitial(value: string | null | undefined, fallback: string =
  * Utility function to conditionally combine class names
  * Similar to 'clsx' or 'classnames' library but lightweight
  */
-export function clsx(...classes: (string | boolean | undefined | null)[]): string {
-  return classes
-    .filter((cls): cls is string => typeof cls === 'string' && cls.length > 0)
-    .join(' ')
+type ClsxValue = string | boolean | undefined | null | Record<string, boolean | undefined> | ClsxValue[]
+
+export function clsx(...classes: ClsxValue[]): string {
+  const result: string[] = []
+  for (const cls of classes) {
+    if (!cls) continue
+    if (typeof cls === 'string') {
+      result.push(cls)
+    } else if (Array.isArray(cls)) {
+      const inner = clsx(...cls)
+      if (inner) result.push(inner)
+    } else if (typeof cls === 'object') {
+      for (const [key, val] of Object.entries(cls)) {
+        if (val) result.push(key)
+      }
+    }
+  }
+  return result.join(' ')
 }
 
 /**
