@@ -15,6 +15,7 @@ from .api.v1.feature_guards import (
     require_acquisition_enabled, require_ai_tools_enabled,
     require_ama_enabled,
     require_banned_books_tracking_enabled, require_beta_features_enabled,
+    require_reading_shelf_enabled,
     require_board_features_enabled, require_book_clubs_enabled,
     require_cannabis_info_enabled, require_collection_management_enabled,
     require_community_features_enabled, require_compliance_enabled,
@@ -266,7 +267,7 @@ app.include_router(library_agents.router, prefix="/api/v1", dependencies=[Depend
 # --- Reading programs ---
 app.include_router(reading.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
 app.include_router(reading_programs.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
-app.include_router(reading_status.router, prefix="/api/v1")
+app.include_router(reading_status.router, prefix="/api/v1", dependencies=[Depends(require_reading_shelf_enabled)])
 app.include_router(reviews_router.router, prefix="/api/v1")
 
 # --- Author AMAs ---
