@@ -141,6 +141,7 @@ class OrganizationFeaturesService:
             sip2_rfid_enabled=True,
             signage_enabled=True,
             printing_enabled=True,
+            ama_enabled=False,
             enabled_focus_modes=["pomodoro", "zen", "timed"],
             enabled_themes=["light", "dark", "high-contrast"],
             enabled_fonts=["default", "dyslexia-friendly", "large"],

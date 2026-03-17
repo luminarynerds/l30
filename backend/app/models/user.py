@@ -395,6 +395,9 @@ class User(Base):
         uselist=False,
         lazy="select"
     )
+    # AMA relationships
+    ama_questions = relationship("AmaQuestion", foreign_keys="AmaQuestion.asked_by_id", back_populates="asked_by", lazy="select")
+    ama_upvotes = relationship("AmaQuestionUpvote", back_populates="user", lazy="select")
 
     @property
     def full_name(self) -> str:
