@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BookOpen, Users, Search } from 'lucide-react'
-import { getPublicAuthorLists } from '@/api/domains/indie/indie-api'
+import { getPublicAuthorLists } from '@/api/domains/content/indie-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
-import { clsx } from '@/utils/helpers'
 import toast from 'react-hot-toast'
 
 interface AuthorListResponse {
