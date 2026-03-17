@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useReadingStatus } from '@/hooks/useReadingStatus'
 import { setReadingStatus, removeReadingStatus, type ShelfStatus, type ReadingStatusRecord } from '@/api/domains/content/reading-status-api'
 import { useQueryClient } from '@tanstack/react-query'
-import { useUnifiedAccessibility } from '@/contexts/UnifiedAccessibilityContext'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { clsx } from '@/utils/helpers'
 import toast from 'react-hot-toast'
 

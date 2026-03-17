@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useAuth } from '@/contexts/AuthContext'
-import { useUnifiedAccessibility } from '@/contexts/UnifiedAccessibilityContext'
+import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import {
   getCatalogItemReviews,
   upsertReview,
