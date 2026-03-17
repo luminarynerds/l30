@@ -480,8 +480,8 @@ async def upload_ebook_file(
 
     if not scan_result.is_safe:
         logger.warning(
-            f"File upload rejected for ebook {ebook_id}: "
-            f"status={scan_result.status.value}, message={scan_result.message}"
+            "File upload rejected for ebook %s: status=%s, message=%s",
+            ebook_id, scan_result.status.value, scan_result.message
         )
 
         if scan_result.status == ScanResult.ERROR:

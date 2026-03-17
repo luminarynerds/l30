@@ -127,8 +127,8 @@ class RoyaltyCalculationService:
         await db.refresh(transaction)
 
         logger.info(
-            f"Created royalty transaction: author_id={author.id}, "
-            f"ebook_id={ebook.id}, amount=${amount}"
+            "Created royalty transaction: author_id=%s, ebook_id=%s, amount=$%s",
+            author.id, ebook.id, amount
         )
 
         return transaction
@@ -195,8 +195,8 @@ class RoyaltyCalculationService:
         await db.refresh(transaction)
 
         logger.info(
-            f"Created audiobook royalty transaction: author_id={author.id}, "
-            f"audiobook_id={audiobook.id}, amount=${amount}"
+            "Created audiobook royalty transaction: author_id=%s, audiobook_id=%s, amount=$%s",
+            author.id, audiobook.id, amount
         )
 
         return transaction

@@ -154,8 +154,8 @@ class EbookFileService:
 
         if pd_match:
             logger.warning(
-                f"Public domain match detected: hash={file_hash}, "
-                f"title='{pd_match.title}', source={pd_match.source}"
+                "Public domain match detected: hash=%s, title='%s', source=%s",
+                file_hash, pd_match.title, pd_match.source
             )
             return True, pd_match.title, pd_match.author
 
@@ -326,7 +326,8 @@ class EbookFileService:
             shutil.move(str(source), str(trash_path))
 
             logger.info(
-                f"Moved file to trash: {file_path} -> {trash_path}",
+                "Moved file to trash: %s -> %s",
+                file_path, trash_path,
                 extra={
                     "action": "file_moved_to_trash",
                     "original_path": file_path,
@@ -339,7 +340,8 @@ class EbookFileService:
 
         except Exception as e:
             logger.error(
-                f"Failed to move file to trash: {file_path}: {e}",
+                "Failed to move file to trash: %s: %s",
+                file_path, e,
                 extra={
                     "action": "file_trash_failed",
                     "file_path": file_path,
@@ -398,7 +400,8 @@ class EbookFileService:
                         result.ebook_file_deleted = True
                         result.deleted_paths.append(file_path)
                         logger.info(
-                            f"Deleted ebook file: {file_path}",
+                            "Deleted ebook file: %s",
+                            file_path,
                             extra={
                                 "action": "ebook_file_deleted",
                                 "file_path": file_path,
@@ -408,7 +411,8 @@ class EbookFileService:
                         )
                     else:
                         logger.warning(
-                            f"Ebook file not found (already deleted?): {file_path}",
+                            "Ebook file not found (already deleted?): %s",
+                            file_path,
                             extra={
                                 "action": "ebook_file_not_found",
                                 "file_path": file_path,
@@ -418,7 +422,8 @@ class EbookFileService:
                 except Exception as e:
                     result.errors.append(f"Failed to delete ebook file: {e}")
                     logger.error(
-                        f"Failed to delete ebook file {file_path}: {e}",
+                        "Failed to delete ebook file %s: %s",
+                        file_path, e,
                         extra={
                             "action": "ebook_file_delete_failed",
                             "file_path": file_path,
@@ -447,7 +452,8 @@ class EbookFileService:
                         result.cover_file_deleted = True
                         result.deleted_paths.append(cover_url)
                         logger.info(
-                            f"Deleted cover file: {cover_url}",
+                            "Deleted cover file: %s",
+                            cover_url,
                             extra={
                                 "action": "cover_file_deleted",
                                 "file_path": cover_url,
@@ -457,7 +463,8 @@ class EbookFileService:
                         )
                     else:
                         logger.warning(
-                            f"Cover file not found (already deleted?): {cover_url}",
+                            "Cover file not found (already deleted?): %s",
+                            cover_url,
                             extra={
                                 "action": "cover_file_not_found",
                                 "file_path": cover_url,
@@ -467,7 +474,8 @@ class EbookFileService:
                 except Exception as e:
                     result.errors.append(f"Failed to delete cover file: {e}")
                     logger.error(
-                        f"Failed to delete cover file {cover_url}: {e}",
+                        "Failed to delete cover file %s: %s",
+                        cover_url, e,
                         extra={
                             "action": "cover_file_delete_failed",
                             "file_path": cover_url,
@@ -500,7 +508,8 @@ class EbookFileService:
                             result.version_files_deleted += 1
                             result.deleted_paths.append(version_path)
                             logger.info(
-                                f"Deleted version file: {version_path}",
+                                "Deleted version file: %s",
+                                version_path,
                                 extra={
                                     "action": "version_file_deleted",
                                     "file_path": version_path,
@@ -510,7 +519,8 @@ class EbookFileService:
                     except Exception as e:
                         result.errors.append(f"Failed to delete version file {version_path}: {e}")
                         logger.error(
-                            f"Failed to delete version file {version_path}: {e}",
+                            "Failed to delete version file %s: %s",
+                            version_path, e,
                             extra={
                                 "action": "version_file_delete_failed",
                                 "file_path": version_path,
@@ -525,7 +535,8 @@ class EbookFileService:
 
         # Log summary
         logger.info(
-            f"Ebook file cleanup completed for ebook_id={ebook_id}",
+            "Ebook file cleanup completed for ebook_id=%s",
+            ebook_id,
             extra={
                 "action": "ebook_cleanup_completed",
                 "ebook_id": ebook_id,
@@ -584,7 +595,8 @@ class EbookFileService:
                         # Remove the entire directory
                         shutil.rmtree(ebook_trash_dir)
                         logger.info(
-                            f"Emptied trash directory: {ebook_trash_dir}",
+                            "Emptied trash directory: %s",
+                            ebook_trash_dir,
                             extra={
                                 "action": "trash_emptied",
                                 "directory": str(ebook_trash_dir)
@@ -592,7 +604,8 @@ class EbookFileService:
                         )
 
             logger.info(
-                f"Trash cleanup completed: {files_deleted} files, {bytes_freed} bytes freed",
+                "Trash cleanup completed: %s files, %s bytes freed",
+                files_deleted, bytes_freed,
                 extra={
                     "action": "trash_cleanup_completed",
                     "files_deleted": files_deleted,
@@ -603,7 +616,8 @@ class EbookFileService:
 
         except Exception as e:
             logger.error(
-                f"Error during trash cleanup: {e}",
+                "Error during trash cleanup: %s",
+                e,
                 extra={
                     "action": "trash_cleanup_failed",
                     "error": str(e)

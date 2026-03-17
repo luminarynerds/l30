@@ -286,8 +286,8 @@ async def verify_author(
     await db.refresh(author)
 
     logger.info(
-        f"Author verification: author={author_id}, decision={verification.decision}, "
-        f"verifier={staff_user.id}"
+        "Author verification: author=%s, decision=%s, verifier=%s",
+        author_id, verification.decision, staff_user.id
     )
 
     author_user = author.user if author else None
