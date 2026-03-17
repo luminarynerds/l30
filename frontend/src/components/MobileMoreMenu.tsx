@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   ArrowRightLeft,
+  BookOpen,
   Briefcase,
   MoreHorizontal,
   X,
@@ -18,6 +19,7 @@ import {
   ShoppingCart,
   Feather,
   Scale,
+  Star,
   Bookmark,
   GraduationCap,
   DoorOpen,
@@ -136,12 +138,14 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
   const exploreItems = useMemo(
     () => [
       { to: '/digital', label: t('navigation.onlineResources'), icon: Monitor },
+      ...(isAuthenticated ? [{ to: '/my-shelf', label: 'My Shelf', icon: BookOpen }] : []),
       { to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark },
       { to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap },
       { to: '/indie', label: t('navigation.localAuthors'), icon: Feather },
       { to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale },
+      { to: '/staff-reviews', label: 'Staff Reviews', icon: Star },
     ],
-    [t]
+    [t, isAuthenticated]
   )
 
   const visitItems = useMemo(
