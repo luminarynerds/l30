@@ -27,7 +27,7 @@ from ....models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ....models.fine import Fine, FineStatus
 from ....models.gamification import UserStats, UserAchievement, Achievement
 from ....models.patron_communication import PatronNote
-from ....models.user import User, UserRole
+from ....models.user import User, UserRole, PatronStatus
 from ....schemas.circulation import CheckoutResponse, HoldResponse
 from ....schemas.fine import FineResponse
 from ....schemas.user import UserResponse, UserUpdate
@@ -1000,21 +1000,21 @@ async def get_patron_context_card(
     # =========================================================================
     alerts: list[AccountAlert] = []
 
-    if patron.patron_status == "blocked":
+    if patron.patron_status == PatronStatus.BLOCKED:
         alerts.append(AccountAlert(
             alert_type="block",
             severity="critical",
             message=f"Account Blocked: {patron.block_reason or 'No reason provided'}",
             details={"blocked_at": patron.blocked_at},
         ))
-    elif patron.patron_status == "suspended":
+    elif patron.patron_status == PatronStatus.SUSPENDED:
         alerts.append(AccountAlert(
             alert_type="suspension",
             severity="warning",
             message=f"Account Suspended: {patron.suspension_reason or 'No reason provided'}",
             details={"suspended_at": patron.suspended_at, "suspended_until": patron.suspended_until},
         ))
-    elif patron.patron_status == "deceased":
+    elif patron.patron_status == PatronStatus.DECEASED:
         alerts.append(AccountAlert(
             alert_type="deceased",
             severity="critical",
@@ -1278,11 +1278,35 @@ async def update_patron(
     db: AsyncSession = Depends(get_db),
 ):
     """Update patron information."""
+    from datetime import datetime, timezone
+    from ....models.audit_log import AuditAction, AuditLog
+
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
     update_data = patron_update.model_dump(exclude_unset=True)
+
+    # Capture before state for audit trail
+    changes = {}
+    for field, new_value in update_data.items():
+        old_value = getattr(patron, field, None)
+        old_str = str(old_value) if old_value is not None else None
+        new_str = str(new_value) if new_value is not None else None
+        if old_str != new_str:
+            changes[field] = {"old": old_str, "new": new_str}
+
+    # Apply updates
     for field, value in update_data.items():
         setattr(patron, field, value)
+
+    # Audit log if any changes detected
+    if changes:
+        audit_log = AuditLog(
+            admin_id=staff_user.id,
+            target_user_id=patron.id,
+            action=AuditAction.UPDATE_USER,
+            details={"changes": changes, "edited_by": staff_user.email},
+        )
+        db.add(audit_log)
 
     await db.commit()
     await db.refresh(patron)

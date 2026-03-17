@@ -151,7 +151,9 @@ async def find_applicable_policy(
         # Calculate score (higher score = more specific match)
         if item_type_match and role_match:
             score = 3
-        elif item_type_match or role_match:
+        elif item_type_match:
+            score = 2
+        elif role_match:
             score = 1
         else:
             continue
@@ -239,24 +241,22 @@ def calculate_fine_amount(
             amount += daily_fine
 
     elif policy.policy_type == FinePolicyType.tiered:
-        # Tiered: different rates for different day ranges
+        # Tiered: cumulative calculation across tiers
         if policy.tiered_configuration:
             try:
                 tiers = parse_tiered_configuration(policy.tiered_configuration)
 
                 for tier in tiers:
-                    if tier.applies_to_days(days_overdue):
-                        amount = Decimal(str(days_overdue)) * tier.rate
-                        break
-
-                # If no tier matched, use the highest tier's rate
-                if amount == Decimal("0.00") and tiers:
-                    highest_tier = tiers[-1]
-                    amount = Decimal(str(days_overdue)) * highest_tier.rate
+                    if days_overdue <= tier.min_days:
+                        continue
+                    tier_end = min(days_overdue, tier.max_days) if tier.max_days else days_overdue
+                    tier_days = tier_end - tier.min_days
+                    if tier_days > 0:
+                        amount += Decimal(str(tier_days)) * tier.rate
 
             except ValueError as e:
                 logger.error(
-                    f"Error parsing tiered configuration for policy {policy.id}: {e}"
+                    "Error parsing tiered configuration for policy %s: %s", policy.id, e
                 )
                 # Fall back to simple daily rate
                 amount = Decimal(str(days_overdue)) * policy.fine_per_day

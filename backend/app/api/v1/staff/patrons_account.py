@@ -75,8 +75,6 @@ from .patrons_account_schemas import (
 # =============================================================================
 
 
-@router.get("/{patron_id}/reset-password", response_model=PasswordResetResponse)
-@limiter.limit("10/minute")
 @router.post("/{patron_id}/reset-password", response_model=PasswordResetResponse)
 @limiter.limit("10/minute")
 async def reset_patron_password(
@@ -98,6 +96,12 @@ async def reset_patron_password(
 
     if patron.role != UserRole.PATRON:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Can only reset passwords for patron accounts")
+
+    if reset_request.send_email and reset_request.generate_temp_code:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot generate both email link and temporary code simultaneously. Choose one.",
+        )
 
     email_sent = False
     temp_code = None
@@ -1089,8 +1093,6 @@ async def update_patron_account_settings(
 
 
 
-@router.get("/{patron_id}/mark-deceased", response_model=DeceasedPatronResponse)
-@limiter.limit("10/minute")
 @router.post("/{patron_id}/mark-deceased", response_model=DeceasedPatronResponse)
 @limiter.limit("10/minute")
 async def mark_patron_deceased(

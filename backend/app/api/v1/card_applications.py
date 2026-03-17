@@ -175,12 +175,12 @@ async def submit_application(
 async def check_application_status(
     email: str,
     db: AsyncSession = Depends(get_db),
+    staff_user: User = Depends(require_staff),
 ):
     """
-    Check application status by email.
+    Check application status by email (staff only).
 
-    This endpoint allows applicants to check their application status
-    without requiring authentication.
+    Returns full application details for staff review.
     """
     result = await db.execute(
         select(LibraryCardApplication)

@@ -615,7 +615,6 @@ async def deactivate_user(
     return {"message": f"User {user.email} deactivated successfully"}
 
 
-@router.get("/{user_id}/lock", response_model=UserResponse)
 @router.post("/{user_id}/lock", response_model=UserResponse)
 async def lock_user(
     user_id: int,
@@ -652,7 +651,6 @@ async def lock_user(
     return user
 
 
-@router.get("/{user_id}/unlock", response_model=UserResponse)
 @router.post("/{user_id}/unlock", response_model=UserResponse)
 async def unlock_user(
     user_id: int,
@@ -683,7 +681,6 @@ async def unlock_user(
     return user
 
 
-@router.get("/{user_id}/reset-password", response_model=PasswordResetResponse)
 @router.post("/{user_id}/reset-password", response_model=PasswordResetResponse)
 async def admin_reset_password(
     user_id: int,

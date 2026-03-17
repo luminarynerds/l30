@@ -286,12 +286,7 @@ async def waive_fine(
     fine.notes = (fine.notes or "") + f"\n[{fine.waived_at.strftime('%Y-%m-%d %H:%M:%S')}] Waived: {waive_data.reason}"
 
     try:
-        # Commit the fine update
-        await db.commit()
-        await db.refresh(fine)
-        _track_payment("waiver", amount_waived, staff_user.id)
-
-        # Create audit log entry (after successful commit)
+        # Create audit log entry before commit so it's in the same transaction
         audit_details = {
             "fine_id": fine.id,
             "fine_type": fine.fine_type.value,
@@ -311,6 +306,11 @@ async def waive_fine(
             details=audit_details,
             request=request,
         )
+
+        # Commit fine update and audit log together
+        await db.commit()
+        await db.refresh(fine)
+        _track_payment("waiver", amount_waived, staff_user.id)
 
         logger.info(
             f"Fine {fine_id} waived by staff {staff_user.id}: "
@@ -482,7 +482,7 @@ async def record_payment(
         fine_id=fine.id,
         user_id=fine.user_id,
         amount=payment_data.amount,
-        payment_method=PaymentMethod.cash,  # Default payment method
+        payment_method=payment_data.payment_method,
         notes=payment_data.notes,
         receipt_number=receipt_number,
         processed_by_id=staff_user.id,
@@ -507,18 +507,12 @@ async def record_payment(
     fine.notes = (fine.notes or "") + payment_note
 
     try:
-        # Commit the payment and history record
-        await db.commit()
-        await db.refresh(fine)
-        await db.refresh(payment_record)
-        _track_payment("fine_payment", payment_data.amount, staff_user.id)
-
-        # Create audit log entry (after successful commit)
+        # Create audit log entry before commit so it's in the same transaction
         audit_details = {
             "fine_id": fine.id,
             "fine_type": fine.fine_type.value,
             "payment_amount": str(payment_data.amount),
-            "payment_method": PaymentMethod.cash.value,
+            "payment_method": payment_data.payment_method.value,
             "receipt_number": receipt_number,
             "previous_amount_paid": str(prev_amount_paid),
             "new_amount_paid": str(new_amount_paid),
@@ -541,6 +535,12 @@ async def record_payment(
             details=audit_details,
             request=request,
         )
+
+        # Commit payment, history record, and audit log together
+        await db.commit()
+        await db.refresh(fine)
+        await db.refresh(payment_record)
+        _track_payment("fine_payment", payment_data.amount, staff_user.id)
 
         log_msg = (
             f"Fine {fine_id} payment recorded by staff {staff_user.id}: "
