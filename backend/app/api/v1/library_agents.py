@@ -2,7 +2,7 @@
 
 import logging
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -15,6 +15,7 @@ from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import require_staff
 from ...models.ai_agents import (
     LibraryAgent,
     AgentConversation,
@@ -22,6 +23,7 @@ from ...models.ai_agents import (
     AgentAnalytics,
 )
 from ...models.ai_config import AIConfiguration
+from ...models.usage_statistics import ReferenceQuestion
 from ...models.user import User
 from ...services.ollama_service import get_ollama_service
 
@@ -91,6 +93,36 @@ class KnowledgeBaseEntry(BaseModel):
 class KnowledgeBaseResponse(KnowledgeBaseEntry):
     id: int
     is_frequently_asked: bool
+
+    class Config:
+        from_attributes = True
+
+
+class StaffReplyRequest(BaseModel):
+    """Request for staff to reply to a patron chat session."""
+    message: str = Field(..., min_length=1, max_length=5000)
+    question_type: Optional[str] = "ready_reference"
+    subject_area: Optional[str] = None
+    branch_location: Optional[str] = None
+
+
+class StaffReplyResponse(BaseModel):
+    conversation_id: int
+    session_id: str
+    staff_message: str
+    reference_question_id: int
+    agent_name: str
+
+
+class ChatSessionSummary(BaseModel):
+    session_id: str
+    agent_id: int
+    agent_name: str
+    patron_user_id: Optional[int] = None
+    last_message: str
+    last_message_at: str
+    message_count: int
+    has_staff_reply: bool
 
     class Config:
         from_attributes = True
@@ -265,6 +297,200 @@ async def search_knowledge_base(
     entries = result.scalars().all()
 
     return entries
+
+
+# ============ Staff Chat Endpoints ============
+
+
+@router.get("/chat-sessions", response_model=List[ChatSessionSummary])
+async def get_active_chat_sessions(
+    limit: int = Query(50, le=200),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Get active chat sessions for staff to review and respond to."""
+    # Get distinct sessions with their latest message
+    from sqlalchemy import distinct, case
+
+    subquery = (
+        select(
+            AgentConversation.session_id,
+            func.max(AgentConversation.id).label("latest_id"),
+            func.count(AgentConversation.id).label("msg_count"),
+        )
+        .group_by(AgentConversation.session_id)
+        .order_by(func.max(AgentConversation.created_at).desc())
+        .limit(limit)
+        .subquery()
+    )
+
+    result = await db.execute(
+        select(AgentConversation)
+        .join(subquery, AgentConversation.id == subquery.c.latest_id)
+        .options(selectinload(AgentConversation.agent))
+    )
+    conversations = result.scalars().all()
+
+    # Build count map from subquery
+    count_result = await db.execute(
+        select(subquery.c.session_id, subquery.c.msg_count)
+    )
+    count_map = {row.session_id: row.msg_count for row in count_result}
+
+    # Check which sessions have staff replies
+    staff_reply_result = await db.execute(
+        select(AgentConversation.session_id)
+        .where(
+            AgentConversation.session_id.in_([c.session_id for c in conversations]),
+            AgentConversation.conversation_context.op("->>")(
+                "staff_reply"
+            ).isnot(None),
+        )
+        .distinct()
+    )
+    sessions_with_staff_reply = {row[0] for row in staff_reply_result}
+
+    summaries = []
+    for conv in conversations:
+        summaries.append(
+            ChatSessionSummary(
+                session_id=conv.session_id,
+                agent_id=conv.agent_id,
+                agent_name=conv.agent.name if conv.agent else "Unknown",
+                patron_user_id=conv.user_id,
+                last_message=conv.user_message[:200],
+                last_message_at=conv.created_at.isoformat(),
+                message_count=count_map.get(conv.session_id, 1),
+                has_staff_reply=conv.session_id in sessions_with_staff_reply,
+            )
+        )
+
+    return summaries
+
+
+@router.get("/chat-sessions/{session_id}/messages")
+async def get_session_messages(
+    session_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """Get all messages in a chat session for staff review."""
+    result = await db.execute(
+        select(AgentConversation)
+        .where(AgentConversation.session_id == session_id)
+        .options(selectinload(AgentConversation.agent))
+        .order_by(AgentConversation.created_at.asc())
+    )
+    conversations = result.scalars().all()
+
+    if not conversations:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    messages = []
+    for conv in conversations:
+        messages.append({
+            "id": conv.id,
+            "user_message": conv.user_message,
+            "agent_response": conv.agent_response,
+            "agent_name": conv.agent.name if conv.agent else "Unknown",
+            "detected_intent": conv.detected_intent,
+            "created_at": conv.created_at.isoformat(),
+            "is_staff_reply": bool(
+                conv.conversation_context
+                and conv.conversation_context.get("staff_reply")
+            ),
+            "staff_id": (
+                conv.conversation_context.get("staff_id")
+                if conv.conversation_context
+                else None
+            ),
+        })
+
+    return {
+        "session_id": session_id,
+        "agent_id": conversations[0].agent_id,
+        "agent_name": conversations[0].agent.name if conversations[0].agent else "Unknown",
+        "messages": messages,
+    }
+
+
+@router.post("/chat-sessions/{session_id}/staff-reply", response_model=StaffReplyResponse)
+async def staff_reply_to_session(
+    session_id: str,
+    reply: StaffReplyRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
+    """
+    Staff member replies to a patron chat session.
+    Automatically logs a reference question for IMLS/PLA statistics.
+    """
+    # Find the session and agent
+    result = await db.execute(
+        select(AgentConversation)
+        .where(AgentConversation.session_id == session_id)
+        .options(selectinload(AgentConversation.agent))
+        .order_by(AgentConversation.created_at.desc())
+        .limit(1)
+    )
+    latest = result.scalar_one_or_none()
+
+    if not latest:
+        raise HTTPException(status_code=404, detail="Chat session not found")
+
+    agent = latest.agent
+
+    # Save the staff reply as a conversation entry
+    conversation = AgentConversation(
+        agent_id=agent.id,
+        user_id=latest.user_id,
+        session_id=session_id,
+        user_message=f"[Staff reply from {current_user.first_name or current_user.email}]",
+        agent_response=reply.message,
+        conversation_context={
+            "staff_reply": True,
+            "staff_id": current_user.id,
+            "staff_name": current_user.first_name or current_user.email,
+        },
+        detected_intent="staff_response",
+        response_time_ms=0,
+    )
+    db.add(conversation)
+
+    # Auto-log as a reference question
+    question_type_map = {
+        "directional": "directional",
+        "ready_reference": "ready_reference",
+        "research": "research",
+        "readers_advisory": "readers_advisory",
+        "technical": "technical",
+    }
+    q_type = question_type_map.get(reply.question_type, "ready_reference")
+
+    ref_question = ReferenceQuestion(
+        asked_at=datetime.now(timezone.utc),
+        branch_location=reply.branch_location,
+        question_type=q_type,
+        contact_method="chat",
+        patron_type="unknown",
+        subject_area=reply.subject_area,
+        was_referred=False,
+        answered_by_id=current_user.id,
+        notes=f"Chat session {session_id} - Patron asked: {latest.user_message[:200]}",
+    )
+    db.add(ref_question)
+
+    await db.commit()
+    await db.refresh(conversation)
+    await db.refresh(ref_question)
+
+    return StaffReplyResponse(
+        conversation_id=conversation.id,
+        session_id=session_id,
+        staff_message=reply.message,
+        reference_question_id=ref_question.id,
+        agent_name=agent.name,
+    )
 
 
 # ============ Admin Endpoints ============

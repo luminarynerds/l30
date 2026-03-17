@@ -88,6 +88,7 @@ const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementP
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
+const StaffReferenceChatPage = lazy(() => import('../pages/StaffReferenceChatPage'))
 const StaffDmcaReviewPage = lazy(() => import('../pages/StaffDmcaReviewPage'))
 const StaffVerificationReviewPage = lazy(() => import('../pages/StaffVerificationReviewPage'))
 const StaffDownloadMonitorPage = lazy(() => import('../pages/StaffDownloadMonitorPage'))
@@ -269,6 +270,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
       <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
       <Route path="print" element={<Auth><StaffPrintManagementPage /></Auth>} />
+      <Route path="reference-chat" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffReferenceChatPage /></Auth></RequireFeature>} />
 
       {/* ─── Admin routes (moved from /admin/*) ─── */}
       <Route path="admin" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
