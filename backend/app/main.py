@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
@@ -11,6 +11,31 @@ from .core.logging import setup_logging, get_logger
 from .core.monitoring import setup_sentry
 from .services.schedulers.main import init_scheduler
 from .middleware.logging_middleware import RequestLoggingMiddleware
+from .api.v1.feature_guards import (
+    require_acquisition_enabled, require_ai_tools_enabled,
+    require_banned_books_tracking_enabled, require_beta_features_enabled,
+    require_board_features_enabled, require_book_clubs_enabled,
+    require_cannabis_info_enabled, require_collection_management_enabled,
+    require_community_features_enabled, require_compliance_enabled,
+    require_digital_access_enabled, require_emergency_services_enabled,
+    require_events_enabled, require_faq_chatbot_enabled,
+    require_financial_reports_enabled, require_free_ebooks_enabled,
+    require_gamification_enabled, require_genealogy_enabled,
+    require_home_delivery_enabled, require_ill_enabled,
+    require_indie_platform_enabled, require_learning_platform_enabled,
+    require_legal_services_enabled, require_literacy_programs_enabled,
+    require_makerspace_enabled, require_marketing_enabled,
+    require_meeting_rooms_enabled, require_notifications_enabled,
+    require_outreach_enabled, require_overdrive_enabled,
+    require_patron_engagement_enabled, require_patron_portal_enabled,
+    require_printing_enabled, require_reading_programs_enabled,
+    require_self_checkout_enabled, require_signage_enabled,
+    require_sip2_rfid_enabled, require_staff_scheduling_enabled,
+    require_staff_wellness_enabled, require_storytime_enabled,
+    require_strategic_planning_enabled, require_streaming_enabled,
+    require_tech_services_enabled, require_training_modules_enabled,
+    require_volunteers_enabled,
+)
 from .api.v1 import auth, catalog, releases, events, circulation, staff, cohorts, board, acquisition, inventory, reports, ai_settings
 from .api.v1 import reading, reading_programs
 from .api.v1 import ai_tools, announcements, community, organization_features
@@ -191,355 +216,537 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Routers
+# =====================================================================
+# Router registration with feature toggle guards
+# =====================================================================
+# Core routers (never toggled off — auth, config, health, admin, catalog)
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(account_security.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")
-app.include_router(events.router, prefix="/api/v1")
 app.include_router(circulation.router, prefix="/api/v1")
 app.include_router(staff_catalog.router, prefix="/api/v1")
-app.include_router(staff_rooms.router, prefix="/api/v1")
 app.include_router(staff.router, prefix="/api/v1")
-app.include_router(cohorts.router, prefix="/api/v1")
-app.include_router(board.router, prefix="/api/v1")
-app.include_router(acquisition.router, prefix="/api/v1")
-app.include_router(acquisition.po.router, prefix="/api/v1")
-app.include_router(acquisition.selection.router, prefix="/api/v1")
-app.include_router(acquisition.external.router, prefix="/api/v1")
-app.include_router(acquisition.vendors.router, prefix="/api/v1")
+app.include_router(organization_features.router, prefix="/api/v1")
+app.include_router(system_status.router, prefix="/api/v1")
+app.include_router(site_search.router, prefix="/api/v1")
+app.include_router(releases.router, prefix="/api/v1")
 app.include_router(inventory.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
-app.include_router(ai_settings.router, prefix="/api/v1")
-app.include_router(reading.router, prefix="/api/v1")
-app.include_router(reading_programs.router, prefix="/api/v1")
-app.include_router(releases.router, prefix="/api/v1")
-app.include_router(ai_tools.router, prefix="/api/v1")
-app.include_router(library_agents.router, prefix="/api/v1")
-app.include_router(announcements.router, prefix="/api/v1")
-app.include_router(community.router, prefix="/api/v1")
-app.include_router(organization_features.router, prefix="/api/v1")
-app.include_router(metislib_ebooks.router, prefix="/api/v1")
 app.include_router(patron_requests.router, prefix="/api/v1")
-app.include_router(site_search.router, prefix="/api/v1")
-app.include_router(rooms.router, prefix="/api/v1")
-app.include_router(indie_authors.router, prefix="/api/v1")
-app.include_router(indie_catalog.router, prefix="/api/v1")
-app.include_router(indie_lending.router, prefix="/api/v1")
-app.include_router(indie_watermark.router, prefix="/api/v1")
-app.include_router(indie_pod.router, prefix="/api/v1")
-app.include_router(indie_dmca.router, prefix="/api/v1")
-app.include_router(indie_verification.router, prefix="/api/v1")
-app.include_router(indie_downloads.router, prefix="/api/v1")
-app.include_router(indie_accessibility.router, prefix="/api/v1")
-app.include_router(system_status.router, prefix="/api/v1")
-app.include_router(panic_alert.router, prefix="/api/v1")
+app.include_router(metislib_ebooks.router, prefix="/api/v1")
 
-# Newly registered routers
+# --- Events ---
+app.include_router(events.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
+
+# --- Meeting rooms ---
+app.include_router(staff_rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
+app.include_router(rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
+
+# --- Patron engagement ---
+app.include_router(cohorts.router, prefix="/api/v1", dependencies=[Depends(require_patron_engagement_enabled)])
+
+# --- Board ---
+app.include_router(board.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+
+# --- Acquisition ---
+app.include_router(acquisition.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+app.include_router(acquisition.po.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+app.include_router(acquisition.selection.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+app.include_router(acquisition.external.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+app.include_router(acquisition.vendors.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+
+# --- AI ---
+app.include_router(ai_settings.router, prefix="/api/v1", dependencies=[Depends(require_ai_tools_enabled)])
+app.include_router(ai_tools.router, prefix="/api/v1", dependencies=[Depends(require_ai_tools_enabled)])
+app.include_router(library_agents.router, prefix="/api/v1", dependencies=[Depends(require_ai_tools_enabled)])
+
+# --- Reading programs ---
+app.include_router(reading.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+app.include_router(reading_programs.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+
+# --- Notifications ---
+app.include_router(announcements.router, prefix="/api/v1", dependencies=[Depends(require_notifications_enabled)])
+
+# --- Community ---
+app.include_router(community.router, prefix="/api/v1", dependencies=[Depends(require_community_features_enabled)])
+
+# --- Indie platform ---
+app.include_router(indie_authors.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_catalog.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_lending.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_watermark.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_pod.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_dmca.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_verification.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_downloads.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_accessibility.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+
+# --- Emergency services ---
+app.include_router(panic_alert.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
+
+# --- Core admin / infrastructure (never toggled) ---
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(admin_analytics.router, prefix="/api/v1")
-app.include_router(annual_reports.router, prefix="/api/v1")
 app.include_router(api_status.router, prefix="/api/v1")
-app.include_router(audiobooks.router, prefix="/api/v1")
 app.include_router(audit_logs.router, prefix="/api/v1")
 app.include_router(audit_reversal.router, prefix="/api/v1")
-app.include_router(bibframe_catalog.router, prefix="/api/v1")
-app.include_router(book_challenges.router, prefix="/api/v1")
-app.include_router(book_clubs.router, prefix="/api/v1")
-app.include_router(book_clubs_patron.router, prefix="/api/v1")
 app.include_router(branches.router, prefix="/api/v1")
-app.include_router(cipa_compliance.router, prefix="/api/v1")
-app.include_router(content_flags.router, prefix="/api/v1")
-app.include_router(database_subscriptions.router, prefix="/api/v1")
-app.include_router(delivery_requests.router, prefix="/api/v1")
-app.include_router(emergency_operations.router, prefix="/api/v1")
-app.include_router(equipment.router, prefix="/api/v1")
-app.include_router(financial_reports.router, prefix="/api/v1")
-app.include_router(genealogy.router, prefix="/api/v1")
-app.include_router(genealogy_research.router, prefix="/api/v1")
-app.include_router(home_delivery_applications.router, prefix="/api/v1")
-app.include_router(home_delivery_deliveries.router, prefix="/api/v1")
-app.include_router(home_delivery_reports.router, prefix="/api/v1")
-app.include_router(home_delivery_volunteers.router, prefix="/api/v1")
 app.include_router(households.router, prefix="/api/v1")
-app.include_router(indie_admin_advanced.router, prefix="/api/v1")
-app.include_router(indie_author_dashboard.router, prefix="/api/v1")
-app.include_router(indie_discovery.router, prefix="/api/v1")
-app.include_router(indie_discovery_collections.router, prefix="/api/v1")
-app.include_router(indie_discovery_search.router, prefix="/api/v1")
-app.include_router(indie_reading_lists.router, prefix="/api/v1")
-app.include_router(indie_tax_compliance.router, prefix="/api/v1")
-app.include_router(learning_platform.router, prefix="/api/v1")
-app.include_router(learning_feedback.router, prefix="/api/v1")
-app.include_router(marketing_hub.router, prefix="/api/v1")
 app.include_router(navigation.router, prefix="/api/v1")
-app.include_router(notification_preferences.router, prefix="/api/v1")
 app.include_router(onboarding.router, prefix="/api/v1")
-app.include_router(outreach.router, prefix="/api/v1")
 app.include_router(patron_onboarding.router, prefix="/api/v1")
-app.include_router(patron_reading_insights.router, prefix="/api/v1")
 app.include_router(permissions.router, prefix="/api/v1")
-app.include_router(pto.router, prefix="/api/v1")
-app.include_router(pto_promotion.router, prefix="/api/v1")
-app.include_router(reading_certificates.router, prefix="/api/v1")
-app.include_router(reading_leaderboards.router, prefix="/api/v1")
-app.include_router(reading_prizes.router, prefix="/api/v1")
 app.include_router(roles.router, prefix="/api/v1")
-app.include_router(social_sharing.router, prefix="/api/v1")
-app.include_router(staff_fines.router, prefix="/api/v1")
 app.include_router(staff_command_search.router, prefix="/api/v1")
-app.include_router(patron_segmentation.router, prefix="/api/v1")
-app.include_router(staff_makerspace.router, prefix="/api/v1")
 app.include_router(staff_patron_profile_edit.router, prefix="/api/v1")
-app.include_router(staff_positivity.router, prefix="/api/v1")
-app.include_router(staff_tech_booking.router, prefix="/api/v1")
-app.include_router(storytime.router, prefix="/api/v1")
-app.include_router(tech_booking.router, prefix="/api/v1")
 app.include_router(unified_search.router, prefix="/api/v1")
 app.include_router(semantic_search.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
-app.include_router(volunteers.router, prefix="/api/v1")
-app.include_router(walk_in_rooms.router, prefix="/api/v1")
+app.include_router(bibframe_catalog.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
 
-# Additional routers (batch 2)
-app.include_router(indie_admin_analytics.router, prefix="/api/v1")
-app.include_router(indie_admin_audit.router, prefix="/api/v1")
-app.include_router(indie_admin_authors.router, prefix="/api/v1")
-app.include_router(indie_admin_content.router, prefix="/api/v1")
-app.include_router(indie_admin_financials.router, prefix="/api/v1")
-app.include_router(indie_admin_settings.router, prefix="/api/v1")
-app.include_router(indie_procurement.router, prefix="/api/v1")
-app.include_router(interlibrary_loan.router, prefix="/api/v1")
+# --- Financial reports ---
+app.include_router(annual_reports.router, prefix="/api/v1", dependencies=[Depends(require_financial_reports_enabled)])
+app.include_router(financial_reports.router, prefix="/api/v1", dependencies=[Depends(require_financial_reports_enabled)])
+app.include_router(staff_fines.router, prefix="/api/v1", dependencies=[Depends(require_financial_reports_enabled)])
+
+# --- Streaming / audiobooks ---
+app.include_router(audiobooks.router, prefix="/api/v1", dependencies=[Depends(require_streaming_enabled)])
+
+# --- Banned books tracking ---
+app.include_router(book_challenges.router, prefix="/api/v1", dependencies=[Depends(require_banned_books_tracking_enabled)])
+app.include_router(content_flags.router, prefix="/api/v1", dependencies=[Depends(require_banned_books_tracking_enabled)])
+
+# --- Book clubs ---
+app.include_router(book_clubs.router, prefix="/api/v1", dependencies=[Depends(require_book_clubs_enabled)])
+app.include_router(book_clubs_patron.router, prefix="/api/v1", dependencies=[Depends(require_book_clubs_enabled)])
+
+# --- Compliance ---
+app.include_router(cipa_compliance.router, prefix="/api/v1", dependencies=[Depends(require_compliance_enabled)])
+
+# --- Digital access ---
+app.include_router(database_subscriptions.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
+
+# --- Home delivery ---
+app.include_router(delivery_requests.router, prefix="/api/v1", dependencies=[Depends(require_home_delivery_enabled)])
+app.include_router(home_delivery_applications.router, prefix="/api/v1", dependencies=[Depends(require_home_delivery_enabled)])
+app.include_router(home_delivery_deliveries.router, prefix="/api/v1", dependencies=[Depends(require_home_delivery_enabled)])
+app.include_router(home_delivery_reports.router, prefix="/api/v1", dependencies=[Depends(require_home_delivery_enabled)])
+app.include_router(home_delivery_volunteers.router, prefix="/api/v1", dependencies=[Depends(require_home_delivery_enabled)])
+
+# --- Emergency services ---
+app.include_router(emergency_operations.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
+
+# --- Tech services ---
+app.include_router(equipment.router, prefix="/api/v1", dependencies=[Depends(require_tech_services_enabled)])
+app.include_router(tech_booking.router, prefix="/api/v1", dependencies=[Depends(require_tech_services_enabled)])
+app.include_router(staff_tech_booking.router, prefix="/api/v1", dependencies=[Depends(require_tech_services_enabled)])
+
+# --- Genealogy ---
+app.include_router(genealogy.router, prefix="/api/v1", dependencies=[Depends(require_genealogy_enabled)])
+app.include_router(genealogy_research.router, prefix="/api/v1", dependencies=[Depends(require_genealogy_enabled)])
+
+# --- Indie platform ---
+app.include_router(indie_admin_advanced.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_author_dashboard.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_discovery.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_discovery_collections.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_discovery_search.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_reading_lists.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_tax_compliance.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+
+# --- Learning platform ---
+app.include_router(learning_platform.router, prefix="/api/v1", dependencies=[Depends(require_learning_platform_enabled)])
+app.include_router(learning_feedback.router, prefix="/api/v1", dependencies=[Depends(require_learning_platform_enabled)])
+
+# --- Marketing ---
+app.include_router(marketing_hub.router, prefix="/api/v1", dependencies=[Depends(require_marketing_enabled)])
+
+# --- Notifications ---
+app.include_router(notification_preferences.router, prefix="/api/v1", dependencies=[Depends(require_notifications_enabled)])
+
+# --- Outreach ---
+app.include_router(outreach.router, prefix="/api/v1", dependencies=[Depends(require_outreach_enabled)])
+
+# --- Patron engagement ---
+app.include_router(patron_reading_insights.router, prefix="/api/v1", dependencies=[Depends(require_patron_engagement_enabled)])
+app.include_router(patron_segmentation.router, prefix="/api/v1", dependencies=[Depends(require_patron_engagement_enabled)])
+
+# --- Staff scheduling ---
+app.include_router(pto.router, prefix="/api/v1", dependencies=[Depends(require_staff_scheduling_enabled)])
+app.include_router(pto_promotion.router, prefix="/api/v1", dependencies=[Depends(require_staff_scheduling_enabled)])
+
+# --- Reading programs ---
+app.include_router(reading_certificates.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+app.include_router(reading_leaderboards.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+app.include_router(reading_prizes.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+
+# --- Community ---
+app.include_router(social_sharing.router, prefix="/api/v1", dependencies=[Depends(require_community_features_enabled)])
+
+# --- Makerspace ---
+app.include_router(staff_makerspace.router, prefix="/api/v1", dependencies=[Depends(require_makerspace_enabled)])
+
+# --- Staff wellness ---
+app.include_router(staff_positivity.router, prefix="/api/v1", dependencies=[Depends(require_staff_wellness_enabled)])
+
+# --- Storytime ---
+app.include_router(storytime.router, prefix="/api/v1", dependencies=[Depends(require_storytime_enabled)])
+
+# --- Volunteers ---
+app.include_router(volunteers.router, prefix="/api/v1", dependencies=[Depends(require_volunteers_enabled)])
+
+# --- Meeting rooms ---
+app.include_router(walk_in_rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
+
+# --- Indie platform (batch 2) ---
+app.include_router(indie_admin_analytics.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_admin_audit.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_admin_authors.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_admin_content.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_admin_financials.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_admin_settings.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_procurement.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+
+# --- ILL ---
+app.include_router(interlibrary_loan.router, prefix="/api/v1", dependencies=[Depends(require_ill_enabled)])
+
+# --- Core staff (no toggle) ---
 app.include_router(staff_dashboard.router, prefix="/api/v1")
 app.include_router(staff_message_board.router, prefix="/api/v1")
 app.include_router(stats.router, prefix="/api/v1")
-app.include_router(tech_support.router, prefix="/api/v1")
 
-# Additional routers (batch 3)
+# --- Tech services ---
+app.include_router(tech_support.router, prefix="/api/v1", dependencies=[Depends(require_tech_services_enabled)])
+
+# --- Core circulation / staff (no toggle) ---
 app.include_router(circulation_unified_router.router, prefix="/api/v1")
 app.include_router(attendance.router, prefix="/api/v1")
 app.include_router(audit.router, prefix="/api/v1")
 app.include_router(ban_tracker.router, prefix="/api/v1")
-app.include_router(beta_invites.router, prefix="/api/v1")
-app.include_router(book_drop.router, prefix="/api/v1")
 app.include_router(card_applications.router, prefix="/api/v1")
-app.include_router(cash_drawer.router, prefix="/api/v1")
-app.include_router(computers.router, prefix="/api/v1")
 app.include_router(consortiums.router, prefix="/api/v1")
-app.include_router(ebook_access_cards.router, prefix="/api/v1")
 app.include_router(end_of_day.router, prefix="/api/v1")
 app.include_router(end_of_shift.router, prefix="/api/v1")
-app.include_router(event_marketing.router, prefix="/api/v1")
-app.include_router(focus_time.router, prefix="/api/v1")
 app.include_router(immigrant_services.router, prefix="/api/v1")
-app.include_router(meeting_rooms.router, prefix="/api/v1")
-app.include_router(ollama_admin.router, prefix="/api/v1")
 app.include_router(operations_audit.router, prefix="/api/v1")
 app.include_router(patron_account.router, prefix="/api/v1")
 app.include_router(patron_preferences.router, prefix="/api/v1")
 app.include_router(patron_profile.router, prefix="/api/v1")
-app.include_router(print_notices.router, prefix="/api/v1")
 app.include_router(privacy.router, prefix="/api/v1")
-app.include_router(program_planning.router, prefix="/api/v1")
-app.include_router(public_positivity.router, prefix="/api/v1")
 app.include_router(public_records.router, prefix="/api/v1")
-app.include_router(purchase_requests.router, prefix="/api/v1")
 app.include_router(report_exports.router, prefix="/api/v1")
-app.include_router(school_reading_partnerships.router, prefix="/api/v1")
-app.include_router(shelf_reading.router, prefix="/api/v1")
-app.include_router(shift_swap.router, prefix="/api/v1")
-app.include_router(signage.router, prefix="/api/v1")
-app.include_router(sms.router, prefix="/api/v1")
 app.include_router(staff_analytics.router, prefix="/api/v1")
 app.include_router(staff_lost_damaged.router, prefix="/api/v1")
 app.include_router(staff_picks.router, prefix="/api/v1")
 app.include_router(staff_patron_operations.router, prefix="/api/v1")
-app.include_router(staff_safety.router, prefix="/api/v1")
-app.include_router(staff_medical_alerts.router, prefix="/api/v1")
 app.include_router(unified_reports.router, prefix="/api/v1")
-app.include_router(weeding.router, prefix="/api/v1")
 app.include_router(workflows.router, prefix="/api/v1")
+
+# --- Beta features ---
+app.include_router(beta_invites.router, prefix="/api/v1", dependencies=[Depends(require_beta_features_enabled)])
+
+# --- Collection management ---
+app.include_router(book_drop.router, prefix="/api/v1", dependencies=[Depends(require_collection_management_enabled)])
+app.include_router(shelf_reading.router, prefix="/api/v1", dependencies=[Depends(require_collection_management_enabled)])
+app.include_router(weeding.router, prefix="/api/v1", dependencies=[Depends(require_collection_management_enabled)])
+
+# --- Financial ---
+app.include_router(cash_drawer.router, prefix="/api/v1", dependencies=[Depends(require_financial_reports_enabled)])
+app.include_router(purchase_requests.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+
+# --- Tech services ---
+app.include_router(computers.router, prefix="/api/v1", dependencies=[Depends(require_tech_services_enabled)])
+
+# --- Digital access ---
+app.include_router(ebook_access_cards.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
+
+# --- Events / marketing ---
+app.include_router(event_marketing.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
+app.include_router(program_planning.router, prefix="/api/v1", dependencies=[Depends(require_events_enabled)])
+
+# --- Staff wellness ---
+app.include_router(focus_time.router, prefix="/api/v1", dependencies=[Depends(require_staff_wellness_enabled)])
+app.include_router(public_positivity.router, prefix="/api/v1", dependencies=[Depends(require_staff_wellness_enabled)])
+
+# --- Meeting rooms ---
+app.include_router(meeting_rooms.router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
+
+# --- AI tools ---
+app.include_router(ollama_admin.router, prefix="/api/v1", dependencies=[Depends(require_ai_tools_enabled)])
+
+# --- Printing ---
+app.include_router(print_notices.router, prefix="/api/v1", dependencies=[Depends(require_printing_enabled)])
+
+# --- Reading programs ---
+app.include_router(school_reading_partnerships.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+
+# --- Staff scheduling ---
+app.include_router(shift_swap.router, prefix="/api/v1", dependencies=[Depends(require_staff_scheduling_enabled)])
+
+# --- Signage ---
+app.include_router(signage.router, prefix="/api/v1", dependencies=[Depends(require_signage_enabled)])
+
+# --- Notifications ---
+app.include_router(sms.router, prefix="/api/v1", dependencies=[Depends(require_notifications_enabled)])
+
+# --- Emergency services ---
+app.include_router(staff_safety.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
+app.include_router(staff_medical_alerts.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
 
 # Demo sandbox
 app.include_router(demo.router, prefix="/api/v1")
 
-# --- Batch 4: Previously unregistered top-level routers ---
-app.include_router(beta_feedback.router, prefix="/api/v1")
-app.include_router(board_committees.router, prefix="/api/v1")
-app.include_router(board_meeting_prep.router, prefix="/api/v1")
-app.include_router(board_motions.router, prefix="/api/v1")
+# --- Batch 4: Top-level routers with feature guards ---
+
+# Beta
+app.include_router(beta_feedback.router, prefix="/api/v1", dependencies=[Depends(require_beta_features_enabled)])
+
+# Board
+app.include_router(board_committees.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_meeting_prep.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_motions.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+
+# Core infrastructure (no toggle)
 app.include_router(cache_dashboard.router, prefix="/api/v1")
-app.include_router(cannabis_strains.router, prefix="/api/v1")
-app.include_router(collectible_cards.router, prefix="/api/v1")
-app.include_router(digital_access.router, prefix="/api/v1")
-app.include_router(edi.router, prefix="/api/v1")
-app.include_router(emergency_routing.router, prefix="/api/v1")
-app.include_router(fair_scheduling.router, prefix="/api/v1")
-app.include_router(faq_chatbot.router, prefix="/api/v1")
-app.include_router(feedbooks.router, prefix="/api/v1")
-app.include_router(found_items.router, prefix="/api/v1")
-app.include_router(free_ebooks.router, prefix="/api/v1")
-app.include_router(gutenberg.router, prefix="/api/v1")
 app.include_router(health_router_mod.router, prefix="/api/v1")
 app.include_router(import_routes.router, prefix="/api/v1")
-app.include_router(indie_content.router, prefix="/api/v1")
-app.include_router(indie_stripe_connect.router, prefix="/api/v1")
-app.include_router(indie_engagement.router, prefix="/api/v1")
-app.include_router(indie_marc.router, prefix="/api/v1")
-app.include_router(indie_recommendations.router, prefix="/api/v1")
-app.include_router(indie_review.router, prefix="/api/v1")
-app.include_router(indie_royalties.router, prefix="/api/v1")
-app.include_router(journey_analytics.router, prefix="/api/v1")
-app.include_router(joy_capture.router, prefix="/api/v1")
-app.include_router(library_documents.router, prefix="/api/v1")
-app.include_router(librivox.router, prefix="/api/v1")
-app.include_router(literacy_learners.router, prefix="/api/v1")
-app.include_router(literacy_matching.router, prefix="/api/v1")
-app.include_router(literacy_outcomes.router, prefix="/api/v1")
-app.include_router(literacy_tutors.router, prefix="/api/v1")
-app.include_router(manybooks.router, prefix="/api/v1")
 app.include_router(migration_wizard.router, prefix="/api/v1")
-app.include_router(open_library.router, prefix="/api/v1")
-app.include_router(partner_collaboration.router, prefix="/api/v1")
-app.include_router(patron_boundaries.router, prefix="/api/v1")
-app.include_router(patron_claims_returned.router, prefix="/api/v1")
-app.include_router(patron_ws.router, prefix="/api/v1")
-app.include_router(perfectionism_antidotes.router, prefix="/api/v1")
-app.include_router(print_router_mod.router, prefix="/api/v1")
-app.include_router(professional_judgment.router, prefix="/api/v1")
-app.include_router(publishers.router, prefix="/api/v1")
-app.include_router(scheduler_admin.router, prefix="/api/v1")
-# staff_panic_alerts skipped — needs PanicAlertAcknowledge + other missing schemas
-app.include_router(standard_ebooks.router, prefix="/api/v1")
-app.include_router(strategic_admin.router, prefix="/api/v1")
-app.include_router(strategic_board.router, prefix="/api/v1")
-app.include_router(strategic_goals.router, prefix="/api/v1")
-app.include_router(strategic_milestones.router, prefix="/api/v1")
-app.include_router(strategic_plans.router, prefix="/api/v1")
 app.include_router(task_batching.router, prefix="/api/v1")
 app.include_router(undo_operations.router, prefix="/api/v1")
+app.include_router(library_documents.router, prefix="/api/v1")
+app.include_router(professional_judgment.router, prefix="/api/v1")
+app.include_router(patron_boundaries.router, prefix="/api/v1")
+app.include_router(patron_claims_returned.router, prefix="/api/v1")
+app.include_router(publishers.router, prefix="/api/v1")
+app.include_router(found_items.router, prefix="/api/v1")
 
-# --- Batch 4: Previously unregistered sub-package routers ---
+# Cannabis info
+app.include_router(cannabis_strains.router, prefix="/api/v1", dependencies=[Depends(require_cannabis_info_enabled)])
+
+# Gamification
+app.include_router(collectible_cards.router, prefix="/api/v1", dependencies=[Depends(require_gamification_enabled)])
+
+# Digital access
+app.include_router(digital_access.router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
+
+# Acquisition / EDI
+app.include_router(edi.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+
+# Emergency services
+app.include_router(emergency_routing.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
+
+# Staff scheduling
+app.include_router(fair_scheduling.router, prefix="/api/v1", dependencies=[Depends(require_staff_scheduling_enabled)])
+app.include_router(scheduler_admin.router, prefix="/api/v1", dependencies=[Depends(require_staff_scheduling_enabled)])
+
+# FAQ chatbot
+app.include_router(faq_chatbot.router, prefix="/api/v1", dependencies=[Depends(require_faq_chatbot_enabled)])
+
+# Free ebooks
+app.include_router(feedbooks.router, prefix="/api/v1", dependencies=[Depends(require_free_ebooks_enabled)])
+app.include_router(free_ebooks.router, prefix="/api/v1", dependencies=[Depends(require_free_ebooks_enabled)])
+app.include_router(gutenberg.router, prefix="/api/v1", dependencies=[Depends(require_free_ebooks_enabled)])
+app.include_router(librivox.router, prefix="/api/v1", dependencies=[Depends(require_free_ebooks_enabled)])
+app.include_router(manybooks.router, prefix="/api/v1", dependencies=[Depends(require_free_ebooks_enabled)])
+app.include_router(open_library.router, prefix="/api/v1", dependencies=[Depends(require_free_ebooks_enabled)])
+app.include_router(standard_ebooks.router, prefix="/api/v1", dependencies=[Depends(require_free_ebooks_enabled)])
+
+# Indie platform
+app.include_router(indie_content.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_stripe_connect.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_engagement.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_marc.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_recommendations.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_review.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_royalties.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+
+# Patron engagement
+app.include_router(journey_analytics.router, prefix="/api/v1", dependencies=[Depends(require_patron_engagement_enabled)])
+app.include_router(patron_ws.router, prefix="/api/v1", dependencies=[Depends(require_patron_portal_enabled)])
+
+# Staff wellness
+app.include_router(joy_capture.router, prefix="/api/v1", dependencies=[Depends(require_staff_wellness_enabled)])
+app.include_router(perfectionism_antidotes.router, prefix="/api/v1", dependencies=[Depends(require_staff_wellness_enabled)])
+
+# Literacy programs
+app.include_router(literacy_learners.router, prefix="/api/v1", dependencies=[Depends(require_literacy_programs_enabled)])
+app.include_router(literacy_matching.router, prefix="/api/v1", dependencies=[Depends(require_literacy_programs_enabled)])
+app.include_router(literacy_outcomes.router, prefix="/api/v1", dependencies=[Depends(require_literacy_programs_enabled)])
+app.include_router(literacy_tutors.router, prefix="/api/v1", dependencies=[Depends(require_literacy_programs_enabled)])
+
+# Community
+app.include_router(partner_collaboration.router, prefix="/api/v1", dependencies=[Depends(require_community_features_enabled)])
+
+# Printing
+app.include_router(print_router_mod.router, prefix="/api/v1", dependencies=[Depends(require_printing_enabled)])
+
+# Strategic planning
+# staff_panic_alerts skipped — needs PanicAlertAcknowledge + other missing schemas
+app.include_router(strategic_admin.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_board.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_goals.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_milestones.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_plans.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+
+# --- Sub-package routers with feature guards ---
 # Board
-app.include_router(board_action_items.router, prefix="/api/v1")
-app.include_router(board_attendance.router, prefix="/api/v1")
-app.include_router(board_sub_committees.router, prefix="/api/v1")
-app.include_router(board_documents.router, prefix="/api/v1")
-app.include_router(board_meetings.router, prefix="/api/v1")
-app.include_router(board_members.router, prefix="/api/v1")
-app.include_router(board_minutes.router, prefix="/api/v1")
-app.include_router(board_sub_motions.router, prefix="/api/v1")
-app.include_router(board_notices.router, prefix="/api/v1")
-app.include_router(board_pdf_exports.router, prefix="/api/v1")
-app.include_router(board_reports.router, prefix="/api/v1")
-app.include_router(board_voting.router, prefix="/api/v1")
+app.include_router(board_action_items.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_attendance.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_sub_committees.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_documents.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_meetings.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_members.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_minutes.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_sub_motions.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_notices.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_pdf_exports.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_reports.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
+app.include_router(board_voting.router, prefix="/api/v1", dependencies=[Depends(require_board_features_enabled)])
 # Indie
-app.include_router(indie_application.router, prefix="/api/v1")
-app.include_router(indie_sub_analytics.router, prefix="/api/v1")
-app.include_router(indie_audiobooks.router, prefix="/api/v1")
-app.include_router(indie_sub_content.router, prefix="/api/v1")
-app.include_router(indie_ebooks.router, prefix="/api/v1")
-app.include_router(indie_sub_engagement.router, prefix="/api/v1")
-app.include_router(indie_sub_marc.router, prefix="/api/v1")
-app.include_router(indie_sub_recommendations.router, prefix="/api/v1")
-app.include_router(indie_sub_review.router, prefix="/api/v1")
-app.include_router(indie_vault.router, prefix="/api/v1")
+app.include_router(indie_application.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_sub_analytics.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_audiobooks.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_sub_content.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_ebooks.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_sub_engagement.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_sub_marc.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_sub_recommendations.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_sub_review.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_vault.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
 # Legal
-app.include_router(legal_calculators.router, prefix="/api/v1")
-app.include_router(legal_clinics.router, prefix="/api/v1")
-app.include_router(legal_collections.router, prefix="/api/v1")
-app.include_router(legal_compliance.router, prefix="/api/v1")
-app.include_router(legal_courts.router, prefix="/api/v1")
-app.include_router(legal_documents.router, prefix="/api/v1")
-app.include_router(legal_emergency.router, prefix="/api/v1")
-app.include_router(legal_forms.router, prefix="/api/v1")
-app.include_router(legal_glossary.router, prefix="/api/v1")
-app.include_router(legal_guides.router, prefix="/api/v1")
-app.include_router(legal_packets.router, prefix="/api/v1")
-app.include_router(legal_providers.router, prefix="/api/v1")
-app.include_router(legal_reporting.router, prefix="/api/v1")
-app.include_router(legal_reviews.router, prefix="/api/v1")
-app.include_router(legal_wizard.router, prefix="/api/v1")
-app.include_router(legal_bankruptcy.router, prefix="/api/v1")
-# Staff
+app.include_router(legal_calculators.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_clinics.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_collections.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_compliance.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_courts.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_documents.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_emergency.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_forms.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_glossary.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_guides.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_packets.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_providers.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_reporting.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_reviews.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_wizard.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+app.include_router(legal_bankruptcy.router, prefix="/api/v1", dependencies=[Depends(require_legal_services_enabled)])
+# Staff (core — no toggle)
 app.include_router(staff_collection_alerts.router, prefix="/api/v1")
 app.include_router(staff_directory.router, prefix="/api/v1")
 app.include_router(staff_error_recovery.router, prefix="/api/v1")
 app.include_router(staff_knowledge.router, prefix="/api/v1")
-app.include_router(staff_outreach.router, prefix="/api/v1")
 app.include_router(staff_patrons_account.router, prefix="/api/v1")
 app.include_router(staff_reports.router, prefix="/api/v1")
 app.include_router(staff_staff_search.router, prefix="/api/v1")
-app.include_router(staff_training_sub.router, prefix="/api/v1")
-# Staff Lost/Damaged
+# Staff outreach
+app.include_router(staff_outreach.router, prefix="/api/v1", dependencies=[Depends(require_outreach_enabled)])
+# Staff training
+app.include_router(staff_training_sub.router, prefix="/api/v1", dependencies=[Depends(require_training_modules_enabled)])
+# Staff Lost/Damaged (core — no toggle)
 app.include_router(sld_claims_returned.router, prefix="/api/v1")
 app.include_router(sld_damaged_items.router, prefix="/api/v1")
 app.include_router(sld_item_issues_unified.router, prefix="/api/v1")
 app.include_router(sld_lost_items.router, prefix="/api/v1")
 app.include_router(sld_reports.router, prefix="/api/v1")
-# Strategic
-app.include_router(strategic_sub_analytics.router, prefix="/api/v1")
-app.include_router(strategic_attachments.router, prefix="/api/v1")
-app.include_router(strategic_collaboration.router, prefix="/api/v1")
-app.include_router(strategic_sub_goals.router, prefix="/api/v1")
-app.include_router(strategic_sub_milestones.router, prefix="/api/v1")
-app.include_router(strategic_sub_plans.router, prefix="/api/v1")
-app.include_router(strategic_templates.router, prefix="/api/v1")
+# Strategic planning
+app.include_router(strategic_sub_analytics.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_attachments.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_collaboration.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_sub_goals.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_sub_milestones.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_sub_plans.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
+app.include_router(strategic_templates.router, prefix="/api/v1", dependencies=[Depends(require_strategic_planning_enabled)])
 
-# --- Batch 5: Previously disabled modules ---
+# --- Batch 5: Previously disabled modules (now with feature guards) ---
 app.include_router(knowledge_base.router, prefix="/api/v1")
-app.include_router(learning.router, prefix="/api/v1")
-app.include_router(learning_paths.router, prefix="/api/v1")
-app.include_router(learning_lessons.router, prefix="/api/v1")
-app.include_router(learning_certificates.router, prefix="/api/v1")
-app.include_router(learning_quizzes.router, prefix="/api/v1")
-app.include_router(learning_gamification.router, prefix="/api/v1")
-app.include_router(reading_lists_public.router, prefix="/api/v1")
-app.include_router(reading_minutes.router, prefix="/api/v1")
-app.include_router(makerspace.router, prefix="/api/v1")
-app.include_router(training.router, prefix="/api/v1")
+
+# Learning platform
+app.include_router(learning.router, prefix="/api/v1", dependencies=[Depends(require_learning_platform_enabled)])
+app.include_router(learning_paths.router, prefix="/api/v1", dependencies=[Depends(require_learning_platform_enabled)])
+app.include_router(learning_lessons.router, prefix="/api/v1", dependencies=[Depends(require_learning_platform_enabled)])
+app.include_router(learning_certificates.router, prefix="/api/v1", dependencies=[Depends(require_learning_platform_enabled)])
+app.include_router(learning_quizzes.router, prefix="/api/v1", dependencies=[Depends(require_learning_platform_enabled)])
+app.include_router(learning_gamification.router, prefix="/api/v1", dependencies=[Depends(require_learning_platform_enabled)])
+
+# Reading programs
+app.include_router(reading_lists_public.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+app.include_router(reading_minutes.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
+
+# Makerspace
+app.include_router(makerspace.router, prefix="/api/v1", dependencies=[Depends(require_makerspace_enabled)])
+
+# Training
+app.include_router(training.router, prefix="/api/v1", dependencies=[Depends(require_training_modules_enabled)])
+
+# Core infrastructure (no toggle)
 app.include_router(lifecycle.router, prefix="/api/v1")
 app.include_router(monitoring.router, prefix="/api/v1")
-app.include_router(streaming.router, prefix="/api/v1")
-app.include_router(sip2.router, prefix="/api/v1")
-app.include_router(rfid.router, prefix="/api/v1")
-app.include_router(rfid_simulator.router, prefix="/api/v1")
-app.include_router(manga_cataloging.router, prefix="/api/v1")
-app.include_router(comic_cataloging.router, prefix="/api/v1")
-app.include_router(marketing.router, prefix="/api/v1")
 app.include_router(usage_statistics.router, prefix="/api/v1")
 app.include_router(linked_data.router, prefix="/api/v1")
 app.include_router(sparql.router, prefix="/api/v1")
 app.include_router(lcsh.router, prefix="/api/v1")
-app.include_router(material_cost.router, prefix="/api/v1")
 app.include_router(rubrics.router, prefix="/api/v1")
 app.include_router(review_responses.router, prefix="/api/v1")
-app.include_router(compliance.router, prefix="/api/v1")
-app.include_router(law_enforcement.router, prefix="/api/v1")
-app.include_router(state_compliance.router, prefix="/api/v1")
-app.include_router(unified_compliance_audit.router, prefix="/api/v1")
 app.include_router(link_health.router, prefix="/api/v1")
 app.include_router(meta_tags.router, prefix="/api/v1")
 app.include_router(favorites.router, prefix="/api/v1")
-app.include_router(patron_communication.router, prefix="/api/v1")
-app.include_router(patron_engagement.router, prefix="/api/v1")
 app.include_router(support.router, prefix="/api/v1")
 app.include_router(work_relationships.router, prefix="/api/v1")
-app.include_router(intelligent_scheduling.router, prefix="/api/v1")
-app.include_router(overdrive.router, prefix="/api/v1")
-app.include_router(overdrive_staff.router, prefix="/api/v1")
-app.include_router(threat_response.router, prefix="/api/v1")
 app.include_router(series_management.router, prefix="/api/v1")
 app.include_router(postgres_search.router, prefix="/api/v1")
-app.include_router(notifications.router, prefix="/api/v1")
-app.include_router(staff_ebook_curation.router, prefix="/api/v1")
-# Secondary routers from already-registered modules
-app.include_router(book_challenges.resources_router, prefix="/api/v1")
+
+# Streaming
+app.include_router(streaming.router, prefix="/api/v1", dependencies=[Depends(require_streaming_enabled)])
+
+# SIP2/RFID
+app.include_router(sip2.router, prefix="/api/v1", dependencies=[Depends(require_sip2_rfid_enabled)])
+app.include_router(rfid.router, prefix="/api/v1", dependencies=[Depends(require_sip2_rfid_enabled)])
+app.include_router(rfid_simulator.router, prefix="/api/v1", dependencies=[Depends(require_sip2_rfid_enabled)])
+
+# Cataloging (core — no toggle)
+app.include_router(manga_cataloging.router, prefix="/api/v1")
+app.include_router(comic_cataloging.router, prefix="/api/v1")
+
+# Marketing
+app.include_router(marketing.router, prefix="/api/v1", dependencies=[Depends(require_marketing_enabled)])
+
+# Financial
+app.include_router(material_cost.router, prefix="/api/v1", dependencies=[Depends(require_financial_reports_enabled)])
+
+# Compliance
+app.include_router(compliance.router, prefix="/api/v1", dependencies=[Depends(require_compliance_enabled)])
+app.include_router(law_enforcement.router, prefix="/api/v1", dependencies=[Depends(require_compliance_enabled)])
+app.include_router(state_compliance.router, prefix="/api/v1", dependencies=[Depends(require_compliance_enabled)])
+app.include_router(unified_compliance_audit.router, prefix="/api/v1", dependencies=[Depends(require_compliance_enabled)])
+
+# Patron engagement
+app.include_router(patron_communication.router, prefix="/api/v1", dependencies=[Depends(require_patron_engagement_enabled)])
+app.include_router(patron_engagement.router, prefix="/api/v1", dependencies=[Depends(require_patron_engagement_enabled)])
+
+# Staff scheduling
+app.include_router(intelligent_scheduling.router, prefix="/api/v1", dependencies=[Depends(require_staff_scheduling_enabled)])
+
+# OverDrive
+app.include_router(overdrive.router, prefix="/api/v1", dependencies=[Depends(require_overdrive_enabled)])
+app.include_router(overdrive_staff.router, prefix="/api/v1", dependencies=[Depends(require_overdrive_enabled)])
+
+# Emergency services
+app.include_router(threat_response.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
+
+# Notifications
+app.include_router(notifications.router, prefix="/api/v1", dependencies=[Depends(require_notifications_enabled)])
+
+# Indie platform
+app.include_router(staff_ebook_curation.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+
+# Secondary routers from already-registered modules (inherit parent feature guard)
+app.include_router(book_challenges.resources_router, prefix="/api/v1", dependencies=[Depends(require_banned_books_tracking_enabled)])
 app.include_router(ban_tracker.advocacy_router, prefix="/api/v1")
 app.include_router(patron_onboarding.analytics_router, prefix="/api/v1")
-app.include_router(meeting_rooms.staff_router, prefix="/api/v1")
+app.include_router(meeting_rooms.staff_router, prefix="/api/v1", dependencies=[Depends(require_meeting_rooms_enabled)])
 app.include_router(patron_account.staff_router, prefix="/api/v1")
-app.include_router(ebook_access_cards.admin_router, prefix="/api/v1")
+app.include_router(ebook_access_cards.admin_router, prefix="/api/v1", dependencies=[Depends(require_digital_access_enabled)])
 
 
 @app.on_event("startup")
