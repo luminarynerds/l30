@@ -34,6 +34,11 @@ export interface OrganizationFeatures {
   banned_books_tracking_enabled: boolean
   patron_portal_enabled: boolean
   self_checkout_enabled: boolean
+  reading_shelf_enabled: boolean
+  reading_goals_enabled: boolean
+  reading_challenges_enabled: boolean
+  shelf_recommendations_enabled: boolean
+  shelf_data_export_enabled: boolean
   // Array configurations
   enabled_focus_modes: string[]
   enabled_themes: string[]
@@ -65,6 +70,11 @@ export interface OrganizationFeaturesUpdate {
   banned_books_tracking_enabled?: boolean
   patron_portal_enabled?: boolean
   self_checkout_enabled?: boolean
+  reading_shelf_enabled?: boolean
+  reading_goals_enabled?: boolean
+  reading_challenges_enabled?: boolean
+  shelf_recommendations_enabled?: boolean
+  shelf_data_export_enabled?: boolean
   // Array configurations
   enabled_focus_modes?: string[]
   enabled_themes?: string[]
