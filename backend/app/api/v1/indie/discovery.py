@@ -379,19 +379,7 @@ async def get_author_profile(
     """
     author_id = parse_slug_id(slug)
 
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            return await client.get_author(author_id)
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Author not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
+    # Always check local database first - only show verified authors on public profile
     author = await get_verified_author(db, author_id)
 
     return AuthorProfileResponse(
