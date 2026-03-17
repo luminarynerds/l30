@@ -88,15 +88,46 @@ That's one title. One year. If you have a 5-book series and each follows a simil
 
 ---
 
-## The Math for Authors Who Already Have Readers
+## The Flywheel: Your Promotion Drives Your Earnings
 
-If you're on BookTok, Royal Road, Wattpad, or Substack — you already have an audience. Here's what happens when you point them at libraries:
+This is the part no other platform gives you. On Amazon, the algorithm decides who sees your book. On Indie Vault, **you** decide — and the more you promote, the more you earn.
 
-**You post:** *"My book is now available at your local library through Indie Vault. Ask your librarian!"*
+Here's the loop:
 
-Your readers request the book. The library sees demand. The library adds your title. You earn $10 on acquisition. Then you earn $0.25 every time someone borrows it. Your readers who want to own it buy a Vault card for $20. You earn $9.65 on each sale.
+```
+You promote on TikTok / Royal Road / Substack / Instagram
+        ↓
+Your readers request your book at their local library
+        ↓
+The library sees patron demand → adds your title ($10 to you)
+        ↓
+Patrons borrow it ($0.25 each) or buy a Vault card ($9.65 each)
+        ↓
+More borrows = more visibility in library catalogs
+        ↓
+Other libraries notice the circulation numbers → add your title
+        ↓
+You earn again. And again. From libraries you never contacted.
+```
 
-**You didn't change platforms. You didn't sign anything exclusive. You just opened a new revenue stream that didn't exist before** — because the infrastructure to get your book into a library without a publisher didn't exist before.
+**Every TikTok you post, every Royal Road chapter note, every Substack mention can trigger a patron request at a library you've never heard of.** And unlike Amazon, where promotion fights an algorithm, library patron requests are a direct signal to a librarian who controls the collection.
+
+### What this looks like in practice
+
+A BookTok author with 50K followers posts: *"Did you know you can borrow my book free at your library? Just ask for it — it's on Indie Vault."*
+
+| Week | What Happens | Earnings |
+|---|---|---|
+| Week 1 | 30 patrons request it at 15 different libraries | — |
+| Week 2 | 8 libraries approve the title | $80 (acquisition) |
+| Week 3 | First borrows start coming in, 40 borrows across 8 libraries | $10/week |
+| Week 4 | 3 more libraries add it after seeing peer circulation data | $30 + ongoing borrows |
+| Month 2 | 5 more libraries, 120 borrows/month | $50 + $30/month |
+| Month 3 | Neighboring systems notice — consortium picks it up, 10 more libraries | $100 + $55/month |
+
+**One TikTok. Six months of compounding library revenue.** And you didn't give up a single right, sign an exclusive, or wait 18 months for a publisher to decide you're worth it.
+
+The more you promote, the more libraries carry you. The more libraries carry you, the more you earn — from borrows, from Vault card sales, from print-on-demand orders. It's a flywheel, and you control the input.
 
 ---
 
