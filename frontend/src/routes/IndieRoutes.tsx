@@ -32,6 +32,7 @@ const IndieVerificationPage = lazy(() => import('../pages/IndieVerificationPage'
 const DmcaNoticePage = lazy(() => import('../pages/DmcaNoticePage'))
 const IndieMyCardsPage = lazy(() => import('../pages/IndieMyCardsPage'))
 const IndieAuthorBrowsePage = lazy(() => import('../pages/IndieAuthorBrowsePage'))
+const IndieAuthorEditProfilePage = lazy(() => import('../pages/IndieAuthorEditProfilePage'))
 
 /**
  * Redirects /indie/vault to either the subscription management page (active subscribers)
@@ -86,6 +87,7 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="book/edit/:id" element={<RequireAuth><IndieBookFormPage /></RequireAuth>} />
       <Route path="book/:slug" element={<IndieBookDetailPage />} />
       <Route path="author/register" element={<IndieAuthorRegisterPage />} />
+      <Route path="author/edit" element={<RequireAuth><IndieAuthorEditProfilePage /></RequireAuth>} />
       <Route path="author/browse" element={<IndieAuthorBrowsePage />} />
       <Route path="author/:slug" element={<IndieAuthorProfilePage />} />
       <Route path="genre/:genre" element={<IndieGenrePage />} />

@@ -23,7 +23,6 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Query, UploadFil
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.rate_limit import limiter
 from ....models.user import User
@@ -42,11 +41,6 @@ from ....schemas.indie_author import (
 )
 from ..auth import get_current_user
 from ....services.indie_ebook_service import get_file_service
-from ....services.metislib_client import get_metislib_client
-from ....services.metislib_errors import (
-    MetisLibError, MetisLibUnavailable, MetisLibNotFound, MetisLibValidationError
-)
-from ....utils.patron_hash import generate_patron_hash
 from ....services.virus_scanner import get_virus_scanner, ScanResult
 from ....core.file_validation import validate_file_type, validate_file_size
 from .._core.indie_common import (
@@ -264,48 +258,31 @@ async def create_ebook(
     db: AsyncSession = Depends(get_db)
 ):
     """Create a new ebook entry (metadata only). File is uploaded separately."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(author.user_id)
-        try:
-            return await client._request(
-                "POST", "/content/ebooks",
-                json_body=ebook_data.model_dump(),
-                patron_hash=patron_hash,
-            )
-        except MetisLibValidationError as e:
-            raise HTTPException(status_code=400, detail=str(e))
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        await check_duplicate_title(ebook_data.title, author.id, db)
+    await check_duplicate_title(ebook_data.title, author.id, db)
 
-        ebook = IndieEbook(
-            author_id=author.id,
-            title=ebook_data.title,
-            description=ebook_data.description,
-            genre=ebook_data.genre,
-            subjects=ebook_data.subjects,
-            language=ebook_data.language,
-            isbn=ebook_data.isbn,
-            publication_year=ebook_data.publication_year,
-            content_rating=ebook_data.content_rating,
-            content_warnings=ebook_data.content_warnings,
-            submission_status=EbookSubmissionStatus.DRAFT
-        )
+    ebook = IndieEbook(
+        author_id=author.id,
+        title=ebook_data.title,
+        description=ebook_data.description,
+        genre=ebook_data.genre,
+        subjects=ebook_data.subjects,
+        language=ebook_data.language,
+        isbn=ebook_data.isbn,
+        publication_year=ebook_data.publication_year,
+        content_rating=ebook_data.content_rating,
+        content_warnings=ebook_data.content_warnings,
+        submission_status=EbookSubmissionStatus.DRAFT
+    )
 
-        author.total_submissions += 1
+    author.total_submissions += 1
 
-        db.add(ebook)
-        await db.commit()
-        await db.refresh(ebook)
+    db.add(ebook)
+    await db.commit()
+    await db.refresh(ebook)
 
-        log_ebook_action("ebook_created", ebook.id, author.id, ebook.author.user_id)
+    log_ebook_action("ebook_created", ebook.id, author.id, ebook.author.user_id)
 
-        return ebook
+    return ebook
 
 
 @router.get("/ebooks/mine", response_model=list[AuthorEbookSummary])
@@ -408,32 +385,6 @@ async def upload_ebook_file(
     db: AsyncSession = Depends(get_db)
 ):
     """Upload the ebook file. Validates file type and size, scans for issues."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            file_content = await file.read()
-            import base64
-            return await client._request(
-                "POST", f"/content/{ebook_id}/upload",
-                json_body={
-                    "filename": file.filename,
-                    "content_type": file.content_type,
-                    "file_data": base64.b64encode(file_content).decode("ascii"),
-                },
-                patron_hash=patron_hash,
-                timeout=60.0,
-            )
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Ebook not found")
-        except MetisLibValidationError as e:
-            raise HTTPException(status_code=400, detail=str(e))
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
     author = await get_author_profile(current_user, db)
     ebook = await get_author_ebook(ebook_id, author, db)
 
@@ -553,50 +504,32 @@ async def submit_ebook_for_review(
     db: AsyncSession = Depends(get_db)
 ):
     """Submit ebook for review. Triggers AI review process."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        patron_hash = generate_patron_hash(current_user.id)
-        try:
-            return await client._request(
-                "POST", f"/content/{ebook_id}/submit",
-                patron_hash=patron_hash,
-            )
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Ebook not found")
-        except MetisLibValidationError as e:
-            raise HTTPException(status_code=400, detail=str(e))
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        from .indie_circulation import run_ai_review
+    from .indie_circulation import run_ai_review
 
-        author = await get_author_profile(current_user, db)
-        ebook = await get_author_ebook(ebook_id, author, db)
+    author = await get_author_profile(current_user, db)
+    ebook = await get_author_ebook(ebook_id, author, db)
 
-        if ebook.submission_status not in [
-            EbookSubmissionStatus.DRAFT,
-            EbookSubmissionStatus.REVISION_REQUESTED
-        ]:
-            raise HTTPException(status_code=400, detail="Ebook is not in a submittable state")
+    if ebook.submission_status not in [
+        EbookSubmissionStatus.DRAFT,
+        EbookSubmissionStatus.REVISION_REQUESTED
+    ]:
+        raise HTTPException(status_code=400, detail="Ebook is not in a submittable state")
 
-        if not ebook.file_path:
-            raise HTTPException(status_code=400, detail="Please upload the ebook file before submitting")
+    if not ebook.file_path:
+        raise HTTPException(status_code=400, detail="Please upload the ebook file before submitting")
 
-        ebook.submission_status = EbookSubmissionStatus.SUBMITTED
-        ebook.submitted_at = datetime.now(timezone.utc)
+    ebook.submission_status = EbookSubmissionStatus.SUBMITTED
+    ebook.submitted_at = datetime.now(timezone.utc)
 
-        await db.commit()
+    await db.commit()
 
-        background_tasks.add_task(run_ai_review, ebook.id)
+    background_tasks.add_task(run_ai_review, ebook.id)
 
-        await db.refresh(ebook)
+    await db.refresh(ebook)
 
-        log_ebook_action("ebook_submitted", ebook.id, author.id, current_user.id)
+    log_ebook_action("ebook_submitted", ebook.id, author.id, current_user.id)
 
-        return ebook
+    return ebook
 
 
 @router.patch("/ebooks/mine/{ebook_id}/lending", response_model=IndieEbookResponse)

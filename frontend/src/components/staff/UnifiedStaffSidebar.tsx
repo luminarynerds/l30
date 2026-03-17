@@ -107,6 +107,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
     access: ['indie'],
     featureFlag: 'indie_platform_enabled',
     items: [
+      { label: 'Author Applications', path: '/staff/author-applications', icon: Users },
       { label: 'Settings', path: '/staff/indie-settings', icon: Settings },
       { label: 'Authors', path: '/staff/indie-authors', icon: Users },
       { label: 'Content', path: '/staff/indie-content', icon: BookOpen },

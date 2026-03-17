@@ -325,6 +325,9 @@ async def return_checkout(
         waiting_settings = await get_user_role_settings(waiting_patron, db) if waiting_patron else None
         hold_expiry = waiting_settings.hold_duration_days if waiting_settings else 7
         next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
+
+        # Send hold-ready notification to the waiting patron
+        await _send_hold_notification_safe(next_hold, item, waiting_patron)
     else:
         item.status = ItemStatus.available
 
@@ -332,6 +335,10 @@ async def return_checkout(
     await ops_audit.log_checkout_returned(
         db, patron=user, item=item, checkout=checkout, was_overdue=was_overdue,
     )
+
+    # Check if returning items should lift a suspension
+    from .suspension_service import check_and_lift_on_return
+    await check_and_lift_on_return(user.id, db)
 
     # Create lifecycle event if checkout has item_copy_id
     if checkout.item_copy_id and create_lifecycle_event_func:
@@ -450,4 +457,32 @@ async def renew_checkout(
             },
             performed_by_id=user.id,
             related_checkout_id=checkout.id,
+        )
+
+
+async def _send_hold_notification_safe(
+    hold: Hold, item: CatalogItem, waiting_patron: Optional[User]
+) -> None:
+    """Send hold-ready email notification, swallowing errors to never break returns."""
+    if not waiting_patron or not waiting_patron.email:
+        return
+    try:
+        from ..core.email import send_hold_ready_notification
+
+        expires_at_formatted = (
+            hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else "7 days"
+        )
+        await send_hold_ready_notification(
+            to_email=waiting_patron.email,
+            first_name=waiting_patron.first_name,
+            book_title=item.title,
+            book_author=item.author,
+            pickup_location=item.location,
+            expires_at=expires_at_formatted,
+        )
+    except Exception as e:
+        logger.error(
+            "Failed to send hold notification: %s",
+            e,
+            extra={"error_type": type(e).__name__, "user_id": waiting_patron.id},
         )
