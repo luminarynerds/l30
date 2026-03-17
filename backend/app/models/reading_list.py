@@ -3,6 +3,7 @@
 from app.models.mixins import TimestampMixin
 from sqlalchemy import (Boolean, Column, DateTime, ForeignKey, Integer, String, Text,
                         UniqueConstraint)
+from sqlalchemy.dialects.postgresql import JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -52,6 +53,7 @@ class ListItem(Base):
         index=True,
     )
     added_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    personal_tags = Column(JSON, default=list, nullable=False, server_default='[]')
 
     __table_args__ = (
         UniqueConstraint("list_id", "catalog_item_id", name="uq_list_catalog_item"),

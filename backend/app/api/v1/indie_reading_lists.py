@@ -23,6 +23,7 @@ from ...schemas.indie_reading_list import (
     ReadingListDetailResponse,
     ReadingListItemResponse,
     ReadingListItemAdd,
+    ReadingListItemUpdate,
 )
 from ...services.privacy_audit import PrivacyAuditLogger
 from .auth import get_current_user
@@ -237,6 +238,7 @@ async def add_to_indie_list(
         list_id=list_id,
         ebook_id=data.ebook_id,
         notes=data.notes,
+        personal_tags=data.personal_tags,
         display_order=data.display_order,
     )
     db.add(list_item)
@@ -289,3 +291,57 @@ async def remove_from_indie_list(
 
     await db.delete(list_item)
     await db.commit()
+
+
+@router.patch(
+    "/{list_id}/items/{item_id}",
+    response_model=ReadingListItemResponse,
+)
+async def update_indie_list_item(
+    list_id: int,
+    item_id: int,
+    data: ReadingListItemUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update a reading list item (notes, personal tags, display order).
+
+    Only the list owner can update items in their lists.
+    """
+    # Check list ownership
+    result = await db.execute(
+        select(IndieReadingList).where(
+            IndieReadingList.id == list_id,
+            IndieReadingList.user_id == current_user.id,
+        )
+    )
+    if not result.scalar_one_or_none():
+        raise HTTPException(status_code=404, detail="List not found")
+
+    # Get the item
+    result = await db.execute(
+        select(IndieReadingListItem).where(
+            IndieReadingListItem.id == item_id,
+            IndieReadingListItem.list_id == list_id,
+        )
+    )
+    list_item = result.scalar_one_or_none()
+    if not list_item:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+    if data.notes is not None:
+        list_item.notes = data.notes
+    if data.personal_tags is not None:
+        list_item.personal_tags = data.personal_tags
+    if data.display_order is not None:
+        list_item.display_order = data.display_order
+
+    await db.commit()
+
+    # Reload with ebook relationship
+    result = await db.execute(
+        select(IndieReadingListItem)
+        .options(selectinload(IndieReadingListItem.ebook))
+        .where(IndieReadingListItem.id == list_item.id)
+    )
+    return result.scalar_one()
