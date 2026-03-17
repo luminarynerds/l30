@@ -41,7 +41,7 @@ type UnifiedCheckoutItem =
   | { type: 'indie'; data: EbookBorrow }
 
 type AuthMode = 'login' | 'register'
-type AccountTab = 'overview' | 'checkouts' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
+type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
 
 export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -467,7 +467,7 @@ export default function AccountPage(): React.ReactElement {
   const tabs = [
     { id: 'overview' as const, label: 'Overview', icon: User },
     { id: 'checkouts' as const, label: 'Checkouts', icon: Book },
-    { id: 'ebooks' as const, label: 'My Ebooks', icon: BookMarked },
+    { id: 'ebooks' as const, label: 'My eBooks', icon: BookMarked },
     { id: 'holds' as const, label: 'Holds', icon: Clock },
     { id: 'favorites' as const, label: 'Favorites', icon: Heart },
     { id: 'lists' as const, label: 'Lists', icon: List },
@@ -564,7 +564,7 @@ export default function AccountPage(): React.ReactElement {
                     >
                       <BookMarked className="w-8 h-8 text-lsc-orange flex-shrink-0" />
                       <div>
-                        <p className="font-semibold text-lsc-dark dark:text-lsc-cream">My Ebooks</p>
+                        <p className="font-semibold text-lsc-dark dark:text-lsc-cream">My eBooks</p>
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">View all borrowed ebooks</p>
                       </div>
                       <ChevronRight className="w-5 h-5 text-lsc-orange/50 ml-auto" />
