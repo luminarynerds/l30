@@ -55,6 +55,8 @@ interface CatalogResultsListProps {
   onDidYouMeanClick: (term: string) => void
   onClearFilters: () => void
   onBrowseFormat: (format: string) => void
+  /** Map of catalog item ID to user's shelf status. */
+  shelfStatusMap: Map<number, string>
 }
 
 export default function CatalogResultsList({
@@ -81,6 +83,7 @@ export default function CatalogResultsList({
   onDidYouMeanClick,
   onClearFilters,
   onBrowseFormat,
+  shelfStatusMap,
 }: CatalogResultsListProps) {
   const { t } = useTranslation()
 
@@ -103,6 +106,7 @@ export default function CatalogResultsList({
               isSpeaking={speakingItemId === item.id}
               onSpeak={(text) => onSpeak(text, item.id)}
               onStopSpeak={onStopSpeak}
+              shelfStatus={shelfStatusMap.get(item.id)}
             />
           ))}
         </div>
@@ -149,6 +153,7 @@ export default function CatalogResultsList({
                     isSpeaking={speakingItemId === item.id}
                     onSpeak={(text) => onSpeak(text, item.id)}
                     onStopSpeak={onStopSpeak}
+                    shelfStatus={shelfStatusMap.get(item.id)}
                   />
                 </div>
               )
@@ -171,6 +176,7 @@ export default function CatalogResultsList({
               isSpeaking={speakingItemId === item.id}
               onSpeak={(text) => onSpeak(text, item.id)}
               onStopSpeak={onStopSpeak}
+              shelfStatus={shelfStatusMap.get(item.id)}
             />
           </div>
         ))}
@@ -182,7 +188,7 @@ export default function CatalogResultsList({
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]" role="list">
       {filteredItems.map((item: CatalogDisplayItem) => (
         <div key={`${item.source}-${item.id}`} role="listitem">
-          <CatalogGridCard item={item} source={item.source} />
+          <CatalogGridCard item={item} source={item.source} shelfStatus={shelfStatusMap.get(item.id)} />
         </div>
       ))}
     </div>
