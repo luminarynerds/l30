@@ -128,6 +128,16 @@ function ReviewQueueCard({ item, onExpand, isExpanded }: {
             <span className="text-xs px-2 py-0.5 bg-lsc-cream dark:bg-earth-600 rounded text-lsc-dark dark:text-lsc-cream">
               {CONTENT_RATING_LABELS[item.content_rating]}
             </span>
+            {item.is_preorder && (
+              <span className="text-xs px-2 py-0.5 bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 rounded">
+                Preorder
+              </span>
+            )}
+            {item.hold_count != null && item.hold_count > 0 && (
+              <span className="text-xs px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded font-medium">
+                {item.hold_count} {item.hold_count === 1 ? 'hold' : 'holds'}
+              </span>
+            )}
           </div>
 
           {/* AI Issues */}

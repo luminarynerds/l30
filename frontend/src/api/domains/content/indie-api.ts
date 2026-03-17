@@ -103,6 +103,31 @@ export interface IndieEbookPublic {
   average_rating: number | null
   rating_count: number
   total_borrows: number
+  is_preorder?: boolean
+  preorder_release_date?: string | null
+  hold_count?: number
+}
+
+export interface PreorderPublic {
+  ebook_id: number
+  title: string
+  author_pen_name: string
+  cover_url: string | null
+  description: string
+  genre: string | null
+  release_date: string | null
+  hold_count: number
+  content_rating: string
+  is_preorder: boolean
+}
+
+export interface PreorderHoldResponse {
+  hold_id: number
+  ebook_id: number
+  title: string
+  position: number
+  release_date: string | null
+  message: string
 }
 
 
@@ -197,6 +222,8 @@ export interface StaffReviewQueueItem {
   content_rating: ContentRating
   file_format: EbookFormat | null
   word_count: number | null
+  is_preorder?: boolean
+  hold_count?: number
 }
 
 export interface FileUploadResponse {
@@ -2017,4 +2044,33 @@ export async function decideApplication(authorId: number, data: {
 
 export function getManuscriptDownloadUrl(authorId: number): string {
   return `/api/v1/indie/application/${authorId}/manuscript`
+}
+
+// ==================== Preorder API ====================
+
+export async function getPreorderEbooks(): Promise<PreorderPublic[]> {
+  try {
+    return await fetchApi<PreorderPublic[]>('/indie/preorders')
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch preorders')
+    }
+    throw error
+  }
+}
+
+export async function placePreorderHold(ebookId: number, pickupLocationId?: number): Promise<PreorderHoldResponse> {
+  const token = getAccessToken()
+  try {
+    return await fetchApi<PreorderHoldResponse>(`/indie/ebooks/${ebookId}/preorder/hold`, {
+      method: 'POST',
+      ...(token ? { token } : {}),
+      body: JSON.stringify({ pickup_location_id: pickupLocationId ?? null }),
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to place preorder hold')
+    }
+    throw error
+  }
 }

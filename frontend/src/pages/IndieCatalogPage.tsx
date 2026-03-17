@@ -20,6 +20,8 @@ import {
   BookMarked,
   ShieldCheck,
   Heart,
+  CalendarClock,
+  Bell,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -28,9 +30,12 @@ import {
   browseIndieCatalog,
   borrowEbook,
   joinWaitlist,
+  placePreorderHold,
+  getPreorderEbooks,
   generateSlug,
   getDiscoveryPage,
   type IndieEbookPublic,
+  type PreorderPublic,
   type ContentRating,
 } from '@/api/indie-api'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
@@ -64,10 +69,11 @@ const GENRES = [
   'Other',
 ]
 
-function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
+function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }: {
   ebook: IndieEbookPublic
   onBorrow: (id: number) => void
   onJoinWaitlist: (id: number) => void
+  onPlaceHold: (id: number) => void
   isBorrowing: boolean
 }): React.ReactElement {
   const { user } = useAuth()
@@ -120,7 +126,12 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
             <span className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}>
               {ratingInfo.label}
             </span>
-            {isAvailable ? (
+            {ebook.is_preorder ? (
+              <span className="text-xs px-2 py-1 bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 rounded flex items-center gap-1">
+                <CalendarClock className="w-3 h-3" />
+                Preorder
+              </span>
+            ) : isAvailable ? (
               <span className="text-xs px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200 rounded flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />
                 Available
@@ -129,6 +140,12 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
               <span className="text-xs px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200 rounded flex items-center gap-1">
                 <Clock className="w-3 h-3" />
                 Waitlist
+              </span>
+            )}
+            {ebook.hold_count != null && ebook.hold_count > 0 && (
+              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200 rounded flex items-center gap-1">
+                <Users className="w-3 h-3" />
+                {ebook.hold_count} interested
               </span>
             )}
           </div>
@@ -147,10 +164,17 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
                 {ebook.total_borrows} readers
               </span>
             )}
-            <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              {ebook.borrow_duration_days} days
-            </span>
+            {ebook.is_preorder && ebook.preorder_release_date ? (
+              <span className="flex items-center gap-1">
+                <CalendarClock className="w-3 h-3" />
+                Expected {new Date(ebook.preorder_release_date).toLocaleDateString()}
+              </span>
+            ) : (
+              <span className="flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                {ebook.borrow_duration_days} days
+              </span>
+            )}
           </div>
 
           {/* Description */}
@@ -185,7 +209,20 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, isBorrowing }: {
             />
             {user && (
               <>
-                {isAvailable ? (
+                {ebook.is_preorder ? (
+                  <button
+                    onClick={() => onPlaceHold(ebook.id)}
+                    disabled={isBorrowing}
+                    className="ml-auto px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center gap-1"
+                  >
+                    {isBorrowing ? (
+                      <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
+                    ) : (
+                      <Bell className="w-3 h-3" />
+                    )}
+                    Place Hold
+                  </button>
+                ) : isAvailable ? (
                   <button
                     onClick={() => onBorrow(ebook.id)}
                     disabled={isBorrowing}
@@ -229,6 +266,11 @@ export default function IndieCatalogPage(): React.ReactElement {
   const staffPicks = discoveryData?.staff_picks || []
   const newArrivals = discoveryData?.new_arrivals || []
 
+  const { data: preorderData } = useQuery({
+    queryKey: ['indie-preorders'],
+    queryFn: getPreorderEbooks,
+  })
+
   const [searchQuery, setSearchQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
   const [selectedGenre, setSelectedGenre] = useState('')
@@ -266,6 +308,18 @@ export default function IndieCatalogPage(): React.ReactElement {
     },
     onError: (error: unknown) => {
       toast.error(error instanceof Error ? error.message : 'Failed to join waitlist')
+    },
+  })
+
+  const preorderHoldMutation = useMutation({
+    mutationFn: (ebookId: number) => placePreorderHold(ebookId),
+    onSuccess: (data) => {
+      toast.success(`${data.message}`)
+      queryClient.invalidateQueries({ queryKey: ['indie-preorders'] })
+      queryClient.invalidateQueries({ queryKey: ['indie-catalog'] })
+    },
+    onError: (error: unknown) => {
+      toast.error(error instanceof Error ? error.message : 'Failed to place hold')
     },
   })
 
@@ -323,6 +377,83 @@ export default function IndieCatalogPage(): React.ReactElement {
         books={newArrivals}
         onBookClick={(slug) => navigate(`/indie/book/${slug}`)}
       />
+
+      {/* Coming Soon / Preorders */}
+      {preorderData && preorderData.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            <CalendarClock className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+              Coming Soon
+            </h2>
+            <span className="text-xs px-2 py-0.5 bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-200 rounded-full">
+              Place a hold now
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {preorderData.map((preorder) => (
+              <div
+                key={preorder.ebook_id}
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow border border-purple-100 dark:border-purple-900/30"
+              >
+                <div className="flex gap-3">
+                  <div className="w-16 h-24 bg-lsc-cream dark:bg-lsc-brown rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {preorder.cover_url ? (
+                      <img
+                        src={preorder.cover_url}
+                        alt={`Cover of ${preorder.title}`}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).style.display = 'none'
+                        }}
+                      />
+                    ) : (
+                      <BookOpen className="w-6 h-6 text-purple-400/50" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream truncate">
+                      {preorder.title}
+                    </h3>
+                    <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">
+                      by {preorder.author_pen_name}
+                    </p>
+                    {preorder.release_date && (
+                      <p className="text-xs text-purple-600 dark:text-purple-400 mt-1 flex items-center gap-1">
+                        <CalendarClock className="w-3 h-3" />
+                        {new Date(preorder.release_date).toLocaleDateString()}
+                      </p>
+                    )}
+                    {preorder.hold_count > 0 && (
+                      <p className="text-xs text-blue-600 dark:text-blue-400 mt-1 flex items-center gap-1">
+                        <Users className="w-3 h-3" />
+                        {preorder.hold_count} {preorder.hold_count === 1 ? 'person' : 'people'} interested
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80 mt-2 line-clamp-2">
+                  {preorder.description}
+                </p>
+                {user && (
+                  <button
+                    onClick={() => preorderHoldMutation.mutate(preorder.ebook_id)}
+                    disabled={preorderHoldMutation.isPending}
+                    className="mt-3 w-full px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center justify-center gap-1"
+                  >
+                    {preorderHoldMutation.isPending ? (
+                      <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
+                    ) : (
+                      <Bell className="w-3 h-3" />
+                    )}
+                    Place Hold
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Become an Author CTA */}
       <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -478,7 +609,8 @@ export default function IndieCatalogPage(): React.ReactElement {
                   ebook={ebook}
                   onBorrow={(id) => borrowMutation.mutate(id)}
                   onJoinWaitlist={(id) => waitlistMutation.mutate(id)}
-                  isBorrowing={borrowMutation.isPending || waitlistMutation.isPending}
+                  onPlaceHold={(id) => preorderHoldMutation.mutate(id)}
+                  isBorrowing={borrowMutation.isPending || waitlistMutation.isPending || preorderHoldMutation.isPending}
                 />
               ))}
             </div>
