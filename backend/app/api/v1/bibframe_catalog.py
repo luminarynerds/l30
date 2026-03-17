@@ -8,6 +8,7 @@ import logging
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,7 +22,13 @@ from ...core.cache import (
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
-from ...models.bibframe import BibframeWork, BibframeInstance, BibframeItem
+from ...models.bibframe import (
+    BibframeWork,
+    BibframeInstance,
+    BibframeItem,
+    BibframeContributor,
+    BibframeSubject,
+)
 
 router = APIRouter(prefix="/bibframe-catalog", tags=["bibframe-catalog"])
 
@@ -328,3 +335,157 @@ async def get_bibframe_work(
     await set_cached(cache_key, response, ttl_seconds=3600)
 
     return response
+
+
+@router.get("/{work_id}/linked-data")
+async def get_bibframe_linked_data(
+    work_id: int,
+    format: str = Query("jsonld", description="Output format: jsonld, schema-org"),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Get linked data representation of a BIBFRAME work.
+
+    Returns JSON-LD following BIBFRAME 2.0 ontology or Schema.org mapping.
+    Suitable for embedding in HTML pages or serving via content negotiation.
+    """
+    work = await get_or_404(db, BibframeWork, work_id, "Work not found")
+
+    # Get instances
+    instances_result = await db.execute(
+        select(BibframeInstance).where(BibframeInstance.work_id == work_id)
+    )
+    instances = list(instances_result.scalars().all())
+
+    # Get contributors
+    contributors_result = await db.execute(
+        select(BibframeContributor).where(BibframeContributor.work_id == work_id)
+    )
+    contributors = list(contributors_result.scalars().all())
+
+    # Get subjects
+    subjects_result = await db.execute(
+        select(BibframeSubject).where(BibframeSubject.work_id == work_id)
+    )
+    subjects = list(subjects_result.scalars().all())
+
+    if format == "schema-org":
+        jsonld = _build_schema_org_jsonld(work, instances, contributors, subjects)
+    else:
+        jsonld = _build_bibframe_jsonld(work, instances, contributors, subjects)
+
+    return JSONResponse(
+        content=jsonld,
+        media_type="application/ld+json",
+    )
+
+
+def _build_bibframe_jsonld(work, instances, contributors, subjects) -> dict:
+    """Build BIBFRAME 2.0 JSON-LD representation."""
+    bf = "http://id.loc.gov/ontologies/bibframe/"
+
+    jsonld = {
+        "@context": {
+            "bf": bf,
+            "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        },
+        "@type": "bf:Work",
+        "@id": f"/api/v1/bibframe-catalog/{work.id}",
+        "bf:title": {"@type": "bf:Title", "rdfs:label": work.title},
+    }
+
+    if work.subtitle:
+        jsonld["bf:title"]["bf:subtitle"] = work.subtitle
+
+    if work.summary:
+        jsonld["bf:summary"] = {"@type": "bf:Summary", "rdfs:label": work.summary}
+
+    if work.language:
+        jsonld["bf:language"] = {"@id": f"http://id.loc.gov/vocabulary/languages/{work.language}"}
+
+    if work.origin_date:
+        jsonld["bf:originDate"] = work.origin_date
+
+    if work.dewey_classification:
+        jsonld["bf:classification"] = {
+            "@type": "bf:ClassificationDdc",
+            "bf:classificationPortion": work.dewey_classification,
+        }
+
+    if work.lc_classification:
+        jsonld["bf:classification"] = {
+            "@type": "bf:ClassificationLcc",
+            "bf:classificationPortion": work.lc_classification,
+        }
+
+    if contributors:
+        jsonld["bf:contribution"] = [
+            {
+                "@type": "bf:Contribution",
+                "bf:agent": {"@type": "bf:Person", "rdfs:label": c.name},
+                "bf:role": {"@id": f"http://id.loc.gov/vocabulary/relators/{c.contributor_type or 'aut'}"},
+            }
+            for c in contributors
+        ]
+
+    if subjects:
+        jsonld["bf:subject"] = [
+            {"@type": "bf:Topic", "rdfs:label": s.label}
+            for s in subjects
+        ]
+
+    if instances:
+        jsonld["bf:hasInstance"] = [
+            {
+                "@type": "bf:Instance",
+                "@id": f"/api/v1/bibframe-catalog/{work.id}/instances/{inst.id}",
+                "bf:title": {"rdfs:label": inst.title or work.title},
+                **({"bf:identifiedBy": {"@type": "bf:Isbn", "rdf:value": inst.isbn_13}} if inst.isbn_13 else {}),
+                **({"bf:provisionActivity": {"bf:agent": {"rdfs:label": inst.publisher}}} if inst.publisher else {}),
+            }
+            for inst in instances
+        ]
+
+    return jsonld
+
+
+def _build_schema_org_jsonld(work, instances, contributors, subjects) -> dict:
+    """Build Schema.org JSON-LD for SEO and discovery."""
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "Book",
+        "name": work.title,
+    }
+
+    if work.summary:
+        jsonld["description"] = work.summary
+
+    if work.language:
+        jsonld["inLanguage"] = work.language
+
+    if work.origin_date:
+        jsonld["datePublished"] = work.origin_date
+
+    if contributors:
+        authors = [{"@type": "Person", "name": c.name} for c in contributors]
+        jsonld["author"] = authors if len(authors) > 1 else authors[0]
+
+    if subjects:
+        jsonld["about"] = [{"@type": "Thing", "name": s.label} for s in subjects]
+
+    isbns = [inst.isbn_13 for inst in instances if inst.isbn_13]
+    if isbns:
+        jsonld["isbn"] = isbns[0] if len(isbns) == 1 else isbns
+
+    publishers = [inst.publisher for inst in instances if inst.publisher]
+    if publishers:
+        jsonld["publisher"] = {"@type": "Organization", "name": publishers[0]}
+
+    if work.dewey_classification:
+        jsonld["additionalProperty"] = {
+            "@type": "PropertyValue",
+            "name": "Dewey Decimal Classification",
+            "value": work.dewey_classification,
+        }
+
+    return jsonld

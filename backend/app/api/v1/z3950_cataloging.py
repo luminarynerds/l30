@@ -105,6 +105,113 @@ async def search_z3950(
         )
 
 
+@router.post("/import-to-bibframe")
+async def import_z3950_to_bibframe(
+    control_number: str = Query(..., description="MARC control number to import"),
+    source: str = Query("loc", description="Z39.50 source: 'loc' or 'oclc'"),
+    current_user: User = Depends(require_staff_role),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Import a Z39.50 MARC record and auto-convert to BIBFRAME entities.
+
+    Retrieves the full MARC record, converts to BIBFRAME Work/Instance/Item,
+    and stores the entities in the database. Staff-only endpoint.
+    """
+    if not z3950_service.available:
+        raise HTTPException(
+            status_code=503,
+            detail="Z39.50 service unavailable.",
+        )
+
+    if source not in ["loc", "oclc"]:
+        raise HTTPException(status_code=400, detail="Invalid source. Use 'loc' or 'oclc'")
+
+    try:
+        record = await z3950_service.get_record_details(control_number, source=source)
+        if not record:
+            raise HTTPException(status_code=404, detail="Record not found")
+
+        # Get the raw MARC record for BIBFRAME conversion
+        from ...services.marc_to_bibframe_service import MarcToBibframeService
+
+        marc_service = MarcToBibframeService()
+
+        # The z3950_service returns parsed dict; we need the raw pymarc Record
+        # Use search_combined to get the raw record via control number
+        raw_results = z3950_service.search_combined(
+            isbn=record.get("isbn"),
+            title=record.get("title"),
+            source=source,
+            max_results=1,
+        )
+
+        if not raw_results:
+            raise HTTPException(status_code=404, detail="Could not retrieve MARC record for conversion")
+
+        # Convert using the catalog item converter (from dict)
+        conversion = marc_service.convert_catalog_item_from_dict(raw_results[0])
+
+        # Save BIBFRAME entities
+        work = conversion.get("work")
+        instance = conversion.get("instance")
+        contributors = conversion.get("contributors", [])
+        subjects = conversion.get("subjects", [])
+        authority_links = conversion.get("authority_links", [])
+
+        if work:
+            db.add(work)
+            await db.flush()
+
+            if instance:
+                instance.work_id = work.id
+                db.add(instance)
+
+            for contributor in contributors:
+                contributor.work_id = work.id
+                db.add(contributor)
+
+            for subject in subjects:
+                subject.work_id = work.id
+                db.add(subject)
+
+            for link in authority_links:
+                if hasattr(link, "work_id"):
+                    link.work_id = work.id
+                db.add(link)
+
+            await db.commit()
+
+            logger.info(
+                "Imported MARC record %s to BIBFRAME: work_id=%d",
+                control_number, work.id,
+            )
+
+            return {
+                "ok": True,
+                "work_id": work.id,
+                "instance_id": instance.id if instance else None,
+                "contributors_count": len(contributors),
+                "subjects_count": len(subjects),
+                "authority_links_count": len(authority_links),
+                "warnings": conversion.get("warnings", []),
+                "source": source,
+                "control_number": control_number,
+            }
+
+        return {
+            "ok": False,
+            "error": "BIBFRAME conversion produced no Work entity",
+            "warnings": conversion.get("warnings", []),
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("BIBFRAME import error: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail="BIBFRAME import failed")
+
+
 @router.get("/sources")
 async def get_z3950_sources(
     current_user: User = Depends(require_staff_role),
