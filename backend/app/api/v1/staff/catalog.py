@@ -369,6 +369,9 @@ async def bulk_enhance_catalog_from_google_books(
     Returns:
     - Summary with enhanced_count, skipped_count, error_count
     """
+    if len(item_ids) > 100:
+        raise HTTPException(status_code=400, detail="Maximum 100 items per bulk operation")
+
     enhanced_count = 0
     skipped_count = 0
     error_count = 0
@@ -560,6 +563,9 @@ async def bulk_ai_enrich(
         generate_catalog_subjects,
     )
     from ....services.ollama_service import OllamaError
+
+    if len(request.item_ids) > 100:
+        raise HTTPException(status_code=400, detail="Maximum 100 items per bulk operation")
 
     if request.enrichment_type not in ("description", "subjects"):
         raise HTTPException(

@@ -280,8 +280,9 @@ class BookRepository:
         Returns:
             Tuple of (ebooks, total_count)
         """
+        safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         base_filter = and_(
-            IndieEbook.genre.ilike(f"%{genre}%"),
+            IndieEbook.genre.ilike(f"%{safe_genre}%"),
             IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
             IndieEbook.lending_enabled == True,
         )
@@ -424,7 +425,8 @@ class BookRepository:
         if cursor:
             filters.append(IndieEbook.id < cursor)
         if genre:
-            filters.append(IndieEbook.genre.ilike(f"%{genre}%"))
+            safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            filters.append(IndieEbook.genre.ilike(f"%{safe_genre}%"))
         if content_rating:
             filters.append(IndieEbook.content_rating == content_rating)
 

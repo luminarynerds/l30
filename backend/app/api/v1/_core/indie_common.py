@@ -229,9 +229,10 @@ def apply_catalog_filters(
 
     # Apply optional filters
     if q:
+        safe_q = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = or_(
-            IndieEbook.title.ilike(f"%{q}%"),
-            IndieEbook.description.ilike(f"%{q}%")
+            IndieEbook.title.ilike(f"%{safe_q}%"),
+            IndieEbook.description.ilike(f"%{safe_q}%")
         )
         filters.append(search_filter)
 

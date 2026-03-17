@@ -308,8 +308,9 @@ async def list_public_archives(
         query = query.where(CommunityArchiveSubmission.material_type == material_type)
 
     if location:
+        safe_location = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(
-            CommunityArchiveSubmission.location.ilike(f"%{location}%")
+            CommunityArchiveSubmission.location.ilike(f"%{safe_location}%")
         )
 
     query = query.order_by(

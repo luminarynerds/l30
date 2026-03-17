@@ -127,7 +127,8 @@ async def list_skills(
         query = query.where(Skill.category == category)
 
     if search:
-        query = query.where(Skill.name.ilike(f"%{search}%"))
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(Skill.name.ilike(f"%{safe_search}%"))
 
     result = await db.execute(query.order_by(Skill.category, Skill.name))
     return result.scalars().all()

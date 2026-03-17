@@ -227,8 +227,9 @@ async def list_tags(
         count_query = count_query.where(Tag.is_active == True)
 
     if search:
-        query = query.where(Tag.name.ilike(f"%{search}%"))
-        count_query = count_query.where(Tag.name.ilike(f"%{search}%"))
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(Tag.name.ilike(f"%{safe_search}%"))
+        count_query = count_query.where(Tag.name.ilike(f"%{safe_search}%"))
 
     # Get total count
     total_result = await db.execute(count_query)
@@ -609,8 +610,9 @@ async def list_groups(
         count_query = count_query.where(PatronGroup.is_active == True)
 
     if search:
-        query = query.where(PatronGroup.name.ilike(f"%{search}%"))
-        count_query = count_query.where(PatronGroup.name.ilike(f"%{search}%"))
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(PatronGroup.name.ilike(f"%{safe_search}%"))
+        count_query = count_query.where(PatronGroup.name.ilike(f"%{safe_search}%"))
 
     # Get total count
     total_result = await db.execute(count_query)

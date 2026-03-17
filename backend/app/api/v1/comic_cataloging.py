@@ -80,7 +80,8 @@ async def list_comic_series(
     query = select(ComicSeries)
 
     if publisher:
-        query = query.where(ComicSeries.publisher.ilike(f"%{publisher}%"))
+        safe_publisher = publisher.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(ComicSeries.publisher.ilike(f"%{safe_publisher}%"))
 
     query = query.order_by(ComicSeries.sort_title or ComicSeries.title).offset(skip).limit(limit)
 

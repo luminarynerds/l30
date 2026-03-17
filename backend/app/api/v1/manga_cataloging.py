@@ -182,8 +182,9 @@ async def list_manga_volumes(
     query = select(MangaVolumeRecord)
 
     if series_title:
+        safe_title = series_title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(
-            MangaVolumeRecord.series_title.ilike(f"%{series_title}%")
+            MangaVolumeRecord.series_title.ilike(f"%{safe_title}%")
         )
 
     query = query.order_by(

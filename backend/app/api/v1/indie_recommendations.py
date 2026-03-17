@@ -143,10 +143,11 @@ async def get_indie_books_by_genre(
     """
     Get indie books filtered by genre
     """
+    safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     query = select(IndieEbook).where(
         IndieEbook.submission_status == "approved",
         IndieEbook.lending_enabled == True,
-        IndieEbook.genre.ilike(f"%{genre}%"),
+        IndieEbook.genre.ilike(f"%{safe_genre}%"),
     )
 
     if sort_by == "rating":
@@ -180,12 +181,13 @@ async def get_similar_books(
         raise HTTPException(status_code=404, detail="Book not found")
 
     # Find similar books (same genre or author, excluding current book)
+    safe_ebook_genre = (ebook.genre or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     result = await db.execute(
         select(IndieEbook).where(
             IndieEbook.id != ebook_id,
             IndieEbook.submission_status == "approved",
             IndieEbook.lending_enabled == True,
-            (IndieEbook.genre.ilike(f"%{ebook.genre}%")) |
+            (IndieEbook.genre.ilike(f"%{safe_ebook_genre}%")) |
             (IndieEbook.author_id == ebook.author_id)
         ).order_by(
             desc(IndieEbook.average_rating),

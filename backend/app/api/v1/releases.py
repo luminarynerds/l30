@@ -76,10 +76,11 @@ async def search_authors(
     Searches both local database and external APIs.
     """
     results: list[AuthorSearchResultItem] = []
+    safe_q = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
     # Search local authors first
     local_query = (
-        select(TrackerAuthor).where(TrackerAuthor.name.ilike(f"%{q}%")).limit(10)
+        select(TrackerAuthor).where(TrackerAuthor.name.ilike(f"%{safe_q}%")).limit(10)
     )
     local_result = await db.execute(local_query)
     local_authors = local_result.scalars().all()
@@ -673,7 +674,8 @@ async def list_all_authors(
         query = query.where(TrackerAuthor.is_active == True)
 
     if q:
-        query = query.where(TrackerAuthor.name.ilike(f"%{q}%"))
+        safe_q = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(TrackerAuthor.name.ilike(f"%{safe_q}%"))
 
     # Count
     count_query = select(func.count()).select_from(query.subquery())

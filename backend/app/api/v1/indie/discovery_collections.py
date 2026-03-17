@@ -316,7 +316,8 @@ async def get_discovery_feed(
         filters.append(IndieEbook.id < cursor)
 
     if genre:
-        filters.append(IndieEbook.genre.ilike(f"%{genre}%"))
+        safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(IndieEbook.genre.ilike(f"%{safe_genre}%"))
 
     if content_rating:
         filters.append(IndieEbook.content_rating == content_rating)
@@ -351,7 +352,8 @@ async def get_rss_feed(
 
     filters = [base_filter]
     if genre:
-        filters.append(IndieEbook.genre.ilike(f"%{genre}%"))
+        safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(IndieEbook.genre.ilike(f"%{safe_genre}%"))
 
     result = await db.execute(
         select(IndieEbook)
@@ -408,7 +410,8 @@ async def get_atom_feed(
 
     filters = [base_filter]
     if genre:
-        filters.append(IndieEbook.genre.ilike(f"%{genre}%"))
+        safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(IndieEbook.genre.ilike(f"%{safe_genre}%"))
 
     result = await db.execute(
         select(IndieEbook)

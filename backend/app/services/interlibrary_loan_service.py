@@ -139,11 +139,12 @@ class InterlibraryLoanService:
         if status:
             query = query.where(PartnerLibrary.status == status)
         if search:
+            safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             query = query.where(
                 or_(
-                    PartnerLibrary.name.ilike(f"%{search}%"),
-                    PartnerLibrary.code.ilike(f"%{search}%"),
-                    PartnerLibrary.city.ilike(f"%{search}%"),
+                    PartnerLibrary.name.ilike(f"%{safe_search}%"),
+                    PartnerLibrary.code.ilike(f"%{safe_search}%"),
+                    PartnerLibrary.city.ilike(f"%{safe_search}%"),
                 )
             )
         query = query.order_by(PartnerLibrary.name).offset(skip).limit(limit)

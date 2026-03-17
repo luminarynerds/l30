@@ -139,15 +139,16 @@ async def list_volunteers(
         count_query = count_query.where(DeliveryVolunteer.status == status)
 
     if search:
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.join(User, DeliveryVolunteer.user_id == User.id).where(
-            (User.first_name.ilike(f"%{search}%")) |
-            (User.last_name.ilike(f"%{search}%")) |
-            (User.email.ilike(f"%{search}%"))
+            (User.first_name.ilike(f"%{safe_search}%")) |
+            (User.last_name.ilike(f"%{safe_search}%")) |
+            (User.email.ilike(f"%{safe_search}%"))
         )
         count_query = count_query.join(User, DeliveryVolunteer.user_id == User.id).where(
-            (User.first_name.ilike(f"%{search}%")) |
-            (User.last_name.ilike(f"%{search}%")) |
-            (User.email.ilike(f"%{search}%"))
+            (User.first_name.ilike(f"%{safe_search}%")) |
+            (User.last_name.ilike(f"%{safe_search}%")) |
+            (User.email.ilike(f"%{safe_search}%"))
         )
 
     total_result = await db.execute(count_query)

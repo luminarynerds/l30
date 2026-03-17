@@ -95,9 +95,10 @@ class LibriVoxService:
         """Search local cached audiobooks."""
         stmt = select(LibriVoxAudiobook)
         if query:
+            safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             stmt = stmt.where(
-                LibriVoxAudiobook.title.ilike(f"%{query}%")
-                | LibriVoxAudiobook.authors.ilike(f"%{query}%")
+                LibriVoxAudiobook.title.ilike(f"%{safe_q}%")
+                | LibriVoxAudiobook.authors.ilike(f"%{safe_q}%")
             )
 
         count_result = await self.db.execute(select(func.count()).select_from(stmt.subquery()))

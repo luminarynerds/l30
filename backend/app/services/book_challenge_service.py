@@ -120,11 +120,12 @@ class BookChallengeService:
             count_query = count_query.where(BookChallenge.primary_reason == reason)
 
         if search:
+            safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             search_filter = or_(
-                BookChallenge.title.ilike(f"%{search}%"),
-                BookChallenge.author.ilike(f"%{search}%"),
-                BookChallenge.challenger_name.ilike(f"%{search}%"),
-                BookChallenge.isbn.ilike(f"%{search}%"),
+                BookChallenge.title.ilike(f"%{safe_search}%"),
+                BookChallenge.author.ilike(f"%{safe_search}%"),
+                BookChallenge.challenger_name.ilike(f"%{safe_search}%"),
+                BookChallenge.isbn.ilike(f"%{safe_search}%"),
             )
             query = query.where(search_filter)
             count_query = count_query.where(search_filter)

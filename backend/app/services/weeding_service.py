@@ -288,7 +288,8 @@ async def run_weeding_analysis(
     )
 
     if location_filter:
-        query = query.where(ItemCopy.location.ilike(f"%{location_filter}%"))
+        safe_loc = location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(ItemCopy.location.ilike(f"%{safe_loc}%"))
 
     result = await db.execute(query)
     item_copies = result.scalars().all()
@@ -628,7 +629,8 @@ async def get_section_pressure(
     )
 
     if location_filter:
-        query = query.where(ItemCopy.location.ilike(f"%{location_filter}%"))
+        safe_loc = location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(ItemCopy.location.ilike(f"%{safe_loc}%"))
 
     result = await db.execute(query)
     rows = result.all()

@@ -3,7 +3,7 @@ Indie Author Engagement API
 
 Handles patron following of indie authors, reviews, ratings, and analytics.
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc, update
 from typing import List, Optional
@@ -343,7 +343,7 @@ async def rate_book(
 @router.get("/books/{ebook_id}/reviews")
 async def get_book_reviews(
     ebook_id: int,
-    limit: int = 10,
+    limit: int = Query(10, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
     """

@@ -150,21 +150,24 @@ class GutenbergService:
 
         if query:
             # Search in title and authors
-            search_filter = GutenbergBook.title.ilike(f"%{query}%")
+            safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            search_filter = GutenbergBook.title.ilike(f"%{safe_query}%")
             stmt = stmt.where(search_filter)
 
         if author:
             # Search in authors JSON field
-            stmt = stmt.where(GutenbergBook.authors.ilike(f"%{author}%"))
+            safe_author = author.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            stmt = stmt.where(GutenbergBook.authors.ilike(f"%{safe_author}%"))
 
         if languages:
             # Filter by language
             lang_filter = None
             for lang in languages:
+                safe_lang = lang.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
                 if lang_filter is None:
-                    lang_filter = GutenbergBook.languages.ilike(f"%{lang}%")
+                    lang_filter = GutenbergBook.languages.ilike(f"%{safe_lang}%")
                 else:
-                    lang_filter = lang_filter | GutenbergBook.languages.ilike(f"%{lang}%")
+                    lang_filter = lang_filter | GutenbergBook.languages.ilike(f"%{safe_lang}%")
             if lang_filter is not None:
                 stmt = stmt.where(lang_filter)
 
@@ -349,10 +352,11 @@ class GutenbergService:
         if languages:
             lang_filter = None
             for lang in languages:
+                safe_lang = lang.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
                 if lang_filter is None:
-                    lang_filter = GutenbergBook.languages.ilike(f"%{lang}%")
+                    lang_filter = GutenbergBook.languages.ilike(f"%{safe_lang}%")
                 else:
-                    lang_filter = lang_filter | GutenbergBook.languages.ilike(f"%{lang}%")
+                    lang_filter = lang_filter | GutenbergBook.languages.ilike(f"%{safe_lang}%")
             if lang_filter is not None:
                 stmt = stmt.where(lang_filter)
 

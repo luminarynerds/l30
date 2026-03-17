@@ -70,6 +70,8 @@ async def bulk_update_partner_status(
     current_user: User = Depends(require_admin)
 ):
     """Bulk update status for multiple partners (Admin only)."""
+    if len(partner_ids) > 100:
+        raise HTTPException(status_code=400, detail="Maximum 100 items per bulk operation")
     query = select(OutreachPartner).where(OutreachPartner.id.in_(partner_ids))
     result = await db.execute(query)
     partners = result.scalars().all()
@@ -97,6 +99,8 @@ async def bulk_cancel_visits(
     current_user: User = Depends(require_staff)
 ):
     """Bulk cancel multiple scheduled visits."""
+    if len(visit_ids) > 100:
+        raise HTTPException(status_code=400, detail="Maximum 100 items per bulk operation")
     query = select(OutreachVisit).where(
         OutreachVisit.id.in_(visit_ids),
         OutreachVisit.status.in_([VisitStatus.SCHEDULED.value, VisitStatus.CONFIRMED.value])

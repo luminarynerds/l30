@@ -615,8 +615,9 @@ async def get_genre_page(
             raise HTTPException(status_code=502, detail=str(e))
 
     # --- Local DB fallback ---
+    safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     base_filter = and_(
-        IndieEbook.genre.ilike(f"%{genre}%"),
+        IndieEbook.genre.ilike(f"%{safe_genre}%"),
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
         IndieEbook.lending_enabled == True
     )

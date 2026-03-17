@@ -1055,8 +1055,9 @@ async def start_inventory_session(
             ItemCopy.condition != ItemCondition.WITHDRAWN
         )
         if target_location:
+            safe_loc = target_location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             count_query = count_query.where(
-                ItemCopy.location.ilike(f"%{target_location}%")
+                ItemCopy.location.ilike(f"%{safe_loc}%")
             )
         count_result = await db.execute(count_query)
         audit.items_expected = count_result.scalar() or 0
@@ -1271,8 +1272,9 @@ async def find_missing_items(
             .options(selectinload(ItemCopy.catalog_item))
         )
         if audit.location_filter:
+            safe_loc = audit.location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             query = query.where(
-                ItemCopy.location.ilike(f"%{audit.location_filter}%")
+                ItemCopy.location.ilike(f"%{safe_loc}%")
             )
 
         result = await db.execute(query)
@@ -1369,8 +1371,9 @@ async def find_missing_items(
             .options(selectinload(ItemCopy.catalog_item))
         )
         if location_filter:
+            safe_loc = location_filter.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             query = query.where(
-                ItemCopy.location.ilike(f"%{location_filter}%")
+                ItemCopy.location.ilike(f"%{safe_loc}%")
             )
 
         # This returns all items - might need pagination for large collections

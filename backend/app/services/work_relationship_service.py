@@ -366,9 +366,10 @@ class WorkRelationshipService:
         series_name: str
     ) -> Optional[CrossFormatDiscovery]:
         """Search for cross-format discovery by series name."""
+        safe_name = series_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         result = await session.execute(
             select(CrossFormatDiscovery).where(
-                CrossFormatDiscovery.series_name.ilike(f"%{series_name}%")
+                CrossFormatDiscovery.series_name.ilike(f"%{safe_name}%")
             )
         )
         return result.scalar_one_or_none()

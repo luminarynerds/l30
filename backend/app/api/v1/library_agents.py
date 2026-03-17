@@ -243,9 +243,10 @@ async def search_knowledge_base(
     db: AsyncSession = Depends(get_db),
 ):
     """Search the agent knowledge base."""
+    safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     stmt = select(AgentKnowledgeBase).where(
-        (AgentKnowledgeBase.question.ilike(f"%{query}%"))
-        | (AgentKnowledgeBase.answer.ilike(f"%{query}%"))
+        (AgentKnowledgeBase.question.ilike(f"%{safe_query}%"))
+        | (AgentKnowledgeBase.answer.ilike(f"%{safe_query}%"))
     )
 
     if category:

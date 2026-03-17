@@ -121,12 +121,13 @@ async def search_patrons(
     base = select(User)
     count_base = select(func.count(User.id))
 
+    safe_q = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     search_filter = or_(
         func.lower(
             func.coalesce(User.first_name, '') + ' ' + func.coalesce(User.last_name, '')
-        ).ilike(f"%{query}%"),
-        User.email.ilike(f"%{query}%"),
-        User.library_card.ilike(f"%{query}%"),
+        ).ilike(f"%{safe_q}%"),
+        User.email.ilike(f"%{safe_q}%"),
+        User.library_card.ilike(f"%{safe_q}%"),
     )
 
     base = base.where(search_filter)
@@ -191,18 +192,21 @@ async def search_catalog(
 
     if query:
         # General search across title, author, subjects
+        safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = or_(
-            CatalogItem.title.ilike(f"%{query}%"),
-            CatalogItem.author.ilike(f"%{query}%"),
-            CatalogItem.subjects.ilike(f"%{query}%"),
+            CatalogItem.title.ilike(f"%{safe_query}%"),
+            CatalogItem.author.ilike(f"%{safe_query}%"),
+            CatalogItem.subjects.ilike(f"%{safe_query}%"),
             CatalogItem.isbn == query,
         )
         filters.append(search_filter)
 
     if title:
-        filters.append(CatalogItem.title.ilike(f"%{title}%"))
+        safe_title = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(CatalogItem.title.ilike(f"%{safe_title}%"))
     if author:
-        filters.append(CatalogItem.author.ilike(f"%{author}%"))
+        safe_author = author.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        filters.append(CatalogItem.author.ilike(f"%{safe_author}%"))
     if item_type:
         filters.append(CatalogItem.item_type == item_type)
     if status:

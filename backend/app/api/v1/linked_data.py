@@ -193,14 +193,16 @@ async def list_works(
 
     # Apply filters
     if q:
+        safe_q = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(
             or_(
-                BibframeWork.title.ilike(f"%{q}%"),
-                BibframeWork.summary.ilike(f"%{q}%"),
+                BibframeWork.title.ilike(f"%{safe_q}%"),
+                BibframeWork.summary.ilike(f"%{safe_q}%"),
             )
         )
     if title:
-        query = query.where(BibframeWork.title.ilike(f"%{title}%"))
+        safe_title = title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(BibframeWork.title.ilike(f"%{safe_title}%"))
     if language:
         query = query.where(BibframeWork.language == language)
 
@@ -490,16 +492,19 @@ async def list_instances(
     )
 
     if q:
-        query = query.where(BibframeInstance.title.ilike(f"%{q}%"))
+        safe_q = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(BibframeInstance.title.ilike(f"%{safe_q}%"))
     if isbn:
+        safe_isbn = isbn.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(
             or_(
-                BibframeInstance.isbn_13.ilike(f"%{isbn}%"),
-                BibframeInstance.isbn_10.ilike(f"%{isbn}%"),
+                BibframeInstance.isbn_13.ilike(f"%{safe_isbn}%"),
+                BibframeInstance.isbn_10.ilike(f"%{safe_isbn}%"),
             )
         )
     if publisher:
-        query = query.where(BibframeInstance.publisher.ilike(f"%{publisher}%"))
+        safe_publisher = publisher.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(BibframeInstance.publisher.ilike(f"%{safe_publisher}%"))
     if year_from:
         query = query.where(BibframeInstance.publication_year >= year_from)
     if year_to:
@@ -710,7 +715,8 @@ async def list_items(
     if barcode:
         query = query.where(BibframeItem.barcode == barcode)
     if call_number:
-        query = query.where(BibframeItem.call_number.ilike(f"%{call_number}%"))
+        safe_call = call_number.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(BibframeItem.call_number.ilike(f"%{safe_call}%"))
     if branch:
         query = query.where(BibframeItem.library_branch == branch)
     if status:

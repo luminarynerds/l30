@@ -117,8 +117,9 @@ async def list_content(
         query = query.where(IndieEbook.submission_status == status)
         count_query = count_query.where(IndieEbook.submission_status == status)
     if search:
-        query = query.where(IndieEbook.title.ilike(f"%{search}%"))
-        count_query = count_query.where(IndieEbook.title.ilike(f"%{search}%"))
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(IndieEbook.title.ilike(f"%{safe_search}%"))
+        count_query = count_query.where(IndieEbook.title.ilike(f"%{safe_search}%"))
 
     total = (await db.execute(count_query)).scalar() or 0
     offset = (page - 1) * page_size

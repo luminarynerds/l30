@@ -304,11 +304,12 @@ class UnifiedSearchService:
             add_span_attributes(**{"search.source": "local", "search.query": query})
             try:
                 # Build search query
+                safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
                 search_filter = or_(
-                    CatalogItem.title.ilike(f"%{query}%"),
-                    CatalogItem.author.ilike(f"%{query}%"),
-                    CatalogItem.isbn.ilike(f"%{query}%"),
-                    CatalogItem.description.ilike(f"%{query}%"),
+                    CatalogItem.title.ilike(f"%{safe_query}%"),
+                    CatalogItem.author.ilike(f"%{safe_query}%"),
+                    CatalogItem.isbn.ilike(f"%{safe_query}%"),
+                    CatalogItem.description.ilike(f"%{safe_query}%"),
                 )
 
                 stmt = (
@@ -460,11 +461,12 @@ class UnifiedSearchService:
                     return []
 
                 # Build search query
+                safe_query = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
                 search_filter = or_(
-                    IndieEbook.title.ilike(f"%{query}%"),
-                    IndieEbook.description.ilike(f"%{query}%"),
-                    IndieEbook.isbn.ilike(f"%{query}%"),
-                    IndieAuthor.pen_name.ilike(f"%{query}%"),
+                    IndieEbook.title.ilike(f"%{safe_query}%"),
+                    IndieEbook.description.ilike(f"%{safe_query}%"),
+                    IndieEbook.isbn.ilike(f"%{safe_query}%"),
+                    IndieAuthor.pen_name.ilike(f"%{safe_query}%"),
                 )
 
                 stmt = (

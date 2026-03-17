@@ -76,10 +76,11 @@ class PrinterManagementService:
 
     async def get_printers_by_location(self, location: str) -> List[Printer]:
         """Get printers at a specific location"""
+        safe_location = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         result = await self.db.execute(
             select(Printer).filter(
                 and_(
-                    Printer.location.ilike(f"%{location}%"),
+                    Printer.location.ilike(f"%{safe_location}%"),
                     Printer.is_enabled == True
                 )
             ).order_by(Printer.name)

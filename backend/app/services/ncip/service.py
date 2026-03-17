@@ -293,8 +293,9 @@ class NCIPService:
                     CatalogItem.isbn == request.bibliographic_description.isbn
                 ).first()
             if not item and request.bibliographic_description.title:
+                safe_title = request.bibliographic_description.title.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
                 item = self.db.query(CatalogItem).filter(
-                    CatalogItem.title.ilike(f"%{request.bibliographic_description.title}%")
+                    CatalogItem.title.ilike(f"%{safe_title}%")
                 ).first()
 
         if not item:

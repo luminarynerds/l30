@@ -232,9 +232,10 @@ async def get_privacy_audit_logs(
 
         query = query.where(AuditLog.target_user).select_entity_from(AuditLog)
         # Filter by partial email match
+        safe_email = user_email.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.filter(
             AuditLog.target_user.has(
-                User.email.ilike(f"%{user_email}%")  # type: ignore
+                User.email.ilike(f"%{safe_email}%")  # type: ignore
             )
         )
 
@@ -520,8 +521,9 @@ async def get_staff_activity_audit_logs(
         query = query.where(AuditLog.admin_id == admin_id)
 
     if admin_email is not None:
+        safe_admin_email = admin_email.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.where(
-            AuditLog.admin.has(User.email.ilike(f"%{admin_email}%"))  # type: ignore
+            AuditLog.admin.has(User.email.ilike(f"%{safe_admin_email}%"))  # type: ignore
         )
 
     if action is not None:
@@ -542,7 +544,7 @@ async def get_staff_activity_audit_logs(
         count_query = count_query.where(AuditLog.admin_id == admin_id)
     if admin_email is not None:
         count_query = count_query.where(
-            AuditLog.admin.has(User.email.ilike(f"%{admin_email}%"))  # type: ignore
+            AuditLog.admin.has(User.email.ilike(f"%{safe_admin_email}%"))  # type: ignore
         )
     if action is not None:
         count_query = count_query.where(AuditLog.action == audit_action)

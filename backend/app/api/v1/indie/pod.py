@@ -5,7 +5,7 @@ import hmac
 import logging
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile, File, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.config import get_settings
@@ -286,8 +286,8 @@ async def stripe_pod_webhook(
 @router.get("/admin/orders", response_model=list[PodOrderResponse])
 async def admin_list_orders(
     status_filter: Optional[PodOrderStatus] = None,
-    limit: int = 50,
-    offset: int = 0,
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
     current_user: User = Depends(get_current_user),
     svc: PodService = Depends(get_pod_service),
 ):

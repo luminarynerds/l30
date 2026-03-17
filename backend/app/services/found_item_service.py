@@ -157,9 +157,11 @@ class FoundItemService:
         if status:
             query = query.where(FoundItem.status == status)
         if category:
-            query = query.where(FoundItem.category.ilike(f"%{category}%"))
+            safe_cat = category.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            query = query.where(FoundItem.category.ilike(f"%{safe_cat}%"))
         if location_found:
-            query = query.where(FoundItem.location_found.ilike(f"%{location_found}%"))
+            safe_loc = location_found.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            query = query.where(FoundItem.location_found.ilike(f"%{safe_loc}%"))
         if secure_storage_only:
             query = query.where(FoundItem.secure_storage_flag == True)
 
@@ -170,8 +172,8 @@ class FoundItemService:
                     *(
                         [
                             FoundItem.status == status,
-                            FoundItem.category.ilike(f"%{category}%"),
-                            FoundItem.location_found.ilike(f"%{location_found}%"),
+                            FoundItem.category.ilike(f"%{safe_cat}%"),
+                            FoundItem.location_found.ilike(f"%{safe_loc}%"),
                             FoundItem.secure_storage_flag == True,
                         ]
                         if all([status, category, location_found, secure_storage_only])
@@ -214,7 +216,8 @@ class FoundItemService:
 
         if search_query:
             # Search across description, category, color, brand
-            search_pattern = f"%{search_query}%"
+            safe_sq = search_query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            search_pattern = f"%{safe_sq}%"
             conditions.append(
                 or_(
                     FoundItem.description.ilike(search_pattern),
@@ -226,11 +229,13 @@ class FoundItemService:
             )
 
         if category:
-            conditions.append(FoundItem.category.ilike(f"%{category}%"))
+            safe_cat = category.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            conditions.append(FoundItem.category.ilike(f"%{safe_cat}%"))
         if status:
             conditions.append(FoundItem.status == status)
         if location_found:
-            conditions.append(FoundItem.location_found.ilike(f"%{location_found}%"))
+            safe_loc = location_found.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            conditions.append(FoundItem.location_found.ilike(f"%{safe_loc}%"))
         if date_found_from:
             conditions.append(FoundItem.date_found >= date_found_from)
         if date_found_to:

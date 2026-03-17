@@ -87,19 +87,22 @@ class NewArrivalsService:
 
         # Filter by author if specified
         if alert.author_name:
+            safe_author = alert.author_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             query = query.where(
-                CatalogRecord.author.ilike(f"%{alert.author_name}%")
+                CatalogRecord.author.ilike(f"%{safe_author}%")
             )
 
         # Filter by series if specified
         if alert.series_name:
+            safe_series = alert.series_name.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             query = query.where(
-                CatalogRecord.series.ilike(f"%{alert.series_name}%")
+                CatalogRecord.series.ilike(f"%{safe_series}%")
             )
 
         # Filter by search query if specified
         if alert.search_query:
-            search_term = f"%{alert.search_query}%"
+            safe_sq = alert.search_query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            search_term = f"%{safe_sq}%"
             query = query.where(
                 or_(
                     CatalogRecord.title.ilike(search_term),

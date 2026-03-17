@@ -490,8 +490,9 @@ async def get_genre_page(
     db: AsyncSession = Depends(get_db)
 ):
     """Get books by genre for SEO-friendly genre pages."""
+    safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     base_filter = and_(
-        IndieEbook.genre.ilike(f"%{genre}%"),
+        IndieEbook.genre.ilike(f"%{safe_genre}%"),
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
         IndieEbook.lending_enabled == True
     )

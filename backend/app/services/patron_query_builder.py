@@ -50,12 +50,13 @@ class PatronQueryBuilder:
     def search(self, search_term: str | None) -> "PatronQueryBuilder":
         """Apply text search filter on name, email, or library card."""
         if search_term:
+            safe_term = search_term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             self._filters.append(
                 or_(
-                    User.first_name.ilike(f"%{search_term}%"),
-                    User.last_name.ilike(f"%{search_term}%"),
-                    User.email.ilike(f"%{search_term}%"),
-                    User.library_card.ilike(f"%{search_term}%"),
+                    User.first_name.ilike(f"%{safe_term}%"),
+                    User.last_name.ilike(f"%{safe_term}%"),
+                    User.email.ilike(f"%{safe_term}%"),
+                    User.library_card.ilike(f"%{safe_term}%"),
                 )
             )
         return self

@@ -751,7 +751,8 @@ class DiscoveryFacadeService:
         ]
 
         if genre:
-            filters.append(IndieEbook.genre.ilike(f"%{genre}%"))
+            safe_genre = genre.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            filters.append(IndieEbook.genre.ilike(f"%{safe_genre}%"))
 
         result = await self.db.execute(
             select(IndieEbook)

@@ -181,11 +181,12 @@ async def list_candidates(
         query = query.where(WeedingCandidate.reason == reason_filter)
         count_query = count_query.where(WeedingCandidate.reason == reason_filter)
     if location:
+        safe_location = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         query = query.join(ItemCopy, WeedingCandidate.item_copy_id == ItemCopy.id).where(
-            ItemCopy.location.ilike(f"%{location}%")
+            ItemCopy.location.ilike(f"%{safe_location}%")
         )
         count_query = count_query.join(ItemCopy, WeedingCandidate.item_copy_id == ItemCopy.id).where(
-            ItemCopy.location.ilike(f"%{location}%")
+            ItemCopy.location.ilike(f"%{safe_location}%")
         )
     if min_score is not None:
         query = query.where(WeedingCandidate.crew_score >= min_score)

@@ -71,8 +71,9 @@ async def list_authors(
     count_query = select(func.count(IndieAuthor.id))
 
     if search:
-        query = query.where(IndieAuthor.pen_name.ilike(f"%{search}%"))
-        count_query = count_query.where(IndieAuthor.pen_name.ilike(f"%{search}%"))
+        safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        query = query.where(IndieAuthor.pen_name.ilike(f"%{safe_search}%"))
+        count_query = count_query.where(IndieAuthor.pen_name.ilike(f"%{safe_search}%"))
     if status:
         query = query.where(IndieAuthor.verification_status == status)
         count_query = count_query.where(IndieAuthor.verification_status == status)
