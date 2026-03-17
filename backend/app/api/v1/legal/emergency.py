@@ -16,7 +16,7 @@ from ....schemas.legal import (
 )
 from ....services import legal_service
 
-router = APIRouter(tags=["legal-resources"])
+router = APIRouter(prefix="/legal", tags=["legal-resources"])
 
 
 # ============================================================================
