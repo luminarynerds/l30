@@ -120,6 +120,15 @@ class LoginRequest(BaseModel):
         return identifier
 
 
+class IndieAuthorInfo(BaseModel):
+    """Minimal indie author info for user profile."""
+    id: int
+    pen_name: str
+
+    class Config:
+        from_attributes = True
+
+
 class UserResponse(BaseModel):
     id: int
     email: TestableEmail  # Use TestableEmail instead of EmailStr to allow .test domains
@@ -154,6 +163,8 @@ class UserResponse(BaseModel):
     home_branch_id: int | None = None
     # UI Preferences
     ui_mode: str = Field(default='full', description='UI preference: essentials or full')
+    # Indie author info (if user is an indie author)
+    indie_author: IndieAuthorInfo | None = None
 
     class Config:
         from_attributes = True
