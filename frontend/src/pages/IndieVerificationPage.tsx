@@ -110,7 +110,13 @@ export default function IndieVerificationPage(): React.ReactElement {
     onError: (err: Error) => setMessage({ type: 'error', text: err.message }),
   })
 
-  const level = levelQuery.data
+  const level = levelQuery.data ?? {
+    current_level: 0,
+    level_name: '',
+    requirements_met: [],
+    requirements_remaining: [],
+    next_level_requirements: []
+  }
   const evidence = evidenceQuery.data ?? []
   const isFileType = evidenceType === 'government_id'
   const isSubmitting = submitMutation.isPending || uploadMutation.isPending
@@ -156,7 +162,15 @@ export default function IndieVerificationPage(): React.ReactElement {
         </div>
       )}
 
-      {level && (
+      {/* Error */}
+      {levelQuery.error && (
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-300">
+          <AlertCircle className="w-5 h-5 inline mr-2" />
+          Failed to load verification data. Please try again.
+        </div>
+      )}
+
+      {!levelQuery.isLoading && level && (
         <>
           {/* Level Progress */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
