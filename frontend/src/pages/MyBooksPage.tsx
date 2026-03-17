@@ -197,7 +197,7 @@ function BookCard({
             'text-xs px-2 py-0.5 rounded font-medium',
             book.source === 'indie'
               ? 'bg-lsc-orange/10 text-lsc-orange dark:bg-lsc-orange/20'
-              : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+              : 'bg-sage-100 text-sage-700 dark:bg-sage-900/30 dark:text-sage-300'
           )}>
             {book.source === 'indie' ? 'Indie' : 'Library'}
           </span>
