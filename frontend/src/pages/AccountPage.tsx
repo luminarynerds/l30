@@ -530,7 +530,7 @@ export default function AccountPage(): React.ReactElement {
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</span>
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-                        {checkouts.filter(c => c.status === 'active' || c.status === 'overdue').length}
+                        {checkouts.filter(c => c.status === 'active' || c.status === 'overdue').length + indieBorrows.length}
                       </p>
                     </div>
                     
@@ -561,7 +561,7 @@ export default function AccountPage(): React.ReactElement {
                     >
                       <BookMarked className="w-8 h-8 text-lsc-orange flex-shrink-0" />
                       <div>
-                        <p className="font-semibold text-lsc-dark dark:text-lsc-cream">My Books</p>
+                        <p className="font-semibold text-lsc-dark dark:text-lsc-cream">My Ebooks</p>
                         <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">View all borrowed ebooks</p>
                       </div>
                       <ChevronRight className="w-5 h-5 text-lsc-orange/50 ml-auto" />
@@ -575,7 +575,7 @@ export default function AccountPage(): React.ReactElement {
                         <CreditCard className="w-8 h-8 text-green-600 dark:text-green-400 flex-shrink-0" />
                         <div>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                            {subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1)} Subscription
+                            Indie Card
                           </p>
                           <p className="text-sm text-green-600 dark:text-green-400">
                             {subscription.status === 'active' ? 'Active' : subscription.status === 'cancelled' ? 'Cancelled' : 'Expired'}
@@ -591,8 +591,8 @@ export default function AccountPage(): React.ReactElement {
                       >
                         <CreditCard className="w-8 h-8 text-earth-400 dark:text-earth-500 flex-shrink-0" />
                         <div>
-                          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Ebook Subscription</p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Get unlimited indie ebook access</p>
+                          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Indie Card</p>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Unlimited borrows for $35/year</p>
                         </div>
                         <ChevronRight className="w-5 h-5 text-earth-400/50 ml-auto" />
                       </Link>
@@ -620,7 +620,7 @@ export default function AccountPage(): React.ReactElement {
                                       ? 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]'
                                       : 'bg-[#ede9fe] text-[#5b21b6] dark:bg-[#4c1d95]/50 dark:text-[#c4b5fd]'
                                   }`}>
-                                    {item.type === 'library' ? 'Library' : 'Indie'}
+                                    {item.type === 'library' ? 'Book' : 'Ebook'}
                                   </span>
                                   <div>
                                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</p>
@@ -790,7 +790,7 @@ export default function AccountPage(): React.ReactElement {
                                       ? 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]'
                                       : 'bg-[#ede9fe] text-[#5b21b6] dark:bg-[#4c1d95]/50 dark:text-[#c4b5fd]'
                                   }`}>
-                                    {isLibrary ? 'Library' : 'Indie'}
+                                    {isLibrary ? 'Book' : 'Ebook'}
                                   </span>
                                 </div>
                                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{title}</h3>
