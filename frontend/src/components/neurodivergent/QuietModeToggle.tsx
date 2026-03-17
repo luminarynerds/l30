@@ -25,12 +25,12 @@ export function QuietModeToggle({
   showLabel = true
 }: QuietModeToggleProps): React.ReactElement {
   const { settings, updateSetting } = useUnifiedAccessibility()
-  const quietMode = settings.control?.quietMode || false
+  const quietMode = settings.quietMode || false
   const { getTransitionClass, announceToScreenReader } = useNeurodivergentUX()
 
   const handleToggle = () => {
     const newValue = !quietMode
-    updateSetting('control', { ...settings.control, quietMode: newValue })
+    updateSetting('quietMode', newValue)
     announceToScreenReader(
       newValue
         ? 'Quiet mode enabled. Reduced urgency and animations.'
