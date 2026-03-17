@@ -429,4 +429,3 @@ async def run_ai_review(ebook_id: int):
                 await db.commit()
             except Exception as fallback_err:
                 logger.warning("Failed to mark ebook %s for staff review after AI error: %s", ebook_id, fallback_err)
-                pass
