@@ -14,6 +14,7 @@ class CardEdition(str, Enum):
     STANDARD = "standard"
     LIMITED = "limited"
     SIGNED = "signed"
+    FOUNDERS = "founders"
 
 
 class CollectibleCard(Base):

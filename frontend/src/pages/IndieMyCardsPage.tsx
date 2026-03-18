@@ -4,7 +4,7 @@
  * plus their vault digital access cards for ebook reading.
  */
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, CreditCard, ExternalLink, Loader2 } from 'lucide-react'
+import { BookOpen, CreditCard, ExternalLink, Image, Loader2, Play } from 'lucide-react'
 import { useTranslation } from '@/i18n'
 import { fetchApi } from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
@@ -109,22 +109,19 @@ export default function IndieMyCardsPage() {
   const vaultCards = vaultQuery.data?.items ?? []
   const hasNothing = cards.length === 0 && vaultCards.length === 0
 
-  if (hasNothing) {
-    return (
-      <div className="max-w-lg mx-auto text-center py-12">
-        <CreditCard className="w-16 h-16 mx-auto mb-4 text-lsc-orange/40" />
-        <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          {t('indieMyCards.noCards')}
-        </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
-          {t('indieMyCards.noCardsDesc')}
-        </p>
-      </div>
-    )
-  }
-
   return (
     <div className="max-w-4xl mx-auto space-y-10">
+      {hasNothing && (
+        <div className="text-center py-6">
+          <CreditCard className="w-16 h-16 mx-auto mb-4 text-lsc-orange/40" />
+          <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+            {t('indieMyCards.noCards')}
+          </h1>
+          <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
+            {t('indieMyCards.noCardsDesc')}
+          </p>
+        </div>
+      )}
       {/* ------------------------------------------------------------------ */}
       {/* Vault Digital Access Cards                                          */}
       {/* ------------------------------------------------------------------ */}
@@ -201,6 +198,65 @@ export default function IndieMyCardsPage() {
       {/* ------------------------------------------------------------------ */}
       {/* Collectible Cards                                                   */}
       {/* ------------------------------------------------------------------ */}
+      {/* ------------------------------------------------------------------ */}
+      {/* Generated Card Art & Videos                                        */}
+      {/* ------------------------------------------------------------------ */}
+      <section>
+        <div className="flex items-center gap-2 mb-4">
+          <Image className="w-6 h-6 text-lsc-orange" />
+          <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+            Card Art Gallery
+          </h2>
+        </div>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-5">
+          AI-generated card art and pack opening videos.
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="rounded-xl overflow-hidden border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow">
+            <img
+              src="/images/indie/Gemini_Generated_Image_1v411d1v411d1v41.png"
+              alt="Generated card art"
+              className="w-full h-auto"
+            />
+          </div>
+          <div className="rounded-xl overflow-hidden border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow">
+            <img
+              src="/images/indie/Gemini_Generated_Image_x2qvicx2qvicx2qv.png"
+              alt="Generated card art"
+              className="w-full h-auto"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
+          <div className="rounded-xl overflow-hidden border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow">
+            <video
+              src="/images/indie/Trading_Card_Video_Generation.mp4"
+              controls
+              className="w-full h-auto"
+              poster="/images/indie/Gemini_Generated_Image_1v411d1v411d1v41.png"
+            />
+            <div className="flex items-center gap-2 p-3 bg-white dark:bg-lsc-dark/60">
+              <Play className="w-4 h-4 text-lsc-orange" />
+              <span className="text-sm text-lsc-dark dark:text-lsc-cream">Trading Card Video</span>
+            </div>
+          </div>
+          <div className="rounded-xl overflow-hidden border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow">
+            <video
+              src="/images/indie/Trading_Card_Generation_Request.mp4"
+              controls
+              className="w-full h-auto"
+              poster="/images/indie/Gemini_Generated_Image_x2qvicx2qvicx2qv.png"
+            />
+            <div className="flex items-center gap-2 p-3 bg-white dark:bg-lsc-dark/60">
+              <Play className="w-4 h-4 text-lsc-orange" />
+              <span className="text-sm text-lsc-dark dark:text-lsc-cream">Card Pack Opening</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {cards.length > 0 && (
         <section>
           <div className="flex items-center gap-2 mb-4">
@@ -213,7 +269,7 @@ export default function IndieMyCardsPage() {
             {t('indieMyCards.subtitle', { count: String(cards.length) })}
           </p>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 justify-items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 justify-items-center">
             {cards.map((card) => (
               <CollectibleCardTemplate
                 key={card.id}
