@@ -235,17 +235,23 @@ async def list_tags(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    # Get tags with patron counts
-    result = await db.execute(query.order_by(Tag.name))
-    tags = result.scalars().all()
+    # Get tags with patron counts in a single query via LEFT JOIN + GROUP BY
+    tags_with_counts_query = (
+        select(Tag, func.count(PatronTag.id).label("patron_count"))
+        .outerjoin(PatronTag, PatronTag.tag_id == Tag.id)
+    )
+    if not include_inactive:
+        tags_with_counts_query = tags_with_counts_query.where(Tag.is_active == True)
+    if search:
+        safe_search_q = search.replace("\\", "\\\\").replace("%", "\%").replace("_", "\_")
+        tags_with_counts_query = tags_with_counts_query.where(Tag.name.ilike(f"%{safe_search_q}%"))
+    tags_with_counts_query = tags_with_counts_query.group_by(Tag.id).order_by(Tag.name).offset(offset).limit(limit)
 
-    # Calculate patron counts for each tag
+    result = await db.execute(tags_with_counts_query)
+    rows = result.all()
+
     tag_responses = []
-    for tag in tags:
-        count_result = await db.execute(
-            select(func.count(PatronTag.id)).where(PatronTag.tag_id == tag.id)
-        )
-        patron_count = count_result.scalar() or 0
+    for tag, patron_count in rows:
         tag_responses.append(TagResponse(
             id=tag.id,
             name=tag.name,
@@ -548,35 +554,35 @@ async def bulk_assign_tag(
     if not tag:
         raise HTTPException(status_code=404, detail="Tag not found or inactive")
 
-    assigned_count = 0
-    skipped_count = 0
+    # Bulk load: find which patron_ids actually exist
+    valid_patrons_result = await db.execute(
+        select(User.id).where(User.id.in_(assignment.patron_ids))
+    )
+    valid_patron_ids = {row[0] for row in valid_patrons_result.all()}
 
-    for patron_id in assignment.patron_ids:
-        # Check if patron exists
-        patron_result = await db.execute(select(User).where(User.id == patron_id))
-        if not patron_result.scalar_one_or_none():
-            skipped_count += 1
-            continue
-
-        # Check if already assigned
-        existing = await db.execute(
-            select(PatronTag).where(
-                PatronTag.patron_id == patron_id,
-                PatronTag.tag_id == assignment.tag_id,
-            )
+    # Bulk load: find which patron_ids already have this tag
+    existing_result = await db.execute(
+        select(PatronTag.patron_id).where(
+            PatronTag.patron_id.in_(assignment.patron_ids),
+            PatronTag.tag_id == assignment.tag_id,
         )
-        if existing.scalar_one_or_none():
-            skipped_count += 1
-            continue
+    )
+    already_assigned_ids = {row[0] for row in existing_result.all()}
 
-        patron_tag = PatronTag(
+    # Compute set of patron_ids to assign (exist AND not already assigned)
+    to_assign_ids = valid_patron_ids - already_assigned_ids
+
+    # Bulk insert new assignments
+    for patron_id in to_assign_ids:
+        db.add(PatronTag(
             patron_id=patron_id,
             tag_id=assignment.tag_id,
             assigned_by_id=staff_user.id,
             notes=assignment.notes,
-        )
-        db.add(patron_tag)
-        assigned_count += 1
+        ))
+
+    assigned_count = len(to_assign_ids)
+    skipped_count = len(assignment.patron_ids) - assigned_count
 
     await db.commit()
 
@@ -618,22 +624,30 @@ async def list_groups(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    # Get groups with created_by info
-    result = await db.execute(
-        query.options(selectinload(PatronGroup.created_by))
+    # Get groups with member counts in a single query via LEFT JOIN + GROUP BY
+    groups_with_counts_query = (
+        select(PatronGroup, func.count(PatronGroupMember.id).label("member_count"))
+        .outerjoin(PatronGroupMember, PatronGroupMember.group_id == PatronGroup.id)
+    )
+    if not include_inactive:
+        groups_with_counts_query = groups_with_counts_query.where(PatronGroup.is_active == True)
+    if search:
+        safe_search_g = search.replace("\\", "\\\\").replace("%", "\%").replace("_", "\_")
+        groups_with_counts_query = groups_with_counts_query.where(PatronGroup.name.ilike(f"%{safe_search_g}%"))
+    groups_with_counts_query = (
+        groups_with_counts_query
+        .options(selectinload(PatronGroup.created_by))
+        .group_by(PatronGroup.id)
         .order_by(PatronGroup.name)
         .offset(offset)
         .limit(limit)
     )
-    groups = result.scalars().all()
 
-    # Calculate member counts
+    result = await db.execute(groups_with_counts_query)
+    rows = result.all()
+
     group_responses = []
-    for group in groups:
-        count_result = await db.execute(
-            select(func.count(PatronGroupMember.id)).where(PatronGroupMember.group_id == group.id)
-        )
-        member_count = count_result.scalar() or 0
+    for group, member_count in rows:
         group_responses.append(GroupResponse(
             id=group.id,
             name=group.name,
@@ -876,9 +890,6 @@ async def bulk_add_group_members(
     if not group:
         raise HTTPException(status_code=404, detail="Group not found or inactive")
 
-    added_count = 0
-    skipped_count = 0
-
     # Check current count for max members
     current_count = 0
     if group.max_members:
@@ -887,37 +898,43 @@ async def bulk_add_group_members(
         )
         current_count = count_result.scalar() or 0
 
-    for patron_id in member_data.patron_ids:
-        # Check max members
+    # Bulk load: find which patron_ids actually exist
+    valid_patrons_result = await db.execute(
+        select(User.id).where(User.id.in_(member_data.patron_ids))
+    )
+    valid_patron_ids = {row[0] for row in valid_patrons_result.all()}
+
+    # Bulk load: find which patron_ids are already members of this group
+    existing_members_result = await db.execute(
+        select(PatronGroupMember.patron_id).where(
+            PatronGroupMember.group_id == group_id,
+            PatronGroupMember.patron_id.in_(member_data.patron_ids),
+        )
+    )
+    already_member_ids = {row[0] for row in existing_members_result.all()}
+
+    # Compute set of patron_ids to add (exist AND not already member)
+    to_add_ids = valid_patron_ids - already_member_ids
+
+    added_count = 0
+    skipped_count = 0
+
+    for patron_id in to_add_ids:
+        # Check max members capacity
         if group.max_members and (current_count + added_count) >= group.max_members:
-            skipped_count += len(member_data.patron_ids) - added_count - skipped_count
+            skipped_count += len(to_add_ids) - added_count
             break
 
-        # Check if patron exists
-        patron_result = await db.execute(select(User).where(User.id == patron_id))
-        if not patron_result.scalar_one_or_none():
-            skipped_count += 1
-            continue
-
-        # Check if already a member
-        existing = await db.execute(
-            select(PatronGroupMember).where(
-                PatronGroupMember.group_id == group_id,
-                PatronGroupMember.patron_id == patron_id,
-            )
-        )
-        if existing.scalar_one_or_none():
-            skipped_count += 1
-            continue
-
-        member = PatronGroupMember(
+        db.add(PatronGroupMember(
             group_id=group_id,
             patron_id=patron_id,
             added_by_id=staff_user.id,
             role=member_data.role,
-        )
-        db.add(member)
+        ))
         added_count += 1
+
+    # Count patrons that were invalid or already members
+    skipped_count += len(member_data.patron_ids) - len(to_add_ids)
 
     await db.commit()
 
