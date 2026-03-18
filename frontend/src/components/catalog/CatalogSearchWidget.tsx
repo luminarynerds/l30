@@ -219,27 +219,37 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
       }
 
       try {
-        const availabilityData: Record<string, AvailabilityInfo> = {}
-
-        // Fetch availability for each item
-        const promises = items.map((item) =>
-          fetchApi<AvailabilityInfo>(`/api/v1/catalog/availability?item_id=${item.id}`)
-            .then((data) => {
-              availabilityData[item.id] = data
-            })
-            .catch(() => {
-              // Set a default unavailable state if fetch fails
-              availabilityData[item.id] = {
-                item_id: item.id,
-                total_copies: 0,
-                available_copies: 0,
-                on_loan: 0,
-                status: 'unavailable',
-              }
-            })
+        // Batch fetch availability in a single request instead of N parallel calls
+        const itemIds = items.map((item) => Number(item.id))
+        const batchResults = await fetchApi<AvailabilityInfo[]>(
+          '/api/v1/catalog/batch-availability',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ item_ids: itemIds }),
+          }
         )
 
-        await Promise.all(promises)
+        const availabilityData: Record<string, AvailabilityInfo> = {}
+        if (Array.isArray(batchResults)) {
+          for (const info of batchResults) {
+            availabilityData[String(info.item_id)] = info
+          }
+        }
+
+        // Fill in defaults for any items not in the response
+        for (const item of items) {
+          if (!availabilityData[item.id]) {
+            availabilityData[item.id] = {
+              item_id: item.id,
+              total_copies: 0,
+              available_copies: 0,
+              on_loan: 0,
+              status: 'unavailable',
+            }
+          }
+        }
+
         setAvailability(availabilityData)
       } catch {
         // Availability fetch failed — don't block UI

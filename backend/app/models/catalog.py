@@ -113,6 +113,7 @@ class CatalogItem(Base, TimestampMixin):
         SQLEnum(ItemStatus, name="itemstatus", create_type=False),
         default=ItemStatus.available,
         nullable=False,
+        index=True,
     )
 
     isbn = Column(String(20), nullable=True, index=True)

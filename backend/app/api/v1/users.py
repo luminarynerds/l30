@@ -322,57 +322,54 @@ async def export_users_csv(
         )
 
     query = query.order_by(User.created_at.desc())
-    result = await db.execute(query)
-    users = result.scalars().all()
-
-    # Generate CSV content
-    output = io.StringIO()
-    writer = csv.writer(output)
-
-    # Write header
-    writer.writerow(["ID", "Email", "First Name", "Last Name", "Role", "Status", "Locked", "Created Date", "Last Login"])
-
-    # Write user data
-    for user in users:
-        # Determine status
-        if not user.is_active:
-            user_status = "Inactive"
-        else:
-            user_status = "Active"
-
-        # Determine if locked
-        is_locked = user.locked_until is not None and user.locked_until > now
-        locked_str = "Yes" if is_locked else "No"
-
-        # Format created date
-        created_date = user.created_at.strftime("%Y-%m-%d") if user.created_at else ""
-
-        # Format last login date
-        last_login_date = user.last_login.strftime("%Y-%m-%d %H:%M:%S") if user.last_login else "Never"
-
-        writer.writerow([
-            user.id,
-            user.email,
-            user.first_name or "",
-            user.last_name or "",
-            user.role.value if user.role else "",
-            user_status,
-            locked_str,
-            created_date,
-            last_login_date,
-        ])
-
-    # Get CSV content
-    csv_content = output.getvalue()
-    output.close()
 
     # Generate filename with current date
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     filename = f"users-export-{today}.csv"
 
-    # Return streaming response with proper headers
+    async def generate_csv():
+        """Stream CSV rows in batches to avoid loading all users into memory."""
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(["ID", "Email", "First Name", "Last Name", "Role", "Status", "Locked", "Created Date", "Last Login"])
+        yield output.getvalue()
+
+        batch_size = 1000
+        offset = 0
+        while True:
+            batch_query = query.offset(offset).limit(batch_size)
+            result = await db.execute(batch_query)
+            users = result.scalars().all()
+            if not users:
+                break
+
+            output = io.StringIO()
+            writer = csv.writer(output)
+            for user in users:
+                user_status = "Inactive" if not user.is_active else "Active"
+                is_locked = user.locked_until is not None and user.locked_until > now
+                locked_str = "Yes" if is_locked else "No"
+                created_date = user.created_at.strftime("%Y-%m-%d") if user.created_at else ""
+                last_login_date = user.last_login.strftime("%Y-%m-%d %H:%M:%S") if user.last_login else "Never"
+                writer.writerow([
+                    user.id,
+                    user.email,
+                    user.first_name or "",
+                    user.last_name or "",
+                    user.role.value if user.role else "",
+                    user_status,
+                    locked_str,
+                    created_date,
+                    last_login_date,
+                ])
+            yield output.getvalue()
+
+            if len(users) < batch_size:
+                break
+            offset += batch_size
+
     return StreamingResponse(
-        iter([csv_content]),
+        generate_csv(),
         media_type="text/csv",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',

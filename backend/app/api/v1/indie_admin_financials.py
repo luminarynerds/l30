@@ -122,32 +122,41 @@ async def get_payout_queue(
 ):
     _require_admin(current_user)
 
+    # Single query joining balances with authors, sorted in DB
     result = await db.execute(
-        select(AuthorBalance).where(AuthorBalance.available_balance > 0)
+        select(AuthorBalance, IndieAuthor)
+        .join(IndieAuthor, IndieAuthor.id == AuthorBalance.author_id)
+        .where(AuthorBalance.available_balance > 0)
+        .order_by(AuthorBalance.available_balance.desc())
     )
-    balances = result.scalars().all()
+    rows = result.all()
 
-    queue = []
-    for b in balances:
-        author = await db.get(IndieAuthor, b.author_id)
-        if not author:
-            continue
-        last_payout_result = await db.execute(
-            select(AuthorPayoutHistory)
-            .where(AuthorPayoutHistory.author_id == b.author_id)
-            .order_by(AuthorPayoutHistory.created_at.desc())
-            .limit(1)
+    if not rows:
+        return PayoutQueueResponse(queue=[], total=0)
+
+    # Batch fetch last payout dates using a lateral-style subquery
+    author_ids = [row.IndieAuthor.id for row in rows]
+    latest_payout_subq = (
+        select(
+            AuthorPayoutHistory.author_id,
+            func.max(AuthorPayoutHistory.created_at).label("last_payout_at"),
         )
-        last = last_payout_result.scalar()
-        queue.append(PayoutQueueItem(
-            author_id=b.author_id,
-            pen_name=author.pen_name,
-            available_balance=float(b.available_balance),
-            stripe_connected=author.stripe_account_id is not None,
-            last_payout=last.created_at if last else None,
-        ))
+        .where(AuthorPayoutHistory.author_id.in_(author_ids))
+        .group_by(AuthorPayoutHistory.author_id)
+    )
+    payout_result = await db.execute(latest_payout_subq)
+    last_payouts = {row.author_id: row.last_payout_at for row in payout_result.all()}
 
-    queue.sort(key=lambda x: x.available_balance, reverse=True)
+    queue = [
+        PayoutQueueItem(
+            author_id=balance.author_id,
+            pen_name=author.pen_name,
+            available_balance=float(balance.available_balance),
+            stripe_connected=author.stripe_account_id is not None,
+            last_payout=last_payouts.get(author.id),
+        )
+        for balance, author in rows
+    ]
     return PayoutQueueResponse(queue=queue, total=len(queue))
 
 
@@ -162,24 +171,27 @@ async def list_transactions(
 
     total = (await db.execute(select(func.count(RoyaltyTransaction.id)))).scalar() or 0
     offset = (page - 1) * page_size
+
+    # Join with IndieAuthor to avoid N+1 queries
     result = await db.execute(
-        select(RoyaltyTransaction)
+        select(RoyaltyTransaction, IndieAuthor.pen_name)
+        .outerjoin(IndieAuthor, IndieAuthor.id == RoyaltyTransaction.author_id)
         .order_by(RoyaltyTransaction.created_at.desc())
         .offset(offset).limit(page_size)
     )
-    txns = result.scalars().all()
+    rows = result.all()
 
-    items = []
-    for t in txns:
-        author = await db.get(IndieAuthor, t.author_id)
-        items.append(TransactionItem(
+    items = [
+        TransactionItem(
             id=t.id, author_id=t.author_id,
-            pen_name=author.pen_name if author else "Unknown",
+            pen_name=pen_name or "Unknown",
             amount=float(t.amount),
             transaction_type=t.transaction_type if hasattr(t, 'transaction_type') else "royalty",
             status=t.status.value if hasattr(t.status, 'value') else str(t.status),
             created_at=t.created_at,
-        ))
+        )
+        for t, pen_name in rows
+    ]
 
     return TransactionListResponse(transactions=items, total=total, page=page, page_size=page_size)
 
