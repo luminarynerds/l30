@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# diagnostic-probe.sh — Maximum-information diagnostic for LSC
+# diagnostic-probe.sh — Maximum-information diagnostic for L30
 #
 # Strategy: Binary search through the system's dependency chain.
 # Each probe is designed so that EITHER outcome (pass or fail) tells us
@@ -71,7 +71,7 @@ probe_http() {
 
 echo ""
 echo "============================================================================="
-echo "${BOLD} LSC Diagnostic Probe — Maximum Information Strategy${NC}"
+echo "${BOLD} L30 Diagnostic Probe — Maximum Information Strategy${NC}"
 echo "============================================================================="
 echo " Target: $BASE_URL"
 echo " Time:   $(date -u '+%Y-%m-%d %H:%M:%S UTC')"

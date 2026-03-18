@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# LSC Library Backup Verification Script
+# L30 Library Backup Verification Script
 # Runs weekly to verify backup integrity and recency
 # Cron entry: 0 3 * * 0 /opt/l30/scripts/verify-backups.sh >> /opt/l30/logs/backup-verify.log 2>&1
 
@@ -10,7 +10,7 @@ set -e
 BACKUP_DIR="/opt/l30/backups"
 LOG_DIR="/opt/l30/logs"
 LOG_FILE="$LOG_DIR/backup-verify.log"
-ALERT_EMAIL="${ALERT_EMAIL:-admin@lsc.local}"
+ALERT_EMAIL="${ALERT_EMAIL:-admin@l30.local}"
 SLACK_WEBHOOK="${SLACK_WEBHOOK:-}"
 
 # Verification thresholds
@@ -65,9 +65,9 @@ send_slack_notification() {
   "attachments": [
     {
       "color": "$color",
-      "title": "LSC Backup Verification Report",
+      "title": "L30 Backup Verification Report",
       "text": "$message",
-      "footer": "LSC Backup Verification System",
+      "footer": "L30 Backup Verification System",
       "ts": $(date +%s)
     }
   ]

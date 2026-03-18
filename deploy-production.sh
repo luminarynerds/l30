@@ -2,7 +2,7 @@
 set -e
 
 echo "╔════════════════════════════════════════════════════════════════╗"
-echo "║    LSC Library System - Production Environment Deployment     ║"
+echo "║    L30 Library System - Production Environment Deployment      ║"
 echo "╚════════════════════════════════════════════════════════════════╝"
 echo ""
 

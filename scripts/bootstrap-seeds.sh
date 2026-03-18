@@ -1,12 +1,12 @@
 #!/bin/bash
-# Bootstrap seeding script for LSC Database
+# Bootstrap seeding script for L30 Database
 # Runs on first database initialization to populate core data
 # This script is called by docker-compose on container startup
 
 set -e
 
 echo "=========================================="
-echo "LSC Library - Bootstrap Seeding"
+echo "L30 Library - Bootstrap Seeding"
 echo "=========================================="
 
 # Wait for database to be ready

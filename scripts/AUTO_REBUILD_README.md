@@ -11,35 +11,35 @@ The `auto-rebuild.sh` script monitors the following directories for changes:
 When changes are detected, it automatically:
 1. Rebuilds the affected container (frontend or backend)
 2. Restarts the container with the new build
-3. Logs all activities to `/var/log/lsc-auto-rebuild.log`
+3. Logs all activities to `/var/log/l30-auto-rebuild.log`
 
 ## Service Management
 
-The auto-rebuild system runs as a systemd service: `lsc-auto-rebuild.service`
+The auto-rebuild system runs as a systemd service: `l30-auto-rebuild.service`
 
 **Check status:**
 ```bash
-systemctl status lsc-auto-rebuild
+systemctl status l30-auto-rebuild
 ```
 
 **View logs:**
 ```bash
-tail -f /var/log/lsc-auto-rebuild.log
+tail -f /var/log/l30-auto-rebuild.log
 ```
 
 **Stop auto-rebuilds:**
 ```bash
-systemctl stop lsc-auto-rebuild
+systemctl stop l30-auto-rebuild
 ```
 
 **Start auto-rebuilds:**
 ```bash
-systemctl start lsc-auto-rebuild
+systemctl start l30-auto-rebuild
 ```
 
 **Disable auto-rebuilds (won't start on boot):**
 ```bash
-systemctl disable lsc-auto-rebuild
+systemctl disable l30-auto-rebuild
 ```
 
 ## Features

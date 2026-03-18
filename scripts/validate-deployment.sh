@@ -6,7 +6,7 @@
 set -e
 
 echo "=========================================="
-echo "LSC Library - Production Deployment Validator"
+echo "L30 Library - Production Deployment Validator"
 echo "=========================================="
 echo ""
 

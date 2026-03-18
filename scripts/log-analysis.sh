@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# LSC Library Log Analysis Script
+# L30 Library Log Analysis Script
 # Analyzes logs to find errors, trends, and anomalies
 # Usage: ./log-analysis.sh [hours] [log-type]
 # Example: ./log-analysis.sh 24 backend
@@ -275,7 +275,7 @@ generate_report() {
 
   {
     echo "=========================================="
-    echo "LSC Library Log Analysis Report"
+    echo "L30 Library Log Analysis Report"
     echo "=========================================="
     echo "Generated: $(date)"
     echo "Analysis period: Last $HOURS hours"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dead code analysis for LSC (Little Schitt Creek Library System).
+"""Dead code analysis for L30 (Library 2030).
 
 Performs static analysis across the full-stack Python/TypeScript codebase:
   1. Build call graph — functions, entry points (routes, handlers, jobs)
@@ -623,7 +623,7 @@ def find_unused_py_imports():
 def generate_report(backend_results, frontend_results, orphan_modules):
     """Generate the Markdown report."""
     lines = []
-    lines.append("# Dead Code Analysis Report — LSC")
+    lines.append("# Dead Code Analysis Report — L30")
     lines.append("")
     lines.append(f"*Generated: {__import__('datetime').datetime.now().strftime('%Y-%m-%d %H:%M')}*")
     lines.append("")
@@ -900,7 +900,7 @@ def generate_report(backend_results, frontend_results, orphan_modules):
 # ---------------------------------------------------------------------------
 
 def main():
-    print("=== LSC Dead Code Analysis ===")
+    print("=== L30 Dead Code Analysis ===")
     print()
 
     print("[1/4] Analyzing backend...")

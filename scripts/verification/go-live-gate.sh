@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 
-# LSC go-live gate
+# L30 go-live gate
 # - Produces deterministic PASS/FAIL output
 # - Optionally emits a JSON report for release evidence
 

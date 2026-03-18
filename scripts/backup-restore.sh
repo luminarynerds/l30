@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# LSC Library Backup and Restore Script
+# L30 Library Backup and Restore Script
 # Manages database and system backups for disaster recovery
 
 set -e
@@ -274,7 +274,7 @@ verify_backup() {
 # Function: Show usage
 usage() {
   cat << EOF
-LSC Library Backup and Restore Script
+L30 Library Backup and Restore Script
 
 Usage: $(basename "$0") <command> [options]
 

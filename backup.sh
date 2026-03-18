@@ -1,5 +1,5 @@
 #!/bin/bash
-# LSC Library System - Automated Backup Script
+# L30 Library System - Automated Backup Script
 # Backs up database, configs, and rotates old backups
 
 set -euo pipefail
@@ -9,7 +9,7 @@ BACKUP_DIR="/opt/l30/backups/database"
 RETENTION_DAYS=7
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 DATE_ONLY=$(date +%Y%m%d)
-LOG_FILE="/var/log/lsc-backup.log"
+LOG_FILE="/var/log/l30-backup.log"
 
 # Database credentials (from docker-compose)
 DB_CONTAINER="lsc-database"
@@ -28,7 +28,7 @@ notify() {
 
 # Start backup
 log "========================================="
-log "Starting LSC backup process..."
+log "Starting L30 backup process..."
 
 # Check if database container is running
 if ! docker ps | grep -q "$DB_CONTAINER"; then
@@ -48,7 +48,7 @@ if docker exec "$DB_CONTAINER" pg_dump -U "$DB_USER" "$DB_NAME" | gzip > "$BACKU
     log "Database backup successful: $BACKUP_FILE (${BACKUP_SIZE})"
 else
     log "ERROR: Database backup failed!"
-    notify "ALERT: LSC database backup failed on $(hostname)"
+    notify "ALERT: L30 database backup failed on $(hostname)"
     exit 1
 fi
 
@@ -91,7 +91,7 @@ if gunzip -t "$BACKUP_FILE" 2>/dev/null; then
     log "Backup integrity check: PASSED"
 else
     log "WARNING: Backup integrity check FAILED!"
-    notify "ALERT: LSC backup integrity check failed on $(hostname)"
+    notify "ALERT: L30 backup integrity check failed on $(hostname)"
 fi
 
 log "Backup process completed successfully!"

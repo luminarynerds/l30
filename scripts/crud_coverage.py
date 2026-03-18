@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CRUD Coverage Analyzer for LSC (Little Schitt Creek Library System).
+"""CRUD Coverage Analyzer for L30 (Library 2030).
 
 Parses SQLAlchemy models and FastAPI routers to generate a coverage matrix
 showing which CRUD operations (List, Get, Create, Update, Delete) exist
@@ -641,7 +641,7 @@ def _now() -> str:
 def main() -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="CRUD Coverage Analyzer for LSC")
+    parser = argparse.ArgumentParser(description="CRUD Coverage Analyzer for L30")
     parser.add_argument(
         "--output",
         "-o",

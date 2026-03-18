@@ -68,7 +68,7 @@ ON CONFLICT DO NOTHING;
 -- Summary report
 \echo ''
 \echo '==================================================='
-\echo '     LSC LIBRARY TEST DATA SUMMARY'
+\echo '     L30 LIBRARY TEST DATA SUMMARY'
 \echo '==================================================='
 \echo ''
 

@@ -5,7 +5,7 @@
 set -e
 
 echo "================================================"
-echo "LSC Library - Monitoring & CI/CD Verification"
+echo "L30 Library - Monitoring & CI/CD Verification"
 echo "================================================"
 echo ""
 

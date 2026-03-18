@@ -1,13 +1,13 @@
 #!/bin/bash
 # ============================================================================
-# LSC Library - Production Secrets Generator
+# L30 Library - Production Secrets Generator
 # ============================================================================
 # Run this script to generate fresh secrets for production deployment.
 # NEVER commit the output to version control!
 # ============================================================================
 
 echo "=============================================="
-echo "LSC Library - Production Secrets Generator"
+echo "L30 Library - Production Secrets Generator"
 echo "=============================================="
 echo ""
 echo "Copy these values to your .env.production file:"

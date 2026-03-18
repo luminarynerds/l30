@@ -13,7 +13,7 @@ from typing import Dict, List, Tuple
 from collections import defaultdict
 
 class PageValidator:
-    def __init__(self, project_root: str = "/home/user/lsc"):
+    def __init__(self, project_root: str = "/opt/l30"):
         self.project_root = Path(project_root)
         self.frontend_root = self.project_root / "frontend"
         self.backend_root = self.project_root / "backend"
@@ -179,7 +179,7 @@ class PageValidator:
     def run_validation(self):
         """Run all validations"""
         print("\n" + "="*60)
-        print("🔍 LSC Page Loading Validator")
+        print("🔍 L30 Page Loading Validator")
         print("="*60 + "\n")
 
         # 1. Extract routes

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ################################################################################
-# LSC Library System - Automated Deployment Script
+# L30 Library System - Automated Deployment Script
 ################################################################################
 # Version: 1.0.0
 # Purpose: Automate production deployment with safety checks
@@ -274,7 +274,7 @@ backup_system() {
     # Create backup manifest
     if [ "$DRY_RUN" = false ]; then
         cat > "$BACKUP_DIR/MANIFEST.txt" << EOF
-LSC Library System Backup
+L30 Library System Backup
 Created: $(date)
 Deployment Version: 1.0.0
 
@@ -522,28 +522,28 @@ setup_background_jobs() {
 
     if [ "$DRY_RUN" = false ]; then
         # Create cron entries
-        cat > /tmp/lsc_cron << EOF
-# LSC Library System - Scheduled Jobs
+        cat > /tmp/l30_cron << EOF
+# L30 Library System - Scheduled Jobs
 
 # Notification sender - runs daily at 1 AM
-0 1 * * * cd $BACKEND_DIR && $BACKEND_DIR/venv/bin/python -m app.services.scheduler_service send_notifications >> /var/log/lsc/notifications.log 2>&1
+0 1 * * * cd $BACKEND_DIR && $BACKEND_DIR/venv/bin/python -m app.services.scheduler_service send_notifications >> /var/log/l30/notifications.log 2>&1
 
 # Data retention cleanup - runs weekly on Sunday at 2 AM
-0 2 * * 0 cd $BACKEND_DIR && $BACKEND_DIR/venv/bin/python -m app.services.data_retention_service cleanup >> /var/log/lsc/retention.log 2>&1
+0 2 * * 0 cd $BACKEND_DIR && $BACKEND_DIR/venv/bin/python -m app.services.data_retention_service cleanup >> /var/log/l30/retention.log 2>&1
 
 # Database backup - runs daily at 3 AM
-0 3 * * * $SCRIPT_DIR/backup.sh >> /var/log/lsc/backups.log 2>&1
+0 3 * * * $SCRIPT_DIR/backup.sh >> /var/log/l30/backups.log 2>&1
 EOF
 
         # Install cron jobs
-        crontab /tmp/lsc_cron
-        rm /tmp/lsc_cron
+        crontab /tmp/l30_cron
+        rm /tmp/l30_cron
 
         log_success "Cron jobs configured"
 
         # Verify cron jobs
         log "Current cron jobs:"
-        crontab -l | grep -A 10 "LSC Library" | tee -a "$LOG_FILE"
+        crontab -l | grep -A 10 "L30 Library" | tee -a "$LOG_FILE"
     else
         log "DRY RUN: Would configure cron jobs"
     fi
@@ -681,7 +681,7 @@ generate_report() {
 
     cat > "$report_file" << EOF
 ================================================================================
-LSC Library System - Deployment Report
+L30 Library System - Deployment Report
 ================================================================================
 
 Deployment Date: $(date)
@@ -755,7 +755,7 @@ main() {
     # Print header
     echo ""
     echo "================================================================================"
-    echo "LSC Library System - Automated Deployment"
+    echo "L30 Library System - Automated Deployment"
     echo "================================================================================"
     echo "Version: 1.0.0"
     echo "Start Time: $(date)"
