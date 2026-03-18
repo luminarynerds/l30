@@ -33,7 +33,7 @@ from .api.v1.feature_guards import (
     require_outreach_enabled, require_overdrive_enabled,
     require_patron_engagement_enabled, require_patron_portal_enabled,
     require_printing_enabled, require_processing_queue_enabled, require_reading_programs_enabled,
-    require_self_checkout_enabled, require_signage_enabled,
+    require_self_checkout_enabled, require_serials_enabled, require_signage_enabled,
     require_sip2_rfid_enabled, require_staff_scheduling_enabled,
     require_staff_wellness_enabled, require_storytime_enabled,
     require_strategic_planning_enabled, require_streaming_enabled,
@@ -138,6 +138,7 @@ from .api.v1 import (
     task_batching, undo_operations,
 )
 from .api.v1 import print as print_router_mod
+from .api.v1 import serials, marc_batch, repairs, pls_export
 
 # --- Batch 4: Previously unregistered sub-package modules ---
 from .api.v1.board import (
@@ -434,6 +435,18 @@ app.include_router(indie_procurement.router, prefix="/api/v1", dependencies=[Dep
 
 # --- ILL ---
 app.include_router(interlibrary_loan.router, prefix="/api/v1", dependencies=[Depends(require_ill_enabled)])
+
+# --- Serials ---
+app.include_router(serials.router, prefix="/api/v1", dependencies=[Depends(require_serials_enabled)])
+
+# --- MARC batch (under acquisition) ---
+app.include_router(marc_batch.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+
+# --- Repairs (core -- no toggle, always available) ---
+app.include_router(repairs.router, prefix="/api/v1")
+
+# --- PLS export (under financial reports) ---
+app.include_router(pls_export.router, prefix="/api/v1", dependencies=[Depends(require_financial_reports_enabled)])
 
 # --- Core staff (no toggle) ---
 app.include_router(staff_dashboard.router, prefix="/api/v1")

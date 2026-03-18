@@ -194,3 +194,6 @@ require_shelf_data_export_enabled = _make_feature_guard(
 require_processing_queue_enabled = _make_feature_guard(
     "processing_queue_enabled", "Processing queue"
 )
+require_serials_enabled = _make_feature_guard(
+    "serials_enabled", "Serials management"
+)
