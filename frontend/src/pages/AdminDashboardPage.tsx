@@ -231,7 +231,7 @@ export default function AdminDashboardPage() {
       title: 'Personalization',
       icon: <Palette className="w-6 h-6" />,
       stats: `${personalizedCount} items configured`,
-      color: 'from-earth-500 to-earth-600',
+      color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.themesFontsAndFocusModes'),
       link: '/admin/personalization',
     },
@@ -249,7 +249,7 @@ export default function AdminDashboardPage() {
       title: 'Email & Notifications',
       icon: <Mail className="w-6 h-6" />,
       stats: features?.email_notifications_enabled ? 'Enabled' : 'Disabled',
-      color: 'from-earth-500 to-earth-600',
+      color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.emailAndNotificationSettings'),
       link: '/admin/email-notifications',
     },
@@ -267,7 +267,7 @@ export default function AdminDashboardPage() {
       title: 'Site Settings',
       icon: <Settings className="w-6 h-6" />,
       stats: 'Configured',
-      color: 'from-earth-500 to-earth-600',
+      color: 'from-earth-600 to-earth-700',
       description: 'General site configuration',
       link: '/admin/site-settings',
     },
@@ -286,7 +286,7 @@ export default function AdminDashboardPage() {
     <StaffLayout title="Admin Dashboard">
       <div className="min-h-screen bg-white dark:bg-earth-900">
         {/* Header Section */}
-        <div className="bg-white dark:from-earth-800 dark:to-earth-700 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
+        <div className="bg-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="flex items-start justify-between">
               <div>
@@ -347,30 +347,17 @@ export default function AdminDashboardPage() {
               {configCards.map((card) => (
                 <div
                   key={card.id}
-                  className="group relative overflow-hidden rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:shadow-lg dark:hover:shadow-earth-700/50 transition-all cursor-pointer"
+                  className="group rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 hover:shadow-lg dark:hover:shadow-earth-700/50 transition-all cursor-pointer"
                   onClick={() => card.link && window.location.assign(card.link)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => card.link && window.location.assign(card.link))(); } }}
                 >
-                  {/* Gradient background */}
-                  <div className={`absolute inset-0 bg-gradient-to-br ${card.color} opacity-0 group-hover:opacity-5 dark:opacity-10 dark:group-hover:opacity-20 transition-opacity`} />
-
-                  <div className="relative p-5">
+                  <div className="p-5">
                     <div className="flex items-start justify-between mb-3">
                       <div className={`bg-gradient-to-br ${card.color} p-2 rounded-lg text-white`}>{card.icon}</div>
                     </div>
-                    <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{card.title}</h3>
-                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{card.description}</p>
-                    <p className="text-lg font-bold text-earth-900 dark:text-lsc-cream">{card.stats}</p>
+                    <h3 className="font-semibold text-earth-900 dark:text-lsc-cream mb-1">{card.title}</h3>
+                    <p className="text-sm text-earth-500 dark:text-earth-400 mb-3">{card.description}</p>
+                    <p className="text-sm font-semibold uppercase tracking-wide text-earth-700 dark:text-earth-300">{card.stats}</p>
                   </div>
-
-                  {card.link && (
-                    <a
-                      href={card.link}
-                      className="absolute inset-0 opacity-0"
-                      onClick={(e) => {
-                        e.preventDefault();
-                      }}
-                    />
-                  )}
                 </div>
               ))}
             </div>
