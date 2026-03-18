@@ -22,6 +22,7 @@ import logging
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Set
 
+from .branding import branding
 from .cache import (
     get_cached_with_lock,
     invalidate_cache,
@@ -59,7 +60,7 @@ class CacheTTL(int, Enum):
 class CacheKeyBuilder:
     """Generates consistent, hierarchical cache keys for the LSC system."""
 
-    PREFIX = "lsc"
+    PREFIX = CacheKeyBuilder.PREFIX
 
     # --- Patron Domain ---
     @staticmethod
@@ -224,7 +225,7 @@ class CacheStrategy:
 
     async def invalidate_patron(self, patron_id: int) -> int:
         """Invalidate all cached data for a patron."""
-        return await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:*:{patron_id}*")
+        return await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:patron:*:{patron_id}")
 
     # --- Catalog Operations ---
 
@@ -251,17 +252,17 @@ class CacheStrategy:
 
     async def invalidate_catalog_item(self, item_id: int) -> int:
         """Invalidate a specific catalog item and related caches."""
-        count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:item:{item_id}")
-        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}")
-        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}")
+        count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:catalog:item:{item_id}")
+        count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}")
+        count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:{item_id}")
         # Also invalidate search results (they may contain this item)
-        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:search:*")
-        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:browse:*")
+        count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:catalog:search:*")
+        count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:catalog:browse:*")
         return count
 
     async def invalidate_all_catalog(self) -> int:
         """Invalidate all catalog caches (after bulk operations)."""
-        return await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:*")
+        return await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:catalog:*")
 
     # --- Circulation Operations ---
 
@@ -280,14 +281,14 @@ class CacheStrategy:
         """Invalidate circulation caches after checkout/return/hold operations."""
         count = 0
         if patron_id:
-            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:checkouts:{patron_id}*")
-            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:holds:{patron_id}")
-            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:fines:{patron_id}")
-            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:patron:activity:{patron_id}")
+            count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:patron:checkouts:{patron_id}*")
+            count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:patron:holds:{patron_id}")
+            count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:patron:fines:{patron_id}")
+            count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:patron:activity:{patron_id}")
         if item_id:
-            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}")
-            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}")
-        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:circ:overdue_count:*")
+            count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}")
+            count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:{item_id}")
+        count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:circ:overdue_count:*")
         return count
 
     # --- Branch & Reference Data ---
@@ -312,9 +313,9 @@ class CacheStrategy:
     async def invalidate_branch(self, branch_id: Optional[int] = None) -> int:
         """Invalidate branch caches."""
         if branch_id:
-            count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:branch:*:{branch_id}")
+            count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:branch:*:{branch_id}")
         else:
-            count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:branch:*")
+            count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:branch:*")
         return count
 
     # --- Report Caching ---
@@ -335,7 +336,7 @@ class CacheStrategy:
 
     async def invalidate_reports(self) -> int:
         """Invalidate all report caches."""
-        return await invalidate_cache(f"{branding.CACHE_NAMESPACE}:report:*")
+        return await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:report:*")
 
     # --- Indie Ebook Operations ---
 
@@ -356,10 +357,10 @@ class CacheStrategy:
     async def invalidate_indie(self, ebook_id: Optional[int] = None) -> int:
         """Invalidate indie ebook caches."""
         if ebook_id:
-            count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:indie:ebook:{ebook_id}")
-            count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:indie:recs:{ebook_id}")
+            count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:indie:ebook:{ebook_id}")
+            count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:indie:recs:{ebook_id}")
         else:
-            count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:indie:*")
+            count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:indie:*")
         return count
 
     # --- Reading Programs ---
@@ -373,8 +374,8 @@ class CacheStrategy:
 
     async def invalidate_reading_program(self, program_id: int) -> int:
         """Invalidate reading program caches."""
-        count = await invalidate_cache(f"{branding.CACHE_NAMESPACE}:reading:program:{program_id}")
-        count += await invalidate_cache(f"{branding.CACHE_NAMESPACE}:reading:leaderboard:{program_id}")
+        count = await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:reading:program:{program_id}")
+        count += await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:reading:leaderboard:{program_id}")
         return count
 
 
@@ -386,47 +387,47 @@ class CacheStrategy:
 INVALIDATION_MAP: Dict[str, Dict[str, List[str]]] = {
     # Table: { operation: [cache patterns to invalidate] }
     "checkouts": {
-        "INSERT": [f"{branding.CACHE_NAMESPACE}:patron:checkouts:{user_id}*", f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}",
-                    f"{branding.CACHE_NAMESPACE}:circ:overdue_count:*", f"{branding.CACHE_NAMESPACE}:patron:activity:{user_id}"],
-        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:checkouts:{user_id}*", f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}",
-                    f"{branding.CACHE_NAMESPACE}:circ:overdue_count:*", f"{branding.CACHE_NAMESPACE}:patron:fines:{user_id}"],
-        "DELETE": [f"{branding.CACHE_NAMESPACE}:patron:checkouts:{user_id}*", f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}"],
+        "INSERT": [f"{CacheKeyBuilder.PREFIX}:patron:checkouts:{user_id}*", f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}",
+                    f"{CacheKeyBuilder.PREFIX}:circ:overdue_count:*", f"{CacheKeyBuilder.PREFIX}:patron:activity:{user_id}"],
+        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:checkouts:{user_id}*", f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}",
+                    f"{CacheKeyBuilder.PREFIX}:circ:overdue_count:*", f"{CacheKeyBuilder.PREFIX}:patron:fines:{user_id}"],
+        "DELETE": [f"{CacheKeyBuilder.PREFIX}:patron:checkouts:{user_id}*", f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}"],
     },
     "holds": {
-        "INSERT": [f"{branding.CACHE_NAMESPACE}:patron:holds:{user_id}", f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}",
-                    f"{branding.CACHE_NAMESPACE}:catalog:avail:{item_id}"],
-        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:holds:{user_id}", f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}"],
-        "DELETE": [f"{branding.CACHE_NAMESPACE}:patron:holds:{user_id}", f"{branding.CACHE_NAMESPACE}:circ:holdqueue:{item_id}"],
+        "INSERT": [f"{CacheKeyBuilder.PREFIX}:patron:holds:{user_id}", f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:{item_id}",
+                    f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}"],
+        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:holds:{user_id}", f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:{item_id}"],
+        "DELETE": [f"{CacheKeyBuilder.PREFIX}:patron:holds:{user_id}", f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:{item_id}"],
     },
     "fines": {
-        "INSERT": [f"{branding.CACHE_NAMESPACE}:patron:fines:{user_id}", f"{branding.CACHE_NAMESPACE}:patron:activity:{user_id}"],
-        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:fines:{user_id}"],
-        "DELETE": [f"{branding.CACHE_NAMESPACE}:patron:fines:{user_id}"],
+        "INSERT": [f"{CacheKeyBuilder.PREFIX}:patron:fines:{user_id}", f"{CacheKeyBuilder.PREFIX}:patron:activity:{user_id}"],
+        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:fines:{user_id}"],
+        "DELETE": [f"{CacheKeyBuilder.PREFIX}:patron:fines:{user_id}"],
     },
     "catalog_items": {
-        "INSERT": [f"{branding.CACHE_NAMESPACE}:catalog:search:*", f"{branding.CACHE_NAMESPACE}:catalog:browse:*",
-                    f"{branding.CACHE_NAMESPACE}:catalog:newarrivals:*"],
-        "UPDATE": [f"{branding.CACHE_NAMESPACE}:catalog:item:{id}", f"{branding.CACHE_NAMESPACE}:catalog:search:*",
-                    f"{branding.CACHE_NAMESPACE}:catalog:browse:*"],
-        "DELETE": [f"{branding.CACHE_NAMESPACE}:catalog:item:{id}", f"{branding.CACHE_NAMESPACE}:catalog:search:*",
-                    f"{branding.CACHE_NAMESPACE}:catalog:browse:*"],
+        "INSERT": [f"{CacheKeyBuilder.PREFIX}:catalog:search:*", f"{CacheKeyBuilder.PREFIX}:catalog:browse:*",
+                    f"{CacheKeyBuilder.PREFIX}:catalog:newarrivals:*"],
+        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:catalog:item:{id}", f"{CacheKeyBuilder.PREFIX}:catalog:search:*",
+                    f"{CacheKeyBuilder.PREFIX}:catalog:browse:*"],
+        "DELETE": [f"{CacheKeyBuilder.PREFIX}:catalog:item:{id}", f"{CacheKeyBuilder.PREFIX}:catalog:search:*",
+                    f"{CacheKeyBuilder.PREFIX}:catalog:browse:*"],
     },
     "users": {
-        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:profile:{id}"],
-        "DELETE": [f"{branding.CACHE_NAMESPACE}:patron:*:{id}*"],
+        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:profile:{id}"],
+        "DELETE": [f"{CacheKeyBuilder.PREFIX}:patron:*:{id}*"],
     },
     "fine_policies": {
-        "INSERT": [f"{branding.CACHE_NAMESPACE}:ref:finepolicies"],
-        "UPDATE": [f"{branding.CACHE_NAMESPACE}:ref:finepolicies"],
-        "DELETE": [f"{branding.CACHE_NAMESPACE}:ref:finepolicies"],
+        "INSERT": [f"{CacheKeyBuilder.PREFIX}:ref:finepolicies"],
+        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:ref:finepolicies"],
+        "DELETE": [f"{CacheKeyBuilder.PREFIX}:ref:finepolicies"],
     },
     "branches": {
-        "UPDATE": [f"{branding.CACHE_NAMESPACE}:branch:*:{id}", f"{branding.CACHE_NAMESPACE}:branch:list"],
-        "DELETE": [f"{branding.CACHE_NAMESPACE}:branch:*:{id}", f"{branding.CACHE_NAMESPACE}:branch:list"],
+        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:branch:*:{id}", f"{CacheKeyBuilder.PREFIX}:branch:list"],
+        "DELETE": [f"{CacheKeyBuilder.PREFIX}:branch:*:{id}", f"{CacheKeyBuilder.PREFIX}:branch:list"],
     },
     "reading_logs": {
-        "INSERT": [f"{branding.CACHE_NAMESPACE}:patron:reading:{user_id}", f"{branding.CACHE_NAMESPACE}:reading:leaderboard:*"],
-        "UPDATE": [f"{branding.CACHE_NAMESPACE}:patron:reading:{user_id}", f"{branding.CACHE_NAMESPACE}:reading:leaderboard:*"],
+        "INSERT": [f"{CacheKeyBuilder.PREFIX}:patron:reading:{user_id}", f"{CacheKeyBuilder.PREFIX}:reading:leaderboard:*"],
+        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:reading:{user_id}", f"{CacheKeyBuilder.PREFIX}:reading:leaderboard:*"],
     },
 }
 
@@ -497,66 +498,66 @@ async def handle_mutation_invalidation(
 CASCADE_DEPENDENCIES: Dict[str, List[str]] = {
     # When a catalog item changes, search/browse results and recommendations
     # that reference it become stale.
-    f"{branding.CACHE_NAMESPACE}:catalog:item": [
-        f"{branding.CACHE_NAMESPACE}:catalog:search:*",
-        f"{branding.CACHE_NAMESPACE}:catalog:browse:*",
-        f"{branding.CACHE_NAMESPACE}:catalog:newarrivals:*",
-        f"{branding.CACHE_NAMESPACE}:indie:discovery:*",
+    f"{CacheKeyBuilder.PREFIX}:catalog:item": [
+        f"{CacheKeyBuilder.PREFIX}:catalog:search:*",
+        f"{CacheKeyBuilder.PREFIX}:catalog:browse:*",
+        f"{CacheKeyBuilder.PREFIX}:catalog:newarrivals:*",
+        f"{CacheKeyBuilder.PREFIX}:indie:discovery:*",
     ],
     # When availability changes, hold queues and catalog listings are affected.
-    f"{branding.CACHE_NAMESPACE}:catalog:avail": [
-        f"{branding.CACHE_NAMESPACE}:circ:holdqueue:*",
+    f"{CacheKeyBuilder.PREFIX}:catalog:avail": [
+        f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:*",
     ],
     # When a patron's checkouts change, their activity feed and fines may change.
-    f"{branding.CACHE_NAMESPACE}:patron:checkouts": [
-        f"{branding.CACHE_NAMESPACE}:patron:activity:*",
-        f"{branding.CACHE_NAMESPACE}:patron:fines:*",
-        f"{branding.CACHE_NAMESPACE}:circ:overdue_count:*",
+    f"{CacheKeyBuilder.PREFIX}:patron:checkouts": [
+        f"{CacheKeyBuilder.PREFIX}:patron:activity:*",
+        f"{CacheKeyBuilder.PREFIX}:patron:fines:*",
+        f"{CacheKeyBuilder.PREFIX}:circ:overdue_count:*",
     ],
     # When holds change, availability and hold queues need refresh.
-    f"{branding.CACHE_NAMESPACE}:patron:holds": [
-        f"{branding.CACHE_NAMESPACE}:catalog:avail:*",
-        f"{branding.CACHE_NAMESPACE}:circ:holdqueue:*",
+    f"{CacheKeyBuilder.PREFIX}:patron:holds": [
+        f"{CacheKeyBuilder.PREFIX}:catalog:avail:*",
+        f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:*",
     ],
     # When fines change, patron profile summaries may need refresh.
-    f"{branding.CACHE_NAMESPACE}:patron:fines": [
-        f"{branding.CACHE_NAMESPACE}:patron:profile:*",
+    f"{CacheKeyBuilder.PREFIX}:patron:fines": [
+        f"{CacheKeyBuilder.PREFIX}:patron:profile:*",
     ],
     # When branch info changes, schedules and list also change.
-    f"{branding.CACHE_NAMESPACE}:branch:info": [
-        f"{branding.CACHE_NAMESPACE}:branch:hours:*",
-        f"{branding.CACHE_NAMESPACE}:branch:list",
+    f"{CacheKeyBuilder.PREFIX}:branch:info": [
+        f"{CacheKeyBuilder.PREFIX}:branch:hours:*",
+        f"{CacheKeyBuilder.PREFIX}:branch:list",
     ],
     # When a reading log entry is added, leaderboards update.
-    f"{branding.CACHE_NAMESPACE}:patron:reading": [
-        f"{branding.CACHE_NAMESPACE}:reading:leaderboard:*",
+    f"{CacheKeyBuilder.PREFIX}:patron:reading": [
+        f"{CacheKeyBuilder.PREFIX}:reading:leaderboard:*",
     ],
     # When an indie ebook changes, discovery feeds and recommendations update.
-    f"{branding.CACHE_NAMESPACE}:indie:ebook": [
-        f"{branding.CACHE_NAMESPACE}:indie:discovery:*",
-        f"{branding.CACHE_NAMESPACE}:indie:recs:*",
+    f"{CacheKeyBuilder.PREFIX}:indie:ebook": [
+        f"{CacheKeyBuilder.PREFIX}:indie:discovery:*",
+        f"{CacheKeyBuilder.PREFIX}:indie:recs:*",
     ],
     # When fine policies change, patron fine calculations may differ.
-    f"{branding.CACHE_NAMESPACE}:ref:finepolicies": [
-        f"{branding.CACHE_NAMESPACE}:patron:fines:*",
+    f"{CacheKeyBuilder.PREFIX}:ref:finepolicies": [
+        f"{CacheKeyBuilder.PREFIX}:patron:fines:*",
     ],
     # When report data is invalidated, daily stats may also be stale.
-    f"{branding.CACHE_NAMESPACE}:report": [
-        f"{branding.CACHE_NAMESPACE}:report:daily:*",
+    f"{CacheKeyBuilder.PREFIX}:report": [
+        f"{CacheKeyBuilder.PREFIX}:report:daily:*",
     ],
 }
 
 # Maps database table names to the cache domain prefixes they affect.
 # Used by handle_mutation_invalidation to trigger cascade invalidation.
 TABLE_TO_CACHE_DOMAINS: Dict[str, List[str]] = {
-    "catalog_items": [f"{branding.CACHE_NAMESPACE}:catalog:item"],
-    "checkouts": [f"{branding.CACHE_NAMESPACE}:patron:checkouts", f"{branding.CACHE_NAMESPACE}:catalog:avail"],
-    "holds": [f"{branding.CACHE_NAMESPACE}:patron:holds", f"{branding.CACHE_NAMESPACE}:catalog:avail"],
-    "fines": [f"{branding.CACHE_NAMESPACE}:patron:fines"],
-    "users": [f"{branding.CACHE_NAMESPACE}:patron:profile"],
-    "branches": [f"{branding.CACHE_NAMESPACE}:branch:info"],
-    "fine_policies": [f"{branding.CACHE_NAMESPACE}:ref:finepolicies"],
-    "reading_logs": [f"{branding.CACHE_NAMESPACE}:patron:reading"],
+    "catalog_items": [f"{CacheKeyBuilder.PREFIX}:catalog:item"],
+    "checkouts": [f"{CacheKeyBuilder.PREFIX}:patron:checkouts", f"{CacheKeyBuilder.PREFIX}:catalog:avail"],
+    "holds": [f"{CacheKeyBuilder.PREFIX}:patron:holds", f"{CacheKeyBuilder.PREFIX}:catalog:avail"],
+    "fines": [f"{CacheKeyBuilder.PREFIX}:patron:fines"],
+    "users": [f"{CacheKeyBuilder.PREFIX}:patron:profile"],
+    "branches": [f"{CacheKeyBuilder.PREFIX}:branch:info"],
+    "fine_policies": [f"{CacheKeyBuilder.PREFIX}:ref:finepolicies"],
+    "reading_logs": [f"{CacheKeyBuilder.PREFIX}:patron:reading"],
 }
 
 # Maximum cascade depth to prevent infinite loops
@@ -574,7 +575,7 @@ async def cascade_invalidate(
     that depend on the invalidated domain and clears them too.
 
     Args:
-        domain_prefix: Cache domain prefix (e.g., f"{branding.CACHE_NAMESPACE}:catalog:item")
+        domain_prefix: Cache domain prefix (e.g., f"{CacheKeyBuilder.PREFIX}:catalog:item")
         _visited: Internal set to track already-invalidated domains (cycle prevention)
         _depth: Internal depth counter (prevents runaway cascades)
 

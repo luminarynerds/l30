@@ -2,7 +2,7 @@ from decimal import Decimal
 from enum import Enum
 from app.models.mixins import TimestampMixin
 
-from sqlalchemy import Boolean, Column, DateTime
+from sqlalchemy import Boolean, Column, DateTime, Index
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, Numeric, String, Text
 from sqlalchemy.orm import relationship
@@ -35,6 +35,9 @@ class FinePolicyType(str, Enum):
 
 class Fine(Base, TimestampMixin):
     __tablename__ = "fines"
+    __table_args__ = (
+        Index("ix_fines_user_status", "user_id", "status"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     # SET NULL on delete to preserve fine records for accounting/audit
