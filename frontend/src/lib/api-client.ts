@@ -1,6 +1,27 @@
-import { getAccessToken } from '../utils/tokenStore'
+import { getAccessToken, setAccessToken } from '../utils/tokenStore'
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api/v1'
+
+// 401 retry-with-refresh support.
+// AuthContext registers its refresh function here to avoid circular imports.
+type TokenRefresher = () => Promise<string | null>
+let _tokenRefresher: TokenRefresher | null = null
+let _refreshPromise: Promise<string | null> | null = null
+
+/** Called by AuthContext to register the token refresh callback */
+export function setTokenRefresher(fn: TokenRefresher | null): void {
+  _tokenRefresher = fn
+}
+
+/** Coalesce concurrent refresh attempts into a single request */
+function doRefresh(): Promise<string | null> {
+  if (!_tokenRefresher) return Promise.resolve(null)
+  if (_refreshPromise) return _refreshPromise
+  _refreshPromise = _tokenRefresher().finally(() => {
+    _refreshPromise = null
+  })
+  return _refreshPromise
+}
 
 export class ApiError extends Error {
   status: number
@@ -29,6 +50,9 @@ interface RequestOptions {
   signal?: AbortSignal
   responseType?: string
 }
+
+// Auth endpoints that should never trigger a retry-with-refresh (would cause loops)
+const AUTH_PATHS = ['/auth/refresh', '/auth/login', '/auth/logout']
 
 export async function apiClient<T = any>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', params, body, headers = {}, token: explicitToken, skipJsonParse } = options
@@ -61,25 +85,55 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
     ...(serializedBody ? { body: serializedBody } : {}),
   })
 
-  if (!res.ok) {
-    let detail: string = res.statusText
-    try {
-      const errorBody = await res.json()
-      const rawDetail = errorBody.detail
-      if (typeof rawDetail === 'string') {
-        detail = rawDetail
-      } else if (Array.isArray(rawDetail)) {
-        detail = rawDetail.map((d: { msg?: string }) => d.msg || JSON.stringify(d)).join('; ')
-      } else if (rawDetail) {
-        detail = String(rawDetail)
+  // On 401, attempt a single token refresh and retry (unless this IS an auth endpoint)
+  if (res.status === 401 && !explicitToken && !AUTH_PATHS.some(p => path.startsWith(p))) {
+    const newToken = await doRefresh()
+    if (newToken) {
+      setAccessToken(newToken)
+      const retryRes = await fetch(url, {
+        method,
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${newToken}`,
+          ...headers,
+        },
+        ...(serializedBody ? { body: serializedBody } : {}),
+      })
+
+      if (retryRes.ok) {
+        if (skipJsonParse) return undefined as T
+        return retryRes.json()
       }
-    } catch { /* ignore parse errors */ }
-    throw new ApiError(detail, res.status, detail)
+      // Retry also failed — fall through to throw the retry's error
+      return parseAndThrow(retryRes)
+    }
+  }
+
+  if (!res.ok) {
+    return parseAndThrow(res)
   }
 
   if (skipJsonParse) return undefined as T
 
   return res.json()
+}
+
+/** Parse error body and throw ApiError */
+async function parseAndThrow(res: Response): Promise<never> {
+  let detail: string = res.statusText
+  try {
+    const errorBody = await res.json()
+    const rawDetail = errorBody.detail
+    if (typeof rawDetail === 'string') {
+      detail = rawDetail
+    } else if (Array.isArray(rawDetail)) {
+      detail = rawDetail.map((d: { msg?: string }) => d.msg || JSON.stringify(d)).join('; ')
+    } else if (rawDetail) {
+      detail = String(rawDetail)
+    }
+  } catch { /* ignore parse errors */ }
+  throw new ApiError(detail, res.status, detail)
 }
 
 // Alias used by most API modules
