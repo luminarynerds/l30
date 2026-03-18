@@ -245,7 +245,7 @@ async def list_tags(
     if search:
         safe_search_q = search.replace("\\", "\\\\").replace("%", "\%").replace("_", "\_")
         tags_with_counts_query = tags_with_counts_query.where(Tag.name.ilike(f"%{safe_search_q}%"))
-    tags_with_counts_query = tags_with_counts_query.group_by(Tag.id).order_by(Tag.name)
+    tags_with_counts_query = tags_with_counts_query.group_by(Tag.id).order_by(Tag.name).offset(offset).limit(limit)
 
     result = await db.execute(tags_with_counts_query)
     rows = result.all()
