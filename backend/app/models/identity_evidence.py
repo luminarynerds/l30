@@ -27,7 +27,7 @@ class AuthorIdentityEvidence(Base):
     __tablename__ = "author_identity_evidence"
 
     id = Column(Integer, primary_key=True, index=True)
-    author_id = Column(Integer, ForeignKey("indie_authors.id"), nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
     evidence_type = Column(Enum(EvidenceType), nullable=False)
     status = Column(Enum(EvidenceStatus), default=EvidenceStatus.PENDING, nullable=False, index=True)
 
@@ -40,7 +40,7 @@ class AuthorIdentityEvidence(Base):
     file_name = Column(String(200), nullable=True)
 
     # Review
-    reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewer_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     review_notes = Column(Text, nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 

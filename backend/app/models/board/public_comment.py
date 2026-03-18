@@ -67,14 +67,14 @@ class PublicComment(Base):
     ip_address = Column(String(45))  # For spam prevention
 
     # Moderation
-    moderated_by_id = Column(Integer, ForeignKey("users.id"))
+    moderated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     moderated_at = Column(DateTime(timezone=True))
     moderation_notes = Column(Text)  # Internal notes about moderation decision
     rejection_reason = Column(Text)  # If rejected, why
 
     # Reading into record
     read_at = Column(DateTime(timezone=True))
-    read_by_id = Column(Integer, ForeignKey("users.id"))
+    read_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reading_notes = Column(Text)  # Notes about how it was read (summary, full, etc.)
     time_allocated_seconds = Column(Integer)  # Time given to speaker
 
@@ -89,7 +89,7 @@ class PublicComment(Base):
 
     # Response tracking
     staff_response = Column(Text)
-    staff_response_by_id = Column(Integer, ForeignKey("users.id"))
+    staff_response_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     staff_response_at = Column(DateTime(timezone=True))
     board_response = Column(Text)
     board_response_at = Column(DateTime(timezone=True))
@@ -143,13 +143,13 @@ class PublicCommentPeriod(Base):
     require_advance_signup = Column(Boolean, default=False)
 
     # Specific agenda item (if comment period is for specific item)
-    agenda_item_id = Column(Integer, ForeignKey("agenda_items.id"))
+    agenda_item_id = Column(Integer, ForeignKey("agenda_items.id", ondelete="SET NULL"))
 
     is_active = Column(Boolean, default=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting", backref="comment_periods")

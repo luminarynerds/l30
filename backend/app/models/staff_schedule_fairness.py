@@ -91,7 +91,7 @@ class StaffShift(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     branch_id = Column(Integer, nullable=False, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Shift details
     shift_date = Column(Date, nullable=False, index=True)
@@ -139,7 +139,7 @@ class ShiftPreference(Base):
     __tablename__ = "shift_preferences"
 
     id = Column(Integer, primary_key=True, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     branch_id = Column(Integer, nullable=True, index=True)  # Null = all branches
 
     # Preference details
@@ -217,8 +217,8 @@ class PolicyException(Base):
     __tablename__ = "policy_exceptions"
 
     id = Column(Integer, primary_key=True, index=True)
-    policy_id = Column(Integer, ForeignKey("fairness_policies.id"), nullable=False, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    policy_id = Column(Integer, ForeignKey("fairness_policies.id", ondelete="CASCADE"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Exception details
     reason = Column(String(500), nullable=False)
@@ -226,15 +226,15 @@ class PolicyException(Base):
 
     # Scope
     affected_date = Column(Date, nullable=False)
-    affected_shift_id = Column(Integer, ForeignKey("staff_shifts.id"), nullable=True)
+    affected_shift_id = Column(Integer, ForeignKey("staff_shifts.id", ondelete="SET NULL"), nullable=True)
 
     # Approval workflow
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
     requested_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Status
     is_approved = Column(Boolean, default=False, nullable=False)
-    approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Validity
@@ -266,15 +266,15 @@ class ShiftConstraintViolation(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     branch_id = Column(Integer, nullable=False, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    policy_id = Column(Integer, ForeignKey("fairness_policies.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    policy_id = Column(Integer, ForeignKey("fairness_policies.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Violation details
     violation_type = Column(SQLEnum(ViolationType), nullable=False)
     description = Column(Text, nullable=False)
 
     # Affected shift(s)
-    affected_shift_id = Column(Integer, ForeignKey("staff_shifts.id"), nullable=True)
+    affected_shift_id = Column(Integer, ForeignKey("staff_shifts.id", ondelete="SET NULL"), nullable=True)
     affected_date = Column(Date, nullable=False, index=True)
 
     # Severity and metrics
@@ -310,7 +310,7 @@ class ScheduleBalanceMetrics(Base):
     __tablename__ = "schedule_balance_metrics"
 
     id = Column(Integer, primary_key=True, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     branch_id = Column(Integer, nullable=True, index=True)
 
     # Time period

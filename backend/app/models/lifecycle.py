@@ -89,7 +89,7 @@ class ItemLifecycleEvent(Base):
 
     # Reference to the item copy
     item_copy_id = Column(
-        Integer, ForeignKey("item_copies.id"), nullable=False, index=True
+        Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     # Event type
@@ -112,11 +112,11 @@ class ItemLifecycleEvent(Base):
     event_metadata = Column(JSONB, default={})
 
     # Who performed the action (if applicable)
-    performed_by_id = Column(Integer, ForeignKey("users.id"))
+    performed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Related record IDs for cross-referencing (optional)
-    related_checkout_id = Column(Integer, ForeignKey("checkouts.id"))
-    related_po_id = Column(Integer, ForeignKey("purchase_orders.id"))
+    related_checkout_id = Column(Integer, ForeignKey("checkouts.id", ondelete="SET NULL"))
+    related_po_id = Column(Integer, ForeignKey("purchase_orders.id", ondelete="SET NULL"))
     related_audit_id = Column(
         Integer, ForeignKey("inventory_audits.id", ondelete="SET NULL")
     )

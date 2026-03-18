@@ -47,7 +47,7 @@ class LearningPath(Base, TimestampMixin):
     enforce_prerequisites = Column(Boolean, default=True, nullable=False)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     path_courses = relationship(

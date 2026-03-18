@@ -1,7 +1,7 @@
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import Boolean, Column, DateTime, Index, String, text
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Index, String, text
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer
 from sqlalchemy.orm import relationship
@@ -80,6 +80,18 @@ class Checkout(Base):
     # WHERE status = 'active'
     # PERFORMANCE OPTIMIZATION: Composite indexes for common query patterns
     __table_args__ = (
+        CheckConstraint(
+            "due_date >= checked_out_at",
+            name="ck_checkout_due_after_checkout",
+        ),
+        CheckConstraint(
+            "returned_at IS NULL OR returned_at >= checked_out_at",
+            name="ck_checkout_return_after_checkout",
+        ),
+        CheckConstraint(
+            "renewal_count >= 0",
+            name="ck_checkout_renewal_count_non_negative",
+        ),
         Index(
             "ix_active_item_checkout",
             "item_id",
@@ -152,6 +164,14 @@ class Hold(Base, TimestampMixin):
     # WHERE status IN ('pending', 'ready')
     # PERFORMANCE OPTIMIZATION: Composite indexes for common query patterns
     __table_args__ = (
+        CheckConstraint(
+            "position > 0",
+            name="ck_hold_position_positive",
+        ),
+        CheckConstraint(
+            "no_show_count >= 0",
+            name="ck_hold_no_show_count_non_negative",
+        ),
         Index(
             "ix_active_user_item_hold",
             "user_id",

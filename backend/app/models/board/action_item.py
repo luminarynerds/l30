@@ -31,9 +31,9 @@ class MeetingActionItem(Base):
     description = Column(Text)
 
     # Assignment
-    assigned_to_id = Column(Integer, ForeignKey("users.id"))
+    assigned_to_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     assigned_to_name = Column(String(200))  # Fallback if not a user
-    assigned_by_id = Column(Integer, ForeignKey("users.id"))
+    assigned_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     status = Column(String(30), nullable=False, default="not_started", index=True)
     priority = Column(String(20), nullable=False, default="medium", index=True)
@@ -47,11 +47,11 @@ class MeetingActionItem(Base):
     # Follow-up tracking
     requires_board_update = Column(Boolean, default=False)
     board_update_provided = Column(Boolean, default=False)
-    board_update_meeting_id = Column(Integer, ForeignKey("board_meetings.id"))
+    board_update_meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="SET NULL"))
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting", foreign_keys=[meeting_id], back_populates="action_items")

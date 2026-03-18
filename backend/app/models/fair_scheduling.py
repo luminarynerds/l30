@@ -111,7 +111,7 @@ class ScheduleGeneration(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     branch_id = Column(Integer, nullable=False, index=True)
-    generated_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    generated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Schedule period
     period_start = Column(Date, nullable=False)
@@ -152,7 +152,7 @@ class ScheduleGeneration(Base):
     # Approval workflow
     is_published = Column(Boolean, default=False, nullable=False)
     published_at = Column(DateTime(timezone=True), nullable=True)
-    published_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    published_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
@@ -180,9 +180,9 @@ class ScheduleExplanation(Base):
     __tablename__ = "schedule_explanations"
 
     id = Column(Integer, primary_key=True, index=True)
-    generation_id = Column(Integer, ForeignKey("schedule_generations.id"), nullable=False, index=True)
-    shift_id = Column(Integer, ForeignKey("staff_shifts.id"), nullable=False, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    generation_id = Column(Integer, ForeignKey("schedule_generations.id", ondelete="CASCADE"), nullable=False, index=True)
+    shift_id = Column(Integer, ForeignKey("staff_shifts.id", ondelete="CASCADE"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Explanation
     explanation_type = Column(SQLEnum(ScheduleExplanationType), nullable=False)
@@ -228,7 +228,7 @@ class LearnedPreference(Base):
     __tablename__ = "learned_preferences"
 
     id = Column(Integer, primary_key=True, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # What was learned
     preference_category = Column(String(50), nullable=False)  # day_of_week, shift_type, time_range, branch
@@ -287,7 +287,7 @@ class StaffFatigueRecord(Base):
     __tablename__ = "staff_fatigue_records"
 
     id = Column(Integer, primary_key=True, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     record_date = Column(Date, nullable=False, index=True)
 
     # Fatigue assessment
@@ -336,8 +336,8 @@ class CalloutCoverageRequest(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     branch_id = Column(Integer, nullable=False, index=True)
-    original_shift_id = Column(Integer, ForeignKey("staff_shifts.id"), nullable=False)
-    callout_staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    original_shift_id = Column(Integer, ForeignKey("staff_shifts.id", ondelete="CASCADE"), nullable=False)
+    callout_staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Callout details
     callout_reason = Column(String(200), nullable=True)
@@ -358,13 +358,13 @@ class CalloutCoverageRequest(Base):
     auto_match_attempted = Column(Boolean, default=False, nullable=False)
 
     # Resolution
-    covering_staff_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    covering_shift_id = Column(Integer, ForeignKey("staff_shifts.id"), nullable=True)
+    covering_staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    covering_shift_id = Column(Integer, ForeignKey("staff_shifts.id", ondelete="SET NULL"), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
     resolution_notes = Column(Text, nullable=True)
 
     # Manager handling
-    handled_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    handled_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
@@ -395,8 +395,8 @@ class PayrollRecord(Base):
     __tablename__ = "payroll_records"
 
     id = Column(Integer, primary_key=True, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    shift_id = Column(Integer, ForeignKey("staff_shifts.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    shift_id = Column(Integer, ForeignKey("staff_shifts.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Pay period
     pay_period_start = Column(Date, nullable=False, index=True)
@@ -426,7 +426,7 @@ class PayrollRecord(Base):
     actual_hours = Column(Float, nullable=True)
     discrepancy_notes = Column(Text, nullable=True)
     is_approved = Column(Boolean, default=False, nullable=False)
-    approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
@@ -462,7 +462,7 @@ class PayrollExportBatch(Base):
     export_status = Column(SQLEnum(PayrollExportStatus), default=PayrollExportStatus.PENDING, nullable=False)
     export_format = Column(String(50), default="csv", nullable=False)  # csv, json, adp, paychex
     exported_at = Column(DateTime(timezone=True), nullable=True)
-    exported_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    exported_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     error_message = Column(Text, nullable=True)
 
@@ -489,7 +489,7 @@ class StaffSchedulingProfile(Base):
     __tablename__ = "staff_scheduling_profiles"
 
     id = Column(Integer, primary_key=True, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, unique=True, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
     branch_id = Column(Integer, nullable=True)
 
     # Employment classification

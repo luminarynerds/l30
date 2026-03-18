@@ -42,11 +42,11 @@ class BoardDocument(Base):
 
     version_number = Column(Integer, default=1, nullable=False)
     is_current_version = Column(Boolean, default=True, index=True)
-    previous_version_id = Column(Integer, ForeignKey("board_documents.id"))
+    previous_version_id = Column(Integer, ForeignKey("board_documents.id", ondelete="SET NULL"))
 
     status = Column(String(30), default="draft", nullable=False, index=True)
     published_date = Column(DateTime(timezone=True))
-    published_by_id = Column(Integer, ForeignKey("users.id"))
+    published_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     is_public = Column(Boolean, default=True, index=True)
     is_confidential = Column(Boolean, default=False)
@@ -59,7 +59,7 @@ class BoardDocument(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     committee = relationship("Committee", back_populates="documents")

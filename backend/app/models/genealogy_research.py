@@ -203,7 +203,7 @@ class GenealogyResearchProject(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(255), nullable=False, index=True)
     description = Column(Text, nullable=True)
-    owner_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Project settings
     is_public = Column(Boolean, default=False, index=True)
@@ -241,11 +241,11 @@ class ProjectCollaborator(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     project_id = Column(Integer, ForeignKey("genealogy_research_projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     role = Column(Enum(ProjectRole), nullable=False, default=ProjectRole.VIEWER)
 
     # Collaboration metadata
-    invited_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    invited_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     accepted_at = Column(DateTime(timezone=True), nullable=True)
     is_active = Column(Boolean, default=True)
 
@@ -277,7 +277,7 @@ class GenealogyPerson(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     project_id = Column(Integer, ForeignKey("genealogy_research_projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Names
     given_names = Column(String(255), nullable=False, index=True)
@@ -371,7 +371,7 @@ class FamilyRelationship(Base):
     notes = Column(Text, nullable=True)
 
     # Timestamps
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Relationships
     project = relationship("GenealogyResearchProject")
@@ -400,7 +400,7 @@ class GenealogyDocument(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     project_id = Column(Integer, ForeignKey("genealogy_research_projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    uploaded_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    uploaded_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Document metadata
     title = Column(String(500), nullable=False, index=True)
@@ -464,7 +464,7 @@ class PersonDocumentLink(Base):
     page_number = Column(Integer, nullable=True)
     excerpt = Column(Text, nullable=True)  # Relevant excerpt from the document
     notes = Column(Text, nullable=True)
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Relationships
     person = relationship("GenealogyPerson", back_populates="document_links")
@@ -519,7 +519,7 @@ class TimelineEvent(Base):
     media_url = Column(String(1000), nullable=True)
 
     # Timestamps, server_default=func.now())
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Relationships
     project = relationship("GenealogyResearchProject")
@@ -547,7 +547,7 @@ class ResearchNote(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     project_id = Column(Integer, ForeignKey("genealogy_research_projects.id", ondelete="CASCADE"), nullable=False, index=True)
-    author_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
 
     # Note content
     title = Column(String(500), nullable=False)
@@ -612,7 +612,7 @@ class RecordLink(Base):
 
     # Status
     status = Column(Enum(RecordLinkStatus), default=RecordLinkStatus.SUGGESTED, index=True)
-    reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     reviewer_notes = Column(Text, nullable=True)
 
@@ -669,7 +669,7 @@ class DNAProfile(Base):
     consent_scope = Column(String(255), nullable=True)  # What was consented to
 
     # Timestamps, server_default=func.now()), server_default=func.now()
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Relationships
     person = relationship("GenealogyPerson", back_populates="dna_profiles")
@@ -751,7 +751,7 @@ class ResearchGuidanceSuggestion(Base):
     priority = Column(Integer, default=0, index=True)  # 0=low, 1=medium, 2=high
     is_dismissed = Column(Boolean, default=False, index=True)
     is_completed = Column(Boolean, default=False, index=True)
-    completed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    completed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     completed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Timestamps, server_default=func.now(), index=True)
@@ -798,7 +798,7 @@ class ExternalRecordReference(Base):
     sync_status = Column(String(50), default="manual")  # manual, auto_synced, outdated
 
     # Timestamps, server_default=func.now())
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Relationships
     project = relationship("GenealogyResearchProject")

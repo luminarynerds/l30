@@ -238,12 +238,12 @@ class CheckInSession(Base):
     session_code = Column(String(50), nullable=False, index=True)
 
     # Context
-    book_drop_id = Column(Integer, ForeignKey("book_drops.id"), nullable=True, index=True)
+    book_drop_id = Column(Integer, ForeignKey("book_drops.id", ondelete="CASCADE"), nullable=True, index=True)
     branch_location = Column(String(100), nullable=False)
     workstation_id = Column(String(50))
 
     # Staff
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
 
     # Status
     status = Column(
@@ -320,8 +320,8 @@ class CheckInResult(Base):
 
     # Item identification
     barcode = Column(String(50), nullable=False, index=True)
-    item_copy_id = Column(Integer, ForeignKey("item_copies.id"), nullable=True)
-    checkout_id = Column(Integer, ForeignKey("checkouts.id"), nullable=True)
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True)
+    checkout_id = Column(Integer, ForeignKey("checkouts.id", ondelete="SET NULL"), nullable=True)
 
     # Result
     status = Column(
@@ -335,8 +335,8 @@ class CheckInResult(Base):
     sort_bin = Column(String(50))  # Physical bin identifier
 
     # Hold information (if trapped)
-    hold_id = Column(Integer, ForeignKey("holds.id"), nullable=True)
-    hold_patron_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    hold_id = Column(Integer, ForeignKey("holds.id", ondelete="SET NULL"), nullable=True)
+    hold_patron_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Transit information (if required)
     destination_branch = Column(String(100))
@@ -362,7 +362,7 @@ class CheckInResult(Base):
     )
     exception_message = Column(Text)
     exception_resolved = Column(Boolean, default=False)
-    resolved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     resolved_at = Column(DateTime(timezone=True))
     resolution_notes = Column(Text)
 
@@ -403,7 +403,7 @@ class CheckInStatistic(Base):
 
     # Location
     branch_location = Column(String(100), nullable=False)
-    book_drop_id = Column(Integer, ForeignKey("book_drops.id"), nullable=True)
+    book_drop_id = Column(Integer, ForeignKey("book_drops.id", ondelete="SET NULL"), nullable=True)
 
     # Volume counts
     total_checkins = Column(Integer, default=0)
@@ -485,8 +485,8 @@ class CheckInException(Base):
     severity = Column(String(20), default="normal")  # low, normal, high, critical
 
     # Item and patron info
-    item_copy_id = Column(Integer, ForeignKey("item_copies.id"), nullable=True)
-    patron_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="SET NULL"), nullable=True)
+    patron_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Details
     title = Column(String(255), nullable=False)
@@ -500,7 +500,7 @@ class CheckInException(Base):
     requires_action = Column(Boolean, default=True)
     action_taken = Column(Text)
     resolved = Column(Boolean, default=False)
-    resolved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     resolved_at = Column(DateTime(timezone=True))
 
     # Audit, server_default=func.now(), nullable=False)

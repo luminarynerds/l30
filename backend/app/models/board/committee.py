@@ -41,7 +41,7 @@ class Committee(Base):
     responsibilities = Column(Text)  # Key responsibilities
 
     # For subcommittees - link to parent committee
-    parent_committee_id = Column(Integer, ForeignKey("board_committees.id"), nullable=True)
+    parent_committee_id = Column(Integer, ForeignKey("board_committees.id", ondelete="SET NULL"), nullable=True)
 
     # Meeting schedule
     meeting_schedule = Column(String(500))  # e.g., "First Monday of each month at 3:00 PM"
@@ -67,7 +67,7 @@ class Committee(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     # Self-referential relationship with lazy loading to prevent circular reference GC issues
@@ -115,14 +115,14 @@ class CommitteeMember(Base):
     # Removal tracking
     removed_date = Column(DateTime(timezone=True))
     removal_reason = Column(Text)
-    removed_by_id = Column(Integer, ForeignKey("users.id"))
+    removed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Notes
     appointment_notes = Column(Text)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     committee = relationship("Committee", back_populates="members")

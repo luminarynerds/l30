@@ -150,13 +150,13 @@ class SignageDisplay(Base):
     # Content control
     is_emergency_override_active = Column(Boolean, default=False)
     emergency_override_priority = Column(Integer, default=1000)
-    default_content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=True)
+    default_content_id = Column(Integer, ForeignKey("signage_content.id", ondelete="SET NULL"), nullable=True)
 
     # Branch-specific content
     branch_id = Column(Integer, nullable=True)
 
     # Metadata
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     content_items = relationship(
@@ -203,7 +203,7 @@ class SignageTemplate(Base):
     data_source_config = Column(JSON, nullable=True)  # Config for live data integration
 
     is_public = Column(Boolean, default=False)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])
@@ -234,7 +234,7 @@ class SignageContent(Base):
     video_url = Column(String(500), nullable=True)
 
     # Template-based content
-    template_id = Column(Integer, ForeignKey("signage_template.id"), nullable=True)
+    template_id = Column(Integer, ForeignKey("signage_template.id", ondelete="SET NULL"), nullable=True)
     template_variables_values = Column(JSON, default={})  # Substituted variable values
 
     # Live data integration
@@ -250,14 +250,14 @@ class SignageContent(Base):
         SQLEnum(SignageApprovalStatus), default=SignageApprovalStatus.draft
     )
     rejection_reason = Column(Text, nullable=True)
-    reviewed_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewed_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Branch-specific content
     branch_id = Column(Integer, nullable=True)
 
     # Metadata
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     displays = relationship(
@@ -286,8 +286,8 @@ class SignageSchedule(Base):
     __tablename__ = "signage_schedule"
 
     id = Column(Integer, primary_key=True, index=True)
-    display_id = Column(Integer, ForeignKey("signage_display.id"), nullable=False)
-    content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=False)
+    display_id = Column(Integer, ForeignKey("signage_display.id", ondelete="CASCADE"), nullable=False)
+    content_id = Column(Integer, ForeignKey("signage_content.id", ondelete="CASCADE"), nullable=False)
 
     # Schedule type
     schedule_type = Column(
@@ -305,7 +305,7 @@ class SignageSchedule(Base):
     recurrence_end_date = Column(DateTime(timezone=True), nullable=True)
 
     # Event-based scheduling
-    event_id = Column(Integer, ForeignKey("events.id"), nullable=True)
+    event_id = Column(Integer, ForeignKey("events.id", ondelete="SET NULL"), nullable=True)
     show_before_event_hours = Column(Integer, default=24)
     show_after_event_hours = Column(Integer, default=2)
 
@@ -316,7 +316,7 @@ class SignageSchedule(Base):
     is_active = Column(Boolean, default=True)
     is_override = Column(Boolean, default=False)
 
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     display = relationship("SignageDisplay", back_populates="schedules")
@@ -335,7 +335,7 @@ class SignageEmergencyMessage(Base):
     __tablename__ = "signage_emergency_message"
 
     id = Column(Integer, primary_key=True, index=True)
-    display_id = Column(Integer, ForeignKey("signage_display.id"), nullable=True)
+    display_id = Column(Integer, ForeignKey("signage_display.id", ondelete="SET NULL"), nullable=True)
 
     message_title = Column(String(255), nullable=False)
     message_content = Column(Text, nullable=False)
@@ -357,7 +357,7 @@ class SignageEmergencyMessage(Base):
     applies_to_all_displays = Column(Boolean, default=False)
 
     # Metadata
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     display = relationship("SignageDisplay", back_populates="emergency_message")
@@ -374,8 +374,8 @@ class SignageAnalytics(Base):
     __tablename__ = "signage_analytics"
 
     id = Column(Integer, primary_key=True, index=True)
-    display_id = Column(Integer, ForeignKey("signage_display.id"), nullable=True)
-    content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=True)
+    display_id = Column(Integer, ForeignKey("signage_display.id", ondelete="SET NULL"), nullable=True)
+    content_id = Column(Integer, ForeignKey("signage_content.id", ondelete="SET NULL"), nullable=True)
 
     # Metrics
     view_count = Column(Integer, default=0)
@@ -406,11 +406,11 @@ class SignageEventPromotion(Base):
     __tablename__ = "signage_event_promotion"
 
     id = Column(Integer, primary_key=True, index=True)
-    event_id = Column(Integer, ForeignKey("events.id"), nullable=False)
+    event_id = Column(Integer, ForeignKey("events.id", ondelete="CASCADE"), nullable=False)
 
     # Display configuration
     auto_create_content = Column(Boolean, default=True)
-    content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=True)
+    content_id = Column(Integer, ForeignKey("signage_content.id", ondelete="SET NULL"), nullable=True)
 
     # Scheduling
     start_showing_hours_before = Column(Integer, default=24)
@@ -418,14 +418,14 @@ class SignageEventPromotion(Base):
 
     # Content template
     display_title_format = Column(String(255), nullable=True)  # Can use {event_name}, etc.
-    display_template_id = Column(Integer, ForeignKey("signage_template.id"), nullable=True)
+    display_template_id = Column(Integer, ForeignKey("signage_template.id", ondelete="SET NULL"), nullable=True)
 
     # Target displays
     target_display_types = Column(String(500), nullable=True)  # "wall_mounted,kiosk"
     target_branches = Column(String(500), nullable=True)  # Comma-separated branch IDs
 
     is_enabled = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])
@@ -445,7 +445,7 @@ class SignageBranchContent(Base):
     id = Column(Integer, primary_key=True, index=True)
     branch_id = Column(Integer, nullable=False)
 
-    content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=False)
+    content_id = Column(Integer, ForeignKey("signage_content.id", ondelete="CASCADE"), nullable=False)
 
     # Branch-specific display rules
     is_branch_primary = Column(Boolean, default=False)  # Featured for this branch
@@ -458,7 +458,7 @@ class SignageBranchContent(Base):
     show_on_weekends = Column(Boolean, default=True)
 
     is_active = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])
@@ -475,7 +475,7 @@ class SignageWayfinderNode(Base):
     __tablename__ = "signage_wayfinder_node"
 
     id = Column(Integer, primary_key=True, index=True)
-    display_id = Column(Integer, ForeignKey("signage_display.id"), nullable=True)
+    display_id = Column(Integer, ForeignKey("signage_display.id", ondelete="SET NULL"), nullable=True)
 
     # Location information
     location_name = Column(String(255), nullable=False)
@@ -495,7 +495,7 @@ class SignageWayfinderNode(Base):
     room_info = Column(JSON, nullable=True)  # Room availability, hours, etc.
 
     is_active = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_user_id])

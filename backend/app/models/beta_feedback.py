@@ -54,13 +54,13 @@ class BetaFeedback(Base):
     screenshot_url = Column(String(500), nullable=True)
 
     # Submitter
-    submitted_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    submitted_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     submitted_by = relationship("User", foreign_keys=[submitted_by_id])
     email = Column(String(254), nullable=True)  # For anonymous submissions
 
     # Admin response
     admin_notes = Column(Text, nullable=True)
-    resolved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     resolved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Metadata

@@ -5,7 +5,7 @@ from app.models.mixins import TimestampMixin
 Models for indie ebook authors to upload and manage their content for library lending.
 """
 from sqlalchemy import (
-    Column, Integer, String, Text, Boolean, DateTime,
+    CheckConstraint, Column, Integer, String, Text, Boolean, DateTime,
     ForeignKey, Enum as SQLEnum, JSON, Float, BigInteger
 )
 from sqlalchemy.orm import relationship
@@ -145,7 +145,7 @@ class IndieAuthor(Base):
     verification_score = Column(Float, default=0.0)  # AI-computed 0-100
     verification_notes = Column(Text, nullable=True)  # Internal notes
     verified_at = Column(DateTime(timezone=True), nullable=True)
-    verified_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    verified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Author Agreement
     agreement_accepted = Column(Boolean, default=False, nullable=False)
@@ -185,7 +185,7 @@ class IndieAuthor(Base):
     deferral_notes = Column(Text, nullable=True)  # Staff message to author explaining what needs work
     rejection_type = Column(String(30), nullable=True)  # content_violation, suspected_fraud
     application_decided_at = Column(DateTime(timezone=True), nullable=True)
-    application_decided_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    application_decided_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Stats (denormalized for performance)
     total_submissions = Column(Integer, default=0, nullable=False)
@@ -300,7 +300,7 @@ class IndieEbook(Base):
     accessibility_metadata = Column(JSON, nullable=True)
 
     # Staff Review
-    staff_reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    staff_reviewer_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     staff_review_notes = Column(Text, nullable=True)
     staff_reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -338,7 +338,7 @@ class IndieEbook(Base):
     lc_call_number = Column(String(50), nullable=True)  # LC Call Number (050)
     dewey_number = Column(String(20), nullable=True)  # Dewey Decimal (082)
     marc_notes = Column(JSON, default=list)  # Additional MARC notes (5xx fields)
-    cataloged_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    cataloged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     cataloged_at = Column(DateTime(timezone=True), nullable=True)
     marc_exported = Column(Boolean, default=False, nullable=False)
     marc_exported_at = Column(DateTime(timezone=True), nullable=True)
@@ -371,6 +371,33 @@ class IndieEbook(Base):
     recommendations = relationship("RecommendationEngine", back_populates="ebook", cascade="all, delete-orphan")
     versions = relationship("IndieEbookVersion", back_populates="ebook", cascade="all, delete-orphan", order_by="IndieEbookVersion.version_number.desc()")
 
+    __table_args__ = (
+        CheckConstraint(
+            "total_copies >= 0",
+            name="ck_indie_ebook_total_copies_non_negative",
+        ),
+        CheckConstraint(
+            "current_borrows >= 0",
+            name="ck_indie_ebook_current_borrows_non_negative",
+        ),
+        CheckConstraint(
+            "borrow_duration_days > 0",
+            name="ck_indie_ebook_borrow_duration_positive",
+        ),
+        CheckConstraint(
+            "publication_year IS NULL OR (publication_year >= 1000 AND publication_year <= 2100)",
+            name="ck_indie_ebook_publication_year_range",
+        ),
+        CheckConstraint(
+            "rating_count >= 0",
+            name="ck_indie_ebook_rating_count_non_negative",
+        ),
+        CheckConstraint(
+            "total_borrows >= 0",
+            name="ck_indie_ebook_total_borrows_non_negative",
+        ),
+    )
+
     @property
     def available_copies(self) -> int:
         """Calculate available copies for borrowing"""
@@ -401,7 +428,7 @@ class EbookSubmissionReview(Base):
         SQLEnum(ReviewType, name="reviewtype", create_type=False, values_callable=lambda x: [e.value for e in x]),
         nullable=False
     )
-    reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Null for AI reviews
+    reviewer_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)  # Null for AI reviews
 
     # Decision
     decision = Column(
@@ -465,6 +492,25 @@ class IndieEbookBorrow(Base):
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "returned_at IS NULL OR returned_at >= borrowed_at",
+            name="ck_indie_ebook_borrow_return_after_borrow",
+        ),
+        CheckConstraint(
+            "rating IS NULL OR (rating >= 1 AND rating <= 5)",
+            name="ck_indie_ebook_borrow_rating_range",
+        ),
+        CheckConstraint(
+            "download_count >= 0",
+            name="ck_indie_ebook_borrow_download_count_non_negative",
+        ),
+        CheckConstraint(
+            "max_downloads > 0",
+            name="ck_indie_ebook_borrow_max_downloads_positive",
+        ),
+    )
 
     # Relationships
     ebook = relationship("IndieEbook", back_populates="borrows")
@@ -733,7 +779,7 @@ class RoyaltyAuditLog(Base):
     withholding_type = Column(String(50), nullable=True)  # 'backup', 'fatca', 'state', 'other'
     withholding_amount = Column(Float, nullable=True)
     reason = Column(Text, nullable=True)
-    changed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    changed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships

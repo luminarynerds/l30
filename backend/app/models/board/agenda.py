@@ -9,7 +9,7 @@ class AgendaItem(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="CASCADE"), nullable=False, index=True)
-    parent_item_id = Column(Integer, ForeignKey("agenda_items.id"))
+    parent_item_id = Column(Integer, ForeignKey("agenda_items.id", ondelete="SET NULL"))
 
     item_number = Column(String(20), nullable=False)  # e.g., "1", "2.a", "3.b.i"
     title = Column(String(500), nullable=False)
@@ -26,7 +26,7 @@ class AgendaItem(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting", back_populates="agenda_items")
