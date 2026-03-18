@@ -89,10 +89,12 @@ const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementP
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
+const StaffReferenceChatPage = lazy(() => import('../pages/StaffReferenceChatPage'))
 const StaffDmcaReviewPage = lazy(() => import('../pages/StaffDmcaReviewPage'))
 const StaffVerificationReviewPage = lazy(() => import('../pages/StaffVerificationReviewPage'))
 const StaffDownloadMonitorPage = lazy(() => import('../pages/StaffDownloadMonitorPage'))
 const StaffAuthorApplicationsPage = lazy(() => import('../pages/StaffAuthorApplicationsPage'))
+const UnifiedReportsPage = lazy(() => import('../pages/UnifiedReportsPage'))
 
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -169,6 +171,9 @@ const AdminStorageSettingsPage = lazy(() => import('../pages/AdminStorageSetting
 const AdminZ3950SettingsPage = lazy(() => import("../pages/AdminZ3950SettingsPage"))
 const AdminMigrationWizardPage = lazy(() => import('../pages/AdminMigrationWizardPage'))
 const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
+const AdminPatronSettingsPage = lazy(() => import('../pages/AdminPatronSettingsPage'))
+const AdminStaffSettingsPage = lazy(() => import('../pages/AdminStaffSettingsPage'))
+const AdminCirculationRulesPage = lazy(() => import('../pages/AdminCirculationRulesPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['STAFF', 'ADMIN', 'DIRECTOR']}>{children}</RequireAuth>
@@ -271,6 +276,8 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
       <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
       <Route path="print" element={<Auth><StaffPrintManagementPage /></Auth>} />
+      <Route path="reports/unified" element={<Auth><UnifiedReportsPage /></Auth>} />
+      <Route path="reference-chat" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffReferenceChatPage /></Auth></RequireFeature>} />
 
       {/* ─── Admin routes (moved from /admin/*) ─── */}
       <Route path="admin" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />
@@ -329,6 +336,9 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/semantic-search" element={<Auth><AdminSemanticSearchPage /></Auth>} />
       <Route path="admin/system-limits" element={<AdminAuth><AdminSystemLimitsPage /></AdminAuth>} />
       <Route path="admin/material-costs" element={<AdminAuth><AdminMaterialCostsPage /></AdminAuth>} />
+      <Route path="admin/patron-settings" element={<AdminAuth><AdminPatronSettingsPage /></AdminAuth>} />
+      <Route path="admin/staff-settings" element={<AdminAuth><AdminStaffSettingsPage /></AdminAuth>} />
+      <Route path="admin/circulation-rules" element={<AdminAuth><AdminCirculationRulesPage /></AdminAuth>} />
       <Route path="admin/api-status" element={<AdminAuth><AdminAPIStatusPage /></AdminAuth>} />
       <Route path="admin/system-health" element={<AdminAuth><AdminSystemHealthPage /></AdminAuth>} />
       <Route path="admin/monitoring" element={<AdminAuth><AdminMonitoringPage /></AdminAuth>} />

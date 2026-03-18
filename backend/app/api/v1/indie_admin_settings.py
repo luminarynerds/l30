@@ -108,19 +108,29 @@ async def get_platform_settings(
 
     config = await _get_config(db)
 
-    total = (await db.execute(select(func.count(IndieAuthor.id)))).scalar() or 0
-    verified = (await db.execute(
-        select(func.count(IndieAuthor.id)).where(IndieAuthor.verification_status == AuthorVerificationStatus.VERIFIED)
-    )).scalar() or 0
-    pending = (await db.execute(
-        select(func.count(IndieAuthor.id)).where(IndieAuthor.verification_status == AuthorVerificationStatus.PENDING)
-    )).scalar() or 0
-    suspended = (await db.execute(
-        select(func.count(IndieAuthor.id)).where(IndieAuthor.verification_status == AuthorVerificationStatus.SUSPENDED)
-    )).scalar() or 0
-    stripe_connected = (await db.execute(
-        select(func.count(IndieAuthor.id)).where(IndieAuthor.stripe_account_id.isnot(None))
-    )).scalar() or 0
+    # Single query with FILTER expressions instead of 5 separate COUNTs
+    stats_row = (await db.execute(
+        select(
+            func.count(IndieAuthor.id).label("total"),
+            func.count(IndieAuthor.id).filter(
+                IndieAuthor.verification_status == AuthorVerificationStatus.VERIFIED
+            ).label("verified"),
+            func.count(IndieAuthor.id).filter(
+                IndieAuthor.verification_status == AuthorVerificationStatus.PENDING
+            ).label("pending"),
+            func.count(IndieAuthor.id).filter(
+                IndieAuthor.verification_status == AuthorVerificationStatus.SUSPENDED
+            ).label("suspended"),
+            func.count(IndieAuthor.id).filter(
+                IndieAuthor.stripe_account_id.isnot(None)
+            ).label("stripe_connected"),
+        )
+    )).one()
+    total = stats_row.total
+    verified = stats_row.verified
+    pending = stats_row.pending
+    suspended = stats_row.suspended
+    stripe_connected = stats_row.stripe_connected
 
     return PlatformSettingsResponse(
         **config,

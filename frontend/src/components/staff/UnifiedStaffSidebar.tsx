@@ -130,6 +130,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Message Board', path: '/staff/message-board', icon: ScrollText },
       { label: 'Marketing Hub', path: '/staff/marketing-hub', icon: Sparkles },
       { label: 'Reports', path: '/staff/reports', icon: FileText },
+      { label: 'Unified Reports', path: '/staff/reports/unified', icon: FileText },
       { label: 'Analytics', path: '/staff/analytics', icon: BarChart3 },
     ],
   },

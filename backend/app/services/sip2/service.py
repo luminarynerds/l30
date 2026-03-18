@@ -21,7 +21,7 @@ from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FineStatus
 from ...models.sip2 import SIP2CommandType, SIP2Transaction
 from ...models.user import PatronStatus, User
-from ..checkout_service import create_checkout, renew_checkout, return_checkout
+from ..checkout_service import create_checkout, renew_checkout, return_checkout, send_pending_hold_notification
 from ..fine_service import get_user_fines_summary
 from .messages import (
     SIP2Command,
@@ -659,8 +659,10 @@ class SIP2Service:
 
         # Attempt checkout using existing service
         try:
-            checkout = await create_checkout(patron, item.id, db)
+            checkout_result = await create_checkout(patron, item.id, db)
+            checkout = checkout_result.checkout
             await db.commit()
+            await checkout_result.release_lock()
 
             self.logger.info(
                 "SIP2 checkout successful",
@@ -777,8 +779,11 @@ class SIP2Service:
 
         try:
             # Process return using existing service
-            await return_checkout(checkout, db, patron)
+            ret_result = await return_checkout(checkout, db, patron)
             await db.commit()
+
+            # Send hold-ready notification after commit
+            await send_pending_hold_notification(ret_result.pending_notification)
 
             # Check if item has a hold (alert flag)
             result = await db.execute(
