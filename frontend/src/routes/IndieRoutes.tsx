@@ -31,6 +31,7 @@ const IndiePodOrdersPage = lazy(() => import('../pages/IndiePodOrdersPage'))
 const IndieVerificationPage = lazy(() => import('../pages/IndieVerificationPage'))
 const DmcaNoticePage = lazy(() => import('../pages/DmcaNoticePage'))
 const IndieMyCardsPage = lazy(() => import('../pages/IndieMyCardsPage'))
+const IndieCardGalleryPage = lazy(() => import("../pages/IndieCardGalleryPage"))
 const IndieAuthorBrowsePage = lazy(() => import('../pages/IndieAuthorBrowsePage'))
 const IndieAuthorEditProfilePage = lazy(() => import('../pages/IndieAuthorEditProfilePage'))
 
@@ -111,6 +112,7 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="verification" element={<RequireAuth><IndieVerificationPage /></RequireAuth>} />
       <Route path="dmca" element={<DmcaNoticePage />} />
       <Route path="my-cards" element={<RequireAuth><IndieMyCardsPage /></RequireAuth>} />
+      <Route path="cards" element={<IndieCardGalleryPage />} />
     </Routes>
   )
 }
