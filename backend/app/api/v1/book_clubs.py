@@ -349,10 +349,15 @@ async def checkout_kit(
             detail="Kit not found",
         )
 
+    # Non-staff users can only checkout for themselves
+    checkout_user_id = request.user_id
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        checkout_user_id = current_user.id
+
     checkout = await book_club_service.checkout_book_club_kit(
         kit_id=kit_id,
         club_id=kit.book_club_id,
-        user_id=request.user_id,
+        user_id=checkout_user_id,
         loan_period_days=request.loan_period_days or 14,
         db=db,
     )
