@@ -20,7 +20,7 @@ from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
 from .helpers import paginated_response, require_resource
 
-router = APIRouter(tags=["legal-forms"])
+router = APIRouter(prefix="/legal", tags=["legal-forms"])
 
 
 # ============================================================================
