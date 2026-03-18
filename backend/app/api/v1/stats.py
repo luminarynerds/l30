@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.cache import get_cached_with_lock
-from ...core.cache_strategies import CacheTTL
+from ...core.cache_strategies import CacheKeyBuilder, CacheTTL
 from ...core.database import get_db
 from ...models.catalog import CatalogItem
 from ...models.user import User, UserRole, PatronStatus
@@ -66,6 +66,6 @@ async def get_library_numbers(db: AsyncSession = Depends(get_db)) -> dict:
         }
 
     result = await get_cached_with_lock(
-        "l30:stats:library-numbers", _fetch, ttl_seconds=CacheTTL.EXTENDED
+        f"{CacheKeyBuilder.PREFIX}:stats:library-numbers", _fetch, ttl_seconds=CacheTTL.EXTENDED
     )
     return result
