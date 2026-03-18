@@ -93,7 +93,7 @@ from .api.v1 import (
     staff_fines, staff_command_search, patron_segmentation, staff_makerspace, staff_patron_profile_edit,
     staff_positivity, staff_tech_booking, storytime,
     tech_booking, tech_support, unified_search, semantic_search,
-    users, volunteers, walk_in_rooms, z3950_cataloging,
+    users, volunteers, walk_in_rooms, z3950_cataloging, federated_search,
     indie_admin_analytics, indie_admin_audit, indie_admin_authors, indie_admin_content,
     indie_admin_financials, indie_admin_settings, indie_procurement, interlibrary_loan, staff_message_board, stats,
     attendance, audit, ban_tracker, beta_invites, book_drop,
@@ -327,6 +327,7 @@ app.include_router(semantic_search.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(bibframe_catalog.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
+## federated_search router registered via registry.py
 
 # --- Financial reports ---
 app.include_router(annual_reports.router, prefix="/api/v1", dependencies=[Depends(require_financial_reports_enabled)])
