@@ -6,7 +6,7 @@ Supports email notifications for circulation events.
 """
 from enum import Enum
 
-from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text, JSON
+from sqlalchemy import Boolean, Column, DateTime, Index, Integer, String, Text, JSON
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import relationship
@@ -101,6 +101,9 @@ class Notification(Base):
     """General notification model for internal notification tracking"""
 
     __tablename__ = "notifications"
+    __table_args__ = (
+        Index("ix_notifications_user_status_created", "user_id", "status", "created_at"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(
