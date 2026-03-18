@@ -589,8 +589,9 @@ async def upload_job_file(
             detail="Invalid filename",
         )
 
-    with open(file_path, "wb") as f:
-        f.write(content)
+    import aiofiles
+    async with aiofiles.open(file_path, "wb") as f:
+        await f.write(content)
 
     # Update job with file info
     job.file_name = safe_filename
