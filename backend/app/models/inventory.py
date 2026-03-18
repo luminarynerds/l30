@@ -79,6 +79,7 @@ class ItemCopy(Base):
         SQLEnum(ItemCondition, name="item_condition_enum", native_enum=False),
         default=ItemCondition.GOOD,
         nullable=False,
+        index=True,
     )
 
     # Acquisition
@@ -90,7 +91,7 @@ class ItemCopy(Base):
     purchase_order_item_id = Column(Integer, ForeignKey("purchase_order_items.id"))
 
     # Location & Value
-    location = Column(String(100))  # Simple location string like "Adult Fiction A-3"
+    location = Column(String(100), index=True)  # Simple location string like "Adult Fiction A-3"
     replacement_cost = Column(Numeric(10, 2))
 
     # Processing queue

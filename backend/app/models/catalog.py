@@ -108,6 +108,7 @@ class CatalogItem(Base, TimestampMixin):
         SQLEnum(ItemType, name="itemtype", create_type=False),
         default=ItemType.book,
         nullable=False,
+        index=True,
     )
     status = Column(
         SQLEnum(ItemStatus, name="itemstatus", create_type=False),
@@ -117,7 +118,7 @@ class CatalogItem(Base, TimestampMixin):
 
     isbn = Column(String(20), nullable=True, index=True)
     publisher = Column(String(255), nullable=True)
-    publication_year = Column(Integer, nullable=True)
+    publication_year = Column(Integer, nullable=True, index=True)
     edition = Column(String(255), nullable=True)  # MARC 250 - Edition statement
 
     description = Column(Text, nullable=True)
