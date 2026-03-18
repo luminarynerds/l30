@@ -300,18 +300,16 @@ class CirculationService:
         )
         item = item_result.scalar_one_or_none()
 
-        # Update positions for remaining holds
-        remaining_holds = await self.db.execute(
-            select(Hold)
+        # Bulk update positions for remaining holds (single UPDATE instead of row-by-row)
+        await self.db.execute(
+            update(Hold)
             .where(
                 Hold.item_id == hold.item_id,
                 Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
                 Hold.position > hold.position,
             )
-            .order_by(Hold.position)
+            .values(position=Hold.position - 1)
         )
-        for remaining_hold in remaining_holds.scalars().all():
-            remaining_hold.position -= 1
 
         # Advance next hold in queue
         next_hold_result = await self.db.execute(
@@ -384,8 +382,22 @@ class CirculationService:
                 Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
                 Checkout.due_date < now,
             )
+            .limit(1000)  # Process in batches to prevent OOM
         )
         overdue_checkouts = result.scalars().all()
+
+        # Pre-fetch all existing overdue fines for these checkouts in one query
+        checkout_ids = [c.id for c in overdue_checkouts]
+        existing_fines_map = {}
+        if checkout_ids:
+            fines_result = await self.db.execute(
+                select(Fine).where(
+                    Fine.checkout_id.in_(checkout_ids),
+                    Fine.fine_type == FineType.overdue,
+                )
+            )
+            for fine in fines_result.scalars().all():
+                existing_fines_map[fine.checkout_id] = fine
 
         fines_created = 0
         fines_updated = 0
@@ -399,14 +411,8 @@ class CirculationService:
             # Track reading minutes before
             old_minutes = user.reading_minutes_owed
 
-            # Check for existing fine
-            existing_fine_result = await self.db.execute(
-                select(Fine).where(
-                    Fine.checkout_id == checkout.id,
-                    Fine.fine_type == FineType.overdue,
-                )
-            )
-            existing_fine = existing_fine_result.scalar_one_or_none()
+            # Use pre-fetched fine instead of N+1 query
+            existing_fine = existing_fines_map.get(checkout.id)
             old_fine_amount = existing_fine.amount if existing_fine else None
 
             # Process the checkout
