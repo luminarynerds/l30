@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import get_settings
@@ -1032,21 +1032,21 @@ async def get_account_summary(
 
     # Count physical checkouts
     physical_checkouts_result = await db.execute(
-        select(Checkout).where(
+        select(func.count(Checkout.id)).where(
             Checkout.user_id == current_user.id,
             Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
         )
     )
-    physical_checkouts = len(physical_checkouts_result.scalars().all())
+    physical_checkouts = physical_checkouts_result.scalar() or 0
 
     # Count physical holds
     physical_holds_result = await db.execute(
-        select(Hold).where(
+        select(func.count(Hold.id)).where(
             Hold.user_id == current_user.id,
             Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
         )
     )
-    physical_holds = len(physical_holds_result.scalars().all())
+    physical_holds = physical_holds_result.scalar() or 0
 
     digital_checkouts = 0
     digital_holds = 0
@@ -1054,16 +1054,16 @@ async def get_account_summary(
     if settings.overdrive_enabled:
         # Count digital checkouts
         digital_checkouts_result = await db.execute(
-            select(OverDriveCheckout).where(
+            select(func.count(OverDriveCheckout.id)).where(
                 OverDriveCheckout.user_id == current_user.id,
                 OverDriveCheckout.status == OverDriveCheckoutStatus.active,
             )
         )
-        digital_checkouts = len(digital_checkouts_result.scalars().all())
+        digital_checkouts = digital_checkouts_result.scalar() or 0
 
         # Count digital holds
         digital_holds_result = await db.execute(
-            select(OverDriveHold).where(
+            select(func.count(OverDriveHold.id)).where(
                 OverDriveHold.user_id == current_user.id,
                 OverDriveHold.status.in_([
                     OverDriveHoldStatus.pending,
@@ -1071,7 +1071,7 @@ async def get_account_summary(
                 ]),
             )
         )
-        digital_holds = len(digital_holds_result.scalars().all())
+        digital_holds = digital_holds_result.scalar() or 0
 
     return PatronAccountSummary(
         physical_checkouts=physical_checkouts,

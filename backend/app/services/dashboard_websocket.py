@@ -2,6 +2,7 @@
 WebSocket connection manager for real-time dashboard updates.
 Handles client connections, broadcasts, and message routing.
 """
+import asyncio
 import json
 import logging
 from datetime import datetime, timezone
@@ -75,15 +76,27 @@ class DashboardWebSocketManager:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        disconnected = []
-        for connection_id, websocket in list(self.active_connections.items()):
-            try:
-                await websocket.send_json(message)
-            except Exception as e:
-                logger.warning(f"Failed to broadcast to {connection_id}: {e}")
-                disconnected.append(connection_id)
+        if not self.active_connections:
+            return
+
+        # Send to all connections concurrently
+        connection_items = list(self.active_connections.items())
+
+        async def _send(connection_id: str, websocket: WebSocket):
+            await websocket.send_json(message)
+
+        results = await asyncio.gather(
+            *[_send(cid, ws) for cid, ws in connection_items],
+            return_exceptions=True,
+        )
 
         # Clean up disconnected clients
+        disconnected = []
+        for (connection_id, _ws), result in zip(connection_items, results):
+            if isinstance(result, Exception):
+                logger.warning(f"Failed to broadcast to {connection_id}: {result}")
+                disconnected.append(connection_id)
+
         for connection_id in disconnected:
             await self.disconnect(connection_id)
 
