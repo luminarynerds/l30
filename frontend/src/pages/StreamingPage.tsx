@@ -714,24 +714,24 @@ function LimitsTab({ dashboard }: { dashboard: PatronStreamingDashboard }) {
         </div>
       </div>
 
-      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6">
-        <h3 className="font-semibold text-blue-900 dark:text-blue-200 mb-2">About Streaming Limits</h3>
-        <ul className="text-sm text-blue-800 dark:text-blue-300 space-y-2">
+      <div className="bg-earth-50 dark:bg-earth-800/50 rounded-lg p-6">
+        <h3 className="font-semibold text-earth-900 dark:text-earth-100 mb-3">How Streaming Works</h3>
+        <ul className="text-sm text-earth-700 dark:text-earth-300 space-y-3">
           <li className="flex items-start gap-2">
-            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-            Each checkout counts toward your monthly limit, regardless of how long you watch
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />
+            You get a set number of checkouts each month — enjoy each one at your own pace
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-            Limits reset automatically on the 1st of each month
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />
+            Your checkouts refresh on the 1st of every month
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-            Content access expires automatically based on the content type (typically 3-21 days)
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />
+            Checked-out content stays available for 3–21 days depending on the type
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-            Returning content early does not restore checkout credits
+            <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-600 dark:text-green-400" />
+            You can return items early to free up space, though the checkout still counts toward your monthly total
           </li>
         </ul>
       </div>
