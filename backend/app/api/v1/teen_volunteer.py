@@ -130,7 +130,19 @@ async def get_teen_volunteer(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
-    """Get teen volunteer profile (public info)."""
+    """Get teen volunteer profile. Staff can view any; others only their own."""
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        # Non-staff: check if this is their own profile
+        from ...models.teen_volunteer import TeenVolunteer as TeenVolunteerModel
+        own_result = await db.execute(
+            select(TeenVolunteerModel).where(TeenVolunteerModel.user_id == current_user.id)
+        )
+        own_volunteer = own_result.scalar_one_or_none()
+        if not own_volunteer or own_volunteer.id != volunteer_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to view this profile"
+            )
     volunteer = await TeenVolunteerService.get_teen_volunteer(db, volunteer_id)
     if not volunteer:
         raise HTTPException(
@@ -362,6 +374,22 @@ async def complete_task(
     db: AsyncSession = Depends(get_db)
 ):
     """Mark a task as completed."""
+    # Non-staff must own the task
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        from ...models.teen_volunteer import TeenVolunteer as TeenVolunteerModel, TeenVolunteerTask as TeenVolunteerTaskModel
+        own_result = await db.execute(
+            select(TeenVolunteerModel).where(TeenVolunteerModel.user_id == current_user.id)
+        )
+        own_volunteer = own_result.scalar_one_or_none()
+        task_result = await db.execute(
+            select(TeenVolunteerTaskModel).where(TeenVolunteerTaskModel.id == task_id)
+        )
+        task_record = task_result.scalar_one_or_none()
+        if not own_volunteer or not task_record or task_record.volunteer_id != own_volunteer.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to complete this task"
+            )
     task = await TeenVolunteerTaskService.complete_task(
         db, task_id, data.model_dump()
     )
