@@ -32,7 +32,9 @@ interface Booking {
   equipment_requested: string[]
   approved_at: string | null
   rejection_reason: string | null
+  checked_in_at: string | null
   created_at: string | null
+  room_name: string | null
 }
 
 export type { Room, Booking }
@@ -60,30 +62,23 @@ export function useRoomBookings() {
 
   const fetchBookings = useCallback(async (page = 1) => {
     try {
-      const data = await api.get(`${API_BASE}/rooms/bookings?page=${page}`)
+      const data = await api.get(`${API_BASE}/rooms/my/reservations?upcoming_only=false&page=${page}`)
       setBookings(data.items || [])
     } catch (err: any) {
       setError(err.message || 'Failed to load bookings')
     }
   }, [])
 
-  const createBooking = useCallback(async (booking: {
-    room_id: number
-    start_time: string
-    end_time: string
-    purpose?: string
-    attendee_count?: number
-    equipment_requested?: string[]
-  }) => {
-    const result = await api.post(`${API_BASE}/rooms/bookings`, booking)
+  const cancelBooking = useCallback(async (bookingId: number) => {
+    await api.delete(`${API_BASE}/rooms/my/reservations/${bookingId}`)
+    await fetchBookings()
+  }, [fetchBookings])
+
+  const checkInBooking = useCallback(async (bookingId: number) => {
+    const result = await api.post(`${API_BASE}/rooms/my/reservations/${bookingId}/check-in`, {})
     await fetchBookings()
     return result
   }, [fetchBookings])
 
-  const cancelBooking = useCallback(async (bookingId: number) => {
-    await api.delete(`${API_BASE}/rooms/bookings/${bookingId}`)
-    await fetchBookings()
-  }, [fetchBookings])
-
-  return { rooms, bookings, loading, error, fetchRooms, fetchBookings, createBooking, cancelBooking }
+  return { rooms, bookings, loading, error, fetchRooms, fetchBookings, cancelBooking, checkInBooking }
 }
