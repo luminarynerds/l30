@@ -37,7 +37,7 @@ export default function AnnouncementsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
-  const isStaff = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
 
   const [page, setPage] = useState(1)
   const [priorityFilter, setPriorityFilter] = useState('')
@@ -57,10 +57,10 @@ export default function AnnouncementsPage(): React.ReactElement {
 
   // Queries
   const { data: announcementsData, isLoading } = useQuery({
-    queryKey: ['announcements', page, priorityFilter, isStaff],
+    queryKey: ['announcements', page, priorityFilter, isAdmin],
     queryFn: () => getAnnouncements(clean({
       ...(priorityFilter ? { priority: priorityFilter } : {}),
-      active_only: !isStaff,
+      active_only: !isAdmin,
       page,
       per_page: 10,
     })),
@@ -102,8 +102,8 @@ export default function AnnouncementsPage(): React.ReactElement {
 
   const toggleMutation = useMutation({
     mutationFn: toggleAnnouncement,
-    onSuccess: () => {
-      toast.success('Announcement toggled')
+    onSuccess: (data) => {
+      toast.success(data?.active ? 'Announcement activated' : 'Announcement deactivated')
       queryClient.invalidateQueries({ queryKey: ['announcements'] })
     },
     onError: () => toast.error(t('announcements.failedToUpdateAnnouncement')),
@@ -159,7 +159,7 @@ export default function AnnouncementsPage(): React.ReactElement {
             </h1>
             <p className="text-earth-600 dark:text-earth-300 mt-1">{t('announcements.libraryNewsAndUpdates')}</p>
           </div>
-          {isStaff && (
+          {isAdmin && (
             <button
               onClick={() => { resetForm(); setEditingAnnouncement(null); setShowModal(true) }}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
@@ -225,7 +225,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityBadge(announcement.priority)}`}>
                         {announcement.priority}
                       </span>
-                      {isStaff && (
+                      {isAdmin && (
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
                           announcement.active
                             ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
@@ -248,7 +248,7 @@ export default function AnnouncementsPage(): React.ReactElement {
                       )}
                     </div>
                   </div>
-                  {isStaff && (
+                  {isAdmin && (
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => toggleMutation.mutate(announcement.id)}
