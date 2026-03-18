@@ -709,6 +709,10 @@ async def _process_single_checkout(
         scan.process_result = "checkout_success"
         scan.processed_at = utc_now()
 
+        # Release checkout lock after DB work is prepared
+        # (get_db auto-commit will finalize the transaction)
+        await checkout_result.release_lock()
+
         return {
             "tag_id": tag_id,
             "item_barcode": copy.barcode,
