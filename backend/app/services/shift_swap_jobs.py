@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from typing import List
 import logging
 
-from sqlalchemy import select, and_
+from sqlalchemy import select, and_, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import async_session_factory
@@ -144,17 +144,13 @@ class ShiftSwapJobs:
 
                 cutoff_date = datetime.now() - timedelta(days=30)
 
-                # Delete old notifications
-                query = select(ShiftSwapNotification).where(
-                    ShiftSwapNotification.created_at < cutoff_date
+                # Delete old notifications in bulk
+                result = await session.execute(
+                    delete(ShiftSwapNotification).where(
+                        ShiftSwapNotification.created_at < cutoff_date
+                    )
                 )
-                result = await session.execute(query)
-                notifications = result.scalars().all()
-
-                deleted_count = 0
-                for notification in notifications:
-                    await session.delete(notification)
-                    deleted_count += 1
+                deleted_count = result.rowcount
 
                 await session.commit()
                 logger.info(f"Deleted {deleted_count} old notifications")
