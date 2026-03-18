@@ -428,7 +428,7 @@ export default function EventsPage(): React.ReactElement {
                 setFilters({})
                 setShowPastEvents(false)
               }}
-              className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors"
+              className="px-4 py-2 bg-forest-500 text-white rounded-xl font-medium hover:bg-forest-600 transition-colors"
             >
               {EMPTY_STATE_MESSAGES.events.noEvents.ctaText}
             </button>

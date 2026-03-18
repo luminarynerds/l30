@@ -37,9 +37,9 @@ function FilterChip({ label, isSelected, onClick }: FilterChipProps): React.Reac
   return (
     <button
       onClick={onClick}
-      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-1 ${
+      className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-forest-500 focus:ring-offset-1 ${
         isSelected
-          ? 'bg-lsc-orange text-white shadow-sm'
+          ? 'bg-lsc-dark dark:bg-lsc-cream text-white dark:text-lsc-dark shadow-sm'
           : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-500'
       }`}
       aria-pressed={isSelected}
@@ -356,9 +356,9 @@ export default function EventFilters({
         <div className="flex items-center justify-between pt-3 border-t border-lsc-border dark:border-earth-700">
           <button
             onClick={() => onTogglePastEvents(!showPastEvents)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-earth-500 ${
               showPastEvents
-                ? 'bg-lsc-orange text-white'
+                ? 'bg-earth-600 dark:bg-earth-500 text-white'
                 : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-500'
             }`}
             role="switch"
