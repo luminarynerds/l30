@@ -18,6 +18,23 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.seeds.bootstrap_library_system import LibrarySystemBootstrap
 from app.seeds.seed_event_data import seed_events_and_related_data
 from app.seeds.seed_staff_knowledge_base import seed_staff_knowledge_base
+from app.seeds.seed_board_data import seed_board_data
+from app.seeds.seed_simple_domains import seed_simple_domains
+from app.seeds.seed_medium_domains import seed_medium_domains
+from app.seeds.seed_batch_patron import seed_batch_patron
+from app.seeds.seed_batch_staff import seed_batch_staff
+from app.seeds.seed_batch_facilities import seed_batch_facilities
+from app.seeds.seed_batch_programs import seed_batch_programs
+from app.seeds.seed_batch_digital import seed_batch_digital
+from app.seeds.seed_batch_compliance import seed_batch_compliance
+from app.seeds.seed_batch_learning import seed_batch_learning
+from app.seeds.seed_batch_niche1 import seed_batch_niche1
+from app.seeds.seed_batch_makerspace import seed_batch_makerspace
+from app.seeds.seed_batch_patron_services import seed_batch_patron_services
+from app.seeds.seed_batch_events_misc import seed_batch_events_misc
+from app.seeds.seed_batch_system import seed_batch_system
+from app.seeds.seed_batch_patron_facing import seed_batch_patron_facing
+from app.seeds.seed_batch_staff_facing import seed_batch_staff_facing
 
 logger = logging.getLogger(__name__)
 
@@ -230,6 +247,126 @@ async def initialize_database(
         priority=SeedPriority.NORMAL,
         func=lambda: seed_staff_knowledge_base(session),
         description="Populate staff knowledge base with articles, decision trees, videos, and Q&A",
+        required=False,
+    )
+
+    seeder.register_task(
+        name="seed_board_data",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_board_data(session),
+        description="Board governance: members, meetings, committees, motions, minutes",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_simple_domains",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_simple_domains(session),
+        description="Simple domains: cookies, sightings, reviews, achievements, policies",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_medium_domains",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_medium_domains(session),
+        description="Strategic planning, staff scheduling, outreach, equipment, visit stats",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_patron",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_patron(session),
+        description="Patron reading history, preferences, notifications, tags, leaderboards",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_staff",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_staff(session),
+        description="Staff training, certifications, EOD checklists, recognition, onboarding",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_facilities",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_facilities(session),
+        description="Security systems, emergency resources, building closures, printing",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_programs",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_programs(session),
+        description="Programs, volunteers, ESL, cultural events, teen advisory",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_digital",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_digital(session),
+        description="Digital access, streaming, signage, RFID, SIP2, computer sessions",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_compliance",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_compliance(session),
+        description="Compliance, legal services, policies, insurance, annual reports",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_learning",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_learning(session),
+        description="Learning platform, literacy programs, assessments, tutoring",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_niche1",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_niche1(session),
+        description="Cannabis info center, genealogy, terpenes, strain data",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_makerspace",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_makerspace(session),
+        description="Makerspace, equipment, comics, manga, collections management",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_patron_services",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_patron_services(session),
+        description="Homebound, delivery, patron accounts, tech assistance, cards",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_events_misc",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_events_misc(session),
+        description="Events, marketing, SMS, welcome packets, donations, workflows",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_system",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_system(session),
+        description="System config, RBAC, AI, scheduling extras, documents, wellness",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_patron_facing",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_patron_facing(session),
+        description="Reading programs, log entries, prizes, featured ebooks, storytime, certificates, chatbot",
+        required=False,
+    )
+    seeder.register_task(
+        name="seed_batch_staff_facing",
+        priority=SeedPriority.NORMAL,
+        func=lambda: seed_batch_staff_facing(session),
+        description="KB articles, decision trees, dashboards, executive reports, impact stories, courses",
         required=False,
     )
 
