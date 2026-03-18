@@ -1,6 +1,7 @@
 """Service layer for checkout and renewal operations."""
 
 import logging
+from dataclasses import dataclass
 from datetime import timedelta, datetime
 from typing import Optional
 
@@ -33,6 +34,67 @@ logger = logging.getLogger(__name__)
 
 # Distributed lock timeout for item copy checkout (seconds)
 _CHECKOUT_LOCK_TIMEOUT = 10
+
+
+@dataclass
+class PendingHoldNotification:
+    """Hold-ready notification deferred until after commit."""
+
+    to_email: str
+    first_name: str
+    book_title: str
+    book_author: Optional[str]
+    pickup_location: Optional[str]
+    expires_at: str
+
+
+@dataclass
+class ReturnResult:
+    """Result of a return_checkout call."""
+
+    item: Optional[CatalogItem]
+    pending_notification: Optional[PendingHoldNotification] = None
+
+
+@dataclass
+class CheckoutResult:
+    """Result of a create_checkout call, with deferred cleanup."""
+
+    checkout: "Checkout"
+    _redis_client: Optional[object] = None
+    _lock_key: Optional[str] = None
+    _lock_token: Optional[str] = None
+
+    async def release_lock(self) -> None:
+        """Release the distributed checkout lock. Call after commit."""
+        if self._redis_client and self._lock_key and self._lock_token:
+            try:
+                await _release_lock(self._redis_client, self._lock_key, self._lock_token)
+            except Exception:
+                logger.warning(
+                    "Failed to release checkout lock for key=%s", self._lock_key
+                )
+
+
+async def send_pending_hold_notification(
+    notification: Optional[PendingHoldNotification],
+) -> None:
+    """Send a deferred hold-ready notification. Safe to call with None."""
+    if notification is None:
+        return
+    try:
+        from ..core.email import send_hold_ready_notification
+
+        await send_hold_ready_notification(
+            to_email=notification.to_email,
+            first_name=notification.first_name,
+            book_title=notification.book_title,
+            book_author=notification.book_author,
+            pickup_location=notification.pickup_location,
+            expires_at=notification.expires_at,
+        )
+    except Exception as e:
+        logger.error("Failed to send hold notification: %s", e)
 
 # Configuration constants (From circulation_config -> time_config.circulation)
 # LOAN_PERIOD_DAYS imported from circulation_config
@@ -98,12 +160,15 @@ async def create_checkout(
     item_id: int,
     db: AsyncSession,
     item_copy_id: Optional[int] = None,
-) -> Checkout:
+) -> CheckoutResult:
     """Create a new checkout for a user.
 
     Validates checkout eligibility, locks item, and creates checkout record.
     When item_copy_id is provided, a Redis distributed lock is acquired on the
     item copy to prevent concurrent checkouts of the same physical copy.
+
+    The caller MUST call ``result.release_lock()`` after committing the
+    transaction so the lock is held until the data is durable.
 
     Args:
         user: User checking out the item
@@ -112,7 +177,7 @@ async def create_checkout(
         item_copy_id: Optional ID of the specific item copy being checked out
 
     Returns:
-        New Checkout object
+        CheckoutResult with the new Checkout and deferred lock release
 
     Raises:
         ResourceNotFoundError: If item is not found
@@ -255,9 +320,14 @@ async def create_checkout(
         await check_last_copy_alert(db, item_id)
         await check_low_inventory_alerts(db, item_id, item.location)
 
-        return checkout
-    finally:
-        # Always release the distributed lock after the transaction completes
+        return CheckoutResult(
+            checkout=checkout,
+            _redis_client=redis_client,
+            _lock_key=lock_key,
+            _lock_token=lock_token,
+        )
+    except Exception:
+        # Release lock immediately on failure — no commit will happen
         if redis_client is not None and lock_key is not None and lock_token is not None:
             try:
                 await _release_lock(redis_client, lock_key, lock_token)
@@ -266,6 +336,7 @@ async def create_checkout(
                     "Failed to release checkout lock for item_copy_id=%s",
                     item_copy_id,
                 )
+        raise
 
 
 async def return_checkout(
@@ -273,10 +344,12 @@ async def return_checkout(
     db: AsyncSession,
     user: User,
     create_lifecycle_event_func=None,
-) -> CatalogItem | None:
+) -> ReturnResult:
     """Process return of a checked out item.
 
     Handles fine creation, hold promotion, and item status updates.
+    Does NOT send notifications — returns a ReturnResult with any pending
+    notification so the caller can send it after commit.
 
     Args:
         checkout: Checkout to return
@@ -285,7 +358,7 @@ async def return_checkout(
         create_lifecycle_event_func: Optional function to create lifecycle events
 
     Returns:
-        CatalogItem object if found, None otherwise
+        ReturnResult with item and optional pending notification
     """
     # Lock the item to prevent concurrent status changes
     item_result = await db.execute(
@@ -315,6 +388,8 @@ async def return_checkout(
     )
     next_hold = hold_result.scalar_one_or_none()
 
+    pending_notification: Optional[PendingHoldNotification] = None
+
     if next_hold:
         item.status = ItemStatus.on_hold
         next_hold.status = HoldStatus.ready
@@ -326,8 +401,21 @@ async def return_checkout(
         hold_expiry = waiting_settings.hold_duration_days if waiting_settings else 7
         next_hold.expires_at = utc_now() + timedelta(days=hold_expiry)
 
-        # Send hold-ready notification to the waiting patron
-        await _send_hold_notification_safe(next_hold, item, waiting_patron)
+        # Collect notification info to send AFTER commit
+        if waiting_patron and waiting_patron.email:
+            expires_at_formatted = (
+                next_hold.expires_at.strftime("%B %d, %Y")
+                if next_hold.expires_at
+                else "7 days"
+            )
+            pending_notification = PendingHoldNotification(
+                to_email=waiting_patron.email,
+                first_name=waiting_patron.first_name,
+                book_title=item.title,
+                book_author=item.author,
+                pickup_location=item.location,
+                expires_at=expires_at_formatted,
+            )
     else:
         item.status = ItemStatus.available
 
@@ -355,7 +443,7 @@ async def return_checkout(
             related_checkout_id=checkout.id,
         )
 
-    return item
+    return ReturnResult(item=item, pending_notification=pending_notification)
 
 
 async def renew_checkout(
@@ -460,29 +548,3 @@ async def renew_checkout(
         )
 
 
-async def _send_hold_notification_safe(
-    hold: Hold, item: CatalogItem, waiting_patron: Optional[User]
-) -> None:
-    """Send hold-ready email notification, swallowing errors to never break returns."""
-    if not waiting_patron or not waiting_patron.email:
-        return
-    try:
-        from ..core.email import send_hold_ready_notification
-
-        expires_at_formatted = (
-            hold.expires_at.strftime("%B %d, %Y") if hold.expires_at else "7 days"
-        )
-        await send_hold_ready_notification(
-            to_email=waiting_patron.email,
-            first_name=waiting_patron.first_name,
-            book_title=item.title,
-            book_author=item.author,
-            pickup_location=item.location,
-            expires_at=expires_at_formatted,
-        )
-    except Exception as e:
-        logger.error(
-            "Failed to send hold notification: %s",
-            e,
-            extra={"error_type": type(e).__name__, "user_id": waiting_patron.id},
-        )
