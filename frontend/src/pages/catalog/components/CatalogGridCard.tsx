@@ -92,7 +92,7 @@ export default function CatalogGridCard({ item, source, shelfStatus }: CatalogGr
             onError={() => setImageError(true)}
           />
         ) : (
-          <CatalogItemThumbnail title={item.title} itemType={item.item_type} />
+          <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} />
         )}
 
         {/* Frosted glass status badge */}
@@ -105,7 +105,7 @@ export default function CatalogGridCard({ item, source, shelfStatus }: CatalogGr
             color === 'blue' && 'bg-blue-800/85',
           )}
         >
-          <StatusIndicator status={item.status} className="w-3 h-3 !text-white" />
+          <StatusIndicator status={item.status} className="w-3.5 h-3.5 !text-white" />
           {statusLabel(item.status)}
         </span>
 
