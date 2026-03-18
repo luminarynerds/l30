@@ -288,7 +288,7 @@ export default function LegalResourcesPage(): React.ReactElement {
 
       {/* Disclaimer */}
       <div className="max-w-6xl mx-auto px-4 pt-6">
-        <div className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4">
+        <div role="note" aria-label="Legal disclaimer" className="bg-lsc-cream dark:bg-lsc-dark/20 border border-earth-200 dark:border-earth-800 rounded-xl p-4">
           <p className="text-sm text-lsc-dark dark:text-lsc-orange-light/50">
             <strong>Disclaimer:</strong> The information provided here is for general educational purposes only and does not constitute legal advice.
             For specific legal matters, please consult with a qualified attorney or legal aid service.
@@ -398,10 +398,14 @@ export default function LegalResourcesPage(): React.ReactElement {
 
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
-          <nav className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide">
+          <div role="tablist" aria-label="Legal resource sections" className="flex gap-2 sm:gap-3 md:gap-6 overflow-x-auto scrollbar-hide">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                id={`tab-${tab.id}`}
+                aria-controls={`tabpanel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
@@ -413,12 +417,12 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <span className="font-medium">{tab.label}</span>
               </button>
             ))}
-          </nav>
+          </div>
         </div>
 
         {/* Tab Content */}
         {activeTab === 'resources' && (
-          <div>
+          <div role="tabpanel" id="tabpanel-resources" aria-labelledby="tab-resources">
             {/* Search */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
@@ -442,9 +446,10 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <Loader2 className="w-5 h-5 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : topics.length > 0 && (
-              <div className="flex flex-wrap gap-2 sm:gap-3 mb-8">
+              <div role="group" aria-label="Filter by topic" className="flex flex-wrap gap-2 sm:gap-3 mb-8">
                 <button
                   onClick={() => setActiveCategory(null)}
+                  aria-pressed={activeCategory === null}
                   className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
                     activeCategory === null
                       ? 'bg-lsc-orange text-white border-earth-600'
@@ -458,6 +463,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                   <button
                     key={topic.id}
                     onClick={() => setActiveCategory(activeCategory === topic.id ? null : topic.id)}
+                    aria-pressed={activeCategory === topic.id}
                     className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 rounded-full border transition-colors text-xs sm:text-sm ${
                       activeCategory === topic.id
                         ? 'bg-lsc-orange text-white border-earth-600'
@@ -524,7 +530,7 @@ export default function LegalResourcesPage(): React.ReactElement {
         )}
 
         {activeTab === 'clinics' && (
-          <div className="space-y-6">
+          <div role="tabpanel" id="tabpanel-clinics" aria-labelledby="tab-clinics" className="space-y-6">
             {clinicsLoading ? (
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
@@ -622,7 +628,7 @@ export default function LegalResourcesPage(): React.ReactElement {
         )}
 
         {activeTab === 'forms' && (
-          <div className="space-y-4">
+          <div role="tabpanel" id="tabpanel-forms" aria-labelledby="tab-forms" className="space-y-4">
             {/* Search for forms */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 mb-6">
               <div className="flex gap-4">
@@ -670,7 +676,7 @@ export default function LegalResourcesPage(): React.ReactElement {
         )}
 
         {activeTab === 'privacy' && (
-          <div className="space-y-8">
+          <div role="tabpanel" id="tabpanel-privacy" aria-labelledby="tab-privacy" className="space-y-8">
             {/* Introduction */}
             <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
               <div className="flex items-start gap-4">

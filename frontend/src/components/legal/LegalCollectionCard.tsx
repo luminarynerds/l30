@@ -130,7 +130,9 @@ export default function LegalCollectionCard({
           <button
             onClick={() => setIsExpanded(!isExpanded)}
             className="flex-shrink-0 p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
-            aria-label={isExpanded ? 'Collapse' : 'Expand'}
+            aria-label={isExpanded ? `Collapse ${collection.title}` : `Expand ${collection.title}`}
+            aria-expanded={isExpanded}
+            aria-controls={`collection-panel-${collection.id}`}
           >
             <ChevronDown
               className={`w-5 h-5 text-lsc-dark dark:text-earth-50 transition-transform ${
@@ -143,7 +145,7 @@ export default function LegalCollectionCard({
 
       {/* Expanded content */}
       {isExpanded && (
-        <div className="border-t border-lsc-border dark:border-earth-700 px-6 py-4 space-y-4">
+        <div id={`collection-panel-${collection.id}`} className="border-t border-lsc-border dark:border-earth-700 px-6 py-4 space-y-4">
           {/* Cost detail (Librarian rec - Priority 1) */}
           {collection.cost_description && (
             <div className="p-3 bg-earth-50 dark:bg-earth-800/20 rounded-lg border border-earth-200 dark:border-earth-700">
@@ -268,7 +270,8 @@ export default function LegalCollectionCard({
                 <button
                   onClick={() => handleFeedback(true)}
                   className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                  title="This was helpful"
+                  aria-label={`Mark ${collection.title} as helpful`}
+                  aria-pressed={false}
                 >
                   <Heart className="w-3 h-3" />
                   Helpful
@@ -276,7 +279,8 @@ export default function LegalCollectionCard({
                 <button
                   onClick={() => handleFeedback(false)}
                   className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                  title={t('components.legal.legalCollectionCard.thisWasNotHelpful')}
+                  aria-label={`Mark ${collection.title} as not helpful`}
+                  aria-pressed={false}
                 >
                   <MessageCircle className="w-3 h-3" />
                   Not helpful

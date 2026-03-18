@@ -6,7 +6,6 @@ import CollapsibleSection from './CollapsibleSection'
 import SaveButton from './SaveButton'
 import GlossaryTermLink from './GlossaryTermLink'
 import { useGlossaryTerms } from '@/hooks/useGlossaryTerms'
-import { useTranslation } from '@/i18n'
 
 interface CostBreakdownItem {
   name?: string
@@ -42,7 +41,6 @@ export default function ExpandableGuideCard({
   guide,
   onFeedback,
 }: ExpandableGuideCardProps): React.ReactElement {
-  const { t } = useTranslation()
   const [isExpanded, setIsExpanded] = useState(false)
   const [feedbackSubmitted, setFeedbackSubmitted] = useState<boolean | null>(null)
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({})
@@ -78,6 +76,8 @@ export default function ExpandableGuideCard({
           <button
             onClick={() => setIsExpanded(!isExpanded)}
             className="text-left group flex-1 w-full"
+            aria-expanded={isExpanded}
+            aria-controls={`guide-panel-${guide.id}`}
           >
             <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-2 group-hover:text-lsc-orange transition-colors">
               {guide.title}
@@ -98,7 +98,7 @@ export default function ExpandableGuideCard({
               </span>
             )}
             {guide.reading_level && (
-              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-lsc-orange dark:text-lsc-orange-light rounded text-xs">
+              <span className="px-2 py-0.5 bg-earth-100 dark:bg-earth-800/30 text-earth-700 dark:text-lsc-orange-light rounded text-xs">
                 Reading level: {formatReadingLevel(guide.reading_level)}
               </span>
             )}
@@ -114,7 +114,9 @@ export default function ExpandableGuideCard({
         <button
           onClick={() => setIsExpanded(!isExpanded)}
           className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors flex-shrink-0"
-          aria-label={isExpanded ? 'Collapse' : 'Expand'}
+          aria-label={isExpanded ? `Collapse ${guide.title}` : `Expand ${guide.title}`}
+          aria-expanded={isExpanded}
+          aria-controls={`guide-panel-${guide.id}`}
         >
           <ChevronDown
             className={`w-5 h-5 text-lsc-dark dark:text-earth-50 transition-transform ${
@@ -126,7 +128,7 @@ export default function ExpandableGuideCard({
 
       {/* Expanded sections */}
       {isExpanded && (
-        <div className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 space-y-3">
+        <div id={`guide-panel-${guide.id}`} className="mt-4 pt-4 border-t border-lsc-border dark:border-earth-700 space-y-3">
           {/* Video section */}
           {guide.video_url && (
             <CollapsibleSection
@@ -259,7 +261,8 @@ export default function ExpandableGuideCard({
               <button
                 onClick={() => handleFeedback(true)}
                 className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                title="This was helpful"
+                aria-label={`Mark ${guide.title} as helpful`}
+                aria-pressed={false}
               >
                 <Heart className="w-3 h-3" />
                 Helpful
@@ -267,7 +270,8 @@ export default function ExpandableGuideCard({
               <button
                 onClick={() => handleFeedback(false)}
                 className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                title={t('components.legal.expandableGuideCard.thisWasNotHelpful')}
+                aria-label={`Mark ${guide.title} as not helpful`}
+                aria-pressed={false}
               >
                 <MessageCircle className="w-3 h-3" />
                 Not helpful

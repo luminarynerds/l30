@@ -169,9 +169,35 @@ export function renderStars(count: number, className?: string): React.ReactNode 
 }
 
 /**
- * Get an agent icon component based on their emoji
+ * Emoji-to-specialty label mapping for agent icons
  */
-export function getAgentIcon(emoji: string, className?: string): React.ReactNode {
+export const agentEmojiLabels: Record<string, string> = {
+  '\u{1F3AF}': 'Leadership',       // Marlene - Library Director
+  '\u{1F4BB}': 'Technology',       // Stevie - Assistant Director
+  '\u{1F4D6}': 'Reference',       // Pat - Reference Librarian
+  '\u{1F4DA}': "Children's services", // Sophie - Children's Librarian
+  '\u{1F33F}': 'Branch services',  // Donna Fay - Elmdale Branch Manager
+  '\u{1F3AE}': 'Youth services',   // Twyla - Youth Services Librarian
+  '\u{1F527}': 'Tech support',     // Jordan - Technology Specialist
+  '\u{1F4CB}': 'Circulation',      // Thel - Circulation Manager
+}
+
+/**
+ * Get an agent icon component based on their emoji
+ * @param emoji - The agent's emoji identifier
+ * @param className - Optional CSS class for sizing
+ * @param accessible - If true, adds title and removes aria-hidden for accessibility
+ */
+export function getAgentIcon(emoji: string, className?: string, accessible?: boolean): React.ReactNode {
   const IconComponent = agentEmojiIcons[emoji] || HelpCircle
+  const label = agentEmojiLabels[emoji] || 'Specialty'
+  if (accessible) {
+    // Wrap in a span with title tooltip; icon gets aria-hidden, span gets aria-label
+    return createElement(
+      'span',
+      { title: label, 'aria-label': label, role: 'img' },
+      createElement(IconComponent, { className: className || 'w-5 h-5', 'aria-hidden': true })
+    )
+  }
   return createElement(IconComponent, { className: className || 'w-5 h-5', 'aria-hidden': true })
 }

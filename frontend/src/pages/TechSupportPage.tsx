@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Monitor,
@@ -84,6 +84,32 @@ export default function TechSupportPage(): React.ReactElement {
     fetchData()
   }, [])
 
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+
+  const handleTabKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLButtonElement>, idx: number, tabsList: { id: TabId }[]) => {
+      let nextIdx: number | null = null
+      if (e.key === 'ArrowRight') {
+        nextIdx = (idx + 1) % tabsList.length
+      } else if (e.key === 'ArrowLeft') {
+        nextIdx = (idx - 1 + tabsList.length) % tabsList.length
+      } else if (e.key === 'Home') {
+        nextIdx = 0
+      } else if (e.key === 'End') {
+        nextIdx = tabsList.length - 1
+      }
+      if (nextIdx !== null) {
+        const target = tabsList[nextIdx]
+        if (target) {
+          e.preventDefault()
+          setActiveTab(target.id)
+          tabRefs.current[nextIdx]?.focus()
+        }
+      }
+    },
+    [setActiveTab],
+  )
+
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: 'resources', label: 'Tech Resources', icon: <Monitor aria-hidden="true" className="w-4 h-4" /> },
     { id: 'classes', label: 'Classes & Workshops', icon: <Users aria-hidden="true" className="w-4 h-4" /> },
@@ -137,29 +163,6 @@ export default function TechSupportPage(): React.ReactElement {
           </div>
         </Link>
 
-        {/* Bankruptcy Filing Search CTA */}
-        <Link to="/legal/bankruptcy" className="block mb-8">
-          <div className="bg-gradient-to-r from-sage-100/50 to-sage-50/30 dark:from-sage-900/20 dark:to-sage-800/10 border-2 border-sage-300/40 dark:border-sage-700/30 rounded-xl p-6 hover:border-sage-400/60 dark:hover:border-sage-600/50 transition-colors">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-semibold text-lsc-dark dark:text-earth-50 mb-2">
-                  Bankruptcy Filing Search
-                </h2>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-                  Search recent federal bankruptcy filings for free. Powered by CourtListener and the RECAP Archive.
-                </p>
-                <div className="flex items-center gap-2 text-sage-700 dark:text-sage-400 font-medium">
-                  Search Filings
-                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
-                </div>
-              </div>
-              <div className="p-3 bg-sage-200/50 dark:bg-sage-800/30 rounded-xl flex-shrink-0">
-                <Scale aria-hidden="true" className="w-6 h-6 text-sage-700 dark:text-sage-400" />
-              </div>
-            </div>
-          </div>
-        </Link>
-
         {/* Quick Access */}
         <div className="bg-lsc-cream dark:bg-lsc-brown/20 rounded-xl p-6 mb-8">
           <div className="flex items-center gap-2 mb-6">
@@ -185,7 +188,7 @@ export default function TechSupportPage(): React.ReactElement {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange flex items-center gap-1"
+                        className="text-sm text-earth-700 dark:text-lsc-cream underline hover:text-earth-900 dark:hover:text-white flex items-center gap-1"
                       >
                         {link.name}
                         <ExternalLink aria-hidden="true" className="w-3 h-3" />
@@ -201,17 +204,20 @@ export default function TechSupportPage(): React.ReactElement {
         {/* Tabs */}
         <div className="border-b border-lsc-border dark:border-earth-700 mb-6">
           <nav className="flex gap-6" role="tablist" aria-label="Tech support sections">
-            {tabs.map((tab) => (
+            {tabs.map((tab, idx) => (
               <button
                 key={tab.id}
+                ref={(el) => { tabRefs.current[idx] = el }}
                 id={`tab-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx, tabs)}
                 role="tab"
                 aria-selected={activeTab === tab.id}
                 aria-controls={`tabpanel-${tab.id}`}
+                tabIndex={activeTab === tab.id ? 0 : -1}
                 className={`flex items-center gap-2 pb-3 border-b-2 transition-colors ${
                   activeTab === tab.id
-                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-earth-600 text-earth-700 dark:text-lsc-cream font-semibold'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-lsc-border'
                 }`}
               >
@@ -242,11 +248,12 @@ export default function TechSupportPage(): React.ReactElement {
             </div>
 
             {/* Categories */}
-            <div className="flex flex-wrap gap-2 mb-8">
+            <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label="Filter by topic">
               {categories.map((cat) => (
                 <button
                   key={cat.id}
                   onClick={() => setActiveCategory(activeCategory === cat.id ? null : cat.id)}
+                  aria-pressed={activeCategory === cat.id}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full border transition-colors ${
                     activeCategory === cat.id
                       ? 'bg-lsc-orange text-white border-earth-600'
@@ -262,10 +269,10 @@ export default function TechSupportPage(): React.ReactElement {
             {/* Computer Lab Info */}
             <div className="bg-lsc-cream dark:bg-earth-800/20 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Public Computer Lab</h3>
-              <p className="text-lsc-orange dark:text-lsc-orange-light text-sm mb-4">
+              <p className="text-earth-600 dark:text-earth-300 text-sm mb-4">
                 Free computer and internet access available during library hours. Sessions are limited to 2 hours when others are waiting.
               </p>
-              <div className="flex flex-wrap gap-4 text-sm text-lsc-orange dark:text-lsc-orange-light">
+              <div className="flex flex-wrap gap-4 text-sm text-earth-600 dark:text-earth-300">
                 <span className="flex items-center gap-1">
                   <Monitor aria-hidden="true" className="w-4 h-4" /> 12 computers available
                 </span>
@@ -396,6 +403,29 @@ export default function TechSupportPage(): React.ReactElement {
             ))}
           </div>
         )}
+        {/* Related Services */}
+        <section aria-labelledby="related-services-heading" className="mt-12 pt-8 border-t border-lsc-border dark:border-earth-700">
+          <h2 id="related-services-heading" className="text-lg font-semibold text-lsc-dark dark:text-earth-50 mb-4">
+            Related Services
+          </h2>
+          <div className="grid md:grid-cols-2 gap-4">
+            <Link to="/legal/bankruptcy" className="block">
+              <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-5 hover:border-sage-400/60 dark:hover:border-sage-600/50 transition-colors">
+                <div className="flex items-start gap-4">
+                  <div className="p-2 bg-sage-100 dark:bg-sage-900/30 rounded-lg flex-shrink-0">
+                    <Scale aria-hidden="true" className="w-5 h-5 text-sage-700 dark:text-sage-400" />
+                  </div>
+                  <div>
+                    <h3 className="font-medium text-lsc-dark dark:text-earth-50 mb-1">Bankruptcy Filing Search</h3>
+                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                      Search recent federal bankruptcy filings for free. Powered by CourtListener and the RECAP Archive.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Link>
+          </div>
+        </section>
     </StandardPageLayout>
   )
 }

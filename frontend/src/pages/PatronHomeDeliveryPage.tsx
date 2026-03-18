@@ -253,10 +253,12 @@ export default function PatronHomeDeliveryPage(): React.ReactElement {
                 aria-selected={activeTab === tab.id}
                 aria-disabled={disabled}
                 aria-controls={`panel-${tab.id}`}
+                tabIndex={disabled ? -1 : activeTab === tab.id ? 0 : -1}
+                title={disabled ? 'Complete your application first' : undefined}
                 onClick={() => !disabled && handleTabChange(tab.id)}
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap min-h-[44px] transition-colors border-b-2 -mb-px ${
                   activeTab === tab.id
-                    ? 'border-sage text-sage dark:text-sage'
+                    ? 'border-sage text-sage-700 dark:text-sage-300'
                     : disabled
                       ? 'border-transparent text-lsc-dark/30 dark:text-lsc-cream/30 cursor-not-allowed'
                       : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-sage hover:border-sage/50'
@@ -445,12 +447,14 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
   const [altName, setAltName] = useState('')
   const [altPhone, setAltPhone] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
 
   const inputCls = 'w-full px-3 py-2 border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-sage/50 focus:border-sage min-h-[44px]'
   const labelCls = 'block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1'
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    setSubmitted(true)
     if (!reason.trim() || !address.trim() || !phone.trim()) {
       toast.error(t('patronHomeDelivery.pleaseFillInAllRequired'))
       return
@@ -493,16 +497,50 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
             className={`${inputCls} min-h-[80px]`}
             placeholder={t('patronHomeDelivery.pleaseDescribeWhyYouNeed')}
             required
+            aria-required="true"
+            aria-describedby="app-reason-hint"
+            aria-invalid={submitted && reason.trim() === '' ? true : undefined}
           />
+          <p id="app-reason-hint" className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            Describe why you need home delivery (e.g., mobility limitations, transportation issues).
+          </p>
         </div>
         <div>
           <label htmlFor="app-address" className={labelCls}>Delivery address *</label>
-          <input id="app-address" type="text" value={address} onChange={e => setAddress(e.target.value)} className={inputCls} placeholder="123 Main St, Apt 4B, City, State ZIP" required />
+          <input
+            id="app-address"
+            type="text"
+            value={address}
+            onChange={e => setAddress(e.target.value)}
+            className={inputCls}
+            placeholder="123 Main St, Apt 4B, City, State ZIP"
+            required
+            aria-required="true"
+            aria-describedby="app-address-hint"
+            aria-invalid={submitted && address.trim() === '' ? true : undefined}
+          />
+          <p id="app-address-hint" className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+            Full delivery address including apartment/unit number.
+          </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label htmlFor="app-phone" className={labelCls}>Contact phone *</label>
-            <input id="app-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} className={inputCls} placeholder="(555) 555-1234" required />
+            <input
+              id="app-phone"
+              type="tel"
+              value={phone}
+              onChange={e => setPhone(e.target.value)}
+              className={inputCls}
+              placeholder="(555) 555-1234"
+              required
+              aria-required="true"
+              aria-describedby="app-phone-hint"
+              aria-invalid={submitted && phone.trim() === '' ? true : undefined}
+            />
+            <p id="app-phone-hint" className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+              Phone number where we can reach you about deliveries.
+            </p>
           </div>
           <div>
             <label htmlFor="app-frequency" className={labelCls}>Preferred frequency</label>
@@ -528,17 +566,23 @@ function ApplicationForm({ onSubmitted }: { onSubmitted: (app: HomeDeliveryAppli
             <input id="app-time-end" type="time" value={timeEnd} onChange={e => setTimeEnd(e.target.value)} className={inputCls} />
           </div>
         </div>
-        <div className="flex items-start gap-3">
-          <input
-            id="app-medical"
-            type="checkbox"
-            checked={medicalDoc}
-            onChange={e => setMedicalDoc(e.target.checked)}
-            className="mt-1 w-4 h-4 rounded border-sage/30 text-sage focus:ring-sage"
-          />
-          <label htmlFor="app-medical" className="text-sm text-lsc-dark dark:text-lsc-cream">
-            I have medical documentation supporting my need for home delivery
-          </label>
+        <div className="space-y-2">
+          <div className="flex items-start gap-3">
+            <input
+              id="app-medical"
+              type="checkbox"
+              checked={medicalDoc}
+              onChange={e => setMedicalDoc(e.target.checked)}
+              className="mt-1 w-4 h-4 rounded border-sage/30 text-sage focus:ring-sage"
+              aria-describedby="app-medical-privacy"
+            />
+            <label htmlFor="app-medical" className="text-sm text-lsc-dark dark:text-lsc-cream">
+              I have medical documentation supporting my need for home delivery
+            </label>
+          </div>
+          <p id="app-medical-privacy" className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 ml-7">
+            Your health information is kept confidential and only used to assess delivery eligibility. See our privacy policy for details.
+          </p>
         </div>
         <fieldset className="border border-sage/20 dark:border-earth-600 rounded-lg p-4">
           <legend className="text-sm font-medium text-lsc-dark dark:text-lsc-cream px-2">Alternate Contact (optional)</legend>

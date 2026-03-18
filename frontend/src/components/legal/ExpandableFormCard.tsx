@@ -54,6 +54,8 @@ export default function ExpandableFormCard({
             <button
               onClick={() => setIsExpanded(!isExpanded)}
               className="text-left group"
+              aria-expanded={isExpanded}
+              aria-controls={`form-panel-${form.id}`}
             >
               <h3 className="font-semibold text-lsc-dark dark:text-earth-50 mb-1 group-hover:text-lsc-orange transition-colors">
                 {form.plain_language_title || form.title}
@@ -102,7 +104,9 @@ export default function ExpandableFormCard({
             <button
               onClick={() => setIsExpanded(!isExpanded)}
               className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded transition-colors"
-              aria-label={isExpanded ? 'Collapse' : 'Expand'}
+              aria-label={isExpanded ? `Collapse ${form.plain_language_title || form.title}` : `Expand ${form.plain_language_title || form.title}`}
+              aria-expanded={isExpanded}
+              aria-controls={`form-panel-${form.id}`}
             >
               <ChevronDown
                 className={`w-5 h-5 text-lsc-dark dark:text-earth-50 transition-transform ${
@@ -116,7 +120,7 @@ export default function ExpandableFormCard({
 
       {/* Expanded sections */}
       {isExpanded && (
-        <div className="px-6 py-4 space-y-3 border-t border-lsc-border dark:border-earth-700">
+        <div id={`form-panel-${form.id}`} className="px-6 py-4 space-y-3 border-t border-lsc-border dark:border-earth-700">
           {/* When to use section */}
           {form.when_to_use && (
             <CollapsibleSection
@@ -274,7 +278,8 @@ export default function ExpandableFormCard({
               <button
                 onClick={() => handleFeedback(true)}
                 className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                title={t('components.legal.expandableFormCard.thisFormWasHelpful')}
+                aria-label={`Mark ${form.plain_language_title || form.title} as helpful`}
+                aria-pressed={false}
               >
                 <Heart className="w-3 h-3" />
                 Helpful
@@ -282,7 +287,8 @@ export default function ExpandableFormCard({
               <button
                 onClick={() => handleFeedback(false)}
                 className="flex items-center gap-1 px-2 py-1 text-xs rounded hover:bg-lsc-white dark:hover:bg-earth-800 transition-colors text-lsc-dark/70 dark:text-lsc-cream/80"
-                title={t('components.legal.expandableFormCard.thisFormWasNotHelpful')}
+                aria-label={`Mark ${form.plain_language_title || form.title} as not helpful`}
+                aria-pressed={false}
               >
                 <MessageCircle className="w-3 h-3" />
                 Not helpful
