@@ -7384,5 +7384,38 @@
     "subtitle": "{count} cards in your collection",
     "noCards": "No Cards Yet",
     "noCardsDesc": "When you purchase an indie ebook, you'll receive a collectible card as a keepsake."
+  },
+  "unifiedReports": {
+    "title": "Unified Reports",
+    "subtitle": "Generate, export, and analyze reports across all library operations",
+    "filters": "Report Filters"
+  },
+  "patronReports": {
+    "title": "My Library Reports",
+    "subtitle": "Your reading activity, stats, and library usage at a glance",
+    "loginRequired": "Please log in to view your reports.",
+    "activeCheckouts": "Active Checkouts",
+    "totalHolds": "Holds",
+    "overdue": "Overdue",
+    "booksThisYear": "Books This Year",
+    "readingSummary": "Reading Summary",
+    "readingInsights": "Reading Insights",
+    "readingChallenge": "Reading Challenge",
+    "checkoutHistory": "Checkout History",
+    "favorites": "My Favorites",
+    "exploreMore": "Explore Your Data"
+  },
+  "publicStats": {
+    "title": "Library By the Numbers",
+    "subtitle": "See how our community uses the library",
+    "collection": "Items in Collection",
+    "cardholders": "Active Cardholders",
+    "checkoutsToday": "Checkouts Today",
+    "checkoutsYear": "Checkouts This Year",
+    "monthlyTrends": "Monthly Checkouts",
+    "popularItems": "Most Popular This Month",
+    "joinCta": "Join Our Community",
+    "joinCtaDescription": "Get a library card and start exploring our collection today.",
+    "getCard": "Get a Library Card"
   }
 }
