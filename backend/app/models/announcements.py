@@ -1,6 +1,5 @@
 """Announcements model for library-wide notifications."""
 
-from app.models.mixins import TimestampMixin
 from datetime import datetime, timezone
 from enum import Enum
 
