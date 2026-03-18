@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import toast from 'react-hot-toast';
+
+const safeInt = (val: string, fallback: number) => { const n = parseInt(val); return isNaN(n) ? fallback : n; };
 import {
   BookOpen,
   Save,
@@ -205,10 +207,9 @@ export default function AdminCirculationRulesPage() {
 
   const handleSave = async () => {
     setSaving(true);
-    // Simulate save
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    await new Promise((resolve) => setTimeout(resolve, 200));
     setSaving(false);
-    toast.success('Circulation rules saved successfully');
+    toast('Preview only — changes not saved (backend pending)');
   };
 
   return (
@@ -378,7 +379,7 @@ export default function AdminCirculationRulesPage() {
                                   max="365"
                                   value={editLoanDays}
                                   onChange={(e) =>
-                                    setEditLoanDays(parseInt(e.target.value) || 0)
+                                    setEditLoanDays(safeInt(e.target.value, 0))
                                   }
                                   className="w-14 px-1 py-1 text-center border border-earth-300 dark:border-earth-500 rounded bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-xs"
                                   autoFocus
@@ -390,7 +391,7 @@ export default function AdminCirculationRulesPage() {
                                   max="10"
                                   value={editRenewalLimit}
                                   onChange={(e) =>
-                                    setEditRenewalLimit(parseInt(e.target.value) || 0)
+                                    setEditRenewalLimit(safeInt(e.target.value, 0))
                                   }
                                   className="w-14 px-1 py-1 text-center border border-earth-300 dark:border-earth-500 rounded bg-white dark:bg-earth-700 text-earth-900 dark:text-white text-xs"
                                 />

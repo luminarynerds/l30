@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Shield, Save, RefreshCw, Users, Building2, Lock, Calendar, GraduationCap, ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import { Save, RefreshCw, Users, Building2, Lock, Calendar, GraduationCap, ChevronDown, ChevronRight, Plus } from 'lucide-react';
 import { AdminLayout } from '../components/admin/AdminLayout';
-import { useTranslation } from '@/i18n';
+
+const safeInt = (val: string, fallback: number) => { const n = parseInt(val); return isNaN(n) ? fallback : n; };
 
 interface RolePermissions {
   // Circulation
@@ -133,7 +134,6 @@ const formatPermissionLabel = (key: string): string => {
 };
 
 export default function AdminStaffSettingsPage() {
-  const { t: _t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const [expandedRole, setExpandedRole] = useState<string | null>(null);
   const [roles, setRoles] = useState<Role[]>(initialRoles);
@@ -186,10 +186,9 @@ export default function AdminStaffSettingsPage() {
 
   const handleSave = async () => {
     setSaving(true);
-    // Simulate save
-    await new Promise(resolve => setTimeout(resolve, 800));
+    await new Promise(resolve => setTimeout(resolve, 200));
     setSaving(false);
-    toast.success('Staff settings saved successfully');
+    toast('Preview only — changes not saved (backend pending)');
   };
 
   const toggleButton = (active: boolean, onClick: () => void) => (
@@ -383,7 +382,7 @@ export default function AdminStaffSettingsPage() {
                 min={5}
                 max={480}
                 value={policies.session_timeout}
-                onChange={(e) => setPolicies(p => ({ ...p, session_timeout: parseInt(e.target.value) || 5 }))}
+                onChange={(e) => setPolicies(p => ({ ...p, session_timeout: safeInt(e.target.value, 5) }))}
                 className={inputClasses}
               />
             </div>
@@ -397,7 +396,7 @@ export default function AdminStaffSettingsPage() {
                 min={1}
                 max={10}
                 value={policies.max_concurrent_sessions}
-                onChange={(e) => setPolicies(p => ({ ...p, max_concurrent_sessions: parseInt(e.target.value) || 1 }))}
+                onChange={(e) => setPolicies(p => ({ ...p, max_concurrent_sessions: safeInt(e.target.value, 1) }))}
                 className={inputClasses}
               />
             </div>
@@ -411,7 +410,7 @@ export default function AdminStaffSettingsPage() {
                 min={0}
                 max={365}
                 value={policies.password_expiry_days}
-                onChange={(e) => setPolicies(p => ({ ...p, password_expiry_days: parseInt(e.target.value) || 0 }))}
+                onChange={(e) => setPolicies(p => ({ ...p, password_expiry_days: safeInt(e.target.value, 0) }))}
                 className={inputClasses}
               />
               <p className="text-xs text-earth-600 dark:text-earth-300 mt-1">0 = never expires</p>
@@ -455,7 +454,7 @@ export default function AdminStaffSettingsPage() {
                 min={1}
                 max={24}
                 value={scheduling.default_shift_duration}
-                onChange={(e) => setScheduling(s => ({ ...s, default_shift_duration: parseInt(e.target.value) || 1 }))}
+                onChange={(e) => setScheduling(s => ({ ...s, default_shift_duration: safeInt(e.target.value, 1) }))}
                 className={inputClasses}
               />
             </div>
@@ -469,7 +468,7 @@ export default function AdminStaffSettingsPage() {
                 min={0}
                 max={120}
                 value={scheduling.break_duration}
-                onChange={(e) => setScheduling(s => ({ ...s, break_duration: parseInt(e.target.value) || 0 }))}
+                onChange={(e) => setScheduling(s => ({ ...s, break_duration: safeInt(e.target.value, 0) }))}
                 className={inputClasses}
               />
             </div>
@@ -483,7 +482,7 @@ export default function AdminStaffSettingsPage() {
                 min={1}
                 max={168}
                 value={scheduling.max_hours_per_week}
-                onChange={(e) => setScheduling(s => ({ ...s, max_hours_per_week: parseInt(e.target.value) || 1 }))}
+                onChange={(e) => setScheduling(s => ({ ...s, max_hours_per_week: safeInt(e.target.value, 1) }))}
                 className={inputClasses}
               />
             </div>
@@ -526,7 +525,7 @@ export default function AdminStaffSettingsPage() {
                 min={1}
                 max={365}
                 value={training.training_deadline_days}
-                onChange={(e) => setTraining(t => ({ ...t, training_deadline_days: parseInt(e.target.value) || 1 }))}
+                onChange={(e) => setTraining(t => ({ ...t, training_deadline_days: safeInt(e.target.value, 1) }))}
                 className={inputClasses}
               />
             </div>
@@ -540,7 +539,7 @@ export default function AdminStaffSettingsPage() {
                 min={0}
                 max={500}
                 value={training.annual_ce_hours}
-                onChange={(e) => setTraining(t => ({ ...t, annual_ce_hours: parseInt(e.target.value) || 0 }))}
+                onChange={(e) => setTraining(t => ({ ...t, annual_ce_hours: safeInt(e.target.value, 0) }))}
                 className={inputClasses}
               />
             </div>
