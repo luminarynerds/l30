@@ -5,10 +5,10 @@ import {
   Library, BookPlus, ShoppingCart, Package, History,
   Heart, BookOpen, Home, ListChecks, PenTool, ClipboardCheck,
   GraduationCap, Target, ScrollText, Sparkles, BarChart3, FileText,
-  Settings, ToggleRight, ShieldCheck, Monitor, Activity, Server, Database, HardDrive,
-  ChevronDown, ChevronRight, X, Calendar,
+  Settings, ToggleRight, ShieldCheck, Monitor, Activity, Server, Database, HardDrive, Upload,
+  ChevronDown, ChevronRight, X, Calendar, CreditCard,
 } from 'lucide-react'
-import { useAuth } from '../../contexts/AuthContext'
+import { useAuth } from '../../contexts/AuthContext',
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 import { clsx } from '../../utils/helpers'
 
@@ -111,6 +111,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Settings', path: '/staff/indie-settings', icon: Settings },
       { label: 'Authors', path: '/staff/indie-authors', icon: Users },
       { label: 'Content', path: '/staff/indie-content', icon: BookOpen },
+      { label: 'Collectible Cards', path: '/staff/indie-cards', icon: CreditCard },
       { label: 'Financials', path: '/staff/indie-financials', icon: BarChart3 },
       { label: 'Analytics', path: '/staff/indie-analytics', icon: BarChart3 },
       { label: 'Audit Log', path: '/staff/indie-audit', icon: Shield },
@@ -151,6 +152,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Storage', path: '/staff/admin/storage', icon: HardDrive },
       { label: 'System Health', path: '/staff/admin/system-health', icon: Activity },
       { label: 'Virus Scanning', path: '/staff/admin/virus-scan', icon: ShieldCheck },
+      { label: 'Library Migration', path: '/staff/admin/migration-project', icon: Upload, featureFlag: 'migration_enabled' },
     ],
   },
 ]

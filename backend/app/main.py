@@ -130,7 +130,7 @@ from .api.v1 import (
     library_documents, librivox,
     literacy_learners, literacy_matching, literacy_outcomes,
     literacy_tutors, manybooks,
-    migration_wizard, open_library, partner_collaboration,
+    migration_project, migration_wizard, open_library, partner_collaboration,
     patron_boundaries, patron_claims_returned, patron_ws, perfectionism_antidotes,
     professional_judgment, publishers, scheduler_admin,
     standard_ebooks, strategic_admin, strategic_board,
@@ -537,6 +537,7 @@ app.include_router(cache_dashboard.router, prefix="/api/v1")
 app.include_router(health_router_mod.router, prefix="/api/v1")
 app.include_router(import_routes.router, prefix="/api/v1")
 app.include_router(migration_wizard.router, prefix="/api/v1")
+app.include_router(migration_project.router, prefix="/api/v1")
 app.include_router(task_batching.router, prefix="/api/v1")
 app.include_router(undo_operations.router, prefix="/api/v1")
 app.include_router(library_documents.router, prefix="/api/v1")
