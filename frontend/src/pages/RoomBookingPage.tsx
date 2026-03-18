@@ -301,23 +301,31 @@ export default function RoomBookingPage() {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex gap-1 mb-8 border-b border-lsc-border dark:border-earth-700">
+      <div role="tablist" aria-label="Room booking sections" className="flex gap-1 mb-8 border-b border-lsc-border dark:border-earth-700">
         <button
+          role="tab"
+          id="tab-book"
+          aria-selected={activeTab === 'book'}
+          aria-controls="tabpanel-book"
           onClick={() => setActiveTab('book')}
           className={`px-6 py-3 font-semibold text-sm transition border-b-2 -mb-px ${
             activeTab === 'book'
               ? 'border-lsc-orange text-lsc-orange'
-              : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
           Book a Room
         </button>
         <button
+          role="tab"
+          id="tab-reservations"
+          aria-selected={activeTab === 'reservations'}
+          aria-controls="tabpanel-reservations"
           onClick={() => setActiveTab('reservations')}
           className={`px-6 py-3 font-semibold text-sm transition border-b-2 -mb-px ${
             activeTab === 'reservations'
               ? 'border-lsc-orange text-lsc-orange'
-              : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+              : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream'
           }`}
         >
           My Reservations
@@ -326,7 +334,7 @@ export default function RoomBookingPage() {
 
       {/* ── My Reservations Tab ─────────────────────────────────── */}
       {activeTab === 'reservations' && (
-        <div>
+        <div role="tabpanel" id="tabpanel-reservations" aria-labelledby="tab-reservations">
           {loadingBookings && (
             <div className="text-center py-12">
               <Loader2 className="w-8 h-8 animate-spin text-lsc-orange mx-auto mb-2" />
@@ -427,7 +435,7 @@ export default function RoomBookingPage() {
 
       {/* ── Book a Room Tab ──────────────────────────────────────── */}
       {activeTab === 'book' && (
-        <>
+        <div role="tabpanel" id="tabpanel-book" aria-labelledby="tab-book">
           {/* Loading / Error states */}
           {roomsLoading && (
             <div className="text-center py-12">
@@ -453,9 +461,9 @@ export default function RoomBookingPage() {
           {!roomsLoading && rooms.length > 0 && (
             <form onSubmit={handleSubmit} className="space-y-8">
               {/* Room Selection */}
-              <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</h2>
-                <div className="grid gap-4 md:grid-cols-2">
+              <fieldset className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
+                <legend className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Select a Room *</legend>
+                <div className="grid gap-4 md:grid-cols-2" role="radiogroup" aria-label="Select a Room">
                   {rooms.map(room => (
                     <label
                       key={room.id}
@@ -469,6 +477,7 @@ export default function RoomBookingPage() {
                         <input
                           type="radio"
                           name="room"
+                          id={`room-${room.id}`}
                           value={room.id}
                           checked={selectedRoom === room.id}
                           onChange={() => setSelectedRoom(room.id)}
@@ -491,7 +500,7 @@ export default function RoomBookingPage() {
                           {room.description && (
                             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{room.description}</p>
                           )}
-                          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">
+                          <p id={`room-${room.id}-hint`} className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
                             Max {room.max_duration_minutes} min per booking
                           </p>
                         </div>
@@ -499,7 +508,7 @@ export default function RoomBookingPage() {
                     </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
 
               {/* Room Amenities */}
               {selectedRoomData?.amenities && selectedRoomData.amenities.length > 0 && (
@@ -520,12 +529,13 @@ export default function RoomBookingPage() {
 
               {/* Date Selection */}
               <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+                <label htmlFor="room-date" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                   <Calendar className="w-4 h-4 inline mr-2" />
                   Date *
                 </label>
                 <input
                   type="date"
+                  id="room-date"
                   value={selectedDate}
                   onChange={e => setSelectedDate(e.target.value)}
                   min={new Date().toISOString().split('T')[0]}
@@ -533,12 +543,13 @@ export default function RoomBookingPage() {
                     ? new Date(Date.now() + selectedRoomData.advance_booking_days * 86400000).toISOString().split('T')[0]
                     : undefined
                   }
+                  aria-describedby={!selectedRoom ? 'room-date-hint' : undefined}
                   className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                   required
                   disabled={!selectedRoom}
                 />
                 {!selectedRoom && (
-                  <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 mt-1">{t('roomBooking.selectARoomFirst')}</p>
+                  <p id="room-date-hint" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">{t('roomBooking.selectARoomFirst')}</p>
                 )}
               </div>
 
@@ -589,28 +600,31 @@ export default function RoomBookingPage() {
 
               {/* Guest Count */}
               <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
+                <label htmlFor="room-guests" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                   <Users className="w-4 h-4 inline mr-2" />
                   Number of People
                 </label>
                 <input
                   type="number"
+                  id="room-guests"
                   min="1"
                   max={selectedRoomData?.capacity || 12}
                   value={guestCount}
                   onChange={e => setGuestCount(e.target.value)}
+                  aria-describedby={selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity ? 'room-guests-error' : undefined}
                   className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                 />
                 {selectedRoomData && parseInt(guestCount) > selectedRoomData.capacity && (
-                  <p className="text-sm text-red-600 mt-2">Exceeds room capacity of {selectedRoomData.capacity}</p>
+                  <p id="room-guests-error" role="alert" className="text-sm text-red-600 mt-2">Exceeds room capacity of {selectedRoomData.capacity}</p>
                 )}
               </div>
 
               {/* Purpose */}
               <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Purpose (optional)</label>
+                <label htmlFor="room-purpose" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Purpose (optional)</label>
                 <input
                   type="text"
+                  id="room-purpose"
                   value={purpose}
                   onChange={e => setPurpose(e.target.value)}
                   placeholder="e.g. Study group, Team meeting, Presentation practice"
@@ -624,9 +638,10 @@ export default function RoomBookingPage() {
                 <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Your Information *</h2>
 
                 <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Full Name</label>
+                  <label htmlFor="room-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Full Name</label>
                   <input
                     type="text"
+                    id="room-name"
                     value={name}
                     onChange={e => setName(e.target.value)}
                     placeholder="John Doe"
@@ -636,9 +651,10 @@ export default function RoomBookingPage() {
                 </div>
 
                 <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Email</label>
+                  <label htmlFor="room-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Email</label>
                   <input
                     type="email"
+                    id="room-email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="john@example.com"
@@ -648,9 +664,10 @@ export default function RoomBookingPage() {
                 </div>
 
                 <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <label className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Phone (optional)</label>
+                  <label htmlFor="room-phone" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Phone (optional)</label>
                   <input
                     type="tel"
+                    id="room-phone"
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
                     placeholder="(555) 867-5309"
@@ -678,20 +695,30 @@ export default function RoomBookingPage() {
               </div>
 
               {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={submitting || !selectedRoom || !selectedSlot}
-                className="w-full py-3 px-6 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 disabled:bg-earth-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Submitting...
-                  </>
-                ) : (
-                  selectedRoomData?.requires_approval ? 'Submit for Approval' : 'Reserve Room'
-                )}
-              </button>
+              {(() => {
+                const isFormReady = !!selectedRoom && !!selectedSlot && !submitting
+                return (
+                  <button
+                    type="submit"
+                    disabled={!isFormReady}
+                    aria-disabled={!isFormReady}
+                    className={`w-full py-3 px-6 font-semibold rounded-lg transition flex items-center justify-center gap-2 ${
+                      isFormReady
+                        ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90 cursor-pointer'
+                        : 'bg-earth-300 dark:bg-earth-600 text-earth-500 dark:text-earth-400 cursor-not-allowed'
+                    }`}
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        Submitting...
+                      </>
+                    ) : (
+                      selectedRoomData?.requires_approval ? 'Submit for Approval' : 'Reserve Room'
+                    )}
+                  </button>
+                )
+              })()}
             </form>
           )}
 
@@ -708,7 +735,7 @@ export default function RoomBookingPage() {
               Contact us &rarr;
             </a>
           </div>
-        </>
+        </div>
       )}
     </div>
   )

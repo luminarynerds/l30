@@ -426,8 +426,16 @@ export default function RegisterPage(): React.ReactElement {
     return `${baseClass} border-lsc-border dark:border-earth-700`
   }
 
+  // Clear any stale status announcements on mount (e.g., from 404 navigation)
+  useEffect(() => {
+    const statusEl = document.querySelector('[role="status"]')
+    if (statusEl && statusEl.textContent?.includes("couldn't find")) {
+      statusEl.textContent = ''
+    }
+  }, [])
+
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
+    <main className="min-h-screen bg-lsc-cream dark:bg-lsc-dark flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
@@ -479,7 +487,7 @@ export default function RegisterPage(): React.ReactElement {
                     type="button"
                     onClick={handleResendVerification}
                     disabled={resendingEmail}
-                    className="text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline disabled:opacity-50"
+                    className="text-sm text-[#9B4B4B] dark:text-lsc-orange-light hover:underline disabled:opacity-50"
                   >
                     {resendingEmail ? 'Sending...' : "Didn't receive it? Resend verification email"}
                   </button>
@@ -495,27 +503,33 @@ export default function RegisterPage(): React.ReactElement {
           /* Registration Form */
           <div className="bg-white dark:bg-earth-800 rounded-xl shadow-lg p-8">
             {/* Step Indicator */}
-            <div className="flex items-center justify-center gap-3 mb-6">
-              <div className={`flex items-center gap-2 ${registrationStep === 1 ? 'text-lsc-orange font-medium' : 'text-green-600'}`}>
+            <nav aria-label="Registration progress" className="flex items-center justify-center gap-3 mb-6">
+              <div
+                className={`flex items-center gap-2 ${registrationStep === 1 ? 'text-lsc-orange font-medium' : 'text-green-600'}`}
+                {...(registrationStep === 1 ? { 'aria-current': 'step' as const } : {})}
+              >
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 1 ? 'bg-lsc-orange text-white' : 'bg-green-600 text-white'}`}>
-                  {registrationStep > 1 ? <Check className="w-4 h-4" /> : '1'}
+                  {registrationStep > 1 ? <Check className="w-4 h-4" aria-hidden="true" /> : '1'}
                 </div>
-                <span className="text-sm hidden sm:inline">Account</span>
+                <span className="text-sm"><span className="sr-only">Step 1: </span><span className="hidden sm:inline">Account</span></span>
               </div>
-              <div className={`w-8 h-0.5 ${registrationStep >= 2 ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700'}`} />
-              <div className={`flex items-center gap-2 ${registrationStep === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/70'}`}>
+              <div className={`w-8 h-0.5 ${registrationStep >= 2 ? 'bg-lsc-orange' : 'bg-lsc-border dark:bg-earth-700'}`} aria-hidden="true" />
+              <div
+                className={`flex items-center gap-2 ${registrationStep === 2 ? 'text-lsc-orange font-medium' : 'text-lsc-dark/40 dark:text-lsc-cream/70'}`}
+                {...(registrationStep === 2 ? { 'aria-current': 'step' as const } : {})}
+              >
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-sm font-medium ${registrationStep === 2 ? 'bg-lsc-orange text-white' : 'bg-lsc-border dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/70'}`}>
                   2
                 </div>
-                <span className="text-sm hidden sm:inline">Preferences</span>
+                <span className="text-sm"><span className="sr-only">Step 2: </span><span className="hidden sm:inline">Preferences</span></span>
               </div>
-            </div>
+            </nav>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Cross-link: card application */}
               <div className="bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-700 rounded-lg p-3 text-sm text-earth-600 dark:text-earth-300 mb-4">
                 Looking for a library card?{' '}
-                <Link to="/card-application" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+                <Link to="/card-application" className="text-[#9B4B4B] dark:text-lsc-orange-light hover:text-[#9B4B4B]/80 dark:hover:text-lsc-orange-light/80 font-medium underline">
                   Apply for a library card
                 </Link>
               </div>
@@ -534,6 +548,7 @@ export default function RegisterPage(): React.ReactElement {
                       id="first-name"
                       type="text"
                       required
+                      autoComplete="given-name"
                       aria-required="true"
                       aria-invalid={!!fieldErrors.first_name}
                       aria-describedby={fieldErrors.first_name ? 'first-name-error' : undefined}
@@ -566,6 +581,7 @@ export default function RegisterPage(): React.ReactElement {
                       id="last-name"
                       type="text"
                       required
+                      autoComplete="family-name"
                       aria-required="true"
                       aria-invalid={!!fieldErrors.last_name}
                       aria-describedby={fieldErrors.last_name ? 'last-name-error' : undefined}
@@ -668,7 +684,11 @@ export default function RegisterPage(): React.ReactElement {
                     required
                     aria-required="true"
                     aria-invalid={!!fieldErrors.password}
-                    aria-describedby={fieldErrors.password ? 'password-error' : 'password-hint'}
+                    aria-describedby={[
+                      fieldErrors.password && touchedFields.password ? 'password-error' : null,
+                      'password-hint',
+                      formData.password ? 'password-strength' : null,
+                    ].filter(Boolean).join(' ')}
                     value={formData.password}
                     onChange={(e) => handleChange('password', e.target.value)}
                     onBlur={() => handleBlur('password')}
@@ -689,7 +709,7 @@ export default function RegisterPage(): React.ReactElement {
                 {/* Password Strength Indicator */}
                 {formData.password && (
                   <div className="mt-2">
-                    <div className="flex gap-1 mb-1">
+                    <div className="flex gap-1 mb-1" aria-hidden="true">
                       {[0, 1, 2, 3, 4].map((level) => (
                         <div
                           key={level}
@@ -701,7 +721,7 @@ export default function RegisterPage(): React.ReactElement {
                         />
                       ))}
                     </div>
-                    <p className={`text-xs ${
+                    <p id="password-strength" className={`text-xs ${
                       passwordStrength.score <= 1 ? 'text-red-600 dark:text-red-400' :
                       passwordStrength.score === 2 ? 'text-yellow-600 dark:text-yellow-400' :
                       'text-green-600 dark:text-green-400'
@@ -711,15 +731,14 @@ export default function RegisterPage(): React.ReactElement {
                   </div>
                 )}
 
-                {fieldErrors.password && touchedFields.password ? (
+                {fieldErrors.password && touchedFields.password && (
                   <p id="password-error" className="mt-1 text-sm text-red-600 dark:text-red-400" role="alert">
                     {fieldErrors.password}
                   </p>
-                ) : !formData.password && (
-                  <p id="password-hint" className="mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                    {t('auth.passwordHint')}
-                  </p>
                 )}
+                <p id="password-hint" className={`mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 ${formData.password ? 'sr-only' : ''}`}>
+                  {t('auth.passwordHint')}
+                </p>
               </div>
 
               {/* Step 1 Error */}
@@ -746,7 +765,7 @@ export default function RegisterPage(): React.ReactElement {
               <div className="text-center pt-4 border-t border-lsc-border dark:border-earth-700">
                 <p className="text-lsc-dark/70 dark:text-earth-300">
                   {t('auth.alreadyHaveAccount')}{' '}
-                  <a href="/login" className="text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline">
+                  <a href="/login" className="text-[#9B4B4B] dark:text-lsc-orange-light font-medium hover:underline">
                     {t('auth.login')}
                   </a>
                 </p>
@@ -791,7 +810,7 @@ export default function RegisterPage(): React.ReactElement {
 
               {/* Optional Fields */}
               <details className="group">
-                <summary className="cursor-pointer text-lsc-orange dark:text-lsc-orange-light font-medium hover:underline list-none">
+                <summary className="cursor-pointer text-[#9B4B4B] dark:text-lsc-orange-light font-medium hover:underline list-none">
                   <span className="group-open:hidden">+ Add optional information (complete later)</span>
                   <span className="hidden group-open:inline">- Hide optional information</span>
                 </summary>
@@ -929,7 +948,7 @@ export default function RegisterPage(): React.ReactElement {
         {/* Footer */}
         <p className="text-center mt-6 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
           {t('auth.byCreatingAccount')}{' '}
-          <a href="/privacy" className="hover:underline text-lsc-orange dark:text-lsc-orange-light">{t('auth.privacyPolicy')}</a>
+          <a href="/privacy" className="hover:underline text-[#9B4B4B] dark:text-lsc-orange-light">{t('auth.privacyPolicy')}</a>
         </p>
       </div>
 
@@ -938,6 +957,6 @@ export default function RegisterPage(): React.ReactElement {
         isOpen={showWelcomeWizard}
         onClose={handleWelcomeWizardClose}
       />
-    </div>
+    </main>
   )
 }
