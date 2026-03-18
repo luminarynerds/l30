@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { AdminLayout } from '../components/admin/AdminLayout';
 import toast from 'react-hot-toast';
 import { Users, Save, CreditCard, Shield, Bell, UserPlus, Pencil, X, Check } from 'lucide-react';
-import { useTranslation } from '@/i18n';
+
+const safeInt = (val: string, fallback: number) => { const n = parseInt(val); return isNaN(n) ? fallback : n; };
 
 interface PatronType {
   id: number;
@@ -61,7 +62,7 @@ const defaultPatronTypes: PatronType[] = [
 ];
 
 export default function AdminPatronSettingsPage() {
-  const { t: _t } = useTranslation();
+  // useTranslation removed — no i18n keys used yet
 
   const [patronTypes, setPatronTypes] = useState<PatronType[]>(defaultPatronTypes);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -120,7 +121,7 @@ export default function AdminPatronSettingsPage() {
   };
 
   const handleSave = () => {
-    toast.success('Patron settings saved successfully');
+    toast('Preview only — changes not saved (backend pending)');
   };
 
   const toggleRegistration = (field: keyof RegistrationSettings) => {
@@ -203,7 +204,7 @@ export default function AdminPatronSettingsPage() {
                             min="1"
                             max="200"
                             value={editingType.checkoutLimit}
-                            onChange={(e) => setEditingType({ ...editingType, checkoutLimit: parseInt(e.target.value) || 0 })}
+                            onChange={(e) => setEditingType({ ...editingType, checkoutLimit: safeInt(e.target.value, 0) })}
                             className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                           />
                         </td>
@@ -213,7 +214,7 @@ export default function AdminPatronSettingsPage() {
                             min="1"
                             max="100"
                             value={editingType.holdLimit}
-                            onChange={(e) => setEditingType({ ...editingType, holdLimit: parseInt(e.target.value) || 0 })}
+                            onChange={(e) => setEditingType({ ...editingType, holdLimit: safeInt(e.target.value, 0) })}
                             className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                           />
                         </td>
@@ -223,7 +224,7 @@ export default function AdminPatronSettingsPage() {
                             min="1"
                             max="365"
                             value={editingType.loanPeriodDays}
-                            onChange={(e) => setEditingType({ ...editingType, loanPeriodDays: parseInt(e.target.value) || 0 })}
+                            onChange={(e) => setEditingType({ ...editingType, loanPeriodDays: safeInt(e.target.value, 0) })}
                             className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                           />
                         </td>
@@ -233,7 +234,7 @@ export default function AdminPatronSettingsPage() {
                             min="0"
                             max="10"
                             value={editingType.renewalLimit}
-                            onChange={(e) => setEditingType({ ...editingType, renewalLimit: parseInt(e.target.value) || 0 })}
+                            onChange={(e) => setEditingType({ ...editingType, renewalLimit: safeInt(e.target.value, 0) })}
                             className="w-20 px-2 py-1 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
                           />
                         </td>
@@ -334,7 +335,7 @@ export default function AdminPatronSettingsPage() {
                 min="0"
                 max="18"
                 value={registration.minimumAgeForSelfRegistration}
-                onChange={(e) => setRegistration({ ...registration, minimumAgeForSelfRegistration: parseInt(e.target.value) || 0 })}
+                onChange={(e) => setRegistration({ ...registration, minimumAgeForSelfRegistration: safeInt(e.target.value, 0) })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
             </div>
@@ -375,7 +376,7 @@ export default function AdminPatronSettingsPage() {
                 min="1"
                 max="10"
                 value={cardPolicies.cardExpiryYears}
-                onChange={(e) => setCardPolicies({ ...cardPolicies, cardExpiryYears: parseInt(e.target.value) || 1 })}
+                onChange={(e) => setCardPolicies({ ...cardPolicies, cardExpiryYears: safeInt(e.target.value, 1) })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
             </div>
@@ -389,7 +390,7 @@ export default function AdminPatronSettingsPage() {
                 min="0"
                 max="365"
                 value={cardPolicies.gracePeriodDays}
-                onChange={(e) => setCardPolicies({ ...cardPolicies, gracePeriodDays: parseInt(e.target.value) || 0 })}
+                onChange={(e) => setCardPolicies({ ...cardPolicies, gracePeriodDays: safeInt(e.target.value, 0) })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
             </div>
@@ -477,7 +478,7 @@ export default function AdminPatronSettingsPage() {
                 min="1"
                 max="10"
                 value={privacy.dataRetentionYears}
-                onChange={(e) => setPrivacy({ ...privacy, dataRetentionYears: parseInt(e.target.value) || 1 })}
+                onChange={(e) => setPrivacy({ ...privacy, dataRetentionYears: safeInt(e.target.value, 1) })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
             </div>
@@ -519,7 +520,7 @@ export default function AdminPatronSettingsPage() {
                 min="1"
                 max="90"
                 value={communication.reminderDaysBeforeExpiry}
-                onChange={(e) => setCommunication({ ...communication, reminderDaysBeforeExpiry: parseInt(e.target.value) || 1 })}
+                onChange={(e) => setCommunication({ ...communication, reminderDaysBeforeExpiry: safeInt(e.target.value, 1) })}
                 className="w-full px-3 py-2 border border-earth-300 dark:border-earth-500 rounded-lg bg-white dark:bg-earth-700 text-earth-900 dark:text-white"
               />
             </div>
