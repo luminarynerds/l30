@@ -11,12 +11,13 @@ export default function CatalogViewToggle({ viewMode, onViewChange, disabled }: 
   return (
     <div
       className={clsx(
-        'flex bg-lsc-cream/80 dark:bg-earth-800 rounded-lg p-[2px] border border-lsc-border dark:border-earth-600',
+        'flex items-center gap-1.5 bg-lsc-cream/80 dark:bg-earth-800 rounded-lg p-[2px] pl-2.5 border border-lsc-border dark:border-earth-600',
         disabled && 'opacity-40 pointer-events-none'
       )}
       role="tablist"
       aria-label="View mode"
     >
+      <span className="text-[11px] font-bold text-lsc-dark/50 dark:text-lsc-cream/40 uppercase tracking-wide select-none" aria-hidden="true">View</span>
       <button
         className={clsx(
           'flex items-center justify-center gap-1 px-3 py-[5px] min-h-[36px] rounded-md text-[12px] font-bold transition-all focus-visible:ring-2 focus-visible:ring-lsc-orange',

@@ -1,5 +1,5 @@
-import React from 'react'
-import { Search, Loader2, X } from 'lucide-react'
+import React, { useState } from 'react'
+import { Search, Loader2, X, HelpCircle } from 'lucide-react'
 import { type SearchSuggestion } from '@/api/pg-search-api'
 import { useTranslation } from '@/i18n/I18nContext'
 import { clsx } from '@/utils/helpers'
@@ -19,6 +19,54 @@ interface CatalogSearchBarProps {
   suggestionsRef: React.RefObject<HTMLDivElement>
   isLoading: boolean
   reduceMotion: boolean
+}
+
+function KeyboardShortcutHelp() {
+  const [open, setOpen] = useState(false)
+  const { t } = useTranslation()
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(prev => !prev)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        className="flex items-center justify-center w-7 h-7 rounded-full text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-orange hover:bg-lsc-orange/10 transition-colors"
+        aria-label={t('catalog.keyboardShortcuts', 'Keyboard shortcuts')}
+        aria-expanded={open}
+      >
+        <HelpCircle className="w-4 h-4" aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          className="absolute right-0 top-full mt-2 w-56 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-50 p-3"
+          role="tooltip"
+        >
+          <p className="text-xs font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-wide mb-2">
+            {t('catalog.keyboardShortcuts', 'Keyboard shortcuts')}
+          </p>
+          <ul className="space-y-1.5 text-sm text-lsc-dark dark:text-lsc-cream">
+            <li className="flex justify-between">
+              <span>{t('catalog.shortcutFocusSearch', 'Focus search')}</span>
+              <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">/</kbd>
+            </li>
+            <li className="flex justify-between">
+              <span>{t('catalog.shortcutToggleFilters', 'Toggle filters')}</span>
+              <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">f</kbd>
+            </li>
+            <li className="flex justify-between">
+              <span>{t('catalog.shortcutQuietMode', 'Quiet mode')}</span>
+              <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">q</kbd>
+            </li>
+            <li className="flex justify-between">
+              <span>{t('catalog.shortcutSimplifiedView', 'Simplified view')}</span>
+              <kbd className="px-1.5 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">s</kbd>
+            </li>
+          </ul>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default function CatalogSearchBar({
@@ -146,14 +194,17 @@ export default function CatalogSearchBar({
         </div>
       )}
       </div>
-      <div className="max-w-[720px] mx-auto text-center pt-[6px] text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1">
-        {t('catalog.tipPrefix')}{' '}
-        <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">/</kbd>{' '}
-        {t('catalog.tipSearch')}{' '}
-        <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">f</kbd>{' '}
-        {t('catalog.tipFilters')}{' '}
-        <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">q</kbd>{' '}
-        {t('catalog.tipQuietMode')}
+      <div className="max-w-[720px] mx-auto flex items-center justify-center gap-2 pt-[6px] mt-1">
+        <span className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80">
+          {t('catalog.tipPrefix')}{' '}
+          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">/</kbd>{' '}
+          {t('catalog.tipSearch')}{' '}
+          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">f</kbd>{' '}
+          {t('catalog.tipFilters')}{' '}
+          <kbd className="px-1 py-0.5 bg-lsc-cream dark:bg-earth-700 border border-lsc-border dark:border-earth-600 rounded text-xs">q</kbd>{' '}
+          {t('catalog.tipQuietMode')}
+        </span>
+        <KeyboardShortcutHelp />
       </div>
     </div>
   )

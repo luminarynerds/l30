@@ -610,6 +610,16 @@ export function useCatalogSearch() {
   const handleFacetSelect = useCallback((group: string, value: string) => {
     if (group === 'item_type') {
       setFilters(prev => ({ ...prev, item_type: value || null }))
+      // Smart sort: default to Title A-Z when browsing a format without a search query
+      if (value && !submittedQuery && sortBy === 'relevance') {
+        setSortBy('title')
+        setSortDirection('asc')
+      }
+      // Reset to relevance when clearing format filter with an active search
+      if (!value && submittedQuery && sortBy === 'title') {
+        setSortBy('relevance')
+        setSortDirection('desc')
+      }
     } else if (group === 'status') {
       setFilters(prev => ({ ...prev, status: value || null }))
     } else if (group === 'location') {
@@ -631,7 +641,7 @@ export function useCatalogSearch() {
         ? `Filtered by ${FACET_GROUP_LABELS[group] || group}: ${value}`
         : `${FACET_GROUP_LABELS[group] || group} filter removed`,
     )
-  }, [announceToScreenReader])
+  }, [announceToScreenReader, submittedQuery, sortBy])
 
   const handleRemoveChip = (key: string, label: string) => {
     if (key === 'new') {
