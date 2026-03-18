@@ -81,6 +81,7 @@ const AdminSearchEngineSettingsPage = lazy(() => import('../pages/AdminSearchEng
 const AdminStorageSettingsPage = lazy(() => import('../pages/AdminStorageSettingsPage'))
 const AdminZ3950SettingsPage = lazy(() => import("../pages/AdminZ3950SettingsPage"))
 const AdminMigrationWizardPage = lazy(() => import('../pages/AdminMigrationWizardPage'))
+const MigrationProjectPage = lazy(() => import('../pages/MigrationProjectPage'))
 const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPage'))
 
 const AdminAuth = ({ children }: { children: React.ReactElement }) => (
@@ -127,6 +128,7 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="acquisition" element={<RequireFeature feature="acquisition_enabled"><StaffAuth><AcquisitionManagementPage /></StaffAuth></RequireFeature>} />
       <Route path="databases" element={<StaffAuth><AdminDatabasesPage /></StaffAuth>} />
       <Route path="migration" element={<RequireFeature feature="migration_enabled"><AdminAuth><AdminMigrationWizardPage /></AdminAuth></RequireFeature>} />
+      <Route path="migration-project" element={<RequireFeature feature="migration_enabled"><AdminAuth><MigrationProjectPage /></AdminAuth></RequireFeature>} />
       <Route path="reading-programs" element={<RequireFeature feature="reading_programs_enabled"><StaffAuth><AdminReadingProgramsPage /></StaffAuth></RequireFeature>} />
       <Route path="school-impact" element={<AdminAuth><SchoolImpactReportingPage /></AdminAuth>} />
       <Route path="partnership-tiers" element={<AdminAuth><PartnershipTierManagementPage /></AdminAuth>} />
