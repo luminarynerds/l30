@@ -1,7 +1,7 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/badge'
 import { getFocusTimeBlocks, getPendingFocusTimeApprovals } from '@/api/focus-time-api'
 import { Clock, AlertCircle, ArrowRight } from 'lucide-react'

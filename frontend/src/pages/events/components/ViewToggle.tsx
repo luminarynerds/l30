@@ -63,7 +63,7 @@ export default function ViewToggle({ viewMode, onChange }: ViewToggleProps): Rea
 
   const buttonBaseClass =
     'flex items-center gap-2 px-3 sm:px-4 py-2 min-h-[44px] rounded-xl text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-lsc-orange shadow-sm hover:shadow touch-manipulation'
-  const activeClass = 'bg-lsc-orange text-white font-semibold'
+  const activeClass = 'bg-lsc-dark dark:bg-lsc-cream text-white dark:text-lsc-dark font-semibold'
   const inactiveClass =
     'bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-lsc-brown/90 border-2 border-lsc-border dark:border-lsc-brown'
 
