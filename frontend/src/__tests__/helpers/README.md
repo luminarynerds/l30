@@ -1,6 +1,6 @@
 # Test Helpers Documentation
 
-This directory contains global test utilities and factory functions for creating consistent test fixtures across the LSC frontend test suite.
+This directory contains global test utilities and factory functions for creating consistent test fixtures across the L30 frontend test suite.
 
 ## Purpose
 

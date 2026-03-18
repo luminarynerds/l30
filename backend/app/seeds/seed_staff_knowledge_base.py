@@ -339,12 +339,12 @@ REPORTING ISSUES:
         "content": """WIFI ACCESS GUIDE
 
 NETWORK NAMES:
-- LSC-Public: General patron use (no password required)
-- LSC-Secure: Staff only (password changes monthly—check staff board)
-- LSC-Guest: One-day access for non-cardholders (requires acceptance of terms)
+- L30-Public: General patron use (no password required)
+- L30-Secure: Staff only (password changes monthly—check staff board)
+- L30-Guest: One-day access for non-cardholders (requires acceptance of terms)
 
 CONNECTING PATRONS:
-1. Select "LSC-Public" from available networks
+1. Select "L30-Public" from available networks
 2. A captive portal page should appear
 3. Accept Terms of Service
 4. Patron is connected
@@ -361,7 +361,7 @@ COMMON ISSUES:
 - Chromebook issues: Sometimes need to visit neverssl.com to trigger captive portal
 
 PRINTING FROM PERSONAL DEVICES:
-- Patrons can print via our web print portal: print.lsc-library.org
+- Patrons can print via our web print portal: print.librarians.cloud
 - Upload document, select printer, pay at print release station
 - Supported formats: PDF, DOC, DOCX, JPG, PNG
 

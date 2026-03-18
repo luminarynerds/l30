@@ -74,7 +74,7 @@ export const ErrorBrandVoice: FormErrorStory = {
   parameters: {
     docs: {
       description: {
-        story: 'Error message using LSC brand voice - warm and helpful',
+        story: 'Error message using L30 brand voice - warm and helpful',
       },
     },
   },

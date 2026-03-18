@@ -1,5 +1,5 @@
 """
-Pytest configuration and fixtures for LSC Library tests.
+Pytest configuration and fixtures for L30 Library tests.
 """
 
 import asyncio

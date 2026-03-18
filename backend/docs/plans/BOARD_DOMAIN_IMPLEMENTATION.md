@@ -11,7 +11,7 @@
 
 ## Executive Summary
 
-The Board Domain implementation for the LSC (Little Schitt Creek) Library System has been completed. This comprehensive domain provides board management functionality including meetings, motions, voting, committees, members, attendance tracking, action items, public notice compliance, and PDF exports.
+The Board Domain implementation for the L30 Library System has been completed. This comprehensive domain provides board management functionality including meetings, motions, voting, committees, members, attendance tracking, action items, public notice compliance, and PDF exports.
 
 All 60+ endpoints across the board management system have been validated with a comprehensive test suite of 84 tests (100% pass rate).
 

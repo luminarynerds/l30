@@ -1,7 +1,7 @@
 """
 Series Management Models
 
-Comprehensive series management features for LSC:
+Comprehensive series management features for L30:
 - Explicit reading order for series books
 - Patron reading history and series tracking
 - Series completion tracking and progress

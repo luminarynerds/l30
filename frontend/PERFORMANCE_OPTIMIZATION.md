@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document details the React 18 + TypeScript frontend optimizations applied to the LSC library system (1,112 source files, Tailwind CSS, React Query).
+This document details the React 18 + TypeScript frontend optimizations applied to the L30 library system (1,112 source files, Tailwind CSS, React Query).
 
 ---
 

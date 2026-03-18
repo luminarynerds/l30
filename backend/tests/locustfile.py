@@ -1,5 +1,5 @@
 """
-Locust Load Testing Script for LSC
+Locust Load Testing Script for L30
 
 Simulates realistic library user behavior with 50+ concurrent users
 performing catalog searches, circulation operations, and other common tasks.
@@ -28,8 +28,8 @@ GLOBAL_METRICS = {
 }
 
 
-class LSCLibraryUser(HttpUser):
-    """Simulates a typical LSC library patron or staff member."""
+class L30LibraryUser(HttpUser):
+    """Simulates a typical L30 library patron or staff member."""
 
     # Users stay active for 1-5 minutes per session
     wait_time = between(1, 3)
@@ -242,7 +242,7 @@ class LSCLibraryUser(HttpUser):
 @events.test_start.add_listener
 def on_test_start(environment, **kwargs):
     """Called when the load test is started."""
-    logger.info("=== LSC Performance Load Test Started ===")
+    logger.info("=== L30 Performance Load Test Started ===")
     logger.info(f"Users: {environment.runner.target_user_count}")
     logger.info(f"Spawn rate: {environment.runner.spawn_rate} users/sec")
 
@@ -250,7 +250,7 @@ def on_test_start(environment, **kwargs):
 @events.test_stop.add_listener
 def on_test_stop(environment, **kwargs):
     """Called when the load test is stopped."""
-    logger.info("\n=== LSC Performance Load Test Completed ===")
+    logger.info("\n=== L30 Performance Load Test Completed ===")
     print_summary_report()
 
 

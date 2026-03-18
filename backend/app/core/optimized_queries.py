@@ -1,5 +1,5 @@
 """
-Optimized Query Patterns for LSC Library System.
+Optimized Query Patterns for L30 Library System.
 
 Pre-built, performance-tested query builders for the most common and
 performance-critical operations across the library's 39+ tables.

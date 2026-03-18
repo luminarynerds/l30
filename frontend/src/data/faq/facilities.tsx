@@ -32,16 +32,16 @@ export const facilitiesCategory: FAQCategory = {
     },
     {
       question: 'What is the WiFi password?',
-      quickAnswer: 'LSC-Library-Guest = no password. LSC-Library-Plus = your card number.',
+      quickAnswer: 'L30-Library-Guest = no password. L30-Library-Plus = your card number.',
       answer: (
         <div className="space-y-3">
           <div className="grid gap-2 text-sm">
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <p className="font-medium">Network: LSC-Library-Guest</p>
+              <p className="font-medium">Network: L30-Library-Guest</p>
               <p className="text-lsc-orange font-bold">No password needed</p>
             </div>
             <div className="p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-lg">
-              <p className="font-medium">Network: LSC-Library-Plus (faster)</p>
+              <p className="font-medium">Network: L30-Library-Plus (faster)</p>
               <p className="text-lsc-orange font-bold">Password: Your library card number</p>
             </div>
           </div>

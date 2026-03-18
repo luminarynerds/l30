@@ -6,8 +6,8 @@ from pydantic import BaseModel, Field
 
 
 class FieldMappingRequest(BaseModel):
-    """User-provided mapping of source columns to LSC fields."""
-    mapping: dict[str, str] = Field(..., description="Source column -> LSC field name mapping")
+    """User-provided mapping of source columns to L30 fields."""
+    mapping: dict[str, str] = Field(..., description="Source column -> L30 field name mapping")
 
 
 class MigrationOptionsRequest(BaseModel):

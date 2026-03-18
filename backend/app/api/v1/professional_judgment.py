@@ -1,5 +1,5 @@
 """
-Professional Judgment API routes for LSC.
+Professional Judgment API routes for L30.
 
 Supports staff as trusted professionals with endpoints for:
 - Policy overrides (reason-based, not permission-based)

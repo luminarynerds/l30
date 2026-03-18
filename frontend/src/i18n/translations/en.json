@@ -1344,7 +1344,7 @@
         "q": "Is the system down? How do I check the status?"
       },
       "wifi": {
-        "a": "Our public WiFi network is \"LSC-Library-Guest\" and no password is required. For faster speeds on \"LSC-Library-Plus\", use your library card number as the password. Free WiFi is available during all open hours.",
+        "a": "Our public WiFi network is \"L30-Library-Guest\" and no password is required. For faster speeds on \"L30-Library-Plus\", use your library card number as the password. Free WiFi is available during all open hours.",
         "q": "What is the WiFi password?"
       }
     },
@@ -3797,7 +3797,7 @@
     "provingOurWorthInDollars": "Proving Our Worth in Dollars and Lives",
     "findingWhatMattersFast": "Finding What Matters, Fast",
     "aLibraryForEveryPatron": "A Library for Every Patron",
-    "whatMakesLscSpecial": "What Makes LSC Special",
+    "whatMakesLscSpecial": "What Makes L30 Special",
     "todayAposSAgendaMinutes": "Today&apos;s Agenda (30 minutes)",
     "autoExpirationAfterDaysOn": "Auto-expiration after 7 days on shelf",
     "multiChannelNotificationsSmsEmail": "Multi-channel notifications (SMS, email, push)",
@@ -4875,7 +4875,7 @@
     "costPerUserSlot": "Cost per user slot"
   },
   "migrationWizard": {
-    "mapSourceColumnsToLsc": "Map source columns to LSC fields:",
+    "mapSourceColumnsToLsc": "Map source columns to L30 fields:",
     "yourDataHasBeenSuccessfully": "Your data has been successfully imported.",
     "importDataFromYourPrevious": "Import data from your previous library system",
     "dragYourFileHereOr": "Drag your file here or click to select"
@@ -4910,7 +4910,7 @@
     "notificationsWillBeHeldUntil": "Notifications will be held until quiet hours end"
   },
   "onboardingMigration": {
-    "welcomeToLscLibrary": "Welcome to LSC Library"
+    "welcomeToLscLibrary": "Welcome to L30 Library"
   },
   "partnershipTierManagement": {
     "failedToLoadPartnershipTiers": "Failed to load partnership tiers",
@@ -5303,7 +5303,7 @@
     "patronsHaveDisputedItemsMarked": "Patrons have disputed items marked as not returned.",
     "startExpressCheckInLane": "Start express check-in lane",
     "openHoldShelfTriage": "Open hold shelf triage",
-    "meaningfulImpactInLsc": "Meaningful Impact in LSC",
+    "meaningfulImpactInLsc": "Meaningful Impact in L30",
     "connectDailyWorkToMeaningful": "Connect daily work to meaningful outcomes.",
     "rememberWhyThisMattersEvery": "Remember why this matters: every checkout, return, and conversation can be the moment someone feels seen, learns a new skill, or takes a step toward stability.",
     "gatheringHistoryToForecastToday": "Gathering history to forecast today&apos;s rush.",

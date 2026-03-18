@@ -1,5 +1,5 @@
 /**
- * Tests for state management best practices in the LSC frontend.
+ * Tests for state management best practices in the L30 frontend.
  *
  * Verifies:
  * - React Context proper usage patterns

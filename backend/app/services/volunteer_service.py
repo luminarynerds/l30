@@ -896,7 +896,7 @@ Their key accomplishments include:
 {volunteer.user.name} is a trustworthy, dedicated individual who would be an asset to any organization.
 
 Sincerely,
-LSC Library Management
+L30 Library Management
 """
 
         letter = ReferenceLetter(

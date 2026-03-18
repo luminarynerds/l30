@@ -2,9 +2,9 @@
 
 ## Overview
 
-The `seed_reading_programs_full.py` script creates a complete, realistic dataset for testing all reading program features in the LSC library system. It generates over 1000+ seed records across 10 different database tables with proper relationships and constraints.
+The `seed_reading_programs_full.py` script creates a complete, realistic dataset for testing all reading program features in the L30 library system. It generates over 1000+ seed records across 10 different database tables with proper relationships and constraints.
 
-**File Location:** `/home/user/lsc/backend/app/seeds/seed_reading_programs_full.py`
+**File Location:** `/opt/l30/backend/app/seeds/seed_reading_programs_full.py`
 
 ## What Gets Seeded
 
@@ -225,8 +225,8 @@ Features:
 ### Execution
 
 ```bash
-# From the LSC project root directory
-cd /home/user/lsc
+# From the L30 project root directory
+cd /opt/l30
 
 # Run the seed script
 python -m backend.app.seeds.seed_reading_programs_full

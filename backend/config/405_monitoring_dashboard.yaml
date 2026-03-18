@@ -4,7 +4,7 @@
 
 dashboard:
   name: "HTTP 405 Method Not Allowed Errors"
-  description: "Monitor and analyze HTTP 405 errors across the LSC Library system"
+  description: "Monitor and analyze HTTP 405 errors across the L30 Library system"
   refresh_interval: "1m"
   tags:
     - monitoring
@@ -267,15 +267,15 @@ integrations:
 
   datadog:
     enabled: true
-    service: "lsc-library-api"
+    service: "l30-library-api"
     env: "{{ ENVIRONMENT }}"
     tags:
       - "monitoring:enabled"
       - "error_tracking:405"
     metrics:
-      - name: "lsc.http.405.total"
+      - name: "l30.http.405.total"
         type: "count"
-      - name: "lsc.http.405.rate"
+      - name: "l30.http.405.rate"
         type: "gauge"
 
 # Dashboard Export Formats

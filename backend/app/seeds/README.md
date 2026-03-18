@@ -1,6 +1,6 @@
-# Little Schitt Creek Regional Library - Database Seeding System
+# L30 Library - Database Seeding System
 
-A production-ready, idempotent database seeding system for initializing the LSC library management platform with realistic bootstrap data.
+A production-ready, idempotent database seeding system for initializing the L30 library management platform with realistic bootstrap data.
 
 ## Overview
 

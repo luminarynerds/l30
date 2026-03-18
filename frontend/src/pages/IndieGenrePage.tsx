@@ -162,7 +162,7 @@ export default function IndieGenrePage(): React.ReactElement {
     if (data) {
       document.title = `${data.genre} Books | Indie eBooks`
     }
-    return () => { document.title = 'LSC Library' }
+    return () => { document.title = 'L30 Library' }
   }, [data])
 
   return (

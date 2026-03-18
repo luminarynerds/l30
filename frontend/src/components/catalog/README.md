@@ -1,6 +1,6 @@
 # Catalog Components
 
-This directory contains the LSC Library Catalog UI components.
+This directory contains the L30 Library Catalog UI components.
 
 ## Components
 
@@ -101,7 +101,7 @@ The existing catalog API service provides:
 
 ## Styling
 
-The component uses LSC's Tailwind theme:
+The component uses L30's Tailwind theme:
 - Primary color: `lsc-orange` (#9e5a2d)
 - Dark color: `lsc-dark` (#2C241B)
 - Cream background: `lsc-cream` (#F9F6F0)

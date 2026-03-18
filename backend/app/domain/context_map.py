@@ -6,7 +6,7 @@ data crosses context boundaries. It serves as the architectural
 blueprint for inter-context integration.
 
 =============================================================================
-                         LSC CONTEXT MAP
+                         L30 CONTEXT MAP
 =============================================================================
 
   ┌─────────────┐       events        ┌─────────────┐

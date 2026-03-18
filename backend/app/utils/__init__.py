@@ -1,1 +1,1 @@
-"""Utility modules for LSC Library."""
+"""Utility modules for L30 Library."""

@@ -1,5 +1,5 @@
 """
-Reading Leaderboards API for LSC Library.
+Reading Leaderboards API for L30 Library.
 Manage reading competition leaderboards and ranking systems.
 """
 

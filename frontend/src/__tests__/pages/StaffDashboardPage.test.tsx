@@ -113,7 +113,7 @@ describe('StaffDashboardPage', () => {
       render(<StaffDashboardPage />, { wrapper: TestWrapper })
 
       await waitFor(() => {
-        expect(screen.getByText('Meaningful Impact in LSC')).toBeInTheDocument()
+        expect(screen.getByText('Meaningful Impact in L30')).toBeInTheDocument()
       })
 
       expect(screen.getByText('You helped X patrons today')).toBeInTheDocument()

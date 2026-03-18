@@ -165,7 +165,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
   // Set page title
   useEffect(() => {
     document.title = 'Discover Indie Books | Local Authors, Local Stories'
-    return () => { document.title = 'LSC Library' }
+    return () => { document.title = 'L30 Library' }
   }, [])
 
   if (isLoading) {

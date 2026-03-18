@@ -1,5 +1,5 @@
 """
-Common/Standard Response Schemas for LSC API v1
+Common/Standard Response Schemas for L30 API v1
 
 This module provides standardized response wrappers and error schemas used across
 all API endpoints. By centralizing these definitions, we ensure consistency in:

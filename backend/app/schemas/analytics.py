@@ -1,5 +1,5 @@
 """
-Analytics Schemas for LSC Library.
+Analytics Schemas for L30 Library.
 """
 
 from datetime import datetime

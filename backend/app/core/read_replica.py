@@ -1,5 +1,5 @@
 """
-Read Replica Database Routing for LSC Library System.
+Read Replica Database Routing for L30 Library System.
 
 Routes analytics, reporting, and heavy read queries to PostgreSQL read replicas
 while keeping write operations on the primary database. This prevents

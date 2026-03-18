@@ -45,7 +45,7 @@ class TestLivenessProbe:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["status"] == "ok"
-        assert data["service"] == "lsc-library"
+        assert data["service"] == "l30-library"
         assert "timestamp" in data
         assert "version" in data
 
@@ -55,7 +55,7 @@ class TestLivenessProbe:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["status"] == "alive"
-        assert data["service"] == "lsc-library"
+        assert data["service"] == "l30-library"
         assert "timestamp" in data
 
 
@@ -235,7 +235,7 @@ class TestRootHealthEndpoint:
         assert response.status_code == status.HTTP_200_OK
         data = response.json()
         assert data["status"] == "healthy"
-        assert data["service"] == "lsc-library"
+        assert data["service"] == "l30-library"
         assert "timestamp" in data
         assert "version" in data
 

@@ -1,4 +1,4 @@
-"""Dual-message error framework for LSC Library."""
+"""Dual-message error framework for L30 Library."""
 from fastapi import HTTPException
 
 

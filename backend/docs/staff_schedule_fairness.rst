@@ -6,7 +6,7 @@ Staff Schedule Fairness Rules System
 Overview
 --------
 
-The LSC Staff Scheduling Fairness system ensures equitable distribution of shifts, hours, and working conditions across all library staff. This system protects staff welfare, improves retention, and provides operational consistency.
+The L30 Staff Scheduling Fairness system ensures equitable distribution of shifts, hours, and working conditions across all library staff. This system protects staff welfare, improves retention, and provides operational consistency.
 
 **Fair schedules = Happy staff. Happy staff = Better service.**
 

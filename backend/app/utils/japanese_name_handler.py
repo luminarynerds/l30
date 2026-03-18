@@ -1,5 +1,5 @@
 """
-Japanese name handling utilities for LSC.
+Japanese name handling utilities for L30.
 
 Supports:
 - Name order flexibility (family-given vs given-family)

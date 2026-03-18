@@ -1,5 +1,5 @@
 """
-Custom Exception Classes for LSC API v1
+Custom Exception Classes for L30 API v1
 
 Provides domain-specific exception classes that maintain consistent error response
 formatting across all endpoints. Each exception class can carry error codes,

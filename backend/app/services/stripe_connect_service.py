@@ -231,7 +231,7 @@ class StripeConnectService:
         try:
             # Build idempotency key from transfer parameters to prevent
             # duplicate charges on retry (e.g., network drop after Stripe
-            # processes but before LSC receives the response).
+            # processes but before L30 receives the response).
             idempotency_key = hashlib.sha256(
                 f"transfer:{author_id}:{amount_cents}:{description}:{datetime.now(timezone.utc).strftime('%Y-%m-%d')}".encode()
             ).hexdigest()

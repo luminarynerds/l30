@@ -1,5 +1,5 @@
 """
-Reading Prizes API for LSC Library.
+Reading Prizes API for L30 Library.
 Manage prizes, redemptions, and reward fulfillment for reading programs.
 """
 

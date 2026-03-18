@@ -638,12 +638,12 @@ git commit -m "feat: show fiscal sponsor name on author registration page"
 
 ---
 
-## Task 8: Seed Script — Set Default Fiscal Sponsor Config for LSCRL
+## Task 8: Seed Script — Set Default Fiscal Sponsor Config for L30
 
 **Files:**
-- Create or modify: A seed script to set the default config for the LSCRL instance
+- Create or modify: A seed script to set the default config for the L30 instance
 
-**What this does:** For the live LSCRL instance, set the fiscal sponsor to `shared` mode pointing to your foundation. This is also the default for new library deployments.
+**What this does:** For the live L30 instance, set the fiscal sponsor to `shared` mode pointing to your foundation. This is also the default for new library deployments.
 
 **Step 1: Write a one-off migration/seed**
 

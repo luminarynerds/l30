@@ -106,7 +106,7 @@ class OpenLibraryClient:
                 timeout=self.timeout,
                 headers={
                     "Accept": "application/json",
-                    "User-Agent": "L30-Library/1.0 (Library System Catalog; mailto:admin@lsc-library.org)",
+                    "User-Agent": "L30-Library/1.0 (Library System Catalog; mailto:admin@librarians.cloud)",
                 },
             )
         return self._client

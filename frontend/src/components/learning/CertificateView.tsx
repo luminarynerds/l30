@@ -89,7 +89,7 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ courseId, user
     if (!certificate) return;
 
     const verifyUrl = `${getPublicApiBaseUrl()}/learning/certificates/${certificate.certificate_number}/verify`;
-    const text = `I just completed the ${certificate.course_title} course on LSC Library Learning Center!`;
+    const text = `I just completed the ${certificate.course_title} course on L30 Library Learning Center!`;
 
     const urls: Record<string, string> = {
       bluesky: `https://bsky.app/intent/compose?text=${encodeURIComponent(`${text}\n${verifyUrl}`)}`,

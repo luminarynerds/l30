@@ -1,6 +1,6 @@
 # Staff Operations Components
 
-Production-ready components for staff and administrative operations in the LSC (Little Schitt's Library) system.
+Production-ready components for staff and administrative operations in the L30 (Library 2030) system.
 
 ## Components
 
@@ -219,7 +219,7 @@ export default function StaffDashboardPage() {
 
 ## Design System
 
-Both components follow the LSC design system:
+Both components follow the L30 design system:
 
 - **Colors**: lsc-orange, lsc-dark, lsc-cream, earth-800
 - **Typography**: serif font for headings, system fonts for body

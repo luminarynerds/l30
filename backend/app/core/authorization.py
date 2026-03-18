@@ -1,5 +1,5 @@
 """
-Authorization module for LSC Library.
+Authorization module for L30 Library.
 Provides permission and role settings checking with stampede protection.
 """
 

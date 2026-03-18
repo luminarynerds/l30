@@ -1,5 +1,5 @@
 """
-Sharing Analytics Service for LSC Library.
+Sharing Analytics Service for L30 Library.
 Provides analytics for social sharing metrics including platform breakdown,
 top shared resources, active sharers, and trends.
 """
