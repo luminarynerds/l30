@@ -24,6 +24,8 @@ from ...schemas.indie_author import (
 )
 from ...services.recommendation_service import get_recommendation_service
 from ...services.trending_service import get_trending_service
+from ...models.user import User
+from .dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -273,7 +275,9 @@ async def get_trending_ebooks(
 
 
 @router.get("/cache/metrics")
-async def get_cache_metrics():
+async def get_cache_metrics(
+    current_user: User = Depends(require_staff),
+):
     """
     Get cache hit/miss metrics for recommendations and trending services.
 

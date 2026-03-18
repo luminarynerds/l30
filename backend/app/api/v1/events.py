@@ -660,6 +660,7 @@ async def cancel_registration(
     registration_id: int,
     patron_email: str = Query(..., description="Email for verification"),
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     # Lock the event row to prevent race conditions during waitlist promotion
     event_result = await db.execute(
@@ -786,6 +787,7 @@ async def submit_event_review(
     event_id: int,
     review: EventReviewCreate,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Submit a review for a past event.

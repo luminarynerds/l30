@@ -17,6 +17,7 @@ from ...models.rfid import RFIDReaderType, RFIDReaderStatus
 from ...models.user import User, UserRole
 from ...services.rfid_simulator import rfid_simulator
 from .auth import get_current_user
+from .dependencies import require_staff as require_staff_role
 
 router = APIRouter(prefix="/rfid/simulator", tags=["rfid-simulator"])
 
@@ -99,7 +100,7 @@ class CreateTestTagsRequest(BaseModel):
 async def create_simulated_reader(
     request: CreateReaderRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Create a simulated RFID reader for testing."""
     require_admin(current_user)
@@ -126,7 +127,7 @@ async def create_simulated_reader(
 async def simulate_tag_read(
     request: SimulateTagReadRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Simulate a single RFID tag being read."""
     require_admin(current_user)
@@ -146,7 +147,7 @@ async def simulate_tag_read(
 @router.get("/batch-scan", response_model=dict)
 async def get_batch_scan_info(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get information about batch scan simulation."""
     require_admin(current_user)
@@ -166,7 +167,7 @@ async def get_batch_scan_info(
 async def simulate_batch_read(
     request: SimulateBatchReadRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Simulate multiple RFID tags being read (stack of items)."""
     require_admin(current_user)
@@ -192,7 +193,7 @@ async def simulate_batch_read(
 async def simulate_security_alert(
     request: SimulateSecurityAlertRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Simulate a security gate alert."""
     require_admin(current_user)
@@ -212,7 +213,7 @@ async def simulate_security_alert(
 async def simulate_reader_status(
     request: SimulateReaderStatusRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Simulate a reader status change (online/offline/error)."""
     require_admin(current_user)
@@ -231,7 +232,7 @@ async def simulate_reader_status(
 @router.get("/auto-scan/start", response_model=dict)
 async def get_auto_scan_start_info(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get information about starting auto scan."""
     require_admin(current_user)
@@ -251,7 +252,7 @@ async def get_auto_scan_start_info(
 async def start_auto_scan(
     request: AutoScanRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Start continuous automatic scanning simulation."""
     require_admin(current_user)
@@ -274,7 +275,7 @@ async def start_auto_scan(
 @router.get("/auto-scan/stop/{session_id}", response_model=dict)
 async def get_stop_scan_info(
     session_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get information about stopping auto scan for a session."""
     require_admin(current_user)
@@ -290,7 +291,7 @@ async def get_stop_scan_info(
 @router.post("/auto-scan/stop/{session_id}")
 async def stop_auto_scan(
     session_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Stop automatic scanning for a session."""
     require_admin(current_user)
@@ -302,7 +303,7 @@ async def stop_auto_scan(
 
 @router.get("/auto-scan/stop-all", response_model=dict)
 async def get_stop_all_info(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get information about stopping all auto scans."""
     require_admin(current_user)
@@ -316,7 +317,7 @@ async def get_stop_all_info(
 
 @router.post("/auto-scan/stop-all")
 async def stop_all_auto_scans(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Stop all automatic scanning tasks."""
     require_admin(current_user)
@@ -328,7 +329,7 @@ async def stop_all_auto_scans(
 
 @router.get("/auto-scan/status")
 async def get_auto_scan_status(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get status of all auto-scan tasks."""
     require_admin(current_user)
@@ -341,7 +342,7 @@ async def get_auto_scan_status(
 async def create_test_tags(
     request: CreateTestTagsRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Create test RFID tags linked to existing items."""
     require_admin(current_user)

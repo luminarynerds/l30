@@ -1007,7 +1007,7 @@ async def bulk_delete_users(
 @router.get("/bulk-activate")
 async def get_bulk_activate_status(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin),
 ):
     """Get status of /bulk-activate operation."""
     return {"status": "pending", "processed": 0, "total": 0}
@@ -1017,7 +1017,7 @@ async def get_bulk_activate_status(
 @router.get("/bulk-deactivate")
 async def get_bulk_deactivate_status(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin),
 ):
     """Get status of /bulk-deactivate operation."""
     return {"status": "pending", "processed": 0, "total": 0}
@@ -1027,7 +1027,7 @@ async def get_bulk_deactivate_status(
 @router.get("/bulk-delete")
 async def get_bulk_delete_status(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin),
 ):
     """Get status of /bulk-delete operation."""
     return {"status": "pending", "processed": 0, "total": 0}
@@ -1037,7 +1037,7 @@ async def get_bulk_delete_status(
 @router.get("/bulk-lock")
 async def get_bulk_lock_status(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin),
 ):
     """Get status of /bulk-lock operation."""
     return {"status": "pending", "processed": 0, "total": 0}
@@ -1047,7 +1047,7 @@ async def get_bulk_lock_status(
 @router.get("/bulk-unlock")
 async def get_bulk_unlock_status(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_admin),
 ):
     """Get status of /bulk-unlock operation."""
     return {"status": "pending", "processed": 0, "total": 0}
