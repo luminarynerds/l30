@@ -2,7 +2,7 @@
 
 ## Overview
 
-This documentation covers the complete workflow for managing elementary school outreach partners in the LSC library system. The implementation includes:
+This documentation covers the complete workflow for managing elementary school outreach partners in the L30 library system. The implementation includes:
 
 1. Creating a new outreach partner (Schitt Creek Elementary)
 2. Adding multiple contacts with different roles

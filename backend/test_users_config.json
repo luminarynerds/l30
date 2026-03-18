@@ -1,7 +1,7 @@
 {
   "metadata": {
     "version": "1.0.0",
-    "description": "LSC Library System Test Users Configuration",
+    "description": "L30 Library System Test Users Configuration",
     "created": "2026-02-20",
     "environment": "development",
     "security_warning": "FOR DEVELOPMENT AND TESTING ONLY - NEVER USE IN PRODUCTION"

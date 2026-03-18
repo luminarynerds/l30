@@ -63,7 +63,7 @@ class SiteSearchResponse:
 
 
 class SiteSearchService:
-    """Aggregate search across LSC catalog, MetisLib ebooks, events, and announcements."""
+    """Aggregate search across L30 catalog, MetisLib ebooks, events, and announcements."""
 
     def __init__(self, db: AsyncSession):
         self.db = db

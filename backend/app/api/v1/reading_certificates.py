@@ -1,5 +1,5 @@
 """
-Reading Certificates API for LSC Library.
+Reading Certificates API for L30 Library.
 Generate, manage, and verify reading certificates and program completion records.
 """
 

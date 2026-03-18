@@ -1,5 +1,5 @@
 """
-Centralized monitoring counters for the LSC application.
+Centralized monitoring counters for the L30 application.
 
 Provides a lightweight, process-local metrics registry that can be
 scraped by a /metrics endpoint or exported to Prometheus.

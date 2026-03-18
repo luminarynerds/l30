@@ -1,5 +1,5 @@
 """
-PostgreSQL Query Analyzer for LSC Library System.
+PostgreSQL Query Analyzer for L30 Library System.
 
 Profiles slow queries affecting patron search, catalog browsing, and reporting.
 Provides EXPLAIN ANALYZE integration, query plan analysis, and actionable
@@ -135,7 +135,7 @@ class SlowQueryProfile:
 
 class QueryAnalyzer:
     """
-    Analyzes PostgreSQL queries for the LSC library system.
+    Analyzes PostgreSQL queries for the L30 library system.
 
     Provides:
     - Automatic query categorization by library domain
@@ -548,7 +548,7 @@ class QueryAnalyzer:
 
 
 # ---------------------------------------------------------------------------
-# Predefined slow query profiles for the LSC system
+# Predefined slow query profiles for the L30 system
 # These represent known slow patterns from the library's 39+ tables
 # ---------------------------------------------------------------------------
 

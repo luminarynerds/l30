@@ -731,7 +731,7 @@ textarea:focus-visible,
   border-color: #4A3545 !important;
 }
 
-/* --- Rounded overrides — softer than LSC but not pills --- */
+/* --- Rounded overrides — softer than L30 but not pills --- */
 .rounded-full:not(span):not([class*="w-1"]):not([class*="w-2"]):not([class*="h-1"]):not([class*="h-2"]) {
   border-radius: 12px !important;
 }

@@ -1,5 +1,5 @@
 """
-Comprehensive seed data for LSC reading programs with all features.
+Comprehensive seed data for L30 reading programs with all features.
 
 Creates:
 1. Reading Programs (6 programs across age groups)

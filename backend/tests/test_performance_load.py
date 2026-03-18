@@ -1,5 +1,5 @@
 """
-Performance Load Testing Suite for LSC
+Performance Load Testing Suite for L30
 
 Tests concurrent user simulation, API response times, database query performance,
 cache hit rates, and memory usage under load.

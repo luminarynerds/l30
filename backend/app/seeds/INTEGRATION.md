@@ -83,7 +83,7 @@ async def lifespan(app: FastAPI):
     # Shutdown
     logger.info("Application shutting down...")
 
-app = FastAPI(title="LSC Library", lifespan=lifespan)
+app = FastAPI(title="L30 Library", lifespan=lifespan)
 ```
 
 ### Using event handlers (older FastAPI)
@@ -393,7 +393,7 @@ DB_MAX_OVERFLOW = 30
 #!/bin/bash
 set -e  # Exit on error
 
-echo "LSC Library API - Startup Sequence"
+echo "L30 Library API - Startup Sequence"
 echo "===================================="
 
 echo "1. Checking database connection..."

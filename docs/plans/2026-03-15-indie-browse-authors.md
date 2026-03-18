@@ -818,7 +818,7 @@ export default function IndieAuthorBrowsePage(): React.ReactElement {
 
   useEffect(() => {
     document.title = 'Browse Local Authors | Indie Authors'
-    return () => { document.title = 'LSC Library' }
+    return () => { document.title = 'L30 Library' }
   }, [])
 
   const handleSearch = (e: React.FormEvent) => {

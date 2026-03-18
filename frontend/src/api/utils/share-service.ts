@@ -164,22 +164,22 @@ export function generateTelegramShareUrl(resource: ShareableResource): string {
 function generateShareText(resource: ShareableResource): string {
   switch (resource.type) {
     case 'book':
-      return `Check out "${resource.title}"${resource.author ? ` by ${resource.author}` : ''} on LSC Library${resource.description ? `: ${resource.description}` : ''}`
+      return `Check out "${resource.title}"${resource.author ? ` by ${resource.author}` : ''} on L30 Library${resource.description ? `: ${resource.description}` : ''}`
 
     case 'event':
-      return `Join "${resource.title}" at LSC Library${resource.date ? ` on ${resource.date}` : ''}${resource.description ? `: ${resource.description}` : ''}`
+      return `Join "${resource.title}" at L30 Library${resource.date ? ` on ${resource.date}` : ''}${resource.description ? `: ${resource.description}` : ''}`
 
     case 'reading_list':
-      return `Check out this reading list: "${resource.title}"${resource.description ? ` - ${resource.description}` : ''} on LSC Library`
+      return `Check out this reading list: "${resource.title}"${resource.description ? ` - ${resource.description}` : ''} on L30 Library`
 
     case 'author_profile':
-      return `Discover author "${resource.title}" on LSC Library${resource.description ? `: ${resource.description}` : ''}`
+      return `Discover author "${resource.title}" on L30 Library${resource.description ? `: ${resource.description}` : ''}`
 
     case 'staff_pick':
-      return `Staff pick: "${resource.title}"${resource.description ? ` - ${resource.description}` : ''} on LSC Library`
+      return `Staff pick: "${resource.title}"${resource.description ? ` - ${resource.description}` : ''} on L30 Library`
 
     default:
-      return `Check this out on LSC Library: ${resource.title}`
+      return `Check this out on L30 Library: ${resource.title}`
   }
 }
 

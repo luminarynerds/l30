@@ -112,7 +112,7 @@ interface CheckoutModalProps {
 ### Styling
 
 - Tailwind CSS
-- LSC design tokens
+- L30 design tokens
 - Dark mode support
 - Responsive layout
 - Motion-safe animations

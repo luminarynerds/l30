@@ -1,5 +1,5 @@
 """
-Error Codes Registry for LSC API v1
+Error Codes Registry for L30 API v1
 
 This module defines all standardized error codes used throughout the API.
 Each error code is machine-readable for client-side error handling and paired

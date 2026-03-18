@@ -173,7 +173,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
     if (book) {
       document.title = `${book.title} by ${book.author_pen_name} | Indie Books`
     }
-    return () => { document.title = 'LSC Library' }
+    return () => { document.title = 'L30 Library' }
   }, [book])
 
   if (isLoading) {

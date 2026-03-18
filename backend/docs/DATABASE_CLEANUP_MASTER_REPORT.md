@@ -1,4 +1,4 @@
-# LSC Database Cleanup - Master Report
+# L30 Database Cleanup - Master Report
 
 **Date**: February 11, 2026
 **Database**: littleschitt_library

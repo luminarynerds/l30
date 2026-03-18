@@ -1,5 +1,5 @@
 """
-Response Utility Functions for LSC API
+Response Utility Functions for L30 API
 
 Provides helper functions for building standardized API responses across
 all endpoints. These utilities ensure consistent response formatting and

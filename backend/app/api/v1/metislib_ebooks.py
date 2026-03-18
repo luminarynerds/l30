@@ -1,7 +1,7 @@
 """MetisLib Ebooks API - Proxy routes for shared ebook catalog.
 
 Exposes MetisLib's shared ebook collection (public domain + indie)
-to LSC patrons via /api/v1/ebooks/* endpoints.
+to L30 patrons via /api/v1/ebooks/* endpoints.
 
 Featured ebooks and collections are curated locally (L30 database)
 with metadata hydrated from MetisLib at display time.

@@ -1,4 +1,4 @@
-"""Site-wide search API - unified search across LSC catalog and MetisLib ebooks."""
+"""Site-wide search API - unified search across L30 catalog and MetisLib ebooks."""
 
 import logging
 from typing import Optional

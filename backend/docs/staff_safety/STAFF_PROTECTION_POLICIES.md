@@ -4,7 +4,7 @@
 
 ## Overview
 
-The LSC Staff Safety System provides comprehensive protection for library staff members. This document outlines the policies that govern panic alerts, incident reporting, and staff protection measures.
+The L30 Staff Safety System provides comprehensive protection for library staff members. This document outlines the policies that govern panic alerts, incident reporting, and staff protection measures.
 
 **Core Principle:** Staff must trust the system to use it. Therefore, all policies prioritize staff safety and explicitly prohibit retaliation.
 
@@ -74,7 +74,7 @@ The burden is on management to prove the action was for legitimate, independent 
 A "good-faith" report is one where the staff member reasonably believes at the time of reporting that the information is true and reports it with the sincere intention of addressing a legitimate safety or policy concern.
 
 ### "Crying Wolf" Prohibition
-**LSC explicitly prohibits any form of "crying wolf" punishment.**
+**L30 explicitly prohibits any form of "crying wolf" punishment.**
 
 Staff will NOT be disciplined, counseled, or face any negative consequences for filing reports that are later determined to be:
 - Unfounded after investigation
@@ -203,7 +203,7 @@ To identify systemic issues and patterns without identifying individual reporter
 - Shared with union for collaborative improvement
 
 ### Pattern-Based Improvements
-When patterns emerge, LSC commits to:
+When patterns emerge, L30 commits to:
 - Implement targeted improvements (additional staff, security, training)
 - Share findings with union
 - Take corrective action
@@ -480,7 +480,7 @@ Complete directory available:
 - No co-pays for EAP
 - No fee for legal consultation
 - No charge for union services
-- Cost covered by LSC
+- Cost covered by L30
 
 ---
 

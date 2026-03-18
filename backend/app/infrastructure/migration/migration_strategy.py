@@ -2,7 +2,7 @@
 Migration Strategy - phased plan for moving from legacy to DDD architecture.
 
 =============================================================================
-                    LSC DDD MIGRATION STRATEGY
+                    L30 DDD MIGRATION STRATEGY
 =============================================================================
 
 OVERVIEW

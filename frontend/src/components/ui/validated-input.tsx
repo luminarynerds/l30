@@ -1,7 +1,7 @@
 /**
  * ValidatedInput - Input component with inline validation feedback
  * Supports on-blur validation, success states, error messages, and helper text
- * Follows LSC brand voice guidelines for error messaging
+ * Follows L30 brand voice guidelines for error messaging
  */
 
 import React, { useState, useCallback } from 'react'

@@ -495,7 +495,7 @@ async def _track_sms(template: str, recipient: str, *, success: bool, **kwargs) 
 async def send_verification_sms(
     to_phone: str,
     verification_code: str,
-    library_name: str = "LSC Library"
+    library_name: str = "L30 Library"
 ) -> dict:
     """
     Send a phone verification SMS.

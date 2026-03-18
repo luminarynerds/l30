@@ -1,1 +1,1 @@
-"""LSC Library System Backend"""
+"""L30 Library System Backend"""

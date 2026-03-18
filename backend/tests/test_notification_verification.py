@@ -1,5 +1,5 @@
 """
-Comprehensive LSC Notification System Verification Tests
+Comprehensive L30 Notification System Verification Tests
 
 Tests for:
 1. Email notifications (overdue, hold ready, checkout receipt)

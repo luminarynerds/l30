@@ -1,5 +1,5 @@
 """
-Publisher and Imprint Models for LSC
+Publisher and Imprint Models for L30
 from app.models.mixins import TimestampMixin
 
 Comprehensive publisher management supporting:

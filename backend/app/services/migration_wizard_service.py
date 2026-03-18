@@ -470,7 +470,7 @@ class MigrationWizardService:
 
     @staticmethod
     def _sirsi_field_mapping(columns: list[str]) -> dict[str, str]:
-        """Suggest LSC field mapping for Sirsi columns."""
+        """Suggest L30 field mapping for Sirsi columns."""
         mapping = {}
         sirsi_to_lsc = {
             "PATRON_ID": "barcode",
@@ -495,7 +495,7 @@ class MigrationWizardService:
 
     @staticmethod
     def _koha_field_mapping(columns: list[str]) -> dict[str, str]:
-        """Suggest LSC field mapping for Koha columns."""
+        """Suggest L30 field mapping for Koha columns."""
         mapping = {}
         koha_to_lsc = {
             "borrowernumber": "barcode",

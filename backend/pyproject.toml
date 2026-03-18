@@ -1,5 +1,5 @@
 [project]
-name = "lsc-library"
+name = "l30-library"
 version = "0.1.0"
 description = "Little Schitt Creek Library System"
 requires-python = ">=3.11"

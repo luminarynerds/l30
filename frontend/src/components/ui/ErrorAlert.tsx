@@ -2,7 +2,7 @@
  * ErrorAlert Component
  *
  * Displays inline error messages with brand-friendly messaging and recovery actions.
- * Follows LSC brand voice: warm, helpful, supportive, not blaming.
+ * Follows L30 brand voice: warm, helpful, supportive, not blaming.
  *
  * Features:
  * - Multiple error severity levels (error, warning, info)

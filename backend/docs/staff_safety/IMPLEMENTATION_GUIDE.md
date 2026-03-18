@@ -19,7 +19,7 @@ This creates all necessary tables:
 
 ### 2. Load Initial Data
 ```bash
-python /home/user/lsc/backend/scripts/seed_staff_safety.py
+python /opt/l30/backend/scripts/seed_staff_safety.py
 ```
 
 This loads:

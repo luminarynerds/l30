@@ -1,6 +1,6 @@
 # Focus State Design Guidelines
 
-Design system guidelines for implementing consistent, accessible focus states across the LSC Library application.
+Design system guidelines for implementing consistent, accessible focus states across the L30 Library application.
 
 ## Overview
 

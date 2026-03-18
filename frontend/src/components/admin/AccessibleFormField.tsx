@@ -24,7 +24,7 @@ interface AccessibleFormFieldProps {
  * - Required field indicator
  * - Help text with aria-describedby
  * - Error message display with aria-live
- * - Consistent styling following LSC design system
+ * - Consistent styling following L30 design system
  */
 export default function AccessibleFormField({
   id,

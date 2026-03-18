@@ -62,7 +62,7 @@ Post-Event
 2. Click "My Apps" → "Create App"
 3. Choose "Business" type
 4. Fill in app details:
-   - App Name: "LSC Event Marketing"
+   - App Name: "L30 Event Marketing"
    - Purpose: "Marketing and Sales"
 
 ### Step 2: Set Up Facebook Login
@@ -80,7 +80,7 @@ Post-Event
 3. Generate **Page Access Token**
 4. Click to get a long-lived token (valid for 60 days)
 
-### Step 4: Configure in LSC
+### Step 4: Configure in L30
 
 Send `PUT /api/v1/social-media-config/facebook`:
 
@@ -125,7 +125,7 @@ Response should show `is_active: true` and `page_id` configured.
 3. Generate **Access Token**
 4. Get **Instagram Business Account ID**
 
-### Step 3: Configure in LSC
+### Step 3: Configure in L30
 
 Send `PUT /api/v1/social-media-config/instagram`:
 
@@ -175,7 +175,7 @@ Once approved, Nextdoor provides:
 - API Secret
 - Agency ID (if applicable)
 
-### Step 3: Configure in LSC
+### Step 3: Configure in L30
 
 Send `PUT /api/v1/social-media-config/nextdoor`:
 
@@ -638,6 +638,6 @@ GET    /api/v1/event-marketing/campaigns/{id}/feedback/summary
 For issues or questions:
 1. Check this guide
 2. Review API endpoint responses for error messages
-3. Check application logs in `/var/log/lsc/`
+3. Check application logs in `/var/log/l30/`
 4. Contact system administrator
 

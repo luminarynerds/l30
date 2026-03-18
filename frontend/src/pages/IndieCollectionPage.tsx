@@ -163,7 +163,7 @@ export default function IndieCollectionPage(): React.ReactElement {
     if (data) {
       document.title = `${data.title} | Curated Collection`
     }
-    return () => { document.title = 'LSC Library' }
+    return () => { document.title = 'L30 Library' }
   }, [data])
 
   return (

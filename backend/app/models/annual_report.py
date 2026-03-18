@@ -1,5 +1,5 @@
 """
-State Annual Report Models for LSC Library.
+State Annual Report Models for L30 Library.
 from app.models.mixins import TimestampMixin
 
 Comprehensive models for generating state-required annual reports including:

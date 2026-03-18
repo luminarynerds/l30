@@ -2,7 +2,7 @@
 Unified Compliance Audit Platform Models
 from app.models.mixins import TimestampMixin
 
-Consolidates LSC's scattered compliance features into a unified audit platform:
+Consolidates L30's scattered compliance features into a unified audit platform:
 - ComplianceRequirement: Maps regulation → implementation → verification
 - ImmutableAuditEntry: Tamper-evident, hash-chained audit log
 - ComplianceViolation: Flagged policy violations with severity/remediation

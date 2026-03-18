@@ -1,7 +1,7 @@
 # API Error Handling Guide
 
 **What this guide covers:**
-How errors are formatted and returned by the LSC API.
+How errors are formatted and returned by the L30 API.
 
 ---
 

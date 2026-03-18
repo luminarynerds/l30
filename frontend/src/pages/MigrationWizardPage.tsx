@@ -230,7 +230,7 @@ export default function MigrationWizardPage() {
                     type="text"
                     value={fieldMapping[col] || ''}
                     onChange={(e) => handleFieldMappingChange(col, e.target.value)}
-                    placeholder="LSC field name"
+                    placeholder="L30 field name"
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                   />
                 </div>

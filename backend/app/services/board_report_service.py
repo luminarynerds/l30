@@ -1,4 +1,4 @@
-"""Board Report Generation Service for LSC Library.
+"""Board Report Generation Service for L30 Library.
 
 Provides automated generation of comprehensive board reports including:
 - Circulation statistics and trends

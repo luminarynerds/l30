@@ -1,5 +1,5 @@
 """
-Domain-specific Redis caching strategies for LSC Library System.
+Domain-specific Redis caching strategies for L30 Library System.
 
 Provides tiered TTL caching, write-through invalidation, cascade
 invalidation, and cache warming for core library workflows.
@@ -58,7 +58,7 @@ class CacheTTL(int, Enum):
 # ---------------------------------------------------------------------------
 
 class CacheKeyBuilder:
-    """Generates consistent, hierarchical cache keys for the LSC system."""
+    """Generates consistent, hierarchical cache keys for the L30 system."""
 
     PREFIX = branding.CACHE_NAMESPACE
 

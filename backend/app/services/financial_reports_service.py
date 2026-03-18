@@ -1,4 +1,4 @@
-"""Financial Reports Service for LSC Library.
+"""Financial Reports Service for L30 Library.
 
 Provides comprehensive financial analytics and reporting including:
 - Revenue summary breakdown

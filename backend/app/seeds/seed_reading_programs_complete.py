@@ -1,5 +1,5 @@
 """
-Comprehensive seed data for reading programs in LSC.
+Comprehensive seed data for reading programs in L30.
 
 Creates:
 1. All required reading programs (summer, winter, upcoming, completed, by age group)

@@ -12,7 +12,7 @@ Usage:
 
 Environment variables (see core/config.py for full list):
     OTEL_ENABLED=true               Enable tracing
-    OTEL_SERVICE_NAME=lsc-library   Service name in traces
+    OTEL_SERVICE_NAME=l30-library   Service name in traces
     OTEL_EXPORTER_OTLP_ENDPOINT     Collector endpoint (default: localhost:4317)
     OTEL_TRACES_SAMPLE_RATE          Sampling rate 0.0-1.0 (default: 1.0)
     OTEL_LOG_SPANS=true              Also log spans to console (dev mode)
