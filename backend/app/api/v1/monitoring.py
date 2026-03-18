@@ -274,7 +274,7 @@ async def _verify_admin_access(
     current_user: User = Depends(get_current_user),
 ) -> User:
     """Verify that the current user has admin access."""
-    if current_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN):
+    if current_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR):
         logger.warning(
             "Unauthorized admin access attempt",
             extra={

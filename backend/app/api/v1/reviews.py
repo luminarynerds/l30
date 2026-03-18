@@ -113,7 +113,7 @@ async def publish_review(
     current_user: User = Depends(get_current_user),
 ):
     """Publish a staff review (staff only)."""
-    if current_user.role not in (UserRole.STAFF, UserRole.ADMIN):
+    if current_user.role not in (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR):
         raise HTTPException(status_code=403, detail="Staff only")
     try:
         return await ReviewService.publish_review(db, review_id, current_user.id)
@@ -128,7 +128,7 @@ async def unpublish_review(
     current_user: User = Depends(get_current_user),
 ):
     """Unpublish a staff review (staff only)."""
-    if current_user.role not in (UserRole.STAFF, UserRole.ADMIN):
+    if current_user.role not in (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR):
         raise HTTPException(status_code=403, detail="Staff only")
     try:
         return await ReviewService.unpublish_review(db, review_id, current_user.id)
