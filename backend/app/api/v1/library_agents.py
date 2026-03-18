@@ -16,6 +16,7 @@ from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .auth import get_current_user, get_current_user_optional
 from .dependencies import require_staff
+from ...models.usage_statistics import QuestionType, ReferenceQuestion
 from ...models.ai_agents import (
     LibraryAgent,
     AgentConversation,
@@ -23,7 +24,6 @@ from ...models.ai_agents import (
     AgentAnalytics,
 )
 from ...models.ai_config import AIConfiguration
-from ...models.usage_statistics import ReferenceQuestion
 from ...models.user import User
 from ...services.ollama_service import get_ollama_service
 
@@ -325,17 +325,13 @@ async def get_active_chat_sessions(
     )
 
     result = await db.execute(
-        select(AgentConversation)
+        select(AgentConversation, subquery.c.msg_count)
         .join(subquery, AgentConversation.id == subquery.c.latest_id)
         .options(selectinload(AgentConversation.agent))
     )
-    conversations = result.scalars().all()
-
-    # Build count map from subquery
-    count_result = await db.execute(
-        select(subquery.c.session_id, subquery.c.msg_count)
-    )
-    count_map = {row.session_id: row.msg_count for row in count_result}
+    rows = result.all()
+    conversations = [row[0] for row in rows]
+    count_map = {row[0].session_id: row[1] for row in rows}
 
     # Check which sessions have staff replies
     staff_reply_result = await db.execute(
@@ -425,13 +421,14 @@ async def staff_reply_to_session(
     Staff member replies to a patron chat session.
     Automatically logs a reference question for IMLS/PLA statistics.
     """
-    # Find the session and agent
+    # Find the session and agent (lock to prevent concurrent duplicate replies)
     result = await db.execute(
         select(AgentConversation)
         .where(AgentConversation.session_id == session_id)
         .options(selectinload(AgentConversation.agent))
         .order_by(AgentConversation.created_at.desc())
         .limit(1)
+        .with_for_update()
     )
     latest = result.scalar_one_or_none()
 
@@ -445,7 +442,7 @@ async def staff_reply_to_session(
         agent_id=agent.id,
         user_id=latest.user_id,
         session_id=session_id,
-        user_message=f"[Staff reply from {current_user.first_name or current_user.email}]",
+        user_message="[Staff reply]",
         agent_response=reply.message,
         conversation_context={
             "staff_reply": True,
@@ -465,7 +462,7 @@ async def staff_reply_to_session(
         "readers_advisory": "readers_advisory",
         "technical": "technical",
     }
-    q_type = question_type_map.get(reply.question_type, "ready_reference")
+    q_type = QuestionType(question_type_map.get(reply.question_type, "ready_reference"))
 
     ref_question = ReferenceQuestion(
         asked_at=datetime.now(timezone.utc),
