@@ -39,7 +39,7 @@ from ..models.rfid import (
     SecurityAlert, SecurityAlertType,
 )
 from ..models.user import User, UserRole
-from .checkout_service import create_checkout, return_checkout
+from .checkout_service import create_checkout, return_checkout, send_pending_hold_notification
 from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
@@ -691,11 +691,12 @@ async def _process_single_checkout(
 
     try:
         # Create checkout
-        checkout = await create_checkout(
+        checkout_result = await create_checkout(
             user=patron,
             item_id=catalog_item.id,
             db=db,
         )
+        checkout = checkout_result.checkout
 
         # Link checkout to item copy
         checkout.item_copy_id = copy.id
@@ -869,7 +870,8 @@ async def _process_single_checkin(
 
     try:
         # Process return
-        item = await return_checkout(checkout, db, operator)
+        ret_result = await return_checkout(checkout, db, operator)
+        item = ret_result.item
 
         # Check for fines
         if was_overdue:
@@ -906,6 +908,11 @@ async def _process_single_checkin(
         scan.processed = True
         scan.process_result = "checkin_success"
         scan.processed_at = utc_now()
+
+        # Send hold-ready notification after all DB work is prepared
+        # (caller is responsible for commit, but RFID operations commit
+        # via get_db auto-commit so notification goes out post-flush)
+        await send_pending_hold_notification(ret_result.pending_notification)
 
         return {
             "tag_id": tag_id,

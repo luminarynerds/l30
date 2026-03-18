@@ -16,7 +16,7 @@ from ....models.user import User
 from ....schemas.circulation import CheckoutCreate, CheckoutResponse
 from ....schemas.common import PaginatedResponse, PaginationInfo
 from ....schemas.fine import FineResponse, FineSummary
-from ....services.checkout_service import create_checkout, return_checkout, renew_checkout
+from ....services.checkout_service import create_checkout, return_checkout, renew_checkout, send_pending_hold_notification
 from ....services.fine_service import check_and_create_overdue_fine, get_user_fines_summary
 from ..auth import get_current_user
 from ..lifecycle import create_lifecycle_event
@@ -40,13 +40,19 @@ async def checkout_item(
         )
 
     # Delegate to service layer
-    checkout = await create_checkout(current_user, checkout_in.item_id, db)
+    checkout_result = await create_checkout(current_user, checkout_in.item_id, db)
+    checkout = checkout_result.checkout
 
     # Get item for response
     result = await db.execute(select(CatalogItem).where(CatalogItem.id == checkout.item_id))
     item = result.scalar_one_or_none()
 
     await db.commit()
+
+    # Release the distributed lock AFTER commit so no concurrent checkout
+    # can sneak in before the data is durable.
+    await checkout_result.release_lock()
+
     await db.refresh(checkout)
 
     # Invalidate catalog cache since item status changed
@@ -91,14 +97,19 @@ async def checkin_item(
         raise HTTPException(status_code=400, detail="This checkout is not active")
 
     # Delegate to service layer
-    item = await return_checkout(checkout, db, current_user, create_lifecycle_event)
+    result = await return_checkout(checkout, db, current_user, create_lifecycle_event)
 
     await db.commit()
     await db.refresh(checkout)
 
+    # Send hold-ready notification AFTER commit so we never notify for
+    # a hold promotion that gets rolled back.
+    await send_pending_hold_notification(result.pending_notification)
+
     # Invalidate catalog cache
     await invalidate_catalog_cache()
 
+    item = result.item
     return CheckoutResponse(
         id=checkout.id,
         user_id=checkout.user_id,
@@ -135,14 +146,19 @@ async def return_item(
         raise HTTPException(status_code=400, detail="This checkout is not active")
 
     # Delegate to service layer
-    item = await return_checkout(checkout, db, current_user, create_lifecycle_event)
+    ret = await return_checkout(checkout, db, current_user, create_lifecycle_event)
 
     await db.commit()
     await db.refresh(checkout)
 
+    # Send hold-ready notification AFTER commit so we never notify for
+    # a hold promotion that gets rolled back.
+    await send_pending_hold_notification(ret.pending_notification)
+
     # Invalidate catalog cache since item status changed
     await invalidate_catalog_cache()
 
+    item = ret.item
     return CheckoutResponse(
         id=checkout.id,
         user_id=checkout.user_id,
