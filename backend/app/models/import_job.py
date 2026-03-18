@@ -26,6 +26,8 @@ class ImportJobType(str, enum.Enum):
     HOLDINGS = "holdings"
     MARC_RECORDS = "marc_records"
     CIRCULATION_HISTORY = "circulation_history"
+    FINES = "fines"
+    HOLDS = "holds"
 
 
 class ImportJobStatus(str, enum.Enum):

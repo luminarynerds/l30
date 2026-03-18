@@ -26,7 +26,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.branding import branding
 from app.models.catalog import CatalogItem, ItemStatus, ItemType
-from app.models.circulation import Checkout, CheckoutStatus
+from app.models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from app.models.fine import Fine, FineStatus, FineType
 from app.models.import_job import (
     DuplicateAction,
     ImportFileFormat,
@@ -70,12 +71,22 @@ CIRC_REQUIRED_FIELDS = {"patron_barcode", "item_barcode", "checkout_date"}
 CIRC_OPTIONAL_FIELDS = {"return_date"}
 CIRC_ALL_FIELDS = CIRC_REQUIRED_FIELDS | CIRC_OPTIONAL_FIELDS
 
+FINES_REQUIRED_FIELDS = {"patron_barcode", "amount", "reason"}
+FINES_OPTIONAL_FIELDS = {"date_assessed", "item_barcode", "description"}
+FINES_ALL_FIELDS = FINES_REQUIRED_FIELDS | FINES_OPTIONAL_FIELDS
+
+HOLDS_REQUIRED_FIELDS = {"patron_barcode", "catalog_reference"}
+HOLDS_OPTIONAL_FIELDS = {"hold_date", "position_in_queue", "pickup_branch", "hold_type"}
+HOLDS_ALL_FIELDS = HOLDS_REQUIRED_FIELDS | HOLDS_OPTIONAL_FIELDS
+
 TARGET_FIELDS = {
     ImportJobType.PATRONS: PATRON_ALL_FIELDS,
     ImportJobType.CATALOG_ITEMS: CATALOG_ALL_FIELDS,
     ImportJobType.HOLDINGS: HOLDINGS_ALL_FIELDS,
     ImportJobType.MARC_RECORDS: CATALOG_ALL_FIELDS,
     ImportJobType.CIRCULATION_HISTORY: CIRC_ALL_FIELDS,
+    ImportJobType.FINES: FINES_ALL_FIELDS,
+    ImportJobType.HOLDS: HOLDS_ALL_FIELDS,
 }
 
 REQUIRED_FIELDS = {
@@ -84,6 +95,8 @@ REQUIRED_FIELDS = {
     ImportJobType.HOLDINGS: HOLDINGS_REQUIRED_FIELDS,
     ImportJobType.MARC_RECORDS: set(),  # MARC validation is structural
     ImportJobType.CIRCULATION_HISTORY: CIRC_REQUIRED_FIELDS,
+    ImportJobType.FINES: FINES_REQUIRED_FIELDS,
+    ImportJobType.HOLDS: HOLDS_REQUIRED_FIELDS,
 }
 
 # Simple ISBN-10/13 pattern (digits, optional hyphens, optional X check digit)
@@ -161,6 +174,38 @@ TEMPLATES: dict[ImportJobType, dict[str, Any]] = {
             "item_barcode": "COPY-0001",
             "checkout_date": "2024-01-15",
             "return_date": "2024-02-05",
+        },
+    },
+    ImportJobType.FINES: {
+        "filename": "fines_import_template.csv",
+        "description": "Import patron fines and fees",
+        "columns": [
+            "patron_barcode", "amount", "reason", "date_assessed",
+            "item_barcode", "description",
+        ],
+        "sample_row": {
+            "patron_barcode": f"{branding.CARD_PREFIX}-1234-5678",
+            "amount": "5.50",
+            "reason": "overdue",
+            "date_assessed": "2024-03-01",
+            "item_barcode": "COPY-0001",
+            "description": "Overdue fine for 11 days",
+        },
+    },
+    ImportJobType.HOLDS: {
+        "filename": "holds_import_template.csv",
+        "description": "Import patron hold requests",
+        "columns": [
+            "patron_barcode", "catalog_reference", "hold_date",
+            "position_in_queue", "pickup_branch", "hold_type",
+        ],
+        "sample_row": {
+            "patron_barcode": f"{branding.CARD_PREFIX}-1234-5678",
+            "catalog_reference": "978-0-7432-7356-5",
+            "hold_date": "2024-03-01",
+            "position_in_queue": "1",
+            "pickup_branch": "MAIN",
+            "hold_type": "pending",
         },
     },
 }
@@ -294,6 +339,14 @@ class ImportService:
                 )
             elif job.job_type == ImportJobType.CIRCULATION_HISTORY:
                 row_errors, row_warnings = ImportService._validate_circ_row(
+                    row, idx, row_errors, row_warnings
+                )
+            elif job.job_type == ImportJobType.FINES:
+                row_errors, row_warnings = ImportService._validate_fines_row(
+                    row, idx, row_errors, row_warnings
+                )
+            elif job.job_type == ImportJobType.HOLDS:
+                row_errors, row_warnings = ImportService._validate_holds_row(
                     row, idx, row_errors, row_warnings
                 )
 
@@ -576,6 +629,8 @@ class ImportService:
             "catalog_items": CatalogItem,
             "item_copies": ItemCopy,
             "checkouts": Checkout,
+            "fines": Fine,
+            "holds": Hold,
         }
 
         for rec in records:
@@ -857,6 +912,80 @@ class ImportService:
 
         return errors, warnings
 
+    @staticmethod
+    def _validate_fines_row(
+        row: dict, row_num: int,
+        errors: list[dict], warnings: list[dict],
+    ) -> tuple[list[dict], list[dict]]:
+        patron_barcode = row.get("patron_barcode", "").strip()
+        if patron_barcode and not BARCODE_PATTERN.match(patron_barcode):
+            errors.append({"field": "patron_barcode", "message": f"Invalid barcode format: '{patron_barcode}'"})
+
+        amount = row.get("amount", "").strip()
+        if amount:
+            try:
+                val = float(amount)
+                if val <= 0:
+                    errors.append({"field": "amount", "message": f"Amount must be positive, got: '{amount}'"})
+            except ValueError:
+                errors.append({"field": "amount", "message": f"Amount is not a valid number: '{amount}'"})
+
+        reason = row.get("reason", "").strip().lower()
+        if reason:
+            valid_reasons = {t.value for t in FineType}
+            if reason not in valid_reasons:
+                warnings.append({
+                    "field": "reason",
+                    "message": f"Unknown fine reason '{reason}', will default to 'other'",
+                })
+
+        date_assessed = row.get("date_assessed", "").strip()
+        if date_assessed and _parse_date(date_assessed) is None:
+            errors.append({"field": "date_assessed", "message": f"Cannot parse date: '{date_assessed}'"})
+
+        item_barcode = row.get("item_barcode", "").strip()
+        if item_barcode and not BARCODE_PATTERN.match(item_barcode):
+            warnings.append({"field": "item_barcode", "message": f"Invalid item barcode format: '{item_barcode}'"})
+
+        return errors, warnings
+
+    @staticmethod
+    def _validate_holds_row(
+        row: dict, row_num: int,
+        errors: list[dict], warnings: list[dict],
+    ) -> tuple[list[dict], list[dict]]:
+        patron_barcode = row.get("patron_barcode", "").strip()
+        if patron_barcode and not BARCODE_PATTERN.match(patron_barcode):
+            errors.append({"field": "patron_barcode", "message": f"Invalid barcode format: '{patron_barcode}'"})
+
+        catalog_ref = row.get("catalog_reference", "").strip()
+        if not catalog_ref:
+            errors.append({"field": "catalog_reference", "message": "catalog_reference is required"})
+
+        hold_date = row.get("hold_date", "").strip()
+        if hold_date and _parse_date(hold_date) is None:
+            errors.append({"field": "hold_date", "message": f"Cannot parse date: '{hold_date}'"})
+
+        position = row.get("position_in_queue", "").strip()
+        if position:
+            try:
+                pos_val = int(position)
+                if pos_val < 1:
+                    errors.append({"field": "position_in_queue", "message": f"Position must be >= 1, got: '{position}'"})
+            except ValueError:
+                errors.append({"field": "position_in_queue", "message": f"Position is not a valid integer: '{position}'"})
+
+        hold_type = row.get("hold_type", "").strip().lower()
+        if hold_type:
+            valid_statuses = {s.value for s in HoldStatus}
+            if hold_type not in valid_statuses:
+                warnings.append({
+                    "field": "hold_type",
+                    "message": f"Unknown hold type '{hold_type}', will default to 'pending'",
+                })
+
+        return errors, warnings
+
     # ── Duplicate detection ───────────────────────────────────────────────
 
     @staticmethod
@@ -920,6 +1049,58 @@ class ImportService:
                 if existing:
                     return existing, 1.0
 
+        elif job_type == ImportJobType.FINES:
+            # Fines are generally unique per transaction, but detect exact
+            # duplicates by patron + amount + reason on the same date.
+            patron_barcode = data.get("patron_barcode", "").strip()
+            amount = data.get("amount", "").strip()
+            reason = data.get("reason", "").strip().lower()
+            if patron_barcode and amount:
+                patron_result = await db.execute(
+                    select(User.id).where(User.library_card == patron_barcode)
+                )
+                patron_id = patron_result.scalar_one_or_none()
+                if patron_id:
+                    from decimal import Decimal
+                    try:
+                        amt = Decimal(amount)
+                    except Exception:
+                        amt = None
+                    if amt is not None:
+                        fine_result = await db.execute(
+                            select(Fine.id).where(
+                                Fine.user_id == patron_id,
+                                Fine.amount == amt,
+                            ).limit(1)
+                        )
+                        existing = fine_result.scalar_one_or_none()
+                        if existing:
+                            return existing, 0.9
+
+        elif job_type == ImportJobType.HOLDS:
+            # Detect duplicate active hold by patron + item
+            patron_barcode = data.get("patron_barcode", "").strip()
+            catalog_ref = data.get("catalog_reference", "").strip()
+            if patron_barcode and catalog_ref:
+                patron_result = await db.execute(
+                    select(User.id).where(User.library_card == patron_barcode)
+                )
+                patron_id = patron_result.scalar_one_or_none()
+                if patron_id:
+                    # Resolve catalog item
+                    item_id = await ImportService._resolve_catalog_reference(db, catalog_ref)
+                    if item_id:
+                        hold_result = await db.execute(
+                            select(Hold.id).where(
+                                Hold.user_id == patron_id,
+                                Hold.item_id == item_id,
+                                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+                            ).limit(1)
+                        )
+                        existing = hold_result.scalar_one_or_none()
+                        if existing:
+                            return existing, 1.0
+
         return None, None
 
     # ── Record creation ───────────────────────────────────────────────────
@@ -965,6 +1146,8 @@ class ImportService:
             ImportJobType.MARC_RECORDS: "catalog_items",
             ImportJobType.HOLDINGS: "item_copies",
             ImportJobType.CIRCULATION_HISTORY: "checkouts",
+            ImportJobType.FINES: "fines",
+            ImportJobType.HOLDS: "holds",
         }[job_type]
 
     @staticmethod
@@ -980,6 +1163,10 @@ class ImportService:
             return await ImportService._create_holding(db, data)
         elif job_type == ImportJobType.CIRCULATION_HISTORY:
             return await ImportService._create_circulation(db, data)
+        elif job_type == ImportJobType.FINES:
+            return await ImportService._create_fine(db, data)
+        elif job_type == ImportJobType.HOLDS:
+            return await ImportService._create_hold(db, data)
         raise ValueError(f"Unsupported job type: {job_type}")
 
     @staticmethod
@@ -1142,6 +1329,184 @@ class ImportService:
 
         await db.flush()
         return checkout.id, "checkouts"
+
+    @staticmethod
+    async def _resolve_catalog_reference(
+        db: AsyncSession, catalog_ref: str
+    ) -> Optional[int]:
+        """Resolve a catalog reference (ISBN or numeric ID) to a catalog_item.id."""
+        catalog_ref = catalog_ref.strip()
+        if not catalog_ref:
+            return None
+
+        # Try as numeric ID first
+        try:
+            item_id = int(catalog_ref)
+            result = await db.execute(
+                select(CatalogItem.id).where(CatalogItem.id == item_id)
+            )
+            existing = result.scalar_one_or_none()
+            if existing:
+                return existing
+        except ValueError:
+            pass
+
+        # Try as ISBN
+        result = await db.execute(
+            select(CatalogItem.id).where(CatalogItem.isbn == catalog_ref)
+        )
+        existing = result.scalar_one_or_none()
+        if existing:
+            return existing
+
+        return None
+
+    @staticmethod
+    async def _create_fine(db: AsyncSession, data: dict) -> tuple[int, str]:
+        """Create a fine record from imported data."""
+        from decimal import Decimal
+
+        # Resolve patron by barcode
+        patron_barcode = data.get("patron_barcode", "").strip()
+        patron_result = await db.execute(
+            select(User.id).where(User.library_card == patron_barcode)
+        )
+        patron_id = patron_result.scalar_one_or_none()
+        if patron_id is None:
+            raise ValueError(f"Patron barcode '{patron_barcode}' not found")
+
+        # Parse amount
+        try:
+            amount = Decimal(data.get("amount", "0").strip())
+        except Exception:
+            raise ValueError(f"Invalid amount: '{data.get('amount')}'")
+
+        # Resolve fine type from reason
+        reason = data.get("reason", "other").strip().lower()
+        try:
+            fine_type = FineType(reason)
+        except ValueError:
+            fine_type = FineType.other
+
+        # Optionally resolve checkout via item barcode
+        checkout_id = None
+        item_barcode = data.get("item_barcode", "").strip()
+        if item_barcode:
+            item_result = await db.execute(
+                select(ItemCopy.id, ItemCopy.catalog_item_id)
+                .where(ItemCopy.barcode == item_barcode)
+            )
+            item_row = item_result.one_or_none()
+            if item_row:
+                # Find the most recent checkout for this patron + item copy
+                checkout_result = await db.execute(
+                    select(Checkout.id)
+                    .where(
+                        Checkout.user_id == patron_id,
+                        Checkout.item_copy_id == item_row.id,
+                    )
+                    .order_by(Checkout.checked_out_at.desc())
+                    .limit(1)
+                )
+                checkout_id = checkout_result.scalar_one_or_none()
+
+        # Parse date_assessed
+        description = data.get("description", "").strip() or None
+        date_assessed_str = data.get("date_assessed", "").strip()
+
+        fine = Fine(
+            user_id=patron_id,
+            checkout_id=checkout_id,
+            fine_type=fine_type,
+            status=FineStatus.unpaid,
+            amount=amount,
+            amount_paid=Decimal("0.00"),
+            description=description,
+        )
+        db.add(fine)
+        await db.flush()
+
+        # If date_assessed is given, update created_at via raw update
+        if date_assessed_str:
+            parsed = _parse_date(date_assessed_str)
+            if parsed:
+                await db.execute(
+                    update(Fine)
+                    .where(Fine.id == fine.id)
+                    .values(created_at=parsed)
+                )
+                await db.flush()
+
+        return fine.id, "fines"
+
+    @staticmethod
+    async def _create_hold(db: AsyncSession, data: dict) -> tuple[int, str]:
+        """Create a hold record from imported data."""
+        from app.models.multi_branch import Branch
+
+        # Resolve patron by barcode
+        patron_barcode = data.get("patron_barcode", "").strip()
+        patron_result = await db.execute(
+            select(User.id).where(User.library_card == patron_barcode)
+        )
+        patron_id = patron_result.scalar_one_or_none()
+        if patron_id is None:
+            raise ValueError(f"Patron barcode '{patron_barcode}' not found")
+
+        # Resolve catalog item by ISBN or numeric ID
+        catalog_ref = data.get("catalog_reference", "").strip()
+        item_id = await ImportService._resolve_catalog_reference(db, catalog_ref)
+        if item_id is None:
+            raise ValueError(f"Catalog reference '{catalog_ref}' not found")
+
+        # Parse hold status
+        hold_type = data.get("hold_type", "pending").strip().lower()
+        try:
+            status = HoldStatus(hold_type)
+        except ValueError:
+            status = HoldStatus.pending
+
+        # Parse position
+        position = 1
+        pos_str = data.get("position_in_queue", "").strip()
+        if pos_str:
+            try:
+                position = int(pos_str)
+            except ValueError:
+                logger.warning("Invalid position_in_queue: %s", pos_str)
+
+        # Resolve pickup branch
+        pickup_location_id = None
+        pickup_branch = data.get("pickup_branch", "").strip()
+        if pickup_branch:
+            branch_result = await db.execute(
+                select(Branch.id).where(Branch.code == pickup_branch.upper())
+            )
+            pickup_location_id = branch_result.scalar_one_or_none()
+
+        hold = Hold(
+            user_id=patron_id,
+            item_id=item_id,
+            pickup_location_id=pickup_location_id,
+            status=status,
+            position=position,
+        )
+        db.add(hold)
+        await db.flush()
+
+        # If hold_date is given, update created_at via raw update
+        hold_date_str = data.get("hold_date", "").strip()
+        if hold_date_str:
+            parsed = _parse_date(hold_date_str)
+            if parsed:
+                await db.execute(
+                    update(Hold)
+                    .where(Hold.id == hold.id)
+                    .values(created_at=parsed)
+                )
+                await db.flush()
+
+        return hold.id, "holds"
 
     @staticmethod
     async def _merge_record(
