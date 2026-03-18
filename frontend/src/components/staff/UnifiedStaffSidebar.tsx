@@ -286,8 +286,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
           : 'w-64 flex-shrink-0 hidden lg:block',
       )}
     >
-      {/* Orange header */}
-      <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
+      {/* Sidebar header */}
+      <div className="p-4 bg-earth-900 dark:bg-earth-950 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-white dark:bg-earth-800/20 rounded-xl flex items-center justify-center">
