@@ -509,8 +509,9 @@ app.include_router(sms.router, prefix="/api/v1", dependencies=[Depends(require_n
 app.include_router(staff_safety.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
 app.include_router(staff_medical_alerts.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
 
-# Demo sandbox
-app.include_router(demo.router, prefix="/api/v1")
+# Demo sandbox — only available in debug mode
+if get_settings().debug:
+    app.include_router(demo.router, prefix="/api/v1")
 
 # --- Batch 4: Top-level routers with feature guards ---
 
