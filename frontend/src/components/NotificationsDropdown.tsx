@@ -109,8 +109,8 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
   // Fetch unread count periodically
   const fetchUnreadCount = useCallback(async () => {
     try {
-      const data = await api.get('/api/v1/strategic/notifications/unread-count')
-      setUnreadCount(data.count || 0)
+      const data = await api.get('/api/v1/notifications/live/unread-count')
+      setUnreadCount(data.unread_count || 0)
     } catch {
       // Silently fail - user may not have access
     }
@@ -120,8 +120,8 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
   const fetchNotifications = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await api.get('/api/v1/strategic/notifications?limit=10')
-      setNotifications(data.notifications || data || [])
+      const data = await api.get('/api/v1/notifications/live?limit=10')
+      setNotifications(data.items || data.notifications || data || [])
     } catch {
       setNotifications([])
     } finally {

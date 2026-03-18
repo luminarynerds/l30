@@ -327,7 +327,7 @@ app.include_router(semantic_search.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(bibframe_catalog.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
-## federated_search router registered via registry.py
+app.include_router(federated_search.router, prefix="/api/v1")
 
 # --- Financial reports ---
 app.include_router(annual_reports.router, prefix="/api/v1", dependencies=[Depends(require_financial_reports_enabled)])

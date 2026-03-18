@@ -5,14 +5,13 @@ Provides unauthenticated, aggregate-only statistics for the public-facing
 library stats page. All data is anonymized and cached.
 """
 
-import asyncio
 import logging
 from datetime import date, datetime, timedelta, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import func, literal_column, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -72,43 +71,34 @@ async def get_public_overview(db: AsyncSession = Depends(get_db)):
     month_start = today_start.replace(day=1)
     year_start = today_start.replace(month=1, day=1)
 
-    # Run all 6 queries in parallel
-    (
-        total_items,
-        total_cardholders,
-        checkouts_today,
-        checkouts_month,
-        checkouts_year,
-        active_checkouts,
-    ) = await asyncio.gather(
-        db.scalar(select(func.count()).select_from(CatalogItem)),
-        db.scalar(
-            select(func.count()).select_from(User).where(
-                User.role == UserRole.PATRON,
-                User.is_active.is_(True),
-                User.patron_status == PatronStatus.ACTIVE,
-            )
-        ),
-        db.scalar(
-            select(func.count()).select_from(Checkout).where(
-                Checkout.checked_out_at.between(today_start, today_end),
-            )
-        ),
-        db.scalar(
-            select(func.count()).select_from(Checkout).where(
-                Checkout.checked_out_at >= month_start,
-            )
-        ),
-        db.scalar(
-            select(func.count()).select_from(Checkout).where(
-                Checkout.checked_out_at >= year_start,
-            )
-        ),
-        db.scalar(
-            select(func.count()).select_from(Checkout).where(
-                Checkout.status == CheckoutStatus.CHECKED_OUT,
-            )
-        ),
+    # Run queries sequentially — asyncio.gather with a single session is unsafe
+    total_items = await db.scalar(select(func.count()).select_from(CatalogItem))
+    total_cardholders = await db.scalar(
+        select(func.count()).select_from(User).where(
+            User.role == UserRole.PATRON,
+            User.is_active.is_(True),
+            User.patron_status == PatronStatus.ACTIVE,
+        )
+    )
+    checkouts_today = await db.scalar(
+        select(func.count()).select_from(Checkout).where(
+            Checkout.checked_out_at.between(today_start, today_end),
+        )
+    )
+    checkouts_month = await db.scalar(
+        select(func.count()).select_from(Checkout).where(
+            Checkout.checked_out_at >= month_start,
+        )
+    )
+    checkouts_year = await db.scalar(
+        select(func.count()).select_from(Checkout).where(
+            Checkout.checked_out_at >= year_start,
+        )
+    )
+    active_checkouts = await db.scalar(
+        select(func.count()).select_from(Checkout).where(
+            Checkout.status == CheckoutStatus.active,
+        )
     )
 
     return OverviewResponse(
@@ -138,14 +128,15 @@ async def get_public_monthly_trends(
     range_start = datetime(start_year, start_month, 1, tzinfo=timezone.utc)
 
     # Single query with GROUP BY month instead of N+1
+    month_trunc = func.date_trunc(literal_column("'month'"), Checkout.checked_out_at)
     stmt = (
         select(
-            func.date_trunc("month", Checkout.checked_out_at).label("month"),
+            month_trunc.label("month"),
             func.count(Checkout.id).label("count"),
         )
         .where(Checkout.checked_out_at >= range_start)
-        .group_by(func.date_trunc("month", Checkout.checked_out_at))
-        .order_by(func.date_trunc("month", Checkout.checked_out_at))
+        .group_by(month_trunc)
+        .order_by(month_trunc)
     )
 
     result = await db.execute(stmt)
@@ -184,7 +175,7 @@ async def get_public_popular_items(
             CatalogItem.author,
             func.count(Checkout.id).label("checkout_count"),
         )
-        .join(Checkout, Checkout.catalog_item_id == CatalogItem.id)
+        .join(Checkout, Checkout.item_id == CatalogItem.id)
         .where(Checkout.checked_out_at >= cutoff)
         .group_by(CatalogItem.id, CatalogItem.title, CatalogItem.author)
         .order_by(func.count(Checkout.id).desc())

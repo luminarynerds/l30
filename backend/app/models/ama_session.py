@@ -30,7 +30,12 @@ class AmaSession(Base, TimestampMixin):
     id = Column(Integer, primary_key=True, index=True)
     event_id = Column(Integer, ForeignKey("events.id", ondelete="CASCADE"), nullable=False, unique=True)
     status = Column(
-        SQLEnum(AmaSessionStatus, name="amasessionstatus", create_type=False),
+        SQLEnum(
+            AmaSessionStatus,
+            name="amasessionstatus",
+            create_type=False,
+            values_callable=lambda e: [member.value for member in e],
+        ),
         nullable=False,
         default=AmaSessionStatus.UPCOMING,
     )
@@ -74,7 +79,12 @@ class AmaQuestion(Base, TimestampMixin):
 
     # Moderation
     moderation_status = Column(
-        SQLEnum(QuestionModerationStatus, name="questionmoderationstatus", create_type=False),
+        SQLEnum(
+            QuestionModerationStatus,
+            name="questionmoderationstatus",
+            create_type=False,
+            values_callable=lambda e: [member.value for member in e],
+        ),
         nullable=False,
         default=QuestionModerationStatus.PENDING,
     )

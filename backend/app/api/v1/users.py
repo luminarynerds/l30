@@ -455,7 +455,7 @@ async def list_users(
         # Default to descending order
         query = query.order_by(sort_field.desc())
 
-    query = query.offset(offset).limit(limit)
+    query = query.options(selectinload(User.indie_author)).offset(offset).limit(limit)
     result = await db.execute(query)
     users = result.scalars().all()
 
@@ -525,7 +525,12 @@ async def get_user(
     db: AsyncSession = Depends(get_db),
 ):
     """Get user by ID"""
-    user = await get_or_404(db, User, user_id, "User not found")
+    result = await db.execute(
+        select(User).options(selectinload(User.indie_author)).where(User.id == user_id)
+    )
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     return user
 
 
