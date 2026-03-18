@@ -1,7 +1,9 @@
 import logging
+from typing import List
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy import func, or_, select
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
+from pydantic import BaseModel
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -14,6 +16,8 @@ from ....core.database import get_db
 from ....core.pagination_config import PaginationDefaults
 from ....core.rate_limit import limiter
 from ....models.catalog import CatalogItem, ItemStatus, ItemType, CatalogingStatus, SensitivityLevel
+from ....models.inventory import ItemCopy
+from ....models.circulation import Checkout, CheckoutStatus
 from ....models.user import User, UserRole
 from ....schemas.catalog import (
     CatalogItemResponse,
@@ -581,3 +585,84 @@ async def get_catalog_item(
     response_data = CatalogItemResponse.model_validate(item)
     await set_cached(cache_key, response_data.model_dump(), ttl_seconds=300)
     return response_data
+
+
+# ============================================================================
+# Batch Availability Endpoint
+# ============================================================================
+
+
+class BatchAvailabilityRequest(BaseModel):
+    item_ids: List[int]
+
+
+class ItemAvailabilityInfo(BaseModel):
+    item_id: int
+    total_copies: int
+    available_copies: int
+    on_loan: int
+    status: str  # 'available' | 'limited' | 'unavailable'
+    next_available_date: str | None = None
+
+
+@router.post("/batch-availability", response_model=List[ItemAvailabilityInfo])
+async def get_batch_availability(
+    request_body: BatchAvailabilityRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get availability info for multiple catalog items in a single request.
+
+    Replaces N individual /availability calls with one batch query.
+    Limited to 50 items per request.
+    """
+    item_ids = request_body.item_ids[:50]  # Cap at 50
+
+    if not item_ids:
+        return []
+
+    # Count total copies per catalog item
+    total_copies_q = (
+        select(
+            ItemCopy.catalog_item_id,
+            func.count(ItemCopy.id).label("total_copies"),
+        )
+        .where(ItemCopy.catalog_item_id.in_(item_ids))
+        .group_by(ItemCopy.catalog_item_id)
+    )
+    total_result = await db.execute(total_copies_q)
+    totals = {row.catalog_item_id: row.total_copies for row in total_result.all()}
+
+    # Count active checkouts per catalog item
+    active_statuses = [CheckoutStatus.active, CheckoutStatus.overdue]
+    active_checkouts_q = (
+        select(
+            Checkout.item_id,
+            func.count(Checkout.id).label("on_loan"),
+        )
+        .where(Checkout.item_id.in_(item_ids))
+        .where(Checkout.status.in_(active_statuses))
+        .group_by(Checkout.item_id)
+    )
+    checkout_result = await db.execute(active_checkouts_q)
+    on_loan_map = {row.item_id: row.on_loan for row in checkout_result.all()}
+
+    results = []
+    for item_id in item_ids:
+        total = totals.get(item_id, 0)
+        on_loan = on_loan_map.get(item_id, 0)
+        available = max(0, total - on_loan)
+
+        if available > 0:
+            avail_status = "available" if available > 1 else "limited"
+        else:
+            avail_status = "unavailable"
+
+        results.append(ItemAvailabilityInfo(
+            item_id=item_id,
+            total_copies=total,
+            available_copies=available,
+            on_loan=on_loan,
+            status=avail_status,
+        ))
+
+    return results

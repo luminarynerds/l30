@@ -142,6 +142,8 @@ async def get_my_volunteer_profile(
 @router.get("/applications", dependencies=[Depends(require_staff)])
 async def list_volunteer_applications(
     status: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    limit: int = Query(50, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
     """List volunteer applications for staff review."""
@@ -150,20 +152,32 @@ async def list_volunteer_applications(
     if status:
         query = query.where(VolunteerApplication.status == status)
 
+    # Get total count
+    count_query = select(func.count()).select_from(query.subquery())
+    total = (await db.execute(count_query)).scalar_one()
+
+    # Paginate
+    offset = (page - 1) * limit
+    query = query.order_by(VolunteerApplication.submitted_at.desc()).offset(offset).limit(limit)
     result = await db.execute(query)
     applications = result.scalars().all()
 
-    return [
-        {
-            "id": app.id,
-            "user_id": app.user_id,
-            "status": app.status,
-            "submitted_at": app.submitted_at,
-            "preferred_roles": app.preferred_roles,
-            "availability_hours_per_week": app.availability_hours_per_week
-        }
-        for app in applications
-    ]
+    return {
+        "applications": [
+            {
+                "id": app.id,
+                "user_id": app.user_id,
+                "status": app.status,
+                "submitted_at": app.submitted_at,
+                "preferred_roles": app.preferred_roles,
+                "availability_hours_per_week": app.availability_hours_per_week
+            }
+            for app in applications
+        ],
+        "total": total,
+        "page": page,
+        "limit": limit,
+    }
 
 
 @router.post("/applications/{app_id}/review", dependencies=[Depends(require_staff)])
@@ -415,6 +429,8 @@ async def create_shift(
 async def list_available_shifts(
     role_category: Optional[str] = Query(None),
     from_date: Optional[date] = Query(None),
+    page: int = Query(1, ge=1),
+    limit: int = Query(50, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
     """List available volunteer shifts."""
@@ -426,26 +442,37 @@ async def list_available_shifts(
     if from_date:
         query = query.where(VolunteerShift.shift_date >= from_date)
 
-    query = query.order_by(VolunteerShift.shift_date)
+    # Get total count
+    count_query = select(func.count()).select_from(query.subquery())
+    total = (await db.execute(count_query)).scalar_one()
+
+    # Paginate
+    offset = (page - 1) * limit
+    query = query.order_by(VolunteerShift.shift_date).offset(offset).limit(limit)
 
     result = await db.execute(query)
     shifts = result.scalars().all()
 
-    return [
-        {
-            "id": shift.id,
-            "title": shift.title,
-            "description": shift.description,
-            "shift_date": shift.shift_date,
-            "start_time": shift.start_time,
-            "end_time": shift.end_time,
-            "location": shift.location,
-            "volunteers_needed": shift.volunteers_needed,
-            "volunteers_signed_up": shift.volunteers_signed_up,
-            "spots_available": max(0, shift.volunteers_needed - shift.volunteers_signed_up)
-        }
-        for shift in shifts
-    ]
+    return {
+        "shifts": [
+            {
+                "id": shift.id,
+                "title": shift.title,
+                "description": shift.description,
+                "shift_date": shift.shift_date,
+                "start_time": shift.start_time,
+                "end_time": shift.end_time,
+                "location": shift.location,
+                "volunteers_needed": shift.volunteers_needed,
+                "volunteers_signed_up": shift.volunteers_signed_up,
+                "spots_available": max(0, shift.volunteers_needed - shift.volunteers_signed_up)
+            }
+            for shift in shifts
+        ],
+        "total": total,
+        "page": page,
+        "limit": limit,
+    }
 
 
 @router.post("/shifts/{shift_id}/signup")

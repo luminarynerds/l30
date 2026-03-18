@@ -1,7 +1,7 @@
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import Response
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -80,38 +80,89 @@ async def export_catalog_marc_batch(
     current_user: User = Depends(require_staff_role),
 ):
     """Export catalog items as batch MARC21 records."""
-    query = select(CatalogItem).order_by(CatalogItem.id)
+    if format not in ("binary", "marcxml"):
+        raise HTTPException(status_code=400, detail="Invalid format. Use 'binary' or 'marcxml'")
+
+    base_query = select(CatalogItem).order_by(CatalogItem.id)
     if item_type:
-        query = query.where(CatalogItem.item_type == item_type)
+        base_query = base_query.where(CatalogItem.item_type == item_type)
     if status:
-        query = query.where(CatalogItem.status == status)
+        base_query = base_query.where(CatalogItem.status == status)
     if location:
         location_escaped = location.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        query = query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
-    query = query.limit(limit)
-    result = await db.execute(query)
-    items = result.scalars().all()
-    if not items:
+        base_query = base_query.where(CatalogItem.location.ilike(f"%{location_escaped}%"))
+
+    # Check if any items exist
+    count_result = await db.execute(select(func.count()).select_from(base_query.limit(limit).subquery()))
+    total = count_result.scalar_one()
+    if total == 0:
         raise HTTPException(status_code=404, detail="No items found matching criteria")
+
+    # Process in batches to avoid loading all items into memory at once
+    batch_size = 200
+    remaining = limit
+
+    async def generate_marc_binary():
+        nonlocal remaining
+        offset = 0
+        try:
+            while remaining > 0:
+                chunk_size = min(batch_size, remaining)
+                result = await db.execute(base_query.offset(offset).limit(chunk_size))
+                items = result.scalars().all()
+                if not items:
+                    break
+                records = [catalog_marc_service.create_marc_record(item) for item in items]
+                yield catalog_marc_service.export_marc21_batch(records)
+                remaining -= len(items)
+                offset += len(items)
+                if len(items) < chunk_size:
+                    break
+        except Exception:
+            logger.exception("Failed to export batch MARC")
+
+    async def generate_marc_xml():
+        nonlocal remaining
+        offset = 0
+        try:
+            yield b'<?xml version="1.0" encoding="UTF-8"?>\n<collection xmlns="http://www.loc.gov/MARC21/slim">\n'
+            while remaining > 0:
+                chunk_size = min(batch_size, remaining)
+                result = await db.execute(base_query.offset(offset).limit(chunk_size))
+                items = result.scalars().all()
+                if not items:
+                    break
+                for item in items:
+                    record = catalog_marc_service.create_marc_record(item)
+                    xml_bytes = catalog_marc_service.export_marcxml_batch([record])
+                    # Strip XML declaration and collection wrapper from individual chunks
+                    xml_str = xml_bytes if isinstance(xml_bytes, str) else xml_bytes.decode("utf-8")
+                    # Extract just the record elements
+                    import re
+                    record_matches = re.findall(r'<record>.*?</record>', xml_str, re.DOTALL)
+                    for match in record_matches:
+                        yield (match + "\n").encode("utf-8")
+                remaining -= len(items)
+                offset += len(items)
+                if len(items) < chunk_size:
+                    break
+            yield b'</collection>\n'
+        except Exception:
+            logger.exception("Failed to export batch MARCXML")
+
     try:
         if format == "binary":
-            records = [catalog_marc_service.create_marc_record(item) for item in items]
-            marc_data = catalog_marc_service.export_marc21_batch(records)
-            return Response(
-                content=marc_data,
+            return StreamingResponse(
+                generate_marc_binary(),
                 media_type="application/marc",
-                headers={"Content-Disposition": f"attachment; filename=LSC-catalog-export-{len(items)}-records.mrc"},
-            )
-        elif format == "marcxml":
-            records = [catalog_marc_service.create_marc_record(item) for item in items]
-            marc_xml = catalog_marc_service.export_marcxml_batch(records)
-            return Response(
-                content=marc_xml,
-                media_type="application/xml",
-                headers={"Content-Disposition": f"attachment; filename=LSC-catalog-export-{len(items)}-records.xml"},
+                headers={"Content-Disposition": f"attachment; filename=LSC-catalog-export-{total}-records.mrc"},
             )
         else:
-            raise HTTPException(status_code=400, detail="Invalid format. Use 'binary' or 'marcxml'")
+            return StreamingResponse(
+                generate_marc_xml(),
+                media_type="application/xml",
+                headers={"Content-Disposition": f"attachment; filename=LSC-catalog-export-{total}-records.xml"},
+            )
     except Exception:
         logger.exception("Failed to export batch MARC")
         raise InternalServerError(code=ErrorCode.EXTERNAL_SERVICE_ERROR)
