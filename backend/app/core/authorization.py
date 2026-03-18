@@ -114,7 +114,7 @@ async def load_role_settings_cache(db: AsyncSession) -> None:
     _role_settings_cache.clear()
     now = datetime.now(timezone.utc)
 
-    result = await db.execute(select(RoleSettings).limit(1000))
+    result = await db.execute(select(RoleSettings))
     for settings in result.scalars().all():
         _role_settings_cache[settings.role] = (settings, now)
 
