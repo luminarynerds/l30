@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.pagination import PaginationParams, calculate_total_pages
@@ -190,6 +191,9 @@ async def get_admin_audit_logs(
 
     # Apply pagination
     query = query.offset(offset).limit(page_size)
+
+    # Eagerly load admin and target_user to prevent N+1 lazy loads
+    query = query.options(selectinload(AuditLog.admin), selectinload(AuditLog.target_user))
 
     # Execute query
     result = await db.execute(query)

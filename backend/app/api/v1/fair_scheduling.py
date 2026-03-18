@@ -16,7 +16,7 @@ from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -618,17 +618,19 @@ async def get_fair_scheduling_dashboard(
     )
     latest_gen = latest_gen_result.scalar_one_or_none()
 
-    # Staff fairness scores
+    # Staff fairness scores — JOIN User to avoid N+1
     metrics_result = await db.execute(
-        select(ScheduleBalanceMetrics).where(ScheduleBalanceMetrics.branch_id == branch_id)
+        select(ScheduleBalanceMetrics, User.first_name, User.last_name)
+        .outerjoin(User, User.id == ScheduleBalanceMetrics.staff_id)
+        .where(ScheduleBalanceMetrics.branch_id == branch_id)
     )
-    metrics = metrics_result.scalars().all()
+    rows = metrics_result.all()
+    metrics = [row[0] for row in rows]
 
     staff_fairness = []
-    for m in metrics:
-        user_result = await db.execute(select(User).where(User.id == m.staff_id))
-        user = user_result.scalar_one_or_none()
-        name = f"{user.first_name} {user.last_name}" if user and hasattr(user, 'first_name') else f"#{m.staff_id}"
+    for row in rows:
+        m, first_name, last_name = row
+        name = f"{first_name} {last_name}" if first_name else f"#{m.staff_id}"
         staff_fairness.append({
             "staff_id": m.staff_id,
             "name": name,
@@ -672,14 +674,19 @@ async def get_fair_scheduling_dashboard(
     )
     open_callouts = open_callouts_result.scalars().all()
 
-    # Preference insights
+    # Preference insights — SQL aggregation instead of loading all rows
     from ...models.fair_scheduling import LearnedPreference
-    prefs_result = await db.execute(select(LearnedPreference))
-    prefs = prefs_result.scalars().all()
+    pref_stats = (await db.execute(
+        select(
+            func.count(LearnedPreference.id).label("total_learned"),
+            func.count(LearnedPreference.id).filter(LearnedPreference.is_confirmed == True).label("confirmed"),
+            func.count(LearnedPreference.id).filter(LearnedPreference.confidence >= 0.7).label("high_confidence"),
+        )
+    )).one()
     preference_insights = {
-        "total_learned": len(prefs),
-        "confirmed": sum(1 for p in prefs if p.is_confirmed),
-        "high_confidence": sum(1 for p in prefs if p.confidence >= 0.7),
+        "total_learned": pref_stats.total_learned,
+        "confirmed": pref_stats.confirmed,
+        "high_confidence": pref_stats.high_confidence,
     }
 
     # Payroll status
