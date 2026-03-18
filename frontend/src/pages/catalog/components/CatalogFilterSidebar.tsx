@@ -69,7 +69,12 @@ function FilterGroup({
         return (
           <label
             key={facet.value}
-            className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className={clsx(
+              'flex items-center gap-[10px] py-[7px] px-2 -mx-2 rounded-lg text-sm cursor-pointer transition-colors',
+              isActive
+                ? 'text-lsc-orange font-semibold bg-lsc-orange/8 dark:bg-lsc-orange/10'
+                : 'text-lsc-dark dark:text-lsc-cream hover:text-lsc-dark dark:hover:text-lsc-cream',
+            )}
           >
             <input
               type="checkbox"
@@ -112,7 +117,12 @@ function CheckboxGroup({
         return (
           <label
             key={opt.value}
-            className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream"
+            className={clsx(
+              'flex items-center gap-[10px] py-[7px] px-2 -mx-2 rounded-lg text-sm cursor-pointer transition-colors',
+              isActive
+                ? 'text-lsc-orange font-semibold bg-lsc-orange/8 dark:bg-lsc-orange/10'
+                : 'text-lsc-dark dark:text-lsc-cream hover:text-lsc-dark dark:hover:text-lsc-cream',
+            )}
           >
             <input
               type="checkbox"
@@ -284,7 +294,7 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
     <>
       {/* Desktop sidebar -- hidden on mobile */}
       <aside
-        className="hidden lg:block w-[260px] flex-shrink-0 sticky top-[90px] self-start max-h-[calc(100vh-110px)] overflow-y-auto"
+        className="hidden lg:block w-[260px] flex-shrink-0 sticky top-[90px] self-start max-h-[calc(100vh-110px)] overflow-y-auto pb-6 scrollbar-thin scrollbar-thumb-lsc-border dark:scrollbar-thumb-earth-600"
         aria-label={t('catalog.filters')}
       >
         <FilterContent {...filterContentProps} />
@@ -309,14 +319,27 @@ export default function CatalogFilterSidebar(props: CatalogFilterSidebarProps) {
         aria-label={t('catalog.filters')}
         aria-hidden={!isDrawerOpen}
       >
-        <button
-          className="flex items-center justify-center w-10 h-10 ml-auto mb-3 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-orange/10"
-          onClick={onDrawerClose}
-          aria-label={t('catalog.closeFilters')}
-        >
-          <X className="w-5 h-5" />
-        </button>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-bold text-lsc-dark dark:text-lsc-cream">
+            {t('catalog.filters')}
+          </h2>
+          <button
+            className="flex items-center justify-center w-10 h-10 rounded-lg text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-orange/10"
+            onClick={onDrawerClose}
+            aria-label={t('catalog.closeFilters')}
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
         <FilterContent {...filterContentProps} />
+        <div className="sticky bottom-0 pt-3 pb-1 bg-lsc-cream dark:bg-lsc-dark border-t border-lsc-border dark:border-earth-700 mt-4 -mx-5 px-5">
+          <button
+            onClick={onDrawerClose}
+            className="w-full py-3 bg-lsc-orange text-white font-semibold rounded-xl hover:bg-lsc-orange/90 transition-colors"
+          >
+            {t('catalog.showResults', 'Show Results')}
+          </button>
+        </div>
       </div>
     </>
   )

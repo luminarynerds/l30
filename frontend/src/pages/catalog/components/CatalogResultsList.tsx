@@ -285,13 +285,15 @@ export default function CatalogResultsList({
       {data && filteredItems.length === 0 && (activeQuery || hasActiveFilters) && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
-          <p className="mb-4 text-lg">{getEmptyStateHeadline(activeQuery, hasActiveFilters)}</p>
+          <p className="mb-2 text-lg font-semibold">{getEmptyStateHeadline(activeQuery, hasActiveFilters)}</p>
 
-          {activeQuery && (
-            <p className="text-sm mb-4">
-              {t('catalog.tryDifferentSearch')}
-            </p>
-          )}
+          <p className="text-sm mb-5 max-w-md mx-auto">
+            {hasActiveFilters && activeQuery
+              ? t('catalog.emptyStateSuggestionBoth', 'Try removing some filters or broadening your search terms.')
+              : hasActiveFilters
+                ? t('catalog.emptyStateSuggestionFilters', 'Try removing or changing your active filters to see more results.')
+                : t('catalog.tryDifferentSearch')}
+          </p>
 
           {didYouMean && (
             <p className="text-sm mb-4">
@@ -308,9 +310,9 @@ export default function CatalogResultsList({
 
           <button
             onClick={onClearFilters}
-            className="mb-6 px-4 py-2 text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+            className="mb-6 px-5 py-2.5 bg-lsc-orange text-white font-semibold rounded-lg hover:bg-lsc-orange/90 transition-colors"
           >
-            {CATALOG_COPY.clearFiltersCta}
+            {hasActiveFilters ? t('catalog.clearAllFilters', 'Clear all filters') : t('catalog.clearSearch', 'Clear search')}
           </button>
 
           <div className="pt-6 border-t border-lsc-border dark:border-earth-700">
