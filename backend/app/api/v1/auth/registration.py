@@ -14,7 +14,7 @@ from ....core.security import (
     PasswordValidationError,
     create_verification_token,
     get_verification_token_expiry,
-    hash_password,
+    hash_password_async,
     hash_reset_token,
     validate_password,
 )
@@ -61,7 +61,7 @@ async def register(
     # Create user
     user = User(
         email=user_in.email,
-        password_hash=hash_password(user_in.password),
+        password_hash=await hash_password_async(user_in.password),
         first_name=user_in.first_name,
         last_name=user_in.last_name,
         phone=user_in.phone,

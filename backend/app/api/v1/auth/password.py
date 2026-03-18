@@ -15,10 +15,10 @@ from ....core.security import (
     create_verification_token,
     get_reset_token_expiry,
     get_verification_token_expiry,
-    hash_password,
+    hash_password_async,
     hash_reset_token,
     validate_password,
-    verify_password,
+    verify_password_async,
 )
 from ....models.user import PasswordHistory, User
 from ....schemas.user import (
@@ -143,7 +143,7 @@ async def reset_password(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     # Check against current password
-    if verify_password(reset_request.new_password, user.password_hash):
+    if await verify_password_async(reset_request.new_password, user.password_hash):
         log_security_event(
             "PASSWORD_RESET_REUSE_ATTEMPT",
             user_id=user.id,
@@ -166,7 +166,7 @@ async def reset_password(
     password_history = history_result.scalars().all()
 
     for history_entry in password_history:
-        if verify_password(reset_request.new_password, history_entry.password_hash):
+        if await verify_password_async(reset_request.new_password, history_entry.password_hash):
             log_security_event(
                 "PASSWORD_RESET_REUSE_ATTEMPT",
                 user_id=user.id,
@@ -198,7 +198,7 @@ async def reset_password(
         await db.delete(old_entry)
 
     # Update password and clear reset token
-    user.password_hash = hash_password(reset_request.new_password)
+    user.password_hash = await hash_password_async(reset_request.new_password)
     user.reset_token = None
     user.reset_token_expires = None
     user.failed_login_attempts = 0
@@ -221,7 +221,7 @@ async def change_password(
     db: AsyncSession = Depends(get_db),
 ):
     """Change password for authenticated user."""
-    if not verify_password(change_request.current_password, current_user.password_hash):
+    if not await verify_password_async(change_request.current_password, current_user.password_hash):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
 
     # Validate new password
@@ -231,7 +231,7 @@ async def change_password(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
 
     # Check against current password
-    if verify_password(change_request.new_password, current_user.password_hash):
+    if await verify_password_async(change_request.new_password, current_user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
@@ -247,7 +247,7 @@ async def change_password(
     password_history = history_result.scalars().all()
 
     for history_entry in password_history:
-        if verify_password(change_request.new_password, history_entry.password_hash):
+        if await verify_password_async(change_request.new_password, history_entry.password_hash):
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="This password was used recently. For security, choose a password you have not used in your last 5 passwords.",
@@ -271,7 +271,7 @@ async def change_password(
     for old_entry in old_entries:
         await db.delete(old_entry)
 
-    current_user.password_hash = hash_password(change_request.new_password)
+    current_user.password_hash = await hash_password_async(change_request.new_password)
     await db.commit()
 
     return MessageResponse(message="Password changed successfully")

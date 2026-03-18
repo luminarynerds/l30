@@ -1625,11 +1625,11 @@ class SIP2Service:
 
         For SIP2, this could be a PIN or the full password.
         """
-        from ...core.security import verify_password
+        from ...core.security import verify_password_async
 
         # Try to verify against stored password hash
         try:
-            return verify_password(password, patron.password_hash)
+            return await verify_password_async(password, patron.password_hash)
         except Exception:
             return False
 

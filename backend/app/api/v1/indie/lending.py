@@ -8,6 +8,7 @@ Provides endpoints for:
 - Waitlist management
 - File downloads (with HTTP 206 Partial Content support)
 """
+import aiofiles
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -302,8 +303,8 @@ async def download_ebook(
             from ....services.watermark_service import WatermarkService
             from ....utils.patron_hash import generate_patron_hash
 
-            with open(str(file_path), "rb") as f:
-                file_bytes = f.read()
+            async with aiofiles.open(str(file_path), "rb") as f:
+                file_bytes = await f.read()
 
             watermark_svc = WatermarkService()
             watermarked_bytes, watermark_id = await watermark_svc.apply_and_record(
