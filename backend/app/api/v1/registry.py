@@ -679,20 +679,12 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(standard_ebooks.router, prefix="/api/v1", dependencies=_ebook_deps)
 
     # Indie platform (extended)
-    indie_content = _lazy_import('app.api.v1.indie_content')
     indie_stripe_connect = _lazy_import('app.api.v1.indie_stripe_connect')
-    indie_engagement = _lazy_import('app.api.v1.indie_engagement')
     indie_marc = _lazy_import('app.api.v1.indie_marc')
-    indie_recommendations = _lazy_import('app.api.v1.indie_recommendations')
     indie_review = _lazy_import('app.api.v1.indie_review')
-    indie_royalties = _lazy_import('app.api.v1.indie_royalties')
-    app.include_router(indie_content.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_stripe_connect.router, prefix="/api/v1", dependencies=_indie_deps)
-    app.include_router(indie_engagement.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_marc.router, prefix="/api/v1", dependencies=_indie_deps)
-    app.include_router(indie_recommendations.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_review.router, prefix="/api/v1", dependencies=_indie_deps)
-    app.include_router(indie_royalties.router, prefix="/api/v1", dependencies=_indie_deps)
 
     # Patron engagement
     journey_analytics = _lazy_import('app.api.v1.journey_analytics')

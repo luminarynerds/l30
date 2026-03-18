@@ -215,14 +215,14 @@ export default function IndieMyCardsPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="rounded-xl overflow-hidden border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow">
             <img
-              src="/images/indie/Gemini_Generated_Image_1v411d1v411d1v41.webp"
+              src="/images/indie/Gemini_Generated_Image_1v411d1v411d1v41.jpg"
               alt="Generated card art"
               className="w-full h-auto"
             />
           </div>
           <div className="rounded-xl overflow-hidden border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow">
             <img
-              src="/images/indie/Gemini_Generated_Image_x2qvicx2qvicx2qv.webp"
+              src="/images/indie/Gemini_Generated_Image_x2qvicx2qvicx2qv.jpg"
               alt="Generated card art"
               className="w-full h-auto"
             />
@@ -235,7 +235,7 @@ export default function IndieMyCardsPage() {
               src="/images/indie/Trading_Card_Video_Generation.mp4"
               controls
               className="w-full h-auto"
-              poster="/images/indie/Gemini_Generated_Image_1v411d1v411d1v41.webp"
+              poster="/images/indie/Gemini_Generated_Image_1v411d1v411d1v41.jpg"
             />
             <div className="flex items-center gap-2 p-3 bg-white dark:bg-lsc-dark/60">
               <Play className="w-4 h-4 text-lsc-orange" />
@@ -247,7 +247,7 @@ export default function IndieMyCardsPage() {
               src="/images/indie/Trading_Card_Generation_Request.mp4"
               controls
               className="w-full h-auto"
-              poster="/images/indie/Gemini_Generated_Image_x2qvicx2qvicx2qv.webp"
+              poster="/images/indie/Gemini_Generated_Image_x2qvicx2qvicx2qv.jpg"
             />
             <div className="flex items-center gap-2 p-3 bg-white dark:bg-lsc-dark/60">
               <Play className="w-4 h-4 text-lsc-orange" />

@@ -558,7 +558,7 @@ async def generate_discussion_questions(
     """Generate discussion questions for a book.
 
     This is a simplified implementation. In production, you might integrate
-    with an LLM service (like Ollama used elsewhere in LSC).
+    with an LLM service (like Ollama used elsewhere in L30).
 
     Args:
         title: Book title

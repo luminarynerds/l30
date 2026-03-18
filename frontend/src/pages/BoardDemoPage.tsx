@@ -168,7 +168,7 @@ const SCENES: DemoScene[] = [
   {
     id: 8,
     title: 'The Wow Factor',
-    subtitle: 'What Makes LSC Special',
+    subtitle: 'What Makes L30 Special',
     icon: Sparkles,
     color: 'text-amber-600',
     bgGradient: 'from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30',
@@ -509,7 +509,7 @@ function CheckoutScene() {
           <div className="w-3 h-3 rounded-full bg-red-500" />
           <div className="w-3 h-3 rounded-full bg-yellow-500" />
           <div className="w-3 h-3 rounded-full bg-green-500" />
-          <span className="text-earth-400 text-xs ml-2">LSC Circulation Terminal</span>
+          <span className="text-earth-400 text-xs ml-2">L30 Circulation Terminal</span>
         </div>
         <div className="space-y-1.5 min-h-[180px]">
           {timeline.slice(0, step + 1).map((event, i) => (
@@ -972,7 +972,7 @@ function AccessibilityScene() {
           <div>
             <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-50">{t('boardDemo.margaretAposSStory')}</h3>
             <p className="text-earth-600 dark:text-earth-300 mt-1">
-              Margaret, 74, is legally blind. Before LSC, she couldn&apos;t use any library website independently.
+              Margaret, 74, is legally blind. Before L30, she couldn&apos;t use any library website independently.
               Now she searches the catalog, places holds, and manages her account&mdash;all with a screen reader.
             </p>
             <blockquote className="mt-3 pl-4 border-l-3 border-teal-400 italic text-earth-700 dark:text-earth-200">
@@ -1131,7 +1131,7 @@ function WowScene() {
     },
     {
       title: 'Emergency Operations Mode',
-      detail: 'Internet down? LSC switches to offline mode. Checkouts continue. Data syncs when connectivity returns.',
+      detail: 'Internet down? L30 switches to offline mode. Checkouts continue. Data syncs when connectivity returns.',
       icon: AlertTriangle,
       gradient: 'from-red-400 to-orange-500',
     },
@@ -1176,7 +1176,7 @@ function WowScene() {
         <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10 animate-pulse" />
         <div className="relative">
           <Sparkles className="w-8 h-8 text-amber-400 mx-auto mb-3 animate-bounce" />
-          <h3 className="text-2xl font-bold mb-2">This Is LSC</h3>
+          <h3 className="text-2xl font-bold mb-2">This Is L30</h3>
           <p className="text-earth-300 max-w-lg mx-auto">
             A modern, accessible, secure library system that respects patron privacy,
             empowers staff, and demonstrates measurable community value.
@@ -1333,7 +1333,7 @@ export default function BoardDemoPage(): React.ReactElement {
             <div className="flex items-center gap-3">
               <BookOpen className="w-5 h-5 text-lsc-orange" />
               <span className="font-semibold text-earth-900 dark:text-earth-50 text-sm">
-                LSC Board Demo
+                L30 Board Demo
               </span>
               <span className="text-xs text-earth-400 dark:text-earth-300 hidden sm:inline">
                 &middot; {scene.title}

@@ -45,7 +45,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'What is the WiFi password?',
-    answer: 'Our public WiFi network is "LSC-Library-Guest" and no password is required. For faster speeds on "LSC-Library-Plus", use your library card number as the password. Free WiFi is available during all open hours.',
+    answer: 'Our public WiFi network is "L30-Library-Guest" and no password is required. For faster speeds on "L30-Library-Plus", use your library card number as the password. Free WiFi is available during all open hours.',
   },
   {
     question: 'Is the system down? How do I check the status?',

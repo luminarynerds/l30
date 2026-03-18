@@ -6,7 +6,7 @@ def generate_patron_hash(user_id: int | str) -> str:
     """Generate a stable hash identifier for a patron (anonymized user ID).
 
     Args:
-        user_id: LSC user ID
+        user_id: L30 user ID
 
     Returns:
         Stable hash string for use with MetisLib patron tracking
