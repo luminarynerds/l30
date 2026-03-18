@@ -176,11 +176,13 @@ export default function AdminDashboardPage() {
   }
 
   // Calculate stats
-  const featureFlagsEnabled = features
-    ? Object.keys(features)
-        .filter((key) => key.endsWith('_enabled'))
-        .filter((key) => (features as unknown as Record<string, unknown>)[key] === true).length
-    : 0;
+  const featureFlagKeys = features
+    ? Object.keys(features).filter((key) => key.endsWith('_enabled'))
+    : [];
+  const featureFlagsTotal = featureFlagKeys.length;
+  const featureFlagsEnabled = featureFlagKeys.filter(
+    (key) => (features as unknown as Record<string, unknown>)[key] === true
+  ).length;
 
   const personalizedCount =
     (features?.enabled_themes?.length || 0) +
@@ -219,8 +221,8 @@ export default function AdminDashboardPage() {
       id: 'features',
       title: 'Feature Flags',
       icon: <ToggleRight className="w-6 h-6" />,
-      stats: `${featureFlagsEnabled} of 11 enabled`,
-      color: 'from-blue-500 to-blue-600',
+      stats: `${featureFlagsEnabled} of ${featureFlagsTotal} enabled`,
+      color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.enableDisableSystemFeatures'),
       link: '/admin/features',
     },
@@ -229,7 +231,7 @@ export default function AdminDashboardPage() {
       title: 'Personalization',
       icon: <Palette className="w-6 h-6" />,
       stats: `${personalizedCount} items configured`,
-      color: 'from-purple-500 to-purple-600',
+      color: 'from-earth-500 to-earth-600',
       description: t('admin.adminDashboard.themesFontsAndFocusModes'),
       link: '/admin/personalization',
     },
@@ -238,7 +240,7 @@ export default function AdminDashboardPage() {
       title: 'Financial Config',
       icon: <Wallet className="w-6 h-6" />,
       stats: 'Active',
-      color: 'from-green-500 to-green-600',
+      color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.finePoliciesAndPaymentSettings'),
       link: '/admin/financial-config',
     },
@@ -247,7 +249,7 @@ export default function AdminDashboardPage() {
       title: 'Email & Notifications',
       icon: <Mail className="w-6 h-6" />,
       stats: features?.email_notifications_enabled ? 'Enabled' : 'Disabled',
-      color: 'from-yellow-500 to-yellow-600',
+      color: 'from-earth-500 to-earth-600',
       description: t('admin.adminDashboard.emailAndNotificationSettings'),
       link: '/admin/email-notifications',
     },
@@ -256,7 +258,7 @@ export default function AdminDashboardPage() {
       title: 'System Limits',
       icon: <Target className="w-6 h-6" />,
       stats: `${features?.max_holds_per_patron || 0} holds, ${features?.max_checkouts_per_patron || 0} checkouts`,
-      color: 'from-red-500 to-red-600',
+      color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.coppaAgeAndResourceLimits'),
       link: '/admin/system-limits',
     },
@@ -265,7 +267,7 @@ export default function AdminDashboardPage() {
       title: 'Site Settings',
       icon: <Settings className="w-6 h-6" />,
       stats: 'Configured',
-      color: 'from-indigo-500 to-indigo-600',
+      color: 'from-earth-500 to-earth-600',
       description: 'General site configuration',
       link: '/admin/site-settings',
     },
@@ -284,14 +286,14 @@ export default function AdminDashboardPage() {
     <StaffLayout title="Admin Dashboard">
       <div className="min-h-screen bg-white dark:bg-earth-900">
         {/* Header Section */}
-        <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-earth-800 dark:to-earth-700 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
+        <div className="bg-white dark:from-earth-800 dark:to-earth-700 border-b border-lsc-border dark:border-earth-700 sticky top-0 z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="flex items-start justify-between">
               <div>
-                <h1 className="text-3xl sm:text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+                <h1 className="text-3xl sm:text-4xl font-bold text-earth-900 dark:text-lsc-cream mb-2">
                   Welcome, {user?.first_name || 'Admin'}
                 </h1>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 flex items-center gap-2">
+                <p className="text-earth-500 dark:text-lsc-cream/70 flex items-center gap-2">
                   <Clock className="w-4 h-4" />
                   Last login: {user?.created_at ? formatDate(new Date()) : 'Just now'}
                 </p>
@@ -304,8 +306,8 @@ export default function AdminDashboardPage() {
                   }}
                   className={`p-2 rounded-lg transition-colors ${
                     autoRefresh
-                      ? 'bg-lsc-orange text-white'
-                      : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream'
+                      ? 'bg-earth-700 dark:bg-earth-600 text-white'
+                      : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-lsc-cream'
                   }`}
                   title={autoRefresh ? 'Disable auto-refresh' : 'Enable auto-refresh'}
                 >
@@ -357,7 +359,7 @@ export default function AdminDashboardPage() {
                     </div>
                     <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-1">{card.title}</h3>
                     <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-2">{card.description}</p>
-                    <p className="text-lg font-bold text-lsc-orange">{card.stats}</p>
+                    <p className="text-lg font-bold text-earth-900 dark:text-lsc-cream">{card.stats}</p>
                   </div>
 
                   {card.link && (
