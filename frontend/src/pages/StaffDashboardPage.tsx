@@ -8,7 +8,7 @@ import { getEnhancedDashboardStats, type EnhancedDashboardStats } from "@/api/re
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
 import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOverview"
 import ItemLifecyclePipeline from "../components/staff/dashboard/ItemLifecyclePipeline"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, ChevronUp, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, ChevronUp, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote, Scale } from "lucide-react"
 import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
@@ -23,7 +23,7 @@ const NON_URGENT_TASKS = [
   "Non-critical shelf audits"
 ]
 
-export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads" | "program-planning" | "marketing-hub" | "campaigns"
+export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads" | "program-planning" | "marketing-hub" | "campaigns" | "book-challenges"
 
 interface SidebarCategory {
   id: string
@@ -63,6 +63,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
         { id: "lifecycle" as StaffTab, label: "Item Lifecycle", icon: <History aria-hidden="true" className="w-5 h-5" />, path: "/staff/lifecycle" },
         { id: "weeding", label: "Smart Weeding", icon: <Leaf aria-hidden="true" className="w-5 h-5" />, path: "/staff/weeding" },
+        { id: "book-challenges", label: "Book Challenges", icon: <Scale aria-hidden="true" className="w-5 h-5" />, path: "/staff/book-challenges" },
       ]
     },
     {
