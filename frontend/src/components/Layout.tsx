@@ -112,6 +112,7 @@ export default function Layout(): React.ReactElement {
           { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
           ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
           { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') },
+          { to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale, description: t('navigation.legalHelpDesc') || 'Free legal resources, forms, and aid connections' },
         ],
       },
     ],
