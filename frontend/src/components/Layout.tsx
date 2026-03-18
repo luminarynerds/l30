@@ -174,17 +174,7 @@ export default function Layout(): React.ReactElement {
     document.documentElement.setAttribute('data-content-density', String(contentDensity))
   }, [preferences])
 
-  // Command palette keyboard shortcut (Cmd/Ctrl+K) for staff
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k' && isStaffUser) {
-        e.preventDefault()
-        setCommandPaletteOpen(prev => !prev)
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isStaffUser])
+  // Ctrl+K is handled by HeaderSearch — one unified search for all users.
 
   const handleOpenLogin = useCallback(() => {
     setAuthModalMode('login')

@@ -99,15 +99,6 @@ export function AdvancedStaffSearchModal({
         onClose();
       }
 
-      // Open on Ctrl+K / Cmd+K
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        // Toggle opening
-        if (!isOpen) {
-          // This will be handled by parent component
-        }
-      }
-
       // Arrow keys for navigation
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         if (!filteredResults || filteredResults.results.length === 0) return;
