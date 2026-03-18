@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import React, { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/components/ui/Button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Card, CardContent } from '@/components/ui/card'
