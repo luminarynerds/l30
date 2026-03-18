@@ -12,6 +12,7 @@ from ....core.shortcuts import get_or_404
 from ....models.audit_log import AuditAction
 from ....models.user import User, UserRole
 from ..auth import get_current_user
+from ..dependencies import require_staff
 
 from .schemas import DeletionEligibilityResponse, StaffDeletionRequest
 from .helpers import DELETION_GRACE_PERIOD_DAYS, check_deletion_eligibility, create_audit_log
@@ -25,7 +26,7 @@ router = APIRouter()
 async def staff_initiate_deletion(
     request: Request,
     deletion_request: StaffDeletionRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -36,12 +37,6 @@ async def staff_initiate_deletion(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    # Check staff permissions
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required"
-        )
 
     # Require identity verification confirmation
     if not deletion_request.identity_verified:
@@ -124,7 +119,7 @@ async def staff_initiate_deletion(
 @router.get("/staff/patron/{patron_id}/deletion-eligibility", response_model=DeletionEligibilityResponse)
 async def staff_check_patron_deletion_eligibility(
     patron_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -132,13 +127,6 @@ async def staff_check_patron_deletion_eligibility(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    # Check staff permissions
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required"
-        )
-
     # Get target patron
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
@@ -149,7 +137,7 @@ async def staff_check_patron_deletion_eligibility(
 async def staff_cancel_patron_deletion(
     request: Request,
     patron_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -157,13 +145,6 @@ async def staff_cancel_patron_deletion(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    # Check staff permissions
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required"
-        )
-
     # Get target patron
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 

@@ -19,6 +19,7 @@ from ...models import (
 from ...models.social_sharing import SocialSharingConfig
 from ...models.user import User, UserRole
 from .auth import get_current_user
+from .dependencies import require_staff
 
 
 class SocialSharingConfigUpdate(BaseModel):
@@ -402,6 +403,7 @@ async def get_top_shared_resources(
     resource_type: Optional[ShareableResourceType] = Query(None),
     limit: int = Query(10, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """
     Get the most shared resources.
@@ -434,6 +436,7 @@ async def get_top_shared_resources(
 async def get_platform_breakdown(
     resource_type: Optional[ShareableResourceType] = Query(None),
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """
     Get breakdown of shares by platform.

@@ -14,6 +14,7 @@ from ....models.audit_log import AuditAction
 from ....models.user import User, UserRole
 from ....models.privacy_ledger import CorrectionStatus, DataCorrectionLog
 from ..auth import get_current_user
+from ..dependencies import require_staff
 
 from .schemas import DataCorrectionListResponse, DataCorrectionRequest, DataCorrectionResponse
 from .helpers import create_audit_log
@@ -156,7 +157,7 @@ async def staff_approve_correction(
     request: Request,
     correction_id: int,
     staff_notes: Optional[str] = None,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -164,9 +165,6 @@ async def staff_approve_correction(
 
     Only for corrections that require staff review (name, email, DOB).
     """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-
     correction = await get_or_404(db, DataCorrectionLog, correction_id, "Correction request not found")
 
     if correction.status != CorrectionStatus.PENDING:
@@ -214,13 +212,10 @@ async def staff_reject_correction(
     request: Request,
     correction_id: int,
     staff_notes: str = Body(..., description="Reason for rejection"),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Staff rejects a data correction request with a reason."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-
     correction = await get_or_404(db, DataCorrectionLog, correction_id, "Correction request not found")
 
     if correction.status != CorrectionStatus.PENDING:

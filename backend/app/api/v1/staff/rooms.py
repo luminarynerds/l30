@@ -1054,7 +1054,7 @@ async def get_no_show_report(
 async def get_equipment__equipment_id_(
     equipment_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get /equipment/{equipment_id:int} information."""
     from app.models.equipment import Equipment

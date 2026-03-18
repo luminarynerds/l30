@@ -246,6 +246,7 @@ async def initiate_background_check(
 async def get_background_check(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get background check status for volunteer."""
     result = await db.execute(
@@ -325,6 +326,7 @@ async def mark_training_complete(
 async def get_volunteer_training(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get volunteer's training records."""
     result = await db.execute(
@@ -357,6 +359,13 @@ async def set_availability(
     db: AsyncSession = Depends(get_db),
 ):
     """Set volunteer availability preferences."""
+    # Non-staff can only set their own availability
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        from ...models.volunteer import Volunteer
+        result = await db.execute(select(Volunteer).where(Volunteer.id == volunteer_id))
+        vol = result.scalar_one_or_none()
+        if not vol or vol.user_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
     try:
         preference = await AvailabilityService.set_availability(
             db=db,
@@ -549,6 +558,7 @@ async def verify_hours(
 async def get_volunteer_hours(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get volunteer hour logs."""
     result = await db.execute(
@@ -589,6 +599,13 @@ async def add_volunteer_skill(
     db: AsyncSession = Depends(get_db),
 ):
     """Add skill to volunteer profile."""
+    # Non-staff can only update their own skills
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        from ...models.volunteer import Volunteer
+        result = await db.execute(select(Volunteer).where(Volunteer.id == volunteer_id))
+        vol = result.scalar_one_or_none()
+        if not vol or vol.user_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
     try:
         skill = await SkillMatchingService.add_volunteer_skill(
             db=db,
@@ -609,6 +626,7 @@ async def add_volunteer_skill(
 async def get_skill_matches(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get skill-matched opportunities for volunteer."""
     matches = await SkillMatchingService.match_volunteer_to_opportunities(
@@ -757,6 +775,7 @@ async def generate_reference_letter(
 async def get_volunteer_reference_letters(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get volunteer's reference letters."""
     result = await db.execute(

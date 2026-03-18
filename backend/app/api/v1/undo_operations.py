@@ -403,6 +403,8 @@ async def get_recent_activity(
         entity_type: Filter by entity type (optional)
         limit: Maximum records
     """
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
     entity_type_enum = None
     if entity_type:
         try:

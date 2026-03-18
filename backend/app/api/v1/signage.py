@@ -329,6 +329,7 @@ async def delete_display(
 async def record_heartbeat(
     display_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Record a heartbeat from a display device."""
     service = SignageService(db)
@@ -721,6 +722,7 @@ async def record_analytics_event(
     content_id: int = Query(...),
     event_type: str = Query(...),
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Record an analytics event from a display."""
     service = SignageAnalyticsService(db)

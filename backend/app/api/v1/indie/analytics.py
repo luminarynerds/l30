@@ -864,7 +864,7 @@ async def trigger_aggregation(
 ):
     """Admin: manually trigger analytics aggregation across all authors."""
     from ....models.user import UserRole
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
     if not end_date:
