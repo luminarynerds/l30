@@ -1,11 +1,11 @@
 """Announcements API - Library-wide notifications for patrons"""
 
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, case, cast, func, or_, select, String
+from sqlalchemy import case, cast, func, or_, select, String
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -44,6 +44,7 @@ class AnnouncementResponse(BaseModel):
     dismissible: bool
     target_audience: Optional[str] = None
     created_at: datetime
+    updated_at: Optional[datetime] = None
     created_by_name: Optional[str] = None
     # Alias for frontend compatibility
     author_name: Optional[str] = None
@@ -72,6 +73,7 @@ class AnnouncementResponse(BaseModel):
             dismissible=announcement.dismissible,
             target_audience=announcement.target_audience,
             created_at=announcement.created_at,
+            updated_at=announcement.updated_at,
             created_by_name=announcement.created_by_name,
             author_name=announcement.created_by_name,
         )
@@ -185,15 +187,21 @@ async def list_announcements(
             pass
 
     # Filter by active status and dates
-    if active_only and not status_filter:
+    if active_only:
         now = datetime.now(timezone.utc)
-        query = query.where(Announcement.active == True)
-        count_query = count_query.where(Announcement.active == True)
+
+        # When filtering by status, skip the active boolean check (status
+        # already narrows the set), but still apply date/expiration filters
+        # so stale announcements don't leak through.
+        if not status_filter:
+            query = query.where(Announcement.active == True)
+            count_query = count_query.where(Announcement.active == True)
 
         # Filter by start/end dates
         date_filters = [
             or_(Announcement.starts_at == None, Announcement.starts_at <= now),
             or_(Announcement.ends_at == None, Announcement.ends_at > now),
+            or_(Announcement.expires_at == None, Announcement.expires_at > now),
         ]
         query = query.where(*date_filters)
         count_query = count_query.where(*date_filters)
