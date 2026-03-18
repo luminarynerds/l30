@@ -18,7 +18,7 @@ from ....core.email import (
     send_deletion_request_email,
 )
 from ....core.frontend_routes import routes
-from ....core.security import verify_password
+from ....core.security import verify_password_async
 from ....models.audit_log import AuditAction, AuditLog
 from ....models.user import User
 from ..auth import get_current_user
@@ -100,7 +100,7 @@ async def delete_my_account(
         )
 
     # Verify password (identity verification)
-    if not verify_password(deletion_request.password, current_user.password_hash):
+    if not await verify_password_async(deletion_request.password, current_user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password")
 
     # Check eligibility
@@ -196,7 +196,7 @@ async def request_account_deletion(
         )
 
     # Verify password (identity verification)
-    if not verify_password(deletion_request.password, current_user.password_hash):
+    if not await verify_password_async(deletion_request.password, current_user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password")
 
     # Check if deletion already requested

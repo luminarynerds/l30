@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import logging
 import re
@@ -364,6 +365,20 @@ def hash_password(password: str) -> str:
         # Catch any hashing errors and convert to validation error
         logger.warning("Password hashing error: %s: %s", type(e).__name__, e)
         raise PasswordValidationError("Password cannot be hashed: invalid characters")
+
+
+async def verify_password_async(plain_password: str, hashed_password: str) -> bool:
+    """Async version of verify_password — offloads bcrypt to a thread pool.
+
+    BCrypt verification is CPU-intensive (100-300ms). Running it on the event loop
+    blocks all concurrent requests. This wrapper runs it in a thread.
+    """
+    return await asyncio.to_thread(verify_password, plain_password, hashed_password)
+
+
+async def hash_password_async(password: str) -> str:
+    """Async version of hash_password — offloads bcrypt to a thread pool."""
+    return await asyncio.to_thread(hash_password, password)
 
 
 def create_access_token(

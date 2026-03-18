@@ -19,7 +19,7 @@ from ....core.security import (
     hash_magic_link_token,
     revoke_token,
     verify_magic_link_token,
-    verify_password,
+    verify_password_async,
 )
 from ....models.user import RefreshToken, User, UserRole
 from ....schemas.user import (
@@ -104,7 +104,7 @@ async def login(
     # If the user doesn't exist, verify against a dummy hash so the response time is
     # consistent regardless of whether the email is valid.
     _dummy_hash = "$2b$12$LJ3m4ys3Lg2VBe6p0C5Yn.OhIMFnXHPBpckgVMH/SkYFRsFfTeNHi"
-    password_valid = verify_password(
+    password_valid = await verify_password_async(
         login_data.password,
         user.password_hash if user else _dummy_hash,
     )

@@ -191,10 +191,10 @@ async def request_email_change(
     The new email must be verified before the change takes effect.
     A verification token is sent to the new email address.
     """
-    from ...core.security import verify_password, create_verification_token
+    from ...core.security import verify_password_async, create_verification_token
 
     # Verify current password
-    if not verify_password(email_change.current_password, current_user.password_hash):
+    if not await verify_password_async(email_change.current_password, current_user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Current password is incorrect.",
