@@ -54,7 +54,7 @@ class ServerConfig:
         """Validate configuration after initialization."""
         if not self.host:
             raise ValueError("Server host is required")
-        if self.port < 1 or self.port > 65535:
+        if self.port < 0 or self.port > 65535:
             raise ValueError(f"Invalid port number: {self.port}")
         if self.timeout_seconds < 1:
             raise ValueError("Timeout must be positive")
