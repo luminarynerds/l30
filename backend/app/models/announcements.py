@@ -15,9 +15,18 @@ from ..core.database import Base
 class AnnouncementPriority(str, Enum):
     """Priority levels for announcements."""
 
+    LOW = "low"
     NORMAL = "normal"
-    IMPORTANT = "important"
+    HIGH = "high"
     URGENT = "urgent"
+
+
+class AnnouncementStatus(str, Enum):
+    """Status workflow for announcements."""
+
+    DRAFT = "draft"
+    PUBLISHED = "published"
+    ARCHIVED = "archived"
 
 
 class Announcement(Base):
@@ -36,8 +45,10 @@ class Announcement(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(200), nullable=False)
     content = Column(Text, nullable=False)
+    summary = Column(String(500), nullable=True)
 
-    # Priority and display
+    # Category and priority
+    category = Column(String(50), default="general", nullable=False)
     priority = Column(
         SQLEnum(
             AnnouncementPriority,
@@ -46,11 +57,24 @@ class Announcement(Base):
         default=AnnouncementPriority.NORMAL,
         nullable=False,
     )
+
+    # Status workflow
+    status = Column(
+        SQLEnum(
+            AnnouncementStatus,
+            values_callable=lambda x: [e.value for e in x]
+        ),
+        default=AnnouncementStatus.DRAFT,
+        nullable=False,
+    )
     active = Column(Boolean, default=True, nullable=False)
+    pinned = Column(Boolean, default=False, nullable=False)
 
     # Scheduling
     starts_at = Column(DateTime(timezone=True), nullable=True)
     ends_at = Column(DateTime(timezone=True), nullable=True)
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    published_at = Column(DateTime(timezone=True), nullable=True)
 
     # Display options
     show_on_homepage = Column(Boolean, default=True, nullable=False)
@@ -74,10 +98,12 @@ class Announcement(Base):
     created_by_name = Column(String(100), nullable=True)
 
     def __repr__(self) -> str:
-        return f"<Announcement(title='{self.title}', priority='{self.priority}', active={self.active})>"
+        return f"<Announcement(title='{self.title}', priority='{self.priority}', status='{self.status}')>"
 
     def is_currently_active(self) -> bool:
         """Check if announcement should be displayed now."""
+        if self.status != AnnouncementStatus.PUBLISHED:
+            return False
         if not self.active:
             return False
 
@@ -93,6 +119,12 @@ class Announcement(Base):
         if self.ends_at:
             ends_at_aware = self.ends_at if self.ends_at.tzinfo else self.ends_at.replace(tzinfo=timezone.utc)
             if now > ends_at_aware:
+                return False
+
+        # Check expiration
+        if self.expires_at:
+            expires_at_aware = self.expires_at if self.expires_at.tzinfo else self.expires_at.replace(tzinfo=timezone.utc)
+            if now > expires_at_aware:
                 return False
 
         return True
