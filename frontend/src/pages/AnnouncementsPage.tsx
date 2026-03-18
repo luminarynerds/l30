@@ -21,7 +21,7 @@ import {
   toggleAnnouncement,
   type Announcement,
   type AnnouncementCreateData,
-} from '@/api/api'
+} from '@/api/announcements-api'
 import { useAuth } from '@/contexts/AuthContext'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation } from '@/i18n'
