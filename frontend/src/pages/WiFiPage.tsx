@@ -98,7 +98,7 @@ export default function WiFiPage() {
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
               <li>1. Open Settings → WiFi</li>
-              <li>2. Select "LSC-Public" from the network list</li>
+              <li>2. Select "L30-Public" from the network list</li>
               <li>3. Enter the password when prompted</li>
               <li>4. You're connected! 🎉</li>
             </ol>
@@ -112,7 +112,7 @@ export default function WiFiPage() {
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
               <li>1. Open Settings → WiFi</li>
-              <li>2. Tap "LSC-Public" from the available networks</li>
+              <li>2. Tap "L30-Public" from the available networks</li>
               <li>3. Enter the password</li>
               <li>4. Tap "Connect"</li>
             </ol>
@@ -126,7 +126,7 @@ export default function WiFiPage() {
             </div>
             <ol className="space-y-2 text-lsc-dark/80 dark:text-lsc-cream/80 text-sm">
               <li>1. Click the WiFi icon in your system tray/menu bar</li>
-              <li>2. Select "LSC-Public"</li>
+              <li>2. Select "L30-Public"</li>
               <li>3. Enter the password</li>
               <li>4. Open your browser - you may see a login page (optional)</li>
             </ol>

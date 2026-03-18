@@ -46,7 +46,7 @@ async def generate_library_card_pdf(
     c = canvas.Canvas(buffer, pagesize=(3.5*inch, 2*inch))
 
     # Card background
-    c.setFillColor(0.98, 0.62, 0.31)  # LSC Orange
+    c.setFillColor(0.98, 0.62, 0.31)  # L30 Orange
     c.rect(0, 0, 3.5*inch, 2*inch, fill=1, stroke=0)
 
     # Border

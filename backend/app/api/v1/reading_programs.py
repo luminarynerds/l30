@@ -1,5 +1,5 @@
 """
-Reading Programs API for LSC Library.
+Reading Programs API for L30 Library.
 Manage reading challenges, summer reading, and reading log entries.
 """
 
