@@ -5,6 +5,7 @@ Staff-only endpoints for managing:
 - Patron notes (internal staff notes)
 - Patron messages (email/SMS communication history)
 """
+import logging
 import os
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -16,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
+from ...core.email import send_email
 from ...core.shortcuts import get_or_404
 from ...models.patron_communication import (
     MessageChannel,
@@ -30,6 +32,8 @@ from ...models.patron_communication import (
 )
 from ...models.user import User, UserRole
 from .dependencies import require_staff
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/staff/patrons", tags=["patron-communication"])
 
@@ -899,14 +903,55 @@ async def send_patron_message(
         body=body,
         recipient_email=patron.email if message_in.channel == MessageChannel.EMAIL else None,
         recipient_phone=patron.phone if message_in.channel == MessageChannel.SMS else None,
-        delivered=True,  # In real implementation, this would be set after actual send
+        delivered=False,
     )
     db.add(message)
     await db.commit()
     await db.refresh(message)
 
-    # In a real implementation, we would trigger actual email/SMS sending here
-    # using an email service like SendGrid, SES, etc.
+    # Actually send the message via the appropriate channel
+    if message_in.channel == MessageChannel.EMAIL and patron.email:
+        try:
+            html_body = f"""
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <h2 style="color: #2C1810;">{subject}</h2>
+                <div style="color: #5C4F3D; white-space: pre-wrap;">{body}</div>
+                <hr style="border: none; border-top: 1px solid #E5E0D8; margin: 30px 0;">
+                <p style="color: #8B7B6A; font-size: 12px;">
+                    {_LIBRARY_NAME}<br>
+                    This message was sent by a staff member. Please do not reply to this email.
+                </p>
+            </div>
+            """
+            success = await send_email(
+                to_email=patron.email,
+                subject=subject,
+                html_content=html_body,
+                patron_id=patron_id,
+                notification_type="staff_message",
+            )
+            if success:
+                message.delivered = True
+            else:
+                message.delivery_error = "Email delivery failed"
+                logger.warning(f"Failed to send email to patron {patron_id}")
+        except Exception as e:
+            message.delivery_error = str(e)[:500]
+            logger.error(f"Email send error for patron {patron_id}: {e}")
+    elif message_in.channel == MessageChannel.SMS and patron.phone:
+        # SMS delivery requires a provider (Twilio, AWS SNS, etc.)
+        # Record the message and mark as not yet delivered
+        from ...core.config import get_settings as _get_settings
+        _settings = _get_settings()
+        if getattr(_settings, "sms_enabled", False):
+            message.delivery_error = "SMS provider not yet configured"
+            logger.warning(f"SMS send skipped for patron {patron_id}: no provider configured")
+        else:
+            message.delivery_error = "SMS notifications are not enabled"
+            logger.info(f"SMS disabled - message to patron {patron_id} recorded but not sent")
+
+    await db.commit()
+    await db.refresh(message)
 
     return PatronMessageResponse(
         id=message.id,

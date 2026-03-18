@@ -6,7 +6,7 @@
  */
 
 import { useState, useRef, useEffect } from 'react'
-import { Bell, Loader2, Send, Mail, MessageSquare, AlertCircle } from 'lucide-react'
+import { Loader2, Send, Mail, MessageSquare, AlertCircle } from 'lucide-react'
 import type { Patron } from '@/api/staff-api'
 import type { NotificationTemplate } from '@/api/staff-api'
 import toast from 'react-hot-toast'
@@ -23,18 +23,18 @@ interface SendNotificationModalProps {
 }
 
 interface NotificationData {
-  type: 'email' | 'sms' | 'in_app'
+  type: 'email' | 'sms'
   template: string
   subject?: string
   message: string
 }
 
-type NotificationType = 'email' | 'sms' | 'in_app'
+type NotificationType = 'email' | 'sms'
 
 const NOTIFICATION_TEMPLATES: Array<{ id: string; name: string; notification_types: string[]; subject?: string; body: string }> = [
-  { id: 'overdue', name: 'Overdue Notice', notification_types: ['email', 'sms', 'in_app'], subject: 'Overdue Items', body: 'You have overdue items. Please return them as soon as possible.' },
-  { id: 'hold_ready', name: 'Hold Ready', notification_types: ['email', 'sms', 'in_app'], subject: 'Hold Ready for Pickup', body: 'Your held item is ready for pickup.' },
-  { id: 'account_update', name: 'Account Update', notification_types: ['email', 'in_app'], subject: 'Account Update', body: 'Your account has been updated.' },
+  { id: 'overdue', name: 'Overdue Notice', notification_types: ['email', 'sms'], subject: 'Overdue Items', body: 'You have overdue items. Please return them as soon as possible.' },
+  { id: 'hold_ready', name: 'Hold Ready', notification_types: ['email', 'sms'], subject: 'Hold Ready for Pickup', body: 'Your held item is ready for pickup.' },
+  { id: 'account_update', name: 'Account Update', notification_types: ['email'], subject: 'Account Update', body: 'Your account has been updated.' },
 ]
 
 // ==================== Component ====================
@@ -126,8 +126,6 @@ export default function SendNotificationModal({
         return Mail
       case 'sms':
         return MessageSquare
-      case 'in_app':
-        return Bell
     }
   }
 
@@ -147,8 +145,8 @@ export default function SendNotificationModal({
                 <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">
                   Notification Type
                 </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['email', 'sms', 'in_app'] as NotificationType[]).map((type) => {
+                <div className="grid grid-cols-2 gap-2">
+                  {(['email', 'sms'] as NotificationType[]).map((type) => {
                     const Icon = getTypeIcon(type)
                     const isDisabled = type === 'sms' && !patron.phone
                     return (
@@ -171,7 +169,7 @@ export default function SendNotificationModal({
                         } ${isDisabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
                         <Icon className="w-4 h-4" aria-hidden="true" />
-                        <span className="capitalize">{type === 'in_app' ? 'In-App' : type.toUpperCase()}</span>
+                        <span className="capitalize">{type.toUpperCase()}</span>
                       </button>
                     )
                   })}
