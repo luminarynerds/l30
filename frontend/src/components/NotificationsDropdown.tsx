@@ -200,7 +200,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
   const handleMarkAllRead = useCallback(async () => {
     setMarkingAllRead(true)
     try {
-      await api.post('/api/v1/strategic/notifications/mark-all-read')
+      await api.post('/api/v1/notifications/live/read-all')
       setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })))
       setUnreadCount(0)
     } catch {
@@ -214,7 +214,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
     // Mark as read if unread
     if (!notification.is_read) {
       try {
-        await api.put(`/api/v1/strategic/notifications/${notification.id}/read`, { is_read: true })
+        await api.post(`/api/v1/notifications/live/${notification.id}/read`)
         setNotifications((prev) =>
           prev.map((n) => (n.id === notification.id ? { ...n, is_read: true } : n))
         )
@@ -302,7 +302,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
                 <Bell className="w-10 h-10 text-lsc-dark/20 dark:text-lsc-cream/20 mx-auto mb-2" />
                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">No notifications yet</p>
                 <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
-                  Strategic planning updates will appear here
+                  You're all caught up
                 </p>
               </div>
             ) : (

@@ -2,11 +2,12 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { useBulkSelection, type BulkAction } from "../components/staff"
+import { useBulkSelection, type BulkAction, SendNotificationModal } from "../components/staff"
 import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../components/staff/patrons"
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
-import { Barcode } from "lucide-react"
+import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
+import { Barcode, Bell } from "lucide-react"
 import toast from "react-hot-toast"
 
 // Import all hooks
@@ -44,6 +45,9 @@ export default function StaffPatronsPage(): React.ReactElement {
 
   // Card scan modal state
   const [isCardScanOpen, setIsCardScanOpen] = useState(false)
+
+  // Send notification modal state
+  const [isNotificationModalOpen, setIsNotificationModalOpen] = useState(false)
 
   // Detail tabs
   const [activeTab, setActiveTab] = useState<"profile" | "checkouts" | "holds" | "fines" | "history" | "communication">(
@@ -203,13 +207,24 @@ export default function StaffPatronsPage(): React.ReactElement {
               <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Patron Management</h1>
               <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffPatrons.searchAndManageLibraryPatrons')}</p>
             </div>
-            <button
-              onClick={() => setIsCardScanOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
-            >
-              <Barcode className="w-5 h-5" />
-              Scan Card
-            </button>
+            <div className="flex items-center gap-2">
+              {selectedPatron && (
+                <button
+                  onClick={() => setIsNotificationModalOpen(true)}
+                  className="flex items-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-800 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium transition-colors"
+                >
+                  <Bell className="w-5 h-5" />
+                  Send Notification
+                </button>
+              )}
+              <button
+                onClick={() => setIsCardScanOpen(true)}
+                className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+              >
+                <Barcode className="w-5 h-5" />
+                Scan Card
+              </button>
+            </div>
           </div>
 
           {/* Statistics Dashboard */}
@@ -412,6 +427,21 @@ export default function StaffPatronsPage(): React.ReactElement {
         isOpen={showSettingsPanel}
         onClose={() => setShowSettingsPanel(false)}
         patronId={selectedPatron?.id || 0}
+      />
+
+      <SendNotificationModal
+        isOpen={isNotificationModalOpen}
+        patron={selectedPatron}
+        onClose={() => setIsNotificationModalOpen(false)}
+        onSend={async (patron, data) => {
+          if (!token) throw new Error("Not authenticated")
+          await sendPatronMessage(token, patron.id, {
+            message_type: "custom",
+            channel: data.type,
+            subject: data.subject || data.message.substring(0, 100),
+            body: data.message,
+          })
+        }}
       />
       </div>
     </StaffLayout>
