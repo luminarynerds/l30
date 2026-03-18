@@ -6,10 +6,6 @@ import {
   Edit,
   Trash2,
   Eye,
-  AlertTriangle,
-  Info,
-  Calendar,
-  Bell,
   Archive,
   Filter,
   ChevronDown,
@@ -22,8 +18,7 @@ import {
   createAnnouncement,
   updateAnnouncement,
   deleteAnnouncement,
-  publishAnnouncement,
-  archiveAnnouncement,
+  toggleAnnouncement,
   type Announcement,
   type AnnouncementCreateData,
 } from '@/api/api'
@@ -32,19 +27,9 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 
-const CATEGORIES = [
-  { value: 'general', label: 'General', icon: Info, color: 'blue' },
-  { value: 'event', label: 'Event', icon: Calendar, color: 'purple' },
-  { value: 'closure', label: 'Closure', icon: AlertTriangle, color: 'red' },
-  { value: 'program', label: 'Program', icon: Bell, color: 'green' },
-  { value: 'service', label: 'Service', icon: Info, color: 'orange' },
-  { value: 'emergency', label: 'Emergency', icon: AlertTriangle, color: 'red' },
-] as const
-
 const PRIORITIES = [
-  { value: 'low', label: 'Low', color: 'gray' },
   { value: 'normal', label: 'Normal', color: 'blue' },
-  { value: 'high', label: 'High', color: 'orange' },
+  { value: 'important', label: 'Important', color: 'orange' },
   { value: 'urgent', label: 'Urgent', color: 'red' },
 ] as const
 
@@ -52,10 +37,10 @@ export default function AnnouncementsPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user } = useAuth()
   const queryClient = useQueryClient()
-  const isStaff = user?.role === 'STAFF' || user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN'
 
   const [page, setPage] = useState(1)
-  const [categoryFilter, setCategoryFilter] = useState('')
+  const [priorityFilter, setPriorityFilter] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [editingAnnouncement, setEditingAnnouncement] = useState<Announcement | null>(null)
@@ -66,19 +51,16 @@ export default function AnnouncementsPage(): React.ReactElement {
   const [formData, setFormData] = useState<AnnouncementCreateData>({
     title: '',
     content: '',
-    summary: '',
-    category: 'general',
     priority: 'normal',
-    expires_at: '',
-    pinned: false,
+    ends_at: '',
   })
 
   // Queries
   const { data: announcementsData, isLoading } = useQuery({
-    queryKey: ['announcements', page, categoryFilter, isStaff],
+    queryKey: ['announcements', page, priorityFilter, isAdmin],
     queryFn: () => getAnnouncements(clean({
-      ...(categoryFilter ? { category: categoryFilter } : {}),
-      status: isStaff ? undefined : 'published',
+      ...(priorityFilter ? { priority: priorityFilter } : {}),
+      active_only: !isAdmin,
       page,
       per_page: 10,
     })),
@@ -118,33 +100,21 @@ export default function AnnouncementsPage(): React.ReactElement {
     onError: () => toast.error(t('announcements.failedToDeleteAnnouncement')),
   })
 
-  const publishMutation = useMutation({
-    mutationFn: publishAnnouncement,
-    onSuccess: () => {
-      toast.success('Announcement published')
+  const toggleMutation = useMutation({
+    mutationFn: toggleAnnouncement,
+    onSuccess: (data) => {
+      toast.success(data?.active ? 'Announcement activated' : 'Announcement deactivated')
       queryClient.invalidateQueries({ queryKey: ['announcements'] })
     },
-    onError: () => toast.error(t('announcements.failedToPublishAnnouncement')),
-  })
-
-  const archiveMutation = useMutation({
-    mutationFn: archiveAnnouncement,
-    onSuccess: () => {
-      toast.success('Announcement archived')
-      queryClient.invalidateQueries({ queryKey: ['announcements'] })
-    },
-    onError: () => toast.error(t('announcements.failedToArchiveAnnouncement')),
+    onError: () => toast.error(t('announcements.failedToUpdateAnnouncement')),
   })
 
   const resetForm = () => {
     setFormData({
       title: '',
       content: '',
-      summary: '',
-      category: 'general',
       priority: 'normal',
-      expires_at: '',
-      pinned: false,
+      ends_at: '',
     })
   }
 
@@ -153,11 +123,8 @@ export default function AnnouncementsPage(): React.ReactElement {
     setFormData({
       title: announcement.title,
       content: announcement.content,
-      summary: announcement.summary || '',
-      category: announcement.category,
       priority: announcement.priority,
-      expires_at: announcement.expires_at?.split('T')[0] || '',
-      pinned: announcement.pinned,
+      ends_at: announcement.ends_at?.split('T')[0] || '',
     })
     setShowModal(true)
   }
@@ -171,35 +138,13 @@ export default function AnnouncementsPage(): React.ReactElement {
     }
   }
 
-  const getCategoryBadge = (category: string) => {
-    const cat = CATEGORIES.find(c => c.value === category)
-    const colors: Record<string, string> = {
-      blue: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
-      purple: 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400',
-      red: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-      green: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      orange: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
-    }
-    return colors[cat?.color || 'blue']
-  }
-
   const getPriorityBadge = (priority: string) => {
     const colors: Record<string, string> = {
-      low: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
       normal: 'bg-earth-100 text-earth-800 dark:bg-earth-800/30 dark:text-lsc-orange-light',
-      high: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
+      important: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400',
       urgent: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     }
     return colors[priority] || colors.normal
-  }
-
-  const getStatusBadge = (status: string) => {
-    const colors: Record<string, string> = {
-      draft: 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300',
-      published: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-      archived: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
-    }
-    return colors[status] || colors.draft
   }
 
   return (
@@ -214,7 +159,7 @@ export default function AnnouncementsPage(): React.ReactElement {
             </h1>
             <p className="text-earth-600 dark:text-earth-300 mt-1">{t('announcements.libraryNewsAndUpdates')}</p>
           </div>
-          {isStaff && (
+          {isAdmin && (
             <button
               onClick={() => { resetForm(); setEditingAnnouncement(null); setShowModal(true) }}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-lsc-orange text-white hover:bg-lsc-orange/90"
@@ -232,31 +177,30 @@ export default function AnnouncementsPage(): React.ReactElement {
             className="flex items-center gap-2 text-earth-600 dark:text-earth-300 hover:text-earth-900 dark:hover:text-earth-100"
           >
             <Filter className="w-4 h-4" />
-            Filter by Category
+            Filter by Priority
             <ChevronDown className={`w-4 h-4 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
           </button>
           {showFilters && (
             <div className="mt-3 flex flex-wrap gap-2">
               <button
-                onClick={() => setCategoryFilter('')}
+                onClick={() => setPriorityFilter('')}
                 className={`px-3 py-1 rounded-full text-sm ${
-                  !categoryFilter ? 'bg-lsc-orange text-white' : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
+                  !priorityFilter ? 'bg-lsc-orange text-white' : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
                 }`}
               >
                 All
               </button>
-              {CATEGORIES.map((cat) => (
+              {PRIORITIES.map((pri) => (
                 <button
-                  key={cat.value}
-                  onClick={() => setCategoryFilter(cat.value)}
-                  className={`px-3 py-1 rounded-full text-sm flex items-center gap-1 ${
-                    categoryFilter === cat.value
+                  key={pri.value}
+                  onClick={() => setPriorityFilter(pri.value)}
+                  className={`px-3 py-1 rounded-full text-sm ${
+                    priorityFilter === pri.value
                       ? 'bg-lsc-orange text-white'
                       : 'bg-white dark:bg-earth-800 text-earth-600 dark:text-earth-300'
                   }`}
                 >
-                  <cat.icon className="w-3 h-3" />
-                  {cat.label}
+                  {pri.label}
                 </button>
               ))}
             </div>
@@ -273,27 +217,21 @@ export default function AnnouncementsPage(): React.ReactElement {
             {announcementsData?.items.map((announcement) => (
               <div
                 key={announcement.id}
-                className={`bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6 ${
-                  announcement.pinned ? 'ring-2 ring-lsc-orange' : ''
-                }`}
+                className="bg-white dark:bg-earth-800 rounded-lg shadow-sm border border-earth-200 dark:border-earth-700 p-6"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getCategoryBadge(announcement.category)}`}>
-                        {announcement.category}
-                      </span>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityBadge(announcement.priority)}`}>
                         {announcement.priority}
                       </span>
-                      {isStaff && (
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadge(announcement.status)}`}>
-                          {announcement.status}
-                        </span>
-                      )}
-                      {announcement.pinned && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-lsc-orange/20 text-lsc-orange">
-                          Pinned
+                      {isAdmin && (
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                          announcement.active
+                            ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                            : 'bg-earth-100 text-earth-800 dark:bg-earth-900/30 dark:text-earth-300'
+                        }`}>
+                          {announcement.active ? 'Active' : 'Inactive'}
                         </span>
                       )}
                     </div>
@@ -303,36 +241,30 @@ export default function AnnouncementsPage(): React.ReactElement {
                     >
                       {announcement.title}
                     </h2>
-                    {announcement.summary && (
-                      <p className="mt-2 text-earth-600 dark:text-earth-300">{announcement.summary}</p>
-                    )}
                     <div className="mt-3 flex items-center gap-4 text-sm text-earth-600 dark:text-earth-300">
                       <span>{new Date(announcement.created_at).toLocaleDateString()}</span>
-                      {announcement.expires_at && (
-                        <span>Expires: {new Date(announcement.expires_at).toLocaleDateString()}</span>
+                      {announcement.ends_at && (
+                        <span>Expires: {new Date(announcement.ends_at).toLocaleDateString()}</span>
                       )}
                     </div>
                   </div>
-                  {isStaff && (
+                  {isAdmin && (
                     <div className="flex items-center gap-1">
-                      {announcement.status === 'draft' && (
-                        <button
-                          onClick={() => publishMutation.mutate(announcement.id)}
-                          className="p-2 text-green-600 hover:bg-green-50 dark:bg-green-900/20 dark:hover:bg-green-900/20 rounded-lg"
-                          title="Publish"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                      )}
-                      {announcement.status === 'published' && (
-                        <button
-                          onClick={() => archiveMutation.mutate(announcement.id)}
-                          className="p-2 text-yellow-600 hover:bg-yellow-50 dark:bg-yellow-900/20 dark:hover:bg-yellow-900/20 rounded-lg"
-                          title="Archive"
-                        >
+                      <button
+                        onClick={() => toggleMutation.mutate(announcement.id)}
+                        className={`p-2 rounded-lg ${
+                          announcement.active
+                            ? 'text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-900/20'
+                            : 'text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20'
+                        }`}
+                        title={announcement.active ? 'Deactivate' : 'Activate'}
+                      >
+                        {announcement.active ? (
                           <Archive className="w-4 h-4" />
-                        </button>
-                      )}
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
                       <button
                         onClick={() => openEditModal(announcement)}
                         className="p-2 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:bg-earth-700 dark:hover:bg-earth-700 rounded-lg"
@@ -411,16 +343,6 @@ export default function AnnouncementsPage(): React.ReactElement {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Summary</label>
-                  <input
-                    type="text"
-                    value={formData.summary}
-                    onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
-                    placeholder={t('announcements.briefSummaryForPreview')}
-                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
-                  />
-                </div>
-                <div>
                   <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Content *</label>
                   <textarea
                     value={formData.content}
@@ -430,50 +352,26 @@ export default function AnnouncementsPage(): React.ReactElement {
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Category</label>
-                    <select
-                      value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
-                    >
-                      {CATEGORIES.map((cat) => (
-                        <option key={cat.value} value={cat.value}>{cat.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Priority</label>
-                    <select
-                      value={formData.priority}
-                      onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
-                    >
-                      {PRIORITIES.map((pri) => (
-                        <option key={pri.value} value={pri.value}>{pri.label}</option>
-                      ))}
-                    </select>
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Priority</label>
+                  <select
+                    value={formData.priority}
+                    onChange={(e) => setFormData({ ...formData, priority: e.target.value as 'normal' | 'important' | 'urgent' })}
+                    className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  >
+                    {PRIORITIES.map((pri) => (
+                      <option key={pri.value} value={pri.value}>{pri.label}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Expiration Date</label>
                   <input
                     type="date"
-                    value={formData.expires_at}
-                    onChange={(e) => setFormData({ ...formData, expires_at: e.target.value })}
+                    value={formData.ends_at}
+                    onChange={(e) => setFormData({ ...formData, ends_at: e.target.value })}
                     className="w-full px-3 py-2 rounded-lg border border-earth-300 dark:border-earth-500 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
                   />
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id="pinned"
-                    checked={formData.pinned}
-                    onChange={(e) => setFormData({ ...formData, pinned: e.target.checked })}
-                    className="rounded border-earth-300 dark:border-earth-500"
-                  />
-                  <label htmlFor="pinned" className="text-sm text-earth-700 dark:text-earth-300">Pin to top</label>
                 </div>
               </form>
               <div className="p-4 border-t border-earth-200 dark:border-earth-700 flex justify-end gap-2">
@@ -503,14 +401,9 @@ export default function AnnouncementsPage(): React.ReactElement {
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white dark:bg-earth-800 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden">
               <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getCategoryBadge(selectedAnnouncement.category)}`}>
-                    {selectedAnnouncement.category}
-                  </span>
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityBadge(selectedAnnouncement.priority)}`}>
-                    {selectedAnnouncement.priority}
-                  </span>
-                </div>
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityBadge(selectedAnnouncement.priority)}`}>
+                  {selectedAnnouncement.priority}
+                </span>
                 <button onClick={() => setSelectedAnnouncement(null)} className="text-earth-600 hover:text-earth-700 dark:text-earth-200 dark:hover:text-earth-200">
                   <X className="w-5 h-5" />
                 </button>
@@ -522,8 +415,8 @@ export default function AnnouncementsPage(): React.ReactElement {
                 </div>
                 <div className="mt-6 pt-4 border-t border-earth-200 dark:border-earth-700 text-sm text-earth-600 dark:text-earth-300">
                   <p>Posted: {new Date(selectedAnnouncement.created_at).toLocaleString()}</p>
-                  {selectedAnnouncement.expires_at && (
-                    <p>Expires: {new Date(selectedAnnouncement.expires_at).toLocaleDateString()}</p>
+                  {selectedAnnouncement.ends_at && (
+                    <p>Expires: {new Date(selectedAnnouncement.ends_at).toLocaleDateString()}</p>
                   )}
                 </div>
               </div>
