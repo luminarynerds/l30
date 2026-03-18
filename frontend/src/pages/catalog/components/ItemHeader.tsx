@@ -144,9 +144,9 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Badges row */}
         <div className="flex flex-wrap items-center gap-2 mt-3">
-          <span className="text-sm px-3 py-1 bg-lsc-cream dark:bg-lsc-dark text-lsc-orange dark:text-earth-300 rounded-full font-medium flex items-center gap-1">
+          <span className="text-sm px-3 py-1.5 bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light rounded-full font-semibold flex items-center gap-1.5 border border-lsc-orange/30 dark:border-lsc-orange/40">
             {FORMAT_ICONS[item.item_type] ? (
-              <span className="scale-[0.3] -my-2 -mx-1">
+              <span className="scale-[0.35] -my-2 -mx-0.5">
                 {FORMAT_ICONS[item.item_type]?.icon}
               </span>
             ) : null}
@@ -234,8 +234,8 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
 
         {/* Progressive disclosure details */}
         <details className="mt-4 group">
-          <summary className="text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream select-none list-none flex items-center gap-1">
-            <span className="text-xs transition-transform group-open:rotate-90" aria-hidden="true">&#9654;</span>
+          <summary className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70 cursor-pointer hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700/50 rounded-lg select-none list-none transition-colors">
+            <ChevronRight className="w-4 h-4 transition-transform group-open:rotate-90" aria-hidden="true" />
             More details
           </summary>
           <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
@@ -255,12 +255,6 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
               <div>
                 <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Pages</dt>
                 <dd className="text-lsc-dark dark:text-lsc-cream">{item.page_count}</dd>
-              </div>
-            )}
-            {item.publication_year && (
-              <div>
-                <dt className="text-lsc-dark/80 dark:text-lsc-cream/80">Year</dt>
-                <dd className="text-lsc-dark dark:text-lsc-cream">{item.publication_year}</dd>
               </div>
             )}
             {item.call_number && (
@@ -291,7 +285,7 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
               <Link
                 key={index}
                 to={`/catalog?q=${encodeURIComponent(subject)}`}
-                className="text-xs px-2.5 py-1 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80 rounded-full hover:bg-lsc-cream dark:hover:bg-lsc-dark transition-colors border border-lsc-border/40 dark:border-earth-700/40"
+                className="text-xs px-2.5 py-1.5 bg-lsc-cream/60 dark:bg-earth-800 text-lsc-dark/80 dark:text-lsc-cream/80 rounded-full border border-lsc-border dark:border-earth-700 hover:border-lsc-orange hover:text-lsc-orange dark:hover:text-lsc-orange-light hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors font-medium"
               >
                 {subject}
               </Link>

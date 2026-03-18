@@ -12,7 +12,6 @@ import type { ShelfStatus } from '@/api/domains/content/reading-status-api'
 
 import { useItemDetail } from './hooks/useItemDetail'
 import { useItemActions } from './hooks/useItemActions'
-import { useItemReviews } from './hooks/useItemReviews'
 import { useRelatedFormats } from './hooks/useRelatedFormats'
 import { useHoldPosition } from './hooks/useHoldPosition'
 import { getStatusConfig, formatItemType, getReadingTimeEstimate, getComplexityRating } from './utils/catalogItemUtils'
@@ -20,7 +19,6 @@ import { ItemHeader } from './components/ItemHeader'
 import { FormatTabs } from './components/FormatTabs'
 import { ItemActions } from './components/ItemActions'
 import { ItemReviews } from './components/ItemReviews'
-import { RelatedItems } from './components/RelatedItems'
 import { PlaceHoldModal } from './components/PlaceHoldModal'
 import { WayfindingModal } from './components/WayfindingModal'
 
@@ -58,9 +56,6 @@ export default function CatalogItemPage(): React.ReactElement {
   // Item actions (favorites, lists, holds)
   const itemActions = useItemActions(token, item)
 
-  // Similar items
-  const { similarAvailableNow } = useItemReviews(item)
-
   // Related formats
   const { formats } = useRelatedFormats(item)
 
@@ -79,8 +74,19 @@ export default function CatalogItemPage(): React.ReactElement {
   // Wayfinding modal
   const [showWayfinding, setShowWayfinding] = useState(false)
 
+  // Shelf dropdown state
+  const [showShelfDropdown, setShowShelfDropdown] = useState(false)
+
+  // Star rating hover state
+  const [hoverRating, setHoverRating] = useState(0)
+
+  // Sticky action bar
+  const [showStickyBar, setShowStickyBar] = useState(false)
+
   // Dropdown and accessibility refs
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const shelfDropdownRef = useRef<HTMLDivElement>(null)
+  const formatTabsRef = useRef<HTMLDivElement>(null)
   const addToListButtonRef = useRef<HTMLButtonElement>(null)
 
   const closeListDropdown = useCallback((restoreFocus: boolean): void => {
@@ -102,6 +108,30 @@ export default function CatalogItemPage(): React.ReactElement {
       return () => document.removeEventListener('mousedown', handleClickOutside)
     }
   }, [itemActions.showListDropdown, closeListDropdown])
+
+  // Close shelf dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent): void {
+      if (shelfDropdownRef.current && !shelfDropdownRef.current.contains(event.target as Node)) {
+        setShowShelfDropdown(false)
+      }
+    }
+    if (showShelfDropdown) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [showShelfDropdown])
+
+  // Sticky action bar - show when format tabs scroll out of view
+  useEffect(() => {
+    if (!formatTabsRef.current) return
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowStickyBar(!entry!.isIntersecting),
+      { threshold: 0 }
+    )
+    observer.observe(formatTabsRef.current)
+    return () => observer.disconnect()
+  }, [item])
 
   useEffect(() => {
     if (!itemActions.showListDropdown) return
@@ -150,6 +180,7 @@ export default function CatalogItemPage(): React.ReactElement {
           stopSpeaking()
           setIsSpeaking(false)
           closeListDropdown(true)
+          setShowShelfDropdown(false)
           break
         case 'r':
           if (!e.ctrlKey && !e.metaKey && item) {
@@ -310,7 +341,7 @@ export default function CatalogItemPage(): React.ReactElement {
         <div className="border-t border-lsc-border dark:border-earth-700" />
 
         {/* Format tabs + availability */}
-        <div className="p-6 md:p-8">
+        <div className="p-6 md:p-8" ref={formatTabsRef}>
           <FormatTabs
             currentItem={item}
             formats={formats}
@@ -329,14 +360,12 @@ export default function CatalogItemPage(): React.ReactElement {
             <div className="p-6 md:p-8">
               <div className="flex flex-wrap items-center gap-4">
                 {/* Shelf Status Dropdown */}
-                <div className="relative">
+                <div className="relative" ref={shelfDropdownRef}>
                   <button
-                    onClick={() => {
-                      const el = document.getElementById('shelf-dropdown')
-                      if (el) el.classList.toggle('hidden')
-                    }}
+                    onClick={() => setShowShelfDropdown(!showShelfDropdown)}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:border-lsc-orange transition-colors"
                     aria-haspopup="listbox"
+                    aria-expanded={showShelfDropdown}
                     aria-label={readingStatus.currentStatus ? `Current shelf: ${readingStatus.SHELF_LABELS[readingStatus.currentStatus.status]}. Change shelf` : 'Add to shelf'}
                   >
                     <BookOpen className="w-4 h-4" aria-hidden="true" />
@@ -345,76 +374,91 @@ export default function CatalogItemPage(): React.ReactElement {
                       : 'Add to Shelf'}
                     <ChevronDown className="w-3 h-3" aria-hidden="true" />
                   </button>
-                  <div
-                    id="shelf-dropdown"
-                    className="hidden absolute top-full mt-2 left-0 w-56 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-10 py-1"
-                    role="listbox"
-                    aria-label="Select reading shelf"
-                  >
-                    {(Object.entries(readingStatus.SHELF_LABELS) as [ShelfStatus, string][]).map(([value, label]) => (
-                      <button
-                        key={value}
-                        role="option"
-                        aria-selected={readingStatus.currentStatus?.status === value}
-                        className={clsx(
-                          'w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors',
-                          readingStatus.currentStatus?.status === value
-                            ? 'text-lsc-orange font-semibold'
-                            : 'text-lsc-dark dark:text-lsc-cream'
-                        )}
-                        onClick={() => {
-                          readingStatus.handleSetStatus(value)
-                          document.getElementById('shelf-dropdown')?.classList.add('hidden')
-                        }}
-                        disabled={readingStatus.isUpdating}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                    {readingStatus.currentStatus && (
-                      <>
-                        <div className="border-t border-lsc-border dark:border-earth-700 my-1" />
+                  {showShelfDropdown && (
+                    <div
+                      className="absolute top-full mt-2 left-0 w-56 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl shadow-lg z-10 py-1"
+                      role="listbox"
+                      aria-label="Select reading shelf"
+                    >
+                      {(Object.entries(readingStatus.SHELF_LABELS) as [ShelfStatus, string][]).map(([value, label]) => (
                         <button
-                          className="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                          key={value}
+                          role="option"
+                          aria-selected={readingStatus.currentStatus?.status === value}
+                          className={clsx(
+                            'w-full text-left px-4 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors',
+                            readingStatus.currentStatus?.status === value
+                              ? 'text-lsc-orange font-semibold'
+                              : 'text-lsc-dark dark:text-lsc-cream'
+                          )}
                           onClick={() => {
-                            readingStatus.handleRemove()
-                            document.getElementById('shelf-dropdown')?.classList.add('hidden')
+                            readingStatus.handleSetStatus(value)
+                            setShowShelfDropdown(false)
                           }}
                           disabled={readingStatus.isUpdating}
                         >
-                          Remove from shelf
+                          {label}
                         </button>
-                      </>
-                    )}
-                  </div>
+                      ))}
+                      {readingStatus.currentStatus && (
+                        <>
+                          <div className="border-t border-lsc-border dark:border-earth-700 my-1" />
+                          <button
+                            className="w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                            onClick={() => {
+                              readingStatus.handleRemove()
+                              setShowShelfDropdown(false)
+                            }}
+                            disabled={readingStatus.isUpdating}
+                          >
+                            Remove from shelf
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Star Rating */}
-                <div className="flex items-center gap-1" role="radiogroup" aria-label="Your rating">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      role="radio"
-                      aria-checked={reviews.userRating === star}
-                      aria-label={`Rate ${star} star${star !== 1 ? 's' : ''}`}
-                      className="p-0.5 hover:scale-110 transition-transform disabled:opacity-50"
-                      onClick={() => reviews.handleRate(star)}
-                      disabled={reviews.isSubmitting}
-                    >
-                      <Star
-                        className={clsx(
-                          'w-6 h-6',
-                          (reviews.userRating ?? 0) >= star
-                            ? 'text-lsc-orange fill-lsc-orange'
-                            : 'text-earth-300 dark:text-earth-600'
-                        )}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  ))}
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Rate this item:</span>
+                  <div
+                    className="flex items-center gap-0.5"
+                    role="radiogroup"
+                    aria-label="Your rating"
+                    onMouseLeave={() => setHoverRating(0)}
+                  >
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const isFilled = hoverRating > 0
+                        ? star <= hoverRating
+                        : star <= (reviews.userRating ?? 0)
+                      return (
+                        <button
+                          key={star}
+                          role="radio"
+                          aria-checked={reviews.userRating === star}
+                          aria-label={`Rate ${star} star${star !== 1 ? 's' : ''}`}
+                          className="p-0.5 transition-transform hover:scale-125 disabled:opacity-50"
+                          onClick={() => reviews.handleRate(star)}
+                          onMouseEnter={() => setHoverRating(star)}
+                          disabled={reviews.isSubmitting}
+                        >
+                          <Star
+                            className={clsx(
+                              'w-6 h-6 transition-colors',
+                              isFilled
+                                ? 'text-lsc-orange fill-lsc-orange'
+                                : 'text-earth-300 dark:text-earth-600 hover:text-lsc-orange/40'
+                            )}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      )
+                    })}
+                  </div>
                   {reviews.userRating && (
                     <button
-                      className="ml-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-500 dark:hover:text-red-400"
+                      className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-red-500 dark:hover:text-red-400"
                       onClick={reviews.handleDeleteRating}
                       disabled={reviews.isSubmitting}
                       aria-label="Remove your rating"
@@ -440,15 +484,13 @@ export default function CatalogItemPage(): React.ReactElement {
         {/* Divider */}
         <div className="border-t border-lsc-border dark:border-earth-700" />
 
-        {/* Secondary actions (favorite, share, read aloud, lists) */}
+        {/* Secondary actions (favorite, share, lists) */}
         <div className="p-6 md:p-8">
           <ItemActions
             item={item}
             isFavorited={itemActions.isFavorited}
             isLoadingFavorite={itemActions.isLoadingFavorite}
             onToggleFavorite={itemActions.handleToggleFavorite}
-            isSpeaking={isSpeaking}
-            onSpeak={handleSpeak}
             lists={itemActions.lists}
             listsWithItem={itemActions.listsWithItem}
             onAddToList={itemActions.handleAddToList}
@@ -472,15 +514,13 @@ export default function CatalogItemPage(): React.ReactElement {
         </div>
       </div>
 
-      {/* Similar available now */}
-      <RelatedItems items={similarAvailableNow} />
-
       {/* Similar items section */}
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6 md:p-8">
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-1 flex items-center gap-2">
           <BookMarked aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          Similar Items
+          You May Also Like
         </h2>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mb-4">Available items are highlighted</p>
         <ItemReviews item={item} />
       </div>
 
@@ -543,6 +583,43 @@ export default function CatalogItemPage(): React.ReactElement {
         item={item}
         reduceMotion={reduceMotion}
       />
+
+      {/* Sticky action bar */}
+      {showStickyBar && item && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-lsc-white/95 dark:bg-earth-800/95 backdrop-blur-sm border-t border-lsc-border dark:border-earth-700 shadow-lg">
+          <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="font-medium text-lsc-dark dark:text-lsc-cream truncate text-sm">
+                {item.title}
+              </span>
+              <span className={clsx(
+                'text-xs px-2 py-0.5 rounded-full font-medium flex-shrink-0',
+                item.status === 'available'
+                  ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
+                  : 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
+              )}>
+                {item.status === 'available' ? 'Available' : item.status.replace('_', ' ')}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                onClick={() => itemActions.setShowHoldModal(true)}
+                disabled={!user || !token}
+                className="px-4 py-2 bg-lsc-orange text-white rounded-xl text-sm font-medium hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+              >
+                {item.status === 'available' ? 'Place on Hold' : 'Join Waitlist'}
+              </button>
+              <button
+                onClick={() => formatTabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+                className="px-3 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
+                aria-label="Scroll to item details"
+              >
+                View details
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
