@@ -108,7 +108,7 @@ async def update_building_status(
 async def create_emergency_incident(
     incident_create: EmergencyIncidentCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(require_staff),
+    current_user: User = Depends(require_staff),
 ):
     """Report new emergency incident."""
     incident = await EmergencyRoutingService.create_incident(
