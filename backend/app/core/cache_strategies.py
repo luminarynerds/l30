@@ -391,50 +391,52 @@ class CacheStrategy:
 # Maps database mutations to cache invalidation actions
 # ---------------------------------------------------------------------------
 
+_P = CacheKeyBuilder.PREFIX
 INVALIDATION_MAP: Dict[str, Dict[str, List[str]]] = {
     # Table: { operation: [cache patterns to invalidate] }
+    # Placeholders like {user_id}, {item_id}, {id} are resolved at runtime by handle_mutation_invalidation
     "checkouts": {
-        "INSERT": [f"{CacheKeyBuilder.PREFIX}:patron:checkouts:{user_id}*", f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}",
-                    f"{CacheKeyBuilder.PREFIX}:circ:overdue_count:*", f"{CacheKeyBuilder.PREFIX}:patron:activity:{user_id}"],
-        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:checkouts:{user_id}*", f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}",
-                    f"{CacheKeyBuilder.PREFIX}:circ:overdue_count:*", f"{CacheKeyBuilder.PREFIX}:patron:fines:{user_id}"],
-        "DELETE": [f"{CacheKeyBuilder.PREFIX}:patron:checkouts:{user_id}*", f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}"],
+        "INSERT": [f"{_P}:patron:checkouts:{{user_id}}*", f"{_P}:catalog:avail:{{item_id}}",
+                    f"{_P}:circ:overdue_count:*", f"{_P}:patron:activity:{{user_id}}"],
+        "UPDATE": [f"{_P}:patron:checkouts:{{user_id}}*", f"{_P}:catalog:avail:{{item_id}}",
+                    f"{_P}:circ:overdue_count:*", f"{_P}:patron:fines:{{user_id}}"],
+        "DELETE": [f"{_P}:patron:checkouts:{{user_id}}*", f"{_P}:catalog:avail:{{item_id}}"],
     },
     "holds": {
-        "INSERT": [f"{CacheKeyBuilder.PREFIX}:patron:holds:{user_id}", f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:{item_id}",
-                    f"{CacheKeyBuilder.PREFIX}:catalog:avail:{item_id}"],
-        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:holds:{user_id}", f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:{item_id}"],
-        "DELETE": [f"{CacheKeyBuilder.PREFIX}:patron:holds:{user_id}", f"{CacheKeyBuilder.PREFIX}:circ:holdqueue:{item_id}"],
+        "INSERT": [f"{_P}:patron:holds:{{user_id}}", f"{_P}:circ:holdqueue:{{item_id}}",
+                    f"{_P}:catalog:avail:{{item_id}}"],
+        "UPDATE": [f"{_P}:patron:holds:{{user_id}}", f"{_P}:circ:holdqueue:{{item_id}}"],
+        "DELETE": [f"{_P}:patron:holds:{{user_id}}", f"{_P}:circ:holdqueue:{{item_id}}"],
     },
     "fines": {
-        "INSERT": [f"{CacheKeyBuilder.PREFIX}:patron:fines:{user_id}", f"{CacheKeyBuilder.PREFIX}:patron:activity:{user_id}"],
-        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:fines:{user_id}"],
-        "DELETE": [f"{CacheKeyBuilder.PREFIX}:patron:fines:{user_id}"],
+        "INSERT": [f"{_P}:patron:fines:{{user_id}}", f"{_P}:patron:activity:{{user_id}}"],
+        "UPDATE": [f"{_P}:patron:fines:{{user_id}}"],
+        "DELETE": [f"{_P}:patron:fines:{{user_id}}"],
     },
     "catalog_items": {
-        "INSERT": [f"{CacheKeyBuilder.PREFIX}:catalog:search:*", f"{CacheKeyBuilder.PREFIX}:catalog:browse:*",
-                    f"{CacheKeyBuilder.PREFIX}:catalog:newarrivals:*"],
-        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:catalog:item:{id}", f"{CacheKeyBuilder.PREFIX}:catalog:search:*",
-                    f"{CacheKeyBuilder.PREFIX}:catalog:browse:*"],
-        "DELETE": [f"{CacheKeyBuilder.PREFIX}:catalog:item:{id}", f"{CacheKeyBuilder.PREFIX}:catalog:search:*",
-                    f"{CacheKeyBuilder.PREFIX}:catalog:browse:*"],
+        "INSERT": [f"{_P}:catalog:search:*", f"{_P}:catalog:browse:*",
+                    f"{_P}:catalog:newarrivals:*"],
+        "UPDATE": [f"{_P}:catalog:item:{{id}}", f"{_P}:catalog:search:*",
+                    f"{_P}:catalog:browse:*"],
+        "DELETE": [f"{_P}:catalog:item:{{id}}", f"{_P}:catalog:search:*",
+                    f"{_P}:catalog:browse:*"],
     },
     "users": {
-        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:profile:{id}"],
-        "DELETE": [f"{CacheKeyBuilder.PREFIX}:patron:*:{id}*"],
+        "UPDATE": [f"{_P}:patron:profile:{{id}}"],
+        "DELETE": [f"{_P}:patron:*:{{id}}*"],
     },
     "fine_policies": {
-        "INSERT": [f"{CacheKeyBuilder.PREFIX}:ref:finepolicies"],
-        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:ref:finepolicies"],
-        "DELETE": [f"{CacheKeyBuilder.PREFIX}:ref:finepolicies"],
+        "INSERT": [f"{_P}:ref:finepolicies"],
+        "UPDATE": [f"{_P}:ref:finepolicies"],
+        "DELETE": [f"{_P}:ref:finepolicies"],
     },
     "branches": {
-        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:branch:*:{id}", f"{CacheKeyBuilder.PREFIX}:branch:list"],
-        "DELETE": [f"{CacheKeyBuilder.PREFIX}:branch:*:{id}", f"{CacheKeyBuilder.PREFIX}:branch:list"],
+        "UPDATE": [f"{_P}:branch:*:{{id}}", f"{_P}:branch:list"],
+        "DELETE": [f"{_P}:branch:*:{{id}}", f"{_P}:branch:list"],
     },
     "reading_logs": {
-        "INSERT": [f"{CacheKeyBuilder.PREFIX}:patron:reading:{user_id}", f"{CacheKeyBuilder.PREFIX}:reading:leaderboard:*"],
-        "UPDATE": [f"{CacheKeyBuilder.PREFIX}:patron:reading:{user_id}", f"{CacheKeyBuilder.PREFIX}:reading:leaderboard:*"],
+        "INSERT": [f"{_P}:patron:reading:{{user_id}}", f"{_P}:reading:leaderboard:*"],
+        "UPDATE": [f"{_P}:patron:reading:{{user_id}}", f"{_P}:reading:leaderboard:*"],
     },
 }
 
