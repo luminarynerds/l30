@@ -360,7 +360,8 @@ export function useCatalogSearch() {
         case 'q':
           if (!e.ctrlKey && !e.metaKey) {
             e.preventDefault()
-            announceToScreenReaderRef.current('Quiet mode toggled')
+            updateA11ySetting('quietMode', !quietMode)
+            announceToScreenReaderRef.current(quietMode ? 'Quiet mode off' : 'Quiet mode on')
           }
           break
         case 'Escape':
