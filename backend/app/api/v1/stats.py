@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.catalog import CatalogItem
-from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
+from ...models.circulation import Checkout, Hold, HoldStatus
 from ...models.event import Event
 from ...models.user import User, UserRole, PatronStatus
 
@@ -75,7 +75,9 @@ async def get_community_pulse(db: AsyncSession = Depends(get_db)) -> dict:
 
     return {
         "checkouts_today": checkouts_today,
-        "popular_item": popular_item,
+        "active_browsers": 0,
+        "popular_item": popular_item or {"id": 0, "title": "No holds yet", "author": "", "holds": 0},
+        "reading_challenge": {"current": 0, "goal": 5000},
         "next_event": next_event,
     }
 
