@@ -3,10 +3,11 @@ Staff Author Lists API
 CRUD for librarian-curated author lists + public endpoint for the browse page.
 """
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 import re
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -100,7 +101,11 @@ async def list_staff_author_lists(
     db: AsyncSession = Depends(get_db),
 ):
     """List all staff author lists (staff only)."""
-    query = select(StaffAuthorList).order_by(StaffAuthorList.display_order)
+    query = (
+        select(StaffAuthorList)
+        .options(selectinload(StaffAuthorList.items))
+        .order_by(StaffAuthorList.display_order)
+    )
     if active_only:
         query = query.where(StaffAuthorList.is_active == True)
     result = await db.execute(query)
@@ -109,7 +114,7 @@ async def list_staff_author_lists(
         StaffAuthorListResponse(
             id=l.id, title=l.title, description=l.description,
             slug=l.slug, is_active=l.is_active, display_order=l.display_order,
-            items_count=0, created_at=l.created_at,
+            items_count=len(l.items) if l.items else 0, created_at=l.created_at,
         )
         for l in lists
     ]
@@ -165,9 +170,6 @@ async def create_staff_author_list(
 ):
     """Create a new author list."""
     slug = _slugify(body.title)
-    existing = await db.execute(select(StaffAuthorList).where(StaffAuthorList.slug == slug))
-    if existing.scalar_one_or_none():
-        slug = f"{slug}-{int(datetime.utcnow().timestamp())}"
 
     author_list = StaffAuthorList(
         title=body.title, description=body.description, slug=slug,
@@ -175,7 +177,14 @@ async def create_staff_author_list(
         created_by_id=staff_user.id,
     )
     db.add(author_list)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        slug = f"{slug}-{int(datetime.now(timezone.utc).timestamp())}"
+        author_list.slug = slug
+        db.add(author_list)
+        await db.commit()
     await db.refresh(author_list)
     return StaffAuthorListResponse(
         id=author_list.id, title=author_list.title,
@@ -209,7 +218,15 @@ async def update_staff_author_list(
     for field, value in update_data.items():
         setattr(author_list, field, value)
 
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        if "title" in update_data:
+            author_list.slug = f"{_slugify(update_data['title'])}-{int(datetime.now(timezone.utc).timestamp())}"
+            await db.commit()
+        else:
+            raise HTTPException(status_code=409, detail="Slug conflict")
     await db.refresh(author_list)
     return StaffAuthorListResponse(
         id=author_list.id, title=author_list.title,
