@@ -22,7 +22,7 @@ from ...models.public_records_request import (
 )
 from ...models.user import User, UserRole
 from ...services.public_records_service import PublicRecordsService
-from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/public-records", tags=["public-records"])
 
@@ -181,15 +181,6 @@ class PublicRecordsRequestResponse(BaseModel):
 # =============================================================================
 
 
-def check_staff_access(user: User) -> None:
-    """Ensure user has staff access."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required"
-        )
-
-
 # =============================================================================
 # Endpoints
 # =============================================================================
@@ -199,7 +190,7 @@ def check_staff_access(user: User) -> None:
 async def create_request(
     request_data: PublicRecordsRequestCreate,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -207,7 +198,7 @@ async def create_request(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.create_request(
@@ -248,7 +239,7 @@ async def list_requests(
     assigned_to_id: Optional[int] = None,
     is_overdue: Optional[bool] = None,
     year: Optional[int] = None,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -256,7 +247,7 @@ async def list_requests(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     requests, total = await service.list_requests(
@@ -296,7 +287,7 @@ async def list_requests(
 
 @router.get("/overdue")
 async def get_overdue_requests(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -304,7 +295,7 @@ async def get_overdue_requests(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     overdue = await service.get_overdue_requests()
@@ -329,7 +320,7 @@ async def get_overdue_requests(
 @router.get("/statistics/{year}")
 async def get_statistics(
     year: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -337,7 +328,7 @@ async def get_statistics(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     return await service.get_statistics(year)
@@ -347,7 +338,7 @@ async def get_statistics(
 async def get_disclosure_log(
     year: int,
     include_pending: bool = Query(False),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -356,7 +347,7 @@ async def get_disclosure_log(
     This data can be posted publicly for transparency.
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     return await service.get_disclosure_log(year, include_pending)
@@ -366,7 +357,7 @@ async def get_disclosure_log(
 async def get_request(
     request_id: int,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -374,7 +365,7 @@ async def get_request(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.get_request(
@@ -452,7 +443,7 @@ async def acknowledge_request(
     request_id: int,
     request: Request,
     notes: Optional[str] = None,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -460,7 +451,7 @@ async def acknowledge_request(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.acknowledge_request(
@@ -482,7 +473,7 @@ async def update_status(
     request_id: int,
     status_update: StatusUpdate,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -490,7 +481,7 @@ async def update_status(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.update_status(
@@ -513,7 +504,7 @@ async def assign_request(
     request_id: int,
     assignment: AssignmentUpdate,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -521,7 +512,7 @@ async def assign_request(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.assign_request(
@@ -543,7 +534,7 @@ async def grant_extension(
     request_id: int,
     extension: ExtensionRequest,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -551,7 +542,7 @@ async def grant_extension(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.grant_extension(
@@ -577,7 +568,7 @@ async def estimate_fees(
     request_id: int,
     fee_data: FeeEstimate,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -585,7 +576,7 @@ async def estimate_fees(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.estimate_fees(
@@ -615,7 +606,7 @@ async def waive_fees(
     request_id: int,
     waiver: FeeWaiver,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -623,7 +614,7 @@ async def waive_fees(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.waive_fees(
@@ -645,7 +636,7 @@ async def record_fee_payment(
     request_id: int,
     payment: FeePayment,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -653,7 +644,7 @@ async def record_fee_payment(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.record_fee_payment(
@@ -679,7 +670,7 @@ async def add_redaction(
     request_id: int,
     redaction: RedactionCreate,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -687,7 +678,7 @@ async def add_redaction(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     red = await service.add_redaction(
@@ -713,7 +704,7 @@ async def add_redaction(
 @router.get("/{request_id}/redactions")
 async def get_redactions(
     request_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -721,7 +712,7 @@ async def get_redactions(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     redactions = await service.get_redactions(request_id)
@@ -752,7 +743,7 @@ async def record_response(
     request_id: int,
     response_data: ResponseRecord,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -760,7 +751,7 @@ async def record_response(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.record_response(
@@ -792,7 +783,7 @@ async def deny_request(
     request_id: int,
     denial: DenialRecord,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -800,7 +791,7 @@ async def deny_request(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.deny_request(
@@ -827,7 +818,7 @@ async def record_appeal(
     request_id: int,
     appeal: AppealRecord,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -835,7 +826,7 @@ async def record_appeal(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.record_appeal(
@@ -857,7 +848,7 @@ async def record_appeal_decision(
     request_id: int,
     decision: AppealDecision,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -865,7 +856,7 @@ async def record_appeal_decision(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     prr = await service.record_appeal_decision(
@@ -892,7 +883,7 @@ async def get_audit_log(
     request_id: int,
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -900,7 +891,7 @@ async def get_audit_log(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     logs = await service.get_audit_log(request_id, skip, limit)
@@ -924,7 +915,7 @@ async def add_note(
     request_id: int,
     note_data: NoteAdd,
     request: Request,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -932,7 +923,7 @@ async def add_note(
 
     Requires STAFF, ADMIN, or SUPER_ADMIN role.
     """
-    check_staff_access(current_user)
+
 
     service = PublicRecordsService(db)
     log = await service.add_note(

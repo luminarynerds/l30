@@ -30,8 +30,7 @@ from ...schemas.analytics import (CirculationTrendsResponse,
                                   TrendDataPoint)
 from ...middleware.pii_filter import pii_filtered
 from ...utils.report_export import make_export_response
-from .auth import get_current_user
-from .dependencies import check_staff_access
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/reports", tags=["reports"])
 
@@ -40,10 +39,10 @@ router = APIRouter(prefix="/reports", tags=["reports"])
 async def get_daily_stats(
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get today's circulation statistics. Add ?format=csv|excel|pdf to download."""
-    check_staff_access(current_user)
+
 
     today_start = datetime.combine(date.today(), datetime.min.time())
     today_end = datetime.combine(date.today(), datetime.max.time())
@@ -123,14 +122,14 @@ async def get_overdue_items(
     sort_order: str = Query("asc", description="Sort order: asc or desc"),
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get list of overdue items with patron contact info, filter and sort options.
 
     PII fields in the response are automatically scoped by the requesting user's
     role.  Volunteers and patron-level users will see redacted contact details.
     """
-    check_staff_access(current_user)
+
 
     now = datetime.now(timezone.utc)
 
@@ -272,10 +271,10 @@ async def get_popular_items(
     limit: int = Query(10, ge=1, le=50),
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get most popular items by checkout count"""
-    check_staff_access(current_user)
+
 
     since = datetime.now(timezone.utc) - timedelta(days=days)
 
@@ -331,10 +330,10 @@ async def get_popular_items(
 async def get_hold_stats(
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get hold queue statistics. Add ?format=csv|excel|pdf to download."""
-    check_staff_access(current_user)
+
 
     # Pending holds
     pending_result = await db.execute(
@@ -381,10 +380,10 @@ async def get_hold_stats(
 async def get_fine_stats(
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get fine collection statistics. Add ?format=csv|excel|pdf to download."""
-    check_staff_access(current_user)
+
 
     # Outstanding fines
     outstanding_result = await db.execute(
@@ -439,10 +438,10 @@ async def get_circulation_trends(
     days: int = Query(30, ge=7, le=365),
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get daily checkout trends. Add ?format=csv|excel|pdf to download."""
-    check_staff_access(current_user)
+
 
     since = date.today() - timedelta(days=days)
 
@@ -483,10 +482,10 @@ async def get_circulation_trends(
 async def get_inventory_summary(
     format: str | None = Query(None, description="Export format: csv, excel, pdf (omit for JSON)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get inventory summary statistics. Add ?format=csv|excel|pdf to download."""
-    check_staff_access(current_user)
+
 
     # Total copies
     total_result = await db.execute(select(func.count(ItemCopy.id)))
@@ -529,10 +528,10 @@ async def get_popular_items(
     ),
     limit: int = Query(10, ge=1, le=50, description="Number of items to return"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get most popular items by checkout count."""
-    check_staff_access(current_user)
+
 
     since = datetime.now(timezone.utc) - timedelta(days=days)
 
@@ -586,10 +585,10 @@ async def get_circulation_trends(
         30, ge=7, le=365, description="Number of days for trend analysis"
     ),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get daily circulation trends with checkouts and returns."""
-    check_staff_access(current_user)
+
 
     since = date.today() - timedelta(days=days)
 
@@ -665,13 +664,13 @@ async def get_top_readers(
     days: int = Query(30, ge=0, le=365, description="Number of days (0 = all time)"),
     limit: int = Query(10, ge=1, le=50, description="Number of readers to return"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get top readers by reading minutes and books completed.
 
     Rate Limit: 15 requests per hour (complex window function for streak calculation)
     """
-    check_staff_access(current_user)
+
 
     # Import reading models
     from ...models.reading import ReadingLogEntry, ReadingRegistration
@@ -791,13 +790,13 @@ async def get_drifting_items(
     request: Request,
     limit: int = Query(20, ge=1, le=100, description="Number of items to return"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get items in the 'drifting' zone (90-180 days since last checkout).
 
     Rate Limit: 15 requests per hour (multiple subqueries and complex JOIN operations)
     """
-    check_staff_access(current_user)
+
 
     # Calculate date thresholds
     now = datetime.now(timezone.utc)
