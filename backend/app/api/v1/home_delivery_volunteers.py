@@ -350,7 +350,7 @@ async def get_volunteer_schedule(
     if end_date:
         query = query.where(VolunteerSchedule.date <= end_date)
 
-    query = query.order_by(VolunteerSchedule.date)
+    query = query.order_by(VolunteerSchedule.date).limit(500)
     result = await db.execute(query)
     schedules = result.scalars().all()
 
