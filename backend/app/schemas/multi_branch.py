@@ -5,6 +5,7 @@ Pydantic schemas for multi-branch and consortium architecture.
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -55,6 +56,17 @@ class LibrarySystemBase(BaseModel):
     fiscal_year_start_month: int | None = 7
     timezone: str | None = "America/New_York"
 
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        try:
+            ZoneInfo(v)
+        except (KeyError, Exception):
+            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.")
+        return v
+
 
 class LibrarySystemCreate(LibrarySystemBase):
     """Schema for creating a library system."""
@@ -81,6 +93,17 @@ class LibrarySystemUpdate(BaseModel):
     fiscal_year_start_month: int | None = None
     timezone: str | None = None
     is_active: bool | None = None
+
+    @field_validator("timezone")
+    @classmethod
+    def validate_timezone(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        try:
+            ZoneInfo(v)
+        except (KeyError, Exception):
+            raise ValueError(f"Invalid IANA timezone: '{v}'. Use a valid timezone like 'America/New_York' or 'Europe/London'.")
+        return v
 
 
 class LibrarySystemResponse(LibrarySystemBase):
