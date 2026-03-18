@@ -134,8 +134,10 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
           <Button variant="secondary" size="sm"
             onClick={() => setShowSettings(!showSettings)}
             aria-label={t('catalog.similarItems.similarItemsSettings')}
+            title="Customize how similar items are matched and displayed"
           >
-            <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+            <Settings className="w-4 h-4" aria-hidden="true" />
+            <span className="text-xs">Customize</span>
           </Button>
         </div>
         {showSettings && renderSettingsPanel()}
@@ -152,8 +154,10 @@ export function ItemReviews({ item }: ItemReviewsProps): React.ReactElement {
         <Button variant="secondary" size="sm"
           onClick={() => setShowSettings(!showSettings)}
           aria-label={t('catalog.similarItems.similarItemsSettings')}
+          title="Customize how similar items are matched and displayed"
         >
-          <Settings className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Settings className="w-4 h-4" aria-hidden="true" />
+          <span className="text-xs">Customize</span>
         </Button>
       </div>
 

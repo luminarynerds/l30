@@ -126,11 +126,18 @@ export function FormatTabs({
 
       {/* Tab panel */}
       <div
-        role="tabpanel"
-        id={`format-panel-${activeTab}`}
-        aria-labelledby={singleFormat ? undefined : `format-tab-${activeTab}`}
+        {...(!singleFormat && {
+          role: 'tabpanel',
+          id: `format-panel-${activeTab}`,
+          'aria-labelledby': `format-tab-${activeTab}`,
+        })}
         className="space-y-4"
       >
+        {singleFormat && (
+          <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 font-medium uppercase tracking-wide">
+            {activeFormat.label} edition
+          </p>
+        )}
         {/* Availability badge */}
         <div className="flex items-center gap-3">
           <span className={clsx('text-sm px-3 py-1 rounded-full font-medium', badge.className)}>
@@ -167,9 +174,11 @@ export function FormatTabs({
               <Button
                 variant="secondary"
                 onClick={onOpenWayfinding}
+                title="Shows the item's location and how to find it in the building"
+                aria-label={`Find ${currentItem.title} in the library building`}
               >
                 <MapPin className="w-5 h-5" aria-hidden="true" />
-                Map it in the Library
+                Find in Library
               </Button>
             )}
           </div>

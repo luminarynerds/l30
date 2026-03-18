@@ -4,8 +4,6 @@ import {
   Check,
   List,
   Plus,
-  Volume2,
-  VolumeX,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import ShareButton from '@/components/ShareButton'
@@ -17,8 +15,6 @@ interface ItemActionsProps {
   isFavorited: boolean
   isLoadingFavorite: boolean
   onToggleFavorite: () => Promise<void>
-  isSpeaking: boolean
-  onSpeak: () => void
   lists: ReadingList[]
   listsWithItem: Set<number>
   onAddToList: (listId: number) => Promise<void>
@@ -45,8 +41,6 @@ export function ItemActions({
   isFavorited,
   isLoadingFavorite,
   onToggleFavorite,
-  isSpeaking,
-  onSpeak,
   lists,
   listsWithItem,
   onAddToList,
@@ -78,24 +72,6 @@ export function ItemActions({
         showCount={true}
         platforms={['copy_link', 'bluesky', 'mastodon', 'email']}
       />
-
-      {/* Text-to-Speech Button */}
-      <Button variant="secondary"
-        onClick={onSpeak}
-        aria-label={isSpeaking ? 'Stop reading aloud' : 'Read page content aloud'}
-      >
-        {isSpeaking ? (
-          <>
-            <VolumeX className="w-5 h-5" aria-hidden="true" />
-            Stop
-          </>
-        ) : (
-          <>
-            <Volume2 className="w-5 h-5" aria-hidden="true" />
-            Read Aloud
-          </>
-        )}
-      </Button>
 
       {/* Favorite Button */}
       {user && token && (
