@@ -60,7 +60,7 @@ class GenealogyInquiry(Base):
     __tablename__ = "genealogy_inquiries"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Contact info (stored in case user is not registered)
     first_name = Column(String(100), nullable=False)
@@ -77,7 +77,7 @@ class GenealogyInquiry(Base):
     # Status and tracking
     status = Column(String(50), default="new", index=True)  # new, in_progress, responded, closed
     response_from_genealogist = Column(Text, nullable=True)
-    responded_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    responded_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Timestamps
     responded_at = Column(DateTime(timezone=True), nullable=True, server_default=func.now())
@@ -145,8 +145,8 @@ class CourseEnrollment(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    course_id = Column(Integer, ForeignKey("genealogy_training_courses.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    course_id = Column(Integer, ForeignKey("genealogy_training_courses.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Enrollment status
     status = Column(String(50), default="registered", index=True)  # registered, attended, completed, cancelled
@@ -179,7 +179,7 @@ class CommunityArchiveSubmission(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Submitter info
     submitter_name = Column(String(255), nullable=False)
@@ -215,7 +215,7 @@ class CommunityArchiveSubmission(Base):
     # Status
     status = Column(String(50), default="submitted", index=True)  # submitted, under_review, approved, rejected, published
     review_notes = Column(Text, nullable=True)
-    reviewed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
     # Timestamps

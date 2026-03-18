@@ -22,7 +22,7 @@ class DmcaNotice(Base):
     __tablename__ = "dmca_notices"
 
     id = Column(Integer, primary_key=True, index=True)
-    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Complainant info (all 6 elements of § 512(c)(3))
     complainant_name = Column(String(200), nullable=False)
@@ -37,7 +37,7 @@ class DmcaNotice(Base):
     signature = Column(String(200), nullable=False)
 
     status = Column(Enum(DmcaNoticeStatus), default=DmcaNoticeStatus.PENDING, nullable=False, index=True)
-    reviewed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     review_notes = Column(Text, nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -55,8 +55,8 @@ class DmcaCounterNotice(Base):
     __tablename__ = "dmca_counter_notices"
 
     id = Column(Integer, primary_key=True, index=True)
-    notice_id = Column(Integer, ForeignKey("dmca_notices.id"), nullable=False, index=True)
-    author_id = Column(Integer, ForeignKey("indie_authors.id"), nullable=False, index=True)
+    notice_id = Column(Integer, ForeignKey("dmca_notices.id", ondelete="CASCADE"), nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
 
     statement = Column(Text, nullable=False)
     consent_to_jurisdiction = Column(Boolean, default=False, nullable=False)
@@ -79,8 +79,8 @@ class DmcaStrike(Base):
     __tablename__ = "dmca_strikes"
 
     id = Column(Integer, primary_key=True, index=True)
-    author_id = Column(Integer, ForeignKey("indie_authors.id"), nullable=False, index=True)
-    notice_id = Column(Integer, ForeignKey("dmca_notices.id"), nullable=False)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
+    notice_id = Column(Integer, ForeignKey("dmca_notices.id", ondelete="CASCADE"), nullable=False)
     reason = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
@@ -93,9 +93,9 @@ class DmcaAuditLog(Base):
     __tablename__ = "dmca_audit_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    notice_id = Column(Integer, ForeignKey("dmca_notices.id"), nullable=False, index=True)
+    notice_id = Column(Integer, ForeignKey("dmca_notices.id", ondelete="CASCADE"), nullable=False, index=True)
     action = Column(String(50), nullable=False)  # e.g., "submitted", "approved", "counter_filed", "restored"
-    actor_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    actor_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     actor_type = Column(String(20), nullable=False)  # "public", "staff", "author", "system"
     details = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

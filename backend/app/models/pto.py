@@ -49,7 +49,7 @@ class PTORequest(Base):
     __tablename__ = "pto_requests"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     start_date = Column(Date, nullable=False, index=True)
     end_date = Column(Date, nullable=False, index=True)
     pto_type = Column(SQLEnum(PTOType), default=PTOType.VACATION, nullable=False)
@@ -66,14 +66,14 @@ class PTORequest(Base):
 
     # Coverage planning
     coverage_notes = Column(Text, nullable=True, default="Coverage is manageable with team coordination")
-    coverage_manager_assigned = Column(Integer, ForeignKey("users.id"), nullable=True)
+    coverage_manager_assigned = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Delegate work items while away
     delegation_notes = Column(Text, nullable=True)
     auto_delegate = Column(Boolean, default=False)
 
     # Approval tracking
-    approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approval_date = Column(DateTime, nullable=True)
     denial_reason = Column(Text, nullable=True)
 
@@ -87,7 +87,7 @@ class PTORequest(Base):
 
     # Recurring request support
     is_recurring = Column(Boolean, default=False)
-    recurring_parent_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=True)
+    recurring_parent_id = Column(Integer, ForeignKey("pto_requests.id", ondelete="SET NULL"), nullable=True)
 
     # Track created/updated, server_default=func.now(), nullable=False), server_default=func.now(), onupdate=func.now(), nullable=False)
 
@@ -118,8 +118,8 @@ class PTOApproval(Base):
     __tablename__ = "pto_approvals"
 
     id = Column(Integer, primary_key=True, index=True)
-    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False)
-    approver_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id", ondelete="CASCADE"), nullable=False)
+    approver_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     status = Column(SQLEnum(PTORequestStatus), nullable=False)
     notes = Column(Text, nullable=True)
     coverage_assessment = Column(Text, nullable=True)
@@ -137,7 +137,7 @@ class PTOBalance(Base):
     __tablename__ = "pto_balance"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), unique=True, nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False, index=True)
     pto_type = Column(SQLEnum(PTOType), nullable=False)
 
     # Accrual tracking
@@ -165,7 +165,7 @@ class PTOReminder(Base):
     __tablename__ = "pto_reminders"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     pto_type = Column(SQLEnum(PTOType), nullable=False)
 
     # Reminder details
@@ -190,7 +190,7 @@ class PTOVacationCelebration(Base):
     __tablename__ = "pto_vacation_celebrations"
 
     id = Column(Integer, primary_key=True, index=True)
-    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False, unique=True)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id", ondelete="CASCADE"), nullable=False, unique=True)
 
     # Celebration message
     celebration_message = Column(Text, nullable=False)
@@ -215,7 +215,7 @@ class PTORecurrence(Base):
     __tablename__ = "pto_recurrences"
 
     id = Column(Integer, primary_key=True, index=True)
-    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False, unique=True)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id", ondelete="CASCADE"), nullable=False, unique=True)
 
     # Recurrence pattern (iCalendar RRULE format)
     recurrence_rule = Column(String(500), nullable=False)  # e.g., "FREQ=WEEKLY;BYDAY=WE"
@@ -244,8 +244,8 @@ class PTOCoverage(Base):
     __tablename__ = "pto_coverage"
 
     id = Column(Integer, primary_key=True, index=True)
-    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False, index=True)
-    coverage_user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id", ondelete="CASCADE"), nullable=False, index=True)
+    coverage_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Coverage status
     coverage_status = Column(String(50), default="assigned", nullable=False)  # assigned, accepted, declined
@@ -270,7 +270,7 @@ class PTOConflict(Base):
     __tablename__ = "pto_conflicts"
 
     id = Column(Integer, primary_key=True, index=True)
-    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False, index=True)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Conflict details
     conflict_type = Column(String(100), nullable=False)  # overlapping_request, coverage_unavailable, partial_day_overlap
@@ -297,14 +297,14 @@ class PTOStatusHistory(Base):
     __tablename__ = "pto_status_history"
 
     id = Column(Integer, primary_key=True, index=True)
-    pto_request_id = Column(Integer, ForeignKey("pto_requests.id"), nullable=False, index=True)
+    pto_request_id = Column(Integer, ForeignKey("pto_requests.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Status transition
     old_status = Column(String(50), nullable=True)
     new_status = Column(String(50), nullable=False)
 
     # Who made the change
-    changed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    changed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Reason/notes
     change_reason = Column(Text, nullable=True)

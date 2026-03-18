@@ -43,12 +43,12 @@ class BoardVote(Base):
     final_tally_no = Column(Integer, default=0)
     final_tally_abstain = Column(Integer, default=0)
 
-    closed_by_id = Column(Integer, ForeignKey("users.id"))
+    closed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     closed_at_actual = Column(DateTime(timezone=True))
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting")
@@ -62,7 +62,7 @@ class BoardVoteCast(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     vote_id = Column(Integer, ForeignKey("board_votes.id", ondelete="CASCADE"), nullable=False, index=True)
-    board_member_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    board_member_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     choice = Column(String(20), nullable=False)  # yes, no, abstain
     comment = Column(Text)

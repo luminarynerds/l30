@@ -1,7 +1,7 @@
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import Boolean, Column, Date, DateTime
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -260,6 +260,29 @@ class User(Base):
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "suspended_until IS NULL OR suspended_at IS NULL OR suspended_until > suspended_at",
+            name="ck_user_suspended_until_after_suspended_at",
+        ),
+        CheckConstraint(
+            "reading_minutes_owed >= 0",
+            name="ck_user_reading_minutes_owed_non_negative",
+        ),
+        CheckConstraint(
+            "reading_minutes_logged >= 0",
+            name="ck_user_reading_minutes_logged_non_negative",
+        ),
+        CheckConstraint(
+            "failed_login_attempts >= 0",
+            name="ck_user_failed_login_attempts_non_negative",
+        ),
+        CheckConstraint(
+            "room_reservation_no_show_count >= 0",
+            name="ck_user_room_no_show_count_non_negative",
+        ),
+    )
 
     # Relationships
     # NOTE: Using lazy="select" on relationships that could form circular reference chains

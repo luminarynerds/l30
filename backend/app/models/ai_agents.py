@@ -86,8 +86,8 @@ class AgentConversation(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Participants
-    agent_id = Column(Integer, ForeignKey("library_agents.id"), nullable=False)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)  # Null for anonymous
+    agent_id = Column(Integer, ForeignKey("library_agents.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)  # Null for anonymous
     session_id = Column(String(100), nullable=False, index=True)
 
     # Conversation content
@@ -137,7 +137,7 @@ class AgentKnowledgeBase(Base):
     last_verified = Column(DateTime(timezone=True))
 
     # Metadata, server_default=func.now())
-    created_by_id = Column(Integer, ForeignKey("users.id"))
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     created_by = relationship("User", foreign_keys=[created_by_id])
 
@@ -149,7 +149,7 @@ class AgentAnalytics(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    agent_id = Column(Integer, ForeignKey("library_agents.id"), nullable=False)
+    agent_id = Column(Integer, ForeignKey("library_agents.id", ondelete="CASCADE"), nullable=False)
     date = Column(DateTime(timezone=True), nullable=False, index=True)
 
     # Usage metrics

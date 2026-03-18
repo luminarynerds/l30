@@ -74,8 +74,8 @@ class UserAntidote(Base):
     __tablename__ = "user_antidotes"
 
     id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    antidote_id = Column(Integer, ForeignKey("perfectionism_antidotes.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    antidote_id = Column(Integer, ForeignKey("perfectionism_antidotes.id", ondelete="CASCADE"), nullable=False)
 
     # Progress tracking
     reminder_count = Column(Integer, default=0)  # Times user received reminder
@@ -101,9 +101,9 @@ class CoachingSession(Base):
     __tablename__ = "coaching_sessions"
 
     id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    antidote_id = Column(Integer, ForeignKey("perfectionism_antidotes.id"), nullable=True)
-    coach_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    antidote_id = Column(Integer, ForeignKey("perfectionism_antidotes.id", ondelete="SET NULL"), nullable=True)
+    coach_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Session content
     topic = Column(String(300), nullable=False)
@@ -134,7 +134,7 @@ class ProgressMilestone(Base):
     __tablename__ = "perfectionism_milestones"
 
     id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
 
     # Milestone info
     title = Column(String(300), nullable=False)
@@ -159,8 +159,8 @@ class DailyReminder(Base):
     __tablename__ = "daily_reminders"
 
     id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    antidote_id = Column(Integer, ForeignKey("perfectionism_antidotes.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    antidote_id = Column(Integer, ForeignKey("perfectionism_antidotes.id", ondelete="CASCADE"), nullable=False)
 
     reminder_date = Column(DateTime, default=datetime.utcnow)
     reminder_text = Column(String(500), nullable=False)
@@ -176,7 +176,7 @@ class ManagerCoachingModel(Base):
     __tablename__ = "manager_coaching_models"
 
     id = Column(Integer, primary_key=True)
-    manager_id = Column(Integer, ForeignKey("users.id"), nullable=False, unique=True)
+    manager_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True)
 
     # What the manager models
     personal_commitment = Column(Text, nullable=True)  # Manager's commitment to balance

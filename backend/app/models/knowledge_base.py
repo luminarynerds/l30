@@ -63,7 +63,7 @@ class KnowledgeEntry(Base):
     is_featured = Column(Boolean, default=False, nullable=False)
 
     # Audit fields
-    added_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    added_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     added_by_name = Column(String(100), nullable=True)  # Display name like "Patty"
 
     # Metadata
@@ -101,8 +101,8 @@ class StaffKnowledgeArticle(Base):
     current_version = Column(Integer, default=1, nullable=False)
 
     # Author and audit
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -159,7 +159,7 @@ class ArticleVersion(Base):
     change_notes = Column(Text, nullable=True)
 
     # Author and audit
-    changed_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    changed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -187,8 +187,8 @@ class DecisionTree(Base):
     tree_data = Column(JSON, nullable=False)
 
     is_published = Column(Boolean, default=True, nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     view_count = Column(Integer, default=0, nullable=False)
 
@@ -222,7 +222,7 @@ class VideoTutorial(Base):
     related_article_ids = Column(JSON, default=[])  # Array of staff article IDs
 
     is_published = Column(Boolean, default=True, nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     view_count = Column(Integer, default=0, nullable=False)
 
@@ -254,7 +254,7 @@ class OnboardingChecklist(Base):
     is_completed = Column(Boolean, default=False, nullable=False)
     start_date = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     completed_date = Column(DateTime(timezone=True), nullable=True)
-    assigned_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    assigned_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -277,15 +277,15 @@ class StaffQA(Base):
     tags = Column(String(500), nullable=True)  # comma-separated
 
     # Author
-    asked_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    related_article_id = Column(Integer, ForeignKey("staff_knowledge_articles.id"), nullable=True)
+    asked_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
+    related_article_id = Column(Integer, ForeignKey("staff_knowledge_articles.id", ondelete="SET NULL"), nullable=True)
 
     # Status
     is_answered = Column(Boolean, default=False, nullable=False)
     is_closed = Column(Boolean, default=False, nullable=False)
 
     answer = Column(Text, nullable=True)
-    answered_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    answered_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     answer_upvotes = Column(Integer, default=0, nullable=False)
     answered_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -340,8 +340,8 @@ class KnowledgeContentFlag(Base):
     description = Column(Text, nullable=False)
 
     status = Column(String(20), default="pending", nullable=False)  # Uses FlagStatus enum
-    flagged_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    reviewed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    flagged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     reviewer_notes = Column(Text, nullable=True)
 
@@ -372,15 +372,15 @@ class FAQChatbotConversation(Base):
     question_category = Column(String(100), nullable=True, index=True)
 
     # Matched FAQ and response
-    matched_faq_id = Column(Integer, ForeignKey("knowledge_entries.id"), nullable=True)
-    matched_pattern_id = Column(Integer, ForeignKey("faq_patterns.id"), nullable=True)
+    matched_faq_id = Column(Integer, ForeignKey("knowledge_entries.id", ondelete="SET NULL"), nullable=True)
+    matched_pattern_id = Column(Integer, ForeignKey("faq_patterns.id", ondelete="SET NULL"), nullable=True)
     chatbot_response = Column(Text, nullable=True)
     confidence_score = Column(Integer, nullable=True)  # 0-100
 
     # Outcome tracking
     was_helpful = Column(Boolean, nullable=True)  # Did patron find answer helpful?
     escalated_to_support = Column(Boolean, default=False)
-    support_ticket_id = Column(Integer, ForeignKey("support_tickets.id"), nullable=True)
+    support_ticket_id = Column(Integer, ForeignKey("support_tickets.id", ondelete="SET NULL"), nullable=True)
 
     # Metadata
     device_type = Column(String(50), nullable=True)  # mobile, desktop, etc.
@@ -481,7 +481,7 @@ class SeasonalFAQ(Base):
     custom_content = Column(Text, nullable=True)  # Override content for this season
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     def __repr__(self) -> str:
         return f"<SeasonalFAQ(entry_id={self.knowledge_entry_id}, season='{self.season}')>"

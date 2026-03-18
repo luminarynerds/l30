@@ -1,7 +1,7 @@
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import Boolean, Column, DateTime, Index
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, Index
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import relationship
@@ -197,6 +197,37 @@ class CatalogItem(Base, TimestampMixin):
 
     # Circulation statistics
     total_checkouts = Column(Integer, default=0, nullable=False, index=True)
+
+    __table_args__ = (
+        CheckConstraint(
+            "publication_year IS NULL OR (publication_year >= 1000 AND publication_year <= 2100)",
+            name="ck_catalog_item_publication_year_range",
+        ),
+        CheckConstraint(
+            "page_count IS NULL OR page_count > 0",
+            name="ck_catalog_item_page_count_positive",
+        ),
+        CheckConstraint(
+            "runtime_minutes IS NULL OR runtime_minutes > 0",
+            name="ck_catalog_item_runtime_positive",
+        ),
+        CheckConstraint(
+            "disc_count IS NULL OR disc_count > 0",
+            name="ck_catalog_item_disc_count_positive",
+        ),
+        CheckConstraint(
+            "track_count IS NULL OR track_count > 0",
+            name="ck_catalog_item_track_count_positive",
+        ),
+        CheckConstraint(
+            "total_checkouts >= 0",
+            name="ck_catalog_item_total_checkouts_non_negative",
+        ),
+        CheckConstraint(
+            "share_count >= 0",
+            name="ck_catalog_item_share_count_non_negative",
+        ),
+    )
 
     # Relationships with cascade delete for related records
     favorites = relationship(

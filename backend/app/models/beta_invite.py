@@ -29,11 +29,11 @@ class BetaInvite(Base):
     status = Column(SQLEnum(InviteStatus), default=InviteStatus.ACTIVE, nullable=False)
 
     # Who created it
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_by = relationship("User", foreign_keys=[created_by_id])
 
     # Who used it
-    used_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    used_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     used_by = relationship("User", foreign_keys=[used_by_id])
     used_at = Column(DateTime(timezone=True), nullable=True)
 

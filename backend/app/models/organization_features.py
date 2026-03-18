@@ -102,4 +102,4 @@ class OrganizationFeatures(Base, TimestampMixin):
     age_group_limits = Column(JSONB, nullable=True, default=None)
 
     # Audit fields, server_default=func.now()), onupdate=func.now(), nullable=True)
-    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

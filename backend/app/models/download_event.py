@@ -26,9 +26,9 @@ class DownloadEvent(Base):
     __tablename__ = "download_events"
 
     id = Column(Integer, primary_key=True, index=True)
-    borrow_id = Column(Integer, ForeignKey("indie_ebook_borrows.id"), nullable=False, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), nullable=False, index=True)
+    borrow_id = Column(Integer, ForeignKey("indie_ebook_borrows.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
     ip_hash = Column(String(64), nullable=False, index=True)
     user_agent = Column(String(500), nullable=True)
     file_format = Column(String(20), nullable=True)
@@ -46,13 +46,13 @@ class DownloadAnomaly(Base):
     __tablename__ = "download_anomalies"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="SET NULL"), nullable=True)
     anomaly_type = Column(Enum(AnomalyType), nullable=False)
     status = Column(Enum(AnomalyStatus), default=AnomalyStatus.OPEN, nullable=False, index=True)
     severity = Column(Float, default=0.0)
     details = Column(Text, nullable=True)
-    reviewer_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    reviewer_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     review_notes = Column(Text, nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True)

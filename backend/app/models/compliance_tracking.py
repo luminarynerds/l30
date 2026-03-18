@@ -17,7 +17,7 @@ Provides models for:
 from enum import Enum
 from datetime import datetime, date
 from sqlalchemy import (
-    Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
+    Boolean, CheckConstraint, Column, Date, DateTime, Float, Index, Integer, String, Text,
     UniqueConstraint
 )
 from sqlalchemy import Enum as SQLEnum
@@ -181,7 +181,7 @@ class ADACompliance(Base):
     remediation_budget = Column(Float, nullable=True)
 
     # Documentation
-    ada_coordinator_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    ada_coordinator_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     ada_policy_document = Column(String(500), nullable=True)  # File path/URL
     accessibility_statement = Column(Text, nullable=True)
 
@@ -405,7 +405,7 @@ class StateLibraryRequirement(Base):
 
     # Documentation
     supporting_documents = Column(JSONB, default=dict)  # { doc_type: file_path, ... }
-    responsible_person_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    responsible_person_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Notes
     notes = Column(Text, nullable=True)
@@ -475,6 +475,22 @@ class InsurancePolicy(Base):
     notes = Column(Text, nullable=True)
 
     __table_args__ = (
+        CheckConstraint(
+            "expiration_date > effective_date",
+            name="ck_insurance_policy_expiration_after_effective",
+        ),
+        CheckConstraint(
+            "coverage_amount >= 0",
+            name="ck_insurance_policy_coverage_non_negative",
+        ),
+        CheckConstraint(
+            "deductible >= 0",
+            name="ck_insurance_policy_deductible_non_negative",
+        ),
+        CheckConstraint(
+            "claims_filed >= 0",
+            name="ck_insurance_policy_claims_filed_non_negative",
+        ),
         Index("ix_insurance_org", "organization_id"),
         Index("ix_insurance_type", "policy_type"),
         Index("ix_insurance_expiration", "expiration_date"),
@@ -627,7 +643,7 @@ class StaffCertification(Base):
 
     # Verification
     verified = Column(Boolean, default=False)
-    verified_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    verified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     verified_date = Column(Date, nullable=True)
 
     # Notes
@@ -681,7 +697,7 @@ class PolicyReview(Base):
     # Approval
     requires_board_approval = Column(Boolean, default=False)
     board_approval_date = Column(Date, nullable=True)
-    approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Changes needed
     revision_notes = Column(Text, nullable=True)
@@ -693,7 +709,7 @@ class PolicyReview(Base):
     previous_versions = Column(JSONB, default=dict)  # { version: { file_path, date }, ... }
 
     # Stakeholders
-    owner_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewer_ids = Column(ARRAY(Integer), default=[])  # IDs of people to review
 
     # Notes

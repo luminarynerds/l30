@@ -70,7 +70,7 @@ class Announcement(Base):
         onupdate=func.now(),
         nullable=False,
     )
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_by_name = Column(String(100), nullable=True)
 
     def __repr__(self) -> str:

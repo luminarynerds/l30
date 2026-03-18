@@ -63,14 +63,14 @@ class BoardMotion(Base):
     rationale = Column(Text)  # Why this motion is being proposed
 
     # If this is an amendment, link to parent motion
-    parent_motion_id = Column(Integer, ForeignKey("board_motions.id"), nullable=True)
+    parent_motion_id = Column(Integer, ForeignKey("board_motions.id", ondelete="SET NULL"), nullable=True)
     amended_text = Column(Text)  # For amendments, the proposed new text
 
     # Motion workflow
-    moved_by_id = Column(Integer, ForeignKey("board_members.id"), nullable=False)
+    moved_by_id = Column(Integer, ForeignKey("board_members.id", ondelete="SET NULL"), nullable=True)
     moved_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
-    seconded_by_id = Column(Integer, ForeignKey("board_members.id"))
+    seconded_by_id = Column(Integer, ForeignKey("board_members.id", ondelete="SET NULL"), nullable=True)
     seconded_at = Column(DateTime(timezone=True))
 
     # Discussion tracking
@@ -79,7 +79,7 @@ class BoardMotion(Base):
     discussion_notes = Column(Text)  # Summary of key discussion points
 
     # Vote tracking (links to BoardVote for detailed vote records)
-    vote_id = Column(Integer, ForeignKey("board_votes.id"))
+    vote_id = Column(Integer, ForeignKey("board_votes.id", ondelete="SET NULL"))
     vote_called_at = Column(DateTime(timezone=True))
 
     # Outcome
@@ -87,7 +87,7 @@ class BoardMotion(Base):
     outcome_notes = Column(Text)
 
     # For referred motions
-    referred_to_committee_id = Column(Integer, ForeignKey("board_committees.id"))
+    referred_to_committee_id = Column(Integer, ForeignKey("board_committees.id", ondelete="SET NULL"))
     referred_at = Column(DateTime(timezone=True))
     referred_notes = Column(Text)
 
@@ -102,7 +102,7 @@ class BoardMotion(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting", backref="motions")
@@ -146,42 +146,42 @@ class BoardResolution(Base):
     tags = Column(JSONB, default=list)
 
     # Source
-    originating_motion_id = Column(Integer, ForeignKey("board_motions.id"))
-    meeting_id = Column(Integer, ForeignKey("board_meetings.id"))
-    committee_id = Column(Integer, ForeignKey("board_committees.id"))
+    originating_motion_id = Column(Integer, ForeignKey("board_motions.id", ondelete="SET NULL"))
+    meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="CASCADE"))
+    committee_id = Column(Integer, ForeignKey("board_committees.id", ondelete="SET NULL"))
 
     # Adoption
     proposed_date = Column(DateTime(timezone=True))
-    proposed_by_id = Column(Integer, ForeignKey("board_members.id"))
+    proposed_by_id = Column(Integer, ForeignKey("board_members.id", ondelete="SET NULL"), nullable=True)
 
     adopted_date = Column(DateTime(timezone=True))
-    adopted_vote_id = Column(Integer, ForeignKey("board_votes.id"))
+    adopted_vote_id = Column(Integer, ForeignKey("board_votes.id", ondelete="SET NULL"))
 
     # Effective dates
     effective_date = Column(DateTime(timezone=True))
     expiration_date = Column(DateTime(timezone=True))  # For time-limited resolutions
 
     # Supersession
-    supersedes_resolution_id = Column(Integer, ForeignKey("board_resolutions.id"))
-    superseded_by_resolution_id = Column(Integer, ForeignKey("board_resolutions.id"))
+    supersedes_resolution_id = Column(Integer, ForeignKey("board_resolutions.id", ondelete="SET NULL"))
+    superseded_by_resolution_id = Column(Integer, ForeignKey("board_resolutions.id", ondelete="SET NULL"))
     superseded_date = Column(DateTime(timezone=True))
 
     # Rescission
     rescinded_date = Column(DateTime(timezone=True))
-    rescinded_by_motion_id = Column(Integer, ForeignKey("board_motions.id"))
+    rescinded_by_motion_id = Column(Integer, ForeignKey("board_motions.id", ondelete="SET NULL"))
     rescinded_reason = Column(Text)
 
     # Publication
     is_public = Column(Boolean, default=True, index=True)
     published_date = Column(DateTime(timezone=True))
-    published_by_id = Column(Integer, ForeignKey("users.id"))
+    published_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Attachments - linked to board documents
     attachment_document_ids = Column(JSONB, default=list)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     originating_motion = relationship("BoardMotion", foreign_keys=[originating_motion_id])

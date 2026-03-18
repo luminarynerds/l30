@@ -171,7 +171,7 @@ class Milestone(Base, TimestampMixin):
     # Criteria
     criteria = Column(JSONB, nullable=False)  # {"courses": [1,2,3], "min_xp": 1000}
     xp_reward = Column(Integer, default=0)
-    badge_id = Column(Integer, ForeignKey("learning_badges.id"), nullable=True)
+    badge_id = Column(Integer, ForeignKey("learning_badges.id", ondelete="SET NULL"), nullable=True)
 
     # Visibility
     is_active = Column(Boolean, default=True, index=True)

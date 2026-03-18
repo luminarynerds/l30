@@ -120,12 +120,12 @@ class EODSession(Base):
     session_code = Column(String(50), nullable=False, index=True)
 
     # Context
-    template_id = Column(Integer, ForeignKey("eod_templates.id"), nullable=False)
+    template_id = Column(Integer, ForeignKey("eod_templates.id", ondelete="CASCADE"), nullable=False)
     branch_location = Column(String(100), nullable=False, index=True)
     closing_date = Column(Date, nullable=False, index=True)
 
     # Staff
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
     assisted_by_ids = Column(JSON, default=[])  # Additional staff helping with closing
 
     # Status
@@ -231,10 +231,10 @@ class EODTask(Base):
     duration_seconds = Column(Integer, default=0)
 
     # Assigned to
-    assigned_to_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    assigned_to_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Completion info
-    completed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    completed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     skip_reason = Column(String(255))
     error_message = Column(Text)
 
@@ -284,7 +284,7 @@ class EODSecurityCheck(Base):
     location = Column(String(100))
 
     # Checked by
-    checked_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    checked_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Timing
     checked_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
