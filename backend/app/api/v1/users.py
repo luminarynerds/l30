@@ -321,7 +321,7 @@ async def export_users_csv(
             | (User.library_card.ilike(search_filter))
         )
 
-    query = query.order_by(User.created_at.desc())
+    query = query.order_by(User.created_at.desc()).limit(10000)
     result = await db.execute(query)
     users = result.scalars().all()
 
