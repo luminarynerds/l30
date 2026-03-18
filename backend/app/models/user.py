@@ -69,15 +69,16 @@ class User(Base):
     first_name = Column(String(100), nullable=False)
     last_name = Column(String(100), nullable=False)
 
-    role = Column(SQLEnum(UserRole), default=UserRole.PATRON, nullable=False)
+    role = Column(SQLEnum(UserRole), default=UserRole.PATRON, nullable=False, index=True)
     staff_role = Column(String(50), nullable=True)  # 'front_desk', 'cataloger', 'youth_services', 'manager'
-    is_active = Column(Boolean, default=True, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
 
     # Patron status for lifecycle management (keeps is_active for backwards compatibility)
     patron_status = Column(
         SQLEnum(PatronStatus, name="patronstatus", create_type=False),
         default=PatronStatus.ACTIVE,
-        nullable=False
+        nullable=False,
+        index=True
     )
 
     # Suspension tracking (for temporary automatic suspensions)
