@@ -100,35 +100,29 @@ async def cleanup_excess_password_history(db: AsyncSession) -> int:
     Returns:
         Number of entries deleted
     """
-    # Get all users with password history
-    users_result = await db.execute(
-        select(PasswordHistory.user_id).distinct()
-    )
-    user_ids = [row[0] for row in users_result.all()]
+    # Bulk delete excess password history using a window function subquery
+    from sqlalchemy import func as sa_func, over
 
-    total_deleted = 0
-
-    for user_id in user_ids:
-        # Get IDs of entries to keep (most recent N)
-        keep_result = await db.execute(
-            select(PasswordHistory.id)
-            .where(PasswordHistory.user_id == user_id)
-            .order_by(PasswordHistory.created_at.desc())
-            .limit(PASSWORD_HISTORY_KEEP_COUNT)
-        )
-        keep_ids = [row[0] for row in keep_result.all()]
-
-        if keep_ids:
-            # Delete entries not in the keep list
-            result = await db.execute(
-                delete(PasswordHistory).where(
-                    and_(
-                        PasswordHistory.user_id == user_id,
-                        PasswordHistory.id.notin_(keep_ids),
-                    )
-                )
+    # Subquery: rank each entry per user by recency
+    ranked = (
+        select(
+            PasswordHistory.id,
+            sa_func.row_number()
+            .over(
+                partition_by=PasswordHistory.user_id,
+                order_by=PasswordHistory.created_at.desc(),
             )
-            total_deleted += result.rowcount
+            .label("rn"),
+        )
+    ).subquery()
+
+    # Find IDs to delete (rank > keep count)
+    ids_to_delete = select(ranked.c.id).where(ranked.c.rn > PASSWORD_HISTORY_KEEP_COUNT)
+
+    result = await db.execute(
+        delete(PasswordHistory).where(PasswordHistory.id.in_(ids_to_delete))
+    )
+    total_deleted = result.rowcount
 
     if total_deleted > 0:
         logger.info(f"Cleaned up {total_deleted} excess password history entries")

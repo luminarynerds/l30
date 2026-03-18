@@ -173,45 +173,61 @@ class AnnualReportService:
     async def _get_circulation_data(self, start_date: date, end_date: date) -> Dict[str, Any]:
         """Aggregate circulation statistics for the fiscal year."""
         try:
-            # Get all checkouts in period (eagerly load item_copy -> catalog_item for type breakdown)
-            checkouts_query = (
-                select(Checkout)
+            period_start = datetime.combine(start_date, datetime.min.time())
+            period_end = datetime.combine(end_date, datetime.max.time())
+
+            # Aggregate checkout stats in SQL instead of loading all rows
+            checkout_stats_query = select(
+                func.count(Checkout.id).label("total_checkouts"),
+                func.count(Checkout.id).filter(
+                    and_(Checkout.renewal_count.isnot(None), Checkout.renewal_count > 0)
+                ).label("total_renewals"),
+                func.count(Checkout.id).filter(
+                    Checkout.status == CheckoutStatus.returned
+                ).label("total_returns"),
+            ).where(
+                and_(
+                    Checkout.checked_out_at >= period_start,
+                    Checkout.checked_out_at <= period_end,
+                )
+            )
+            stats_row = (await self.db.execute(checkout_stats_query)).one()
+            total_checkouts = stats_row.total_checkouts
+            total_renewals = stats_row.total_renewals
+            total_returns = stats_row.total_returns
+
+            # Checkouts by item type via SQL GROUP BY
+            type_query = (
+                select(
+                    func.coalesce(CatalogItem.item_type, "other").label("item_type"),
+                    func.count(Checkout.id).label("count"),
+                )
+                .join(ItemCopy, Checkout.item_copy_id == ItemCopy.id)
+                .join(CatalogItem, ItemCopy.catalog_item_id == CatalogItem.id)
                 .where(
                     and_(
-                        Checkout.checked_out_at >= datetime.combine(start_date, datetime.min.time()),
-                        Checkout.checked_out_at <= datetime.combine(end_date, datetime.max.time()),
+                        Checkout.checked_out_at >= period_start,
+                        Checkout.checked_out_at <= period_end,
                     )
                 )
-                .options(selectinload(Checkout.item_copy).selectinload(ItemCopy.catalog_item))
+                .group_by(func.coalesce(CatalogItem.item_type, "other"))
             )
-            result = await self.db.execute(checkouts_query)
-            checkouts = result.scalars().all()
+            type_rows = (await self.db.execute(type_query)).all()
+            checkouts_by_type = {row.item_type: row.count for row in type_rows} if type_rows else {}
 
-            # Get all holds in period
-            holds_query = select(Hold).where(
+            # Holds statistics via SQL COUNT
+            holds_stats_query = select(
+                func.count(Hold.id).label("total_placed"),
+                func.count(Hold.id).filter(Hold.status == HoldStatus.fulfilled).label("total_filled"),
+            ).where(
                 and_(
-                    Hold.created_at >= datetime.combine(start_date, datetime.min.time()),
-                    Hold.created_at <= datetime.combine(end_date, datetime.max.time()),
+                    Hold.created_at >= period_start,
+                    Hold.created_at <= period_end,
                 )
             )
-            result = await self.db.execute(holds_query)
-            holds = result.scalars().all()
-
-            # Calculate totals
-            total_checkouts = len(checkouts)
-            total_renewals = sum(1 for c in checkouts if c.renewal_count and c.renewal_count > 0)
-            total_returns = len([c for c in checkouts if c.status == CheckoutStatus.returned])
-
-            # Checkouts by item type
-            checkouts_by_type = {}
-            for checkout in checkouts:
-                if checkout.item_copy and checkout.item_copy.catalog_item:
-                    item_type = checkout.item_copy.catalog_item.item_type or "other"
-                    checkouts_by_type[item_type] = checkouts_by_type.get(item_type, 0) + 1
-
-            # Holds statistics
-            total_holds_placed = len(holds)
-            total_holds_filled = len([h for h in holds if h.status == HoldStatus.fulfilled])
+            holds_row = (await self.db.execute(holds_stats_query)).one()
+            total_holds_placed = holds_row.total_placed
+            total_holds_filled = holds_row.total_filled
 
             # Collection turnover rate (checkouts / items owned)
             count_query = select(func.count(ItemCopy.id))
@@ -264,16 +280,32 @@ class AnnualReportService:
             result = await self.db.execute(new_query)
             new_patrons = result.scalar() or 0
 
-            # Get all users to analyze demographics
-            users_query = select(User).where(User.patron_status != PatronStatus.BLOCKED)
-            result = await self.db.execute(users_query)
-            users = result.scalars().all()
+            # Demographics by age group via SQL CASE WHEN
+            today = date.today()
+            age_expr = func.date_part('year', func.age(func.current_date(), User.date_of_birth))
+            age_query = select(
+                func.count(User.id).filter(age_expr < 6).label("child_0_5"),
+                func.count(User.id).filter(and_(age_expr >= 6, age_expr < 13)).label("child_6_12"),
+                func.count(User.id).filter(and_(age_expr >= 13, age_expr < 19)).label("teen_13_18"),
+                func.count(User.id).filter(and_(age_expr >= 19, age_expr < 65)).label("adult"),
+                func.count(User.id).filter(age_expr >= 65).label("senior_65"),
+            ).where(
+                and_(
+                    User.patron_status != PatronStatus.BLOCKED,
+                    User.date_of_birth.isnot(None),
+                )
+            )
+            age_row = (await self.db.execute(age_query)).one()
+            patrons_by_age = {
+                "child_0_5": age_row.child_0_5,
+                "child_6_12": age_row.child_6_12,
+                "teen_13_18": age_row.teen_13_18,
+                "adult": age_row.adult,
+                "senior_65": age_row.senior_65,
+            }
 
-            # Demographics by age group
-            patrons_by_age = self._categorize_patrons_by_age(users)
-
-            # Resident vs non-resident (assume all are resident if no residency field)
-            resident_count = len(users)
+            # Resident count via SQL COUNT
+            resident_count = total_patrons
 
             return {
                 "total_registered_patrons": total_patrons,
@@ -447,42 +479,51 @@ class AnnualReportService:
             # Count total programs
             total_programs = len(programs)
 
-            # Get all registrations (attendance) in the period
-            registrations_query = select(ProgramRegistration).where(
+            # Attendance count via SQL
+            attendance_query = select(func.count(ProgramRegistration.id)).where(
                 and_(
                     ProgramRegistration.created_at >= datetime.combine(start_date, datetime.min.time()),
                     ProgramRegistration.created_at <= datetime.combine(end_date, datetime.max.time()),
                     ProgramRegistration.attended == True,
                 )
             )
-            result = await self.db.execute(registrations_query)
-            registrations = result.scalars().all()
+            total_program_attendance = (await self.db.execute(attendance_query)).scalar() or 0
 
-            # Count attended registrations
-            total_program_attendance = len(registrations)
-
-            # Calculate average attendance
             avg_attendance = (
                 Decimal(str(total_program_attendance / total_programs))
                 if total_programs > 0
                 else Decimal("0")
             )
 
-            # Count programs by audience
+            # Count programs by audience from already-loaded programs list
             childrens_programs = len([p for p in programs if p.audience == ProgramAudience.CHILDREN])
             young_adult_programs = len([p for p in programs if p.audience == ProgramAudience.TEEN])
             adult_programs = len([p for p in programs if p.audience == ProgramAudience.ADULT])
             senior_programs = len([p for p in programs if p.audience == ProgramAudience.SENIOR])
 
-            # Calculate attendance by audience
-            childrens_attendance = len([r for r in registrations
-                                        if r.program.audience == ProgramAudience.CHILDREN])
-            teen_attendance = len([r for r in registrations
-                                   if r.program.audience == ProgramAudience.TEEN])
-            adult_attendance = len([r for r in registrations
-                                    if r.program.audience == ProgramAudience.ADULT])
-            senior_attendance = len([r for r in registrations
-                                     if r.program.audience == ProgramAudience.SENIOR])
+            # Attendance by audience via SQL JOIN + GROUP BY (avoids N+1 lazy load)
+            from app.models.programs import Program
+            attendance_by_audience_query = (
+                select(
+                    Program.audience,
+                    func.count(ProgramRegistration.id).label("count"),
+                )
+                .join(Program, ProgramRegistration.program_id == Program.id)
+                .where(
+                    and_(
+                        ProgramRegistration.created_at >= datetime.combine(start_date, datetime.min.time()),
+                        ProgramRegistration.created_at <= datetime.combine(end_date, datetime.max.time()),
+                        ProgramRegistration.attended == True,
+                    )
+                )
+                .group_by(Program.audience)
+            )
+            audience_rows = (await self.db.execute(attendance_by_audience_query)).all()
+            audience_map = {row.audience: row.count for row in audience_rows}
+            childrens_attendance = audience_map.get(ProgramAudience.CHILDREN, 0)
+            teen_attendance = audience_map.get(ProgramAudience.TEEN, 0)
+            adult_attendance = audience_map.get(ProgramAudience.ADULT, 0)
+            senior_attendance = audience_map.get(ProgramAudience.SENIOR, 0)
 
             return {
                 "total_programs_offered": total_programs,
