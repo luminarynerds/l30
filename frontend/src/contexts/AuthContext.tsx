@@ -14,6 +14,7 @@ import {
   UpdateProfileData
 } from '../api/api'
 import { setAccessToken, clearAccessToken } from '../utils/tokenStore'
+import { setTokenRefresher } from '../lib/api-client'
 import SessionTimeoutWarning from '../components/SessionTimeoutWarning'
 
 // Session event types for activity logging
@@ -283,6 +284,13 @@ export function AuthProvider({ children }: { children: ReactNode }): React.React
       return null
     }
   }, [clearAuth])
+
+  // Register the token refresher with the API client so it can
+  // transparently retry on 401 (closing the 10-15 min race window)
+  useEffect(() => {
+    setTokenRefresher(() => doRefreshToken(true))
+    return () => setTokenRefresher(null)
+  }, [doRefreshToken])
 
   const clearSessionExpired = useCallback(() => {
     setSessionExpired(false)
