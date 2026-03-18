@@ -22,7 +22,7 @@
 ## Deployment
 - Server: ssh stacks -> /opt/l30
 - Deploy: docker compose -f docker-compose.prod.yml up -d --build
-- Domain: librarians.cloud
+- Domain: littleschitt.com (alias: librarians.cloud)
 
 ## Conventions
 - Error handling: Sentry (not console.error/warn) in frontend
