@@ -253,7 +253,27 @@ async def get_book_detail(
     """
     ebook_id = parse_slug_id(slug)
 
-    # Always use local DB
+    settings = get_settings()
+    if settings.metislib_enabled:
+        client = get_metislib_client()
+        try:
+            data = await client.get_ebook(ebook_id)
+            # Normalize nullable array fields that frontend expects as []
+            data.setdefault("content_warnings", [])
+            data.setdefault("subjects", [])
+            if data.get("content_warnings") is None:
+                data["content_warnings"] = []
+            if data.get("subjects") is None:
+                data["subjects"] = []
+            return data
+        except MetisLibNotFound:
+            raise HTTPException(status_code=404, detail="Book not found")
+        except MetisLibUnavailable:
+            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
+        except MetisLibError as e:
+            raise HTTPException(status_code=502, detail=str(e))
+
+    # --- Local DB fallback ---
     ebook = await get_approved_ebook(db, ebook_id)
 
     return BookDetailResponse(
