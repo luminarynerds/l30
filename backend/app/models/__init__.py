@@ -85,6 +85,16 @@ from .acquisition import (
     PurchaseOrderStatus,
     SelectionSource,
 )
+from .serial import (
+    SerialTitle, SerialPredictionPattern, SerialSubscription,
+    SerialIssue, SerialClaimLog,
+    PublicationFrequency, SubscriptionRenewalStatus, SerialIssueStatus,
+    ClaimType, ClaimResolution,
+)
+from .marc_batch import MarcBatchJob, MarcBatchJobType, MarcBatchJobStatus
+from .repair import (
+    RepairRecord, RepairType, RepairStatus, VALID_REPAIR_TRANSITIONS,
+)
 from .announcements import Announcement, AnnouncementPriority, AnnouncementBanner
 from .audit_log import AuditLog, AuditAction
 from .operations_audit_log import (
