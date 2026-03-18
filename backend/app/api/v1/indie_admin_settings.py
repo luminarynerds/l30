@@ -55,7 +55,7 @@ class UpdateSettingsRequest(BaseModel):
 
 
 def _require_admin(user: User):
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
 

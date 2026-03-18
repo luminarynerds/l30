@@ -47,6 +47,14 @@ class AcquisitionSource(str, enum.Enum):
     OTHER = "other"
 
 
+class ProcessingStep(str, enum.Enum):
+    RECEIVED = "received"
+    LABELING = "labeling"
+    RFID_TAGGING = "rfid_tagging"
+    READY_TO_SHELVE = "ready_to_shelve"
+    SHELVED = "shelved"
+
+
 class ItemCopy(Base):
     """Physical copy of a catalog item"""
 
@@ -84,6 +92,12 @@ class ItemCopy(Base):
     # Location & Value
     location = Column(String(100))  # Simple location string like "Adult Fiction A-3"
     replacement_cost = Column(Numeric(10, 2))
+
+    # Processing queue
+    processing_step = Column(
+        SQLEnum(ProcessingStep, name="processingstep", native_enum=False),
+        nullable=True,
+    )
 
     # Notes and special handling
     notes = Column(Text)

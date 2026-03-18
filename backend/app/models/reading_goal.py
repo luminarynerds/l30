@@ -1,0 +1,26 @@
+"""Reading goal model — personal yearly reading targets."""
+
+from sqlalchemy import Column, ForeignKey, Integer, UniqueConstraint
+from sqlalchemy.orm import relationship
+
+from ..core.database import Base
+from .mixins import TimestampMixin
+
+
+class ReadingGoal(Base, TimestampMixin):
+    """Tracks a patron's yearly reading goal (e.g. read 24 books in 2026)."""
+
+    __tablename__ = "reading_goals"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    year = Column(Integer, nullable=False)
+    target_books = Column(Integer, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "year", name="uq_user_year_reading_goal"),
+    )
+
+    user = relationship("User")

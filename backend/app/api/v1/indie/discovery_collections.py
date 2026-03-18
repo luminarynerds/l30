@@ -3,9 +3,6 @@ Indie Author Discovery - Collections & Feeds Endpoints
 
 Provides curated collections, feeds for discovery and syndication (RSS/Atom),
 and embeddable widgets for authors and books.
-
-Supports MetisLib platform backend (when metislib_enabled=True)
-with automatic fallback to local database queries.
 """
 
 from datetime import datetime
@@ -20,14 +17,11 @@ from sqlalchemy import select, func, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ....core.config import get_settings
 from ....core.database import get_db
 from ....models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
-from ....services.metislib_client import get_metislib_client
-from ....services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
 from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/indie/public", tags=["indie-collections"])
@@ -110,18 +104,6 @@ async def list_collections(
     db: AsyncSession = Depends(get_db)
 ):
     """List public curated collections"""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            result = await client.get_collections(include_library=True)
-            return result.get("items", []) if isinstance(result, dict) else result
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
     base_filter = and_(
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
         IndieEbook.lending_enabled == True
@@ -200,24 +182,6 @@ async def get_collection(
     db: AsyncSession = Depends(get_db)
 ):
     """Get books in a collection"""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            # MetisLib collections use integer IDs; static slugs fall through to local
-            try:
-                collection_id = int(slug)
-                return await client.get_collection(collection_id, page=page, per_page=per_page)
-            except ValueError:
-                pass  # Static slug like "summer-reads", fall through to local logic
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Collection not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
     base_filter = and_(
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
         IndieEbook.lending_enabled == True
@@ -287,25 +251,6 @@ async def get_discovery_feed(
     db: AsyncSession = Depends(get_db)
 ):
     """Get infinite scroll discovery feed."""
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            filters = {}
-            if genre:
-                filters["genre"] = genre
-            if content_rating:
-                filters["content_rating"] = content_rating.value
-            if cursor:
-                filters["cursor"] = cursor
-            result = await client.search_catalog(filters=filters, per_page=limit)
-            return result.get("items", []) if isinstance(result, dict) else result
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-
-    # --- Local DB fallback ---
     base_filter = and_(
         IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
         IndieEbook.lending_enabled == True
@@ -336,7 +281,7 @@ async def get_discovery_feed(
 
 
 # ============================================================================
-# RSS/Atom Feeds (always local - generates XML requiring model access)
+# RSS/Atom Feeds (generates XML requiring model access)
 # ============================================================================
 
 @router.get("/feed.rss", response_class=Response)
@@ -462,7 +407,7 @@ async def get_atom_feed(
 
 
 # ============================================================================
-# Embed Widgets (always local - generates HTML requiring model access)
+# Embed Widgets (generates HTML requiring model access)
 # ============================================================================
 
 @router.get("/embed/book/{book_id}", response_class=HTMLResponse)

@@ -16,7 +16,6 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.rate_limit import limiter
 from ....models.user import User, UserRole
@@ -25,10 +24,6 @@ from ....schemas.indie_author import (
     MARCEnhancementRequest, MARCDataResponse, MARCExportRequest
 )
 from ....services.marc_service import marc_service
-from ....services.metislib_client import get_metislib_client
-from ....services.metislib_errors import (
-    MetisLibError, MetisLibUnavailable, MetisLibNotFound
-)
 from ..auth import get_current_user
 
 logger = logging.getLogger(__name__)
@@ -61,43 +56,31 @@ async def get_ebook_marc_data(
     Get MARC cataloging data for an ebook.
     Staff can view and prepare MARC data for export.
     """
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            return await client.get_marc_record(ebook_id, fmt="json")
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Ebook not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        result = await db.execute(
-            select(IndieEbook)
-            .options(selectinload(IndieEbook.author), selectinload(IndieEbook.cataloged_by))
-            .where(IndieEbook.id == ebook_id)
-        )
-        ebook = result.scalar_one_or_none()
-        if not ebook:
-            raise HTTPException(status_code=404, detail="Ebook not found")
+    result = await db.execute(
+        select(IndieEbook)
+        .options(selectinload(IndieEbook.author), selectinload(IndieEbook.cataloged_by))
+        .where(IndieEbook.id == ebook_id)
+    )
+    ebook = result.scalar_one_or_none()
+    if not ebook:
+        raise HTTPException(status_code=404, detail="Ebook not found")
 
-        return MARCDataResponse(
-            ebook_id=ebook.id,
-            title=ebook.title,
-            author_pen_name=ebook.author.pen_name,
-            control_number=f"LSC-INDIE-{ebook.id:08d}",
-            leader=marc_service.generate_leader(ebook),
-            field_008=marc_service.generate_008(ebook),
-            lcsh_subjects=ebook.lcsh_subjects or [],
-            lc_call_number=ebook.lc_call_number,
-            dewey_number=ebook.dewey_number,
-            marc_notes=ebook.marc_notes or [],
-            cataloged_by=ebook.cataloged_by.name if ebook.cataloged_by else None,
-            cataloged_at=ebook.cataloged_at,
-            marc_exported=ebook.marc_exported,
-            marc_exported_at=ebook.marc_exported_at,
-        )
+    return MARCDataResponse(
+        ebook_id=ebook.id,
+        title=ebook.title,
+        author_pen_name=ebook.author.pen_name,
+        control_number=f"LSC-INDIE-{ebook.id:08d}",
+        leader=marc_service.generate_leader(ebook),
+        field_008=marc_service.generate_008(ebook),
+        lcsh_subjects=ebook.lcsh_subjects or [],
+        lc_call_number=ebook.lc_call_number,
+        dewey_number=ebook.dewey_number,
+        marc_notes=ebook.marc_notes or [],
+        cataloged_by=ebook.cataloged_by.name if ebook.cataloged_by else None,
+        cataloged_at=ebook.cataloged_at,
+        marc_exported=ebook.marc_exported,
+        marc_exported_at=ebook.marc_exported_at,
+    )
 
 
 @router.patch("/staff/ebooks/{ebook_id}/marc", response_model=MARCDataResponse)
@@ -182,63 +165,51 @@ async def export_single_marc_record(
 
     Rate Limit: 20 requests per hour (MARC file generation is CPU-intensive)
     """
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            return await client.get_marc_record(ebook_id, fmt=format)
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Ebook not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
+    result = await db.execute(
+        select(IndieEbook)
+        .options(selectinload(IndieEbook.author))
+        .where(IndieEbook.id == ebook_id)
+    )
+    ebook = result.scalar_one_or_none()
+    if not ebook:
+        raise HTTPException(status_code=404, detail="Ebook not found")
+
+    if ebook.submission_status != EbookSubmissionStatus.APPROVED:
+        raise HTTPException(
+            status_code=400,
+            detail="Only approved ebooks can be exported"
+        )
+
+    if format == "dublin_core":
+        content = marc_service.export_dublin_core(ebook, ebook.author)
+        content_type = "application/xml"
+        filename = f"lsc-indie-{ebook.id}-dc.xml"
     else:
-        result = await db.execute(
-            select(IndieEbook)
-            .options(selectinload(IndieEbook.author))
-            .where(IndieEbook.id == ebook_id)
-        )
-        ebook = result.scalar_one_or_none()
-        if not ebook:
-            raise HTTPException(status_code=404, detail="Ebook not found")
-
-        if ebook.submission_status != EbookSubmissionStatus.APPROVED:
-            raise HTTPException(
-                status_code=400,
-                detail="Only approved ebooks can be exported"
-            )
-
-        if format == "dublin_core":
-            content = marc_service.export_dublin_core(ebook, ebook.author)
+        record = marc_service.create_marc_record(ebook, ebook.author)
+        if format == "marcxml":
+            content = marc_service.export_marcxml(record)
             content_type = "application/xml"
-            filename = f"lsc-indie-{ebook.id}-dc.xml"
-        else:
-            record = marc_service.create_marc_record(ebook, ebook.author)
-            if format == "marcxml":
-                content = marc_service.export_marcxml(record)
-                content_type = "application/xml"
-                filename = f"lsc-indie-{ebook.id}.xml"
-            else:  # marc21
-                content = marc_service.export_marc21(record)
-                content_type = "application/marc"
-                filename = f"lsc-indie-{ebook.id}.mrc"
+            filename = f"lsc-indie-{ebook.id}.xml"
+        else:  # marc21
+            content = marc_service.export_marc21(record)
+            content_type = "application/marc"
+            filename = f"lsc-indie-{ebook.id}.mrc"
 
-        # Mark as exported
-        ebook.marc_exported = True
-        ebook.marc_exported_at = datetime.now(timezone.utc)
-        await db.commit()
+    # Mark as exported
+    ebook.marc_exported = True
+    ebook.marc_exported_at = datetime.now(timezone.utc)
+    await db.commit()
 
-        logger.info("MARC export: ebook=%s, format=%s, by staff=%s", ebook_id, format, staff.id)
+    logger.info("MARC export: ebook=%s, format=%s, by staff=%s", ebook_id, format, staff.id)
 
-        if isinstance(content, str):
-            content = content.encode("utf-8")
+    if isinstance(content, str):
+        content = content.encode("utf-8")
 
-        return Response(
-            content=content,
-            media_type=content_type,
-            headers={"Content-Disposition": f'attachment; filename="{filename}"'}
-        )
+    return Response(
+        content=content,
+        media_type=content_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+    )
 
 
 @router.post("/staff/marc/export-batch")
@@ -256,77 +227,62 @@ async def export_batch_marc_records(
 
     Rate Limit: 10 requests per hour (batch MARC file generation is CPU and memory-intensive)
     """
-    settings = get_settings()
-    if settings.metislib_enabled:
-        client = get_metislib_client()
-        try:
-            return await client.export_marc_batch(
-                export_request.ebook_ids,
-                fmt=export_request.format,
-            )
-        except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="No approved ebooks found for the given IDs")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
-    else:
-        # Fetch all requested ebooks
-        result = await db.execute(
-            select(IndieEbook)
-            .options(selectinload(IndieEbook.author))
-            .where(
-                IndieEbook.id.in_(export_request.ebook_ids),
-                IndieEbook.submission_status == EbookSubmissionStatus.APPROVED
-            )
+    # Fetch all requested ebooks
+    result = await db.execute(
+        select(IndieEbook)
+        .options(selectinload(IndieEbook.author))
+        .where(
+            IndieEbook.id.in_(export_request.ebook_ids),
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED
         )
-        ebooks = result.scalars().all()
+    )
+    ebooks = result.scalars().all()
 
-        if not ebooks:
-            raise HTTPException(
-                status_code=404,
-                detail="No approved ebooks found for the given IDs"
-            )
+    if not ebooks:
+        raise HTTPException(
+            status_code=404,
+            detail="No approved ebooks found for the given IDs"
+        )
 
-        format = export_request.format
-        now = datetime.now(timezone.utc)
+    format = export_request.format
+    now = datetime.now(timezone.utc)
 
-        if format == "dublin_core":
-            # Dublin Core doesn't really support batch in a single file
-            # Return as a collection
-            contents = []
-            for ebook in ebooks:
-                contents.append(marc_service.export_dublin_core(ebook, ebook.author))
-            content = "\n\n".join(contents)
-            content_type = "application/xml"
-            filename = f"lsc-indie-batch-{now.strftime('%Y%m%d%H%M%S')}-dc.xml"
-        else:
-            records = [marc_service.create_marc_record(ebook, ebook.author) for ebook in ebooks]
-            if format == "marcxml":
-                content = marc_service.export_marcxml_batch(records)
-                content_type = "application/xml"
-                filename = f"lsc-indie-batch-{now.strftime('%Y%m%d%H%M%S')}.xml"
-            else:  # marc21
-                content = marc_service.export_marc21_batch(records)
-                content_type = "application/marc"
-                filename = f"lsc-indie-batch-{now.strftime('%Y%m%d%H%M%S')}.mrc"
-
-        # Mark all as exported
+    if format == "dublin_core":
+        # Dublin Core doesn't really support batch in a single file
+        # Return as a collection
+        contents = []
         for ebook in ebooks:
-            ebook.marc_exported = True
-            ebook.marc_exported_at = now
-        await db.commit()
+            contents.append(marc_service.export_dublin_core(ebook, ebook.author))
+        content = "\n\n".join(contents)
+        content_type = "application/xml"
+        filename = f"lsc-indie-batch-{now.strftime('%Y%m%d%H%M%S')}-dc.xml"
+    else:
+        records = [marc_service.create_marc_record(ebook, ebook.author) for ebook in ebooks]
+        if format == "marcxml":
+            content = marc_service.export_marcxml_batch(records)
+            content_type = "application/xml"
+            filename = f"lsc-indie-batch-{now.strftime('%Y%m%d%H%M%S')}.xml"
+        else:  # marc21
+            content = marc_service.export_marc21_batch(records)
+            content_type = "application/marc"
+            filename = f"lsc-indie-batch-{now.strftime('%Y%m%d%H%M%S')}.mrc"
 
-        logger.info("Batch MARC export: count=%s, format=%s, by staff=%s", len(ebooks), format, staff.id)
+    # Mark all as exported
+    for ebook in ebooks:
+        ebook.marc_exported = True
+        ebook.marc_exported_at = now
+    await db.commit()
 
-        if isinstance(content, str):
-            content = content.encode("utf-8")
+    logger.info("Batch MARC export: count=%s, format=%s, by staff=%s", len(ebooks), format, staff.id)
 
-        return Response(
-            content=content,
-            media_type=content_type,
-            headers={"Content-Disposition": f'attachment; filename="{filename}"'}
-        )
+    if isinstance(content, str):
+        content = content.encode("utf-8")
+
+    return Response(
+        content=content,
+        media_type=content_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'}
+    )
 
 
 @router.get("/staff/marc/pending-cataloging")

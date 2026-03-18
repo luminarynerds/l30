@@ -146,6 +146,8 @@ class SelectionItemBase(BaseModel):
 class SelectionItemCreate(SelectionItemBase):
     source: SelectionSource = SelectionSource.MANUAL
     source_id: str | None = None
+    status: str | None = None
+    purchase_request_id: int | None = None
 
 
 class SelectionItemResponse(SelectionItemBase):
@@ -154,6 +156,8 @@ class SelectionItemResponse(SelectionItemBase):
     source_id: str | None
     requested_by_id: int
     requested_by_name: str | None = None
+    status: str = "pending"
+    purchase_request_id: int | None = None
     created_at: datetime
 
     class Config:

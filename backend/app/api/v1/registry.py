@@ -26,6 +26,7 @@ from .feature_guards import (
     require_makerspace_enabled,
     require_meeting_rooms_enabled,
     require_outreach_enabled,
+    require_processing_queue_enabled,
     require_training_modules_enabled,
 )
 
@@ -221,6 +222,21 @@ def register_acquisition_routers(app: FastAPI) -> None:
     app.include_router(acquisition_external.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(purchase_requests.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(releases.router, prefix="/api/v1", dependencies=_acq_deps)
+    acquisition_templates = _lazy_import('app.api.v1.acquisition.templates')
+    app.include_router(acquisition_templates.router, prefix="/api/v1", dependencies=_acq_deps)
+
+    donations = _lazy_import('app.api.v1.donations')
+    app.include_router(donations.router, prefix="/api/v1", dependencies=_acq_deps)
+
+
+def register_processing_queue_routers(app: FastAPI) -> None:
+    """Register processing queue router."""
+    processing = _lazy_import('app.api.v1.processing')
+    app.include_router(
+        processing.router,
+        prefix="/api/v1",
+        dependencies=[Depends(require_processing_queue_enabled)],
+    )
 
 
 def register_integration_routers(app: FastAPI) -> None:
@@ -251,6 +267,8 @@ def register_catalog_extended_routers(app: FastAPI) -> None:
     app.include_router(series_management.router, prefix="/api/v1")
     app.include_router(unified_search.router, prefix="/api/v1")
     app.include_router(z3950_cataloging.router, prefix="/api/v1")
+    federated_search = _lazy_import('app.api.v1.federated_search')
+    app.include_router(federated_search.router, prefix="/api/v1")
     try:
         semantic_search = _lazy_import('app.api.v1.semantic_search')
         app.include_router(semantic_search.router, prefix="/api/v1")
@@ -752,6 +770,7 @@ def register_all_routers(app: FastAPI) -> None:
     register_tech_booking_routers(app)
     register_strategic_board_routers(app)
     register_acquisition_routers(app)
+    register_processing_queue_routers(app)
     register_integration_routers(app)
     register_catalog_extended_routers(app)
     register_facilities_routers(app)

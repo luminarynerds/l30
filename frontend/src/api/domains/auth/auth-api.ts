@@ -3,6 +3,11 @@ import { MessageResponse } from '@/api/types'
 
 // ==================== Auth Types ====================
 
+export interface IndieAuthorInfo {
+  id: number
+  pen_name: string
+}
+
 export interface User {
   id: number
   email: string
@@ -25,6 +30,7 @@ export interface User {
   preferred_language?: string
   patron_status?: string
   last_login_at?: string
+  indie_author?: IndieAuthorInfo | null
 }
 
 export interface RegisterData {

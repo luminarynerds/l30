@@ -131,6 +131,7 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
       { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
       { to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck },
       { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard },
+      { to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale },
       { to: '/donate', label: t('footer.donate'), icon: Heart },
     ],
     [t]

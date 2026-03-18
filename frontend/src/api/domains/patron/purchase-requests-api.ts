@@ -297,3 +297,13 @@ export async function deleteDeclineTemplate(
     skipJsonParse: true,
   })
 }
+
+export async function addPurchaseRequestToSelection(
+  requestId: number,
+  token: string,
+): Promise<{ id: number; message: string }> {
+  return fetchApi(`${BASE}/queue/${requestId}/add-to-selection`, {
+    method: 'POST',
+    token,
+  })
+}

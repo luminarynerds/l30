@@ -81,6 +81,7 @@ const AttendanceTrackingPage = lazy(() => import('../pages/AttendanceTrackingPag
 const InterlibraryLoanPage = lazy(() => import('../pages/InterlibraryLoanPage'))
 const ProgramPlanningPage = lazy(() => import('../pages/ProgramPlanningPage'))
 const StaffPurchaseRequestsPage = lazy(() => import('../pages/StaffPurchaseRequestsPage'))
+const StaffDonationsPage = lazy(() => import('../pages/StaffDonationsPage'))
 const SelectorDashboardPage = lazy(() => import('../pages/SelectorDashboardPage'))
 const StaffWeedingPage = lazy(() => import('../pages/StaffWeedingPage'))
 const StaffProcessingQueuePage = lazy(() => import("../pages/StaffProcessingQueuePage"))
@@ -88,6 +89,7 @@ const StaffFineManagementPage = lazy(() => import("../pages/StaffFineManagementP
 const MobileInventoryScanPage = lazy(() => import('../pages/MobileInventoryScanPage'))
 const StaffMessageBoardPage = lazy(() => import('../pages/StaffMessageBoardPage'))
 const StaffPrintManagementPage = lazy(() => import('../pages/StaffPrintManagementPage'))
+const StaffReferenceChatPage = lazy(() => import('../pages/StaffReferenceChatPage'))
 const StaffDmcaReviewPage = lazy(() => import('../pages/StaffDmcaReviewPage'))
 const StaffVerificationReviewPage = lazy(() => import('../pages/StaffVerificationReviewPage'))
 const StaffDownloadMonitorPage = lazy(() => import('../pages/StaffDownloadMonitorPage'))
@@ -263,12 +265,14 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="program-planning" element={<RequireFeature feature="events_enabled"><Auth><ProgramPlanningPage /></Auth></RequireFeature>} />
       <Route path="purchase-requests" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffPurchaseRequestsPage /></Auth></RequireFeature>} />
       <Route path="selectors" element={<RequireFeature feature="acquisition_enabled"><Auth><SelectorDashboardPage /></Auth></RequireFeature>} />
+      <Route path="donations" element={<RequireFeature feature="acquisition_enabled"><Auth><StaffDonationsPage /></Auth></RequireFeature>} />
       <Route path="weeding" element={<Auth><StaffWeedingPage /></Auth>} />
       <Route path="processing" element={<RequireFeature feature="processing_queue_enabled"><Auth><StaffProcessingQueuePage /></Auth></RequireFeature>} />
       <Route path="fines" element={<Auth><StaffFineManagementPage /></Auth>} />
       <Route path="inventory/scan" element={<Auth><MobileInventoryScanPage /></Auth>} />
       <Route path="message-board" element={<Auth><StaffMessageBoardPage /></Auth>} />
       <Route path="print" element={<Auth><StaffPrintManagementPage /></Auth>} />
+      <Route path="reference-chat" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffReferenceChatPage /></Auth></RequireFeature>} />
 
       {/* ─── Admin routes (moved from /admin/*) ─── */}
       <Route path="admin" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />

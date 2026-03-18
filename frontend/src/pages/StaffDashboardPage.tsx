@@ -8,7 +8,7 @@ import { getEnhancedDashboardStats, type EnhancedDashboardStats } from "@/api/re
 import { EnhancedStatsPanel } from "../components/staff/EnhancedStatsPanel"
 import LibraryStatsOverview from "../components/staff/dashboard/LibraryStatsOverview"
 import ItemLifecyclePipeline from "../components/staff/dashboard/ItemLifecyclePipeline"
-import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote } from "lucide-react"
+import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, AlertTriangle, Bookmark, UserPlus, Loader2, RefreshCw, Search, LogIn, LogOut, Package, ChevronRight, ChevronDown, ChevronUp, Shield, GraduationCap, ShoppingCart, BarChart3, Heart, ShieldCheck, PenTool, Target, Briefcase, Library, FileText, Home, FileX, ListChecks, DoorOpen, Share2, Bell, DollarSign, X, UserCog, Tags, Monitor, ScrollText, Flag, Zap, PartyPopper, Sparkles, Mail, Megaphone, ClipboardCheck, Leaf, History, Banknote, Scale } from "lucide-react"
 import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
@@ -23,7 +23,7 @@ const NON_URGENT_TASKS = [
   "Non-critical shelf audits"
 ]
 
-export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads" | "program-planning" | "marketing-hub" | "campaigns"
+export type StaffTab = "dashboard" | "circulation" | "fast-checkout" | "patrons" | "cataloging" | "acquisition" | "selectors" | "inventory" | "training" | "reports" | "analytics" | "sharing-analytics" | "reading" | "indie-review" | "strategic" | "positivity" | "home-delivery" | "lost-damaged" | "staff-picks" | "rooms" | "content-flags" | "patron-segmentation" | "audit-logs" | "sip2" | "weeding" | "lifecycle" | "message-board" | "interlibrary-loan" | "cash-drawer" | "indie-settings" | "indie-authors" | "indie-content" | "indie-financials" | "indie-analytics" | "indie-audit" | "indie-dmca" | "indie-verification" | "indie-downloads" | "program-planning" | "marketing-hub" | "campaigns" | "book-challenges"
 
 interface SidebarCategory {
   id: string
@@ -63,6 +63,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
         { id: "inventory", label: "Inventory", icon: <Package aria-hidden="true" className="w-5 h-5" />, path: "/staff/inventory" },
         { id: "lifecycle" as StaffTab, label: "Item Lifecycle", icon: <History aria-hidden="true" className="w-5 h-5" />, path: "/staff/lifecycle" },
         { id: "weeding", label: "Smart Weeding", icon: <Leaf aria-hidden="true" className="w-5 h-5" />, path: "/staff/weeding" },
+        { id: "book-challenges", label: "Book Challenges", icon: <Scale aria-hidden="true" className="w-5 h-5" />, path: "/staff/book-challenges" },
       ]
     },
     {
@@ -282,6 +283,7 @@ export default function StaffDashboardPage(): React.ReactElement {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set())
   const [showEnhancedStats, setShowEnhancedStats] = useState(false)
+  const [quickActionsExpanded, setQuickActionsExpanded] = useState(true)
   const refreshTimerRef = useRef<NodeJS.Timeout | null>(null)
 
   const fetchData = useCallback(async () => {
@@ -687,48 +689,59 @@ export default function StaffDashboardPage(): React.ReactElement {
             </div>
 
             <div className="p-4 rounded-xl border border-lsc-border dark:border-earth-700">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Quick Actions</h2>
-              {peakInsights.isPeakNow && (
-                <div className="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-                  <p className="text-sm font-medium text-amber-800 dark:text-amber-200">{t('staffDashboard.simplifiedInterfaceEnabledNonUrgent')}</p>
-                </div>
+              <button
+                onClick={() => setQuickActionsExpanded(!quickActionsExpanded)}
+                className="w-full flex items-center justify-between mb-1 cursor-pointer"
+              >
+                <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Quick Actions</h2>
+                {quickActionsExpanded
+                  ? <ChevronUp aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                  : <ChevronDown aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
+                }
+              </button>
+              {quickActionsExpanded && (
+                <>
+                  {peakInsights.isPeakNow && (
+                    <div className="mb-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+                      <p className="text-sm font-medium text-amber-800 dark:text-amber-200">{t('staffDashboard.simplifiedInterfaceEnabledNonUrgent')}</p>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
+                    <Link to="/staff/circulation" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown dark:bg-lsc-brown rounded-xl flex items-center justify-center"><ArrowRightLeft aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Check Out / In</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Process circulation</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+                    <Link to="/staff/circulation?tab=holds" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors relative"><div className="w-12 h-12 bg-lsc-brown dark:bg-lsc-brown rounded-xl flex items-center justify-center"><Bell aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Process Holds</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.pullItemsForPickup')}</p></div>{(stats?.ready_holds || 0) > 0 && <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">{stats?.ready_holds}</span>}<ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+                    <Link to="/staff/patrons" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown dark:bg-lsc-brown rounded-xl flex items-center justify-center"><Search aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Search Patron</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Find patron records</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+                    <Link to="/staff/reports" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown dark:bg-lsc-brown rounded-xl flex items-center justify-center"><BarChart3 aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">View Reports</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Circulation analytics</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+                    {!peakInsights.isPeakNow && (
+                      <>
+                        <Link to="/staff/cataloging" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown dark:bg-lsc-brown rounded-xl flex items-center justify-center"><BookPlus aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Add Item</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Catalog new items</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+                        <Link to="/staff/training" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown dark:bg-lsc-brown rounded-xl flex items-center justify-center"><GraduationCap aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Staff Training</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">View training dashboard</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+                        <Link to="/staff/lost-damaged" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown dark:bg-lsc-brown rounded-xl flex items-center justify-center"><FileX aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Lost & Damaged</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Manage problem items</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+                        <Link to="/staff/acquisition" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream/80 dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown dark:bg-lsc-brown rounded-xl flex items-center justify-center"><ShoppingCart aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Acquisitions</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Orders, vendors, funds</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
+                      </>
+                    )}
+                  </div>
+                  {peakInsights.isPeakNow && (
+                    <div className="mt-4 rounded-xl bg-earth-50 dark:bg-earth-900/30 p-4 border border-earth-200 dark:border-earth-700">
+                      <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('staffDashboard.deferredUntilAfterRush')}</p>
+                      <ul className="text-sm space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
+                        {NON_URGENT_TASKS.map((task) => (
+                          <li key={task}>• {task}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="mt-4 rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 p-4">
+                    <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Peak shortcuts</p>
+                    <div className="flex flex-wrap gap-2">
+                      {quickPeakActions.map((shortcut) => (
+                        <Link key={shortcut.path} to={shortcut.path} className="px-3 py-1.5 rounded-full text-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 transition-colors">
+                          {shortcut.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </>
               )}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Link to="/staff/circulation" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-earth-800/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center"><ArrowRightLeft aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Check Out / In</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Process circulation</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
-                <Link to="/staff/circulation?tab=holds" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors relative"><div className="w-12 h-12 bg-amber-500 dark:bg-amber-600 rounded-xl flex items-center justify-center"><Bell aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Process Holds</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{t('staffDashboard.pullItemsForPickup')}</p></div>{(stats?.ready_holds || 0) > 0 && <span className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">{stats?.ready_holds}</span>}<ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
-                <Link to="/staff/patrons" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center"><Search aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Search Patron</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Find patron records</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
-                <Link to="/staff/reports" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-dark/70 dark:bg-lsc-cream/20 rounded-xl flex items-center justify-center"><BarChart3 aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">View Reports</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Circulation analytics</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
-                {!peakInsights.isPeakNow && (
-                  <>
-                    <Link to="/staff/cataloging" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-brown/20 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-brown rounded-xl flex items-center justify-center"><BookPlus aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Add Item</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Catalog new items</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
-                    <Link to="/staff/training" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-dark/20 hover:bg-lsc-cream dark:hover:bg-lsc-dark/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-lsc-orange rounded-xl flex items-center justify-center"><GraduationCap aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Staff Training</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">View training dashboard</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
-                    <Link to="/staff/lost-damaged" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-dark/20 hover:bg-lsc-cream dark:hover:bg-lsc-dark/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-earth-500 dark:bg-earth-600 rounded-xl flex items-center justify-center"><FileX aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Lost & Damaged</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Manage problem items</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
-                    <Link to="/staff/acquisition" className="flex items-center gap-3 p-4 bg-lsc-cream dark:bg-lsc-dark/20 hover:bg-lsc-cream dark:hover:bg-lsc-dark/30 rounded-xl transition-colors"><div className="w-12 h-12 bg-emerald-600 dark:bg-emerald-700 rounded-xl flex items-center justify-center"><ShoppingCart aria-hidden="true" className="w-6 h-6 text-white" /></div><div><p className="font-semibold text-lsc-dark dark:text-lsc-cream">Acquisitions</p><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">Orders, vendors, funds</p></div><ChevronRight aria-hidden="true" className="w-5 h-5 text-lsc-dark/70 ml-auto" /></Link>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {peakInsights.isPeakNow && (
-              <div className="rounded-xl bg-earth-50 dark:bg-earth-900/30 p-4 border border-earth-200 dark:border-earth-700">
-                <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('staffDashboard.deferredUntilAfterRush')}</p>
-                <ul className="text-sm space-y-1 text-lsc-dark/70 dark:text-lsc-cream/80">
-                  {NON_URGENT_TASKS.map((task) => (
-                    <li key={task}>• {task}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="rounded-xl bg-lsc-cream dark:bg-lsc-brown/30 p-4">
-              <p className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Peak shortcuts</p>
-              <div className="flex flex-wrap gap-2">
-                {quickPeakActions.map((shortcut) => (
-                  <Link key={shortcut.path} to={shortcut.path} className="px-3 py-1.5 rounded-full text-sm bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 transition-colors">
-                    {shortcut.label}
-                  </Link>
-                ))}
-              </div>
             </div>
 
             {peakInsights.survivedRush && (

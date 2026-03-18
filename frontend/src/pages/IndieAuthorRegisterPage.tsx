@@ -485,7 +485,10 @@ export default function IndieAuthorRegisterPage(): React.ReactElement {
       {/* Application Form */}
       <ApplicationForm
         mode="initial"
-        onSuccess={() => queryClient.invalidateQueries({ queryKey: ['indie', 'my-application'] })}
+        onSuccess={async () => {
+          await queryClient.refetchQueries({ queryKey: ['indie', 'my-application'] })
+          await queryClient.refetchQueries({ queryKey: ['author-profile'] })
+        }}
       />
 
       {/* How it works */}

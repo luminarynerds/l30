@@ -16,7 +16,7 @@ from ....models.indie_features import IndieAuthorFollow, IndieBorrowHistory
 from pydantic import BaseModel, Field
 from app.core.datetime_utils import utc_now
 
-router = APIRouter(prefix="/api/v1/indie", tags=["indie-engagement"])
+router = APIRouter(prefix="/indie", tags=["indie-engagement"])
 
 
 # ============================================================================

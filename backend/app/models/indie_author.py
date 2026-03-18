@@ -217,7 +217,7 @@ class IndieAuthor(Base):
     # Timestamps, server_default=func.now())
 
     # Relationships
-    user = relationship("User", foreign_keys=[user_id], backref="indie_author_profile")
+    user = relationship("User", foreign_keys=[user_id], back_populates="indie_author")
     verified_by = relationship("User", foreign_keys=[verified_by_id])
     application_decided_by = relationship("User", foreign_keys=[application_decided_by_id])
     ebooks = relationship("IndieEbook", back_populates="author", cascade="all, delete-orphan")

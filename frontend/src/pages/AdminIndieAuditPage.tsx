@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Shield, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Shield, Loader2, ChevronLeft, ChevronRight, AlertTriangle } from 'lucide-react'
 import { StaffLayout } from '../components/staff/StaffLayout';
-import api from '@/lib/api-client'
+import api, { getErrorMessage } from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 
@@ -34,12 +34,12 @@ export default function AdminIndieAuditPage() {
   const [page, setPage] = useState(1)
   const [actionFilter, setActionFilter] = useState('')
 
-  const { data, isLoading } = useQuery<{ logs: AuditEntry[]; total: number }>({
+  const { data, isLoading, isError, error } = useQuery<{ logs: AuditEntry[]; total: number }>({
     queryKey: ['indie-audit', page, actionFilter],
     queryFn: () => {
-      const params = new URLSearchParams({ page: String(page), page_size: '25' })
-      if (actionFilter) params.set('action', actionFilter)
-      return api.get(`${API_BASE}/indie/admin/audit?${params}`)
+      const params: Record<string, string> = { page: String(page), page_size: '25' }
+      if (actionFilter) params.action = actionFilter
+      return api.get(`${API_BASE}/indie/admin/audit`, { params })
     },
     staleTime: 15_000,
   })
@@ -68,6 +68,11 @@ export default function AdminIndieAuditPage() {
         <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
           {isLoading ? (
             <div className="text-center py-12"><Loader2 className="h-6 w-6 animate-spin mx-auto text-earth-400" /></div>
+          ) : isError ? (
+            <div className="text-center py-12 text-red-600 dark:text-red-400 text-sm flex flex-col items-center gap-2">
+              <AlertTriangle className="h-6 w-6" />
+              <p>Failed to load audit logs: {getErrorMessage(error, 'Unknown error')}</p>
+            </div>
           ) : !data?.logs.length ? (
             <div className="text-center py-12 text-earth-500 text-sm">{t('admin.adminIndieAudit.noAuditEntriesFound')}</div>
           ) : (

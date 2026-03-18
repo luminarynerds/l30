@@ -139,7 +139,7 @@ class CirculationReportBuilder(ReportBuilder):
     async def _get_overdue_items(self):
         now = datetime.now(timezone.utc)
         q = select(Checkout).where(and_(
-            Checkout.status == CheckoutStatus.active,
+            Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
             Checkout.due_date < now,
         )).order_by(Checkout.due_date).limit(500)
 

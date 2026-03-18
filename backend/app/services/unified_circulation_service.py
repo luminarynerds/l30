@@ -260,7 +260,8 @@ async def checkout_item(
                     Hold.status == HoldStatus.ready,
                 )
             )
-            if not hold_result.scalar_one_or_none():
+            hold = hold_result.scalar_one_or_none()
+            if not hold:
                 # Get intelligent problem resolution
                 resolver = CheckoutProblemResolver(db)
                 problem = await resolver.resolve_problem(
@@ -275,7 +276,6 @@ async def checkout_item(
                     details=[{"problem": problem_details_to_dict(problem)}] if problem else None,
                 )
             # Mark hold fulfilled
-            hold = hold_result.scalar_one()
             hold.status = HoldStatus.fulfilled
 
         elif item.status != ItemStatus.available:
@@ -324,6 +324,8 @@ async def checkout_item(
                 )
 
         # COMMON: Create checkout
+        from . import operations_audit_service as ops_audit
+
         loan_period = await get_checkout_duration(patron, db)
         due_date = utc_now() + timedelta(days=loan_period)
         checkout = Checkout(
@@ -336,6 +338,13 @@ async def checkout_item(
         db.add(checkout)
         item.status = ItemStatus.checked_out
         item.total_checkouts = (item.total_checkouts or 0) + 1
+
+        await db.flush()
+
+        # Audit: record the checkout
+        await ops_audit.log_checkout_created(
+            db, patron=patron, item=item, checkout=checkout,
+        )
 
         await db.commit()
         await db.refresh(checkout)
@@ -400,15 +409,11 @@ async def checkin_item(
     )
     item = item_result.scalar_one_or_none()
 
-    # Save original status before changing
-    original_status = checkout.status
+    # Create fine BEFORE changing status (fine_service checks status is active/overdue)
+    await check_and_create_overdue_fine(checkout, db)
 
     checkout.status = CheckoutStatus.returned
     checkout.returned_at = utc_now()
-
-    # Common: Create fine if overdue (staff does this in barcode checkin too)
-    if original_status in [CheckoutStatus.active, CheckoutStatus.overdue]:
-        await check_and_create_overdue_fine(checkout, db)
 
     # Common: Process hold queue
     next_hold = await _process_hold_queue(item, db)

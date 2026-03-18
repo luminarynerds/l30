@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Sparkles, ArrowRight, RotateCcw, CircleCheck } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
+import ShelfBookmark from '@/components/shelf/ShelfBookmark'
 
 const CATALOG_ITEMS = [
   { id: 1, title: 'The Ministry of Time', author: 'Kaliane Bradley', type: 'book', pages: 368, mood: ['Mind-bending', 'Hopeful'] },
@@ -188,25 +189,29 @@ export default function ReadingAdvisor() {
             return (
               <div className="space-y-2">
                 {results.map(item => (
-                  <Link
-                    key={item.id}
-                    to={`/catalog/${item.id}`}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
-                  >
-                    <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
-                      {item.author && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{item.author}</p>}
+                  <div key={item.id} className="relative">
+                    <Link
+                      to={`/catalog/${item.id}`}
+                      className="flex items-center gap-3 p-3 rounded-xl bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 hover:border-purple-300 dark:hover:border-purple-700 transition-colors"
+                    >
+                      <CircleCheck className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" aria-label={t('catalog.shelf.available')} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p>
+                        {item.author && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60">{item.author}</p>}
+                      </div>
+                      <div className="flex gap-1 flex-shrink-0">
+                        {item.mood.slice(0, 2).map(m => (
+                          <span key={m} className="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-500 dark:text-purple-400">
+                            {m}
+                          </span>
+                        ))}
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 flex-shrink-0" aria-hidden="true" />
+                    </Link>
+                    <div className="absolute right-12 top-1/2 -translate-y-1/2">
+                      <ShelfBookmark catalogItemId={item.id} />
                     </div>
-                    <div className="flex gap-1 flex-shrink-0">
-                      {item.mood.slice(0, 2).map(m => (
-                        <span key={m} className="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-900/20 text-purple-500 dark:text-purple-400">
-                          {m}
-                        </span>
-                      ))}
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/30 flex-shrink-0" aria-hidden="true" />
-                  </Link>
+                  </div>
                 ))}
                 <div className="flex gap-3 mt-3">
                   <button onClick={reset} className="flex items-center gap-1 text-sm text-purple-600 dark:text-purple-400 font-semibold hover:underline">
