@@ -264,6 +264,8 @@ async def institutional_checkout(
 async def list_institutional_checkouts(
     card_id: int,
     status: Optional[str] = None,
+    limit: int = Query(default=50, le=200),
+    offset: int = Query(default=0, ge=0),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_staff)
 ):
@@ -273,7 +275,7 @@ async def list_institutional_checkouts(
     if status:
         query = query.where(InstitutionalCheckout.status == status)
 
-    query = query.order_by(InstitutionalCheckout.checked_out_at.desc())
+    query = query.order_by(InstitutionalCheckout.checked_out_at.desc()).offset(offset).limit(limit)
     result = await db.execute(query)
 
     return result.scalars().all()
