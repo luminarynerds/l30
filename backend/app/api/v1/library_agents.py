@@ -149,28 +149,6 @@ async def get_available_agents(
     return agents
 
 
-@router.get("/{agent_id}", response_model=AgentResponse)
-async def get_agent(agent_id: int, db: AsyncSession = Depends(get_db)):
-    """Get a specific agent by ID."""
-    agent = await get_or_404(db, LibraryAgent, agent_id, "Agent not found")
-
-    return agent
-
-
-@router.get("/name/{agent_name}", response_model=AgentResponse)
-async def get_agent_by_name(agent_name: str, db: AsyncSession = Depends(get_db)):
-    """Get an agent by name (case-insensitive)."""
-    result = await db.execute(
-        select(LibraryAgent).where(func.lower(LibraryAgent.name) == agent_name.lower())
-    )
-    agent = result.scalar_one_or_none()
-
-    if not agent:
-        raise HTTPException(status_code=404, detail=f"Agent '{agent_name}' not found")
-
-    return agent
-
-
 @router.post("/{agent_id}/chat", response_model=MessageResponse)
 async def chat_with_agent(
     agent_id: int,
@@ -488,6 +466,31 @@ async def staff_reply_to_session(
         reference_question_id=ref_question.id,
         agent_name=agent.name,
     )
+
+
+# ============ Single-Agent Lookup (after all static paths) ============
+
+
+@router.get("/{agent_id}", response_model=AgentResponse)
+async def get_agent(agent_id: int, db: AsyncSession = Depends(get_db)):
+    """Get a specific agent by ID."""
+    agent = await get_or_404(db, LibraryAgent, agent_id, "Agent not found")
+
+    return agent
+
+
+@router.get("/name/{agent_name}", response_model=AgentResponse)
+async def get_agent_by_name(agent_name: str, db: AsyncSession = Depends(get_db)):
+    """Get an agent by name (case-insensitive)."""
+    result = await db.execute(
+        select(LibraryAgent).where(func.lower(LibraryAgent.name) == agent_name.lower())
+    )
+    agent = result.scalar_one_or_none()
+
+    if not agent:
+        raise HTTPException(status_code=404, detail=f"Agent '{agent_name}' not found")
+
+    return agent
 
 
 # ============ Admin Endpoints ============

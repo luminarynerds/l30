@@ -245,7 +245,7 @@ async def list_tags(
     if not include_inactive:
         tags_with_counts_query = tags_with_counts_query.where(Tag.is_active == True)
     if search:
-        safe_search_q = search.replace("\\", "\\\\").replace("%", "\%").replace("_", "\_")
+        safe_search_q = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         tags_with_counts_query = tags_with_counts_query.where(Tag.name.ilike(f"%{safe_search_q}%"))
     tags_with_counts_query = tags_with_counts_query.group_by(Tag.id).order_by(Tag.name).offset(offset).limit(limit)
 
@@ -632,7 +632,7 @@ async def list_groups(
     if not include_inactive:
         groups_with_counts_query = groups_with_counts_query.where(PatronGroup.is_active == True)
     if search:
-        safe_search_g = search.replace("\\", "\\\\").replace("%", "\%").replace("_", "\_")
+        safe_search_g = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         groups_with_counts_query = groups_with_counts_query.where(PatronGroup.name.ilike(f"%{safe_search_g}%"))
     groups_with_counts_query = (
         groups_with_counts_query

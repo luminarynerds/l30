@@ -21,7 +21,7 @@ router = APIRouter(tags=["shelf-export"])
 
 @router.get("/shelf-export")
 async def export_shelf_data(
-    format: str = Query("json", regex="^(csv|json)$"),
+    format: str = Query("json", pattern="^(csv|json)$"),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
