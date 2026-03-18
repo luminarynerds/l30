@@ -139,7 +139,7 @@ async def import_z3950_to_bibframe(
 
         # The z3950_service returns parsed dict; we need the raw pymarc Record
         # Use search_combined to get the raw record via control number
-        raw_results = z3950_service.search_combined(
+        raw_results = await z3950_service.search_combined(
             isbn=record.get("isbn"),
             title=record.get("title"),
             source=source,

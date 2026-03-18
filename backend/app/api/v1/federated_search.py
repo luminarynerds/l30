@@ -18,18 +18,10 @@ from ...core.database import get_db
 from ...models.user import User
 from ...services.federated_search import FederatedSearchService
 from ...services.consortium_service import ConsortiumService
+from .auth import get_current_user
 
 router = APIRouter(prefix="/federated-search", tags=["federated-search"])
 logger = logging.getLogger(__name__)
-
-
-async def _get_optional_user(db: AsyncSession) -> Optional[User]:
-    """Try to get current user, return None if not authenticated."""
-    try:
-        from .auth import get_current_user
-        return await get_current_user()
-    except Exception:
-        return None
 
 
 @router.post("/search")
@@ -47,6 +39,7 @@ async def federated_search(
     consortium_id: Optional[int] = Query(
         None, description="Consortium ID for shared catalog search",
     ),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -110,6 +103,7 @@ async def federated_search(
 
 @router.get("/sources")
 async def get_available_sources(
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -129,6 +123,7 @@ async def get_available_sources(
 @router.get("/sources/{source_id}/health")
 async def check_source_health(
     source_id: str,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Check health/connectivity of a specific search source."""
@@ -153,6 +148,7 @@ async def check_consortium_availability(
     consortium_id: int,
     isbn: Optional[str] = Query(None, description="ISBN to check"),
     title: Optional[str] = Query(None, description="Title to check"),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -213,7 +209,7 @@ async def request_cross_system_hold(
     isbn: Optional[str] = Query(None, description="ISBN of item"),
     title: Optional[str] = Query(None, description="Title of item"),
     source_id: str = Query(..., description="Source library ID"),
-    patron_id: Optional[int] = Query(None, description="Patron ID"),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -235,25 +231,23 @@ async def request_cross_system_hold(
             detail="Shared catalog not enabled for this consortium",
         )
 
-    # If patron specified, check borrowing eligibility
-    if patron_id:
-        members = await consortium_svc.list_members(consortium_id, active_only=True)
-        target_member = None
-        for m in members:
-            # Match source_id against member somehow
-            if str(m.id) == source_id or str(m.library_system_id) == source_id:
-                target_member = m
-                break
+    # Check borrowing eligibility for authenticated patron
+    members = await consortium_svc.list_members(consortium_id, active_only=True)
+    target_member = None
+    for m in members:
+        if str(m.id) == source_id or str(m.library_system_id) == source_id:
+            target_member = m
+            break
 
-        if target_member:
-            can_borrow, reason = await consortium_svc.can_patron_borrow_at_member(
-                patron_id, target_member.id,
+    if target_member:
+        can_borrow, reason = await consortium_svc.can_patron_borrow_at_member(
+            current_user.id, target_member.id,
+        )
+        if not can_borrow:
+            raise HTTPException(
+                status_code=403,
+                detail=f"Cannot borrow from this library: {reason}",
             )
-            if not can_borrow:
-                raise HTTPException(
-                    status_code=403,
-                    detail=f"Cannot borrow from this library: {reason}",
-                )
 
     # Create the hold request (delegates to ILL for cross-system)
     return {
@@ -263,6 +257,7 @@ async def request_cross_system_hold(
         "source_id": source_id,
         "isbn": isbn,
         "title": title,
+        "patron_id": current_user.id,
         "status": "submitted",
         "note": "Request will be processed by partner library staff",
     }
