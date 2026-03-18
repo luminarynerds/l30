@@ -3,6 +3,7 @@
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import and_, func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +18,17 @@ from ..models.user import User
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+
+async def _get_library_timezone(db: AsyncSession) -> ZoneInfo:
+    """Get the library system's configured timezone (falls back to America/New_York)."""
+    from ..models.multi_branch import LibrarySystem
+    result = await db.execute(select(LibrarySystem.timezone).limit(1))
+    tz_str = result.scalar_one_or_none()
+    try:
+        return ZoneInfo(tz_str) if tz_str else ZoneInfo("America/New_York")
+    except Exception:
+        return ZoneInfo("America/New_York")
 
 # Constants
 NO_SHOW_GRACE_MINUTES = 15  # Minutes after start time before marking as no-show
@@ -152,18 +164,23 @@ async def validate_reservation_rules(
 
     # Check operating hours if defined
     if room.operating_hours:
-        day_name = start_time.strftime("%A").lower()
+        # Convert UTC times to library local time for operating hours comparison
+        local_tz = await _get_library_timezone(db)
+        local_start = start_time.astimezone(local_tz)
+        local_end = end_time.astimezone(local_tz)
+
+        day_name = local_start.strftime("%A").lower()
         day_hours = room.operating_hours.get(day_name)
 
         if not day_hours:
-            errors.append(f"Room is closed on {start_time.strftime('%A')}")
+            errors.append(f"Room is closed on {local_start.strftime('%A')}")
         else:
             open_time = datetime.strptime(day_hours.get("open", "00:00"), "%H:%M").time()
             close_time = datetime.strptime(day_hours.get("close", "23:59"), "%H:%M").time()
 
-            if start_time.time() < open_time:
+            if local_start.time() < open_time:
                 errors.append(f"Room opens at {day_hours['open']}")
-            if end_time.time() > close_time:
+            if local_end.time() > close_time:
                 errors.append(f"Room closes at {day_hours['close']}")
 
     # Check patron-specific rules if user provided
@@ -700,7 +717,11 @@ async def get_room_availability_slots(
     Get available time slots for a room on a specific date.
 
     Returns list of available slots with start/end times.
+    Operating hours are interpreted in the library's local timezone,
+    then converted to UTC for DB queries and API responses.
     """
+    local_tz = await _get_library_timezone(db)
+
     # Get operating hours for this day
     day_name = date.strftime("%A").lower()
     if room.operating_hours:
@@ -714,9 +735,9 @@ async def get_room_availability_slots(
         open_time = datetime.strptime("09:00", "%H:%M").time()
         close_time = datetime.strptime("21:00", "%H:%M").time()
 
-    # Get all reservations for this room on this date
-    day_start = datetime.combine(date.date(), open_time, tzinfo=timezone.utc)
-    day_end = datetime.combine(date.date(), close_time, tzinfo=timezone.utc)
+    # Interpret operating hours in library's local timezone, then convert to UTC
+    day_start = datetime.combine(date.date(), open_time, tzinfo=local_tz).astimezone(timezone.utc)
+    day_end = datetime.combine(date.date(), close_time, tzinfo=local_tz).astimezone(timezone.utc)
 
     result = await db.execute(
         select(RoomReservation)
