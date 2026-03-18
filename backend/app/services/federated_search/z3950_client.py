@@ -64,7 +64,7 @@ class Z3950Client(BaseSearchClient):
         try:
             # Parse structured query if it looks like "field:value" pairs
             isbn, title, author = self._parse_query(query)
-            raw_results = z3950_service.search_combined(
+            raw_results = await z3950_service.search_combined(
                 isbn=isbn, title=title, author=author,
                 source=self._source, max_results=max_results,
             )
@@ -88,7 +88,7 @@ class Z3950Client(BaseSearchClient):
         await self.ensure_connected()
 
         try:
-            raw_results = z3950_service.search_combined(
+            raw_results = await z3950_service.search_combined(
                 isbn=isbn, title=title, author=author,
                 source=self._source, max_results=max_results,
             )
@@ -98,7 +98,7 @@ class Z3950Client(BaseSearchClient):
 
     async def _execute_request(self, query: str, max_results: int) -> Any:
         isbn, title, author = self._parse_query(query)
-        return z3950_service.search_combined(
+        return await z3950_service.search_combined(
             isbn=isbn, title=title, author=author,
             source=self._source, max_results=max_results,
         )

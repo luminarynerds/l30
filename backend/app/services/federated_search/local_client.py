@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 # Virtual server config for local catalog
 LOCAL_CONFIG = ServerConfig(
     id="local_catalog",
-    name="Little Schitt Creek Library",
+    name="L30 Library",
     host="localhost",
     port=0,
     protocol=ProtocolType.SRU_REST,  # Not really, but needs a value

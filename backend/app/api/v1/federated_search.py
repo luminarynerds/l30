@@ -258,6 +258,6 @@ async def request_cross_system_hold(
         "isbn": isbn,
         "title": title,
         "patron_id": current_user.id,
-        "status": "submitted",
-        "note": "Request will be processed by partner library staff",
+        "status": "pending_implementation",
+        "note": "Cross-system holds are Phase 4 functionality — not yet wired to ILL backend",
     }

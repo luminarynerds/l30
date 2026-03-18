@@ -406,17 +406,19 @@ def _build_bibframe_jsonld(work, instances, contributors, subjects) -> dict:
     if work.origin_date:
         jsonld["bf:originDate"] = work.origin_date
 
+    classifications = []
     if work.dewey_classification:
-        jsonld["bf:classification"] = {
+        classifications.append({
             "@type": "bf:ClassificationDdc",
             "bf:classificationPortion": work.dewey_classification,
-        }
-
+        })
     if work.lc_classification:
-        jsonld["bf:classification"] = {
+        classifications.append({
             "@type": "bf:ClassificationLcc",
             "bf:classificationPortion": work.lc_classification,
-        }
+        })
+    if classifications:
+        jsonld["bf:classification"] = classifications
 
     if contributors:
         jsonld["bf:contribution"] = [
