@@ -209,6 +209,7 @@ async def update_preorder_entry(
     ebook_title = ebook.title
     ebook_cover = ebook.cover_url
     ebook_release = ebook.preorder_release_date
+    staff_id = staff.id
 
     await db.commit()
 
@@ -216,7 +217,7 @@ async def update_preorder_entry(
 
     logger.info(
         "Preorder entry updated: ebook_id=%s, by staff=%s",
-        ebook_id, staff.id
+        ebook_id, staff_id
     )
 
     return PreorderResponse(
@@ -264,25 +265,11 @@ async def place_preorder_hold(
             detail="This ebook is not available for preorder holds"
         )
 
-    # Check for existing active hold
-    existing = await db.execute(
-        select(Hold).where(
-            Hold.user_id == current_user.id,
-            Hold.item_id == ebook.catalog_item_id,
-            Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
-        )
-    )
-    if existing.scalar_one_or_none():
-        raise HTTPException(
-            status_code=400,
-            detail="You already have a hold on this item"
-        )
-
     # Default pickup location to user's home branch if not specified
     pickup_location_id = hold_data.pickup_location_id or current_user.home_branch_id
     await validate_pickup_location(db, pickup_location_id)
 
-    # Lock existing holds to prevent race condition on position assignment
+    # Lock existing holds to prevent race condition on both duplicate check and position
     existing_holds_result = await db.execute(
         select(Hold)
         .where(
@@ -292,6 +279,14 @@ async def place_preorder_hold(
         .with_for_update()
     )
     existing_holds = existing_holds_result.scalars().all()
+
+    # Check for existing active hold (inside lock to prevent race condition)
+    if any(h.user_id == current_user.id for h in existing_holds):
+        raise HTTPException(
+            status_code=400,
+            detail="You already have a hold on this item"
+        )
+
     next_position = max((h.position for h in existing_holds), default=0) + 1
 
     hold = Hold(
@@ -348,10 +343,22 @@ async def list_preorder_ebooks(
     result = await db.execute(query.offset(offset).limit(per_page))
     ebooks = result.scalars().all()
 
-    items = []
-    for ebook in ebooks:
-        hold_count = await get_hold_count(db, ebook.catalog_item_id)
-        items.append(PreorderPublicResponse(
+    # Batch hold counts in a single query instead of N+1
+    catalog_ids = [e.catalog_item_id for e in ebooks if e.catalog_item_id]
+    hold_counts = {}
+    if catalog_ids:
+        count_result = await db.execute(
+            select(Hold.item_id, func.count(Hold.id))
+            .where(
+                Hold.item_id.in_(catalog_ids),
+                Hold.status.in_([HoldStatus.pending, HoldStatus.ready]),
+            )
+            .group_by(Hold.item_id)
+        )
+        hold_counts = {row[0]: row[1] for row in count_result}
+
+    items = [
+        PreorderPublicResponse(
             ebook_id=ebook.id,
             title=ebook.title,
             author_pen_name=ebook.author.pen_name,
@@ -359,9 +366,11 @@ async def list_preorder_ebooks(
             description=ebook.description,
             genre=ebook.genre,
             release_date=ebook.preorder_release_date,
-            hold_count=hold_count,
+            hold_count=hold_counts.get(ebook.catalog_item_id, 0),
             content_rating=ebook.content_rating.value if ebook.content_rating else "g",
-        ))
+        )
+        for ebook in ebooks
+    ]
 
     return items
 

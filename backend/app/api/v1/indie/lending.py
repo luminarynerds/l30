@@ -8,15 +8,19 @@ Provides endpoints for:
 - Waitlist management
 - File downloads (with HTTP 206 Partial Content support)
 """
+import asyncio
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from datetime import datetime, timedelta, timezone as tz
+
+from ....services.watermark_service import WatermarkService
+from ....utils.patron_hash import generate_patron_hash
 
 from ....core.database import get_db
 from ....models.user import User, UserRole
@@ -299,11 +303,7 @@ async def download_ebook(
 
         # Apply social DRM watermark on first full download
         try:
-            from ....services.watermark_service import WatermarkService
-            from ....utils.patron_hash import generate_patron_hash
-
-            with open(str(file_path), "rb") as f:
-                file_bytes = f.read()
+            file_bytes = await asyncio.to_thread(lambda: file_path.read_bytes())
 
             watermark_svc = WatermarkService()
             watermarked_bytes, watermark_id = await watermark_svc.apply_and_record(
@@ -316,8 +316,9 @@ async def download_ebook(
                 db=db,
             )
 
+            await db.commit()
+
             # Return watermarked file directly
-            from fastapi.responses import Response
             return Response(
                 content=watermarked_bytes,
                 media_type=content_type,
