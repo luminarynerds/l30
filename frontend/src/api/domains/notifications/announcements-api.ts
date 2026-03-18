@@ -46,7 +46,7 @@ export interface AnnouncementUpdateData {
 }
 
 export interface AnnouncementStats {
-  total: number
+  total_announcements: number
   active_now: number
   scheduled_future: number
   by_priority: Record<string, number>
