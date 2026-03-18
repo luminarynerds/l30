@@ -378,12 +378,13 @@ class SIP2Service:
 
     def _validate_terminal_credentials(self, user_id: str, password: str) -> bool:
         """Validate SIP2 terminal credentials."""
-        # If no terminal password configured, allow any connection
         if not self._terminal_password:
+            logger.warning(
+                "SIP2 terminal password not configured — accepting all connections. "
+                "Set SIP2_TERMINAL_PASSWORD to secure terminal access."
+            )
             return True
 
-        # In production, implement proper terminal authentication
-        # For now, check against configured password
         return password == self._terminal_password
 
     async def _handle_sc_status(
