@@ -152,7 +152,7 @@ export default function CatalogListCard({
                 onError={() => setImageError(true)}
               />
             ) : (
-              <CatalogItemThumbnail title={item.title} itemType={item.item_type} size="sm" />
+              <CatalogItemThumbnail title={item.title} itemType={item.item_type} subjects={item.subjects} size="sm" />
             )}
             <div className="absolute top-1 left-1">
               <ShelfBookmark catalogItemId={item.id} />
@@ -229,6 +229,7 @@ export default function CatalogListCard({
               }
             }}
             aria-label={isSpeaking ? 'Stop reading aloud' : 'Read item description aloud'}
+            title={isSpeaking ? 'Stop reading aloud' : 'Read aloud'}
           >
             {isSpeaking ? (
               <VolumeX className="w-4 h-4" aria-hidden="true" />

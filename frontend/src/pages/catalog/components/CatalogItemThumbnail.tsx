@@ -14,6 +14,7 @@ import type { LucideIcon } from 'lucide-react'
 interface CatalogItemThumbnailProps {
   title: string
   itemType?: string
+  subjects?: string | null
   size?: 'sm' | 'md' | 'lg'
   className?: string
 }
@@ -67,9 +68,9 @@ const FALLBACK_GRADIENTS: { from: string; to: string }[] = [
   { from: 'from-violet-400', to: 'to-purple-500' },
 ]
 
-function getTheme(title: string, itemType?: string): ThemeMatch {
+function getTheme(title: string, itemType?: string, subjects?: string | null): ThemeMatch {
   const icon = ITEM_TYPE_ICONS[itemType || ''] ?? ITEM_TYPE_ICONS['other']!
-  const lower = title.toLowerCase()
+  const lower = `${title} ${subjects || ''}`.toLowerCase()
 
   for (const [keywords, gradient] of THEME_KEYWORDS) {
     if (keywords.some((k) => lower.includes(k))) {
@@ -92,10 +93,11 @@ const SIZES = {
 export default function CatalogItemThumbnail({
   title,
   itemType,
+  subjects,
   size = 'md',
   className = '',
 }: CatalogItemThumbnailProps) {
-  const theme = getTheme(title, itemType)
+  const theme = getTheme(title, itemType, subjects)
   const Icon = theme.icon
   const s = SIZES[size]
   const initial = title?.trim()?.charAt(0)?.toUpperCase() ?? '?'
