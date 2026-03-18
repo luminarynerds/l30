@@ -388,6 +388,8 @@ async def unsubscribe_from_newsletter(
 
 @router.get("/interests", response_model=list[InterestCategoryResponse])
 async def list_interest_categories(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
     db: AsyncSession = Depends(get_db),
 ):
     """List all available interest categories."""
@@ -395,6 +397,8 @@ async def list_interest_categories(
         select(InterestCategory)
         .where(InterestCategory.is_active == True)
         .order_by(InterestCategory.display_order, InterestCategory.name)
+        .offset(skip)
+        .limit(limit)
     )
     categories = result.scalars().all()
 
@@ -536,6 +540,7 @@ async def list_my_alerts(
             NewArrivalAlert.is_active == True,
         )
         .order_by(NewArrivalAlert.created_at.desc())
+        .limit(200)
     )
     alerts = result.scalars().all()
 
@@ -855,6 +860,8 @@ async def update_preferences_by_token(
 
 @router.get("/admin/interests", response_model=list[InterestCategoryResponse])
 async def get_admin_interests(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(100, ge=1, le=500),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -868,7 +875,10 @@ async def get_admin_interests(
         )
 
     result = await db.execute(
-        select(InterestCategory).order_by(InterestCategory.name)
+        select(InterestCategory)
+        .order_by(InterestCategory.name)
+        .offset(skip)
+        .limit(limit)
     )
     return result.scalars().all()
 

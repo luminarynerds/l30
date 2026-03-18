@@ -125,7 +125,7 @@ async def list_focus_blocks(
     if status:
         query = query.where(FocusTimeBlock.status == status)
 
-    query = query.order_by(FocusTimeBlock.start_time)
+    query = query.order_by(FocusTimeBlock.start_time).limit(500)
 
     result = await db.execute(query)
     blocks = result.scalars().all()
