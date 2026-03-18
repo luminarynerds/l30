@@ -60,7 +60,7 @@ class CacheTTL(int, Enum):
 class CacheKeyBuilder:
     """Generates consistent, hierarchical cache keys for the LSC system."""
 
-    PREFIX = CacheKeyBuilder.PREFIX
+    PREFIX = branding.CACHE_NAMESPACE
 
     # --- Patron Domain ---
     @staticmethod
@@ -225,7 +225,14 @@ class CacheStrategy:
 
     async def invalidate_patron(self, patron_id: int) -> int:
         """Invalidate all cached data for a patron."""
-        return await invalidate_cache(f"{CacheKeyBuilder.PREFIX}:patron:*:{patron_id}")
+        prefix = CacheKeyBuilder.PREFIX
+        count = await invalidate_cache(f"{prefix}:patron:profile:{patron_id}")
+        count += await invalidate_cache(f"{prefix}:patron:fines:{patron_id}")
+        count += await invalidate_cache(f"{prefix}:patron:checkouts:{patron_id}*")
+        count += await invalidate_cache(f"{prefix}:patron:holds:{patron_id}")
+        count += await invalidate_cache(f"{prefix}:patron:activity:{patron_id}")
+        count += await invalidate_cache(f"{prefix}:patron:reading:{patron_id}")
+        return count
 
     # --- Catalog Operations ---
 
