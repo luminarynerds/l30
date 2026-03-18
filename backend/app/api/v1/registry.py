@@ -80,6 +80,8 @@ def register_admin_routers(app: FastAPI) -> None:
     cache_dashboard = _lazy_import('app.api.v1.cache_dashboard')
     operations_audit = _lazy_import('app.api.v1.operations_audit')
     migration_wizard = _lazy_import('app.api.v1.migration_wizard')
+    import_routes = _lazy_import('app.api.v1.import_routes')
+    migration_project = _lazy_import('app.api.v1.migration_project')
     app.include_router(admin.router, prefix="/api/v1")
     app.include_router(users.router, prefix="/api/v1")
     app.include_router(roles.router, prefix="/api/v1")
@@ -95,6 +97,8 @@ def register_admin_routers(app: FastAPI) -> None:
     app.include_router(cache_dashboard.router, prefix="/api/v1")
     app.include_router(operations_audit.router, prefix="/api/v1")
     app.include_router(migration_wizard.router, prefix="/api/v1")
+    app.include_router(import_routes.router, prefix="/api/v1")
+    app.include_router(migration_project.router, prefix="/api/v1")
     usage_statistics = _lazy_import('app.api.v1.usage_statistics')
     app.include_router(usage_statistics.router, prefix="/api/v1")
 

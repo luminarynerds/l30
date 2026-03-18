@@ -56,7 +56,8 @@ const adminMenuGroups: AdminMenuGroup[] = [
     icon: BookOpen,
     items: [
       { to: '/admin/ai', label: 'Ollama AI Controls', icon: Zap },
-      { to: '/admin/migration', label: 'Data Migration', icon: Upload },
+      { to: '/admin/migration-project', label: 'Library Migration', icon: Upload },
+      { to: '/admin/migration', label: 'Quick Import', icon: Upload },
       { to: '/admin/learning-paths', label: 'Learning Paths', icon: BookOpen },
       { to: '/admin/courses', label: 'Courses', icon: BookOpen },
       { to: '/admin/databases', label: 'Databases', icon: Database },
@@ -131,6 +132,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen = true, onClo
       '/admin/email-notifications': 'email_notifications_enabled',
       '/admin/home-delivery-settings': 'home_delivery_enabled',
       '/admin/migration': 'migration_enabled',
+      '/admin/migration-project': 'migration_enabled',
     };
 
     return adminMenuGroups

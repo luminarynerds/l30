@@ -781,6 +781,11 @@ from .migration_job import (
     MigrationJob,
     MigrationJobStatus, MigrationSourceSystem,
 )
+from .migration_project import (
+    MigrationProject, MigrationProjectPhase,
+    MigrationPhase, MigrationPhaseStatus,
+    MigrationProjectStatus, CutoverStrategy,
+)
 from .indie_features import (
     IndieAuthorFollow, IndieBorrowHistory,
     IndieAuthorEnhancements, IndieEbookEnhancements,
