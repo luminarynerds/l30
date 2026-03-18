@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import {
   BookOpen,
@@ -85,12 +86,18 @@ function formatDate(d: string | null): string {
 
 // ==================== Patron: Request Form ====================
 
-function NewRequestForm({ token, onClose }: { token: string; onClose: () => void }) {
+function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIsbn }: {
+  token: string;
+  onClose: () => void;
+  initialTitle?: string;
+  initialAuthor?: string;
+  initialIsbn?: string;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient()
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [isbn, setIsbn] = useState('')
+  const [title, setTitle] = useState(initialTitle || '')
+  const [author, setAuthor] = useState(initialAuthor || '')
+  const [isbn, setIsbn] = useState(initialIsbn || '')
   const [notes, setNotes] = useState('')
   const [neededBy, setNeededBy] = useState('')
   const [pickupBranchId, setPickupBranchId] = useState<number | ''>('')
@@ -606,9 +613,16 @@ type Tab = 'my-requests' | 'staff-requests' | 'partners' | 'reports'
 
 export default function InterlibraryLoanPage() {
   const { token, user } = useAuth()
+  const [searchParams] = useSearchParams()
   const isStaff = user && ['STAFF', 'ADMIN', 'SUPER_ADMIN', 'DIRECTOR'].includes(user.role)
   const [activeTab, setActiveTab] = useState<Tab>(isStaff ? 'staff-requests' : 'my-requests')
-  const [showNewForm, setShowNewForm] = useState(false)
+
+  // Auto-open form if pre-filled from federated search
+  const prefillTitle = searchParams.get('title') || undefined
+  const prefillAuthor = searchParams.get('author') || undefined
+  const prefillIsbn = searchParams.get('isbn') || undefined
+  const hasPrefill = !!(prefillTitle || prefillAuthor || prefillIsbn)
+  const [showNewForm, setShowNewForm] = useState(hasPrefill)
   const [statusFilter, setStatusFilter] = useState<string>('')
 
   // Patron queries
@@ -700,7 +714,7 @@ export default function InterlibraryLoanPage() {
       </div>
 
       {/* New Request Form */}
-      {showNewForm && <NewRequestForm token={token} onClose={() => setShowNewForm(false)} />}
+      {showNewForm && <NewRequestForm token={token} onClose={() => setShowNewForm(false)} initialTitle={prefillTitle} initialAuthor={prefillAuthor} initialIsbn={prefillIsbn} />}
 
       {/* Tabs */}
       <div className="border-b border-earth-200 dark:border-earth-700 mb-6">

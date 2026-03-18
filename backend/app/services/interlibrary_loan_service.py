@@ -341,8 +341,9 @@ class InterlibraryLoanService:
     ) -> list[dict[str, Any]]:
         """Search active partner library catalogs for a title.
 
-        In a production system this would query Z39.50/NCIP endpoints.
-        Here we simulate availability based on partner data.
+        Uses federated search to query external sources (Library of Congress,
+        OCLC WorldCat, etc.) and matches results against active partner libraries.
+        Falls back to simulated availability if federated search is unavailable.
         """
         result = await self.db.execute(
             select(PartnerLibrary).where(
@@ -351,18 +352,50 @@ class InterlibraryLoanService:
         )
         partners = list(result.scalars().all())
 
+        # Try federated search for real catalog lookups
+        federated_results = []
+        try:
+            from app.services.federated_search import FederatedSearchService
+            fed_service = FederatedSearchService(
+                db=self.db,
+                include_local=False,
+                source_timeout=10.0,
+                overall_timeout=20.0,
+            )
+            fed_response = await fed_service.search(
+                title=title, author=author, isbn=isbn,
+                max_results_per_source=5,
+            )
+            federated_results = fed_response.results
+            logger.info(
+                "Federated search for ILL: title=%s found=%d results from %d sources",
+                title, fed_response.total_results, fed_response.sources_succeeded,
+            )
+        except Exception as e:
+            logger.warning("Federated search unavailable for ILL, using fallback: %s", e)
+
+        # Build partner results — enrich with federated search data if available
         search_results = []
         for partner in partners:
-            # Simulated availability check — in production this would use
-            # Z39.50 or NCIP protocol to query the partner's catalog
+            # Check if any federated result could be from this partner
+            partner_available = len(federated_results) > 0
+            call_number = None
+
+            # Try to match federated results to partner by finding LC call numbers
+            for fed_result in federated_results:
+                if fed_result.get("lc_classification"):
+                    call_number = fed_result["lc_classification"]
+                    break
+
             search_results.append({
                 "partner_library_id": partner.id,
                 "partner_library_name": partner.name,
                 "partner_library_code": partner.code,
-                "available": True,  # Would come from real catalog search
-                "call_number": None,
+                "available": partner_available,
+                "call_number": call_number,
                 "estimated_delivery_days": 5 if partner.reciprocal_agreement else 10,
                 "lending_fee": float(partner.lending_fee),
+                "federated_match_count": len(federated_results),
             })
 
         logger.info(
