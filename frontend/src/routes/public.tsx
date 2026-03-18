@@ -127,6 +127,8 @@ const LibrarianConnectPage = lazy(() => import('../pages/LibrarianConnectPage'))
 const BookRequestPage = lazy(() => import('../pages/BookRequestPage'))
 const AmaListingPage = lazy(() => import('../pages/AmaListingPage'))
 const AmaDetailPage = lazy(() => import('../pages/AmaDetailPage'))
+const PatronReportsDashboardPage = lazy(() => import('../pages/PatronReportsDashboardPage'))
+const PublicLibraryStatsPage = lazy(() => import('../pages/PublicLibraryStatsPage'))
 
 export const publicAuthRoutes: React.ReactElement = (
   <>
@@ -281,6 +283,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="ill" element={<Navigate to="/interlibrary-loan" replace />} />
       <Route path="shift-swap" element={withAuth(<ShiftSwapBoard />, ['STAFF', 'ADMIN'])} />
       <Route path="share-experience" element={<PatronPositivityPage />} />
+      <Route path="my-reports" element={withAuth(<PatronReportsDashboardPage />)} />
+      <Route path="library-stats" element={<PublicLibraryStatsPage />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="board-demo" element={withFeature('board_features_enabled', <BoardDemoPage />)} />
       <Route path="connect" element={<LibrarianConnectPage />} />

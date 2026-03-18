@@ -1383,7 +1383,7 @@ async def return_all_for_patron(
     Delegates each return to checkout_service.return_checkout() for consistent
     fine creation, hold promotion, audit logging, and suspension checks.
     """
-    from ....services.checkout_service import return_checkout
+    from ....services.checkout_service import return_checkout, send_pending_hold_notification
     from ....services.suspension_service import check_and_lift_on_return
     from ....core.cache import invalidate_catalog_cache
     from ..lifecycle import create_lifecycle_event
@@ -1400,12 +1400,16 @@ async def return_all_for_patron(
     )
 
     returns: list[CheckoutResponse] = []
+    pending_notifications = []
 
     for checkout, item in checkouts_result.all():
         # Delegate to service layer: handles fines, hold promotion, audit log
-        returned_item = await return_checkout(checkout, db, patron, create_lifecycle_event)
+        ret_result = await return_checkout(checkout, db, patron, create_lifecycle_event)
 
-        display_item = returned_item or item
+        if ret_result.pending_notification:
+            pending_notifications.append(ret_result.pending_notification)
+
+        display_item = ret_result.item or item
         returns.append(CheckoutResponse(
             id=checkout.id,
             user_id=checkout.user_id,
@@ -1423,6 +1427,11 @@ async def return_all_for_patron(
     await check_and_lift_on_return(patron_id, db)
 
     await db.commit()
+
+    # Send hold-ready notifications AFTER commit
+    for notification in pending_notifications:
+        await send_pending_hold_notification(notification)
+
     await invalidate_catalog_cache()
 
     return ReturnAllResponse(

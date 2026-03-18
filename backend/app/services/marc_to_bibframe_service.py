@@ -379,6 +379,92 @@ class MarcToBibframeService:
             "warnings": self.warnings,
         }
 
+    def convert_catalog_item_from_dict(self, record_dict: dict[str, Any]) -> dict[str, Any]:
+        """
+        Convert a Z39.50 search result dict to BIBFRAME entities.
+
+        Used when importing from external sources where we have parsed MARC
+        fields in dictionary form rather than a pymarc Record object.
+
+        Args:
+            record_dict: Dictionary with keys like title, author, isbn, etc.
+
+        Returns:
+            Conversion result dictionary with work, instance, contributors, etc.
+        """
+        self.warnings = []
+
+        title = record_dict.get("title", "Unknown Title")
+        author = record_dict.get("author")
+        isbn = record_dict.get("isbn")
+        publisher = record_dict.get("publisher")
+        publication_year = record_dict.get("publication_year")
+        description = record_dict.get("description")
+        subjects_list = record_dict.get("subjects", [])
+        lc_call = record_dict.get("lc_call_number")
+        dewey = record_dict.get("dewey_decimal")
+        edition = record_dict.get("edition")
+        page_count = record_dict.get("page_count")
+        control_number = record_dict.get("control_number")
+
+        work = BibframeWork(
+            title=title,
+            title_sort=normalize_title_for_sorting(title) if title else None,
+            work_type=WorkType.text,
+            language="eng",
+            summary=description,
+            dewey_classification=dewey,
+            lc_classification=lc_call,
+            source="z3950_import",
+            source_record_id=control_number,
+        )
+
+        if subjects_list:
+            work.genre_form = json.dumps(subjects_list)
+
+        instance = BibframeInstance(
+            title=title,
+            instance_type=InstanceType.print,
+            carrier_type=CarrierType.volume,
+            media_type=MediaType.unmediated,
+            isbn_13=IdentifierNormalizer.normalize_isbn(isbn) if isbn else None,
+            publisher=publisher,
+            publication_year=publication_year,
+            page_count=page_count,
+            source="z3950_import",
+            source_record_id=control_number,
+        )
+
+        if edition:
+            instance.edition = edition
+
+        contributors = []
+        if author:
+            contributors.append(BibframeContributor(
+                name=author,
+                contributor_type="person",
+                name_inverted=self._invert_name(author),
+                name_sort=self._generate_sort_name(author),
+            ))
+
+        subjects = []
+        for subj in subjects_list:
+            if subj:
+                subjects.append(BibframeSubject(
+                    label=subj,
+                    label_normalized=subj.lower().rstrip(". "),
+                    subject_type="topic",
+                ))
+
+        return {
+            "work": work,
+            "instance": instance,
+            "contributors": contributors,
+            "subjects": subjects,
+            "authority_links": [],
+            "warnings": self.warnings,
+        }
+
     # =========================================================================
     # Private Methods - Entity Creation
     # =========================================================================

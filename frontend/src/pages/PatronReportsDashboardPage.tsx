@@ -1,0 +1,213 @@
+import * as Sentry from "@sentry/browser"
+import { useState, useEffect } from 'react'
+import { useAuth } from '../contexts/AuthContext'
+import { Link } from 'react-router-dom'
+import {
+  BookOpen, BarChart3, Clock, TrendingUp, Library,
+  Star, Award, Loader2, ArrowRight,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useTranslation } from '@/i18n'
+import { API_BASE } from '@/api/types'
+
+interface PatronStats {
+  total_checkouts: number
+  active_checkouts: number
+  total_holds: number
+  overdue_count: number
+  fines_balance: number
+}
+
+interface ReadingSummary {
+  books_read_this_year: number
+  books_read_all_time: number
+  favorite_genre: string | null
+  reading_streak_days: number
+  avg_days_per_book: number | null
+}
+
+export default function PatronReportsDashboardPage(): React.ReactElement {
+  const { t } = useTranslation()
+  const { user, token } = useAuth()
+  const [isLoading, setIsLoading] = useState(true)
+  const [stats, setStats] = useState<PatronStats | null>(null)
+  const [readingSummary, setReadingSummary] = useState<ReadingSummary | null>(null)
+
+  useEffect(() => {
+    if (!user || !token) return
+    loadData()
+  }, [user, token])
+
+  const loadData = async () => {
+    setIsLoading(true)
+    const headers = { Authorization: `Bearer ${token}` }
+
+    try {
+      const [accountRes, insightsRes] = await Promise.allSettled([
+        fetch(`${API_BASE}/patron/account`, { headers }),
+        fetch(`${API_BASE}/reading/insights/summary`, { headers }),
+      ])
+
+      if (accountRes.status === 'fulfilled' && accountRes.value.ok) {
+        try {
+          const data = await accountRes.value.json()
+          setStats({
+            total_checkouts: data.total_checkouts ?? 0,
+            active_checkouts: data.active_checkouts ?? 0,
+            total_holds: data.total_holds ?? 0,
+            overdue_count: data.overdue_count ?? 0,
+            fines_balance: data.balance ?? 0,
+          })
+        } catch (e) {
+          Sentry.captureException(e instanceof Error ? e : new Error(String(e)))
+        }
+      }
+
+      if (insightsRes.status === 'fulfilled' && insightsRes.value.ok) {
+        try {
+          const data = await insightsRes.value.json()
+          setReadingSummary({
+            books_read_this_year: data.books_read_this_year ?? 0,
+            books_read_all_time: data.books_read_all_time ?? 0,
+            favorite_genre: data.favorite_genre ?? null,
+            reading_streak_days: data.reading_streak_days ?? 0,
+            avg_days_per_book: data.avg_days_per_book ?? null,
+          })
+        } catch (e) {
+          Sentry.captureException(e instanceof Error ? e : new Error(String(e)))
+        }
+      }
+    } catch (error) {
+      Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
+      toast.error('Unable to load some data')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  if (!user) {
+    return (
+      <div className="p-8 text-center">
+        <p className="text-earth-600 dark:text-earth-400">
+          {t('patronReports.loginRequired', 'Please log in to view your reports.')}
+        </p>
+        <Link to="/login" className="text-library-600 hover:underline mt-2 inline-block">Log in</Link>
+      </div>
+    )
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-library-600" />
+      </div>
+    )
+  }
+
+  const statCards = [
+    { label: t('patronReports.activeCheckouts', 'Active Checkouts'), value: stats?.active_checkouts ?? 0, icon: BookOpen, color: 'text-blue-600' },
+    { label: t('patronReports.totalHolds', 'Holds'), value: stats?.total_holds ?? 0, icon: Clock, color: 'text-amber-600' },
+    { label: t('patronReports.overdue', 'Overdue'), value: stats?.overdue_count ?? 0, icon: Clock, color: 'text-red-600' },
+    { label: t('patronReports.booksThisYear', 'Books This Year'), value: readingSummary?.books_read_this_year ?? 0, icon: TrendingUp, color: 'text-green-600' },
+  ]
+
+  const quickLinks = [
+    { label: t('patronReports.readingInsights', 'Reading Insights'), path: '/my-reading-insights', icon: BarChart3, description: 'Genre trends, velocity, and heatmap' },
+    { label: t('patronReports.readingChallenge', 'Reading Challenge'), path: '/reading-challenge', icon: Award, description: 'Achievements and leaderboards' },
+    { label: t('patronReports.checkoutHistory', 'Checkout History'), path: '/account?tab=history', icon: Library, description: 'Full borrowing history' },
+    { label: t('patronReports.favorites', 'My Favorites'), path: '/account?tab=favorites', icon: Star, description: 'Saved items and lists' },
+  ]
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-earth-900 dark:text-earth-100 flex items-center gap-3">
+          <BarChart3 className="w-8 h-8 text-library-600" />
+          {t('patronReports.title', 'My Library Reports')}
+        </h1>
+        <p className="text-earth-600 dark:text-earth-400 mt-1">
+          {t('patronReports.subtitle', 'Your reading activity, stats, and library usage at a glance')}
+        </p>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        {statCards.map((card) => {
+          const Icon = card.icon
+          return (
+            <div key={card.label} className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Icon className={`w-5 h-5 ${card.color}`} />
+                <span className="text-xs font-medium text-earth-500 dark:text-earth-400">{card.label}</span>
+              </div>
+              <p className="text-2xl font-bold text-earth-900 dark:text-earth-100">{card.value}</p>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Reading Summary */}
+      {readingSummary && (
+        <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 mb-8">
+          <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">
+            {t('patronReports.readingSummary', 'Reading Summary')}
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div>
+              <p className="text-sm text-earth-500 dark:text-earth-400">All-Time Books</p>
+              <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.books_read_all_time}</p>
+            </div>
+            <div>
+              <p className="text-sm text-earth-500 dark:text-earth-400">Favorite Genre</p>
+              <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.favorite_genre || 'Exploring...'}</p>
+            </div>
+            <div>
+              <p className="text-sm text-earth-500 dark:text-earth-400">Reading Streak</p>
+              <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.reading_streak_days} days</p>
+            </div>
+            <div>
+              <p className="text-sm text-earth-500 dark:text-earth-400">Avg Days/Book</p>
+              <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.avg_days_per_book ?? '—'}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Account Balance */}
+      {stats && stats.fines_balance > 0 && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 mb-8">
+          <p className="text-amber-800 dark:text-amber-200 text-sm">
+            You have an outstanding balance of <strong>${stats.fines_balance.toFixed(2)}</strong>.{' '}
+            <Link to="/account?tab=overview" className="underline hover:no-underline">View details</Link>
+          </p>
+        </div>
+      )}
+
+      {/* Quick Links */}
+      <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">
+        {t('patronReports.exploreMore', 'Explore Your Data')}
+      </h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {quickLinks.map((link) => {
+          const Icon = link.icon
+          return (
+            <Link
+              key={link.path}
+              to={link.path}
+              className="flex items-center justify-between bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-4 hover:border-library-400 transition-colors group"
+            >
+              <div className="flex items-center gap-3">
+                <Icon className="w-5 h-5 text-library-600" />
+                <div>
+                  <p className="font-medium text-earth-900 dark:text-earth-100">{link.label}</p>
+                  <p className="text-xs text-earth-500 dark:text-earth-400">{link.description}</p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-earth-400 group-hover:text-library-600 transition-colors" />
+            </Link>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

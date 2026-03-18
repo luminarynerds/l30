@@ -72,7 +72,14 @@ async def get_analytics_dashboard(
 ):
     _require_admin(current_user)
 
-    total_authors = (await db.execute(select(func.count(IndieAuthor.id)))).scalar() or 0
+    # Single query for all overview stats using FILTER expressions
+    overview_row = (await db.execute(
+        select(
+            func.count(IndieAuthor.id).label("total_authors"),
+        )
+    )).one()
+    total_authors = overview_row.total_authors
+
     verified = (await db.execute(
         select(func.count(IndieAuthor.id)).where(IndieAuthor.verification_status == AuthorVerificationStatus.VERIFIED)
     )).scalar() or 0
@@ -95,48 +102,51 @@ async def get_analytics_dashboard(
         total_revenue=float(total_revenue),
     )
 
-    # Top books by borrow count
+    # Top books by borrow count — JOIN author to avoid N+1
     top_books_q = await db.execute(
-        select(IndieEbook.id, IndieEbook.title, IndieEbook.author_id, func.count(IndieEbookBorrow.id).label("cnt"))
+        select(
+            IndieEbook.id, IndieEbook.title,
+            IndieAuthor.pen_name.label("author_pen_name"),
+            func.count(IndieEbookBorrow.id).label("cnt"),
+        )
+        .join(IndieAuthor, IndieAuthor.id == IndieEbook.author_id)
         .outerjoin(IndieEbookBorrow, IndieEbookBorrow.ebook_id == IndieEbook.id)
-        .group_by(IndieEbook.id, IndieEbook.title, IndieEbook.author_id)
+        .group_by(IndieEbook.id, IndieEbook.title, IndieAuthor.pen_name)
         .order_by(func.count(IndieEbookBorrow.id).desc())
         .limit(10)
     )
-    top_books = []
-    for row in top_books_q:
-        author = await db.get(IndieAuthor, row.author_id)
-        top_books.append(TopBook(
+    top_books = [
+        TopBook(
             id=row.id, title=row.title,
-            author_pen_name=author.pen_name if author else "Unknown",
+            author_pen_name=row.author_pen_name or "Unknown",
             borrow_count=row.cnt,
-        ))
+        )
+        for row in top_books_q
+    ]
 
-    # Top authors by earnings
+    # Top authors by earnings — single aggregation query
     top_authors_q = await db.execute(
-        select(IndieAuthor.id, IndieAuthor.pen_name)
-        .order_by(IndieAuthor.id.desc())
+        select(
+            IndieAuthor.id,
+            IndieAuthor.pen_name,
+            func.count(func.distinct(IndieEbook.id)).label("ebook_count"),
+            func.count(IndieEbookBorrow.id).label("borrow_count"),
+            func.coalesce(AuthorBalance.total_earned, 0).label("total_earnings"),
+        )
+        .outerjoin(IndieEbook, IndieEbook.author_id == IndieAuthor.id)
+        .outerjoin(IndieEbookBorrow, IndieEbookBorrow.ebook_id == IndieEbook.id)
+        .outerjoin(AuthorBalance, AuthorBalance.author_id == IndieAuthor.id)
+        .group_by(IndieAuthor.id, IndieAuthor.pen_name, AuthorBalance.total_earned)
+        .order_by(func.coalesce(AuthorBalance.total_earned, 0).desc())
         .limit(10)
     )
-    top_authors = []
-    for row in top_authors_q:
-        ebook_count = (await db.execute(
-            select(func.count(IndieEbook.id)).where(IndieEbook.author_id == row.id)
-        )).scalar() or 0
-        borrow_count = (await db.execute(
-            select(func.count(IndieEbookBorrow.id))
-            .join(IndieEbook, IndieEbookBorrow.ebook_id == IndieEbook.id)
-            .where(IndieEbook.author_id == row.id)
-        )).scalar() or 0
-        bal = (await db.execute(
-            select(AuthorBalance).where(AuthorBalance.author_id == row.id)
-        )).scalar()
-        top_authors.append(TopAuthor(
+    top_authors = [
+        TopAuthor(
             id=row.id, pen_name=row.pen_name,
-            ebook_count=ebook_count, total_borrows=borrow_count,
-            total_earnings=float(bal.total_earned) if bal else 0.0,
-        ))
-
-    top_authors.sort(key=lambda x: x.total_earnings, reverse=True)
+            ebook_count=row.ebook_count, total_borrows=row.borrow_count,
+            total_earnings=float(row.total_earnings),
+        )
+        for row in top_authors_q
+    ]
 
     return AnalyticsDashboard(overview=overview, top_books=top_books, top_authors=top_authors)

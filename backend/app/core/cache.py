@@ -406,8 +406,11 @@ def _track_cache_fallback(reason: str) -> None:
         pass
 
 
-async def invalidate_cache(pattern: str) -> int:
+async def invalidate_cache(pattern: str, _retries: int = 2) -> int:
     """Invalidate cache keys matching pattern.
+
+    Retries on transient Redis errors with exponential back-off so a
+    momentary connection blip doesn't leave stale data in the cache.
 
     Args:
         pattern: Redis key pattern (e.g., "catalog:search:*")
@@ -415,24 +418,34 @@ async def invalidate_cache(pattern: str) -> int:
     Returns:
         Number of keys deleted
     """
-    try:
-        client = await get_redis()
-        keys = []
-        # Use SCAN to find keys matching pattern (safer than KEYS for large datasets)
-        async for key in client.scan_iter(match=pattern, count=100):
-            keys.append(key)
+    import asyncio
 
-        if keys:
-            deleted = await client.delete(*keys)
-            logger.info("Invalidated %s cache keys matching pattern: %s", deleted, pattern)
-            return deleted
-        return 0
-    except (redis.exceptions.RedisError, OSError) as e:
-        logger.warning(
-            f"Cache invalidation error for pattern {pattern}: {str(e)}",
-            extra={"error_type": type(e).__name__, "pattern": pattern},
-        )
-        return 0
+    last_error: Exception | None = None
+    for attempt in range(_retries + 1):
+        try:
+            client = await get_redis()
+            keys = []
+            # Use SCAN to find keys matching pattern (safer than KEYS for large datasets)
+            async for key in client.scan_iter(match=pattern, count=100):
+                keys.append(key)
+
+            if keys:
+                deleted = await client.delete(*keys)
+                logger.info("Invalidated %s cache keys matching pattern: %s", deleted, pattern)
+                return deleted
+            return 0
+        except (redis.exceptions.RedisError, OSError) as e:
+            last_error = e
+            if attempt < _retries:
+                await asyncio.sleep(0.25 * (2 ** attempt))  # 0.25s, 0.5s
+                continue
+
+    logger.warning(
+        "Cache invalidation failed after %s attempts for pattern %s: %s",
+        _retries + 1, pattern, str(last_error),
+        extra={"error_type": type(last_error).__name__, "pattern": pattern},
+    )
+    return 0
 
 
 async def invalidate_catalog_cache() -> int:
