@@ -225,7 +225,7 @@ class TestCheckoutWorkflow:
         """Checkout creates a record with status=active and correct due date."""
         from app.services.checkout_service import create_checkout
 
-        checkout = await create_checkout(patron, available_book.id, test_db)
+        checkout = (await create_checkout(patron, available_book.id, test_db)).checkout
         await test_db.commit()
         await test_db.refresh(checkout)
 
@@ -289,7 +289,7 @@ class TestReturnWorkflow:
         """After return, checkout status is 'returned' and returned_at is set."""
         from app.services.checkout_service import create_checkout, return_checkout
 
-        checkout = await create_checkout(patron, available_book.id, test_db)
+        checkout = (await create_checkout(patron, available_book.id, test_db)).checkout
         await test_db.commit()
         await test_db.refresh(checkout)
 
@@ -304,7 +304,7 @@ class TestReturnWorkflow:
         """After return (no holds), item becomes available."""
         from app.services.checkout_service import create_checkout, return_checkout
 
-        checkout = await create_checkout(patron, available_book.id, test_db)
+        checkout = (await create_checkout(patron, available_book.id, test_db)).checkout
         await test_db.commit()
         await test_db.refresh(checkout)
 
@@ -392,7 +392,7 @@ class TestRenewalWorkflow:
         """Renewal extends due date by the loan period from now."""
         from app.services.checkout_service import create_checkout, renew_checkout
 
-        checkout = await create_checkout(patron, available_book.id, test_db)
+        checkout = (await create_checkout(patron, available_book.id, test_db)).checkout
         await test_db.commit()
         await test_db.refresh(checkout)
 
@@ -415,7 +415,7 @@ class TestRenewalWorkflow:
         from app.services.checkout_service import create_checkout, renew_checkout
         from app.core.exceptions import ConflictError
 
-        checkout = await create_checkout(patron, available_book.id, test_db)
+        checkout = (await create_checkout(patron, available_book.id, test_db)).checkout
         await test_db.commit()
 
         # Another patron places a hold
@@ -436,7 +436,7 @@ class TestRenewalWorkflow:
         from app.services.checkout_service import create_checkout, renew_checkout
         from app.core.exceptions import BusinessLogicError
 
-        checkout = await create_checkout(patron, available_book.id, test_db)
+        checkout = (await create_checkout(patron, available_book.id, test_db)).checkout
         await test_db.commit()
         await test_db.refresh(checkout)
 
@@ -818,7 +818,7 @@ class TestReturnWithHoldQueue:
         from app.services.checkout_service import create_checkout, return_checkout
 
         # Patron A checks out the book
-        checkout = await create_checkout(patron, available_book.id, test_db)
+        checkout = (await create_checkout(patron, available_book.id, test_db)).checkout
         await test_db.commit()
 
         # Patron B places a hold (pending)
@@ -854,7 +854,7 @@ class TestReturnWithHoldQueue:
         """When returned with no holds, item becomes available."""
         from app.services.checkout_service import create_checkout, return_checkout
 
-        checkout = await create_checkout(patron, available_book.id, test_db)
+        checkout = (await create_checkout(patron, available_book.id, test_db)).checkout
         await test_db.commit()
         await test_db.refresh(checkout)
 
@@ -930,7 +930,7 @@ class TestFullRoundTrip:
         from app.services.fine_service import check_and_create_overdue_fine
 
         # 1. Patron A checks out
-        checkout = await create_checkout(patron, available_book.id, test_db)
+        checkout = (await create_checkout(patron, available_book.id, test_db)).checkout
         await test_db.commit()
         assert checkout.status == CheckoutStatus.active
         assert available_book.status == ItemStatus.checked_out
