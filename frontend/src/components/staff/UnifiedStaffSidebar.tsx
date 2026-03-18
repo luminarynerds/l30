@@ -8,7 +8,7 @@ import {
   Settings, ToggleRight, ShieldCheck, Monitor, Activity, Server, Database, HardDrive, Upload,
   ChevronDown, ChevronRight, X, Calendar, CreditCard,
 } from 'lucide-react'
-import { useAuth } from '../../contexts/AuthContext',
+import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
 import { clsx } from '../../utils/helpers'
 
