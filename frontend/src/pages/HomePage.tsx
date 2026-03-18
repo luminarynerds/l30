@@ -102,10 +102,10 @@ export default function HomePage(): React.ReactElement {
     enabled: !isEssentialsMode,
   })
 
-  // Fetch active announcements for banner
+  // Fetch published announcements for banner
   const { data: announcementsData } = useQuery({
-    queryKey: ['announcements', { active_only: true, homepage_only: true, per_page: 3 }],
-    queryFn: () => getAnnouncements({ active_only: true, homepage_only: true, per_page: 3 }),
+    queryKey: ['announcements-homepage'],
+    queryFn: () => getAnnouncements({ status: 'published', per_page: 5 }),
     enabled: !isEssentialsMode,
   })
 

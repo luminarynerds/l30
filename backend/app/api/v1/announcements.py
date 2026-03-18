@@ -1,17 +1,17 @@
 """Announcements API - Library-wide notifications for patrons"""
 
 from datetime import datetime, timezone
-from typing import List, Optional
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, case, cast, func, or_, select, String
+from sqlalchemy import case, cast, func, or_, select, String
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.pagination import PaginationParams, calculate_total_pages
 from ...schemas.common import PaginatedResponse, PaginationInfo
-from ...models.announcements import Announcement, AnnouncementPriority
+from ...models.announcements import Announcement, AnnouncementPriority, AnnouncementStatus
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
 
@@ -29,19 +29,54 @@ class AnnouncementResponse(BaseModel):
     id: int
     title: str
     content: str
+    summary: Optional[str] = None
+    category: str = "general"
     priority: AnnouncementPriority
+    status: AnnouncementStatus
     active: bool
+    pinned: bool = False
     starts_at: Optional[datetime] = None
     ends_at: Optional[datetime] = None
+    expires_at: Optional[datetime] = None
+    published_at: Optional[datetime] = None
     show_on_homepage: bool
     show_banner: bool
     dismissible: bool
     target_audience: Optional[str] = None
     created_at: datetime
+    updated_at: Optional[datetime] = None
     created_by_name: Optional[str] = None
+    # Alias for frontend compatibility
+    author_name: Optional[str] = None
 
     class Config:
         from_attributes = True
+
+    @classmethod
+    def from_model(cls, announcement: Announcement) -> "AnnouncementResponse":
+        return cls(
+            id=announcement.id,
+            title=announcement.title,
+            content=announcement.content,
+            summary=announcement.summary,
+            category=announcement.category or "general",
+            priority=announcement.priority,
+            status=announcement.status or AnnouncementStatus.DRAFT,
+            active=announcement.active,
+            pinned=announcement.pinned or False,
+            starts_at=announcement.starts_at,
+            ends_at=announcement.ends_at,
+            expires_at=announcement.expires_at,
+            published_at=announcement.published_at,
+            show_on_homepage=announcement.show_on_homepage,
+            show_banner=announcement.show_banner,
+            dismissible=announcement.dismissible,
+            target_audience=announcement.target_audience,
+            created_at=announcement.created_at,
+            updated_at=announcement.updated_at,
+            created_by_name=announcement.created_by_name,
+            author_name=announcement.created_by_name,
+        )
 
 
 class AnnouncementCreate(BaseModel):
@@ -49,10 +84,11 @@ class AnnouncementCreate(BaseModel):
 
     title: str = Field(..., min_length=1, max_length=200)
     content: str = Field(..., min_length=1)
-    priority: AnnouncementPriority = AnnouncementPriority.NORMAL.value
-    active: bool = True
-    starts_at: Optional[datetime] = None
-    ends_at: Optional[datetime] = None
+    summary: Optional[str] = Field(default=None, max_length=500)
+    category: str = Field(default="general", max_length=50)
+    priority: AnnouncementPriority = AnnouncementPriority.NORMAL
+    expires_at: Optional[str] = None
+    pinned: bool = False
     show_on_homepage: bool = True
     show_banner: bool = False
     dismissible: bool = True
@@ -64,10 +100,12 @@ class AnnouncementUpdate(BaseModel):
 
     title: Optional[str] = Field(default=None, min_length=1, max_length=200)
     content: Optional[str] = Field(default=None, min_length=1)
+    summary: Optional[str] = Field(default=None, max_length=500)
+    category: Optional[str] = Field(default=None, max_length=50)
     priority: Optional[AnnouncementPriority] = None
-    active: Optional[bool] = None
-    starts_at: Optional[datetime] = None
-    ends_at: Optional[datetime] = None
+    status: Optional[AnnouncementStatus] = None
+    expires_at: Optional[str] = None
+    pinned: Optional[bool] = None
     show_on_homepage: Optional[bool] = None
     show_banner: Optional[bool] = None
     dismissible: Optional[bool] = None
@@ -79,6 +117,15 @@ class AnnouncementUpdate(BaseModel):
 # ============================================================================
 
 
+def require_staff(user: User) -> User:
+    """Require staff, admin, or super admin role"""
+    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required"
+        )
+    return user
+
+
 def require_admin(user: User) -> User:
     """Require admin or super admin role"""
     if user.role not in ["ADMIN", "SUPER_ADMIN"]:
@@ -86,22 +133,6 @@ def require_admin(user: User) -> User:
             status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
         )
     return user
-
-
-def is_announcement_active(announcement: Announcement, now: datetime) -> bool:
-    """Check if announcement should be displayed now"""
-    if not announcement.active:
-        return False
-
-    # Check start date
-    if announcement.starts_at and now < announcement.starts_at:
-        return False
-
-    # Check end date
-    if announcement.ends_at and now > announcement.ends_at:
-        return False
-
-    return True
 
 
 # ============================================================================
@@ -123,6 +154,12 @@ async def list_announcements(
     homepage_only: bool = Query(
         default=False, description="Only return homepage announcements"
     ),
+    status_filter: Optional[str] = Query(
+        default=None, alias="status", description="Filter by status (draft, published, archived)"
+    ),
+    category: Optional[str] = Query(
+        default=None, description="Filter by category"
+    ),
     pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
     current_user: Optional[User] = Depends(get_optional_user),
@@ -131,26 +168,48 @@ async def list_announcements(
     List announcements.
 
     - **active_only**: Only show currently active announcements (default: true)
-    - **priority**: Filter by priority (normal, important, urgent)
+    - **priority**: Filter by priority (low, normal, high, urgent)
+    - **status**: Filter by status (draft, published, archived)
+    - **category**: Filter by category
     - **target_audience**: Filter by target audience (all, staff, patrons, students)
     - **homepage_only**: Only show announcements marked for homepage
     """
     query = select(Announcement)
     count_query = select(func.count(Announcement.id))
 
+    # Filter by status
+    if status_filter:
+        try:
+            status_enum = AnnouncementStatus(status_filter)
+            query = query.where(Announcement.status == status_enum)
+            count_query = count_query.where(Announcement.status == status_enum)
+        except ValueError:
+            pass
+
     # Filter by active status and dates
     if active_only:
         now = datetime.now(timezone.utc)
-        query = query.where(Announcement.active == True)
-        count_query = count_query.where(Announcement.active == True)
+
+        # When filtering by status, skip the active boolean check (status
+        # already narrows the set), but still apply date/expiration filters
+        # so stale announcements don't leak through.
+        if not status_filter:
+            query = query.where(Announcement.active == True)
+            count_query = count_query.where(Announcement.active == True)
 
         # Filter by start/end dates
         date_filters = [
             or_(Announcement.starts_at == None, Announcement.starts_at <= now),
             or_(Announcement.ends_at == None, Announcement.ends_at > now),
+            or_(Announcement.expires_at == None, Announcement.expires_at > now),
         ]
         query = query.where(*date_filters)
         count_query = count_query.where(*date_filters)
+
+    # Filter by category
+    if category:
+        query = query.where(Announcement.category == category)
+        count_query = count_query.where(Announcement.category == category)
 
     # Filter by priority
     if priority:
@@ -176,16 +235,21 @@ async def list_announcements(
     total_result = await db.execute(count_query)
     total = total_result.scalar() or 0
 
-    # Order by priority (urgent first), then created date
+    # Order: pinned first, then by priority (urgent first), then created date
     priority_rank = case(
         (cast(Announcement.priority, String) == 'urgent', 0),
-        (cast(Announcement.priority, String) == 'important', 1),
+        (cast(Announcement.priority, String) == 'high', 1),
         (cast(Announcement.priority, String) == 'normal', 2),
-        else_=3,
+        (cast(Announcement.priority, String) == 'low', 3),
+        else_=4,
     )
 
     query = (
-        query.order_by(priority_rank.asc(), Announcement.created_at.desc())
+        query.order_by(
+            Announcement.pinned.desc(),
+            priority_rank.asc(),
+            Announcement.created_at.desc(),
+        )
         .offset(pagination.offset)
         .limit(pagination.limit)
     )
@@ -195,7 +259,7 @@ async def list_announcements(
 
     total_pages = calculate_total_pages(total, pagination.page_size)
     return PaginatedResponse(
-        data=[AnnouncementResponse.model_validate(a) for a in items],
+        data=[AnnouncementResponse.from_model(a) for a in items],
         pagination=PaginationInfo(
             page=pagination.page,
             per_page=pagination.page_size,
@@ -222,16 +286,16 @@ async def get_announcement(
             status_code=status.HTTP_404_NOT_FOUND, detail="Announcement not found"
         )
 
-    return announcement
+    return AnnouncementResponse.from_model(announcement)
 
 
 # ============================================================================
-# Admin Endpoints
+# Staff/Admin Endpoints (same base path, auth-protected)
 # ============================================================================
 
 
 @router.post(
-    "/admin/announcements",
+    "",
     response_model=AnnouncementResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -241,15 +305,29 @@ async def create_announcement(
     current_user: User = Depends(get_current_user),
 ) -> AnnouncementResponse:
     """
-    Create a new announcement (admin only).
+    Create a new announcement (staff/admin only).
 
-    Announcements can be scheduled with start/end dates and targeted to specific audiences.
+    Announcements start as drafts. Use PATCH to publish.
     """
-    require_admin(current_user)
+    require_staff(current_user)
 
-    # Create announcement
+    data = announcement_data.model_dump(exclude={"expires_at"})
+
+    # Parse expires_at date string
+    if announcement_data.expires_at:
+        try:
+            data["expires_at"] = datetime.fromisoformat(
+                announcement_data.expires_at + "T23:59:59+00:00"
+                if "T" not in announcement_data.expires_at
+                else announcement_data.expires_at
+            )
+        except (ValueError, TypeError):
+            data["expires_at"] = None
+
     announcement = Announcement(
-        **announcement_data.model_dump(),
+        **data,
+        status=AnnouncementStatus.DRAFT,
+        active=True,
         created_by_id=current_user.id,
         created_by_name=f"{current_user.first_name} {current_user.last_name}",
     )
@@ -258,20 +336,18 @@ async def create_announcement(
     await db.commit()
     await db.refresh(announcement)
 
-    return announcement
+    return AnnouncementResponse.from_model(announcement)
 
 
-@router.put(
-    "/admin/announcements/{announcement_id}", response_model=AnnouncementResponse
-)
+@router.put("/{announcement_id}", response_model=AnnouncementResponse)
 async def update_announcement(
     announcement_id: int,
     update_data: AnnouncementUpdate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> AnnouncementResponse:
-    """Update an announcement (admin only)"""
-    require_admin(current_user)
+    """Update an announcement (staff/admin only)"""
+    require_staff(current_user)
 
     result = await db.execute(
         select(Announcement).where(Announcement.id == announcement_id)
@@ -283,27 +359,36 @@ async def update_announcement(
             status_code=status.HTTP_404_NOT_FOUND, detail="Announcement not found"
         )
 
-    # Update fields
     update_dict = update_data.model_dump(exclude_unset=True)
+
+    # Parse expires_at date string
+    if "expires_at" in update_dict and update_dict["expires_at"]:
+        try:
+            update_dict["expires_at"] = datetime.fromisoformat(
+                update_dict["expires_at"] + "T23:59:59+00:00"
+                if "T" not in update_dict["expires_at"]
+                else update_dict["expires_at"]
+            )
+        except (ValueError, TypeError):
+            update_dict["expires_at"] = None
+
     for field, value in update_dict.items():
         setattr(announcement, field, value)
 
     await db.commit()
     await db.refresh(announcement)
 
-    return announcement
+    return AnnouncementResponse.from_model(announcement)
 
 
-@router.delete(
-    "/admin/announcements/{announcement_id}", status_code=status.HTTP_204_NO_CONTENT
-)
+@router.delete("/{announcement_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_announcement(
     announcement_id: int,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ) -> None:
-    """Delete an announcement (admin only)"""
-    require_admin(current_user)
+    """Delete an announcement (staff/admin only)"""
+    require_staff(current_user)
 
     result = await db.execute(
         select(Announcement).where(Announcement.id == announcement_id)
@@ -317,6 +402,55 @@ async def delete_announcement(
 
     await db.delete(announcement)
     await db.commit()
+
+
+@router.patch("/{announcement_id}", response_model=AnnouncementResponse)
+async def patch_announcement(
+    announcement_id: int,
+    update_data: AnnouncementUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> AnnouncementResponse:
+    """
+    Patch announcement fields (staff/admin only).
+
+    Used for publish/archive status transitions:
+    - { "status": "published" } to publish a draft
+    - { "status": "archived" } to archive a published announcement
+    """
+    require_staff(current_user)
+
+    result = await db.execute(
+        select(Announcement).where(Announcement.id == announcement_id)
+    )
+    announcement = result.scalar_one_or_none()
+
+    if not announcement:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Announcement not found"
+        )
+
+    update_dict = update_data.model_dump(exclude_unset=True)
+
+    # Handle status transitions
+    if "status" in update_dict:
+        new_status = update_dict["status"]
+        if new_status == AnnouncementStatus.PUBLISHED and announcement.status != AnnouncementStatus.PUBLISHED:
+            update_dict["published_at"] = datetime.now(timezone.utc)
+            update_dict["active"] = True
+
+    for field, value in update_dict.items():
+        setattr(announcement, field, value)
+
+    await db.commit()
+    await db.refresh(announcement)
+
+    return AnnouncementResponse.from_model(announcement)
+
+
+# ============================================================================
+# Legacy Admin Endpoints (kept for backward compatibility)
+# ============================================================================
 
 
 @router.patch(
@@ -345,7 +479,7 @@ async def toggle_announcement(
     await db.commit()
     await db.refresh(announcement)
 
-    return announcement
+    return AnnouncementResponse.from_model(announcement)
 
 
 @router.get("/admin/announcements/stats/summary")
@@ -384,9 +518,24 @@ async def get_announcement_stats(
         if row[0]:
             by_priority[row[0].value] = row[1]
 
+    # Status breakdown via SQL
+    status_rows = (await db.execute(
+        select(Announcement.status, func.count(Announcement.id))
+        .group_by(Announcement.status)
+    )).all()
+    by_status = {s.value: 0 for s in AnnouncementStatus}
+    for row in status_rows:
+        if row[0]:
+            by_status[row[0].value] = row[1]
+
     return {
+        "total": stats_row.total,
         "total_announcements": stats_row.total,
         "active_now": stats_row.active_now,
         "scheduled_future": stats_row.scheduled_future,
+        "published": by_status.get("published", 0),
+        "draft": by_status.get("draft", 0),
+        "archived": by_status.get("archived", 0),
         "by_priority": by_priority,
+        "by_category": {},
     }
