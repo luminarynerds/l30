@@ -56,7 +56,6 @@ class TagResponse(BaseModel):
     description: Optional[str]
     is_custom: bool
     is_active: bool
-    created_at: datetime
     patron_count: int = 0
 
     class Config:
@@ -215,10 +214,13 @@ class GroupMessageResponse(BaseModel):
 async def list_tags(
     search: Optional[str] = Query(None, description="Search by tag name"),
     include_inactive: bool = Query(False, description="Include inactive tags"),
+    page: int = Query(1, ge=1, description="Page number"),
+    limit: int = Query(50, ge=1, le=200, description="Items per page"),
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """List all tags with patron counts."""
+    offset = (page - 1) * limit
     query = select(Tag)
     count_query = select(func.count(Tag.id))
 
@@ -259,7 +261,6 @@ async def list_tags(
             description=tag.description,
             is_custom=tag.is_custom,
             is_active=tag.is_active,
-            created_at=tag.created_at,
             patron_count=patron_count,
         ))
 
@@ -414,7 +415,6 @@ async def seed_system_tags(
             description=tag.description,
             is_custom=tag.is_custom,
             is_active=tag.is_active,
-            created_at=tag.created_at,
             patron_count=patron_count,
         ))
 
