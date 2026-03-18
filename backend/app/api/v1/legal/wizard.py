@@ -30,7 +30,7 @@ from ....schemas.legal import (
 from ....services import legal_service
 from .dependencies import get_current_user, get_current_user_optional
 
-router = APIRouter(tags=["legal-forms"])
+router = APIRouter(prefix="/legal", tags=["legal-forms"])
 
 
 # ============================================================================
