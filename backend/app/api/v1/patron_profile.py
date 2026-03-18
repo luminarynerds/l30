@@ -283,6 +283,8 @@ async def get_my_fines(
         func.coalesce(func.sum(Fine.amount_paid), 0).label("total_paid"),
         func.count(Fine.id).label("total_fines"),
     ).where(Fine.user_id == current_user.id)
+    if status_filter:
+        totals_query = totals_query.where(Fine.status == FineStatus(status_filter))
     totals_row = (await db.execute(totals_query)).one()
 
     total_outstanding = float(totals_row.total_outstanding)
