@@ -363,7 +363,7 @@ async def send_overdue_notifications() -> None:
                 days=settings.overdue_notice_interval_days
             )
 
-            # Find all overdue checkouts with user and item info
+            # Find overdue checkouts eligible for notification (past the interval)
             stmt = (
                 select(Checkout)
                 .options(
@@ -375,8 +375,10 @@ async def send_overdue_notifications() -> None:
                     and_(
                         Checkout.status == CheckoutStatus.overdue,
                         Checkout.returned_at.is_(None),
+                        Checkout.due_date + notification_interval < now,
                     )
                 )
+                .limit(1000)
             )
             result = await db.execute(stmt)
             overdue_checkouts = result.scalars().all()
@@ -394,21 +396,11 @@ async def send_overdue_notifications() -> None:
                 if not user or not user.email:
                     continue
 
-                # Check if we've recently notified this user about these items
-                # We check if any checkout was recently notified
-                should_notify = False
-                for checkout in checkouts:
-                    # Use the checkout's updated_at as a proxy for last notification
-                    # In a more robust system, you'd have a separate notification tracking table
-                    if checkout.due_date + notification_interval < now:
-                        should_notify = True
-                        break
-
-                if should_notify:
-                    # Build and send notification email
-                    success = await _send_overdue_notification_email(user, checkouts)
-                    if success:
-                        notifications_sent += 1
+                # Notification interval already filtered in SQL query
+                # Build and send notification email
+                success = await _send_overdue_notification_email(user, checkouts)
+                if success:
+                    notifications_sent += 1
 
         logger.info(
             "Overdue notification job completed",
