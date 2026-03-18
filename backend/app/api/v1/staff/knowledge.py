@@ -256,7 +256,7 @@ async def delete_article(
 async def mark_helpful(
     article_id: int,
     helpful: bool = Query(...),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Mark article as helpful or unhelpful"""
@@ -467,7 +467,7 @@ async def create_onboarding_checklist(
 @router.get("/onboarding-checklists/user/{user_id}", response_model=List[OnboardingChecklistResponse])
 async def get_user_onboarding_checklists(
     user_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Get onboarding checklists for a user (staff or self)"""
@@ -486,7 +486,7 @@ async def get_user_onboarding_checklists(
 async def update_onboarding_checklist(
     checklist_id: int,
     checklist_update: OnboardingChecklistUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Update an onboarding checklist"""
@@ -519,7 +519,7 @@ async def update_onboarding_checklist(
 @router.post("/qa", response_model=StaffQAResponse)
 async def create_qa_question(
     qa: StaffQACreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Ask a question in the staff Q&A"""
@@ -585,7 +585,7 @@ async def answer_qa_question(
 @router.post("/qa/{qa_id}/upvote")
 async def upvote_qa_answer(
     qa_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Upvote a Q&A answer"""
@@ -605,7 +605,7 @@ async def upvote_qa_answer(
 @router.post("/bookmarks", response_model=ArticleBookmarkResponse)
 async def bookmark_article(
     bookmark: ArticleBookmarkCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Bookmark an article"""
@@ -642,7 +642,7 @@ async def bookmark_article(
 
 @router.get("/bookmarks", response_model=List[StaffKnowledgeArticleResponse])
 async def get_user_bookmarks(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
@@ -662,7 +662,7 @@ async def get_user_bookmarks(
 @router.delete("/bookmarks/{article_id}", status_code=204)
 async def remove_bookmark(
     article_id: int,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Remove a bookmark"""
@@ -696,7 +696,7 @@ async def remove_bookmark(
 @router.post("/flags", response_model=ContentFlagResponse)
 async def flag_content(
     flag: ContentFlagCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Flag content for review"""

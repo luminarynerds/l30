@@ -40,7 +40,7 @@ router = APIRouter(prefix="/organization-features", tags=["organization-features
 
 def _ensure_admin(current_user: User) -> None:
     """Ensure user has admin role."""
-    if current_user.role != UserRole.ADMIN:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required to modify organization features",

@@ -227,7 +227,7 @@ async def generate_1099_report(
 
     Admin only - requires STAFF role.
     """
-    if current_user.role != UserRole.STAFF:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=403,
             detail="Only staff can generate 1099 reports"
@@ -261,7 +261,7 @@ async def enable_backup_withholding(
     """
     Manually enable backup withholding for an author (admin).
     """
-    if current_user.role != UserRole.STAFF:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=403,
             detail="Only staff can manage withholding"
@@ -295,7 +295,7 @@ async def disable_backup_withholding(
     """
     Manually disable backup withholding for an author (admin).
     """
-    if current_user.role != UserRole.STAFF:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(
             status_code=403,
             detail="Only staff can manage withholding"

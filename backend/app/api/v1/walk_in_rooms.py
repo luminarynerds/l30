@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from .auth import get_current_user
+from .dependencies import require_staff
 from ...models.room import Room, RoomOccupancySensor, RoomQueue, RoomReservation
 from ...models.user import User
 from ...services.walk_in_service import (
@@ -239,7 +240,7 @@ async def extend_reservation_endpoint(
 async def auto_release_rooms_endpoint(
     room_id: int,
     db: AsyncSession = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_staff),
 ) -> dict:
     """
     Manually trigger auto-release of finished bookings.
@@ -259,6 +260,7 @@ async def auto_release_rooms_endpoint(
 async def record_sensor_reading_endpoint(
     request: OccupancySensorRequest,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Record an occupancy sensor reading for a room."""
     room = await db.get(Room, request.room_id)

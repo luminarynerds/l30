@@ -22,7 +22,7 @@ from ...models.series_management import (
     SeriesWaitlist, SeriesRecommendation, SeriesNotificationRule,
     SeriesPopularity, NotificationTrigger, WaitlistStatus
 )
-from ...models.user import User
+from ...models.user import User, UserRole
 from ...schemas.series_management import (
     SeriesReadingOrderCreate, SeriesReadingOrderResponse,
     PatronReadingHistoryCreate, PatronReadingHistoryResponse,
@@ -138,7 +138,7 @@ async def add_book_to_series(
     current_user: User = Depends(get_current_user)
 ):
     """Add a book to series reading order (staff only)."""
-    if current_user.role not in ["ADMIN", "STAFF", "DIRECTOR"]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.STAFF, UserRole.DIRECTOR, UserRole.SUPER_ADMIN]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only staff can add books to series"

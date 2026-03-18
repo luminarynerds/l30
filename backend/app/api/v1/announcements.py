@@ -355,22 +355,38 @@ async def get_announcement_stats(
     """Get announcement statistics (admin only)"""
     require_admin(current_user)
 
-    result = await db.execute(select(Announcement))
-    announcements = result.scalars().all()
-
     now = datetime.now(timezone.utc)
-    active_count = sum(1 for a in announcements if is_announcement_active(a, now))
-    scheduled_count = sum(1 for a in announcements if a.starts_at and a.starts_at > now)
 
-    by_priority = {}
-    for priority in AnnouncementPriority:
-        by_priority[priority.value] = sum(
-            1 for a in announcements if a.priority == priority
+    # Single SQL query instead of loading all announcements into memory
+    stats_row = (await db.execute(
+        select(
+            func.count(Announcement.id).label("total"),
+            func.count(Announcement.id).filter(
+                and_(
+                    Announcement.active == True,
+                    or_(Announcement.starts_at.is_(None), Announcement.starts_at <= now),
+                    or_(Announcement.ends_at.is_(None), Announcement.ends_at > now),
+                )
+            ).label("active_now"),
+            func.count(Announcement.id).filter(
+                and_(Announcement.starts_at.isnot(None), Announcement.starts_at > now)
+            ).label("scheduled_future"),
         )
+    )).one()
+
+    # Priority breakdown via SQL
+    priority_rows = (await db.execute(
+        select(Announcement.priority, func.count(Announcement.id))
+        .group_by(Announcement.priority)
+    )).all()
+    by_priority = {p.value: 0 for p in AnnouncementPriority}
+    for row in priority_rows:
+        if row[0]:
+            by_priority[row[0].value] = row[1]
 
     return {
-        "total_announcements": len(announcements),
-        "active_now": active_count,
-        "scheduled_future": scheduled_count,
+        "total_announcements": stats_row.total,
+        "active_now": stats_row.active_now,
+        "scheduled_future": stats_row.scheduled_future,
         "by_priority": by_priority,
     }

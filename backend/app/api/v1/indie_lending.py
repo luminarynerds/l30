@@ -289,6 +289,7 @@ async def join_waitlist(
 async def download_ebook(
     access_token: str,
     request: Request,
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
     """

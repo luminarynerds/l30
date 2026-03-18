@@ -92,7 +92,7 @@ async def list_campaigns(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ) -> dict:
     """List marketing campaigns."""
     campaigns, total = await EventMarketingService.list_campaigns(
@@ -120,7 +120,7 @@ async def get_campaign(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ) -> EventMarketingCampaignResponse:
     """Get a campaign by ID."""
     campaign = await EventMarketingService.get_campaign(db, campaign_id)
@@ -200,7 +200,7 @@ async def get_distributions(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ) -> dict:
     """Get all distributions for a campaign."""
     distributions = await EventMarketingService.get_distributions(db, campaign_id)
@@ -280,7 +280,7 @@ async def list_flyers(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ) -> dict:
     """Get all flyers for a campaign."""
     flyers = await EventMarketingService.get_flyers(db, campaign_id)
@@ -346,7 +346,7 @@ async def list_graphics(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ) -> dict:
     """Get all graphics for a campaign."""
     graphics = await EventMarketingService.get_graphics(db, campaign_id)
@@ -429,7 +429,7 @@ async def get_campaign_analytics(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ) -> CampaignAnalytics:
     """Get campaign analytics including registration sources."""
     try:

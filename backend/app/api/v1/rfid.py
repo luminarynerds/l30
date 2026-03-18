@@ -44,14 +44,9 @@ from ...services.rfid_websocket import (
     create_batch_progress_event,
 )
 from .auth import get_current_user
+from .dependencies import require_staff as require_staff_role
 
 router = APIRouter(prefix="/rfid", tags=["rfid"])
-
-
-def require_staff(user: User):
-    """Require staff role for RFID operations."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def require_admin(user: User):
@@ -71,10 +66,10 @@ async def list_readers(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """List RFID readers with optional filters."""
-    require_staff(current_user)
+
 
     query = select(RFIDReader)
     count_query = select(func.count(RFIDReader.id))
@@ -112,7 +107,7 @@ async def list_readers(
 async def create_reader(
     reader_in: RFIDReaderCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Register a new RFID reader."""
     require_admin(current_user)
@@ -135,10 +130,10 @@ async def create_reader(
 async def get_reader(
     reader_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get RFID reader details."""
-    require_staff(current_user)
+
 
     reader = await get_or_404(db, RFIDReader, reader_id, "Reader not found")
     return reader
@@ -149,7 +144,7 @@ async def update_reader(
     reader_id: int,
     reader_in: RFIDReaderUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Update RFID reader configuration."""
     require_admin(current_user)
@@ -170,10 +165,10 @@ async def reader_heartbeat(
     reader_id: int,
     status_update: RFIDReaderStatusUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Update reader heartbeat and status (called by reader or polling service)."""
-    require_staff(current_user)
+
 
     reader = await rfid_service.update_reader_heartbeat(
         db=db,
@@ -190,7 +185,7 @@ async def reader_heartbeat(
 async def delete_reader(
     reader_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Deactivate an RFID reader."""
     require_admin(current_user)
@@ -213,10 +208,10 @@ async def list_tags(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """List RFID tags with optional filters."""
-    require_staff(current_user)
+
 
     query = select(RFIDTag)
     count_query = select(func.count(RFIDTag.id))
@@ -254,10 +249,10 @@ async def list_tags(
 async def get_tag(
     tag_id: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get RFID tag details by tag ID (hex)."""
-    require_staff(current_user)
+
 
     tag = await rfid_service.get_tag_by_id(db, tag_id)
     if not tag:
@@ -278,10 +273,10 @@ async def get_tag(
 async def program_tag(
     request: RFIDTagProgramRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Program a new RFID tag for a library item."""
-    require_staff(current_user)
+
 
     result = await rfid_service.program_tag(
         db=db,
@@ -307,10 +302,10 @@ async def update_tag(
     tag_id: str,
     tag_in: RFIDTagUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Update RFID tag settings."""
-    require_staff(current_user)
+
 
     tag = await rfid_service.get_tag_by_id(db, tag_id)
     if not tag:
@@ -339,10 +334,10 @@ async def set_tag_security(
     tag_id: str,
     security_bit: bool = Query(..., description="True=secured, False=desensitized"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Set the security bit on an RFID tag."""
-    require_staff(current_user)
+
 
     tag = await rfid_service.update_tag_security(db, tag_id, security_bit)
     await db.commit()
@@ -354,10 +349,10 @@ async def set_tag_security(
 async def lookup_tag_by_barcode(
     barcode: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Look up RFID tag by item barcode."""
-    require_staff(current_user)
+
 
     tag = await rfid_service.get_tag_by_barcode(db, barcode)
     if not tag:
@@ -372,10 +367,10 @@ async def lookup_tag_by_barcode(
 async def create_session(
     session_in: RFIDSessionCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Create a new RFID session."""
-    require_staff(current_user)
+
 
     session = await rfid_service.create_session(
         db=db,
@@ -395,10 +390,10 @@ async def create_session(
 async def get_session(
     session_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get session details."""
-    require_staff(current_user)
+
 
     result = await db.execute(
         select(RFIDSession)
@@ -425,10 +420,10 @@ async def get_session(
 async def end_session(
     session_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """End an active session."""
-    require_staff(current_user)
+
 
     session = await rfid_service.end_session(db, session_id)
     await db.commit()
@@ -440,10 +435,10 @@ async def end_session(
 async def get_session_scans(
     session_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get all scans for a session."""
-    require_staff(current_user)
+
 
     result = await db.execute(
         select(RFIDScan)
@@ -459,10 +454,10 @@ async def record_scan(
     session_id: int,
     scan_in: RFIDScanCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Record a tag scan in a session."""
-    require_staff(current_user)
+
 
     scan = await rfid_service.record_scan(
         db=db,
@@ -498,10 +493,10 @@ async def record_scan(
 @router.get("/batch-checkout", response_model=dict)
 async def get_batch_checkout_info(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get information about batch checkout operation."""
-    require_staff(current_user)
+
 
     return {
         "max_items_per_batch": 50,
@@ -516,10 +511,10 @@ async def get_batch_checkout_info(
 async def batch_checkout(
     request: BatchCheckoutRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Process batch checkout for multiple items via RFID."""
-    require_staff(current_user)
+
 
     result = await rfid_service.batch_checkout(
         db=db,
@@ -556,10 +551,10 @@ def _create_batch_progress_callback(operation: str):
 @router.get("/batch-checkin", response_model=dict)
 async def get_batch_checkin_info(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get information about batch checkin operation."""
-    require_staff(current_user)
+
 
     return {
         "max_items_per_batch": 50,
@@ -573,10 +568,10 @@ async def get_batch_checkin_info(
 async def batch_checkin(
     request: BatchCheckinRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Process batch checkin for multiple items via RFID."""
-    require_staff(current_user)
+
 
     result = await rfid_service.batch_checkin(
         db=db,
@@ -600,10 +595,10 @@ async def list_security_alerts(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """List security alerts."""
-    require_staff(current_user)
+
 
     query = select(SecurityAlert)
     count_query = select(func.count(SecurityAlert.id))
@@ -656,10 +651,10 @@ async def list_security_alerts(
 async def create_security_alert(
     alert_in: SecurityAlertCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Create a security alert (typically from gate sensor)."""
-    require_staff(current_user)
+
 
     alert = await rfid_service.handle_security_alert(
         db=db,
@@ -698,10 +693,10 @@ async def resolve_security_alert(
     alert_id: int,
     resolve_in: SecurityAlertResolve,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Resolve a security alert."""
-    require_staff(current_user)
+
 
     alert = await rfid_service.resolve_security_alert(
         db=db,
@@ -721,10 +716,10 @@ async def resolve_security_alert(
 async def start_inventory_session(
     request: InventoryScanRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Start an inventory scanning session."""
-    require_staff(current_user)
+
 
     session = await rfid_service.start_inventory_session(
         db=db,
@@ -745,10 +740,10 @@ async def process_inventory_scan(
     session_id: int,
     scan_in: RFIDScanCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Process a scan during inventory mode."""
-    require_staff(current_user)
+
 
     result = await rfid_service.process_inventory_scan(
         db=db,
@@ -783,10 +778,10 @@ async def process_inventory_scan(
 async def start_shelf_read(
     request: ShelfReadRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Start a shelf reading session."""
-    require_staff(current_user)
+
 
     session = await rfid_service.start_shelf_read_session(
         db=db,
@@ -803,10 +798,10 @@ async def start_shelf_read(
 async def get_shelf_read_results(
     session_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get results of a shelf reading session."""
-    require_staff(current_user)
+
 
     results = await rfid_service.get_shelf_read_results(db, session_id)
     return ShelfReadResult(**results)
@@ -819,10 +814,10 @@ async def get_shelf_read_results(
 async def find_missing_items(
     request: MissingItemsRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Find missing items based on inventory data."""
-    require_staff(current_user)
+
 
     items = await rfid_service.find_missing_items(
         db=db,
@@ -839,10 +834,10 @@ async def find_missing_items(
 @router.get("/dashboard", response_model=RFIDDashboardStats)
 async def get_dashboard(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get RFID system dashboard statistics."""
-    require_staff(current_user)
+
 
     stats = await rfid_service.get_rfid_dashboard_stats(db)
 
@@ -986,7 +981,7 @@ async def rfid_websocket(
 @router.get("/ws/session/{session_id}")
 async def get_websocket_session_info(
     session_id: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get information about a specific WebSocket session (admin only)."""
     require_admin(current_user)
@@ -999,7 +994,7 @@ async def get_websocket_session_info(
 @router.delete("/ws/session/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def terminate_websocket_session(
     session_id: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Terminate a WebSocket session (admin only)."""
     require_admin(current_user)
@@ -1012,7 +1007,7 @@ async def terminate_websocket_session(
 
 @router.get("/ws/stats")
 async def websocket_stats(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff_role),
 ):
     """Get WebSocket connection statistics (admin only)."""
     require_admin(current_user)
