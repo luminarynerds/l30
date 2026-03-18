@@ -41,7 +41,7 @@ type UnifiedCheckoutItem =
   | { type: 'indie'; data: EbookBorrow }
 
 type AuthMode = 'login' | 'register'
-type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security'
+type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'author-dashboard'
 
 export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -49,7 +49,7 @@ export default function AccountPage(): React.ReactElement {
   const [mode, setMode] = useState<AuthMode>('login')
   const [searchParams] = useSearchParams()
   const initialTab = searchParams.get('tab') as AccountTab | null
-  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'favorites', 'lists', 'history', 'settings', 'notifications', 'security'].includes(initialTab) ? initialTab : 'overview')
+  const [activeTab, setActiveTab] = useState<AccountTab>(initialTab && ['overview', 'checkouts', 'ebooks', 'holds', 'favorites', 'lists', 'history', 'settings', 'notifications', 'security', 'author-dashboard'].includes(initialTab) ? initialTab : 'overview')
   const [showPassword, setShowPassword] = useState(false)
   
   const [checkouts, setCheckouts] = useState<Checkout[]>([])
@@ -477,6 +477,7 @@ export default function AccountPage(): React.ReactElement {
     { id: 'settings' as const, label: 'Settings', icon: Settings },
     { id: 'notifications' as const, label: 'Notifications', icon: Bell },
     { id: 'security' as const, label: 'Security', icon: Shield },
+    ...(user?.indie_author ? [{ id: 'author-dashboard' as const, label: 'Author Dashboard', icon: BookMarked }] : []),
   ]
 
   return (
@@ -1191,6 +1192,19 @@ export default function AccountPage(): React.ReactElement {
                       <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{t('account.securitySettingsWillBeAvailable')}</p>
                     </div>
                   </div>
+                </div>
+              )}
+              {activeTab === 'author-dashboard' && user?.indie_author && (
+                <div>
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Author Dashboard</h2>
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">Manage your indie author profile, books, and earnings.</p>
+                  <Link
+                    to="/indie/dashboard"
+                    className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                  >
+                    <BookMarked className="w-5 h-5" />
+                    Go to Author Dashboard
+                  </Link>
                 </div>
               )}
             </div>

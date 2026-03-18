@@ -28,6 +28,7 @@ from sqlalchemy.orm import selectinload
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.catalog import CatalogItem
+from ...models.acquisition import SelectionListItem
 from ...models.purchase_request import (
     DeclineReasonTemplate,
     PatronPurchaseRequest,
@@ -656,3 +657,47 @@ async def delete_decline_template(
     await db.delete(template)
     await db.commit()
     return None
+
+
+@router.post("/queue/{request_id}/add-to-selection")
+async def add_to_selection_list(
+    request_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Convert an approved purchase request into a selection list item."""
+    require_staff(current_user)
+
+    result = await db.execute(
+        select(PatronPurchaseRequest).where(PatronPurchaseRequest.id == request_id)
+    )
+    request_obj = result.scalars().first()
+    if not request_obj:
+        raise HTTPException(status_code=404, detail="Purchase request not found")
+
+    if request_obj.status != PurchaseRequestStatus.APPROVED:
+        raise HTTPException(status_code=400, detail="Only approved requests can be added to selection list")
+
+    # Check for duplicates
+    existing = await db.execute(
+        select(SelectionListItem).where(SelectionListItem.purchase_request_id == request_id)
+    )
+    if existing.scalars().first():
+        raise HTTPException(status_code=409, detail="This request is already on the selection list")
+
+    selection_item = SelectionListItem(
+        title=request_obj.title,
+        author=request_obj.author,
+        isbn=request_obj.isbn,
+        source="manual",
+        priority="medium",
+        requested_by_id=current_user.id,
+        notes=f"From patron purchase request #{request_obj.id}",
+        purchase_request_id=request_obj.id,
+        status="pending",
+    )
+    db.add(selection_item)
+    await db.commit()
+    await db.refresh(selection_item)
+
+    return {"id": selection_item.id, "message": "Added to selection list"}

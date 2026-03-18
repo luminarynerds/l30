@@ -4,6 +4,7 @@
  */
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   Users,
   Clock,
@@ -390,82 +391,84 @@ export default function StaffAuthorApplicationsPage(): React.ReactElement {
   const queue = queueQuery.data
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Users className="w-6 h-6 text-lsc-orange" />
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-            Author Applications
-          </h1>
-          {queue && queue.total > 0 && (
-            <span className="px-2 py-0.5 bg-lsc-orange/10 text-lsc-orange text-sm font-medium rounded-full">
-              {queue.total}
+    <StaffLayout>
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Users className="w-6 h-6 text-lsc-orange" />
+            <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              Author Applications
+            </h1>
+            {queue && queue.total > 0 && (
+              <span className="px-2 py-0.5 bg-lsc-orange/10 text-lsc-orange text-sm font-medium rounded-full">
+                {queue.total}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Loading */}
+        {queueQuery.isLoading && (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
+          </div>
+        )}
+
+        {/* Error */}
+        {queueQuery.isError && (
+          <div className="flex items-center gap-3 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
+            <AlertTriangle className="w-5 h-5 text-red-500" />
+            <p className="text-sm text-red-700 dark:text-red-300">Failed to load applications.</p>
+          </div>
+        )}
+
+        {/* Empty state */}
+        {queue && queue.items.length === 0 && (
+          <div className="text-center py-16">
+            <CheckCircle className="w-12 h-12 mx-auto mb-3 text-green-400" />
+            <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No applications to review right now.</p>
+          </div>
+        )}
+
+        {/* Application cards */}
+        {queue && queue.items.length > 0 && (
+          <div className="space-y-3">
+            {queue.items.map((app) => (
+              <ApplicationCard
+                key={app.author_id}
+                app={app}
+                isExpanded={expandedId === app.author_id}
+                onToggle={() => setExpandedId(expandedId === app.author_id ? null : app.author_id)}
+                onRefresh={handleRefresh}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {queue && queue.total > 20 && (
+          <div className="flex items-center justify-center gap-2">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="px-3 py-1 text-sm rounded border border-lsc-border dark:border-earth-600 disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+              Page {page}
             </span>
-          )}
-        </div>
+            <button
+              onClick={() => setPage((p) => p + 1)}
+              disabled={queue.items.length < 20}
+              className="px-3 py-1 text-sm rounded border border-lsc-border dark:border-earth-600 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
-
-      {/* Loading */}
-      {queueQuery.isLoading && (
-        <div className="flex items-center justify-center py-16">
-          <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />
-        </div>
-      )}
-
-      {/* Error */}
-      {queueQuery.isError && (
-        <div className="flex items-center gap-3 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
-          <AlertTriangle className="w-5 h-5 text-red-500" />
-          <p className="text-sm text-red-700 dark:text-red-300">Failed to load applications.</p>
-        </div>
-      )}
-
-      {/* Empty state */}
-      {queue && queue.items.length === 0 && (
-        <div className="text-center py-16">
-          <CheckCircle className="w-12 h-12 mx-auto mb-3 text-green-400" />
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/60">No applications to review right now.</p>
-        </div>
-      )}
-
-      {/* Application cards */}
-      {queue && queue.items.length > 0 && (
-        <div className="space-y-3">
-          {queue.items.map((app) => (
-            <ApplicationCard
-              key={app.author_id}
-              app={app}
-              isExpanded={expandedId === app.author_id}
-              onToggle={() => setExpandedId(expandedId === app.author_id ? null : app.author_id)}
-              onRefresh={handleRefresh}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Pagination */}
-      {queue && queue.total > 20 && (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="px-3 py-1 text-sm rounded border border-lsc-border dark:border-earth-600 disabled:opacity-50"
-          >
-            Previous
-          </button>
-          <span className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
-            Page {page}
-          </span>
-          <button
-            onClick={() => setPage((p) => p + 1)}
-            disabled={queue.items.length < 20}
-            className="px-3 py-1 text-sm rounded border border-lsc-border dark:border-earth-600 disabled:opacity-50"
-          >
-            Next
-          </button>
-        </div>
-      )}
-    </div>
+    </StaffLayout>
   )
 }

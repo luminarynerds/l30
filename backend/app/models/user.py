@@ -285,6 +285,14 @@ class User(Base):
         cascade="all, delete-orphan",
         lazy="select"
     )
+    # Indie author profile (if user is an indie author)
+    indie_author = relationship(
+        "IndieAuthor",
+        back_populates="user",
+        uselist=False,
+        lazy="select",
+        foreign_keys="IndieAuthor.user_id"
+    )
     # NOTE: Commented out - PasswordHistory model doesn't exist
     # password_history = relationship(
     #     "PasswordHistory",
