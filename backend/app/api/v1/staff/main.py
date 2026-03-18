@@ -1250,11 +1250,14 @@ async def renew_all_eligible_for_patron(
     Renew all eligible checkouts for a patron.
 
     Items with holds or at max renewals will be skipped.
+    Uses role-based settings for renewal limits and loan periods.
     """
-    MAX_RENEWALS = 3
-    RENEWAL_PERIOD_DAYS = 14
+    from ....core.authorization import get_max_renewals
+    from ....services.checkout_service import get_user_loan_period
 
-    await get_or_404(db, User, patron_id, "Patron not found")
+    patron = await get_or_404(db, User, patron_id, "Patron not found")
+    MAX_RENEWALS = await get_max_renewals(patron, db)
+    RENEWAL_PERIOD_DAYS = await get_user_loan_period(patron, db)
 
     checkouts_result = await db.execute(
         select(Checkout, CatalogItem)
@@ -1291,9 +1294,19 @@ async def renew_all_eligible_for_patron(
             })
             continue
 
-        checkout.due_date = datetime.now(timezone.utc) + timedelta(days=RENEWAL_PERIOD_DAYS)
+        from ....services import operations_audit_service as ops_audit
+        from app.core.datetime_utils import utc_now
+
+        old_due_date = checkout.due_date
+        checkout.due_date = utc_now() + timedelta(days=RENEWAL_PERIOD_DAYS)
         checkout.renewal_count += 1
         checkout.status = CheckoutStatus.active
+
+        # Audit: record the renewal
+        await ops_audit.log_checkout_renewed(
+            db, patron=patron, checkout=checkout,
+            previous_due_date=old_due_date, new_due_date=checkout.due_date,
+        )
 
         renewals.append(CheckoutResponse(
             id=checkout.id,
@@ -1367,8 +1380,13 @@ async def return_all_for_patron(
     Return all checked out items for a patron.
 
     Useful for bulk returns when patron is closing account or returning everything.
+    Delegates each return to checkout_service.return_checkout() for consistent
+    fine creation, hold promotion, audit logging, and suspension checks.
     """
-    from ....models.catalog import ItemStatus
+    from ....services.checkout_service import return_checkout, send_pending_hold_notification
+    from ....services.suspension_service import check_and_lift_on_return
+    from ....core.cache import invalidate_catalog_cache
+    from ..lifecycle import create_lifecycle_event
 
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
@@ -1382,15 +1400,16 @@ async def return_all_for_patron(
     )
 
     returns: list[CheckoutResponse] = []
-    now = datetime.now(timezone.utc)
+    pending_notifications = []
 
     for checkout, item in checkouts_result.all():
-        checkout.status = CheckoutStatus.returned
-        checkout.returned_at = now
+        # Delegate to service layer: handles fines, hold promotion, audit log
+        ret_result = await return_checkout(checkout, db, patron, create_lifecycle_event)
 
-        if item:
-            item.status = ItemStatus.available
+        if ret_result.pending_notification:
+            pending_notifications.append(ret_result.pending_notification)
 
+        display_item = ret_result.item or item
         returns.append(CheckoutResponse(
             id=checkout.id,
             user_id=checkout.user_id,
@@ -1400,11 +1419,20 @@ async def return_all_for_patron(
             due_date=checkout.due_date,
             returned_at=checkout.returned_at,
             renewal_count=checkout.renewal_count,
-            item_title=item.title if item else None,
-            item_author=item.author if item else None,
+            item_title=display_item.title if display_item else None,
+            item_author=display_item.author if display_item else None,
         ))
 
+    # Check if returning items should lift a suspension
+    await check_and_lift_on_return(patron_id, db)
+
     await db.commit()
+
+    # Send hold-ready notifications AFTER commit
+    for notification in pending_notifications:
+        await send_pending_hold_notification(notification)
+
+    await invalidate_catalog_cache()
 
     return ReturnAllResponse(
         returned_count=len(returns),

@@ -39,7 +39,7 @@ from .reporting import router as reporting_router
 from .bankruptcy import router as bankruptcy_router
 
 # Create the main router
-router = APIRouter(prefix="/legal", tags=["legal-resources"])
+router = APIRouter(tags=["legal-resources"])
 
 # Include all sub-routers
 router.include_router(forms_router)

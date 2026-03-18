@@ -76,6 +76,7 @@ class OrganizationFeatures(Base, TimestampMixin):
     signage_enabled = Column(Boolean, nullable=False, default=True)
     printing_enabled = Column(Boolean, nullable=False, default=True)
     ama_enabled = Column(Boolean, nullable=False, default=False)
+    processing_queue_enabled = Column(Boolean, nullable=False, default=True)
 
     # Reading shelf expansion toggles
     reading_shelf_enabled = Column(Boolean, nullable=False, default=True)

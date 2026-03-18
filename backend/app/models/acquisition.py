@@ -137,6 +137,13 @@ class Vendor(Base, TimestampMixin):
     edi_order_responses = relationship("EDIOrderResponse", back_populates="vendor", cascade="all, delete-orphan")
 
 
+class SelectionListStatus(str, enum.Enum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    ORDERED = "ordered"
+    REJECTED = "rejected"
+
+
 class SelectionListItem(Base, TimestampMixin):
     """Wishlist/selection list for potential purchases"""
 
@@ -163,6 +170,10 @@ class SelectionListItem(Base, TimestampMixin):
     )
     requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     notes = Column(Text)
+
+    # Status and purchase request link
+    status = Column(String(20), nullable=False, default="pending")
+    purchase_request_id = Column(Integer, ForeignKey("patron_purchase_requests.id"), nullable=True)
 
     # Relationships
     requested_by = relationship("User")

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { Loader2, DollarSign, Users, ShoppingCart, Package, Plus, Edit, Trash2, X, Check, Search, Calendar, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck } from "lucide-react"
+import { Loader2, DollarSign, Users, ShoppingCart, Package, Plus, Edit, Trash2, X, Check, Search, Calendar, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck, FileText, Copy, Share2, Save } from "lucide-react"
 import toast from "react-hot-toast"
 import EditPurchaseOrderModal from "../components/acquisition/EditPurchaseOrderModal"
 import RejectPOModal from "../components/acquisition/RejectPOModal"
@@ -11,6 +11,18 @@ import AcquisitionReleasesTab from "../components/acquisition/AcquisitionRelease
 import WorkflowNextStep from "../components/WorkflowNextStep"
 import { API_BASE as API_ROOT } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import {
+  type OrderTemplate,
+  type TemplateItem,
+  type OrderTemplateCreate,
+  type OrderTemplateUpdate,
+  getOrderTemplates,
+  createOrderTemplate,
+  updateOrderTemplate,
+  deleteOrderTemplate,
+  createPOFromTemplate,
+  savePOAsTemplate,
+} from '@/api/order-templates-api'
 
 const API_BASE = `${API_ROOT}/acquisition`
 const RELEASES_API = `${API_BASE}/releases`
@@ -28,6 +40,7 @@ const TABS = [
   { id: "vendors", label: "Vendors", icon: Users },
   { id: "selection", label: "Selection", icon: Search },
   { id: "orders", label: "Orders", icon: Package },
+  { id: "templates", label: "Templates", icon: FileText },
   { id: "releases", label: "Releases", icon: Calendar },
 ]
 
@@ -75,6 +88,19 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   const [convertVendorId, setConvertVendorId] = useState<number>(0)
   const [convertFundId, setConvertFundId] = useState<number>(0)
 
+  // Template state
+  const [templates, setTemplates] = useState<OrderTemplate[]>([])
+  const [showTemplateForm, setShowTemplateForm] = useState(false)
+  const [editingTemplate, setEditingTemplate] = useState<OrderTemplate | null>(null)
+  const [templateForm, setTemplateForm] = useState<{ name: string; description: string; vendor_id: number | null; fund_id: number | null; is_shared: boolean; template_items: TemplateItem[] }>({ name: "", description: "", vendor_id: null, fund_id: null, is_shared: false, template_items: [] })
+  const [showCreatePOFromTemplate, setShowCreatePOFromTemplate] = useState(false)
+  const [selectedTemplateForPO, setSelectedTemplateForPO] = useState<OrderTemplate | null>(null)
+  const [templatePOVendorId, setTemplatePOVendorId] = useState<number | null>(null)
+  const [templatePOFundId, setTemplatePOFundId] = useState<number | null>(null)
+  const [showSaveAsTemplate, setShowSaveAsTemplate] = useState(false)
+  const [saveTemplatePOId, setSaveTemplatePOId] = useState<number>(0)
+  const [saveTemplateForm, setSaveTemplateForm] = useState({ name: "", description: "", is_shared: false })
+
   useEffect(() => {
     if (!authLoading && (!user || user.role === "PATRON")) {
       toast.error("Staff access required")
@@ -98,6 +124,15 @@ export default function StaffAcquisitionPage(): React.ReactElement {
       } else if (activeTab === "orders") {
         const data = await apiFetch<{ items: PurchaseOrder[] }>(token, "/purchase-orders")
         setOrders(data.items)
+      } else if (activeTab === "templates") {
+        const [templatesData, vendorsData, fundsData] = await Promise.all([
+          getOrderTemplates(),
+          apiFetch<{ items: Vendor[] }>(token, "/vendors"),
+          apiFetch<{ items: Fund[] }>(token, "/funds"),
+        ])
+        setTemplates(templatesData)
+        setVendors(vendorsData.items)
+        setFunds(fundsData.items)
       } else if (activeTab === "releases") {
         // Releases tab needs vendors & funds for PO creation
         const [vendorsData, fundsData] = await Promise.all([
@@ -377,6 +412,125 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     }
   }
 
+  // ============ Template Handlers ============
+
+  const openCreateTemplate = () => {
+    setEditingTemplate(null)
+    setTemplateForm({ name: "", description: "", vendor_id: null, fund_id: null, is_shared: false, template_items: [] })
+    setShowTemplateForm(true)
+  }
+
+  const openEditTemplate = (tmpl: OrderTemplate) => {
+    setEditingTemplate(tmpl)
+    setTemplateForm({
+      name: tmpl.name,
+      description: tmpl.description || "",
+      vendor_id: tmpl.vendor_id || null,
+      fund_id: tmpl.fund_id || null,
+      is_shared: tmpl.is_shared,
+      template_items: tmpl.template_items.map(i => ({ ...i })),
+    })
+    setShowTemplateForm(true)
+  }
+
+  const handleSaveTemplate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      const payload = {
+        name: templateForm.name,
+        description: templateForm.description || undefined,
+        vendor_id: templateForm.vendor_id,
+        fund_id: templateForm.fund_id,
+        is_shared: templateForm.is_shared,
+        template_items: templateForm.template_items,
+      }
+      if (editingTemplate) {
+        await updateOrderTemplate(editingTemplate.id, payload as OrderTemplateUpdate)
+        toast.success("Template updated")
+      } else {
+        await createOrderTemplate(payload as OrderTemplateCreate)
+        toast.success("Template created")
+      }
+      setShowTemplateForm(false)
+      setEditingTemplate(null)
+      loadData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save template")
+    }
+  }
+
+  const handleDeleteTemplate = async (id: number) => {
+    if (!confirm("Delete this template?")) return
+    try {
+      await deleteOrderTemplate(id)
+      toast.success("Template deleted")
+      loadData()
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete template")
+    }
+  }
+
+  const openCreatePOFromTemplate = (tmpl: OrderTemplate) => {
+    setSelectedTemplateForPO(tmpl)
+    setTemplatePOVendorId(tmpl.vendor_id || (vendors.length > 0 ? vendors[0].id : null))
+    setTemplatePOFundId(tmpl.fund_id || (funds.length > 0 ? funds[0].id : null))
+    setShowCreatePOFromTemplate(true)
+  }
+
+  const handleConfirmCreatePOFromTemplate = async () => {
+    if (!selectedTemplateForPO) return
+    try {
+      const result = await createPOFromTemplate(selectedTemplateForPO.id, {
+        vendor_id: templatePOVendorId,
+        fund_id: templatePOFundId,
+      })
+      toast.success(`PO ${result.po_number} created with ${result.items_added} items`)
+      setShowCreatePOFromTemplate(false)
+      setSelectedTemplateForPO(null)
+      setActiveTab("orders")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to create PO from template")
+    }
+  }
+
+  const openSaveAsTemplate = (poId: number) => {
+    setSaveTemplatePOId(poId)
+    setSaveTemplateForm({ name: "", description: "", is_shared: false })
+    setShowSaveAsTemplate(true)
+  }
+
+  const handleConfirmSaveAsTemplate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      await savePOAsTemplate(saveTemplatePOId, saveTemplateForm)
+      toast.success("Saved as template")
+      setShowSaveAsTemplate(false)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save as template")
+    }
+  }
+
+  const addTemplateItem = () => {
+    setTemplateForm(prev => ({
+      ...prev,
+      template_items: [...prev.template_items, { title: "", author: "", isbn: "", quantity: 1, unit_price: 0 }],
+    }))
+  }
+
+  const removeTemplateItem = (index: number) => {
+    setTemplateForm(prev => ({
+      ...prev,
+      template_items: prev.template_items.filter((_, i) => i !== index),
+    }))
+  }
+
+  const updateTemplateItem = (index: number, field: keyof TemplateItem, value: string | number) => {
+    setTemplateForm(prev => ({
+      ...prev,
+      template_items: prev.template_items.map((item, i) => i === index ? { ...item, [field]: value } : item),
+    }))
+  }
+
   if (authLoading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div>
   if (!user || user.role === "PATRON") return <></>
 
@@ -418,7 +572,55 @@ export default function StaffAcquisitionPage(): React.ReactElement {
                     <button onClick={() => setStatusFilter("draft")} className={`px-3 py-1.5 rounded-xl text-sm font-medium ${statusFilter === "draft" ? "bg-lsc-orange text-white" : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream/80"}`}>Draft</button>
                   </div>
                 ) : null}
-                {orders.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAcquisition.noPurchaseOrdersYet')}</p> : <div className="overflow-x-auto"><table className="w-full"><thead className="bg-lsc-cream dark:bg-lsc-brown/50"><tr><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">PO #</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Vendor</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Fund</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Status</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Items</th><th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Total</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th></tr></thead><tbody className="divide-y divide-lsc-border dark:divide-earth-700">{orders.filter(o => statusFilter === "all" || o.status === statusFilter).map((order) => (<tr key={order.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown"><td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{order.po_number}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.vendor_name}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.fund_name}</td><td className="px-4 py-3"><span className="px-2 py-0.5 text-xs font-medium rounded bg-earth-100 dark:bg-lsc-brown text-earth-700 dark:text-earth-300">{order.status.replace(/_/g, " ")}</span></td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.total_items}</td><td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(order.total_amount)}</td><td className="px-4 py-3"><div className="flex items-center gap-2">{order.status === "draft" && (<button onClick={() => handleEditPO(order)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Edit" aria-label={`Edit order ${order.po_number}`}><Edit2 aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "draft" && order.total_items > 0 && (<button onClick={() => handleSubmitForApproval(order.id)} className="p-1.5 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:hover:bg-earth-800/20 rounded" title="Submit for Approval" aria-label={`Submit order ${order.po_number} for approval`}><Send aria-hidden="true" className="w-4 h-4" /></button>)}<button onClick={() => handlePrintPO(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Print PDF" aria-label={`Print PDF for order ${order.po_number}`}><FileDown aria-hidden="true" className="w-4 h-4" /></button>{order.status === "approved" && order.vendor_name && (<button onClick={() => handleEmailVendor(order.id)} className="p-1.5 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:hover:bg-earth-800/20 rounded" title="Email to Vendor" aria-label={`Email order ${order.po_number} to vendor`}><Mail aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "approved" && order.total_items > 0 && (<button onClick={() => handleSubmitToVendor(order.id)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded" title="Submit to Vendor" aria-label={`Submit order ${order.po_number} to vendor`}><Truck aria-hidden="true" className="w-4 h-4" /></button>)}{(order.status === "submitted" || order.status === "partially_received") && (<button onClick={() => handleOpenReceive(order)} className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded" title="Receive Items" aria-label={`Receive items for order ${order.po_number}`}><Package aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "pending_approval" && (user?.role === "ADMIN" || user?.role === "SUPER_ADMIN") && (<><button onClick={() => handleApprovePO(order.id)} className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded" title="Approve" aria-label={`Approve order ${order.po_number}`}><CheckCircle aria-hidden="true" className="w-4 h-4" /></button><button onClick={() => handleRejectPO(order)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Reject" aria-label={`Reject order ${order.po_number}`}><XCircle aria-hidden="true" className="w-4 h-4" /></button></>)}</div></td></tr>))}</tbody></table></div>}
+                {orders.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAcquisition.noPurchaseOrdersYet')}</p> : <div className="overflow-x-auto"><table className="w-full"><thead className="bg-lsc-cream dark:bg-lsc-brown/50"><tr><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">PO #</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Vendor</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Fund</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Status</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Items</th><th className="px-4 py-3 text-right text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Total</th><th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th></tr></thead><tbody className="divide-y divide-lsc-border dark:divide-earth-700">{orders.filter(o => statusFilter === "all" || o.status === statusFilter).map((order) => (<tr key={order.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown"><td className="px-4 py-3 font-mono text-sm text-lsc-dark dark:text-lsc-cream">{order.po_number}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.vendor_name}</td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.fund_name}</td><td className="px-4 py-3"><span className="px-2 py-0.5 text-xs font-medium rounded bg-earth-100 dark:bg-lsc-brown text-earth-700 dark:text-earth-300">{order.status.replace(/_/g, " ")}</span></td><td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{order.total_items}</td><td className="px-4 py-3 text-right font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(order.total_amount)}</td><td className="px-4 py-3"><div className="flex items-center gap-2">{order.status === "draft" && (<button onClick={() => handleEditPO(order)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Edit" aria-label={`Edit order ${order.po_number}`}><Edit2 aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "draft" && order.total_items > 0 && (<button onClick={() => handleSubmitForApproval(order.id)} className="p-1.5 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:hover:bg-earth-800/20 rounded" title="Submit for Approval" aria-label={`Submit order ${order.po_number} for approval`}><Send aria-hidden="true" className="w-4 h-4" /></button>)}<button onClick={() => handlePrintPO(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Print PDF" aria-label={`Print PDF for order ${order.po_number}`}><FileDown aria-hidden="true" className="w-4 h-4" /></button>{order.total_items > 0 && (<button onClick={() => openSaveAsTemplate(order.id)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Save as Template" aria-label={`Save order ${order.po_number} as template`}><Save aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "approved" && order.vendor_name && (<button onClick={() => handleEmailVendor(order.id)} className="p-1.5 text-lsc-orange dark:text-lsc-orange-light hover:bg-earth-50 dark:hover:bg-earth-800/20 rounded" title="Email to Vendor" aria-label={`Email order ${order.po_number} to vendor`}><Mail aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "approved" && order.total_items > 0 && (<button onClick={() => handleSubmitToVendor(order.id)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded" title="Submit to Vendor" aria-label={`Submit order ${order.po_number} to vendor`}><Truck aria-hidden="true" className="w-4 h-4" /></button>)}{(order.status === "submitted" || order.status === "partially_received") && (<button onClick={() => handleOpenReceive(order)} className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded" title="Receive Items" aria-label={`Receive items for order ${order.po_number}`}><Package aria-hidden="true" className="w-4 h-4" /></button>)}{order.status === "pending_approval" && (user?.role === "ADMIN" || user?.role === "SUPER_ADMIN") && (<><button onClick={() => handleApprovePO(order.id)} className="p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20 rounded" title="Approve" aria-label={`Approve order ${order.po_number}`}><CheckCircle aria-hidden="true" className="w-4 h-4" /></button><button onClick={() => handleRejectPO(order)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Reject" aria-label={`Reject order ${order.po_number}`}><XCircle aria-hidden="true" className="w-4 h-4" /></button></>)}</div></td></tr>))}</tbody></table></div>}
+              </div>
+            ) : activeTab === "templates" ? (
+              <div className="space-y-4">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Order Templates</h2>
+                  <button onClick={openCreateTemplate} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />Create Template</button>
+                </div>
+                {templates.length === 0 ? (
+                  <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No templates yet. Create one to speed up recurring orders.</p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+                        <tr>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Name</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Vendor</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Fund</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Items</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Shared</th>
+                          <th className="px-4 py-3 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 uppercase">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                        {templates.map((tmpl) => (
+                          <tr key={tmpl.id} className="hover:bg-lsc-cream dark:hover:bg-lsc-brown">
+                            <td className="px-4 py-3">
+                              <div>
+                                <p className="font-medium text-lsc-dark dark:text-lsc-cream">{tmpl.name}</p>
+                                {tmpl.description && <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{tmpl.description}</p>}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{tmpl.vendor_name || "—"}</td>
+                            <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{tmpl.fund_name || "—"}</td>
+                            <td className="px-4 py-3 text-lsc-dark/70 dark:text-lsc-cream/80">{tmpl.item_count}</td>
+                            <td className="px-4 py-3">{tmpl.is_shared ? <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 rounded font-medium">Yes</span> : <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300 rounded font-medium">No</span>}</td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <button onClick={() => openCreatePOFromTemplate(tmpl)} className="p-1.5 text-lsc-orange hover:bg-lsc-cream dark:hover:bg-lsc-dark/20 rounded" title="Create PO from Template" aria-label={`Create PO from template ${tmpl.name}`}><Copy aria-hidden="true" className="w-4 h-4" /></button>
+                                <button onClick={() => openEditTemplate(tmpl)} className="p-1.5 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded" title="Edit" aria-label={`Edit template ${tmpl.name}`}><Edit2 aria-hidden="true" className="w-4 h-4" /></button>
+                                <button onClick={() => handleDeleteTemplate(tmpl.id)} className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" title="Delete" aria-label={`Delete template ${tmpl.name}`}><Trash2 aria-hidden="true" className="w-4 h-4" /></button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             ) : activeTab === "releases" ? (
               <AcquisitionReleasesTab
@@ -521,6 +723,156 @@ export default function StaffAcquisitionPage(): React.ReactElement {
                 <button onClick={handleConfirmConvertToPO} disabled={convertVendorId === 0 || convertFundId === 0} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"><ShoppingCart aria-hidden="true" className="w-4 h-4" />Create PO</button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create/Edit Template Modal */}
+      {showTemplateForm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">{editingTemplate ? "Edit Template" : "Create Template"}</h2>
+              <button onClick={() => setShowTemplateForm(false)} className="p-2 text-lsc-dark/70 hover:text-lsc-dark rounded-xl" aria-label="Close template form"><X aria-hidden="true" className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleSaveTemplate} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Name *</label>
+                <input type="text" value={templateForm.name} onChange={(e) => setTemplateForm({ ...templateForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Description</label>
+                <input type="text" value={templateForm.description} onChange={(e) => setTemplateForm({ ...templateForm, description: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Default Vendor</label>
+                  <select value={templateForm.vendor_id ?? ""} onChange={(e) => setTemplateForm({ ...templateForm, vendor_id: e.target.value ? parseInt(e.target.value) : null })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                    <option value="">None</option>
+                    {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Default Fund</label>
+                  <select value={templateForm.fund_id ?? ""} onChange={(e) => setTemplateForm({ ...templateForm, fund_id: e.target.value ? parseInt(e.target.value) : null })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                    <option value="">None</option>
+                    {funds.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <input type="checkbox" id="template-shared" checked={templateForm.is_shared} onChange={(e) => setTemplateForm({ ...templateForm, is_shared: e.target.checked })} className="w-4 h-4 rounded border-lsc-border text-lsc-orange" />
+                <label htmlFor="template-shared" className="text-sm font-medium text-lsc-dark dark:text-earth-300">Shared with all staff</label>
+              </div>
+
+              {/* Line Items Editor */}
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300">Line Items</label>
+                  <button type="button" onClick={addTemplateItem} className="flex items-center gap-1 px-3 py-1 text-sm bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-3 h-3" />Add Row</button>
+                </div>
+                {templateForm.template_items.length === 0 ? (
+                  <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 py-2">No line items yet. Click "Add Row" to start.</p>
+                ) : (
+                  <div className="overflow-x-auto border border-lsc-border dark:border-earth-700 rounded-xl">
+                    <table className="w-full text-sm">
+                      <thead className="bg-lsc-cream dark:bg-lsc-brown/50">
+                        <tr>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Title</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">Author</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80">ISBN</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 w-20">Qty</th>
+                          <th className="px-3 py-2 text-left text-xs font-semibold text-lsc-dark/70 dark:text-lsc-cream/80 w-24">Price</th>
+                          <th className="px-3 py-2 w-10"></th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-lsc-border dark:divide-earth-700">
+                        {templateForm.template_items.map((item, idx) => (
+                          <tr key={idx}>
+                            <td className="px-2 py-1"><input type="text" value={item.title} onChange={(e) => updateTemplateItem(idx, "title", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder="Title" /></td>
+                            <td className="px-2 py-1"><input type="text" value={item.author || ""} onChange={(e) => updateTemplateItem(idx, "author", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder="Author" /></td>
+                            <td className="px-2 py-1"><input type="text" value={item.isbn || ""} onChange={(e) => updateTemplateItem(idx, "isbn", e.target.value)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" placeholder="ISBN" /></td>
+                            <td className="px-2 py-1"><input type="number" min={1} value={item.quantity} onChange={(e) => updateTemplateItem(idx, "quantity", parseInt(e.target.value) || 1)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" /></td>
+                            <td className="px-2 py-1"><input type="number" min={0} step="0.01" value={item.unit_price ?? 0} onChange={(e) => updateTemplateItem(idx, "unit_price", parseFloat(e.target.value) || 0)} className="w-full px-2 py-1 rounded border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream text-sm" /></td>
+                            <td className="px-2 py-1"><button type="button" onClick={() => removeTemplateItem(idx)} className="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded" aria-label="Remove row"><Trash2 aria-hidden="true" className="w-3.5 h-3.5" /></button></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <button type="button" onClick={() => setShowTemplateForm(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Check aria-hidden="true" className="w-4 h-4" />Save</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Create PO from Template Modal */}
+      {showCreatePOFromTemplate && selectedTemplateForPO && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Create PO from Template</h2>
+              <button onClick={() => setShowCreatePOFromTemplate(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label="Close"><X aria-hidden="true" className="w-5 h-5" /></button>
+            </div>
+            <div className="p-6 space-y-4">
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                Creating PO from template "<span className="font-medium">{selectedTemplateForPO.name}</span>" ({selectedTemplateForPO.item_count} items)
+              </p>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Vendor (override)</label>
+                <select value={templatePOVendorId ?? ""} onChange={(e) => setTemplatePOVendorId(e.target.value ? parseInt(e.target.value) : null)} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <option value="">Use template default</option>
+                  {vendors.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream/80 mb-1">Fund (override)</label>
+                <select value={templatePOFundId ?? ""} onChange={(e) => setTemplatePOFundId(e.target.value ? parseInt(e.target.value) : null)} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream">
+                  <option value="">Use template default</option>
+                  {funds.map(f => <option key={f.id} value={f.id}>{f.name} (Available: {formatMoney(f.available_amount)})</option>)}
+                </select>
+              </div>
+              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <button type="button" onClick={() => setShowCreatePOFromTemplate(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
+                <button onClick={handleConfirmCreatePOFromTemplate} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Copy aria-hidden="true" className="w-4 h-4" />Create PO</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Save PO as Template Modal */}
+      {showSaveAsTemplate && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-lg w-full max-w-md">
+            <div className="px-6 py-4 border-b border-lsc-border dark:border-earth-700 flex items-center justify-between">
+              <h2 className="text-xl font-serif font-semibold text-lsc-dark dark:text-lsc-cream">Save as Template</h2>
+              <button onClick={() => setShowSaveAsTemplate(false)} className="p-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark rounded-xl" aria-label="Close"><X aria-hidden="true" className="w-5 h-5" /></button>
+            </div>
+            <form onSubmit={handleConfirmSaveAsTemplate} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Template Name *</label>
+                <input type="text" value={saveTemplateForm.name} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, name: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-earth-300 mb-1">Description</label>
+                <input type="text" value={saveTemplateForm.description} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, description: e.target.value })} className="w-full px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" />
+              </div>
+              <div className="flex items-center gap-2">
+                <input type="checkbox" id="save-template-shared" checked={saveTemplateForm.is_shared} onChange={(e) => setSaveTemplateForm({ ...saveTemplateForm, is_shared: e.target.checked })} className="w-4 h-4 rounded border-lsc-border text-lsc-orange" />
+                <label htmlFor="save-template-shared" className="text-sm font-medium text-lsc-dark dark:text-earth-300">Shared with all staff</label>
+              </div>
+              <div className="flex justify-end gap-3 pt-4 border-t border-lsc-border dark:border-earth-700">
+                <button type="button" onClick={() => setShowSaveAsTemplate(false)} className="px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-cream dark:hover:bg-lsc-brown rounded-xl font-medium">Cancel</button>
+                <button type="submit" className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium flex items-center gap-2"><Save aria-hidden="true" className="w-4 h-4" />Save Template</button>
+              </div>
+            </form>
           </div>
         </div>
       )}
