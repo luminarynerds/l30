@@ -399,8 +399,8 @@ async def send_overdue_notifications() -> None:
                 # Notification interval already filtered in SQL query
                 # Build and send notification email
                 success = await _send_overdue_notification_email(user, checkouts)
-                    if success:
-                        notifications_sent += 1
+                if success:
+                    notifications_sent += 1
 
         logger.info(
             "Overdue notification job completed",
