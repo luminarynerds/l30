@@ -20,7 +20,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .dependencies import get_db, get_current_user
+from .dependencies import get_db, get_current_user, require_staff
 from ...models.user import User
 from ...models.emergency_routing import (
     BuildingStatus, EmergencyContact, IncidentSeverity, ContactType, FollowUpStatus
@@ -52,7 +52,7 @@ router = APIRouter(prefix="/api/v1/emergency", tags=["emergency-routing"])
 )
 async def get_building_status(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get current building operational status."""
     current_status = await EmergencyRoutingService.get_building_status(db)
@@ -80,7 +80,7 @@ async def get_building_status(
 async def update_building_status(
     status_update: BuildingStatusUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update building operational status."""
     log = await EmergencyRoutingService.update_building_status(
@@ -108,7 +108,7 @@ async def update_building_status(
 async def create_emergency_incident(
     incident_create: EmergencyIncidentCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user),
+    current_user: Optional[User] = Depends(require_staff),
 ):
     """Report new emergency incident."""
     incident = await EmergencyRoutingService.create_incident(
@@ -139,7 +139,7 @@ async def list_incidents(
     resolved: Optional[bool] = None,
     limit: int = 50,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """List emergency incidents."""
     if resolved is None:
@@ -160,7 +160,7 @@ async def list_incidents(
 async def get_incident(
     incident_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get incident details."""
     incident = await EmergencyRoutingService.get_incident(db, incident_id)
@@ -182,7 +182,7 @@ async def update_incident(
     incident_id: int,
     update: EmergencyIncidentUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update incident information."""
     incident = await EmergencyRoutingService.update_incident(db, incident_id, update)
@@ -205,7 +205,7 @@ async def resolve_incident(
     incident_id: int,
     resolution_notes: str = "Incident resolved",
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Mark incident as resolved."""
     incident = await EmergencyRoutingService.resolve_incident(
@@ -238,7 +238,7 @@ async def resolve_incident(
 async def create_emergency_contact(
     contact_create: EmergencyContactCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create new emergency contact."""
     from ...models.emergency_routing import EmergencyContact
@@ -258,7 +258,7 @@ async def create_emergency_contact(
 async def list_emergency_contacts(
     contact_type: Optional[ContactType] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """List emergency contacts."""
     if contact_type:
@@ -286,7 +286,7 @@ async def list_emergency_contacts(
 )
 async def get_oncall_manager(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get current on-call manager."""
     result = await EmergencyRoutingService.get_current_oncall_manager(db)
@@ -315,7 +315,7 @@ async def get_oncall_manager(
 async def create_oncall_schedule(
     schedule_create: OnCallScheduleCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create on-call schedule."""
     schedule = await EmergencyRoutingService.create_oncall_schedule(
@@ -347,7 +347,7 @@ async def create_oncall_schedule(
 async def create_followup(
     followup_create: IncidentFollowUpCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create follow-up task."""
     followup = await EmergencyRoutingService.create_followup(db, followup_create)
@@ -365,7 +365,7 @@ async def list_followups(
     assigned_to_me: bool = False,
     status_filter: Optional[FollowUpStatus] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """List follow-up tasks."""
     assigned_to_id = current_user.id if assigned_to_me else None
@@ -387,7 +387,7 @@ async def update_followup(
     followup_id: int,
     update: IncidentFollowUpUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Update follow-up task."""
     from sqlalchemy import select
@@ -429,7 +429,7 @@ async def update_followup(
 async def create_security_check(
     check_create: SystemSecurityCheckCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Create system security check."""
     check = await EmergencyRoutingService.create_security_check(
@@ -448,7 +448,7 @@ async def create_security_check(
 async def get_latest_security_check(
     incident_id: Optional[int] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get latest security check."""
     check = await EmergencyRoutingService.get_latest_security_check(db, incident_id)
@@ -470,7 +470,7 @@ async def get_latest_security_check(
 )
 async def get_emergency_dashboard(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get emergency routing dashboard."""
     building_status = await EmergencyRoutingService.get_building_status(db)

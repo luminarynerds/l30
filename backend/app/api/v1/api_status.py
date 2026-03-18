@@ -11,6 +11,8 @@ import asyncio
 
 from ...core.database import get_db
 from ...core.logging import get_logger
+from .dependencies import require_staff
+from ...models.user import User
 from app.core.datetime_utils import utc_now
 
 logger = get_logger(__name__)
@@ -137,7 +139,10 @@ async def check_endpoint_health(
 
 
 @router.get("/endpoints")
-async def get_api_endpoints_status(db: AsyncSession = Depends(get_db)):
+async def get_api_endpoints_status(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+):
     """
     Get status of all monitored API endpoints.
 
@@ -187,7 +192,9 @@ async def get_api_endpoints_status(db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/dashboard")
-async def get_status_dashboard_html():
+async def get_status_dashboard_html(
+    current_user: User = Depends(require_staff),
+):
     """
     Return HTML status page showing all API statuses.
     """

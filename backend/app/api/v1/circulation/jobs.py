@@ -17,7 +17,7 @@ from ....core.exceptions import InternalServerError
 from ....core.shortcuts import get_or_404
 from ....models.circulation import Checkout, CheckoutStatus
 from ....models.fine import Fine, FineType
-from ....models.user import User
+from ....models.user import User, UserRole
 from ....schemas.circulation import (
     ProblemResolutionRequest,
     ProblemResolutionResponse,
@@ -45,7 +45,7 @@ async def process_expired_holds_endpoint(
     This endpoint transitions expired holds to 'expired' status and
     advances the hold queue for each affected item.
     """
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail="Staff access required")
 
     expired_count = await process_expired_holds(db)

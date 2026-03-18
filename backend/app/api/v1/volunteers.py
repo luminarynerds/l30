@@ -246,6 +246,7 @@ async def initiate_background_check(
 async def get_background_check(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get background check status for volunteer."""
     result = await db.execute(
@@ -325,6 +326,7 @@ async def mark_training_complete(
 async def get_volunteer_training(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get volunteer's training records."""
     result = await db.execute(
@@ -549,6 +551,7 @@ async def verify_hours(
 async def get_volunteer_hours(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get volunteer hour logs."""
     result = await db.execute(
@@ -609,6 +612,7 @@ async def add_volunteer_skill(
 async def get_skill_matches(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get skill-matched opportunities for volunteer."""
     matches = await SkillMatchingService.match_volunteer_to_opportunities(
@@ -757,6 +761,7 @@ async def generate_reference_letter(
 async def get_volunteer_reference_letters(
     volunteer_id: int,
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
 ):
     """Get volunteer's reference letters."""
     result = await db.execute(

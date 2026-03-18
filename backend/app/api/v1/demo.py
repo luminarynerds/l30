@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import hash_password, create_access_token, create_refresh_token
-from app.api.v1.auth import set_refresh_token_cookie
+from app.api.v1.auth import get_current_user, set_refresh_token_cookie
 from app.models.demo_tenant import DemoTenant, LibrarySize
 from app.models.user import User, UserRole, RefreshToken
 
@@ -303,6 +303,7 @@ async def toggle_demo_feature(
     req: FeatureToggleRequest,
     demo_token: str = Query(...),
     db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Toggle a tier or individual feature on/off."""
     tenant = await _get_tenant(demo_token, db)

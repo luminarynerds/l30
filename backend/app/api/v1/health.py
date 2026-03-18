@@ -22,6 +22,7 @@ from ...core.config import get_settings
 from ...core.database import get_db
 from ...core.logging import get_logger
 from .auth import get_current_user
+from .dependencies import require_staff
 
 settings = get_settings()
 logger = get_logger(__name__)
@@ -379,7 +380,10 @@ async def startup_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
 
 
 @router.get("/health/detailed", tags=["health"], summary="Detailed health information")
-async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str, Any]:
+async def detailed_health_check(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_staff),
+) -> Dict[str, Any]:
     """
     Detailed health information for monitoring dashboards.
 
@@ -438,7 +442,7 @@ async def detailed_health_check(db: AsyncSession = Depends(get_db)) -> Dict[str,
 )
 async def health_dashboard(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ) -> Dict[str, Any]:
     """
     Comprehensive dependency health dashboard for the admin UI.
@@ -538,7 +542,9 @@ async def health_dashboard(
 # ---------------------------------------------------------------------------
 
 @router.get("/health/cache", tags=["health"], summary="Cache warming status")
-async def cache_health_check() -> Dict[str, Any]:
+async def cache_health_check(
+    current_user: User = Depends(require_staff),
+) -> Dict[str, Any]:
     """Cache warming status endpoint."""
     from app.core.cache import get_cache_stats
 
@@ -559,7 +565,9 @@ async def cache_health_check() -> Dict[str, Any]:
 
 
 @router.post("/health/cache/warm", tags=["health"], summary="Trigger cache warming")
-async def trigger_cache_warming() -> Dict[str, Any]:
+async def trigger_cache_warming(
+    current_user: User = Depends(require_staff),
+) -> Dict[str, Any]:
     """Manually trigger cache warming."""
     from app.core.cache import warm_caches
 

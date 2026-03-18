@@ -35,6 +35,7 @@ from sqlalchemy.orm import selectinload
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from .auth import get_current_user
+from .dependencies import require_staff
 from ...core.rate_limit import limiter
 from ...models.bibframe import (
     AuthorityLink,
@@ -367,6 +368,7 @@ async def get_work(
 async def create_work(
     request: Request,
     work_data: WorkCreate,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new BIBFRAME Work."""
@@ -425,6 +427,7 @@ async def update_work(
     request: Request,
     work_id: int,
     work_data: WorkUpdate,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Update a BIBFRAME Work."""
@@ -454,6 +457,7 @@ async def update_work(
 async def delete_work(
     request: Request,
     work_id: int,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a BIBFRAME Work and all related data."""
@@ -637,6 +641,7 @@ async def get_instance(
 async def create_instance(
     request: Request,
     instance_data: InstanceCreate,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new BIBFRAME Instance."""
@@ -811,6 +816,7 @@ async def get_item(
 async def create_item(
     request: Request,
     item_data: ItemCreate,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new BIBFRAME Item."""
@@ -907,6 +913,7 @@ async def get_contributor(
 async def create_contributor(
     request: Request,
     data: ContributorCreate,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new Contributor."""
@@ -966,6 +973,7 @@ async def get_subject(
 async def create_subject(
     request: Request,
     data: SubjectCreate,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new Subject."""
@@ -1003,6 +1011,7 @@ async def create_subject(
 async def convert_marc_to_bibframe(
     request: Request,
     data: MarcToBibframeRequest,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -1073,6 +1082,7 @@ async def convert_marc_to_bibframe(
 async def search_loc_bibframe(
     request: Request,
     data: LocSearchRequest,
+    current_user: User = Depends(require_staff),
 ):
     """
     Search Library of Congress BIBFRAME data.
@@ -1107,6 +1117,7 @@ async def search_loc_bibframe(
 async def import_from_loc(
     request: Request,
     data: LocImportRequest,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -1297,6 +1308,7 @@ async def get_library_schema_org(request: Request):
 async def export_rdf(
     request: Request,
     data: BibframeExportRequest,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -1384,6 +1396,7 @@ async def list_authority_links(
 async def create_authority_link(
     request: Request,
     data: AuthorityLinkCreate,
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new authority link to an external identifier."""
