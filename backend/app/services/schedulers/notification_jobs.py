@@ -428,6 +428,9 @@ async def send_smart_automated_communications() -> None:
 
 async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
     sent = 0
+    # Only fetch checkouts in the actionable window: due within 3 days or overdue within 30 days
+    date_window_start = now - timedelta(days=30)
+    date_window_end = now + timedelta(days=3)
     stmt = (
         select(Checkout)
         .options(
@@ -439,8 +442,11 @@ async def _send_due_date_communications(db: AsyncSession, now: datetime) -> int:
             and_(
                 Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
                 Checkout.returned_at.is_(None),
+                Checkout.due_date >= date_window_start,
+                Checkout.due_date <= date_window_end,
             )
         )
+        .limit(1000)
     )
     checkouts = (await db.execute(stmt)).scalars().all()
 
@@ -563,15 +569,18 @@ async def _send_card_expiry_next_month_communications(
         day=1
     )
 
-    stmt = select(User).where(
-        and_(
-            User.is_active == True,
-            User.email.isnot(None),
-            User.card_expires_at.isnot(None),
-            User.card_expires_at >= first_day_next_month,
-            User.card_expires_at < second_month,
-            User.role.in_([UserRole.PATRON, UserRole.CHILD]),
+    stmt = (
+        select(User).where(
+            and_(
+                User.is_active == True,
+                User.email.isnot(None),
+                User.card_expires_at.isnot(None),
+                User.card_expires_at >= first_day_next_month,
+                User.card_expires_at < second_month,
+                User.role.in_([UserRole.PATRON, UserRole.CHILD]),
+            )
         )
+        .limit(500)
     )
     users = (await db.execute(stmt)).scalars().all()
 
@@ -599,13 +608,16 @@ async def _send_inactive_patron_winback_communications(
         return 0
 
     inactivity_threshold = now - timedelta(days=180)
-    stmt = select(User).where(
-        and_(
-            User.is_active == True,
-            User.role.in_([UserRole.PATRON, UserRole.CHILD]),
-            User.email.isnot(None),
-            or_(User.last_login.is_(None), User.last_login <= inactivity_threshold),
+    stmt = (
+        select(User).where(
+            and_(
+                User.is_active == True,
+                User.role.in_([UserRole.PATRON, UserRole.CHILD]),
+                User.email.isnot(None),
+                or_(User.last_login.is_(None), User.last_login <= inactivity_threshold),
+            )
         )
+        .limit(500)
     )
     users = (await db.execute(stmt)).scalars().all()
     sent = 0
