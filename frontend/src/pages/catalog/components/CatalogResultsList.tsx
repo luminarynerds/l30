@@ -216,7 +216,7 @@ export default function CatalogResultsList({
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90"
+            className="mt-4 px-4 py-2 bg-forest-500 text-white rounded-lg hover:bg-forest-600"
           >
             {t('catalog.refreshPage')}
           </button>
@@ -238,7 +238,7 @@ export default function CatalogResultsList({
             {!preferPagination && filteredItems.length < data.total && (
               <a
                 href={`/catalog?q=${encodeURIComponent(activeQuery || '')}&page=2`}
-                className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-lsc-orange rounded-lg text-lsc-orange text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-lsc-orange/10"
+                className="inline-block px-7 py-[11px] min-h-[44px] border-2 border-forest-500 rounded-lg text-forest-600 dark:text-forest-500 text-sm font-bold bg-lsc-white dark:bg-earth-800 hover:bg-forest-500/10"
               >
                 {t('catalog.results.viewAllResults', { total: data.total })}
               </a>
@@ -298,7 +298,7 @@ export default function CatalogResultsList({
               {t('catalog.results.didYouMean')}{' '}
               <button
                 onClick={() => onDidYouMeanClick(didYouMean)}
-                className="text-lsc-orange font-semibold hover:underline"
+                className="text-forest-600 dark:text-forest-500 font-semibold hover:underline"
               >
                 &ldquo;{didYouMean}&rdquo;
               </button>
@@ -308,7 +308,7 @@ export default function CatalogResultsList({
 
           <button
             onClick={onClearFilters}
-            className="mb-6 px-4 py-2 text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
+            className="mb-6 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
           >
             {CATALOG_COPY.clearFiltersCta}
           </button>
@@ -325,7 +325,7 @@ export default function CatalogResultsList({
                 <button
                   key={type}
                   onClick={() => onBrowseFormat(type)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-lsc-orange/30 hover:border-lsc-orange hover:bg-lsc-orange/10 text-lsc-dark dark:text-lsc-cream transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-forest-500/30 hover:border-forest-500 hover:bg-forest-500/10 text-lsc-dark dark:text-lsc-cream transition-colors"
                 >
                   {icon}
                   <span>{FORMAT_LABELS[type]}</span>
