@@ -1,5 +1,5 @@
 #!/bin/bash
-# LSC Library System - Automated Database Backup
+# L30 Library System - Automated Database Backup
 # Runs via cron to create daily backups with 30-day retention
 #
 # Usage: Add to crontab:

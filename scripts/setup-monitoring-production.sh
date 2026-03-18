@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# LSC Library Production Monitoring Setup
+# L30 Library Production Monitoring Setup
 # Complete setup script for monitoring, logging, and backup systems
 # Run once: bash /opt/l30/scripts/setup-monitoring-production.sh
 
@@ -70,7 +70,7 @@ CONN_CRON_ENTRY="*/5 * * * * $SCRIPTS_DIR/monitor-connection-pools.sh >> $LOGS_D
 RESOURCE_CRON_ENTRY="*/10 * * * * $SCRIPTS_DIR/monitor-resources.sh >> $LOGS_DIR/resource-monitor.log 2>&1"
 
 # Log rotation (daily at 3 AM)
-LOG_ROTATION_ENTRY="0 3 * * * /usr/sbin/logrotate /etc/logrotate.d/lsc"
+LOG_ROTATION_ENTRY="0 3 * * * /usr/sbin/logrotate /etc/logrotate.d/l30"
 
 # Check if cron is available
 if command -v crontab &> /dev/null; then
@@ -98,7 +98,7 @@ fi
 info "Setting up log rotation..."
 
 if [ -d "/etc/logrotate.d" ]; then
-  cat > /tmp/lsc-logrotate << 'EOF'
+  cat > /tmp/l30-logrotate << 'EOF'
 /opt/l30/logs/*.log {
   daily
   rotate 30
@@ -116,7 +116,7 @@ if [ -d "/etc/logrotate.d" ]; then
 EOF
 
   if command -v sudo &> /dev/null; then
-    sudo mv /tmp/lsc-logrotate /etc/logrotate.d/lsc
+    sudo mv /tmp/l30-logrotate /etc/logrotate.d/l30
     success "Log rotation configured"
   else
     warning "Cannot write to /etc/logrotate.d without sudo - skipping log rotation setup"
@@ -137,9 +137,9 @@ fi
 # Create monitoring systemd service files (optional)
 info "Creating monitoring service files..."
 
-cat > /tmp/lsc-monitoring.service << 'EOF'
+cat > /tmp/l30-monitoring.service << 'EOF'
 [Unit]
-Description=LSC Library Monitoring Services
+Description=L30 Library Monitoring Services
 After=docker.service
 Requires=docker.service
 
@@ -160,11 +160,11 @@ EOF
 
 if [ -d "/etc/systemd/system" ]; then
   if command -v sudo &> /dev/null; then
-    sudo mv /tmp/lsc-monitoring.service /etc/systemd/system/lsc-monitoring.service
+    sudo mv /tmp/l30-monitoring.service /etc/systemd/system/l30-monitoring.service
     sudo systemctl daemon-reload
     success "Systemd service file created"
-    info "To enable the service, run: sudo systemctl enable lsc-monitoring.service"
-    info "To start the service, run: sudo systemctl start lsc-monitoring.service"
+    info "To enable the service, run: sudo systemctl enable l30-monitoring.service"
+    info "To start the service, run: sudo systemctl start l30-monitoring.service"
   else
     warning "Cannot write to /etc/systemd/system without sudo - systemd service not installed"
   fi
@@ -190,7 +190,7 @@ info "Creating monitoring environment configuration..."
 
 if [ ! -f "$MONITORING_DIR/.env.monitoring" ]; then
   cat > "$MONITORING_DIR/.env.monitoring" << 'EOF'
-# LSC Monitoring Configuration
+# L30 Monitoring Configuration
 
 # Prometheus Configuration
 PROMETHEUS_PORT=9090
@@ -208,7 +208,7 @@ SMTP_HOST="smtp.gmail.com"
 SMTP_PORT="587"
 SMTP_USERNAME=""
 SMTP_PASSWORD=""
-ALERT_EMAIL="admin@lsc.local"
+ALERT_EMAIL="admin@l30.local"
 
 # ELK Stack Configuration (optional)
 ELASTICSEARCH_HOST="localhost"
@@ -224,7 +224,7 @@ SPLUNK_HEC_TOKEN=""
 
 # CloudWatch Configuration (optional)
 AWS_REGION="us-east-1"
-CLOUDWATCH_LOG_GROUP="/lsc/application"
+CLOUDWATCH_LOG_GROUP="/l30/application"
 
 # Backup Configuration
 BACKUP_RETENTION_DAYS=30
@@ -248,7 +248,7 @@ fi
 # Display setup summary
 echo ""
 echo "=========================================="
-echo "LSC Library Monitoring Setup Complete"
+echo "L30 Library Monitoring Setup Complete"
 echo "=========================================="
 echo ""
 info "Monitoring Components Installed:"

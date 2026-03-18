@@ -169,7 +169,7 @@ async function main() {
   console.log('Fixing ESLint errors in frontend test files');
   console.log('='.repeat(60));
 
-  const baseDir = '/opt/lsc';
+  const baseDir = '/opt/l30';
   let totalFixed = 0;
 
   for (const fileConfig of FIXES) {
@@ -185,7 +185,7 @@ async function main() {
   console.log('\nRunning npm run lint to verify fixes...');
   const { execSync } = require('child_process');
   try {
-    execSync('cd /opt/lsc/frontend && npm run lint', { stdio: 'inherit' });
+    execSync('cd /opt/l30/frontend && npm run lint', { stdio: 'inherit' });
     console.log('\n✓ All ESLint errors fixed!');
   } catch (err) {
     console.log('\n✗ Some ESLint errors remain');

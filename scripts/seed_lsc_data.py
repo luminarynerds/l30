@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-LSC Library Test Data Seeder
+L30 Library Test Data Seeder
 
-Simple script to populate test data for Little Schitt Creek Library:
+Simple script to populate test data for L30 Library:
 - Test patron accounts
 - Sample checkouts (to test circulation)
 - Sample holds (to test hold queue)
@@ -34,7 +34,7 @@ fake = Faker()
 Faker.seed(42)  # Reproducible data
 
 
-class LSCDataSeeder:
+class L30DataSeeder:
     def __init__(self, db: Session):
         self.db = db
 
@@ -219,7 +219,7 @@ class LSCDataSeeder:
     def print_summary(self):
         """Print data summary"""
         print("\n" + "="*50)
-        print("LSC LIBRARY DATA SUMMARY")
+        print("L30 LIBRARY DATA SUMMARY")
         print("="*50)
 
         from app.models.catalog import CatalogItem
@@ -249,7 +249,7 @@ class LSCDataSeeder:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Seed LSC Library test data")
+    parser = argparse.ArgumentParser(description="Seed L30 Library test data")
     parser.add_argument("--all", action="store_true", help="Create all test data")
     parser.add_argument("--patrons", action="store_true", help="Create test patrons")
     parser.add_argument("--checkouts", action="store_true", help="Create test checkouts")
@@ -268,7 +268,7 @@ def main():
 
     # Get database session
     db = SessionLocal()
-    seeder = LSCDataSeeder(db)
+    seeder = L30DataSeeder(db)
 
     try:
         if args.clear:

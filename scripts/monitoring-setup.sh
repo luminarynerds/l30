@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# LSC Library Monitoring Setup Script
+# L30 Library Monitoring Setup Script
 # Configures Prometheus metrics exporters and monitoring infrastructure
 # Run once: bash /opt/l30/scripts/monitoring-setup.sh
 
@@ -33,7 +33,7 @@ info() {
   echo -e "${BLUE}[INFO]${NC} $1"
 }
 
-info "Setting up LSC Library monitoring infrastructure..."
+info "Setting up L30 Library monitoring infrastructure..."
 
 # Create monitoring metrics exporter script
 info "Creating monitoring metrics exporter..."
@@ -41,7 +41,7 @@ info "Creating monitoring metrics exporter..."
 cat > "$SCRIPTS_DIR/metrics-exporter.sh" << 'EOF'
 #!/bin/bash
 
-# LSC Library Metrics Exporter
+# L30 Library Metrics Exporter
 # Exposes Prometheus metrics on port 9090
 # Usage: ./metrics-exporter.sh
 
@@ -184,7 +184,7 @@ info() {
   echo "[INFO] $1"
 }
 
-echo "# LSC Library Prometheus Metrics"
+echo "# L30 Library Prometheus Metrics"
 echo "# Generated: $(date -Iseconds)"
 echo "# HELP up Service is up and running"
 echo "# TYPE up gauge"
@@ -211,7 +211,7 @@ info "Creating health check endpoints..."
 cat > "$SCRIPTS_DIR/health-check-api.sh" << 'EOF'
 #!/bin/bash
 
-# LSC Library Health Check API Server
+# L30 Library Health Check API Server
 # Serves health status on port 8080
 # Usage: ./health-check-api.sh
 
@@ -320,7 +320,7 @@ info "Creating service monitoring script..."
 cat > "$SCRIPTS_DIR/monitor-services.sh" << 'EOF'
 #!/bin/bash
 
-# LSC Library Service Monitoring
+# L30 Library Service Monitoring
 # Monitors service status and restarts failed services
 # Run continuously: ./monitor-services.sh
 
@@ -373,7 +373,7 @@ info "Creating disk space monitoring..."
 cat > "$SCRIPTS_DIR/monitor-disk-space.sh" << 'EOF'
 #!/bin/bash
 
-# LSC Library Disk Space Monitoring
+# L30 Library Disk Space Monitoring
 # Alerts when disk usage exceeds thresholds
 # Run: 0 * * * * /opt/l30/scripts/monitor-disk-space.sh
 
@@ -398,7 +398,7 @@ send_alert() {
 
   # You can add email/Slack alerts here
   if command -v mail &> /dev/null; then
-    echo "$message" | mail -s "LSC Disk Alert - $level" admin@lsc.local
+    echo "$message" | mail -s "L30 Disk Alert - $level" admin@l30.local
   fi
 }
 
@@ -436,7 +436,7 @@ info "Creating connection pool monitoring..."
 cat > "$SCRIPTS_DIR/monitor-connection-pools.sh" << 'EOF'
 #!/bin/bash
 
-# LSC Library Connection Pool Monitoring
+# L30 Library Connection Pool Monitoring
 # Monitors database and Redis connection pools
 # Run: */5 * * * * /opt/l30/scripts/monitor-connection-pools.sh
 
@@ -508,7 +508,7 @@ info "Creating CPU and memory monitoring..."
 cat > "$SCRIPTS_DIR/monitor-resources.sh" << 'EOF'
 #!/bin/bash
 
-# LSC Library Resource Monitoring
+# L30 Library Resource Monitoring
 # Monitors CPU and memory usage
 # Run: */10 * * * * /opt/l30/scripts/monitor-resources.sh
 

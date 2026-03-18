@@ -1,5 +1,5 @@
 #!/bin/bash
-# LSC Library System - Backup Restore Verification
+# L30 Library System - Backup Restore Verification
 # Validates that a backup can be successfully restored into a temporary
 # PostgreSQL instance and that critical tables contain data.
 #
@@ -43,7 +43,7 @@ notify_slack() {
   "attachments": [
     {
       "color": "${color}",
-      "title": "LSC Restore Verification",
+      "title": "L30 Restore Verification",
       "text": "${message}",
       "footer": "verify-backup-restore.sh",
       "ts": $(date +%s)

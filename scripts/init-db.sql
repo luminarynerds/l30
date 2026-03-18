@@ -1,4 +1,4 @@
--- PostgreSQL initialization script for LSC Library
+-- PostgreSQL initialization script for L30 Library
 -- This script runs automatically on first database initialization
 -- Location: Mounted to /docker-entrypoint-initdb.d/init-extensions.sql
 

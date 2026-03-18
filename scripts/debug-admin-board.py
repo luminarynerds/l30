@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 def debug_admin_board():
-    project_root = Path("/home/user/lsc")
+    project_root = Path("/opt/l30")
 
     print("\n" + "="*60)
     print("🔍 Debugging /admin/board Page")

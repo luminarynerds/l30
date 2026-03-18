@@ -1,5 +1,5 @@
 #!/bin/bash
-# LSC Library System - Staging Post-Deployment Verification
+# L30 Library System - Staging Post-Deployment Verification
 # Generated: 2026-02-02
 
 set -e
@@ -15,7 +15,7 @@ NGINX_HEALTHY=true
 
 {
     echo "================================================================================"
-    echo "LSC Library System - Staging POST-DEPLOYMENT VERIFICATION"
+    echo "L30 Library System - Staging POST-DEPLOYMENT VERIFICATION"
     echo "Timestamp: $(date '+%Y-%m-%d %H:%M:%S')"
     echo "================================================================================"
     echo ""

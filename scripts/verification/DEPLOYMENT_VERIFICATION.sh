@@ -1,5 +1,5 @@
 #!/bin/bash
-# LSC Library System - Staging Deployment Verification Script
+# L30 Library System - Staging Deployment Verification Script
 # Generated: 2026-02-02
 
 set -e
@@ -10,7 +10,7 @@ STAGING_COMPOSE_FILE="docker-compose.staging.yml"
 
 {
     echo "================================================================================"
-    echo "LSC Library System - Staging Deployment Verification"
+    echo "L30 Library System - Staging Deployment Verification"
     echo "Start Time: $(date '+%Y-%m-%d %H:%M:%S')"
     echo "================================================================================"
     echo ""
@@ -181,9 +181,9 @@ STAGING_COMPOSE_FILE="docker-compose.staging.yml"
     echo "---"
 
     if docker network ls | grep -q "lsc_network"; then
-        echo "✓ LSC network already exists (will be reused)"
+        echo "✓ L30 network already exists (will be reused)"
     else
-        echo "ℹ LSC network does not exist (will be created during deploy)"
+        echo "ℹ L30 network does not exist (will be created during deploy)"
     fi
 
     # Pre-deployment summary

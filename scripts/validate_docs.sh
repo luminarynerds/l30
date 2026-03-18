@@ -19,7 +19,7 @@ broken_links=0
 valid_links=0
 
 echo -e "${BLUE}================================================${NC}"
-echo -e "${BLUE}    LSC Library Documentation Link Validator${NC}"
+echo -e "${BLUE}    L30 Library Documentation Link Validator${NC}"
 echo -e "${BLUE}================================================${NC}"
 echo ""
 

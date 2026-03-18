@@ -1,4 +1,4 @@
-# Production Nginx Dockerfile for LSC Library
+# Production Nginx Dockerfile for L30 Library
 FROM nginx:alpine
 
 # Install utilities for health checks and security

@@ -1,12 +1,12 @@
 #!/bin/bash
 
-# LSC Library Health Check Script
+# L30 Library Health Check Script
 # Comprehensive health monitoring for production deployment
 
 set -e
 
 echo "=========================================="
-echo "LSC Library - Health Check Report"
+echo "L30 Library - Health Check Report"
 echo "=========================================="
 echo "Generated: $(date)"
 echo ""
