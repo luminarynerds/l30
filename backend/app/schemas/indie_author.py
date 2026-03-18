@@ -650,6 +650,11 @@ class IndieEbookResponse(IndieEbookBase):
     average_rating: Optional[float] = None
     rating_count: int
 
+    # Preorder fields
+    is_preorder: bool = False
+    preorder_release_date: Optional[datetime] = None
+    catalog_item_id: Optional[int] = None
+
     created_at: datetime
     updated_at: Optional[datetime] = None
 
@@ -680,6 +685,11 @@ class IndieEbookPublicResponse(BaseModel):
     average_rating: Optional[float] = None
     rating_count: int
     total_borrows: int
+
+    # Preorder info
+    is_preorder: bool = False
+    preorder_release_date: Optional[datetime] = None
+    hold_count: int = 0
 
     # Community tagging (populated when served via MetisLib)
     from_our_community: bool = False
@@ -745,6 +755,8 @@ class StaffReviewQueueItem(BaseModel):
     content_rating: ContentRating
     file_format: Optional[EbookFormat] = None
     word_count: Optional[int] = None
+    is_preorder: bool = False
+    hold_count: int = 0
 
 
 class StaffReviewQueueResponse(BaseModel):
@@ -1045,6 +1057,61 @@ class OverlayHistoryEntry(BaseModel):
     fields_protected: list[str] = Field(default_factory=list, description="Fields protected during overlay")
     fields_merged: dict = Field(default_factory=dict, description="Fields that were merged")
     notes: Optional[str] = None
+
+
+# ============================================================================
+# Preorder / Catalog Shelf Schemas
+# ============================================================================
+
+class PreorderCreateRequest(BaseModel):
+    """Request to create a preorder catalog entry for an indie ebook"""
+    cover_url: Optional[str] = Field(None, max_length=500, description="Cover image URL for the catalog listing")
+    release_date: Optional[datetime] = Field(None, description="Expected release/availability date")
+    generate_marc: bool = Field(True, description="Generate MARC record for ILS import")
+
+
+class PreorderResponse(BaseModel):
+    """Response after creating a preorder catalog entry"""
+    ebook_id: int
+    catalog_item_id: int
+    title: str
+    cover_url: Optional[str] = None
+    release_date: Optional[datetime] = None
+    hold_count: int = 0
+    marc_available: bool = False
+    message: str
+
+
+class PreorderHoldRequest(BaseModel):
+    """Request to place a hold on a preorder indie ebook"""
+    pickup_location_id: Optional[int] = Field(None, description="Preferred pickup branch ID")
+
+
+class PreorderHoldResponse(BaseModel):
+    """Response after placing a hold on a preorder"""
+    hold_id: int
+    ebook_id: int
+    title: str
+    position: int
+    release_date: Optional[datetime] = None
+    message: str
+
+
+class PreorderPublicResponse(BaseModel):
+    """Public preorder info shown in catalog"""
+    ebook_id: int
+    title: str
+    author_pen_name: str
+    cover_url: Optional[str] = None
+    description: str
+    genre: Optional[str] = None
+    release_date: Optional[datetime] = None
+    hold_count: int = 0
+    content_rating: str = "g"
+    is_preorder: bool = True
+
+    class Config:
+        from_attributes = True
 
 
 class MARCExportRequest(BaseModel):

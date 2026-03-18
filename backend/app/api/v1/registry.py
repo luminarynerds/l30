@@ -465,10 +465,12 @@ def register_indie_extended_routers(app: FastAPI) -> None:
     indie_reading_lists = _lazy_import('app.api.v1.indie_reading_lists')
     indie_review = _lazy_import('app.api.v1.indie_review')
     indie_marc = _lazy_import('app.api.v1.indie_marc')
+    indie_preorder = _lazy_import('app.api.v1.indie_preorder')
     _indie_deps = [Depends(require_indie_platform_enabled)]
     app.include_router(indie_reading_lists.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_review.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_marc.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_preorder.router, prefix="/api/v1", dependencies=_indie_deps)
 
 
 def register_indie_admin_routers(app: FastAPI) -> None:

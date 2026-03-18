@@ -326,6 +326,11 @@ class IndieEbook(Base):
     average_rating = Column(Float, nullable=True)
     rating_count = Column(Integer, default=0, nullable=False)
 
+    # Preorder / Catalog Shelf
+    is_preorder = Column(Boolean, default=False, nullable=False, index=True)
+    preorder_release_date = Column(DateTime(timezone=True), nullable=True)
+    catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True)
+
     # MARC Cataloging Fields (staff-enhanced)
     marc_leader = Column(String(24), nullable=True)  # MARC leader field
     marc_008 = Column(String(40), nullable=True)  # Fixed-length data elements
@@ -355,6 +360,7 @@ class IndieEbook(Base):
     author = relationship("IndieAuthor", back_populates="ebooks")
     staff_reviewer = relationship("User", foreign_keys=[staff_reviewer_id])
     cataloged_by = relationship("User", foreign_keys=[cataloged_by_id])
+    catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])
     reviews = relationship("EbookSubmissionReview", back_populates="ebook", cascade="all, delete-orphan")
     borrows = relationship("IndieEbookBorrow", back_populates="ebook", cascade="all, delete-orphan")
 
