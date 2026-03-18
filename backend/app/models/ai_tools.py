@@ -50,8 +50,8 @@ class AITool(Base, TimestampMixin):
         onupdate=func.now(),
         nullable=False,
     )
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Stats tracking
     usage_count = Column(Integer, default=0, nullable=False)

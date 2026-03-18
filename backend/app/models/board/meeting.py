@@ -44,11 +44,11 @@ class BoardMeeting(Base):
 
     minutes_approved = Column(Boolean, default=False)
     minutes_approved_date = Column(DateTime(timezone=True))
-    minutes_approved_by_id = Column(Integer, ForeignKey("users.id"))
+    minutes_approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships - specify foreign_keys to avoid ambiguity
     committee = relationship("Committee", back_populates="meetings")

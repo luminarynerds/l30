@@ -92,7 +92,7 @@ class WeedingCandidate(Base):
 
     # Reference to the item copy
     item_copy_id = Column(
-        Integer, ForeignKey("item_copies.id"), nullable=False, index=True
+        Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     # Workflow status
@@ -125,10 +125,10 @@ class WeedingCandidate(Base):
     is_outdated_content = Column(Boolean, default=False)  # Flagged as outdated
     outdated_flags = Column(Text)  # JSON list of specific outdated flags
     is_duplicate = Column(Boolean, default=False)
-    duplicate_of_item_id = Column(Integer, ForeignKey("catalog_items.id"), nullable=True)
+    duplicate_of_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
     duplicate_count = Column(Integer, default=0)  # How many copies exist
     is_superseded = Column(Boolean, default=False)
-    superseded_by_item_id = Column(Integer, ForeignKey("catalog_items.id"), nullable=True)
+    superseded_by_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True)
     never_circulated = Column(Boolean, default=False)
     days_since_last_circulation = Column(Integer)
     section_fill_rate = Column(Float)  # 0.0 to 1.0 - how full the section is
@@ -146,17 +146,17 @@ class WeedingCandidate(Base):
     )  # Was this auto-flagged by the system?
 
     # Review process
-    reviewed_by_id = Column(Integer, ForeignKey("users.id"))
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     reviewed_at = Column(DateTime(timezone=True))
     review_notes = Column(Text)
 
     # Approval process
-    approved_by_id = Column(Integer, ForeignKey("users.id"))
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     approved_at = Column(DateTime(timezone=True))
     approval_notes = Column(Text)
 
     # Rejection (if not approved)
-    rejected_by_id = Column(Integer, ForeignKey("users.id"))
+    rejected_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     rejected_at = Column(DateTime(timezone=True))
     rejection_reason = Column(Text)
 
@@ -171,7 +171,7 @@ class WeedingCandidate(Base):
     # Metadata
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Relationships
     item_copy = relationship("ItemCopy")
@@ -214,6 +214,6 @@ class WeedingRule(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     created_by = relationship("User")

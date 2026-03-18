@@ -8,7 +8,7 @@ import enum
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Boolean, Column, Date, DateTime
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Integer, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
@@ -55,11 +55,19 @@ class ItemCopy(Base):
         UniqueConstraint(
             "catalog_item_id", "copy_number", name="uq_item_copy_catalog_copy_number"
         ),
+        CheckConstraint(
+            "copy_number > 0",
+            name="ck_item_copy_copy_number_positive",
+        ),
+        CheckConstraint(
+            "replacement_cost IS NULL OR replacement_cost >= 0",
+            name="ck_item_copy_replacement_cost_non_negative",
+        ),
     )
 
     id = Column(Integer, primary_key=True, index=True)
     catalog_item_id = Column(
-        Integer, ForeignKey("catalog_items.id"), nullable=False, index=True
+        Integer, ForeignKey("catalog_items.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     # Identification
@@ -79,7 +87,7 @@ class ItemCopy(Base):
         SQLEnum(AcquisitionSource, name="acquisition_source_enum", native_enum=False),
         default=AcquisitionSource.PURCHASE,
     )
-    purchase_order_item_id = Column(Integer, ForeignKey("purchase_order_items.id"))
+    purchase_order_item_id = Column(Integer, ForeignKey("purchase_order_items.id", ondelete="SET NULL"))
 
     # Location & Value
     location = Column(String(100))  # Simple location string like "Adult Fiction A-3"
@@ -156,7 +164,7 @@ class ConditionChange(Base):
     repaired_at = Column(DateTime(timezone=True))
 
     # Who and when
-    reported_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    reported_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     # Relationships
@@ -189,7 +197,30 @@ class InventoryAudit(Base):
     items_misplaced = Column(Integer, default=0)
 
     # Who
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(
+            "completed_at IS NULL OR completed_at >= started_at",
+            name="ck_inventory_audit_completed_after_started",
+        ),
+        CheckConstraint(
+            "items_expected >= 0",
+            name="ck_inventory_audit_items_expected_non_negative",
+        ),
+        CheckConstraint(
+            "items_found >= 0",
+            name="ck_inventory_audit_items_found_non_negative",
+        ),
+        CheckConstraint(
+            "items_missing >= 0",
+            name="ck_inventory_audit_items_missing_non_negative",
+        ),
+        CheckConstraint(
+            "items_misplaced >= 0",
+            name="ck_inventory_audit_items_misplaced_non_negative",
+        ),
+    )
 
     # Relationships
     created_by = relationship("User")
@@ -214,7 +245,7 @@ class AuditScan(Base):
         nullable=False,
         index=True,
     )
-    item_copy_id = Column(Integer, ForeignKey("item_copies.id"), nullable=False)
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False)
 
     # Scan result
     found_at_location = Column(String(100))  # Where it was actually found
@@ -224,7 +255,7 @@ class AuditScan(Base):
     scanned_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
-    scanned_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    scanned_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     audit = relationship("InventoryAudit", back_populates="scanned_items")

@@ -47,7 +47,7 @@ class PatronPurchaseRequest(Base, TimestampMixin):
     id = Column(Integer, primary_key=True, index=True)
 
     # Patron who submitted
-    patron_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Requested material info
     title = Column(String(500), nullable=False)
@@ -124,5 +124,5 @@ class DeclineReasonTemplate(Base, TimestampMixin):
     usage_count = Column(Integer, default=0, nullable=False)
 
     # Who created it
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
     created_by = relationship("User")

@@ -66,7 +66,7 @@ class SupportTicket(Base):
     resolved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Optional staff assignment and notes
-    assigned_to_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    assigned_to_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     internal_notes = Column(Text, nullable=True)
 
     def __repr__(self) -> str:

@@ -39,7 +39,7 @@ class BoardMinutes(Base):
     # Approval tracking
     approved = Column(Boolean, default=False)
     approved_at = Column(DateTime(timezone=True))
-    approved_by_id = Column(Integer, ForeignKey("users.id"))
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approval_vote_result = Column(String(200))  # e.g., "Approved 7-0"
 
     # Recording info
@@ -49,12 +49,12 @@ class BoardMinutes(Base):
     notes = Column(Text)
 
     # Metadata
-    prepared_by_id = Column(Integer, ForeignKey("users.id"))
+    prepared_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     prepared_at = Column(DateTime(timezone=True))
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting", back_populates="minutes")

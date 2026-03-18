@@ -23,8 +23,8 @@ class PodTitleConfig(Base):
     __tablename__ = "pod_title_configs"
 
     id = Column(Integer, primary_key=True, index=True)
-    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), unique=True, nullable=False, index=True)
-    author_id = Column(Integer, ForeignKey("indie_authors.id"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), unique=True, nullable=False, index=True)
+    author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="CASCADE"), nullable=False, index=True)
     enabled = Column(Boolean, default=False, nullable=False)
     list_price_cents = Column(Integer, nullable=False)
     cost_price_cents = Column(Integer, nullable=True)
@@ -48,9 +48,9 @@ class PodOrder(Base):
     __tablename__ = "pod_orders"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), nullable=False, index=True)
-    pod_config_id = Column(Integer, ForeignKey("pod_title_configs.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
+    pod_config_id = Column(Integer, ForeignKey("pod_title_configs.id", ondelete="CASCADE"), nullable=False)
     status = Column(Enum(PodOrderStatus), default=PodOrderStatus.PENDING, nullable=False, index=True)
     list_price_cents = Column(Integer, nullable=False)
     print_cost_cents = Column(Integer, nullable=True)

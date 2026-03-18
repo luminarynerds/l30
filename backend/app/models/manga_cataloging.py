@@ -78,7 +78,7 @@ class MangaCatalogingTemplate(Base, TimestampMixin):
     auto_populate_series_info = Column(Boolean, default=True)
 
     # Timestamps, server_default=func.now())
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -92,9 +92,9 @@ class MangaVolumeRecord(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Links to catalog item and series
-    catalog_item_id = Column(Integer, ForeignKey("catalog_items.id"), nullable=False, index=True)
+    catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="CASCADE"), nullable=False, index=True)
     series_title = Column(String(500), nullable=False, index=True)
-    template_id = Column(Integer, ForeignKey("manga_cataloging_templates.id"), nullable=True)
+    template_id = Column(Integer, ForeignKey("manga_cataloging_templates.id", ondelete="SET NULL"), nullable=True)
 
     # Volume information
     volume_number = Column(Integer, nullable=False)  # e.g., 1, 2, 3... or 0 for omnibus
@@ -115,7 +115,7 @@ class MangaVolumeRecord(Base):
     is_color = Column(Boolean, nullable=True)
 
     # Relationship to previous volume for copy incrementing
-    previous_volume_id = Column(Integer, ForeignKey("manga_volume_records.id"), nullable=True)
+    previous_volume_id = Column(Integer, ForeignKey("manga_volume_records.id", ondelete="SET NULL"), nullable=True)
 
     # Timestamp tracking, server_default=func.now())
 
