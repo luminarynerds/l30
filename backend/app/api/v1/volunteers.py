@@ -359,6 +359,13 @@ async def set_availability(
     db: AsyncSession = Depends(get_db),
 ):
     """Set volunteer availability preferences."""
+    # Non-staff can only set their own availability
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        from ...models.volunteer import Volunteer
+        result = await db.execute(select(Volunteer).where(Volunteer.id == volunteer_id))
+        vol = result.scalar_one_or_none()
+        if not vol or vol.user_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
     try:
         preference = await AvailabilityService.set_availability(
             db=db,
@@ -592,6 +599,13 @@ async def add_volunteer_skill(
     db: AsyncSession = Depends(get_db),
 ):
     """Add skill to volunteer profile."""
+    # Non-staff can only update their own skills
+    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+        from ...models.volunteer import Volunteer
+        result = await db.execute(select(Volunteer).where(Volunteer.id == volunteer_id))
+        vol = result.scalar_one_or_none()
+        if not vol or vol.user_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
     try:
         skill = await SkillMatchingService.add_volunteer_skill(
             db=db,
