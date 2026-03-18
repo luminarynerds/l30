@@ -98,6 +98,8 @@ async def find_applicable_policy(
     checkout: Checkout,
     user: User,
     item: CatalogItem,
+    *,
+    cached_policies: list | None = None,
 ) -> Optional[FinePolicy]:
     """Find the best matching fine policy for a specific checkout.
 
@@ -112,16 +114,20 @@ async def find_applicable_policy(
         checkout: The checkout to find a policy for
         user: The user who checked out the item
         item: The item that was checked out
+        cached_policies: Pre-fetched policies to avoid repeated DB queries in batch loops
 
     Returns:
         The best matching FinePolicy, or None if no policies exist
     """
     item_type = item.item_type
 
-    # Get all applicable policies
-    stmt = select(FinePolicy).where(FinePolicy.is_active == True)
-    result = await db.execute(stmt)
-    all_policies = result.scalars().all()
+    # Use cached policies if provided (batch optimization), otherwise fetch from DB
+    if cached_policies is not None:
+        all_policies = cached_policies
+    else:
+        stmt = select(FinePolicy).where(FinePolicy.is_active == True)
+        result = await db.execute(stmt)
+        all_policies = result.scalars().all()
 
     if not all_policies:
         return None
