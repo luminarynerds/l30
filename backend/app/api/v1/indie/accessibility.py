@@ -119,7 +119,7 @@ async def override_accessibility_score(
     db: AsyncSession = Depends(get_db),
 ):
     """Staff override of accessibility score with notes."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
         raise HTTPException(status_code=403, detail=error_detail("ADMIN_REQUIRED"))
 
     result = await db.execute(select(IndieEbook).where(IndieEbook.id == ebook_id))
