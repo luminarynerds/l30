@@ -112,6 +112,7 @@ export default function Layout(): React.ReactElement {
           { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
           ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
           { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard, description: t('navigation.getALibraryCardDesc') },
+          { to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale, description: t('navigation.legalHelpDesc') || 'Free legal resources, forms, and aid connections' },
         ],
       },
     ],
@@ -453,6 +454,19 @@ export default function Layout(): React.ReactElement {
                               </span>
                               <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                             </Link>
+
+                            {user?.indie_author && (
+                              <Link
+                                to="/indie/dashboard"
+                                className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"
+                              >
+                                <span className="flex items-center gap-3">
+                                  <Feather aria-hidden="true" className="w-4 h-4" />
+                                  Author Dashboard
+                                </span>
+                                <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
+                              </Link>
+                            )}
 
                             {isStaffUser && (
                               <>

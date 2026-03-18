@@ -7,59 +7,66 @@ export interface Announcement {
   id: number
   title: string
   content: string
-  summary: string | null
-  category: 'general' | 'event' | 'closure' | 'program' | 'service' | 'emergency'
-  priority: 'low' | 'normal' | 'high' | 'urgent'
-  status: 'draft' | 'published' | 'archived'
-  published_at: string | null
-  expires_at: string | null
-  author_id: number
-  author_name?: string
-  pinned: boolean
+  priority: 'normal' | 'important' | 'urgent'
+  active: boolean
+  starts_at: string | null
+  ends_at: string | null
+  show_on_homepage: boolean
+  show_banner: boolean
+  dismissible: boolean
+  target_audience: string | null
   created_at: string
-  updated_at: string
+  created_by_name: string | null
 }
 
 export interface AnnouncementCreateData {
   title: string
   content: string
-  summary?: string
-  category?: string
-  priority?: string
-  expires_at?: string
-  pinned?: boolean
+  priority?: 'normal' | 'important' | 'urgent'
+  active?: boolean
+  starts_at?: string
+  ends_at?: string
+  show_on_homepage?: boolean
+  show_banner?: boolean
+  dismissible?: boolean
+  target_audience?: string
 }
 
 export interface AnnouncementUpdateData {
   title?: string
   content?: string
-  summary?: string
-  category?: string
-  priority?: string
-  expires_at?: string
-  pinned?: boolean
+  priority?: 'normal' | 'important' | 'urgent'
+  active?: boolean
+  starts_at?: string
+  ends_at?: string
+  show_on_homepage?: boolean
+  show_banner?: boolean
+  dismissible?: boolean
+  target_audience?: string
 }
 
 export interface AnnouncementStats {
-  total: number
-  published: number
-  draft: number
-  archived: number
-  by_category: Record<string, number>
+  total_announcements: number
+  active_now: number
+  scheduled_future: number
   by_priority: Record<string, number>
 }
 
 // Public API
 export async function getAnnouncements(params?: {
-  category?: string
-  status?: string
+  active_only?: boolean
+  priority?: string
+  target_audience?: string
+  homepage_only?: boolean
   page?: number
   per_page?: number
 }): Promise<{ items: Announcement[]; total: number; page: number }> {
   const token = getAccessToken()
   const query = buildQueryString({
-    category: params?.category,
-    status: params?.status,
+    active_only: params?.active_only,
+    priority: params?.priority,
+    target_audience: params?.target_audience,
+    homepage_only: params?.homepage_only,
     page: params?.page,
     page_size: params?.per_page,
   })
@@ -88,7 +95,7 @@ export async function getAnnouncement(id: number): Promise<Announcement> {
 export async function createAnnouncement(data: AnnouncementCreateData): Promise<Announcement> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Announcement>('/announcements', {
+    return await fetchApi<Announcement>('/admin/announcements', {
       method: 'POST',
       ...(token ? { token } : {}),
       body: data,
@@ -101,7 +108,7 @@ export async function createAnnouncement(data: AnnouncementCreateData): Promise<
 export async function updateAnnouncement(id: number, data: AnnouncementUpdateData): Promise<Announcement> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Announcement>(`/announcements/${id}`, {
+    return await fetchApi<Announcement>(`/admin/announcements/${id}`, {
       method: 'PUT',
       ...(token ? { token } : {}),
       body: data,
@@ -114,7 +121,7 @@ export async function updateAnnouncement(id: number, data: AnnouncementUpdateDat
 export async function deleteAnnouncement(id: number): Promise<void> {
   const token = getAccessToken()
   try {
-    await fetchApi<void>(`/announcements/${id}`, {
+    await fetchApi<void>(`/admin/announcements/${id}`, {
       method: 'DELETE',
       ...(token ? { token } : {}),
       skipJsonParse: true,
@@ -124,26 +131,12 @@ export async function deleteAnnouncement(id: number): Promise<void> {
   }
 }
 
-export async function publishAnnouncement(id: number): Promise<Announcement> {
+export async function toggleAnnouncement(id: number): Promise<Announcement> {
   const token = getAccessToken()
   try {
-    return await fetchApi<Announcement>(`/announcements/${id}`, {
+    return await fetchApi<Announcement>(`/admin/announcements/${id}/toggle`, {
       method: 'PATCH',
       ...(token ? { token } : {}),
-      body: { status: 'published' },
-    })
-  } catch (error: unknown) {
-    throw new Error(extractErrorMessage(error, 'Request failed'))
-  }
-}
-
-export async function archiveAnnouncement(id: number): Promise<Announcement> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<Announcement>(`/announcements/${id}`, {
-      method: 'PATCH',
-      ...(token ? { token } : {}),
-      body: { status: 'archived' },
     })
   } catch (error: unknown) {
     throw new Error(extractErrorMessage(error, 'Request failed'))
@@ -153,7 +146,7 @@ export async function archiveAnnouncement(id: number): Promise<Announcement> {
 export async function getAnnouncementStats(): Promise<AnnouncementStats> {
   const token = getAccessToken()
   try {
-    return await fetchApi<AnnouncementStats>('/announcements/admin/announcements/stats/summary', { ...(token ? { token } : {}) })
+    return await fetchApi<AnnouncementStats>('/admin/announcements/stats/summary', { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     throw new Error(extractErrorMessage(error, 'Request failed'))
   }

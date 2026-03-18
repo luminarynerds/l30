@@ -21,6 +21,7 @@ import {
   enrollInCertification,
   submitJob,
   uploadJobFile,
+  cancelJob,
 } from '@/api/makerspace-api'
 import type { Event } from '@/api/events-api'
 import { generateTimeSlotsFromHours, DEFAULT_TIME_SLOTS } from './constants'
@@ -153,7 +154,13 @@ export function useMakerspace() {
     }) => {
       if (!token) throw new Error('Please sign in to submit a job.')
       const job = await submitJob(token, { resource_id: resourceId, project_name: projectName, notes })
-      await uploadJobFile(token, job.id, file)
+      try {
+        await uploadJobFile(token, job.id, file)
+      } catch (uploadError) {
+        // Clean up the orphaned job record if file upload fails
+        try { await cancelJob(token, job.id, 'File upload failed') } catch { /* best effort */ }
+        throw uploadError
+      }
       return job
     },
     onSuccess: () => {

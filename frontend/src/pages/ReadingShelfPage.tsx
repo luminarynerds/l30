@@ -4,10 +4,14 @@ import { BookMarked, BookOpen, Clock, Pause, CheckCircle, XCircle, ChevronDown, 
 import { useAuth } from '@/contexts/AuthContext'
 import { useReadingStatus } from '@/hooks/useReadingStatus'
 import { setReadingStatus, removeReadingStatus, type ShelfStatus, type ReadingStatusRecord } from '@/api/domains/content/reading-status-api'
+import { placeHold } from '@/api/domains/circulation/circulation-api'
 import { useQueryClient } from '@tanstack/react-query'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { clsx } from '@/utils/helpers'
 import toast from 'react-hot-toast'
+import StatsBar from '@/components/shelf/StatsBar'
+import ExportButton from '@/components/shelf/ExportButton'
+import WantToReadActions from '@/components/shelf/WantToReadActions'
 
 const TABS: { key: ShelfStatus; label: string; icon: React.ElementType }[] = [
   { key: 'currently_reading', label: 'Currently Reading', icon: BookOpen },
@@ -115,6 +119,17 @@ export default function ReadingShelfPage() {
     })
   }
 
+  const handlePlaceHold = async (itemId: number) => {
+    if (!token) return
+    try {
+      await placeHold(token, itemId)
+      toast.success('Hold placed')
+      announceToScreenReader('Hold placed successfully')
+    } catch {
+      toast.error('Failed to place hold')
+    }
+  }
+
   if (!user) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
@@ -137,20 +152,7 @@ export default function ReadingShelfPage() {
       </div>
 
       {/* Stats bar */}
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-2xl shadow-sm border border-lsc-border/60 dark:border-earth-700/80 p-4 mb-6">
-        <div className="flex flex-wrap items-center gap-4 text-sm">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-lsc-orange dark:text-lsc-orange-light">
-            <CheckCircle className="w-4 h-4" aria-hidden="true" />
-            {stats?.finished_this_year ?? 0} finished this year
-          </span>
-          <span className="hidden sm:inline text-lsc-border dark:text-earth-600" aria-hidden="true">|</span>
-          {TABS.map(({ key, label }) => (
-            <span key={key} className="text-lsc-dark/70 dark:text-lsc-cream/80">
-              {label}: <span className="font-medium text-lsc-dark dark:text-lsc-cream">{tabCount(key)}</span>
-            </span>
-          ))}
-        </div>
-      </div>
+      <StatsBar stats={stats} />
 
       {/* Tab bar */}
       <div
@@ -252,6 +254,11 @@ export default function ReadingShelfPage() {
                         </p>
                       )}
 
+                      {/* Want to Read availability actions */}
+                      {currentShelf === 'want_to_read' && (
+                        <WantToReadActions item={item} onPlaceHold={handlePlaceHold} />
+                      )}
+
                       {/* Actions row */}
                       <div className="flex flex-wrap items-center gap-2 mt-2">
                         {/* Status dropdown */}
@@ -343,6 +350,8 @@ export default function ReadingShelfPage() {
           </ul>
         )}
       </div>
+
+      <ExportButton />
     </div>
   )
 }

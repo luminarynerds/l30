@@ -32,6 +32,11 @@ export interface OrganizationFeatures {
   free_ebooks_enabled: boolean;
   outreach_enabled: boolean;
   ama_enabled: boolean;
+  reading_shelf_enabled: boolean;
+  reading_goals_enabled: boolean;
+  reading_challenges_enabled: boolean;
+  shelf_recommendations_enabled: boolean;
+  shelf_data_export_enabled: boolean;
   enabled_focus_modes: string[];
   enabled_themes: string[];
   enabled_fonts: string[];
@@ -79,6 +84,11 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   free_ebooks_enabled: true,
   outreach_enabled: true,
   ama_enabled: false,
+  reading_shelf_enabled: true,
+  reading_goals_enabled: false,
+  reading_challenges_enabled: false,
+  shelf_recommendations_enabled: false,
+  shelf_data_export_enabled: true,
   enabled_focus_modes: [],
   enabled_themes: [],
   enabled_fonts: [],

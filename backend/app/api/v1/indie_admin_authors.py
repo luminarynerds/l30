@@ -38,7 +38,7 @@ class AuthorListItem(BaseModel):
     stripe_account_id: Optional[str] = None
     total_ebooks: int
     total_earnings: float
-    created_at: datetime
+    created_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -52,7 +52,7 @@ class AuthorListResponse(BaseModel):
 
 
 def _require_admin(user: User):
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
+    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
 
@@ -80,7 +80,7 @@ async def list_authors(
 
     total = (await db.execute(count_query)).scalar() or 0
     offset = (page - 1) * page_size
-    result = await db.execute(query.offset(offset).limit(page_size).order_by(IndieAuthor.created_at.desc()))
+    result = await db.execute(query.offset(offset).limit(page_size).order_by(IndieAuthor.id.desc()))
     authors = result.scalars().all()
 
     items = []
@@ -96,8 +96,8 @@ async def list_authors(
             verification_status=a.verification_status.value if hasattr(a.verification_status, 'value') else str(a.verification_status),
             stripe_account_id=a.stripe_account_id,
             total_ebooks=ebook_count,
-            total_earnings=float(bal.total_earned) if bal else 0.0,
-            created_at=a.created_at,
+            total_earnings=float(bal.available_balance + bal.paid_balance) if bal else 0.0,
+            created_at=a.agreement_accepted_at,
         ))
 
     return AuthorListResponse(authors=items, total=total, page=page, page_size=page_size)

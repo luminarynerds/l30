@@ -162,14 +162,6 @@ export default function IndieBookDetailPage(): React.ReactElement {
   }
 
   const handleCopyEmbed = () => {
-  // Set page title
-  useEffect(() => {
-    if (book) {
-      document.title = `${book.title} by ${book.author_pen_name} | Indie Books`
-    }
-    return () => { document.title = 'LSC Library' }
-  }, [book])
-
     if (!book) return
     const embedCode = `<iframe src="${window.location.origin}${getBookEmbedUrl(book.id)}" width="400" height="180" frameborder="0"></iframe>`
     navigator.clipboard.writeText(embedCode)

@@ -36,6 +36,7 @@ from ..models.acquisition import (
     PurchaseOrderItem,
     PurchaseOrderStatus,
 )
+from ..models.inventory import ProcessingStep
 from ..models.lifecycle import LifecycleEventType
 from ..models.user import User, UserRole
 from ..schemas.acquisition import (
@@ -875,6 +876,9 @@ class POFacadeService:
                         purchase_order_item_id=po_item.id,
                         replacement_cost=po_item.unit_price,
                     )
+
+                    # Enter processing queue at first step
+                    item_copy.processing_step = ProcessingStep.RECEIVED
 
                     # Lifecycle events via callback if provided
                     if create_lifecycle_event_callback:

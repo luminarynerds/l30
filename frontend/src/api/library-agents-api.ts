@@ -458,6 +458,104 @@ export async function getConversation(
   }
 }
 
+// ==================== Staff Reference Chat Types ====================
+
+export interface ChatSessionSummary {
+  session_id: string
+  agent_id: number
+  agent_name: string
+  patron_user_id: number | null
+  last_message: string
+  last_message_at: string
+  message_count: number
+  has_staff_reply: boolean
+}
+
+export interface SessionMessage {
+  id: number
+  user_message: string
+  agent_response: string
+  agent_name: string
+  detected_intent: string | null
+  created_at: string
+  is_staff_reply: boolean
+  staff_id: number | null
+}
+
+export interface SessionDetail {
+  session_id: string
+  agent_id: number
+  agent_name: string
+  messages: SessionMessage[]
+}
+
+export interface StaffReplyRequest {
+  message: string
+  question_type?: string
+  subject_area?: string
+  branch_location?: string
+}
+
+export interface StaffReplyResponse {
+  conversation_id: number
+  session_id: string
+  staff_message: string
+  reference_question_id: number
+  agent_name: string
+}
+
+// ==================== Staff Reference Chat Functions ====================
+
+export async function getChatSessions(
+  token: string,
+  options?: { limit?: number }
+): Promise<ChatSessionSummary[]> {
+  try {
+    const params = new URLSearchParams()
+    if (options?.limit) params.set('limit', String(options.limit))
+    const queryString = params.toString() ? `?${params.toString()}` : ''
+    return await fetchApi<ChatSessionSummary[]>(`/library-agents/chat-sessions${queryString}`, { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch chat sessions')
+    }
+    throw error
+  }
+}
+
+export async function getSessionMessages(
+  token: string,
+  sessionId: string
+): Promise<SessionDetail> {
+  try {
+    return await fetchApi<SessionDetail>(`/library-agents/chat-sessions/${encodeURIComponent(sessionId)}/messages`, { token })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to fetch session messages')
+    }
+    throw error
+  }
+}
+
+export async function staffReplyToSession(
+  token: string,
+  sessionId: string,
+  data: StaffReplyRequest
+): Promise<StaffReplyResponse> {
+  try {
+    return await fetchApi<StaffReplyResponse>(`/library-agents/chat-sessions/${encodeURIComponent(sessionId)}/staff-reply`, {
+      method: 'POST',
+      token,
+      body: data,
+    })
+  } catch (error: unknown) {
+    if (isApiError(error)) {
+      throw new Error(error.detail || 'Failed to send staff reply')
+    }
+    throw error
+  }
+}
+
 // ==================== Utility Constants ====================
 
 export const AGENT_DEPARTMENTS = [

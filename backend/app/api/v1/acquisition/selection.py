@@ -496,8 +496,8 @@ async def convert_to_purchase_order(
             db.add(po_item)
             total += sel_item.estimated_price or Decimal("0.00")
 
-            # Remove from selection list
-            await db.delete(sel_item)
+            # Mark as ordered instead of deleting
+            sel_item.status = "ordered"
 
         po.total_amount = total
         await db.commit()
@@ -521,3 +521,39 @@ async def convert_to_purchase_order(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to convert to purchase order"
         )
+
+
+@router.patch("/selection-list/{item_id}/approve")
+async def approve_selection_item(
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Approve a selection list item for ordering."""
+    await require_staff(current_user)
+
+    result = await db.execute(select(SelectionListItem).where(SelectionListItem.id == item_id))
+    item = result.scalars().first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Selection list item not found")
+    item.status = "approved"
+    await db.commit()
+    return {"id": item.id, "status": "approved"}
+
+
+@router.patch("/selection-list/{item_id}/reject")
+async def reject_selection_item(
+    item_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Reject a selection list item."""
+    await require_staff(current_user)
+
+    result = await db.execute(select(SelectionListItem).where(SelectionListItem.id == item_id))
+    item = result.scalars().first()
+    if not item:
+        raise HTTPException(status_code=404, detail="Selection list item not found")
+    item.status = "rejected"
+    await db.commit()
+    return {"id": item.id, "status": "rejected"}

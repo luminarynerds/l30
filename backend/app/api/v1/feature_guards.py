@@ -176,3 +176,21 @@ require_banned_books_tracking_enabled = _make_feature_guard(
 require_ama_enabled = _make_feature_guard(
     "ama_enabled", "Author AMA"
 )
+require_reading_shelf_enabled = _make_feature_guard(
+    "reading_shelf_enabled", "Reading shelf"
+)
+require_reading_goals_enabled = _make_feature_guard(
+    "reading_goals_enabled", "Reading goals"
+)
+require_reading_challenges_enabled = _make_feature_guard(
+    "reading_challenges_enabled", "Reading challenges"
+)
+require_shelf_recommendations_enabled = _make_feature_guard(
+    "shelf_recommendations_enabled", "Shelf recommendations"
+)
+require_shelf_data_export_enabled = _make_feature_guard(
+    "shelf_data_export_enabled", "Shelf data export"
+)
+require_processing_queue_enabled = _make_feature_guard(
+    "processing_queue_enabled", "Processing queue"
+)

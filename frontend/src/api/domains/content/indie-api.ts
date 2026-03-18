@@ -4,6 +4,7 @@
  */
 
 import { fetchApi, isApiError } from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 import { getAccessToken } from '../../../utils/tokenStore'
 
 // ==================== Types ====================
@@ -468,7 +469,7 @@ export async function uploadEbookFile(ebookId: number, file: File): Promise<File
   formData.append('file', file)
 
   const token = getAccessToken()
-  const res = await fetch(`/indie/ebooks/mine/${ebookId}/upload`, {
+  const res = await fetch(`${API_BASE}/indie/ebooks/mine/${ebookId}/upload`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: formData,
@@ -815,12 +816,12 @@ export async function updateEbookMARCData(ebookId: number, data: {
 }
 
 export function getExportMARCUrl(ebookId: number, format: 'marc21' | 'marcxml' | 'dublin_core' = 'marc21'): string {
-  return `/api/v1/indie/staff/ebooks/${ebookId}/marc/export?format=${format}`
+  return `${API_BASE}/indie/staff/ebooks/${ebookId}/marc/export?format=${format}`
 }
 
 export async function exportBatchMARC(ebookIds: number[], format: 'marc21' | 'marcxml' | 'dublin_core' = 'marc21'): Promise<Blob> {
   const token = getAccessToken()
-  const res = await fetch('/api/v1/indie/staff/marc/export-batch', {
+  const res = await fetch(`${API_BASE}/indie/staff/marc/export-batch`, {
     method: 'POST',
     headers: token ? {
       'Content-Type': 'application/json',
@@ -1930,7 +1931,7 @@ export async function submitApplication(data: {
   form.append('agreement_accepted', String(data.agreement_accepted))
   form.append('manuscript', data.manuscript)
 
-  const res = await fetch('/api/v1/indie/application/submit', {
+  const res = await fetch(`${API_BASE}/indie/application/submit`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
     body: form,
@@ -1943,7 +1944,7 @@ export async function submitApplication(data: {
 }
 
 export async function getMyApplicationStatus(): Promise<AuthorApplication> {
-  return fetchApi('/api/v1/indie/application/my-status', {
+  return fetchApi('/indie/application/my-status', {
     headers: { Authorization: `Bearer ${getAccessToken()}` },
   })
 }
@@ -1959,7 +1960,7 @@ export async function resubmitApplication(data: {
   if (data.manuscript_title) form.append('manuscript_title', data.manuscript_title)
   if (data.manuscript) form.append('manuscript', data.manuscript)
 
-  const res = await fetch('/api/v1/indie/application/resubmit', {
+  const res = await fetch(`${API_BASE}/indie/application/resubmit`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
     body: form,
@@ -1998,7 +1999,7 @@ export async function getApplicationQueue(page = 1, perPage = 20): Promise<{
   page: number
   per_page: number
 }> {
-  return fetchApi(`/api/v1/indie/application/queue?page=${page}&per_page=${perPage}`, {
+  return fetchApi(`/indie/application/queue?page=${page}&per_page=${perPage}`, {
     headers: { Authorization: `Bearer ${getAccessToken()}` },
   })
 }
@@ -2007,7 +2008,7 @@ export async function scheduleReviewCall(authorId: number, data: {
   scheduled_at: string
   meeting_url: string
 }): Promise<void> {
-  return fetchApi(`/api/v1/indie/application/${authorId}/schedule-call`, {
+  return fetchApi(`/indie/application/${authorId}/schedule-call`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${getAccessToken()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -2015,7 +2016,7 @@ export async function scheduleReviewCall(authorId: number, data: {
 }
 
 export async function recordCallNotes(authorId: number, notes: string): Promise<void> {
-  return fetchApi(`/api/v1/indie/application/${authorId}/call-notes`, {
+  return fetchApi(`/indie/application/${authorId}/call-notes`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${getAccessToken()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ notes }),
@@ -2023,7 +2024,7 @@ export async function recordCallNotes(authorId: number, notes: string): Promise<
 }
 
 export async function markNoShow(authorId: number): Promise<void> {
-  return fetchApi(`/api/v1/indie/application/${authorId}/no-show`, {
+  return fetchApi(`/indie/application/${authorId}/no-show`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${getAccessToken()}` },
   })
@@ -2035,7 +2036,7 @@ export async function decideApplication(authorId: number, data: {
   notes?: string
   rejection_type?: 'content_violation' | 'suspected_fraud'
 }): Promise<void> {
-  return fetchApi(`/api/v1/indie/application/${authorId}/decide`, {
+  return fetchApi(`/indie/application/${authorId}/decide`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${getAccessToken()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
@@ -2043,7 +2044,44 @@ export async function decideApplication(authorId: number, data: {
 }
 
 export function getManuscriptDownloadUrl(authorId: number): string {
-  return `/api/v1/indie/application/${authorId}/manuscript`
+  return `${API_BASE}/indie/application/${authorId}/manuscript`
+}
+
+// ==================== Staff Author Lists ====================
+
+export interface AuthorBriefResponse {
+  id: number
+  pen_name: string
+  bio?: string
+  profile_image_url?: string
+  approved_books: number
+  total_borrows: number
+  trust_level: number
+}
+
+export interface StaffAuthorListItemResponse {
+  id: number
+  author_id: number
+  author: AuthorBriefResponse
+  staff_note?: string
+  display_order: number
+  added_at: string
+}
+
+export interface StaffAuthorListDetailResponse {
+  id: number
+  title: string
+  description?: string
+  slug: string
+  is_active: boolean
+  display_order: number
+  items_count: number
+  items: StaffAuthorListItemResponse[]
+  created_at?: string
+}
+
+export async function getPublicAuthorLists(): Promise<StaffAuthorListDetailResponse[]> {
+  return fetchApi('/indie/author-lists')
 }
 
 // ==================== Preorder API ====================

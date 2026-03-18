@@ -15,6 +15,9 @@ from .api.v1.feature_guards import (
     require_acquisition_enabled, require_ai_tools_enabled,
     require_ama_enabled,
     require_banned_books_tracking_enabled, require_beta_features_enabled,
+    require_reading_shelf_enabled,
+    require_reading_goals_enabled,
+    require_shelf_data_export_enabled,
     require_board_features_enabled, require_book_clubs_enabled,
     require_cannabis_info_enabled, require_collection_management_enabled,
     require_community_features_enabled, require_compliance_enabled,
@@ -29,7 +32,7 @@ from .api.v1.feature_guards import (
     require_meeting_rooms_enabled, require_notifications_enabled,
     require_outreach_enabled, require_overdrive_enabled,
     require_patron_engagement_enabled, require_patron_portal_enabled,
-    require_printing_enabled, require_reading_programs_enabled,
+    require_printing_enabled, require_processing_queue_enabled, require_reading_programs_enabled,
     require_self_checkout_enabled, require_signage_enabled,
     require_sip2_rfid_enabled, require_staff_scheduling_enabled,
     require_staff_wellness_enabled, require_storytime_enabled,
@@ -38,13 +41,17 @@ from .api.v1.feature_guards import (
     require_volunteers_enabled,
 )
 from .api.v1 import auth, catalog, releases, events, circulation, staff, cohorts, board, acquisition, inventory, reports, ai_settings
+from .api.v1 import processing as processing_router
 from .api.v1 import reading, reading_programs
 from .api.v1 import ai_tools, announcements, community, organization_features
 from .api.v1 import library_agents
 from .api.v1 import reading_status
+from .api.v1 import reading_goals
+from .api.v1 import shelf_export
 from .api.v1 import reviews as reviews_router
 from .api.v1 import amas as amas_router
 from .api.v1 import metislib_ebooks, patron_requests, site_search
+from .api.v1 import donations as donations_router
 from .api.v1 import rooms, system_status, panic_alert
 from .api.v1 import account_security
 # Batch 5: Previously disabled modules (all import clean, all DB tables exist)
@@ -66,7 +73,7 @@ from .api.v1.indie import catalog as indie_catalog, lending as indie_lending, au
 from .api.v1.indie import (
     watermark as indie_watermark, pod as indie_pod, dmca as indie_dmca,
     verification as indie_verification, downloads as indie_downloads,
-    accessibility as indie_accessibility,
+    accessibility as indie_accessibility, staff_author_lists as indie_staff_author_lists,
 )
 from .api.v1 import (
     acquisition_external, acquisition_po, acquisition_selection, acquisition_vendors, admin, admin_analytics,
@@ -86,7 +93,7 @@ from .api.v1 import (
     staff_fines, staff_command_search, patron_segmentation, staff_makerspace, staff_patron_profile_edit,
     staff_positivity, staff_tech_booking, storytime,
     tech_booking, tech_support, unified_search, semantic_search,
-    users, volunteers, walk_in_rooms, z3950_cataloging,
+    users, volunteers, walk_in_rooms, z3950_cataloging, federated_search,
     indie_admin_analytics, indie_admin_audit, indie_admin_authors, indie_admin_content,
     indie_admin_financials, indie_admin_settings, indie_procurement, interlibrary_loan, staff_message_board, stats,
     attendance, audit, ban_tracker, beta_invites, book_drop,
@@ -257,6 +264,11 @@ app.include_router(acquisition.po.router, prefix="/api/v1", dependencies=[Depend
 app.include_router(acquisition.selection.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
 app.include_router(acquisition.external.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
 app.include_router(acquisition.vendors.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+app.include_router(acquisition.templates.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+app.include_router(donations_router.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+
+# --- Processing queue ---
+app.include_router(processing_router.router, prefix="/api/v1", dependencies=[Depends(require_processing_queue_enabled)])
 
 # --- AI ---
 app.include_router(ai_settings.router, prefix="/api/v1", dependencies=[Depends(require_ai_tools_enabled)])
@@ -266,7 +278,9 @@ app.include_router(library_agents.router, prefix="/api/v1", dependencies=[Depend
 # --- Reading programs ---
 app.include_router(reading.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
 app.include_router(reading_programs.router, prefix="/api/v1", dependencies=[Depends(require_reading_programs_enabled)])
-app.include_router(reading_status.router, prefix="/api/v1")
+app.include_router(reading_status.router, prefix="/api/v1", dependencies=[Depends(require_reading_shelf_enabled)])
+app.include_router(reading_goals.router, prefix="/api/v1", dependencies=[Depends(require_reading_goals_enabled)])
+app.include_router(shelf_export.router, prefix="/api/v1", dependencies=[Depends(require_shelf_data_export_enabled)])
 app.include_router(reviews_router.router, prefix="/api/v1")
 
 # --- Author AMAs ---
@@ -288,6 +302,7 @@ app.include_router(indie_dmca.router, prefix="/api/v1", dependencies=[Depends(re
 app.include_router(indie_verification.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
 app.include_router(indie_downloads.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
 app.include_router(indie_accessibility.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
+app.include_router(indie_staff_author_lists.router, prefix="/api/v1", dependencies=[Depends(require_indie_platform_enabled)])
 
 # --- Emergency services ---
 app.include_router(panic_alert.router, prefix="/api/v1", dependencies=[Depends(require_emergency_services_enabled)])
@@ -312,6 +327,7 @@ app.include_router(semantic_search.router, prefix="/api/v1")
 app.include_router(users.router, prefix="/api/v1")
 app.include_router(bibframe_catalog.router, prefix="/api/v1")
 app.include_router(z3950_cataloging.router, prefix="/api/v1")
+## federated_search router registered via registry.py
 
 # --- Financial reports ---
 app.include_router(annual_reports.router, prefix="/api/v1", dependencies=[Depends(require_financial_reports_enabled)])
