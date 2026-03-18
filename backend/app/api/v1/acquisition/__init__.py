@@ -1,5 +1,5 @@
 # Acquisition API sub-routers
-from . import external, main, po, selection, vendors
+from . import external, main, po, selection, templates, vendors
 
 # Expose main router for backward compatibility
 # Usage: acquisition.router (as before) OR acquisition.main.router (new structure)
@@ -11,5 +11,6 @@ __all__ = [
     "main",
     "po",
     "selection",
+    "templates",
     "vendors",
 ]

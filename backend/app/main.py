@@ -32,7 +32,7 @@ from .api.v1.feature_guards import (
     require_meeting_rooms_enabled, require_notifications_enabled,
     require_outreach_enabled, require_overdrive_enabled,
     require_patron_engagement_enabled, require_patron_portal_enabled,
-    require_printing_enabled, require_reading_programs_enabled,
+    require_printing_enabled, require_processing_queue_enabled, require_reading_programs_enabled,
     require_self_checkout_enabled, require_signage_enabled,
     require_sip2_rfid_enabled, require_staff_scheduling_enabled,
     require_staff_wellness_enabled, require_storytime_enabled,
@@ -41,6 +41,7 @@ from .api.v1.feature_guards import (
     require_volunteers_enabled,
 )
 from .api.v1 import auth, catalog, releases, events, circulation, staff, cohorts, board, acquisition, inventory, reports, ai_settings
+from .api.v1 import processing as processing_router
 from .api.v1 import reading, reading_programs
 from .api.v1 import ai_tools, announcements, community, organization_features
 from .api.v1 import library_agents
@@ -50,6 +51,7 @@ from .api.v1 import shelf_export
 from .api.v1 import reviews as reviews_router
 from .api.v1 import amas as amas_router
 from .api.v1 import metislib_ebooks, patron_requests, site_search
+from .api.v1 import donations as donations_router
 from .api.v1 import rooms, system_status, panic_alert
 from .api.v1 import account_security
 # Batch 5: Previously disabled modules (all import clean, all DB tables exist)
@@ -262,6 +264,11 @@ app.include_router(acquisition.po.router, prefix="/api/v1", dependencies=[Depend
 app.include_router(acquisition.selection.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
 app.include_router(acquisition.external.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
 app.include_router(acquisition.vendors.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+app.include_router(acquisition.templates.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+app.include_router(donations_router.router, prefix="/api/v1", dependencies=[Depends(require_acquisition_enabled)])
+
+# --- Processing queue ---
+app.include_router(processing_router.router, prefix="/api/v1", dependencies=[Depends(require_processing_queue_enabled)])
 
 # --- AI ---
 app.include_router(ai_settings.router, prefix="/api/v1", dependencies=[Depends(require_ai_tools_enabled)])

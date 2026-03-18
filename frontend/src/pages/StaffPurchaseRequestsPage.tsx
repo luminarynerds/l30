@@ -2,13 +2,13 @@ import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../contexts/AuthContext'
 import {
   BookOpen, Check, X, Loader2, BarChart3,
-  Package, AlertTriangle, Star, Filter, CheckSquare, Square, FileText
+  Package, AlertTriangle, Star, Filter, CheckSquare, Square, FileText, List
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
   getReviewQueue, approveRequest, declineRequest, bulkApprove, bulkDecline,
   linkToOrder, markReceived, getFulfillmentStats, getDeclineTemplates,
-  createDeclineTemplate, deleteDeclineTemplate,
+  createDeclineTemplate, deleteDeclineTemplate, addPurchaseRequestToSelection,
   PurchaseRequestStaff, PurchaseRequestStatus, FulfillmentStats, DeclineReasonTemplate
 } from '@/api/purchase-requests-api'
 import { useTranslation } from '@/i18n'
@@ -205,6 +205,17 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
       loadQueue()
     } catch {
       toast.error(t('staffPurchaseRequests.failedToMarkReceived'))
+    }
+  }
+
+  const handleAddToSelection = async (requestId: number) => {
+    if (!token) return
+    try {
+      await addPurchaseRequestToSelection(requestId, token)
+      toast.success('Added to selection list')
+      loadQueue()
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to add to selection list')
     }
   }
 
@@ -422,6 +433,12 @@ export default function StaffPurchaseRequestsPage(): React.ReactElement {
                       )}
                       {req.status === 'approved' && (
                         <>
+                          <button
+                            onClick={() => handleAddToSelection(req.id)}
+                            className="inline-flex items-center px-3 py-1.5 text-xs bg-brand-600 text-white rounded-lg hover:bg-brand-700"
+                          >
+                            <List className="w-3.5 h-3.5 mr-1" /> Add to Selection
+                          </button>
                           <button
                             onClick={() => { setOrderLinkModal({ id: req.id, title: req.title }); setOrderLinkId('') }}
                             className="inline-flex items-center px-3 py-1.5 text-xs bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
