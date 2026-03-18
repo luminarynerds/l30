@@ -455,6 +455,38 @@ export default function IndieCatalogPage(): React.ReactElement {
         </div>
       )}
 
+      {/* Collector Series Promo */}
+      <div className="bg-gradient-to-br from-earth-900 to-earth-800 rounded-xl overflow-hidden shadow-lg">
+        <div className="flex flex-col md:flex-row items-center gap-6 p-6 md:p-8">
+          <div className="flex-shrink-0 w-full md:w-auto flex justify-center">
+            <img
+              src="/images/indie/collector-card-sample.jpg"
+              alt="L30 Collector Series - Sample trading card featuring indie author Margaux Vane"
+              className="rounded-lg shadow-xl max-h-72 object-contain"
+            />
+          </div>
+          <div className="text-center md:text-left">
+            <p className="text-lsc-orange text-sm font-semibold uppercase tracking-wider mb-1">
+              L30 Collector Series
+            </p>
+            <h2 className="text-2xl font-serif font-bold text-lsc-cream mb-3">
+              Your Story Deserves a Card
+            </h2>
+            <p className="text-lsc-cream/80 mb-4 max-w-md">
+              Publish with us and get your very own collectible trading card.
+              Limited edition, serialized, and yes — they look this good.
+            </p>
+            <Link
+              to="/indie/author/register"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 font-medium"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              Become an Indie Author
+            </Link>
+          </div>
+        </div>
+      </div>
+
       {/* Become an Author CTA */}
       <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-cream dark:from-lsc-orange/20 dark:to-earth-800 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">
