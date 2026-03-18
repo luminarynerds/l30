@@ -21,8 +21,7 @@ from ...models.catalog import CatalogItem
 from ...models.circulation import Checkout, CheckoutStatus, Hold, HoldStatus
 from ...models.fine import Fine, FinePaymentHistory, FineStatus, PaymentMethod
 from ...models.user import PatronStatus, User, UserRole
-from .auth import get_current_user
-from .dependencies import check_staff_access
+from .dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -56,10 +55,10 @@ async def get_circulation_trends(
     start_date: str = Query(..., description="Start date (YYYY-MM-DD)"),
     end_date: str = Query(..., description="End date (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get circulation trend data for the staff analytics dashboard."""
-    check_staff_access(current_user)
+
 
     start = _parse_date(start_date)
     end = _parse_date(end_date)
@@ -219,10 +218,10 @@ async def get_popular_items(
     start_date: str = Query(..., description="Start date (YYYY-MM-DD)"),
     end_date: str = Query(..., description="End date (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get popular items data for the staff analytics dashboard."""
-    check_staff_access(current_user)
+
 
     start_dt = _to_datetime(_parse_date(start_date))
     end_dt = _to_datetime(_parse_date(end_date) + timedelta(days=1))
@@ -373,10 +372,10 @@ async def get_fines_summary(
     start_date: str = Query(..., description="Start date (YYYY-MM-DD)"),
     end_date: str = Query(..., description="End date (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get fines summary for the staff analytics dashboard."""
-    check_staff_access(current_user)
+
 
     start = _parse_date(start_date)
     end = _parse_date(end_date)
@@ -508,10 +507,10 @@ async def get_fines_summary(
 @router.get("/fines/aging")
 async def get_fine_aging(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get outstanding fines grouped by age bracket."""
-    check_staff_access(current_user)
+
 
     now = datetime.now(timezone.utc)
 
@@ -595,10 +594,10 @@ async def get_payment_methods(
     start_date: str = Query(..., description="Start date (YYYY-MM-DD)"),
     end_date: str = Query(..., description="End date (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get payment method breakdown for the staff analytics dashboard."""
-    check_staff_access(current_user)
+
 
     start_dt = _to_datetime(_parse_date(start_date))
     end_dt = _to_datetime(_parse_date(end_date) + timedelta(days=1))
@@ -647,10 +646,10 @@ async def get_waived_fines(
     start_date: str = Query(..., description="Start date (YYYY-MM-DD)"),
     end_date: str = Query(..., description="End date (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get waived fines summary for the staff analytics dashboard."""
-    check_staff_access(current_user)
+
 
     start_dt = _to_datetime(_parse_date(start_date))
     end_dt = _to_datetime(_parse_date(end_date) + timedelta(days=1))
@@ -721,10 +720,10 @@ async def get_patron_stats(
     start_date: str = Query(..., description="Start date (YYYY-MM-DD)"),
     end_date: str = Query(..., description="End date (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get patron statistics for the staff analytics dashboard."""
-    check_staff_access(current_user)
+
 
     start = _parse_date(start_date)
     end = _parse_date(end_date)
@@ -903,10 +902,10 @@ async def get_collection_usage(
     start_date: str = Query(..., description="Start date (YYYY-MM-DD)"),
     end_date: str = Query(..., description="End date (YYYY-MM-DD)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_staff),
 ):
     """Get collection usage data for the staff analytics dashboard."""
-    check_staff_access(current_user)
+
 
     start_dt = _to_datetime(_parse_date(start_date))
     end_dt = _to_datetime(_parse_date(end_date) + timedelta(days=1))
