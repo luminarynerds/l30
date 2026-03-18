@@ -25,7 +25,7 @@ class MeetingAttendance(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     meeting_id = Column(Integer, ForeignKey("board_meetings.id", ondelete="CASCADE"), nullable=False, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # RSVP
     rsvp_status = Column(String(30), nullable=False, default="no_response")
@@ -46,11 +46,11 @@ class MeetingAttendance(Base):
     remote_connection_method = Column(String(100))
 
     absence_reason = Column(Text)
-    excused_by_id = Column(Integer, ForeignKey("users.id"))
+    excused_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     meeting = relationship("BoardMeeting", back_populates="attendance_records")

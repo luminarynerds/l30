@@ -56,7 +56,7 @@ class ShelfReadingSession(Base):
     description = Column(Text, nullable=True)
 
     # Scope - which shelf/range is being read
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=False, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, index=True)
     location = Column(String(100), nullable=False)  # e.g., "Adult Fiction A-3"
     call_number_start = Column(String(100), nullable=True)  # Start of range
     call_number_end = Column(String(100), nullable=True)  # End of range
@@ -81,7 +81,7 @@ class ShelfReadingSession(Base):
     accuracy_percentage = Column(Float, default=0.0, nullable=False)
 
     # Who
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Gamification
     points_earned = Column(Integer, default=0, nullable=False)
@@ -114,7 +114,7 @@ class ShelfReadingScan(Base):
         nullable=False,
         index=True,
     )
-    item_copy_id = Column(Integer, ForeignKey("item_copies.id"), nullable=False)
+    item_copy_id = Column(Integer, ForeignKey("item_copies.id", ondelete="CASCADE"), nullable=False)
 
     # Scan data
     scan_order = Column(Integer, nullable=False)  # Order in which item was scanned
@@ -131,7 +131,7 @@ class ShelfReadingScan(Base):
 
     # Metadata
     scanned_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    scanned_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    scanned_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Relationships
     session = relationship("ShelfReadingSession", back_populates="scans")
@@ -149,7 +149,7 @@ class ShelfReadingSchedule(Base):
     description = Column(Text, nullable=True)
 
     # Scope
-    branch_id = Column(Integer, ForeignKey("branches.id"), nullable=False, index=True)
+    branch_id = Column(Integer, ForeignKey("branches.id", ondelete="CASCADE"), nullable=False, index=True)
     location = Column(String(100), nullable=False)
     call_number_start = Column(String(100), nullable=True)
     call_number_end = Column(String(100), nullable=True)
@@ -164,10 +164,10 @@ class ShelfReadingSchedule(Base):
     next_due_at = Column(DateTime(timezone=True), nullable=True)
 
     # Assigned staff
-    assigned_to_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    assigned_to_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 

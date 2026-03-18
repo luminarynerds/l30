@@ -11,9 +11,9 @@ class WatermarkRecord(Base):
     __tablename__ = "watermark_records"
 
     id = Column(Integer, primary_key=True, index=True)
-    borrow_id = Column(Integer, ForeignKey("indie_ebook_borrows.id"), nullable=False, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id"), nullable=False, index=True)
+    borrow_id = Column(Integer, ForeignKey("indie_ebook_borrows.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="CASCADE"), nullable=False, index=True)
     watermark_id = Column(String(64), unique=True, nullable=False, index=True)
     patron_hash = Column(String(64), nullable=False)
     library_id = Column(String(64), nullable=True)

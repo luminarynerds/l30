@@ -62,10 +62,10 @@ class CashDrawerSession(Base, TimestampMixin):
     __tablename__ = "cash_drawer_sessions"
 
     id = Column(Integer, primary_key=True, index=True)
-    drawer_id = Column(Integer, ForeignKey("cash_drawers.id"), nullable=False, index=True)
-    opened_by = Column(Integer, ForeignKey("users.id"), nullable=False)
-    closed_by = Column(Integer, ForeignKey("users.id"), nullable=True)
-    approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    drawer_id = Column(Integer, ForeignKey("cash_drawers.id", ondelete="CASCADE"), nullable=False, index=True)
+    opened_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
+    closed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    approved_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     status = Column(
         SQLEnum(SessionStatus, name="cash_session_status", create_type=False),
         nullable=False,
@@ -91,8 +91,8 @@ class CashTransaction(Base):
     __tablename__ = "cash_transactions"
 
     id = Column(Integer, primary_key=True, index=True)
-    session_id = Column(Integer, ForeignKey("cash_drawer_sessions.id"), nullable=False, index=True)
-    staff_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    session_id = Column(Integer, ForeignKey("cash_drawer_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
     direction = Column(
         SQLEnum(TransactionDirection, name="cash_transaction_direction", create_type=False),
         nullable=False,

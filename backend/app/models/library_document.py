@@ -69,7 +69,7 @@ class LibraryDocument(Base):
     chunk_count = Column(Integer, nullable=False, default=0)
 
     # Ownership
-    uploaded_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    uploaded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

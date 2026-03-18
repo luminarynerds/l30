@@ -137,7 +137,7 @@ class RFIDTag(Base):
     # Link to library item
     item_barcode = Column(
         String(50),
-        ForeignKey("item_copies.barcode"),
+        ForeignKey("item_copies.barcode", ondelete="SET NULL"),
     )
 
     # Security
@@ -152,8 +152,8 @@ class RFIDTag(Base):
 
     # Programming info
     programmed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    programmed_by_id = Column(Integer, ForeignKey("users.id"))
-    programmed_by_reader_id = Column(Integer, ForeignKey("rfid_readers.id"))
+    programmed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    programmed_by_reader_id = Column(Integer, ForeignKey("rfid_readers.id", ondelete="SET NULL"))
     last_read_at = Column(DateTime(timezone=True))
     read_count = Column(Integer, default=0)
 
@@ -191,14 +191,14 @@ class RFIDSession(Base):
     )
 
     # Reader and operator
-    reader_id = Column(Integer, ForeignKey("rfid_readers.id"), nullable=False)
-    operator_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    reader_id = Column(Integer, ForeignKey("rfid_readers.id", ondelete="CASCADE"), nullable=False)
+    operator_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
 
     # For batch checkout/checkin
-    patron_id = Column(Integer, ForeignKey("users.id"))
+    patron_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # For inventory/shelf reading
-    inventory_audit_id = Column(Integer, ForeignKey("inventory_audits.id"))
+    inventory_audit_id = Column(Integer, ForeignKey("inventory_audits.id", ondelete="SET NULL"))
     target_location = Column(String(100))  # Location being scanned
 
     # Session timing
@@ -243,7 +243,7 @@ class RFIDScan(Base):
 
     # Tag identification
     tag_id = Column(String(64), nullable=False)  # The scanned tag ID
-    rfid_tag_id = Column(Integer, ForeignKey("rfid_tags.id"))  # Link to registered tag
+    rfid_tag_id = Column(Integer, ForeignKey("rfid_tags.id", ondelete="SET NULL"))  # Link to registered tag
 
     # Scan result
     item_barcode = Column(String(50))  # Resolved barcode
@@ -286,7 +286,7 @@ class SecurityAlert(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Alert source
-    reader_id = Column(Integer, ForeignKey("rfid_readers.id"), nullable=False)
+    reader_id = Column(Integer, ForeignKey("rfid_readers.id", ondelete="CASCADE"), nullable=False)
 
     # Alert type
     alert_type = Column(
@@ -308,7 +308,7 @@ class SecurityAlert(Base):
     # Resolution
     is_resolved = Column(Boolean, default=False, nullable=False)
     resolved_at = Column(DateTime(timezone=True))
-    resolved_by_id = Column(Integer, ForeignKey("users.id"))
+    resolved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     resolution_notes = Column(Text)
 
     # Timing

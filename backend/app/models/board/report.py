@@ -44,7 +44,7 @@ class BoardReport(Base):
     comparison_period_end = Column(DateTime(timezone=True))
 
     # Configuration
-    template_id = Column(Integer, ForeignKey("board_report_templates.id"), nullable=True)
+    template_id = Column(Integer, ForeignKey("board_report_templates.id", ondelete="SET NULL"), nullable=True)
     status = Column(String(20), nullable=False, default="draft", index=True)
     frequency = Column(String(20), nullable=False, default="monthly")
 
@@ -77,8 +77,8 @@ class BoardReport(Base):
     template = relationship("BoardReportTemplate", back_populates="reports")
 
     # Audit
-    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
-    last_updated_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    last_updated_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
 
 class BoardReportTemplate(Base):
@@ -108,7 +108,7 @@ class BoardReportTemplate(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by = Column(Integer, ForeignKey("users.id"))
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     reports = relationship("BoardReport", back_populates="template")
@@ -130,7 +130,7 @@ class BoardReportSchedule(Base):
     time_of_day = Column(String(5))  # "HH:MM" format, e.g., "09:00"
 
     # Template to use
-    template_id = Column(Integer, ForeignKey("board_report_templates.id"), nullable=True)
+    template_id = Column(Integer, ForeignKey("board_report_templates.id", ondelete="SET NULL"), nullable=True)
 
     # Recipients
     recipient_user_ids = Column(JSONB)  # List of user IDs to receive report
@@ -148,4 +148,4 @@ class BoardReportSchedule(Base):
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), index=True)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    created_by = Column(Integer, ForeignKey("users.id"))
+    created_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))

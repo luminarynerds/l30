@@ -161,7 +161,7 @@ class SelectionListItem(Base, TimestampMixin):
         SQLEnum(SelectionPriority, name="selection_priority_enum", native_enum=False),
         default=SelectionPriority.MEDIUM,
     )
-    requested_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    requested_by_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     notes = Column(Text)
 
     # Relationships
@@ -177,8 +177,8 @@ class PurchaseOrder(Base, TimestampMixin):
     po_number = Column(String(50), unique=True, nullable=False, index=True)
 
     # References
-    vendor_id = Column(Integer, ForeignKey("vendors.id"), nullable=True, index=True)
-    fund_id = Column(Integer, ForeignKey("funds.id"), nullable=True, index=True)
+    vendor_id = Column(Integer, ForeignKey("vendors.id", ondelete="SET NULL"), nullable=True, index=True)
+    fund_id = Column(Integer, ForeignKey("funds.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Order Details
     order_date = Column(Date, nullable=False, default=date.today)
@@ -206,7 +206,7 @@ class PurchaseOrder(Base, TimestampMixin):
     rejection_notes = Column(Text)
 
     # Metadata
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
 
     # Relationships
     vendor = relationship("Vendor", back_populates="purchase_orders")
@@ -292,7 +292,7 @@ class OrderTemplate(Base, TimestampMixin):
     fund_id = Column(Integer, ForeignKey("funds.id", ondelete="SET NULL"), nullable=True, index=True)
 
     # Creator and sharing
-    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=False, index=True)
     is_shared = Column(Boolean, default=False, nullable=False)
 
     # Template items stored as JSON array

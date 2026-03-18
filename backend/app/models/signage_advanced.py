@@ -66,7 +66,7 @@ class SignageWeatherTrigger(Base):
     __tablename__ = "signage_weather_trigger"
 
     id = Column(Integer, primary_key=True, index=True)
-    content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=False)
+    content_id = Column(Integer, ForeignKey("signage_content.id", ondelete="CASCADE"), nullable=False)
 
     # Weather conditions that trigger this content
     trigger_conditions = Column(String(500), nullable=False)  # Comma-separated conditions
@@ -83,7 +83,7 @@ class SignageWeatherTrigger(Base):
 
     # Control flags
     is_enabled = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
 
 class SignageWeatherData(Base):
@@ -155,7 +155,7 @@ class SignageOccupancySensor(Base):
 
     # Control flags
     is_active = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
 
 class SignageOccupancyTrigger(Base):
@@ -171,9 +171,9 @@ class SignageOccupancyTrigger(Base):
     __tablename__ = "signage_occupancy_trigger"
 
     id = Column(Integer, primary_key=True, index=True)
-    content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=False)
+    content_id = Column(Integer, ForeignKey("signage_content.id", ondelete="CASCADE"), nullable=False)
     occupancy_sensor_id = Column(
-        Integer, ForeignKey("signage_occupancy_sensor.id"), nullable=False
+        Integer, ForeignKey("signage_occupancy_sensor.id", ondelete="CASCADE"), nullable=False
     )
 
     # Occupancy conditions
@@ -186,7 +186,7 @@ class SignageOccupancyTrigger(Base):
 
     # Control flags
     is_enabled = Column(Boolean, default=True)
-    created_by_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
 
 class SignageContentOptimization(Base):
@@ -203,7 +203,7 @@ class SignageContentOptimization(Base):
     __tablename__ = "signage_content_optimization"
 
     id = Column(Integer, primary_key=True, index=True)
-    content_id = Column(Integer, ForeignKey("signage_content.id"), nullable=False)
+    content_id = Column(Integer, ForeignKey("signage_content.id", ondelete="CASCADE"), nullable=False)
 
     # Performance metrics
     engagement_score = Column(Float, nullable=True)  # 0-100

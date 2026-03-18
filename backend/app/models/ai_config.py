@@ -18,7 +18,7 @@ class AIConfiguration(Base, TimestampMixin):
     config_key = Column(String(100), unique=True, nullable=False, index=True)
     config_value = Column(JSONB, nullable=False, default={})
     description = Column(Text, nullable=True)
-    updated_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    updated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     updated_by = relationship("User", foreign_keys=[updated_by_id])
 

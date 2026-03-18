@@ -145,7 +145,7 @@ class StrategicPlan(Base):
     history_timeline = Column(JSONB, default=list)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id"))
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -202,7 +202,7 @@ class StrategicInitiative(Base):
     # Resources
     estimated_budget = Column(Numeric(12, 2))
     actual_cost = Column(Numeric(12, 2))
-    assigned_leader_id = Column(Integer, ForeignKey("users.id"))
+    assigned_leader_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     team_members = Column(JSONB, default=list)  # List of user IDs
 
     # Priority and impact
@@ -317,7 +317,7 @@ class StrategicKPI(Base):
     # Tracking
     frequency = Column(String(20), default="monthly")  # daily, weekly, monthly, quarterly, annually
     data_source = Column(String(200))
-    responsible_person_id = Column(Integer, ForeignKey("users.id"))
+    responsible_person_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Status
     is_active = Column(Boolean, default=True)
@@ -351,7 +351,7 @@ class KPIValue(Base):
 
     # Context
     notes = Column(Text)
-    recorded_by_id = Column(Integer, ForeignKey("users.id"))
+    recorded_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Data quality
     is_estimated = Column(Boolean, default=False)
@@ -387,7 +387,7 @@ class KPIDashboard(Base):
     allowed_roles = Column(JSONB, default=list)
 
     # Owner
-    created_by_id = Column(Integer, ForeignKey("users.id"))
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -416,7 +416,7 @@ class KPIAlert(Base):
 
     # Status
     acknowledged = Column(Boolean, default=False)
-    acknowledged_by_id = Column(Integer, ForeignKey("users.id"))
+    acknowledged_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     acknowledged_at = Column(DateTime(timezone=True))
     resolved = Column(Boolean, default=False)
     resolution_notes = Column(Text)
@@ -456,10 +456,10 @@ class StrategicBudget(Base):
     # Status
     status = Column(String(20), default="draft")
     approved_date = Column(DateTime(timezone=True))
-    approved_by_id = Column(Integer, ForeignKey("users.id"))
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Ownership
-    budget_owner_id = Column(Integer, ForeignKey("users.id"))
+    budget_owner_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     plan = relationship("StrategicPlan", back_populates="budgets")
@@ -495,7 +495,7 @@ class BudgetItem(Base):
     # Tracking
     account_code = Column(String(50))
     department = Column(String(100))
-    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id"))
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id", ondelete="SET NULL"))
 
     # Notes
     justification = Column(Text)
@@ -523,11 +523,11 @@ class BudgetAllocation(Base):
 
     # Purpose
     purpose = Column(Text)
-    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id"))
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id", ondelete="SET NULL"))
     department = Column(String(100))
 
     # Authorization
-    authorized_by_id = Column(Integer, ForeignKey("users.id"))
+    authorized_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     budget = relationship("StrategicBudget", back_populates="allocations")
@@ -554,7 +554,7 @@ class BudgetTransaction(Base):
 
     # Categorization
     category = Column(String(100))
-    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id"))
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id", ondelete="SET NULL"))
 
     # Documentation
     invoice_number = Column(String(100))
@@ -562,7 +562,7 @@ class BudgetTransaction(Base):
     receipt_url = Column(String(500))
 
     # Authorization
-    approved_by_id = Column(Integer, ForeignKey("users.id"))
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     budget = relationship("StrategicBudget", back_populates="transactions")
@@ -607,10 +607,10 @@ class StrategicRisk(Base):
     identified_date = Column(DateTime(timezone=True))
 
     # Ownership
-    owner_id = Column(Integer, ForeignKey("users.id"))
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Linked entities
-    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id"))
+    initiative_id = Column(Integer, ForeignKey("strategic_initiatives.id", ondelete="SET NULL"))
 
     # Relationships
     plan = relationship("StrategicPlan", back_populates="risks")
@@ -634,7 +634,7 @@ class RiskAssessment(Base):
 
     # Assessment details
     assessment_date = Column(DateTime(timezone=True), nullable=False)
-    assessed_by_id = Column(Integer, ForeignKey("users.id"))
+    assessed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Updated ratings
     likelihood = Column(String(20))
@@ -671,7 +671,7 @@ class RiskMitigationStrategy(Base):
 
     # Implementation
     action_steps = Column(JSONB, default=list)
-    responsible_person_id = Column(Integer, ForeignKey("users.id"))
+    responsible_person_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
     target_completion_date = Column(DateTime(timezone=True))
 
     # Status
@@ -702,7 +702,7 @@ class RiskReview(Base):
 
     # Review details
     review_date = Column(DateTime(timezone=True), nullable=False)
-    reviewed_by_id = Column(Integer, ForeignKey("users.id"))
+    reviewed_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Status update
     current_status = Column(String(20))
@@ -754,8 +754,8 @@ class ExecutiveDashboard(Base):
     refresh_interval_minutes = Column(Integer, default=15)
 
     # Owner
-    created_by_id = Column(Integer, ForeignKey("users.id"))
-    last_modified_by_id = Column(Integer, ForeignKey("users.id"))
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    last_modified_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     plan = relationship("StrategicPlan", back_populates="dashboards")
@@ -845,8 +845,8 @@ class ExecutiveReport(Base):
     supporting_docs = Column(JSONB, default=list)
 
     # Author
-    created_by_id = Column(Integer, ForeignKey("users.id"))
-    approved_by_id = Column(Integer, ForeignKey("users.id"))
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     created_by = relationship("User", foreign_keys=[created_by_id])
@@ -931,7 +931,7 @@ class StrategicGoal(Base):
 
     # Assignment
     owner = Column(String(200))  # Person responsible
-    owner_id = Column(Integer, ForeignKey("users.id"))
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Priority (1=highest)
     priority = Column(Integer, default=3)
@@ -954,7 +954,7 @@ class StrategicGoal(Base):
 
     # Approval workflow
     approval_status = Column(String(20), default="approved", nullable=False)
-    approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
@@ -1027,11 +1027,11 @@ class StrategicMilestone(Base):
 
     # Approval workflow
     approval_status = Column(String(20), default="approved", nullable=False)
-    approved_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     approved_at = Column(DateTime(timezone=True), nullable=True)
 
     # Audit
-    created_by_id = Column(Integer, ForeignKey("users.id"))
+    created_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"))
 
     # Relationships
     plan = relationship("StrategicPlan", back_populates="milestones")

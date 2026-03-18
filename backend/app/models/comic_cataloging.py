@@ -162,9 +162,9 @@ class ComicIssue(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Link to series and catalog
-    series_id = Column(Integer, ForeignKey("comic_series.id"), nullable=False, index=True)
+    series_id = Column(Integer, ForeignKey("comic_series.id", ondelete="CASCADE"), nullable=False, index=True)
     catalog_item_id = Column(
-        Integer, ForeignKey("catalog_items.id"), nullable=False, index=True
+        Integer, ForeignKey("catalog_items.id", ondelete="CASCADE"), nullable=False, index=True
     )
 
     # Issue identification
@@ -240,7 +240,7 @@ class VariantCover(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Link to issue
-    issue_id = Column(Integer, ForeignKey("comic_issues.id"), nullable=False, index=True)
+    issue_id = Column(Integer, ForeignKey("comic_issues.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Variant identification
     variant_type = Column(
@@ -280,7 +280,7 @@ class ComicIssueCreator(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Links
-    issue_id = Column(Integer, ForeignKey("comic_issues.id"), nullable=False, index=True)
+    issue_id = Column(Integer, ForeignKey("comic_issues.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Creator information
     creator_name = Column(String(255), nullable=False, index=True)
@@ -315,7 +315,7 @@ class StoryArc(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Core arc information
-    series_id = Column(Integer, ForeignKey("comic_series.id"), nullable=False, index=True)
+    series_id = Column(Integer, ForeignKey("comic_series.id", ondelete="CASCADE"), nullable=False, index=True)
     arc_title = Column(String(500), nullable=False)
     description = Column(Text, nullable=True)
 
@@ -337,7 +337,7 @@ class StoryArc(Base):
     sequence_number = Column(Integer, nullable=True)  # For ordering within series
     is_prequel = Column(Boolean, default=False)
     is_sequel = Column(Boolean, default=False)
-    sequel_to_arc_id = Column(Integer, ForeignKey("story_arcs.id"), nullable=True)
+    sequel_to_arc_id = Column(Integer, ForeignKey("story_arcs.id", ondelete="SET NULL"), nullable=True)
 
     # Themes and content
     themes = Column(ARRAY(String), nullable=True)  # e.g., ["time travel", "alternate universe"]
@@ -411,7 +411,7 @@ class ComicContentAdvisory(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Link to issue
-    issue_id = Column(Integer, ForeignKey("comic_issues.id"), nullable=False, index=True)
+    issue_id = Column(Integer, ForeignKey("comic_issues.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Warning details
     warning_type = Column(String(100), nullable=False)  # ComicContentWarning enum value
@@ -423,7 +423,7 @@ class ComicContentAdvisory(Base):
     recurring = Column(Boolean, default=False)  # If content appears throughout
 
     # Metadata
-    added_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    added_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
 
     # Relationships
     added_by = relationship("User")
@@ -472,8 +472,8 @@ class ReadingOrderEventIssue(Base):
     id = Column(Integer, primary_key=True, index=True)
 
     # Links
-    event_id = Column(Integer, ForeignKey("reading_order_events.id"), nullable=False, index=True)
-    issue_id = Column(Integer, ForeignKey("comic_issues.id"), nullable=False, index=True)
+    event_id = Column(Integer, ForeignKey("reading_order_events.id", ondelete="CASCADE"), nullable=False, index=True)
+    issue_id = Column(Integer, ForeignKey("comic_issues.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Sequence information
     sequence_number = Column(Integer, nullable=False)  # 1, 2, 3, etc.

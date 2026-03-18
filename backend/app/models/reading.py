@@ -7,7 +7,7 @@ from datetime import date
 from enum import Enum
 
 from app.models.mixins import TimestampMixin
-from sqlalchemy import Boolean, Column, Date, DateTime
+from sqlalchemy import Boolean, CheckConstraint, Column, Date, DateTime
 from sqlalchemy import Enum as SQLEnum
 from sqlalchemy import ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
@@ -28,7 +28,7 @@ class ReadingLog(Base):
     __tablename__ = "reading_logs"
 
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     # Reading details
     minutes = Column(Integer, nullable=False)
@@ -52,6 +52,13 @@ class ReadingLog(Base):
     reading_date = Column(
         DateTime(timezone=True), nullable=False
     )  # When they did the reading, server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "minutes > 0",
+            name="ck_reading_log_minutes_positive",
+        ),
+    )
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], backref="reading_logs")
