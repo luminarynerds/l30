@@ -845,45 +845,51 @@ async def export_patrons(
     elif status_filter == "blocked":
         query = query.where(User.is_active == False)
 
-    result = await db.execute(query.order_by(User.last_name, User.first_name))
-    patrons = result.scalars().all()
+    # Build subqueries for stats to avoid N+1 (was 4 queries per patron)
+    current_checkouts_sq = (
+        select(Checkout.user_id, func.count(Checkout.id).label("cnt"))
+        .where(Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]))
+        .group_by(Checkout.user_id)
+    ).subquery()
 
-    # Get checkout and hold counts for each patron
+    total_checkouts_sq = (
+        select(Checkout.user_id, func.count(Checkout.id).label("cnt"))
+        .group_by(Checkout.user_id)
+    ).subquery()
+
+    current_holds_sq = (
+        select(Hold.user_id, func.count(Hold.id).label("cnt"))
+        .where(Hold.status.in_([HoldStatus.pending, HoldStatus.ready]))
+        .group_by(Hold.user_id)
+    ).subquery()
+
+    fines_balance_sq = (
+        select(Fine.user_id, func.sum(Fine.amount - Fine.amount_paid).label("balance"))
+        .where(Fine.status.in_([FineStatus.unpaid, FineStatus.partial]))
+        .group_by(Fine.user_id)
+    ).subquery()
+
+    # Single query with LEFT JOINs to subqueries
+    export_query = (
+        query.outerjoin(current_checkouts_sq, User.id == current_checkouts_sq.c.user_id)
+        .outerjoin(total_checkouts_sq, User.id == total_checkouts_sq.c.user_id)
+        .outerjoin(current_holds_sq, User.id == current_holds_sq.c.user_id)
+        .outerjoin(fines_balance_sq, User.id == fines_balance_sq.c.user_id)
+        .add_columns(
+            func.coalesce(current_checkouts_sq.c.cnt, 0).label("current_checkouts"),
+            func.coalesce(total_checkouts_sq.c.cnt, 0).label("total_checkouts"),
+            func.coalesce(current_holds_sq.c.cnt, 0).label("current_holds"),
+            func.coalesce(fines_balance_sq.c.balance, Decimal("0.00")).label("fines_balance"),
+        )
+        .order_by(User.last_name, User.first_name)
+    )
+
+    result = await db.execute(export_query)
+    rows = result.all()
+
     patron_data = []
-    for patron in patrons:
-        # Get current checkouts count
-        checkouts_result = await db.execute(
-            select(func.count(Checkout.id)).where(
-                Checkout.user_id == patron.id,
-                Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
-            )
-        )
-        current_checkouts = checkouts_result.scalar() or 0
-
-        # Get total checkouts count
-        total_checkouts_result = await db.execute(
-            select(func.count(Checkout.id)).where(Checkout.user_id == patron.id)
-        )
-        total_checkouts = total_checkouts_result.scalar() or 0
-
-        # Get current holds count
-        holds_result = await db.execute(
-            select(func.count(Hold.id)).where(
-                Hold.user_id == patron.id,
-                Hold.status.in_([HoldStatus.pending, HoldStatus.ready])
-            )
-        )
-        current_holds = holds_result.scalar() or 0
-
-        # Get fines balance
-        fines_result = await db.execute(
-            select(func.sum(Fine.amount - Fine.amount_paid)).where(
-                Fine.user_id == patron.id,
-                Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
-            )
-        )
-        fines_balance = fines_result.scalar() or Decimal("0.00")
-
+    for row in rows:
+        patron = row[0]
         patron_data.append(PatronExportData(
             id=patron.id,
             first_name=patron.first_name,
@@ -894,10 +900,10 @@ async def export_patrons(
             address=patron.address,
             is_active=patron.is_active,
             created_at=patron.created_at.isoformat(),
-            fines_balance=fines_balance,
-            current_checkouts=current_checkouts,
-            current_holds=current_holds,
-            total_checkouts=total_checkouts
+            fines_balance=row.fines_balance,
+            current_checkouts=row.current_checkouts,
+            current_holds=row.current_holds,
+            total_checkouts=row.total_checkouts,
         ))
 
     # If CSV format requested, return CSV directly

@@ -14,7 +14,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -252,6 +252,8 @@ async def request_email_change(
 @router.get("/fines", response_model=PatronFineListResponse)
 async def get_my_fines(
     status_filter: Optional[str] = Query(None, description="Filter by status: unpaid, paid, waived, partial"),
+    limit: int = Query(50, ge=1, le=200, description="Max fines to return"),
+    offset: int = Query(0, ge=0, description="Offset for pagination"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -271,14 +273,28 @@ async def get_my_fines(
                 detail=f"Invalid status filter. Use: unpaid, paid, waived, partial",
             )
 
-    query = query.order_by(Fine.created_at.desc())
+    # Compute totals via SQL instead of loading all fines into memory
+    totals_query = select(
+        func.coalesce(
+            func.sum(Fine.amount - Fine.amount_paid).filter(
+                Fine.status.in_([FineStatus.unpaid, FineStatus.partial])
+            ), 0
+        ).label("total_outstanding"),
+        func.coalesce(func.sum(Fine.amount_paid), 0).label("total_paid"),
+        func.count(Fine.id).label("total_fines"),
+    ).where(Fine.user_id == current_user.id)
+    if status_filter:
+        totals_query = totals_query.where(Fine.status == FineStatus(status_filter))
+    totals_row = (await db.execute(totals_query)).one()
+
+    total_outstanding = float(totals_row.total_outstanding)
+    total_paid = float(totals_row.total_paid)
+    total_fines = totals_row.total_fines
+
+    # Paginated fines listing
+    query = query.order_by(Fine.created_at.desc()).limit(limit).offset(offset)
     result = await db.execute(query)
     fines = result.scalars().all()
-
-    total_outstanding = sum(
-        float(f.balance) for f in fines if f.status in (FineStatus.unpaid, FineStatus.partial)
-    )
-    total_paid = sum(float(f.amount_paid) for f in fines)
 
     fine_responses = [
         PatronFineResponse(
@@ -298,7 +314,7 @@ async def get_my_fines(
         fines=fine_responses,
         total_outstanding=total_outstanding,
         total_paid=total_paid,
-        total_fines=len(fines),
+        total_fines=total_fines,
     )
 
 
