@@ -32,7 +32,7 @@ class BookChallengeService:
         db.add(challenge)
         await db.commit()
         await db.refresh(challenge)
-        logger.info(f"Created book challenge {challenge.id} for '{challenge.title}'")
+        logger.info("Created book challenge %s for '%s'", challenge.id, challenge.title)
         return challenge
 
     @staticmethod
@@ -75,8 +75,8 @@ class BookChallengeService:
         await db.commit()
 
         logger.info(
-            f"Created book challenge {challenge.id} for '{challenge.title}' "
-            f"from public reconsideration request"
+            "Created book challenge %s for '%s' from public reconsideration request",
+            challenge.id, challenge.title
         )
         return challenge
 
@@ -215,7 +215,7 @@ class BookChallengeService:
             db.add(timeline_note)
             await db.commit()
 
-        logger.info(f"Updated book challenge {challenge_id}")
+        logger.info("Updated book challenge %s", challenge_id)
         return challenge
 
     @staticmethod
@@ -230,7 +230,7 @@ class BookChallengeService:
 
         await db.delete(challenge)
         await db.commit()
-        logger.info(f"Deleted book challenge {challenge_id}")
+        logger.info("Deleted book challenge %s", challenge_id)
         return True
 
     @staticmethod
@@ -251,7 +251,7 @@ class BookChallengeService:
         db.add(note_obj)
         await db.commit()
         await db.refresh(note_obj)
-        logger.info(f"Added note to challenge {challenge_id}")
+        logger.info("Added note to challenge %s", challenge_id)
         return note_obj
 
     @staticmethod
