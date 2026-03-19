@@ -3,7 +3,7 @@
 # =============================================================================
 # WARNING: Do NOT change container_name, ports, or volume names without
 # updating the host nginx config at /etc/nginx/sites-available/l30
-# Host nginx proxies littleschitt.com and librarians.cloud -> 127.0.0.1:8080
+# Host nginx proxies littleschitt.com and librarians.cloud -> 127.0.0.1:8081
 # =============================================================================
 
 services:
@@ -217,7 +217,7 @@ services:
       dockerfile: nginx/Dockerfile.prod
     container_name: l30-nginx
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8081:80"
     volumes:
       - l30_nginx_cache:/var/cache/nginx
     environment:

@@ -9,7 +9,7 @@ import * as Sentry from "@sentry/browser"
 
 import enTranslations from './translations/en.json'
 
-export type Language = 'en' | 'es' | 'fr' | 'de' | 'zh' | 'ar' | 'ru'
+export type Language = 'en'
 
 interface LanguageInfo {
   name: string
@@ -20,12 +20,6 @@ interface LanguageInfo {
 
 export const languages: Record<Language, LanguageInfo> = {
   en: { name: 'English', nativeName: 'English', flag: '🇺🇸', rtl: false },
-  es: { name: 'Spanish', nativeName: 'Español', flag: '🇪🇸', rtl: false },
-  fr: { name: 'French', nativeName: 'Français', flag: '🇫🇷', rtl: false },
-  de: { name: 'German', nativeName: 'Deutsch', flag: '🇩🇪', rtl: false },
-  zh: { name: 'Chinese', nativeName: '中文', flag: '🇨🇳', rtl: false },
-  ar: { name: 'Arabic', nativeName: 'العربية', flag: '🇸🇦', rtl: true },
-  ru: { name: 'Russian', nativeName: 'Русский', flag: '🇷🇺', rtl: false },
 }
 
 export const LANGUAGES = languages
@@ -33,29 +27,11 @@ export const LANGUAGES = languages
 // Translation storage
 type TranslationObject = Record<string, unknown>
 
-// Only English is eagerly loaded; other languages loaded on demand
 const translations: Record<Language, TranslationObject> = {
   en: enTranslations,
-  es: {},
-  fr: {},
-  de: {},
-  zh: {},
-  ar: {},
-  ru: {},
 }
 
-// Track which languages have been loaded
 const loadedLanguages = new Set<Language>(['en'])
-
-// Dynamic import loaders for each non-English language
-const languageLoaders: Record<string, () => Promise<{ default: TranslationObject }>> = {
-  es: () => import('./translations/es.json'),
-  fr: () => import('./translations/fr.json'),
-  de: () => import('./translations/de.json'),
-  zh: () => import('./translations/zh.json'),
-  ar: () => import('./translations/ar.json'),
-  ru: () => import('./translations/ru.json'),
-}
 
 /**
  * Load a language's translations on demand.

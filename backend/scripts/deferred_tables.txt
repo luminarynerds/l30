@@ -265,7 +265,6 @@ risk_mitigation_strategies
 risk_reviews
 room_amenities
 room_prep_notes
-room_waitlist
 royalty_disputes
 rubric_assessments
 scan_to_emails

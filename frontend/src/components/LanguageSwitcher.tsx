@@ -9,9 +9,8 @@ import { useTranslation } from '../i18n/I18nContext'
 import { languages, Language } from '../i18n/translations'
 import { clsx } from '../utils/helpers'
 
-// Primary languages shown by default, others in collapsible section
-const PRIMARY_LANGUAGES: Language[] = ['en', 'es', 'fr']
-const SECONDARY_LANGUAGES: Language[] = ['de', 'zh', 'ar', 'ru']
+// Only English available — hide switcher when single language
+const ALL_LANGUAGES: Language[] = ['en']
 
 interface LanguageSwitcherProps {
   inline?: boolean
@@ -19,6 +18,9 @@ interface LanguageSwitcherProps {
 
 export default function LanguageSwitcher({ inline = false }: LanguageSwitcherProps) {
   const { language, setLanguage, t } = useTranslation()
+
+  // Don't render switcher when only one language is available
+  if (ALL_LANGUAGES.length <= 1) return null
   const [isOpen, setIsOpen] = useState(false)
   const [showMoreLanguages, setShowMoreLanguages] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
