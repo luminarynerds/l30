@@ -61,10 +61,10 @@ class GuardrailResponse(BaseModel):
     name: str
     description: Optional[str] = None
     rule_type: str
-    rule_config: dict
-    applies_to_tools: list
-    priority: int
-    enabled: bool
+    rule_config: dict = Field(default_factory=dict)
+    applies_to_tools: Optional[list] = Field(default_factory=list)
+    priority: int = 0
+    enabled: bool = True
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 
