@@ -59,21 +59,13 @@ async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
 # Author Profile Endpoints
 # ============================================================================
 
-@router.get("/authors/me", response_model=dict)
+@router.get("/authors/me", response_model=IndieAuthorResponse)
 async def get_current_author_profile(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
     """Get current user's indie author profile if they are an author."""
-    result = await db.execute(
-        select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
-    )
-    author = result.scalar_one_or_none()
-
-    if not author:
-        return {"id": None, "pen_name": None}
-
-    return {"id": author.id, "pen_name": author.pen_name}
+    return await get_author_profile(current_user, db)
 
 
 @router.get("/authors/register", response_model=dict)
@@ -140,15 +132,6 @@ async def register_as_author(
     logger.info(f"New indie author registered: {author.pen_name} (user_id={current_user.id})")
 
     return author
-
-
-@router.get("/authors/me", response_model=IndieAuthorResponse)
-async def get_my_author_profile(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Get current user's author profile."""
-    return await get_author_profile(current_user, db)
 
 
 @router.patch("/authors/me", response_model=IndieAuthorResponse)

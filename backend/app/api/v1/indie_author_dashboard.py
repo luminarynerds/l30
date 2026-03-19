@@ -12,7 +12,7 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -342,3 +342,93 @@ async def get_monthly_earnings_report(
         "transaction_count": total_checkouts,
         "ebook_breakdown": await RoyaltyCalculationService.get_earnings_by_ebook(author.id, db)
     }
+
+
+# ============================================================================
+# Earnings Summary Endpoints (used by IndieAuthorEarningsPage)
+# ============================================================================
+
+@router.get("/earnings", response_model=dict)
+async def get_author_earnings(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get author earnings summary for the earnings dashboard."""
+    author = await get_author_by_user(db, current_user.id, "Author not found")
+    earnings = await RoyaltyCalculationService.get_author_earnings_summary(author.id, db)
+    return {
+        "available_balance": earnings.get("available_balance", 0),
+        "paid_balance": earnings.get("paid_balance", 0),
+        "pending_payout_amount": earnings.get("pending_payout_amount", 0),
+        "total_transactions": earnings.get("total_transactions", 0),
+        "total_checkouts": earnings.get("total_checkouts", 0),
+        "last_updated": earnings.get("last_payout_date"),
+    }
+
+
+@router.get("/earnings/by-ebook", response_model=list)
+async def get_earnings_by_ebook(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    """Get per-ebook earnings breakdown."""
+    author = await get_author_by_user(db, current_user.id, "Author not found")
+    return await RoyaltyCalculationService.get_earnings_by_ebook(author.id, db)
+
+
+@router.get("/earnings/transactions", response_model=dict)
+async def get_earnings_transactions(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    limit: int = 20,
+    offset: int = 0
+):
+    """Get paginated royalty transaction history."""
+    from ...models.indie_author import RoyaltyTransaction, IndieEbook
+
+    author = await get_author_by_user(db, current_user.id, "Author not found")
+
+    # Get total count
+    count_q = await db.execute(
+        select(func.count(RoyaltyTransaction.id)).where(
+            RoyaltyTransaction.author_id == author.id
+        )
+    )
+    total = count_q.scalar() or 0
+
+    # Get paginated transactions with ebook titles
+    txn_q = await db.execute(
+        select(
+            RoyaltyTransaction.id,
+            RoyaltyTransaction.ebook_id,
+            IndieEbook.title.label("ebook_title"),
+            RoyaltyTransaction.amount,
+            RoyaltyTransaction.royalty_rate,
+            RoyaltyTransaction.status,
+            RoyaltyTransaction.transaction_date,
+            RoyaltyTransaction.paid_date,
+            RoyaltyTransaction.notes,
+        )
+        .outerjoin(IndieEbook, IndieEbook.id == RoyaltyTransaction.ebook_id)
+        .where(RoyaltyTransaction.author_id == author.id)
+        .order_by(RoyaltyTransaction.transaction_date.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+
+    items = [
+        {
+            "id": row.id,
+            "ebook_id": row.ebook_id,
+            "ebook_title": row.ebook_title or "Unknown",
+            "amount": float(row.amount) if row.amount else 0,
+            "royalty_rate": float(row.royalty_rate) if row.royalty_rate else 0,
+            "status": row.status or "earned",
+            "transaction_date": row.transaction_date.isoformat() if row.transaction_date else None,
+            "paid_date": row.paid_date.isoformat() if row.paid_date else None,
+            "notes": row.notes,
+        }
+        for row in txn_q
+    ]
+
+    return {"items": items, "total": total}
