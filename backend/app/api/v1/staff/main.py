@@ -30,6 +30,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
@@ -392,7 +393,7 @@ async def list_patrons(
     total_count = total_result.scalar() or 0
 
     # Execute main query with pagination
-    result = await db.execute(query.offset(offset).limit(limit))
+    result = await db.execute(query.options(selectinload(User.indie_author)).offset(offset).limit(limit))
     patrons = result.scalars().all()
 
     return PatronListResponse(
@@ -685,7 +686,7 @@ async def list_staff(
     total_count = total_result.scalar() or 0
 
     result = await db.execute(
-        query.order_by(User.last_name, User.first_name).offset(offset).limit(limit)
+        query.options(selectinload(User.indie_author)).order_by(User.last_name, User.first_name).offset(offset).limit(limit)
     )
     staff = result.scalars().all()
 

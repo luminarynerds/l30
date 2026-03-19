@@ -18,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
 from ....core.shortcuts import get_or_404
@@ -739,7 +740,7 @@ async def list_patrons(
     total_count = total_result.scalar() or 0
 
     # Execute main query with pagination
-    result = await db.execute(query.offset(offset).limit(limit))
+    result = await db.execute(query.options(selectinload(User.indie_author)).offset(offset).limit(limit))
     patrons = result.scalars().all()
 
     # Fuzzy fallback for minor misspellings in names when normal search has no results.
@@ -755,7 +756,7 @@ async def list_patrons(
             )
         ).limit(400)
 
-        candidate_result = await db.execute(candidate_query)
+        candidate_result = await db.execute(candidate_query.options(selectinload(User.indie_author)))
         candidates = candidate_result.scalars().all()
 
         fuzzy_matches = []
