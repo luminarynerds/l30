@@ -1,6 +1,7 @@
 """Library AI Agents API endpoints."""
 
 import logging
+import os
 import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -27,6 +28,7 @@ from ...models.ai_config import AIConfiguration
 from ...models.user import User
 from ...services.ollama_service import get_ollama_service
 from ...services.faq_chatbot_service import FAQChatbotService
+from ...services.knowledge_pipeline_service import KnowledgePipelineService
 
 logger = logging.getLogger(__name__)
 
@@ -213,6 +215,25 @@ async def chat_with_agent(
     db.add(conversation)
     await db.commit()
     await db.refresh(conversation)
+
+
+    # Capture interaction for knowledge pipeline (disabled by default)
+    if os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "false").lower() == "true":
+        try:
+            pipeline = KnowledgePipelineService()
+            await pipeline.ingest_patron_interaction(
+                db=db,
+                title=message_req.message[:200],
+                content=f"Q: {message_req.message}
+
+A: {agent_response}",
+                category="patron_chat",
+                source_reference_id=str(conversation.id),
+                persona_domain=agent.department or "shared",
+                satisfaction_signal=None,
+            )
+        except Exception as e:
+            logger.warning(f"Failed to capture interaction for pipeline: {e}")
 
     # Generate suggested follow-ups
     suggested_followups = get_suggested_followups(agent, detected_intent)
