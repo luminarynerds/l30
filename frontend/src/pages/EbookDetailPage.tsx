@@ -26,6 +26,7 @@ import {
   getMetisLibEbook,
   borrowMetisLibEbook,
   placeMetisLibHold,
+  getMetisLibDownloadUrl,
 } from '@/api/domains/catalog/metislib-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
@@ -57,6 +58,34 @@ export default function EbookDetailPage(): React.ReactElement {
       toast.error(err.userMessage || err.message || 'Failed to borrow ebook')
     },
   })
+
+  const [downloading, setDownloading] = useState(false)
+
+  const handleDownload = async (accessId?: number) => {
+    const downloadId = accessId || borrowMutation.data?.access_id
+    if (!downloadId) return
+    setDownloading(true)
+    try {
+      const data = await getMetisLibDownloadUrl(downloadId)
+      if ('provider' in data) {
+        // LCP license — save as .lcpl file
+        const blob = new Blob([JSON.stringify(data)], { type: 'application/vnd.readium.lcp.license.v1.0+json' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `${ebook?.title || 'ebook'}.lcpl`
+        a.click()
+        URL.revokeObjectURL(url)
+        toast.success('License downloaded! Open with Thorium Reader or any LCP-compatible app.', { duration: 6000 })
+      } else if (data.download_url) {
+        window.open(data.download_url, '_blank')
+      }
+    } catch {
+      toast.error('Failed to get download')
+    } finally {
+      setDownloading(false)
+    }
+  }
 
   const holdMutation = useMutation({
     mutationFn: () => placeMetisLibHold(Number(id)),
@@ -199,6 +228,20 @@ export default function EbookDetailPage(): React.ReactElement {
                   Place Hold
                 </button>
               </>
+            )}
+            {borrowMutation.isSuccess && borrowMutation.data?.access_id && (
+              <button
+                onClick={() => handleDownload()}
+                disabled={downloading}
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 transition-colors"
+              >
+                {downloading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4" />
+                )}
+                Download Ebook
+              </button>
             )}
             <button
               onClick={handleShare}

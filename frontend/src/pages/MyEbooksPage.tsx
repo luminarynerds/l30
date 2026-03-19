@@ -17,7 +17,43 @@ import {
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
-import { getMyMetisLibCheckouts, returnMetisLibEbook, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
+import { getMyMetisLibCheckouts, returnMetisLibEbook, getMetisLibDownloadUrl, type MetisLibCheckout } from '@/api/domains/catalog/metislib-api'
+
+function DownloadButton({ accessId, title }: { accessId: number; title: string }): React.ReactElement {
+  const [loading, setLoading] = useState(false)
+  const handleClick = async () => {
+    setLoading(true)
+    try {
+      const data = await getMetisLibDownloadUrl(accessId)
+      if ('provider' in data) {
+        const blob = new Blob([JSON.stringify(data)], { type: 'application/vnd.readium.lcp.license.v1.0+json' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `${title}.lcpl`
+        a.click()
+        URL.revokeObjectURL(url)
+        toast.success('Open with Thorium Reader or any LCP-compatible app', { duration: 5000 })
+      } else if (data.download_url) {
+        window.open(data.download_url, '_blank')
+      }
+    } catch {
+      toast.error('Download failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+  return (
+    <button
+      onClick={handleClick}
+      disabled={loading}
+      className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 disabled:opacity-50 transition-colors"
+    >
+      {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+      Download
+    </button>
+  )
+}
 
 function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibCheckout; onReturn: (accessId: number) => void; isReturning: boolean }): React.ReactElement {
   const [coverFailed, setCoverFailed] = useState(false)
@@ -70,15 +106,7 @@ function CheckoutCard({ checkout, onReturn, isReturning }: { checkout: MetisLibC
 
       {/* Actions */}
       <div className="flex flex-col gap-2 items-end">
-        {checkout.download_url && (
-          <a
-            href={checkout.download_url}
-            className="flex items-center gap-1.5 px-3 py-2 bg-lsc-orange text-white rounded-lg text-sm font-medium hover:bg-lsc-orange/90 transition-colors"
-          >
-            <Download className="w-4 h-4" />
-            Read
-          </a>
-        )}
+        <DownloadButton accessId={checkout.access_id} title={checkout.title || 'ebook'} />
         <button
           onClick={() => onReturn(checkout.access_id)}
           disabled={isReturning}
