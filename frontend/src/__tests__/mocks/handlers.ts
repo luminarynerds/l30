@@ -1,4 +1,4 @@
-import { http, HttpResponse, PathParams, HttpRequestResolverExtras } from 'msw'
+import { http, HttpResponse, PathParams } from 'msw'
 import { API_BASE } from '@/api/types'
 
 /**
@@ -125,7 +125,7 @@ export const handlers = [
   }),
 
   // Bulk Operations
-  http.post(`${API_BASE}/patrons/bulk/send-notice`, async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+  http.post(`${API_BASE}/patrons/bulk/send-notice`, async ({ request }) => {
     const body = await request.json() as { patron_ids?: number[] }
     return HttpResponse.json({
       success: true,
@@ -135,7 +135,7 @@ export const handlers = [
     })
   }),
 
-  http.post(`${API_BASE}/fines/bulk/waive`, async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+  http.post(`${API_BASE}/fines/bulk/waive`, async ({ request }) => {
     const body = await request.json() as { patron_ids?: number[] }
     const patronCount = body.patron_ids?.length || 0
     return HttpResponse.json({
@@ -173,7 +173,7 @@ export const handlers = [
     return HttpResponse.json(mockReviews)
   }),
 
-  http.post(`${API_BASE}/reviews/:id/respond`, async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+  http.post(`${API_BASE}/reviews/:id/respond`, async ({ request }) => {
     const body = await request.json() as { response: string }
     return HttpResponse.json({
       success: true,
@@ -188,7 +188,7 @@ export const handlers = [
     return HttpResponse.json(mockFlaggedContent)
   }),
 
-  http.post(`${API_BASE}/moderation/flagged-content/:id/action`, async ({ request }: HttpRequestResolverExtras<PathParams, never, never>) => {
+  http.post(`${API_BASE}/moderation/flagged-content/:id/action`, async ({ request }) => {
     const body = await request.json() as { action: string }
     return HttpResponse.json({
       success: true,
