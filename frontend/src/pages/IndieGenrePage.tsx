@@ -26,28 +26,36 @@ import {
   type ContentRating,
 } from '@/api/indie-api'
 
-const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
-  g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  pg: { label: 'PG', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
-  pg13: { label: 'PG-13', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  t: { label: 'Teen', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  m: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  r: { label: 'R', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
-  nc17: { label: 'NC-17', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
-  e: { label: 'Everyone', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  e10: { label: '10+', color: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200' },
-  general: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
-  teen: { label: '13+', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
-  mature: { label: '18+', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; description: string; color: string }> = {
+  g: { label: 'All Ages', description: 'Content rating: All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  pg: { label: 'PG', description: 'Content rating: Parental Guidance suggested', color: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200' },
+  pg13: { label: 'PG-13', description: 'Content rating: Parents strongly cautioned (13+)', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
+  t: { label: 'Teen', description: 'Content rating: Teen (13+)', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
+  m: { label: '18+', description: 'Content rating: Mature (18+)', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+  r: { label: 'R', description: 'Content rating: Restricted (17+)', color: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-200' },
+  nc17: { label: 'NC-17', description: 'Content rating: Adults only (18+)', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+  e: { label: 'Everyone', description: 'Content rating: Everyone', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  e10: { label: '10+', description: 'Content rating: Everyone 10+', color: 'bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200' },
+  general: { label: 'All Ages', description: 'Content rating: All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
+  teen: { label: '13+', description: 'Content rating: Teen (13+)', color: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-200' },
+  mature: { label: '18+', description: 'Content rating: Mature (18+)', color: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200' },
+}
+
+/** Convert slug-style genre names to display-friendly format (e.g. "literary_fiction" → "Literary Fiction") */
+function formatGenreName(name: string): string {
+  return name
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
 }
 
 function BookCard({ book }: { book: BookCardType }): React.ReactElement {
-  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
+  const ratingInfo = CONTENT_RATING_LABELS[book.content_rating] ?? { label: 'Unrated', description: 'Content rating: Unrated', color: 'bg-earth-100 text-earth-700 dark:bg-earth-800 dark:text-earth-300' }
   const isAvailable = book.available_copies > 0
 
   return (
     <Link
       to={`/indie/book/${book.slug}`}
+      aria-label={`${book.title} by ${book.author_pen_name}`}
       className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow block"
     >
       <div className="flex gap-4">
@@ -55,11 +63,11 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
           {book.cover_url ? (
             <img
               src={book.cover_url}
-              alt={`Cover of ${book.title}`}
+              alt=""
               className="w-full h-full object-cover"
             />
           ) : (
-            <BookOpen className="w-8 h-8 text-lsc-orange/50" />
+            <BookOpen aria-hidden="true" className="w-8 h-8 text-lsc-orange/50" />
           )}
         </div>
         <div className="flex-1 min-w-0">
@@ -69,31 +77,36 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
           <p className="text-sm text-lsc-orange truncate">by {book.author_pen_name}</p>
 
           <div className="flex items-center gap-2 mt-2 flex-wrap">
-            <span className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}>
+            <span
+              className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}
+              title={ratingInfo.description}
+              aria-label={ratingInfo.description}
+            >
               {ratingInfo.label}
             </span>
             {isAvailable ? (
               <span className="text-xs px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200 rounded flex items-center gap-1">
-                <CheckCircle className="w-3 h-3" />
+                <CheckCircle aria-hidden="true" className="w-3 h-3" />
                 Available
               </span>
             ) : (
               <span className="text-xs px-2 py-1 bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200 rounded flex items-center gap-1">
-                <Clock className="w-3 h-3" />
+                <Clock aria-hidden="true" className="w-3 h-3" />
                 Waitlist
               </span>
             )}
           </div>
 
           <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            {book.average_rating && (
-              <span className="flex items-center gap-1">
-                <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                {book.average_rating.toFixed(1)} ({book.rating_count})
-              </span>
-            )}
             <span className="flex items-center gap-1">
-              <Users className="w-3 h-3" />
+              <Star aria-hidden="true" className={clsx('w-3 h-3', book.average_rating ? 'text-yellow-500 fill-yellow-500' : 'text-lsc-dark/30 dark:text-lsc-cream/30')} />
+              {book.average_rating
+                ? <>{book.average_rating.toFixed(1)} ({book.rating_count})</>
+                : <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No ratings yet</span>
+              }
+            </span>
+            <span className="flex items-center gap-1">
+              <Users aria-hidden="true" className="w-3 h-3" />
               {book.total_borrows} borrows
             </span>
           </div>
@@ -150,7 +163,7 @@ export default function IndieGenrePage(): React.ReactElement {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
           This genre may not exist or has no available books.
         </p>
-        <Link to="/indie/discover" className="text-lsc-orange hover:underline">
+        <Link to="/indie/discover" className="text-lsc-orange underline hover:text-lsc-orange/80">
           Browse all genres
         </Link>
       </div>
@@ -160,7 +173,7 @@ export default function IndieGenrePage(): React.ReactElement {
   // Set page title
   useEffect(() => {
     if (data) {
-      document.title = `${data.genre} Books | Indie eBooks`
+      document.title = `${formatGenreName(data.genre)} Books | Indie eBooks`
     }
     return () => { document.title = 'L30 Library' }
   }, [data])
@@ -168,12 +181,12 @@ export default function IndieGenrePage(): React.ReactElement {
   return (
     <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
-        <nav className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-          <Link to="/indie" className="hover:text-lsc-orange hover:underline">Indie Books</Link>
+        <nav aria-label="Indie section navigation" className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+          <Link to="/indie" className="text-lsc-orange underline hover:text-lsc-orange/80">Indie Books</Link>
           <span className="mx-2">/</span>
-          <Link to="/indie/discover" className="hover:text-lsc-orange hover:underline">Discover</Link>
+          <Link to="/indie/discover" className="text-lsc-orange underline hover:text-lsc-orange/80">Discover</Link>
           <span className="mx-2">/</span>
-          <span className="text-lsc-dark dark:text-lsc-cream">{data.genre}</span>
+          <span className="text-lsc-dark dark:text-lsc-cream">{formatGenreName(data.genre)}</span>
         </nav>
 
         {/* Header */}
@@ -183,7 +196,7 @@ export default function IndieGenrePage(): React.ReactElement {
               <div className="flex items-center gap-3 mb-2">
                 <Tag className="w-8 h-8 text-lsc-orange" />
                 <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                  {data.genre}
+                  {formatGenreName(data.genre)}
                 </h1>
               </div>
               {data.description && (
@@ -212,9 +225,9 @@ export default function IndieGenrePage(): React.ReactElement {
                 <span key={related}>
                   <Link
                     to={`/indie/genre/${encodeURIComponent(related)}`}
-                    className="text-sm text-lsc-orange hover:underline"
+                    className="text-sm text-lsc-orange underline hover:text-lsc-orange/80"
                   >
-                    {related}
+                    {formatGenreName(related)}
                   </Link>
                   {i < data.related_genres.length - 1 && (
                     <span className="text-lsc-dark/40 dark:text-lsc-cream/70 mx-2">·</span>
@@ -230,7 +243,7 @@ export default function IndieGenrePage(): React.ReactElement {
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Sort by:</span>
-            <div className="flex gap-1">
+            <div role="group" aria-label="Sort by" className="flex gap-1">
               {[
                 { value: 'popular', label: 'Popular' },
                 { value: 'new', label: 'Newest' },
@@ -239,6 +252,7 @@ export default function IndieGenrePage(): React.ReactElement {
                 <button
                   key={option.value}
                   onClick={() => handleSortChange(option.value as 'popular' | 'new' | 'rating')}
+                  aria-pressed={sort === option.value}
                   className={clsx(
                     'px-3 py-1.5 text-sm rounded-lg transition-colors',
                     sort === option.value
@@ -307,7 +321,7 @@ export default function IndieGenrePage(): React.ReactElement {
                     to={`/indie/genre/${encodeURIComponent(g.name)}`}
                     className="px-3 py-1.5 bg-lsc-white dark:bg-earth-700 rounded-lg text-sm hover:bg-lsc-orange/20 transition-colors"
                   >
-                    {g.name}
+                    {formatGenreName(g.name)}
                     <span className="ml-1 text-lsc-dark/70 dark:text-lsc-cream/70">({g.count})</span>
                   </Link>
                 ))}
