@@ -135,6 +135,46 @@ export const libraryCardsCategory: FAQCategory = {
       ),
     },
     {
+      question: "What's the difference between a library card and an online account?",
+      quickAnswer: 'The card gives you borrowing privileges. The account lets you manage holds, renewals, and digital resources online.',
+      answer: (
+        <div className="space-y-3">
+          <p className="font-medium">They serve different purposes:</p>
+          <ul className="list-disc list-inside space-y-2 ml-2">
+            <li><strong>Library card</strong> — Your membership. Lets you borrow books, DVDs, and other materials at any branch. You apply for one and staff reviews it within 1-2 business days.</li>
+            <li><strong>Online account</strong> — Your digital access. Lets you search the catalog, place holds, renew items, access eBooks and audiobooks, and manage your reading history.</li>
+          </ul>
+          <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
+            <strong>Do I need both?</strong> For the full library experience, yes! But you can create an online account right away while your card application is being reviewed.
+          </p>
+          <p className="mt-3 text-sm">
+            Ready to get started? Follow our <Link to="/get-started" className="text-lsc-orange hover:underline">step-by-step guide</Link>.
+          </p>
+        </div>
+      ),
+    },
+    {
+      question: 'Do I need to wait for my card to be approved before creating an account?',
+      quickAnswer: "No! Create your account anytime. Link your card later when it's approved.",
+      answer: (
+        <div className="space-y-3">
+          <p className="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-800 dark:text-green-200">
+            <strong>No waiting needed!</strong> You can create your online account immediately — no card required.
+          </p>
+          <p className="font-medium mt-3">Here's the recommended order:</p>
+          <ol className="list-decimal list-inside space-y-2 ml-2">
+            <li><Link to="/card-application" className="text-lsc-orange hover:underline">Apply for your library card</Link> (takes 2 minutes)</li>
+            <li><Link to="/register" className="text-lsc-orange hover:underline">Create your online account</Link> right away (takes 1 minute)</li>
+            <li>Start exploring the catalog, events, and digital resources</li>
+            <li>When your card is approved (1-2 business days), it's linked to your account automatically</li>
+          </ol>
+          <p className="mt-4 text-sm">
+            While waiting for your card, you can already place holds, browse the catalog, and sign up for events with your online account.
+          </p>
+        </div>
+      ),
+    },
+    {
       question: 'How do I update my contact information?',
       quickAnswer: 'Email/phone: update online. Address: visit in person.',
       answer: (
