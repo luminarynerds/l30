@@ -396,6 +396,16 @@ class BookDropService:
                 item_copy, checkout, staff, result, session
             )
 
+            # Step 12: Log activity for the patron's reading shelf feed
+            if item_copy.catalog_item:
+                from .reading_activity_service import ReadingActivityService
+                await ReadingActivityService.log_book_returned(
+                    self.db,
+                    user_id=checkout.user_id,
+                    catalog_item_id=item_copy.catalog_item.id,
+                    title=item_copy.catalog_item.title,
+                )
+
             self.db.add(result)
             await self._update_session_stats(session, result)
 

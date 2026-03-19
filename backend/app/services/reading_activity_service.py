@@ -1,5 +1,6 @@
 """Service layer for reading activity feed operations."""
 
+import logging
 import json
 from typing import Optional
 
@@ -7,6 +8,8 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.reading_activity import ReadingActivity
+
+logger = logging.getLogger(__name__)
 
 
 class ReadingActivityService:
@@ -55,3 +58,68 @@ class ReadingActivityService:
             .offset(offset)
         )
         return list(result.scalars().all()), total
+
+    @staticmethod
+    async def log_book_returned(
+        db: AsyncSession,
+        user_id: int,
+        catalog_item_id: int,
+        title: str,
+    ) -> None:
+        """Log a 'book returned' activity entry for the patron's activity feed.
+
+        Only logs if the patron has the item on their currently_reading shelf.
+        Wrapped in try/except so failures never break the circulation flow.
+        """
+        try:
+            from ..models.reading_status import ReadingStatus, ShelfStatus
+
+            result = await db.execute(
+                select(ReadingStatus).where(
+                    ReadingStatus.user_id == user_id,
+                    ReadingStatus.catalog_item_id == catalog_item_id,
+                    ReadingStatus.status == ShelfStatus.currently_reading,
+                )
+            )
+            if result.scalar_one_or_none() is None:
+                return
+
+            await ReadingActivityService.log_activity(
+                db,
+                user_id=user_id,
+                activity_type="book_returned",
+                summary=f"Returned \u201c{title}\u201d",
+                catalog_item_id=catalog_item_id,
+            )
+        except Exception:
+            logger.warning(
+                "Failed to log book_returned activity for user %s item %s",
+                user_id,
+                catalog_item_id,
+            )
+
+    @staticmethod
+    async def log_ebook_expired(
+        db: AsyncSession,
+        user_id: int,
+        title: str,
+        catalog_item_id: Optional[int] = None,
+    ) -> None:
+        """Log an 'ebook loan expired' activity entry for the patron's feed.
+
+        Wrapped in try/except so failures never break the expiry flow.
+        """
+        try:
+            await ReadingActivityService.log_activity(
+                db,
+                user_id=user_id,
+                activity_type="ebook_expired",
+                summary=f"Ebook loan expired: \u201c{title}\u201d",
+                catalog_item_id=catalog_item_id,
+            )
+        except Exception:
+            logger.warning(
+                "Failed to log ebook_expired activity for user %s title %s",
+                user_id,
+                title,
+            )
