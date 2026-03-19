@@ -24,7 +24,7 @@ export function PatronHoldsTab({ holds }: PatronHoldsTabProps) {
         >
           <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">{hold.item_title}</h4>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-            Status: {hold.status} • Placed: {new Date(hold.placed_at ?? '').toLocaleDateString()}
+            Status: {hold.status} • Placed: {new Date(hold.created_at).toLocaleDateString()}
           </p>
         </div>
       ))}

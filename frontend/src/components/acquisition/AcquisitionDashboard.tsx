@@ -59,6 +59,54 @@ interface DashboardData {
   recent_activity: ActivityItem[]
 }
 
+// Shape returned by the backend /acquisition/dashboard endpoint
+interface ApiDashboardResponse {
+  fund_summary: { total_allocated: number; total_spent: number; total_available: number; funds_with_warnings: number }
+  selection_summary: { total_pending: number; total_approved: number; total_ordered: number }
+  order_summary: { draft: number; pending_approval: number; approved: number; submitted: number; partially_received: number; received: number }
+  vendor_summary: { total_active_vendors: number; top_vendors: { vendor_id: number; vendor_name: string; order_count: number }[] }
+  release_summary: { upcoming_count: number; high_demand_count: number }
+  bottlenecks: { type: string; description: string; count: number; severity: string }[]
+  recent_activity: { action: string; description: string; timestamp: string; entity_type: string; entity_id: number | null }[]
+}
+
+function transformDashboardResponse(api: ApiDashboardResponse): DashboardData {
+  const orderSummary = api.order_summary
+  const activeOrders = orderSummary.pending_approval + orderSummary.approved + orderSummary.submitted + orderSummary.partially_received
+
+  const pipeline: PipelineStage[] = [
+    { stage: "selection", count: api.selection_summary.total_pending },
+    { stage: "draft", count: orderSummary.draft },
+    { stage: "pending", count: orderSummary.pending_approval },
+    { stage: "approved", count: orderSummary.approved },
+    { stage: "submitted", count: orderSummary.submitted },
+    { stage: "received", count: orderSummary.received + orderSummary.partially_received },
+  ].filter((s) => s.count > 0)
+
+  return {
+    summary: {
+      total_budget_available: api.fund_summary.total_available,
+      active_orders: activeOrders,
+      pending_selections: api.selection_summary.total_pending,
+      upcoming_releases: api.release_summary.upcoming_count,
+    },
+    fund_health: [],
+    pipeline,
+    bottlenecks: api.bottlenecks.map((b, i) => ({
+      message: b.description,
+      severity: (b.severity === "critical" ? "critical" : "warning") as "warning" | "critical",
+      count: b.count,
+      category: b.type.replace(/_/g, " "),
+    })),
+    recent_activity: api.recent_activity.map((a, i) => ({
+      id: a.entity_id ?? i,
+      description: a.description,
+      timestamp: a.timestamp,
+      type: a.entity_type === "purchase_order" ? "order" : a.action,
+    })),
+  }
+}
+
 interface Props {
   token: string
   formatMoney: (n: number) => string
@@ -83,8 +131,8 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
         const err = await res.json().catch(() => ({ detail: "Failed to fetch dashboard" }))
         throw new Error(err.detail || "Failed to fetch dashboard")
       }
-      const json = await res.json()
-      setData(json)
+      const json: ApiDashboardResponse = await res.json()
+      setData(transformDashboardResponse(json))
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to load dashboard")
     } finally {
