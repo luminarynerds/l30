@@ -7,6 +7,7 @@ Handles:
 - Document lifecycle management (create, list, delete)
 """
 
+import hashlib
 import logging
 import re
 from typing import Optional
@@ -154,7 +155,7 @@ class DocumentProcessingService:
         if not extracted["text"]:
             raise ValueError("No text could be extracted from the PDF. It may be scanned/image-only.")
 
-        return await self._create_document(
+        doc = await self._create_document(
             title=title,
             document_type=document_type,
             full_text=extracted["text"],
@@ -168,6 +169,8 @@ class DocumentProcessingService:
             mime_type="application/pdf",
             page_count=extracted["page_count"],
         )
+        await self._generate_chunk_embeddings(self.db, doc.id)
+        return doc
 
     async def ingest_text(
         self,
@@ -183,7 +186,7 @@ class DocumentProcessingService:
         if not text or not text.strip():
             raise ValueError("Text content cannot be empty.")
 
-        return await self._create_document(
+        doc = await self._create_document(
             title=title,
             document_type=document_type,
             full_text=text.strip(),
@@ -192,6 +195,8 @@ class DocumentProcessingService:
             publish_date=publish_date,
             tags=tags,
         )
+        await self._generate_chunk_embeddings(self.db, doc.id)
+        return doc
 
     async def _create_document(
         self,
@@ -252,6 +257,60 @@ class DocumentProcessingService:
         )
 
         return doc
+
+
+    async def _generate_chunk_embeddings(self, db, document_id: int) -> None:
+        """Generate and store embeddings for all chunks of a document."""
+        from ..models.embeddings import TextEmbedding
+        from .semantic_search_service import SemanticSearchService
+
+        try:
+            stmt = select(LibraryDocumentChunk).where(
+                LibraryDocumentChunk.document_id == document_id
+            ).order_by(LibraryDocumentChunk.chunk_index)
+            result = await db.execute(stmt)
+            chunks = result.scalars().all()
+
+            if not chunks:
+                logger.warning("No chunks found for document %d, skipping embedding", document_id)
+                return
+
+            search_service = SemanticSearchService(db)
+            generated = 0
+
+            for chunk in chunks:
+                text_content = chunk.chunk_text[:2000]
+                embedding = await search_service.generate_embedding(text_content)
+                if embedding is None:
+                    logger.warning("Failed to generate embedding for chunk %d", chunk.id)
+                    continue
+
+                text_hash = hashlib.sha256(chunk.chunk_text.encode()).hexdigest()
+
+                record = TextEmbedding(
+                    entity_type="library_document",
+                    entity_id=chunk.id,
+                    source_collection="library_documents",
+                    text_content=text_content,
+                    embedding=embedding,
+                    embedding_model="nomic-embed-text",
+                    embedding_dimension=len(embedding),
+                    text_hash=text_hash,
+                    is_generated=True,
+                )
+                db.add(record)
+                generated += 1
+
+            await db.commit()
+            logger.info(
+                "Generated %d embeddings for document %d", generated, document_id
+            )
+
+        except Exception:
+            logger.exception(
+                "Failed to generate embeddings for document %d; document upload succeeded",
+                document_id,
+            )
 
     async def list_documents(
         self,
