@@ -5,7 +5,7 @@ Provides:
 - Text embedding generation using OpenAI-compatible embedding API
 - Vector similarity search using pgvector with HNSW indexes
 - Hybrid search combining semantic and keyword approaches (reciprocal rank fusion)
-- Cross-collection discovery: local catalog + OverDrive + Gutenberg
+- Cross-collection discovery: local catalog + Gutenberg
 - Result caching for performance
 - Batch embedding generation with progress tracking
 """
@@ -188,7 +188,7 @@ class SemanticSearchService:
             query_stmt = query_stmt.where(
                 TextEmbedding.entity_type.in_([
                     "catalog_item_combined", "catalog_item_title",
-                    "gutenberg_combined", "overdrive_combined",
+                    "gutenberg_combined",
                     "library_document",
                 ])
             )
@@ -334,7 +334,7 @@ class SemanticSearchService:
                 and_(
                     TextEmbedding.is_generated == True,
                     TextEmbedding.entity_type.in_([
-                        "catalog_item_combined", "gutenberg_combined", "overdrive_combined"
+                        "catalog_item_combined", "gutenberg_combined"
                     ]),
                     # Exclude the source item
                     ~and_(
@@ -372,7 +372,7 @@ class SemanticSearchService:
         offset: int = 0,
     ) -> dict[str, Any]:
         """
-        Search across local, OverDrive, and Gutenberg collections.
+        Search across local and Gutenberg collections.
 
         Returns results grouped by source with unified relevance scoring.
         """
@@ -380,7 +380,7 @@ class SemanticSearchService:
             query=query,
             limit=limit,
             offset=offset,
-            source_collections=["local", "overdrive", "gutenberg"],
+            source_collections=["local", "gutenberg"],
         )
 
     # =========================================================================

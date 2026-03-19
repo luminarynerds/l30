@@ -225,7 +225,7 @@ export async function hybridSearch(
 }
 
 /**
- * Search across local catalog, Gutenberg, and OverDrive with unified scoring.
+ * Search across local catalog and Gutenberg with unified scoring.
  */
 export async function crossCollectionSearch(
   query: string,

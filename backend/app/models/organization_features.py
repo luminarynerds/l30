@@ -70,7 +70,6 @@ class OrganizationFeatures(Base, TimestampMixin):
     faq_chatbot_enabled = Column(Boolean, nullable=False, default=True)
     financial_reports_enabled = Column(Boolean, nullable=False, default=True)
     book_clubs_enabled = Column(Boolean, nullable=False, default=True)
-    overdrive_enabled = Column(Boolean, nullable=False, default=True)
     sip2_rfid_enabled = Column(Boolean, nullable=False, default=True)
     signage_enabled = Column(Boolean, nullable=False, default=True)
     printing_enabled = Column(Boolean, nullable=False, default=True)

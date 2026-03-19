@@ -136,7 +136,6 @@ class OrganizationFeaturesService:
             faq_chatbot_enabled=True,
             financial_reports_enabled=True,
             book_clubs_enabled=True,
-            overdrive_enabled=True,
             sip2_rfid_enabled=True,
             signage_enabled=True,
             printing_enabled=True,

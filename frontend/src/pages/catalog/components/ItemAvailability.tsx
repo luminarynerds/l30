@@ -44,7 +44,7 @@ function formatStatusLabel(status: CatalogItem['status']): string {
 interface ItemAvailabilityProps {
   item: CatalogItem
   isStaffUser: boolean
-  /** Content source (e.g. 'local', 'indie', 'overdrive'). Defaults to 'local'. */
+  /** Content source (e.g. 'local', 'indie'). Defaults to 'local'. */
   source?: string
   onRequestFromShelf?: () => void
 }

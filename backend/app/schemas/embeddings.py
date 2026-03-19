@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 class SemanticSearchResult(BaseModel):
     """A single semantic search result with similarity scoring."""
     id: str
-    source: str  # "local", "gutenberg", "overdrive"
+    source: str  # "local", "gutenberg"
     source_id: str
     title: str
     author: Optional[str] = None

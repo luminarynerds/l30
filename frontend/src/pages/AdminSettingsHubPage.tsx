@@ -68,7 +68,6 @@ const SETTINGS_CATEGORIES: SettingsCategory[] = [
       { label: "Courses", path: "/admin/courses", description: "Course catalog management" },
       { label: "Databases", path: "/admin/databases", description: 'Database subscriptions and access' },
       { label: "Reading Programs", path: "/admin/reading-programs", description: 'Reading challenges and tracking' },
-      { label: "OverDrive Settings", path: "/admin/overdrive", description: 'OverDrive and audiobook integration' },
       { label: "EDI Settings", path: "/admin/edi", description: "Electronic data interchange" },
       { label: "Seed Library", path: "/admin/seed-library", description: "Seed lending collection" },
     ],

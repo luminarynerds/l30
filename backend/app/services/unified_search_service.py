@@ -28,8 +28,6 @@ from sqlalchemy.orm import selectinload
 from ..core.tracing import get_tracer, add_span_attributes
 from ..models.catalog import CatalogItem
 from ..models.indie_author import IndieEbook, IndieAuthor, EbookSubmissionStatus, AuthorVerificationStatus
-from ..models.overdrive import OverDriveCatalogLink
-from ..services.overdrive_service import OverDriveService, get_overdrive_service
 from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
@@ -39,7 +37,6 @@ tracer = get_tracer(__name__)
 class ContentSource(str, Enum):
     """Source of search result."""
     LOCAL = "local"
-    OVERDRIVE = "overdrive"
     PALACE = "palace"
     KANOPY = "kanopy"
     INDIE = "indie"
@@ -162,13 +159,6 @@ class UnifiedSearchService:
 
     def __init__(self, db: AsyncSession):
         self.db = db
-        self._overdrive: OverDriveService | None = None
-
-    @property
-    def overdrive(self) -> OverDriveService:
-        if self._overdrive is None:
-            self._overdrive = get_overdrive_service()
-        return self._overdrive
 
     # =========================================================================
     # Main Search Method
@@ -208,7 +198,7 @@ class UnifiedSearchService:
 
             # Default to all sources
             if sources is None:
-                sources = [ContentSource.LOCAL, ContentSource.OVERDRIVE, ContentSource.INDIE]
+                sources = [ContentSource.LOCAL, ContentSource.INDIE]
 
             add_span_attributes(**{"search.sources": [s.value for s in sources]})
 
@@ -217,9 +207,6 @@ class UnifiedSearchService:
 
             if ContentSource.LOCAL in sources:
                 search_tasks.append(self._search_local_catalog(query, formats, limit + offset))
-
-            if ContentSource.OVERDRIVE in sources:
-                search_tasks.append(self._search_overdrive(query, formats, limit + offset))
 
             if ContentSource.INDIE in sources:
                 search_tasks.append(self._search_indie_ebooks(query, formats, limit + offset))
@@ -238,8 +225,6 @@ class UnifiedSearchService:
             searched_sources: list[ContentSource] = []
             if ContentSource.LOCAL in sources:
                 searched_sources.append(ContentSource.LOCAL)
-            if ContentSource.OVERDRIVE in sources:
-                searched_sources.append(ContentSource.OVERDRIVE)
             if ContentSource.INDIE in sources:
                 searched_sources.append(ContentSource.INDIE)
 
@@ -363,87 +348,6 @@ class UnifiedSearchService:
 
             except Exception as e:
                 logger.error(f"Local catalog search error: {e}")
-                return []
-
-    async def _search_overdrive(
-        self,
-        query: str,
-        formats: list[ContentFormat] | None,
-        limit: int,
-    ) -> list[UnifiedSearchResult]:
-        """Search OverDrive digital catalog."""
-        with tracer.start_as_current_span("unified_search.overdrive"):
-            add_span_attributes(**{"search.source": "overdrive", "search.query": query})
-            try:
-                if not self.overdrive.is_configured:
-                    return []
-
-                # Map formats to OverDrive format filter
-                format_filter = None
-                if formats:
-                    if ContentFormat.EBOOK in formats:
-                        format_filter = "ebook-epub-adobe"
-                    elif ContentFormat.AUDIOBOOK in formats:
-                        format_filter = "audiobook-mp3"
-
-                # Search OverDrive
-                od_results = await self.overdrive.search_catalog(
-                    query=query,
-                    limit=limit,
-                    format_type=format_filter,
-                )
-
-                results = []
-                for product in od_results.get("products", []):
-                    # Determine format from OverDrive formats
-                    od_formats = product.get("formats", [])
-                    format_type = self._map_overdrive_format(od_formats)
-
-                    # Calculate relevance
-                    title = product.get("title", "")
-                    author = product.get("primaryCreator", {}).get("name", "")
-                    relevance = self._calculate_relevance(query, title, author)
-
-                    # Get availability
-                    availability = product.get("availability", {})
-                    copies_available = availability.get("copiesAvailable", 0)
-                    copies_owned = availability.get("copiesOwned", 0)
-                    holds = availability.get("numberOfHolds", 0)
-
-                    result = UnifiedSearchResult(
-                        id=f"overdrive:{product.get('id')}",
-                        source=ContentSource.OVERDRIVE,
-                        source_id=product.get("id", ""),
-                        title=title or "Unknown Title",
-                        author=author,
-                        authors=[c.get("name") for c in product.get("creators", []) if c.get("name")],
-                        format=format_type,
-                        format_details=[f.get("id") for f in od_formats],
-                        description=product.get("shortDescription") or product.get("fullDescription"),
-                        cover_url=product.get("images", {}).get("cover", {}).get("href"),
-                        isbn=self._extract_overdrive_isbn(product),
-                        publisher=product.get("publisher", {}).get("name"),
-                        publication_year=self._parse_year(product.get("publishDate")),
-                        subjects=[s.get("name") for s in product.get("subjects", []) if s.get("name")],
-                        language=product.get("languages", [{}])[0].get("name") if product.get("languages") else None,
-                        is_available=copies_available > 0,
-                        copies_available=copies_available,
-                        copies_total=copies_owned,
-                        hold_count=holds,
-                        estimated_wait_days=availability.get("estimatedWaitDays"),
-                        download_formats=[f.get("id") for f in od_formats if f.get("id")],
-                        relevance_score=relevance,
-                        dedup_key=self._generate_dedup_key(
-                            self._extract_overdrive_isbn(product), title, author
-                        ),
-                    )
-                    results.append(result)
-
-                add_span_attributes(**{"search.overdrive_result_count": len(results)})
-                return results
-
-            except Exception as e:
-                logger.error(f"OverDrive search error: {e}")
                 return []
 
     async def _search_indie_ebooks(
@@ -625,47 +529,6 @@ class UnifiedSearchService:
             return ContentFormat.MAGAZINE
 
         return ContentFormat.OTHER
-
-    def _map_overdrive_format(self, formats: list[dict]) -> ContentFormat:
-        """Map OverDrive formats to ContentFormat."""
-        format_ids = [f.get("id", "").lower() for f in formats]
-
-        if any("audiobook" in f for f in format_ids):
-            return ContentFormat.AUDIOBOOK
-        elif any("ebook" in f for f in format_ids):
-            return ContentFormat.EBOOK
-        elif any("magazine" in f for f in format_ids):
-            return ContentFormat.MAGAZINE
-        elif any("video" in f for f in format_ids):
-            return ContentFormat.VIDEO_STREAMING
-
-        return ContentFormat.EBOOK  # Default for OverDrive
-
-    def _extract_overdrive_isbn(self, product: dict) -> str | None:
-        """Extract ISBN from OverDrive product."""
-        formats = product.get("formats", [])
-        for fmt in formats:
-            identifiers = fmt.get("identifiers", [])
-            for ident in identifiers:
-                if ident.get("type") == "ISBN":
-                    return ident.get("value")
-        return None
-
-    def _parse_year(self, date_str: str | None) -> int | None:
-        """Parse year from date string."""
-        if not date_str:
-            return None
-        try:
-            # Try to extract 4-digit year
-            for i in range(len(date_str) - 3):
-                if date_str[i:i+4].isdigit():
-                    year = int(date_str[i:i+4])
-                    if 1800 <= year <= 2100:
-                        return year
-        except (ValueError, IndexError) as e:
-            logger.warning("Failed to extract year from date string %s: %s", date_str, e)
-            pass
-        return None
 
     def _calculate_relevance(
         self, query: str, title: str | None, author: str | None

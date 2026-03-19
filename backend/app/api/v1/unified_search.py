@@ -3,7 +3,6 @@ Unified Search API Endpoints.
 
 Provides a single search endpoint that queries across all library content sources:
 - Local physical catalog
-- OverDrive digital content (ebooks, audiobooks)
 - Streaming services
 - Indie ebooks
 

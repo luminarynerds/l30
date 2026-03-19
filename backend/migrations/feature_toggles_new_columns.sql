@@ -27,7 +27,6 @@ ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS staff_wellness_enable
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS faq_chatbot_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS financial_reports_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS book_clubs_enabled BOOLEAN NOT NULL DEFAULT TRUE;
-ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS overdrive_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS sip2_rfid_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS signage_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS printing_enabled BOOLEAN NOT NULL DEFAULT TRUE;

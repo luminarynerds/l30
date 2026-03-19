@@ -40,7 +40,6 @@ from .feature_guards import (
     require_meeting_rooms_enabled,
     require_notifications_enabled,
     require_outreach_enabled,
-    require_overdrive_enabled,
     require_parent_onboarding_enabled,
     require_patron_engagement_enabled,
     require_patron_portal_enabled,
@@ -993,13 +992,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # Staff scheduling
     intelligent_scheduling = _lazy_import('app.api.v1.intelligent_scheduling')
     app.include_router(intelligent_scheduling.router, prefix="/api/v1", dependencies=_sched_deps)
-
-    # OverDrive
-    overdrive = _lazy_import('app.api.v1.overdrive')
-    overdrive_staff = _lazy_import('app.api.v1.overdrive_staff')
-    _od_deps = [Depends(require_overdrive_enabled)]
-    app.include_router(overdrive.router, prefix="/api/v1", dependencies=_od_deps)
-    app.include_router(overdrive_staff.router, prefix="/api/v1", dependencies=_od_deps)
 
     # Emergency services
     threat_response = _lazy_import('app.api.v1.threat_response')

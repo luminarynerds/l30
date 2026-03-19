@@ -618,7 +618,6 @@ function HybridWeightSlider({
 const COLLECTION_OPTIONS = [
   { id: 'local', label: 'Library Catalog', icon: Library },
   { id: 'gutenberg', label: 'Gutenberg', icon: BookOpen },
-  { id: 'overdrive', label: 'OverDrive', icon: Globe },
 ]
 
 function CollectionFilter({
@@ -1096,7 +1095,7 @@ export default function SemanticSearchPage() {
                   mode === 'semantic'
                     ? 'Describe what you want, e.g. "books about grief and healing"'
                     : mode === 'cross-collection'
-                    ? 'Search all collections — local catalog, Gutenberg, and OverDrive'
+                    ? 'Search all collections — local catalog and Gutenberg'
                     : 'Search by title, author, topic, or concept...'
                 }
                 className="w-full pl-10 pr-4 py-3 border border-earth-300 dark:border-earth-500 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white dark:bg-earth-800 dark:text-earth-100 text-sm"
