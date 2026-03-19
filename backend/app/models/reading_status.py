@@ -2,7 +2,7 @@
 
 import enum
 
-from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, Text, UniqueConstraint
+from sqlalchemy import Column, DateTime, Enum as SQLEnum, ForeignKey, Integer, JSON, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 
 from ..core.database import Base
@@ -39,6 +39,7 @@ class ReadingStatus(Base, TimestampMixin):
     started_at = Column(DateTime(timezone=True), nullable=True)
     finished_at = Column(DateTime(timezone=True), nullable=True)
     private_notes = Column(Text, nullable=True)
+    personal_tags = Column(JSON, nullable=False, server_default="[]")
 
     __table_args__ = (
         UniqueConstraint("user_id", "catalog_item_id", name="uq_user_catalog_reading_status"),

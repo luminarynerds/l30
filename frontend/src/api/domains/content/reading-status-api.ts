@@ -11,8 +11,20 @@ export interface ReadingStatusRecord {
   started_at: string | null
   finished_at: string | null
   private_notes: string | null
+  personal_tags: string[]
   created_at: string
   updated_at: string
+}
+
+export interface MilestoneEarnedFromStatus {
+  id: number
+  title: string
+  description: string | null
+  milestone_key: string
+}
+
+export interface ReadingStatusWithMilestone extends ReadingStatusRecord {
+  milestone_earned: MilestoneEarnedFromStatus | null
 }
 
 export interface ReadingStats {
@@ -40,11 +52,12 @@ export async function setReadingStatus(
   catalogItemId: number,
   status: ShelfStatus,
   privateNotes?: string | null,
-): Promise<ReadingStatusRecord> {
-  return fetchApi<ReadingStatusRecord>(`/reading-status/${catalogItemId}`, {
+  personalTags?: string[],
+): Promise<ReadingStatusWithMilestone> {
+  return fetchApi<ReadingStatusWithMilestone>(`/reading-status/${catalogItemId}`, {
     method: 'PUT',
     token,
-    body: { status, private_notes: privateNotes },
+    body: { status, private_notes: privateNotes, personal_tags: personalTags ?? [] },
   })
 }
 

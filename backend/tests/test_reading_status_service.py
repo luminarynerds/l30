@@ -8,7 +8,7 @@ from app.services.reading_status_service import ReadingStatusService
 @pytest.mark.asyncio
 async def test_set_status_creates_new(test_db, test_patron, test_catalog_item):
     """Setting status on a new book creates a reading status."""
-    result = await ReadingStatusService.set_status(
+    result, _ = await ReadingStatusService.set_status(
         test_db, test_patron.id, test_catalog_item.id, ShelfStatus.want_to_read
     )
     assert result.status == ShelfStatus.want_to_read
@@ -20,7 +20,7 @@ async def test_set_status_creates_new(test_db, test_patron, test_catalog_item):
 @pytest.mark.asyncio
 async def test_set_status_currently_reading_sets_started_at(test_db, test_patron, test_catalog_item):
     """Moving to currently_reading auto-sets started_at."""
-    result = await ReadingStatusService.set_status(
+    result, _ = await ReadingStatusService.set_status(
         test_db, test_patron.id, test_catalog_item.id, ShelfStatus.currently_reading
     )
     assert result.started_at is not None
@@ -32,7 +32,7 @@ async def test_set_status_finished_sets_finished_at(test_db, test_patron, test_c
     await ReadingStatusService.set_status(
         test_db, test_patron.id, test_catalog_item.id, ShelfStatus.currently_reading
     )
-    result = await ReadingStatusService.set_status(
+    result, _ = await ReadingStatusService.set_status(
         test_db, test_patron.id, test_catalog_item.id, ShelfStatus.finished
     )
     assert result.finished_at is not None
@@ -45,7 +45,7 @@ async def test_set_status_upserts(test_db, test_patron, test_catalog_item):
     await ReadingStatusService.set_status(
         test_db, test_patron.id, test_catalog_item.id, ShelfStatus.want_to_read
     )
-    result = await ReadingStatusService.set_status(
+    result, _ = await ReadingStatusService.set_status(
         test_db, test_patron.id, test_catalog_item.id, ShelfStatus.currently_reading
     )
     assert result.status == ShelfStatus.currently_reading
@@ -115,7 +115,7 @@ async def test_filter_by_status(test_db, test_patron, test_catalog_item):
 @pytest.mark.asyncio
 async def test_private_notes(test_db, test_patron, test_catalog_item):
     """Private notes are saved and retrievable."""
-    result = await ReadingStatusService.set_status(
+    result, _ = await ReadingStatusService.set_status(
         test_db, test_patron.id, test_catalog_item.id, ShelfStatus.currently_reading,
         private_notes="Really enjoying chapter 3"
     )
