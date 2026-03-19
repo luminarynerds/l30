@@ -108,7 +108,7 @@ export default function Layout(): React.ReactElement {
       {
         heading: t('navigation.services'),
         items: [
-          { to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') },
+          ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen, description: t('navigation.reserveARoomDesc') }] : []),
           { to: '/tech', label: t('navigation.techSupport'), icon: Laptop, description: t('navigation.techSupportDesc') },
           { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle, description: t('components.layout.chatEmailOrCallFor') },
           ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck, description: t('navigation.homeDeliveryDesc') }] : []),
@@ -149,8 +149,8 @@ export default function Layout(): React.ReactElement {
         heading: t('navigation.visit'),
         items: [
           { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin, description: t('navigation.hoursAndLocationsDesc') },
-          { to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') },
-          { to: '/rooms', label: t('navigation.meetingRooms'), icon: DoorOpen, description: t('navigation.meetingRoomsDesc') },
+          ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') }] : []),
+          ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.meetingRooms'), icon: DoorOpen, description: t('navigation.meetingRoomsDesc') }] : []),
           ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
           ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/parent-mentors', label: t('navigation.parentMentors') || 'Parent Mentors', icon: Heart, description: t('navigation.parentMentorsDesc') || 'Connect with a parent who gets it' }] : []),
         ],
@@ -447,7 +447,7 @@ export default function Layout(): React.ReactElement {
                               <ChevronRight aria-hidden="true" className="w-4 h-4 opacity-50" />
                             </Link>
 
-                            {user?.indie_author && (
+                            {user?.indie_author && isFeatureEnabled('indie_platform_enabled') && (
                               <Link
                                 to="/indie/dashboard"
                                 className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-orange/10 dark:hover:bg-lsc-orange/20 transition-colors"

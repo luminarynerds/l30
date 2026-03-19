@@ -37,6 +37,9 @@ export interface OrganizationFeatures {
   reading_challenges_enabled: boolean;
   shelf_recommendations_enabled: boolean;
   shelf_data_export_enabled: boolean;
+  legal_services_enabled: boolean;
+  tech_services_enabled: boolean;
+  digital_access_enabled: boolean;
   enabled_focus_modes: string[];
   enabled_themes: string[];
   enabled_fonts: string[];
@@ -89,6 +92,9 @@ const DEFAULT_FEATURES: OrganizationFeatures = {
   reading_challenges_enabled: false,
   shelf_recommendations_enabled: false,
   shelf_data_export_enabled: true,
+  legal_services_enabled: true,
+  tech_services_enabled: true,
+  digital_access_enabled: true,
   enabled_focus_modes: [],
   enabled_themes: [],
   enabled_fonts: [],
