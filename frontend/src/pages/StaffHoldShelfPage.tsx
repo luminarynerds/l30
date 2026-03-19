@@ -159,8 +159,8 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     setIsLoading(true)
     try {
       const url = selectedLocation
-        ? `/api/v1/circulation/holds/pull-list?location=${encodeURIComponent(selectedLocation)}`
-        : "/api/v1/circulation/holds/pull-list"
+        ? `/circulation/holds/pull-list?location=${encodeURIComponent(selectedLocation)}`
+        : "/circulation/holds/pull-list"
 
       const response = await fetchApi(url, {
         headers: { Authorization: `Bearer ${token}` },
@@ -171,7 +171,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
       if (selectedLocation) {
         try {
           const capacityResponse = await fetchApi(
-            `/api/v1/circulation/holds/shelf-capacity?location=${encodeURIComponent(selectedLocation)}`,
+            `/circulation/holds/shelf-capacity?location=${encodeURIComponent(selectedLocation)}`,
             {
               headers: { Authorization: `Bearer ${token}` },
             }
@@ -193,7 +193,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     setIsLoading(true)
     try {
       const response = await fetchApi<ExpiringHoldsResponse>(
-        "/api/v1/circulation/holds/expiring?hours=48",
+        "/circulation/holds/expiring?hours=48",
         { headers: { Authorization: `Bearer ${token}` } }
       )
       setExpiringHolds(response)
@@ -218,7 +218,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     setProcessingHoldId(holdId)
     try {
       const response = await fetchApi<MarkNotPickedUpResponse>(
-        `/api/v1/circulation/holds/${holdId}/mark-not-picked-up`,
+        `/circulation/holds/${holdId}/mark-not-picked-up`,
         {
           method: "POST",
           headers: { Authorization: `Bearer ${token}` },
@@ -241,7 +241,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     setProcessingHoldId(holdId)
     try {
       const response = await fetchApi<{ message: string }>(
-        `/api/v1/circulation/holds/${holdId}/requeue`,
+        `/circulation/holds/${holdId}/requeue`,
         {
           method: "POST",
           headers: { Authorization: `Bearer ${token}` },
@@ -266,7 +266,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
     try {
       // Use branch_id=1 as default; in production this would use the selected branch
       const response = await fetchApi<{ assigned_count: number }>(
-        "/api/v1/circulation/holds/batch-assign-slots?branch_id=1",
+        "/circulation/holds/batch-assign-slots?branch_id=1",
         {
           method: "POST",
           headers: { Authorization: `Bearer ${token}` },
@@ -296,7 +296,7 @@ export default function StaffHoldShelfPage(): React.ReactElement {
         qr_pickup_code: string | null
         barcode: string | null
         pickup_location: string | null
-      }>(`/api/v1/circulation/holds/${holdId}/slip`, {
+      }>(`/circulation/holds/${holdId}/slip`, {
         headers: { Authorization: `Bearer ${token}` },
       })
 

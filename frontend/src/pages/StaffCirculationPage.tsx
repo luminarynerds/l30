@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from "../components/staff/StaffLayout"
 import { searchPatrons, getPatronCheckouts, staffCheckoutItem, staffCheckinItem, renewAllEligible, Patron, PatronCheckout } from "../api/api"
-import { Search, User, Book, Calendar, AlertTriangle, Loader2, X, CreditCard, Mail, Phone, Keyboard, CheckCircle2, Barcode } from "lucide-react"
+import { Search, User, Book, Calendar, AlertTriangle, Loader2, X, CreditCard, Mail, Phone, Keyboard, CheckCircle2, Barcode, LogOut, LogIn, RefreshCw, Bookmark } from "lucide-react"
 import toast from "react-hot-toast"
 import { usePatronKeyboardShortcuts } from "../hooks/usePatronKeyboardShortcuts"
 import KeyboardShortcutsHelpModal from "../components/staff/KeyboardShortcutsHelpModal"
@@ -21,6 +21,11 @@ export default function StaffCirculationPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get("tab") || "all"
+  const setActiveTab = (tab: string) => {
+    if (tab === "all") { setSearchParams({}) } else { setSearchParams({ tab }) }
+  }
   const [patronQuery, setPatronQuery] = useState("")
   const [searchResults, setSearchResults] = useState<Patron[]>([])
   const [selectedPatron, setSelectedPatron] = useState<Patron | null>(null)
@@ -44,14 +49,17 @@ export default function StaffCirculationPage(): React.ReactElement {
   const checkoutInputRef = useRef<HTMLInputElement>(null)
   const checkinInputRef = useRef<HTMLInputElement>(null)
 
-  // Autofocus search input on mount
+  // Autofocus based on active tab
   useEffect(() => {
     if (!authLoading && isAuthenticated && user && user.role !== "PATRON") {
-      // Small delay to ensure DOM is ready
-      const timer = setTimeout(() => searchInputRef.current?.focus(), 100)
+      const timer = setTimeout(() => {
+        if (activeTab === "checkin") { checkinInputRef.current?.focus() }
+        else if (activeTab === "renew") { searchInputRef.current?.focus() }
+        else { searchInputRef.current?.focus() }
+      }, 100)
       return () => clearTimeout(timer)
     }
-  }, [authLoading, isAuthenticated, user])
+  }, [authLoading, isAuthenticated, user, activeTab])
 
   useEffect(() => { if (!authLoading && (!user || user.role === "PATRON")) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
 
@@ -292,8 +300,35 @@ export default function StaffCirculationPage(): React.ReactElement {
       }
     >
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            <div className="space-y-4 md:space-y-6">
+          {/* Tab Bar */}
+          <div className="flex gap-1 bg-lsc-cream/50 dark:bg-earth-800/50 p-1 rounded-xl mb-4 overflow-x-auto">
+            {[
+              { id: "all", label: "All", icon: Book },
+              { id: "checkout", label: "Check Out", icon: LogOut },
+              { id: "checkin", label: "Check In", icon: LogIn },
+              { id: "renew", label: "Renew", icon: RefreshCw },
+              { id: "holds", label: "Holds", icon: Bookmark },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  if (tab.id === "holds") { navigate("/staff/holds/shelf") }
+                  else { setActiveTab(tab.id) }
+                }}
+                className={`flex items-center gap-2 px-3 md:px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  activeTab === tab.id
+                    ? "bg-white dark:bg-earth-800 text-lsc-orange shadow-sm"
+                    : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream hover:bg-white/50 dark:hover:bg-earth-800/30"
+                }`}
+              >
+                <tab.icon className="w-4 h-4" aria-hidden="true" />
+                <span className="hidden sm:inline">{tab.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className={`grid gap-4 md:gap-6 ${activeTab === "all" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 max-w-2xl"}`}>
+            {(activeTab === "all" || activeTab === "checkout" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
                 <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Find Patron</h2>
                 <form onSubmit={handlePatronSearch} className="flex gap-2">
@@ -360,9 +395,9 @@ export default function StaffCirculationPage(): React.ReactElement {
                   </div>
                 </div>
               )}
-            </div>
+            </div>}
 
-            <div className="space-y-4 md:space-y-6">
+            {(activeTab === "all" || activeTab === "checkin" || activeTab === "renew") && <div className="space-y-4 md:space-y-6">
               <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
                 <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3 md:mb-4">Quick Check-In <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">I</kbd></h2>
                 <form onSubmit={handleCheckin} className="flex gap-2">
@@ -433,7 +468,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                   )}
                 </div>
               )}
-            </div>
+            </div>}
           </div>
       {/* Keyboard Shortcuts Help Modal */}
       <KeyboardShortcutsHelpModal

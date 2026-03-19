@@ -12,6 +12,10 @@ import { LayoutDashboard, BookOpen, Users, BookPlus, ArrowRightLeft, Clock, Aler
 import { useOrganizationFeatures } from "../contexts/OrganizationFeaturesContext"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
+import { usePreferences } from "../contexts/PreferencesContext"
+import DeskModePanel from "../components/staff/dashboard/DeskModePanel"
+import DashboardSection from "../components/staff/dashboard/DashboardSection"
+import { EyeOff } from "lucide-react"
 
 // Auto-refresh interval in milliseconds (5 minutes)
 const AUTO_REFRESH_INTERVAL = 5 * 60 * 1000
@@ -150,7 +154,7 @@ function StaffSidebar({ activeTab }: { activeTab: StaffTab }) {
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-soft-sm overflow-hidden">
         <div className="p-4 bg-lsc-orange dark:bg-lsc-brown text-white">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white dark:bg-earth-800/20 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" /></div>
+            <div className="w-10 h-10 bg-white/10 dark:bg-white/10 rounded-xl flex items-center justify-center"><Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" /></div>
             <div><p className="font-semibold">Staff Portal</p><p className="text-sm text-lsc-cream">L30 Management</p></div>
           </div>
         </div>
@@ -285,6 +289,25 @@ export default function StaffDashboardPage(): React.ReactElement {
   const [showEnhancedStats, setShowEnhancedStats] = useState(false)
   const [quickActionsExpanded, setQuickActionsExpanded] = useState(true)
   const refreshTimerRef = useRef<NodeJS.Timeout | null>(null)
+
+  const { preferences, updatePreferences } = usePreferences()
+  const isDeskMode = !!preferences.dashboard_layout?.desk_mode
+  const toggleDeskMode = () => updatePreferences({ dashboard_layout: { ...preferences.dashboard_layout, desk_mode: !isDeskMode } })
+
+  const collapsedSections: string[] = preferences.dashboard_layout?.collapsed_sections || []
+  const hiddenSections: string[] = preferences.dashboard_layout?.hidden_sections || []
+  const isSectionCollapsed = (id: string) => collapsedSections.includes(id)
+  const isSectionHidden = (id: string) => hiddenSections.includes(id)
+  const toggleCollapse = (id: string) => {
+    const next = isSectionCollapsed(id) ? collapsedSections.filter(s => s !== id) : [...collapsedSections, id]
+    updatePreferences({ dashboard_layout: { ...preferences.dashboard_layout, collapsed_sections: next } })
+  }
+  const hideSection = (id: string) => {
+    updatePreferences({ dashboard_layout: { ...preferences.dashboard_layout, hidden_sections: [...hiddenSections, id] } })
+  }
+  const restoreAllSections = () => {
+    updatePreferences({ dashboard_layout: { ...preferences.dashboard_layout, hidden_sections: [], collapsed_sections: [] } })
+  }
 
   const fetchData = useCallback(async () => {
     if (!token) return
@@ -507,10 +530,14 @@ export default function StaffDashboardPage(): React.ReactElement {
                 <button onClick={() => setShowEnhancedStats(false)} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors">Back to Standard</button>
               )}
               <button onClick={fetchData} className="flex items-center gap-2 px-4 py-2 text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors"><RefreshCw aria-hidden="true" className={`w-4 h-4 ${isLoading ? 'motion-safe:animate-spin' : ''}`} />Refresh</button>
+              <button onClick={toggleDeskMode} className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-colors ${isDeskMode ? "bg-lsc-orange text-white hover:bg-lsc-orange/90" : "text-lsc-orange dark:text-lsc-orange-light hover:bg-lsc-cream dark:hover:bg-lsc-brown/20"}`} aria-pressed={isDeskMode}><Monitor aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">Desk Mode</span></button>
+              {hiddenSections.length > 0 && (
+                <button onClick={restoreAllSections} className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 rounded-xl transition-colors border border-lsc-border dark:border-earth-700"><EyeOff aria-hidden="true" className="w-4 h-4" /><span className="hidden sm:inline">{hiddenSections.length} Hidden</span><span className="sm:hidden">{hiddenSections.length}</span></button>
+              )}
               <Link to="/staff/end-of-day" className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"><Clock aria-hidden="true" className="w-4 h-4" />Close Library</Link>
             </div>
           </div>
-          {showEnhancedStats ? (
+          {isDeskMode ? (            <DeskModePanel stats={stats} />          ) : showEnhancedStats ? (
             <EnhancedStatsPanel stats={enhancedStats} isLoading={isLoadingEnhanced} />
           ) : (
             <>
@@ -523,14 +550,20 @@ export default function StaffDashboardPage(): React.ReactElement {
               </div>
 
               {/* Library Stats Overview - Instant Situational Awareness */}
-              <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-                <LibraryStatsOverview />
-              </div>
+              {!isSectionHidden("library-stats") && (
+                <DashboardSection id="library-stats" title="Library Stats Overview" collapsed={isSectionCollapsed("library-stats")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
+                  <LibraryStatsOverview />
+                </DashboardSection>
+              )}
             </>
           )}
 
           {/* Item Lifecycle Pipeline - Visual workflow journey */}
-          <ItemLifecyclePipeline />
+          {!isSectionHidden("item-lifecycle") && (
+            <DashboardSection id="item-lifecycle" title="Item Lifecycle Pipeline" collapsed={isSectionCollapsed("item-lifecycle")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
+              <ItemLifecyclePipeline />
+            </DashboardSection>
+          )}
 
           {/* Actionable Alerts Section */}
           {getActionableAlerts().length > 0 && (
@@ -603,7 +636,9 @@ export default function StaffDashboardPage(): React.ReactElement {
             </div>
           )}
 
-          <div className="bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-white dark:from-lsc-brown/40 dark:via-earth-800 dark:to-earth-900 rounded-xl p-6 shadow-sm border border-lsc-orange/20 dark:border-lsc-orange/30">
+          {!isSectionHidden("meaningful-impact") && (
+            <DashboardSection id="meaningful-impact" title="Meaningful Impact" icon={<Heart aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />} collapsed={isSectionCollapsed("meaningful-impact")} onToggleCollapse={toggleCollapse} onHide={hideSection} transparent>
+              <div className="bg-gradient-to-br from-lsc-orange/10 via-lsc-cream to-lsc-white dark:from-lsc-brown/40 dark:via-earth-800 dark:to-earth-900 rounded-xl p-6 shadow-sm border border-lsc-orange/20 dark:border-lsc-orange/30">
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
                 <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('staffDashboard.meaningfulImpactInLsc')}</h2>
@@ -643,10 +678,13 @@ export default function StaffDashboardPage(): React.ReactElement {
                 <p className="text-lsc-dark/80 dark:text-lsc-cream/80">{t('staffDashboard.rememberWhyThisMattersEvery')}</p>
               </div>
             </div>
-          </div>
+              </div>
+            </DashboardSection>
+          )}
 
-          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm space-y-4">
-            <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Peak Time Readiness</h2>
+          {!isSectionHidden("peak-readiness") && (
+            <DashboardSection id="peak-readiness" title="Peak Time Readiness" icon={<Zap aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />} collapsed={isSectionCollapsed("peak-readiness")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
+              <div className="space-y-4">
             <div className={`rounded-xl border p-4 ${peakInsights.isPeakNow ? "bg-rose-50 dark:bg-rose-900/20 border-rose-200 dark:border-rose-800" : "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800"}`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -750,22 +788,25 @@ export default function StaffDashboardPage(): React.ReactElement {
                 Rush handled. Great teamwork — log outcomes so tomorrow gets even smoother.
               </div>
             )}
-          </div>
+              </div>
+            </DashboardSection>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Recent Activity</h2>
-              {activity.length === 0 ? <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">No recent activity</p> : (
-                <div className="space-y-3">{activity.map((item) => (
-                  <div key={item.id} className="flex items-start gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
-                    <div className="w-8 h-8 bg-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
-                    <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.patron_name}{item.patron_name && item.item_title && " - "}{item.item_title}</p></div>
-                    <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatTime(item.timestamp)}</span>
-                  </div>
-                ))}</div>
-              )}
-            </div>
-            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
-              <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Library Statistics</h2>
+            {!isSectionHidden("recent-activity") && (
+              <DashboardSection id="recent-activity" title="Recent Activity" collapsed={isSectionCollapsed("recent-activity")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
+                {activity.length === 0 ? <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-center py-8">No recent activity</p> : (
+                  <div className="space-y-3">{activity.map((item) => (
+                    <div key={item.id} className="flex items-start gap-3 p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl">
+                      <div className="w-8 h-8 bg-white dark:bg-lsc-brown rounded-full flex items-center justify-center flex-shrink-0">{getActivityIcon(item.type)}</div>
+                      <div className="flex-1 min-w-0"><p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{item.description}</p><p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/80">{item.patron_name}{item.patron_name && item.item_title && " - "}{item.item_title}</p></div>
+                      <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">{formatTime(item.timestamp)}</span>
+                    </div>
+                  ))}</div>
+                )}
+              </DashboardSection>
+            )}
+            {!isSectionHidden("library-statistics") && (
+              <DashboardSection id="library-statistics" title="Library Statistics" collapsed={isSectionCollapsed("library-statistics")} onToggleCollapse={toggleCollapse} onHide={hideSection}>
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl"><div className="flex items-center gap-3"><Users aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Total Patrons</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.total_patrons || 0}</span></div>
                 <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl"><div className="flex items-center gap-3"><UserPlus aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">New This Week</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.new_patrons_this_week || 0}</span></div>
@@ -773,7 +814,8 @@ export default function StaffDashboardPage(): React.ReactElement {
                 <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl"><div className="flex items-center gap-3"><DollarSign aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Outstanding Fines</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">${Number(stats?.outstanding_fines_total || 0).toFixed(2)}</span></div>
                 <div className="flex items-center justify-between p-3 bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl"><div className="flex items-center gap-3"><Clock aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" /><span className="text-lsc-dark dark:text-lsc-cream/80">Active Patrons (30d)</span></div><span className="font-semibold text-lsc-dark dark:text-lsc-cream">{stats?.active_patrons_30d || 0}</span></div>
               </div>
-            </div>
+              </DashboardSection>
+            )}
           </div>
       </div>
     </StaffLayout>
