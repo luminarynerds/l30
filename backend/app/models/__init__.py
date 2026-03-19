@@ -547,6 +547,8 @@ from .knowledge_base import (
     ArticleBookmark, ArticleVersion,
 )
 from .knowledge_version import KnowledgeVersion
+from .patron_training_opt_out import PatronTrainingOptOut
+from .training_example import TrainingExample
 from .makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspaceWorkshop,
     WorkshopRegistration, MakerspaceCertificationType,

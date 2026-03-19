@@ -27,6 +27,10 @@ from ...models.user import User
 from ...services.conflict_detection_service import ConflictDetectionService
 from ...services.knowledge_pipeline_service import KnowledgePipelineService
 from ...services.synthetic_generation_service import SyntheticGenerationService
+from ...services.knowledge_retention_service import KnowledgeRetentionService
+from ...services.training_pipeline_service import TrainingPipelineService
+from ...models.patron_training_opt_out import PatronTrainingOptOut
+from ...models.training_example import TrainingExample
 from .dependencies import require_admin, require_staff
 
 logger = logging.getLogger(__name__)
@@ -321,3 +325,315 @@ async def get_stats(
         "by_status": by_status,
         "by_domain": by_domain,
     }
+
+
+# ============================================================================
+# Patron Opt-Out
+# ============================================================================
+
+
+class PatronOptOutRequest(BaseModel):
+    reason: Optional[str] = Field(None, max_length=500)
+
+
+@router.post("/patron-opt-out")
+async def patron_opt_out(
+    payload: PatronOptOutRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Opt the current user out of training data capture."""
+    from datetime import timezone as tz
+    existing = await db.execute(
+        select(PatronTrainingOptOut).where(PatronTrainingOptOut.patron_id == current_user.id)
+    )
+    opt_out = existing.scalar_one_or_none()
+    if opt_out:
+        opt_out.opted_out_at = datetime.now(tz.utc)
+        opt_out.opted_in_at = None
+        opt_out.reason = payload.reason
+    else:
+        opt_out = PatronTrainingOptOut(
+            patron_id=current_user.id, reason=payload.reason, requested_via="web",
+        )
+        db.add(opt_out)
+    await db.commit()
+    return {"status": "opted_out", "patron_id": current_user.id}
+
+
+@router.post("/patron-opt-in")
+async def patron_opt_in(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Opt back in to training data capture."""
+    from datetime import timezone as tz
+    existing = await db.execute(
+        select(PatronTrainingOptOut).where(PatronTrainingOptOut.patron_id == current_user.id)
+    )
+    opt_out = existing.scalar_one_or_none()
+    if opt_out:
+        opt_out.opted_in_at = datetime.now(tz.utc)
+        await db.commit()
+    return {"status": "opted_in", "patron_id": current_user.id}
+
+
+@router.get("/patron-opt-out/status")
+async def patron_opt_out_status(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Check opt-out status."""
+    existing = await db.execute(
+        select(PatronTrainingOptOut).where(PatronTrainingOptOut.patron_id == current_user.id)
+    )
+    opt_out = existing.scalar_one_or_none()
+    if opt_out and opt_out.is_opted_out:
+        return {"opted_out": True, "since": opt_out.opted_out_at.isoformat()}
+    return {"opted_out": False}
+
+
+# ============================================================================
+# Admin Retention / Purge
+# ============================================================================
+
+
+class PurgeRequest(BaseModel):
+    purge_type: str = Field(..., pattern=r"^(date_range|source_type|patron)$")
+    start_date: Optional[datetime] = None
+    end_date: Optional[datetime] = None
+    source_type: Optional[str] = None
+    patron_id: Optional[int] = None
+
+
+@router.post("/admin/purge")
+async def admin_purge(
+    payload: PurgeRequest,
+    current_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Admin bulk purge of knowledge entries."""
+    svc = KnowledgeRetentionService()
+    count = 0
+    if payload.purge_type == "date_range":
+        if not payload.start_date or not payload.end_date:
+            raise HTTPException(status_code=400, detail="start_date and end_date required")
+        count = await svc.purge_by_date_range(db, payload.start_date, payload.end_date)
+    elif payload.purge_type == "source_type":
+        if not payload.source_type:
+            raise HTTPException(status_code=400, detail="source_type required")
+        count = await svc.purge_by_source_type(db, payload.source_type)
+    elif payload.purge_type == "patron":
+        if not payload.patron_id:
+            raise HTTPException(status_code=400, detail="patron_id required")
+        count = await svc.purge_by_patron(db, payload.patron_id)
+    await db.commit()
+    return {"purged_count": count, "purge_type": payload.purge_type}
+
+
+@router.get("/admin/retention-stats")
+async def retention_stats(
+    current_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Retention statistics."""
+    svc = KnowledgeRetentionService()
+    return await svc.get_retention_stats(db)
+
+
+@router.post("/admin/run-retention", status_code=status.HTTP_202_ACCEPTED)
+async def run_retention(
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(require_admin),
+) -> dict[str, Any]:
+    """Trigger scheduled retention cleanup."""
+    async def _bg_run():
+        from app.core.database import AsyncSessionLocal
+        async with AsyncSessionLocal() as db:
+            try:
+                svc = KnowledgeRetentionService()
+                count = await svc.purge_expired_conversations(db)
+                await db.commit()
+                logger.info("Retention cleanup: %d entries purged", count)
+            except Exception:
+                await db.rollback()
+                logger.exception("Retention cleanup failed")
+    background_tasks.add_task(_bg_run)
+    return {"status": "accepted", "message": "Retention cleanup queued"}
+
+
+# ============================================================================
+# Training Data
+# ============================================================================
+
+
+class TrainingExampleResponse(BaseModel):
+    id: int
+    knowledge_entry_id: int
+    persona_domain: Optional[str]
+    instruction: str
+    response: str
+    source_type: str
+    quality_score: int
+    quality_breakdown: Optional[dict]
+    bucket: str
+    is_multi_turn: bool
+    created_at: datetime
+    reviewed_at: Optional[datetime]
+    reviewed_by_name: Optional[str]
+    staff_override: bool
+    override_reason: Optional[str]
+    model_config = {"from_attributes": True}
+
+
+class OverrideRequest(BaseModel):
+    bucket: str = Field(..., pattern=r"^(approved|review|rejected)$")
+    reason: str = Field(..., min_length=1, max_length=500)
+
+
+@router.get("/training/review-queue", response_model=list[TrainingExampleResponse])
+async def training_review_queue(
+    persona_domain: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> list[TrainingExample]:
+    """Paginated review queue of training examples."""
+    query = select(TrainingExample).where(TrainingExample.bucket == "review")
+    if persona_domain:
+        query = query.where(TrainingExample.persona_domain == persona_domain)
+    query = query.order_by(TrainingExample.quality_score.desc())
+    query = query.offset((page - 1) * page_size).limit(page_size)
+    result = await db.execute(query)
+    return list(result.scalars().all())
+
+
+@router.post("/training/{example_id}/approve")
+async def approve_training_example(
+    example_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Staff approves a training example."""
+    from datetime import timezone as tz
+    result = await db.execute(select(TrainingExample).where(TrainingExample.id == example_id))
+    te = result.scalar_one_or_none()
+    if not te:
+        raise HTTPException(status_code=404, detail="Training example not found")
+    te.bucket = "approved"
+    te.reviewed_at = datetime.now(tz.utc)
+    te.reviewed_by_id = current_user.id
+    te.reviewed_by_name = getattr(current_user, "display_name", None) or current_user.username
+    await db.commit()
+    return {"id": te.id, "bucket": "approved"}
+
+
+@router.post("/training/{example_id}/reject")
+async def reject_training_example(
+    example_id: int,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Staff rejects a training example."""
+    from datetime import timezone as tz
+    result = await db.execute(select(TrainingExample).where(TrainingExample.id == example_id))
+    te = result.scalar_one_or_none()
+    if not te:
+        raise HTTPException(status_code=404, detail="Training example not found")
+    te.bucket = "rejected"
+    te.reviewed_at = datetime.now(tz.utc)
+    te.reviewed_by_id = current_user.id
+    te.reviewed_by_name = getattr(current_user, "display_name", None) or current_user.username
+    await db.commit()
+    return {"id": te.id, "bucket": "rejected"}
+
+
+@router.post("/training/{example_id}/override")
+async def override_training_example(
+    example_id: int,
+    payload: OverrideRequest,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Staff overrides bucket assignment."""
+    from datetime import timezone as tz
+    result = await db.execute(select(TrainingExample).where(TrainingExample.id == example_id))
+    te = result.scalar_one_or_none()
+    if not te:
+        raise HTTPException(status_code=404, detail="Training example not found")
+    te.bucket = payload.bucket
+    te.staff_override = True
+    te.override_reason = payload.reason
+    te.reviewed_at = datetime.now(tz.utc)
+    te.reviewed_by_id = current_user.id
+    te.reviewed_by_name = getattr(current_user, "display_name", None) or current_user.username
+    await db.commit()
+    return {"id": te.id, "bucket": payload.bucket, "overridden": True}
+
+
+@router.get("/training/stats")
+async def training_stats(
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Training data factory dashboard statistics."""
+    svc = TrainingPipelineService()
+    return await svc.get_stats(db)
+
+
+@router.get("/training/readiness/{persona_domain}")
+async def training_readiness(
+    persona_domain: str,
+    current_user: User = Depends(require_staff),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Check fine-tuning readiness for a persona."""
+    svc = TrainingPipelineService()
+    return await svc.get_readiness(db, persona_domain)
+
+
+@router.get("/training/export")
+async def export_training_data(
+    persona_domain: str = Query(...),
+    min_score: int = Query(80, ge=0, le=100),
+    current_user: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, Any]:
+    """Export approved training examples as JSONL."""
+    from ...services.training_data_formatter_service import TrainingDataFormatterService
+    result = await db.execute(
+        select(TrainingExample).where(
+            TrainingExample.bucket == "approved",
+            TrainingExample.persona_domain == persona_domain,
+            TrainingExample.quality_score >= min_score,
+        ).order_by(TrainingExample.quality_score.desc())
+    )
+    examples = result.scalars().all()
+    formatter = TrainingDataFormatterService()
+    data = [{"instruction": te.instruction, "response": te.response} for te in examples]
+    jsonl = formatter.export_jsonl(data)
+    return {"persona_domain": persona_domain, "example_count": len(examples), "jsonl": jsonl}
+
+
+@router.post("/training/process-batch", status_code=status.HTTP_202_ACCEPTED)
+async def process_training_batch(
+    persona_domain: Optional[str] = Query(None),
+    limit: int = Query(100, ge=1, le=500),
+    background_tasks: BackgroundTasks = None,
+    current_user: User = Depends(require_admin),
+) -> dict[str, Any]:
+    """Trigger batch processing of knowledge entries into training examples."""
+    async def _bg_process():
+        from app.core.database import AsyncSessionLocal
+        async with AsyncSessionLocal() as db:
+            try:
+                svc = TrainingPipelineService()
+                examples = await svc.process_batch(db, persona_domain=persona_domain, limit=limit)
+                await db.commit()
+                logger.info("Batch processing: %d examples created", len(examples))
+            except Exception:
+                await db.rollback()
+                logger.exception("Batch processing failed")
+    background_tasks.add_task(_bg_process)
+    return {"status": "accepted", "message": "Batch processing queued"}
