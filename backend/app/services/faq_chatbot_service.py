@@ -5,7 +5,7 @@ Handles intelligent FAQ question matching and patron interaction tracking.
 
 import re
 from datetime import datetime
-from typing import Optional, Tuple, List
+from typing import Optional, Tuple, List, Dict, Any
 from difflib import SequenceMatcher
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 
 class FAQChatbotService:
     """
-    Service for intelligent FAQ handling with pattern matching.
+    Service for intelligent FAQ handling with pattern matching and semantic search.
     """
 
     # Common question patterns mapped to FAQ categories
@@ -83,15 +83,92 @@ class FAQChatbotService:
         matcher = SequenceMatcher(None, text1.lower(), text2.lower())
         return matcher.ratio()
 
-    async def find_matching_faq(
+    async def _semantic_search(
         self,
         db: AsyncSession,
         question: str,
-        threshold: float = 0.6
+        location_id: Optional[int] = None,
+        limit: int = 3,
+    ) -> Dict[str, Any]:
+        """
+        Search for matching FAQs using pgvector cosine similarity.
+
+        Returns a dict with 'results' key containing a list of matches,
+        each with text_content, similarity (0-1), entity_id, location_id, title.
+        Returns empty results on any error.
+        """
+        try:
+            from ..services.semantic_search_service import SemanticSearchService
+            from ..models.embeddings import TextEmbedding
+            from app.core.datetime_utils import utc_now
+
+            svc = SemanticSearchService(db)
+            embedding_vector = await svc.generate_embedding(question)
+            if embedding_vector is None:
+                return {"results": []}
+
+            now = utc_now()
+
+            # Build location filter: entry is system-wide OR matches requested location
+            if location_id is not None:
+                location_filter = (
+                    (KnowledgeEntry.location_id == None) |  # noqa: E711
+                    (KnowledgeEntry.location_id == location_id)
+                )
+            else:
+                location_filter = (KnowledgeEntry.location_id == None)  # noqa: E711
+
+            query = (
+                select(
+                    TextEmbedding,
+                    KnowledgeEntry,
+                    TextEmbedding.embedding.cosine_distance(embedding_vector).label("distance")
+                )
+                .join(KnowledgeEntry, and_(
+                    KnowledgeEntry.id == TextEmbedding.entity_id,
+                    TextEmbedding.entity_type == "knowledge_entry",
+                ))
+                .where(
+                    KnowledgeEntry.review_status == "approved",
+                    TextEmbedding.embedding.isnot(None),
+                    (KnowledgeEntry.expires_at == None) | (KnowledgeEntry.expires_at > now),  # noqa: E711
+                    location_filter,
+                )
+                .order_by("distance")
+                .limit(limit * 2)
+            )
+
+            result = await db.execute(query)
+            rows = result.all()
+
+            results = []
+            for row in rows[:limit]:
+                text_emb, kb_entry, distance = row
+                similarity = max(0.0, 1.0 - float(distance))
+                results.append({
+                    "text_content": text_emb.text_content,
+                    "similarity": similarity,
+                    "entity_id": text_emb.entity_id,
+                    "location_id": kb_entry.location_id,
+                    "title": kb_entry.title,
+                    "_kb_entry": kb_entry,
+                })
+
+            return {"results": results}
+
+        except Exception as e:
+            logger.warning(f"Semantic search unavailable: {e}")
+            return {"results": []}
+
+    async def _pattern_match(
+        self,
+        db: AsyncSession,
+        question: str,
+        threshold: float = 0.6,
     ) -> Optional[Tuple[KnowledgeEntry, FAQPattern, int]]:
         """
-        Find matching FAQ for a patron's question.
-        Returns: (knowledge_entry, faq_pattern, confidence_score) or None
+        Find matching FAQ via pattern matching (exact, keyword, and string similarity).
+        Extracted from the original find_matching_faq logic.
         """
         normalized_question = self.normalize_question(question)
 
@@ -170,6 +247,81 @@ class FAQChatbotService:
             return (best_match, None, confidence)
 
         return None
+
+    async def find_matching_faq(
+        self,
+        db: AsyncSession,
+        question: str,
+        threshold: float = 0.6
+    ) -> Optional[Tuple[KnowledgeEntry, FAQPattern, int]]:
+        """
+        Find matching FAQ for a patron's question.
+
+        Tries semantic search first (if available); falls back to pattern matching.
+        Returns: (knowledge_entry, faq_pattern, confidence_score) or None
+        """
+        # Attempt semantic search
+        semantic_result = await self._semantic_search(db, question)
+        results = semantic_result.get("results", [])
+
+        SEMANTIC_THRESHOLD = 0.7
+        if results and results[0]["similarity"] >= SEMANTIC_THRESHOLD:
+            top = results[0]
+            kb_entry = top["_kb_entry"]
+            confidence = int(top["similarity"] * 100)
+            return (kb_entry, None, confidence)
+
+        # Fall back to pattern matching
+        return await self._pattern_match(db, question, threshold)
+
+    async def find_matching_faq_enhanced(
+        self,
+        db: AsyncSession,
+        question: str,
+        location_id: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """
+        Richer FAQ match result for new callers.
+
+        Returns a dict with:
+          - match_type: 'semantic' | 'pattern' | 'none'
+          - confidence: int 0-100
+          - kb_entry: KnowledgeEntry or None
+          - faq_pattern: FAQPattern or None
+          - semantic_results: list of raw semantic results (may be empty)
+        """
+        semantic_result = await self._semantic_search(db, question, location_id=location_id)
+        results = semantic_result.get("results", [])
+
+        SEMANTIC_THRESHOLD = 0.7
+        if results and results[0]["similarity"] >= SEMANTIC_THRESHOLD:
+            top = results[0]
+            return {
+                "match_type": "semantic",
+                "confidence": int(top["similarity"] * 100),
+                "kb_entry": top["_kb_entry"],
+                "faq_pattern": None,
+                "semantic_results": results,
+            }
+
+        pattern_match = await self._pattern_match(db, question)
+        if pattern_match:
+            kb_entry, faq_pattern, confidence = pattern_match
+            return {
+                "match_type": "pattern",
+                "confidence": confidence,
+                "kb_entry": kb_entry,
+                "faq_pattern": faq_pattern,
+                "semantic_results": results,
+            }
+
+        return {
+            "match_type": "none",
+            "confidence": 0,
+            "kb_entry": None,
+            "faq_pattern": None,
+            "semantic_results": results,
+        }
 
     async def get_seasonal_faqs(
         self,
