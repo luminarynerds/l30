@@ -128,10 +128,10 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
   const servicesItems = useMemo(
     () => [
-      { to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen },
+      ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.reserveARoom'), icon: DoorOpen }] : []),
       { to: '/tech', label: t('navigation.techSupport'), icon: Laptop },
       { to: '/ask-librarian', label: t('navigation.askALibrarian'), icon: MessageCircle },
-      { to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck },
+      ...(isFeatureEnabled('home_delivery_enabled') ? [{ to: '/home-delivery', label: t('navigation.homeDelivery'), icon: Truck }] : []),
       { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard },
       { to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale },
       { to: '/donate', label: t('footer.donate'), icon: Heart },
@@ -139,16 +139,16 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
       { to: '/community', label: 'Community Help', icon: UsersIcon },
       { to: '/help-guide', label: 'Life Situations', icon: Heart },
     ],
-    [t]
+    [t, isFeatureEnabled]
   )
 
   const exploreItems = useMemo(
     () => [
       { to: '/digital', label: t('navigation.onlineResources'), icon: Monitor },
       ...(isAuthenticated ? [{ to: '/my-shelf', label: 'My Shelf', icon: BookOpen }] : []),
-      { to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark },
-      { to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap },
-      { to: '/indie', label: t('navigation.localAuthors'), icon: Feather },
+      ...(isFeatureEnabled('reading_programs_enabled') ? [{ to: '/programs', label: t('navigation.readingPrograms'), icon: Bookmark }] : []),
+      ...(isFeatureEnabled('learning_platform_enabled') ? [{ to: '/learn', label: t('navigation.learningAndClasses'), icon: GraduationCap }] : []),
+      ...(isFeatureEnabled('indie_platform_enabled') ? [{ to: '/indie', label: t('navigation.localAuthors'), icon: Feather }] : []),
       { to: '/banned-books', label: t('navigation.intellectualFreedom'), icon: Scale },
       { to: '/staff-reviews', label: 'Staff Reviews', icon: Star },
       ...(isFeatureEnabled('ama_enabled') ? [{ to: '/amas', label: 'Author AMAs', icon: MessageCircle }] : []),
@@ -158,11 +158,11 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
 
   const visitItems = useMemo(
     () => [
-      { to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench },
-      { to: '/rooms', label: t('navigation.meetingRooms'), icon: DoorOpen },
-      { to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel },
+      ...(isFeatureEnabled('makerspace_enabled') ? [{ to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench }] : []),
+      ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.meetingRooms'), icon: DoorOpen }] : []),
+      ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel }] : []),
     ],
-    [t]
+    [t, isFeatureEnabled]
   )
 
   const handleSignIn = () => {
@@ -277,13 +277,15 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                   <MessageCircle aria-hidden="true" className="w-4 h-4" />
                   {t('navigation.getHelp')}
                 </Link>
-                <Link
-                  to="/rooms"
-                  className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
-                >
-                  <DoorOpen aria-hidden="true" className="w-4 h-4" />
-                  {t('navigation.reserveARoom')}
-                </Link>
+                {isFeatureEnabled('meeting_rooms_enabled') && (
+                  <Link
+                    to="/rooms"
+                    className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
+                  >
+                    <DoorOpen aria-hidden="true" className="w-4 h-4" />
+                    {t('navigation.reserveARoom')}
+                  </Link>
+                )}
                 <Link
                   to="/digital"
                   className="flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-lsc-border/50 dark:bg-lsc-dark/30 text-lsc-dark dark:text-lsc-cream rounded-full text-sm font-medium transition-colors hover:bg-lsc-border dark:hover:bg-lsc-dark/40 touch-manipulation"
@@ -348,22 +350,24 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                 </div>
 
                 {/* Visit */}
-                <div>
-                  <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
-                    {t('navigation.visit')}
-                  </h3>
-                  {visitItems.map(({ to, label, icon: Icon }) => (
-                    <Link
-                      key={to}
-                      to={to}
-                      className={linkClasses(to)}
-                      aria-current={isActive(to) ? 'page' : undefined}
-                    >
-                      <Icon aria-hidden="true" className="w-5 h-5" />
-                      <span className="text-base">{label}</span>
-                    </Link>
-                  ))}
-                </div>
+                {visitItems.length > 0 && (
+                  <div>
+                    <h3 className="text-sm font-semibold text-lsc-dark/70 dark:text-lsc-cream/70 px-3 mb-1">
+                      {t('navigation.visit')}
+                    </h3>
+                    {visitItems.map(({ to, label, icon: Icon }) => (
+                      <Link
+                        key={to}
+                        to={to}
+                        className={linkClasses(to)}
+                        aria-current={isActive(to) ? 'page' : undefined}
+                      >
+                        <Icon aria-hidden="true" className="w-5 h-5" />
+                        <span className="text-base">{label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
 
                 {/* Staff - only visible to staff/admin users */}
                 {isStaffUser && (
@@ -374,10 +378,12 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
                     {[
                       { to: '/staff', label: t('navigation.staff'), icon: Briefcase },
                       { to: '/staff/circulation', label: 'Circulation', icon: ArrowRightLeft },
-                      { to: '/staff/acquisition', label: 'Acquisitions', icon: ShoppingCart },
-                      { to: '/staff/indie-dmca', label: t('nav.dmcaReview') || 'DMCA Review', icon: Scale },
-                      { to: '/staff/indie-verification', label: t('nav.verificationQueue') || 'Verification Queue', icon: Feather },
-                      { to: '/staff/indie-downloads', label: t('nav.downloadMonitor') || 'Download Monitor', icon: Monitor },
+                      ...(isFeatureEnabled('acquisition_enabled') ? [{ to: '/staff/acquisition', label: 'Acquisitions', icon: ShoppingCart }] : []),
+                      ...(isFeatureEnabled('indie_platform_enabled') ? [
+                        { to: '/staff/indie-dmca', label: t('nav.dmcaReview') || 'DMCA Review', icon: Scale },
+                        { to: '/staff/indie-verification', label: t('nav.verificationQueue') || 'Verification Queue', icon: Feather },
+                        { to: '/staff/indie-downloads', label: t('nav.downloadMonitor') || 'Download Monitor', icon: Monitor },
+                      ] : []),
                     ].map(({ to, label, icon: Icon }) => (
                       <Link
                         key={to}
