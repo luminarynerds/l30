@@ -23,6 +23,7 @@ import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
 import AccessibilityQuickControls from './AccessibilityQuickControls'
 import { PanicAlertSystem } from './PanicAlertSystem'
+import { QuickAccessibilityWidget } from '../features/accessibility/components/QuickAccessibilityWidget'
 import { QuietModeToggle } from '@/components/neurodivergent/QuietModeToggle'
 import HeaderSOSButton from './HeaderSOSButton'
 import CommandPalette from './CommandPalette/CommandPalette'
@@ -754,6 +755,14 @@ export default function Layout(): React.ReactElement {
         onClose={handleCloseAuth}
         initialMode={authModalMode}
       />
+
+      {/* Floating Accessibility Widget */}
+      {!isAdminRoute && (
+        <QuickAccessibilityWidget
+          position="bottom-right"
+          onOpenSettings={() => window.location.href = '\/accessibility'}
+        />
+      )}
 
       {/* Enhancement 3: Staff Command Palette (Cmd+K) */}
       <CommandPalette

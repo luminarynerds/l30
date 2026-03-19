@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AdminLayout } from '../components/admin/AdminLayout';
 import toast from 'react-hot-toast';
 import { Users, Save, CreditCard, Shield, Bell, UserPlus, Pencil, X, Check } from 'lucide-react';
 
@@ -159,8 +158,7 @@ export default function AdminPatronSettingsPage() {
   );
 
   return (
-    <AdminLayout title="Patron Settings">
-      <div className="max-w-5xl mx-auto p-6 space-y-6">
+    <div className="max-w-5xl mx-auto p-6 space-y-6">
         <div className="flex items-center gap-3">
           <Users className="w-8 h-8 text-yellow-600" />
           <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
@@ -554,7 +552,6 @@ export default function AdminPatronSettingsPage() {
             Save Settings
           </button>
         </div>
-      </div>
-    </AdminLayout>
+    </div>
   );
 }
