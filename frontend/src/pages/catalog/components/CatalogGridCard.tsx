@@ -9,6 +9,7 @@ import {
   statusColor,
   statusLabel,
   statusIcon,
+  buildCoverAlt,
   catalogItemLink,
 } from '../utils/catalogHelpers'
 import { getMoodTags } from '../utils/catalogItemUtils'
@@ -86,7 +87,7 @@ export default function CatalogGridCard({ item, source, shelfStatus }: CatalogGr
         {hasCover ? (
           <img
             src={coverSrc!}
-            alt=""
+            alt={buildCoverAlt(item.title, item.author, item.item_type)}
             className="w-full h-full object-cover"
             loading="lazy"
             onError={() => setImageError(true)}

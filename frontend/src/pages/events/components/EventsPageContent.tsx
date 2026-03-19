@@ -298,7 +298,7 @@ export default function EventsPage(): React.ReactElement {
       )}
 
       {/* Screen reader announcement for event results and filter changes */}
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
+      <div role="status" aria-live="assertive" aria-atomic="true" className="sr-only">
         {isLoading
           ? 'Loading events...'
           : data

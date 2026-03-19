@@ -392,7 +392,7 @@ export function useCatalogSearch() {
 
   const hasActiveFilters = Object.values(filters).some(v => v) || showNewArrivals || showLargePrintOnly
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
     queryFn: async () => {
       const isIndieFilter = debouncedFilters.item_type === 'indie_ebook'
@@ -428,6 +428,8 @@ export function useCatalogSearch() {
       }
     },
     enabled: true,
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
   })
 
   // Curated reading lists for landing page
@@ -775,6 +777,7 @@ export function useCatalogSearch() {
     data,
     isLoading,
     error: error as Error | null,
+    refetch,
     filteredItems,
     readingLists: readingLists as Array<{ id: number; name: string; description?: string; item_count?: number; creator?: { name: string } }> | undefined,
 

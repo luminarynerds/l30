@@ -26,6 +26,7 @@ import {
   statusLabel,
   statusIcon,
   FORMAT_LABELS,
+  buildCoverAlt,
   catalogItemLink,
 } from '@/pages/catalog/utils/catalogHelpers'
 import { getMoodTags } from '@/pages/catalog/utils/catalogItemUtils'
@@ -146,7 +147,7 @@ export default function CatalogListCard({
             {hasCover ? (
               <img
                 src={coverSrc!}
-                alt={`Cover of ${item.title}`}
+                alt={buildCoverAlt(item.title, item.author, item.item_type)}
                 className="w-full h-full object-cover"
                 loading="lazy"
                 onError={() => setImageError(true)}

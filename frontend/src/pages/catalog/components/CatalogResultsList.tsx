@@ -46,6 +46,7 @@ interface CatalogResultsListProps {
   onDidYouMeanClick: (term: string) => void
   onClearFilters: () => void
   onBrowseFormat: (format: string) => void
+  onRetry?: () => void
   /** Map of catalog item ID to user's shelf status. */
   shelfStatusMap: Map<number, string>
 }
@@ -74,6 +75,7 @@ export default function CatalogResultsList({
   onDidYouMeanClick,
   onClearFilters,
   onBrowseFormat,
+  onRetry,
   shelfStatusMap,
 }: CatalogResultsListProps) {
   const { t } = useTranslation()
@@ -206,7 +208,7 @@ export default function CatalogResultsList({
             {t('catalog.temporaryIssue', { phone: '(555) 867-5309' })}
           </p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => onRetry ? onRetry() : window.location.reload()}
             className="mt-4 px-4 py-2 bg-forest-500 text-white rounded-lg hover:bg-forest-600"
           >
             {t('catalog.refreshPage')}

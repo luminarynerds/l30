@@ -294,7 +294,7 @@ export default function StaffCirculationPage(): React.ReactElement {
           aria-label="Show keyboard shortcuts"
         >
           <Keyboard className="w-4 h-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Shortcuts</span>
+          <span>Shortcuts</span>
           <kbd className="hidden md:inline-block px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded">?</kbd>
         </button>
       }
