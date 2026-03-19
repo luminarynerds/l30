@@ -1996,6 +1996,10 @@
       "description": "Tell us what you need — we'll point you in the right direction.",
       "title": "Not sure where to start?"
     },
+    "parentMentors": {
+      "headline": "Just Had a Baby? New to Town?",
+      "subtext": "Connect with a parent who gets it. Free. Someone's going to check on you."
+    },
     "quickLinks": {
       "askLibrarian": {
         "description": "Get help from our staff",
@@ -2024,6 +2028,10 @@
       "indieAuthors": {
         "description": "Books from indie and local writers",
         "title": "Local Authors"
+      },
+      "parentMentors": {
+        "description": "Peer support for new and overwhelmed parents",
+        "title": "Parent Mentors"
       },
       "kidsAndTeens": {
         "description": "Homework help, coding, and more",
@@ -2207,6 +2215,8 @@
     "getHelp": "Get Help",
     "legalHelp": "Legal Help",
     "legalHelpDesc": "Free legal resources, forms, and aid connections",
+    "parentMentors": "Parent Mentors",
+    "parentMentorsDesc": "Connect with a parent who gets it",
     "happeningNow": "Happening Now",
     "help": "Help",
     "home": "Home",

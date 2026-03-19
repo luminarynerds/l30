@@ -151,6 +151,7 @@ export default function Layout(): React.ReactElement {
           { to: '/makerspace', label: t('navigation.makerspace'), icon: Wrench, description: t('navigation.makerspaceDesc') },
           { to: '/rooms', label: t('navigation.meetingRooms'), icon: DoorOpen, description: t('navigation.meetingRoomsDesc') },
           ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('navigation.boardAndGovernance'), icon: Gavel, description: t('navigation.boardAndGovernanceDesc') }] : []),
+          ...(isFeatureEnabled('community_features_enabled') ? [{ to: '/parent-mentors', label: t('navigation.parentMentors') || 'Parent Mentors', icon: Heart, description: t('navigation.parentMentorsDesc') || 'Connect with a parent who gets it' }] : []),
         ],
       },
     ],

@@ -66,6 +66,7 @@ const quickAccessSections: QuickAccessSection[] = [
     title: 'Family Services',
     icon: <Baby aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
     links: [
+      { name: 'Parent Mentors Program', url: '/parent-mentors' },
       { name: 'Childcare Subsidies', url: '#' },
       { name: 'Parenting Programs', url: '#' },
       { name: 'Youth Services', url: '#' },
