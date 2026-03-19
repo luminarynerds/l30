@@ -48,9 +48,9 @@ const SOURCE_BADGE_COLORS: Record<string, string> = {
 interface CatalogGridCardProps {
   item: CatalogItem
   /** Content source identifier (e.g. 'local', 'indie', 'overdrive'). */
-  source?: string
+  source?: string | undefined
   /** User's shelf status for this item, if any. */
-  shelfStatus?: string
+  shelfStatus?: string | undefined
 }
 
 export default function CatalogGridCard({ item, source, shelfStatus }: CatalogGridCardProps) {

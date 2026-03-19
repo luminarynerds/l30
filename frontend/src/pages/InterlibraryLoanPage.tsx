@@ -89,9 +89,9 @@ function formatDate(d: string | null): string {
 function NewRequestForm({ token, onClose, initialTitle, initialAuthor, initialIsbn }: {
   token: string;
   onClose: () => void;
-  initialTitle?: string;
-  initialAuthor?: string;
-  initialIsbn?: string;
+  initialTitle?: string | undefined;
+  initialAuthor?: string | undefined;
+  initialIsbn?: string | undefined;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient()

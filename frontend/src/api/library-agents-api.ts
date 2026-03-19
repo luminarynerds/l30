@@ -491,9 +491,9 @@ export interface SessionDetail {
 
 export interface StaffReplyRequest {
   message: string
-  question_type?: string
-  subject_area?: string
-  branch_location?: string
+  question_type?: string | undefined
+  subject_area?: string | undefined
+  branch_location?: string | undefined
 }
 
 export interface StaffReplyResponse {

@@ -3,8 +3,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/ca
 import { useAvailability } from './useAvailability'
 
 interface BookingCalendarProps {
-  computerId?: number
-  onSlotSelect?: (startTime: string, endTime: string) => void
+  computerId?: number | undefined
+  onSlotSelect?: ((startTime: string, endTime: string) => void) | undefined
 }
 
 export function BookingCalendar({ computerId, onSlotSelect }: BookingCalendarProps) {

@@ -4,9 +4,9 @@ import { clsx } from '@/utils/helpers'
 
 interface ReadingGoalModalProps {
   year: number
-  currentTarget?: number
+  currentTarget?: number | undefined
   onSave: (target: number) => void
-  onRemove?: () => void
+  onRemove?: (() => void) | undefined
   onClose: () => void
 }
 
