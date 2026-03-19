@@ -546,6 +546,7 @@ from .knowledge_base import (
     FAQPattern, FAQAnalytics, StaffQA, PatronChatbotContext,
     ArticleBookmark, ArticleVersion,
 )
+from .knowledge_version import KnowledgeVersion
 from .makerspace import (
     MakerspaceResource, MakerspaceReservation, MakerspaceWorkshop,
     WorkshopRegistration, MakerspaceCertificationType,
