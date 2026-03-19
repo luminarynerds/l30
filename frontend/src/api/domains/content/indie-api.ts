@@ -1693,57 +1693,6 @@ export async function getPayoutDetail(payoutId: number): Promise<PayoutRecord> {
     throw error
   }
 }
-
-// ==================== Stripe Connect API ====================
-
-export interface StripeAccountStatus {
-  connected: boolean
-  message?: string
-  error?: string
-  account_id?: string
-  charges_enabled?: boolean
-  payouts_enabled?: boolean
-  details_submitted?: boolean
-}
-
-export async function getStripeAccountStatus(): Promise<StripeAccountStatus> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<StripeAccountStatus>('/indie/stripe/account/status', {
-      ...(token ? { token } : {}),
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) throw new Error(error.detail || 'Failed to fetch Stripe account status')
-    throw error
-  }
-}
-
-export async function initiateStripeConnect(): Promise<{ authorization_url: string; message: string }> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<{ authorization_url: string; message: string }>('/indie/stripe/connect', {
-      method: 'POST',
-      ...(token ? { token } : {}),
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) throw new Error(error.detail || 'Failed to initiate Stripe Connect')
-    throw error
-  }
-}
-
-export async function disconnectStripeAccount(): Promise<{ success: boolean; message: string }> {
-  const token = getAccessToken()
-  try {
-    return await fetchApi<{ success: boolean; message: string }>('/indie/stripe/disconnect', {
-      method: 'POST',
-      ...(token ? { token } : {}),
-    })
-  } catch (error: unknown) {
-    if (isApiError(error)) throw new Error(error.detail || 'Failed to disconnect Stripe account')
-    throw error
-  }
-}
-
 // ==================== Tax Compliance API ====================
 
 export type TaxIdType = 'ssn' | 'ein' | 'itin' | 'foreign'

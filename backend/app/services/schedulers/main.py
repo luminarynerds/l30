@@ -85,12 +85,7 @@ from .ban_tracker_jobs import (
     pen_america_sync_job,
     ban_tracker_digest_job,
 )
-from .indie_payout_jobs import (
-    process_weekly_payouts,
-    process_biweekly_payouts,
-    process_monthly_payouts,
-    process_quarterly_payouts,
-)
+# Payout jobs removed - MetisLib handles payouts
 from .release_ingestion_jobs import process_release_ingestion
 
 settings = get_settings()
