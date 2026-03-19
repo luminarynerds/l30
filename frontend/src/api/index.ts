@@ -116,7 +116,7 @@ export { type FinancialSummary } from './consortium-api'
 
 export { followAuthor, unfollowAuthor, getFollowedAuthors } from './domains/content'
 
-export { type ModerationQueueItem } from './domains/admin'
+export { type ModerationQueueItem } from './domains/operations'
 
 export { type ContentRating } from './domains/catalog'
 export { createCatalogItem } from './domains/catalog'
@@ -130,7 +130,7 @@ export { formatCurrency } from './domains/circulation'
 export { getCostSummary } from './domains/staff'
 export { getFinancialSummary } from './domains/staff'
 
-export { deleteReview } from './domains/admin'
+export { deleteReview } from './domains/content'
 export { type NotificationType } from './domains/admin'
 export { createTemplate, listTemplates } from './domains/admin'
 export { createVendor, updateVendor } from './domains/admin'
