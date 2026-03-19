@@ -9,6 +9,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import { clsx } from '@/utils/helpers'
 import toast from 'react-hot-toast'
+import TagInput from './TagInput'
 import WantToReadActions from './WantToReadActions'
 
 // Shelf tabs WITHOUT "currently_reading" — that's in the Hero zone
@@ -30,9 +31,10 @@ const ALL_STATUSES: { key: ShelfStatus; label: string }[] = [
 
 interface ShelfTabsProps {
   activeFilters?: string[]
+  allTags?: string[]
 }
 
-export default function ShelfTabs({ activeFilters = [] }: ShelfTabsProps) {
+export default function ShelfTabs({ activeFilters = [], allTags = [] }: ShelfTabsProps) {
   const { token } = useAuth()
   const { allStatuses, stats, SHELF_LABELS } = useReadingStatus()
   const { announceToScreenReader } = useUnifiedAccessibility()
@@ -151,6 +153,13 @@ export default function ShelfTabs({ activeFilters = [] }: ShelfTabsProps) {
     }
   }
 
+  const handleTagsChange = async (entry: ReadingStatusRecord, newTags: string[]) => {
+    if (!token) return
+    await setReadingStatus(token, entry.catalog_item_id, entry.status, entry.private_notes, newTags)
+    queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
+    queryClient.invalidateQueries({ queryKey: ['patron-tags'] })
+  }
+
   return (
     <section aria-label="Book shelves">
       {/* Tab bar */}
@@ -243,16 +252,14 @@ export default function ShelfTabs({ activeFilters = [] }: ShelfTabsProps) {
                         <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 line-clamp-1 italic">{entry.private_notes}</p>
                       )}
 
-                      {/* Tag chips */}
-                      {entry.personal_tags && entry.personal_tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-1.5">
-                          {entry.personal_tags.map((tag: string) => (
-                            <span key={tag} className="text-[10px] px-1.5 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      {/* Inline tag editor */}
+                      <div className="mt-1.5">
+                        <TagInput
+                          tags={entry.personal_tags ?? []}
+                          allTags={allTags}
+                          onChange={(newTags) => handleTagsChange(entry, newTags)}
+                        />
+                      </div>
 
                       {currentShelf === 'want_to_read' && (
                         <WantToReadActions item={item} onPlaceHold={handlePlaceHold} />
