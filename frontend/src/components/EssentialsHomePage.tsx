@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from '@/i18n'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
 import { Search } from 'lucide-react'
 
@@ -28,6 +29,7 @@ export default function EssentialsHomePage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const [searchQuery, setSearchQuery] = useState('')
 
   const now = useMemo(() => new Date(), [])
@@ -144,29 +146,33 @@ export default function EssentialsHomePage() {
               <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
             </a>
 
-            <a
-              href="/events"
-              onClick={(e) => { e.preventDefault(); navigate('/events') }}
-              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
-            >
-              <div>
-                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Events &amp; Programs</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.classesReadingsKidsProgramsCommunity')}</span>
-              </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
-            </a>
+            {isFeatureEnabled('events_enabled') && (
+              <a
+                href="/events"
+                onClick={(e) => { e.preventDefault(); navigate('/events') }}
+                className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+              >
+                <div>
+                  <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Events &amp; Programs</span>
+                  <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.classesReadingsKidsProgramsCommunity')}</span>
+                </div>
+                <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
+              </a>
+            )}
 
-            <a
-              href="/rooms"
-              onClick={(e) => { e.preventDefault(); navigate('/rooms') }}
-              className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
-            >
-              <div>
-                <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Reserve a Room</span>
-                <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.studyRoomsMeetingSpacesRecording')}</span>
-              </div>
-              <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
-            </a>
+            {isFeatureEnabled('meeting_rooms_enabled') && (
+              <a
+                href="/rooms"
+                onClick={(e) => { e.preventDefault(); navigate('/rooms') }}
+                className="flex items-center justify-between px-4 py-3.5 hover:bg-[#F5F5F0] dark:hover:bg-[#1E1E1C] transition-colors group"
+              >
+                <div>
+                  <span className="text-[15px] font-medium text-[#111111] dark:text-[#F5F5F0]">Reserve a Room</span>
+                  <span className="block text-sm text-[#8A8A85] dark:text-[#6B6B66] mt-0.5">{t('components.essentialsHome.studyRoomsMeetingSpacesRecording')}</span>
+                </div>
+                <span className="text-[#C8C8C2] dark:text-[#444440] group-hover:text-[#A86060] dark:group-hover:text-[#D49898] transition-colors" aria-hidden="true">&rarr;</span>
+              </a>
+            )}
 
             <a
               href="/digital"

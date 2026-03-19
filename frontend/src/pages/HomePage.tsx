@@ -18,6 +18,7 @@ import { useTranslation } from '@/i18n/I18nContext'
 import { useAuth } from '@/contexts/AuthContext'
 import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { libraryCardsCategory, borrowingCategory } from '@/data/faq'
@@ -74,6 +75,7 @@ export default function HomePage(): React.ReactElement {
   const { user, isAuthenticated } = useAuth()
   const { shouldShowPatronOnboarding } = useOnboarding()
   const { isEssentialsMode } = useEssentialsMode()
+  const { isFeatureEnabled } = useOrganizationFeatures()
 
   // Redirect to onboarding if first login / never completed
   useEffect(() => {
@@ -138,17 +140,17 @@ export default function HomePage(): React.ReactElement {
       items: [
         { icon: BookOpen, titleKey: 'home.quickLinks.browseCatalog.title', descKey: 'home.quickLinks.browseCatalog.description', link: '/catalog' },
         { icon: Monitor, titleKey: 'home.quickLinks.digitalResources.title', descKey: 'home.quickLinks.digitalResources.description', link: '/digital' },
-        { icon: Bookmark, titleKey: 'home.quickLinks.readingPrograms.title', descKey: 'home.quickLinks.readingPrograms.description', link: '/programs' },
-        { icon: BookMarked, titleKey: 'home.quickLinks.bookClubs.title', descKey: 'home.quickLinks.bookClubs.description', link: '/book-clubs' },
-        { icon: PenTool, titleKey: 'home.quickLinks.indieAuthors.title', descKey: 'home.quickLinks.indieAuthors.description', link: '/indie' },
+        ...(isFeatureEnabled('reading_programs_enabled') ? [{ icon: Bookmark, titleKey: 'home.quickLinks.readingPrograms.title', descKey: 'home.quickLinks.readingPrograms.description', link: '/programs' }] : []),
+        ...(isFeatureEnabled('community_features_enabled') ? [{ icon: BookMarked, titleKey: 'home.quickLinks.bookClubs.title', descKey: 'home.quickLinks.bookClubs.description', link: '/book-clubs' }] : []),
+        ...(isFeatureEnabled('indie_platform_enabled') ? [{ icon: PenTool, titleKey: 'home.quickLinks.indieAuthors.title', descKey: 'home.quickLinks.indieAuthors.description', link: '/indie' }] : []),
       ],
     },
     {
       key: 'learnCreate',
       titleKey: 'home.intents.learnCreate.title',
       items: [
-        { icon: Calendar, titleKey: 'home.quickLinks.eventsPrograms.title', descKey: 'home.quickLinks.eventsPrograms.description', link: '/events' },
-        { icon: Cpu, titleKey: 'home.quickLinks.makerspace.title', descKey: 'home.quickLinks.makerspace.description', link: '/makerspace' },
+        ...(isFeatureEnabled('events_enabled') ? [{ icon: Calendar, titleKey: 'home.quickLinks.eventsPrograms.title', descKey: 'home.quickLinks.eventsPrograms.description', link: '/events' }] : []),
+        ...(isFeatureEnabled('makerspace_enabled') ? [{ icon: Cpu, titleKey: 'home.quickLinks.makerspace.title', descKey: 'home.quickLinks.makerspace.description', link: '/makerspace' }] : []),
         { icon: Baby, titleKey: 'home.quickLinks.kidsAndTeens.title', descKey: 'home.quickLinks.kidsAndTeens.description', link: '/youth' },
         { icon: GraduationCap, titleKey: 'home.intents.learnCreate.techHelp.title', descKey: 'home.intents.learnCreate.techHelp.description', link: '/tech' },
       ],
@@ -161,7 +163,7 @@ export default function HomePage(): React.ReactElement {
         { icon: Building2, titleKey: 'home.resourceCenters.business.title', descKey: 'home.resourceCenters.business.description', link: '/business' },
         { icon: Globe, titleKey: 'home.resourceCenters.community.title', descKey: 'home.resourceCenters.community.description', link: '/community' },
         { icon: MessageCircle, titleKey: 'home.quickLinks.askLibrarian.title', descKey: 'home.quickLinks.askLibrarian.description', link: '/ask-librarian' },
-        { icon: Users, titleKey: 'home.quickLinks.parentMentors.title', descKey: 'home.quickLinks.parentMentors.description', link: '/parent-mentors' },
+        ...(isFeatureEnabled('community_features_enabled') ? [{ icon: Users, titleKey: 'home.quickLinks.parentMentors.title', descKey: 'home.quickLinks.parentMentors.description', link: '/parent-mentors' }] : []),
       ],
     },
   ]
@@ -227,23 +229,25 @@ export default function HomePage(): React.ReactElement {
       )}
 
       {/* Parent Mentors featured highlight */}
-      <Link
-        to="/parent-mentors"
-        className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-orange/30 dark:border-lsc-orange/20 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
-      >
-        <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
-          <Heart className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
-            {t('home.parentMentors.headline')}
-          </p>
-          <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">
-            {t('home.parentMentors.subtext')}
-          </p>
-        </div>
-        <ArrowRight className="w-5 h-5 text-earth-400 group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all flex-shrink-0" aria-hidden="true" />
-      </Link>
+      {isFeatureEnabled('community_features_enabled') && (
+        <Link
+          to="/parent-mentors"
+          className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-orange/30 dark:border-lsc-orange/20 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
+        >
+          <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
+            <Heart className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+              {t('home.parentMentors.headline')}
+            </p>
+            <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">
+              {t('home.parentMentors.subtext')}
+            </p>
+          </div>
+          <ArrowRight className="w-5 h-5 text-earth-400 group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all flex-shrink-0" aria-hidden="true" />
+        </Link>
+      )}
 
       {/* Personalized welcome + account quick actions for logged-in patrons */}
       {isAuthenticated && user?.onboarding_completed_at && (
@@ -312,7 +316,7 @@ export default function HomePage(): React.ReactElement {
             { icon: Compass, label: 'Job Search', to: '/business?tab=career' },
             { icon: CreditCard, label: 'Get a Card', to: '/card-application' },
             { icon: Wifi, label: 'WiFi & Computers', to: '/tech' },
-            { icon: Calendar, label: 'Book a Room', to: '/rooms' },
+            ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ icon: Calendar, label: 'Book a Room', to: '/rooms' }] : []),
             { icon: Heart, label: 'Community Help', to: '/community' },
             { icon: MessageCircle, label: 'Ask a Librarian', to: '/ask-librarian' },
             { icon: HelpCircle, label: 'Life Situations', to: '/help-guide' },
@@ -651,12 +655,14 @@ export default function HomePage(): React.ReactElement {
             <Heart className="w-4 h-4" aria-hidden="true" />
             {t('home.support.donateButton')}
           </Link>
-          <Link
-            to="/board/meetings"
-            className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 font-medium hover:text-lsc-orange motion-safe:transition-colors"
-          >
-            {t('home.about.boardMeetings')} →
-          </Link>
+          {isFeatureEnabled('board_features_enabled') && (
+            <Link
+              to="/board/meetings"
+              className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 font-medium hover:text-lsc-orange motion-safe:transition-colors"
+            >
+              {t('home.about.boardMeetings')} →
+            </Link>
+          )}
         </div>
       </section>
 
