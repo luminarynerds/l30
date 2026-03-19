@@ -194,3 +194,6 @@ require_processing_queue_enabled = _make_feature_guard(
 require_serials_enabled = _make_feature_guard(
     "serials_enabled", "Serials management"
 )
+require_parent_onboarding_enabled = _make_feature_guard(
+    "parent_onboarding_enabled", "Parent onboarding"
+)

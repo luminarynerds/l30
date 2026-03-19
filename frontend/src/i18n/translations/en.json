@@ -7364,5 +7364,156 @@
     "joinCta": "Join Our Community",
     "joinCtaDescription": "Get a library card and start exploring our collection today.",
     "getCard": "Get a Library Card"
+  },
+  "parentOnboarding": {
+    "title": "Welcome to Parenthood",
+    "subtitle": "Your library is here to help your growing family",
+    "dashboard": {
+      "title": "Parent Onboarding Dashboard",
+      "activeFamilies": "Active Families",
+      "upcomingSessions": "Upcoming Sessions",
+      "overdueCheckIns": "Overdue Check-ins",
+      "activeChildcare": "Active Childcare Sessions",
+      "activeGroups": "Active Connection Groups",
+      "pendingEnrollments": "Pending Enrollments",
+      "upcomingVisits": "Upcoming Home Visits"
+    },
+    "sessions": {
+      "title": "Onboarding Sessions",
+      "schedule": "Schedule Session",
+      "status": {
+        "scheduled": "Scheduled",
+        "in_progress": "In Progress",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "no_show": "No Show"
+      },
+      "babyAge": "Baby's Age (months)",
+      "languages": "Languages Spoken",
+      "needsIdentified": "Needs Identified",
+      "servicesReferred": "Services Referred",
+      "complete": "Complete Session",
+      "familyNotes": "Family Situation Notes"
+    },
+    "care": {
+      "title": "Care Coordination",
+      "assignCoordinator": "Assign Coordinator",
+      "frequency": {
+        "weekly": "Weekly",
+        "biweekly": "Every Two Weeks",
+        "monthly": "Monthly"
+      },
+      "riskLevel": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "checkIn": "Log Check-in",
+      "checkInType": {
+        "phone": "Phone",
+        "in_person": "In Person",
+        "video": "Video",
+        "text": "Text Message"
+      },
+      "moodAssessment": "Mood Assessment",
+      "concerns": "Concerns Raised",
+      "actionsTaken": "Actions Taken",
+      "followUpNeeded": "Follow-up Needed",
+      "nextCheckIn": "Next Check-in Date",
+      "overdue": "Overdue"
+    },
+    "resourceGuide": {
+      "title": "Parent Resource Guide",
+      "subtitle": "You have a baby. Here's exactly what to do next.",
+      "printGuide": "Print This Guide",
+      "addSection": "Add Section",
+      "addItem": "Add Resource",
+      "languages": "Available in",
+      "contactInfo": "Contact"
+    },
+    "childcare": {
+      "title": "Emergency Childcare",
+      "subtitle": "Free childcare so you can access library resources",
+      "spotsAvailable": "{count} spots available",
+      "full": "Session Full",
+      "register": "Register Child",
+      "ageRange": "Ages {min} to {max} months",
+      "childName": "Child's Name",
+      "childAge": "Child's Age (months)",
+      "specialNeeds": "Special Needs or Allergies",
+      "emergencyContact": "Emergency Contact Name",
+      "emergencyPhone": "Emergency Contact Phone",
+      "checkIn": "Check In",
+      "checkOut": "Check Out"
+    },
+    "connectionGroups": {
+      "title": "Parent Connection Groups",
+      "subtitle": "Build real friendships with other parents",
+      "join": "Join Group",
+      "leave": "Leave Group",
+      "waitlisted": "Waitlisted",
+      "members": "{count} / {max} members",
+      "meetingSchedule": "Meets {frequency} on {day} at {time}",
+      "types": {
+        "first_time_parents": "First-Time Parents",
+        "teen_parents": "Teen Parents",
+        "single_parents": "Single Parents",
+        "postpartum_support": "Postpartum Support",
+        "general": "All Parents Welcome"
+      }
+    },
+    "serviceEnrollment": {
+      "title": "Social Services",
+      "subtitle": "We help you enroll, not just point you to resources",
+      "startEnrollment": "Start Enrollment",
+      "serviceName": "Service Name",
+      "documentsNeeded": "Documents Needed",
+      "documentsProvided": "Documents Provided",
+      "status": {
+        "identified": "Identified",
+        "contacted": "Contacted",
+        "application_started": "Application Started",
+        "application_submitted": "Application Submitted",
+        "enrolled": "Enrolled",
+        "denied": "Denied",
+        "withdrawn": "Withdrawn"
+      }
+    },
+    "homeVisits": {
+      "title": "Home Visits",
+      "subtitle": "We come to you — at home, on your schedule",
+      "schedule": "Schedule Visit",
+      "purpose": {
+        "intake": "Initial Meeting",
+        "resource_delivery": "Resource Delivery",
+        "check_in": "Check-in",
+        "service_enrollment": "Service Enrollment Help",
+        "follow_up": "Follow-up"
+      },
+      "status": {
+        "scheduled": "Scheduled",
+        "confirmed": "Confirmed",
+        "completed": "Completed",
+        "cancelled": "Cancelled",
+        "rescheduled": "Rescheduled"
+      },
+      "address": "Address",
+      "date": "Visit Date",
+      "time": "Visit Time",
+      "itemsBrought": "Items Brought",
+      "servicesDiscussed": "Services Discussed",
+      "followUpNeeded": "Follow-up Needed"
+    },
+    "wizard": {
+      "step1": "Family Info",
+      "step2": "Needs Assessment",
+      "step3": "Resources",
+      "step4": "Follow-up",
+      "step5": "Summary",
+      "next": "Next",
+      "previous": "Previous",
+      "submit": "Complete Session",
+      "cancel": "Cancel"
+    }
   }
 }

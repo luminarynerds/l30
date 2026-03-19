@@ -1,0 +1,506 @@
+"""
+Parent Onboarding Models
+
+Comprehensive system for serving new families in crisis, providing:
+- Welcome to Parenthood onboarding sessions (in-person intake)
+- Postpartum care coordinator assignments and check-ins
+- Emergency childcare session management
+- Parent connection groups for building community
+- Social service enrollment facilitation
+- Resource guide content management (hybrid CMS/i18n)
+- Home visit scheduling and tracking
+"""
+from enum import Enum
+
+from sqlalchemy import (
+    Boolean, Column, Date, DateTime, Float, Index, Integer, String, Text,
+    ForeignKey,
+)
+from sqlalchemy import Enum as SQLEnum
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+
+from ..core.database import Base
+from .mixins import TimestampMixin
+
+
+# ============================================================================
+# Enums
+# ============================================================================
+
+class ParentOnboardingStatus(str, Enum):
+    """Status of a parent onboarding session."""
+    scheduled = "scheduled"
+    in_progress = "in_progress"
+    completed = "completed"
+    cancelled = "cancelled"
+    no_show = "no_show"
+
+
+class CareAssignmentStatus(str, Enum):
+    """Status of a care coordinator assignment."""
+    active = "active"
+    paused = "paused"
+    completed = "completed"
+    transferred = "transferred"
+
+
+class CheckInFrequency(str, Enum):
+    """How often the coordinator checks in."""
+    weekly = "weekly"
+    biweekly = "biweekly"
+    monthly = "monthly"
+
+
+class RiskLevel(str, Enum):
+    """Family risk level for prioritization."""
+    low = "low"
+    medium = "medium"
+    high = "high"
+
+
+class CareCheckInType(str, Enum):
+    """Type of care coordinator check-in."""
+    phone = "phone"
+    in_person = "in_person"
+    video = "video"
+    text = "text"
+
+
+class ChildcareSessionStatus(str, Enum):
+    """Status of a childcare session block."""
+    available = "available"
+    full = "full"
+    in_progress = "in_progress"
+    completed = "completed"
+    cancelled = "cancelled"
+
+
+class ChildcareRegistrationStatus(str, Enum):
+    """Status of a childcare registration."""
+    registered = "registered"
+    checked_in = "checked_in"
+    checked_out = "checked_out"
+    no_show = "no_show"
+    cancelled = "cancelled"
+
+
+class ConnectionGroupType(str, Enum):
+    """Type of parent connection group."""
+    first_time_parents = "first_time_parents"
+    teen_parents = "teen_parents"
+    single_parents = "single_parents"
+    postpartum_support = "postpartum_support"
+    general = "general"
+
+
+class GroupMemberStatus(str, Enum):
+    """Status of a connection group member."""
+    active = "active"
+    inactive = "inactive"
+    waitlisted = "waitlisted"
+
+
+class MeetingFrequency(str, Enum):
+    """How often a connection group meets."""
+    weekly = "weekly"
+    biweekly = "biweekly"
+    monthly = "monthly"
+
+
+class EnrollmentFacilitationStatus(str, Enum):
+    """Status pipeline for social service enrollment facilitation."""
+    identified = "identified"
+    contacted = "contacted"
+    application_started = "application_started"
+    application_submitted = "application_submitted"
+    enrolled = "enrolled"
+    denied = "denied"
+    withdrawn = "withdrawn"
+
+
+class HomeVisitPurpose(str, Enum):
+    """Purpose of a home visit."""
+    intake = "intake"
+    resource_delivery = "resource_delivery"
+    check_in = "check_in"
+    service_enrollment = "service_enrollment"
+    follow_up = "follow_up"
+
+
+class HomeVisitStatus(str, Enum):
+    """Status of a home visit."""
+    scheduled = "scheduled"
+    confirmed = "confirmed"
+    completed = "completed"
+    cancelled = "cancelled"
+    rescheduled = "rescheduled"
+
+
+# ============================================================================
+# Component 1: Welcome Onboarding Sessions
+# ============================================================================
+
+class ParentOnboardingSession(Base, TimestampMixin):
+    """30-minute in-person intake session between a librarian and a new family."""
+    __tablename__ = "parent_onboarding_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    branch_id = Column(Integer, nullable=False, index=True)
+
+    status = Column(
+        SQLEnum(ParentOnboardingStatus, name="parent_onboarding_status", native_enum=False),
+        default=ParentOnboardingStatus.scheduled,
+        nullable=False,
+        index=True,
+    )
+
+    scheduled_at = Column(DateTime(timezone=True), nullable=False)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+
+    baby_age_months = Column(Integer, nullable=True)
+    languages_spoken = Column(ARRAY(String), default=list)
+    family_situation_notes = Column(Text, nullable=True)  # Staff-only, sensitive
+    needs_identified = Column(JSONB, default=list)
+    services_referred = Column(JSONB, default=list)
+
+    welcome_packet_id = Column(Integer, ForeignKey("welcome_packets.id", ondelete="SET NULL"), nullable=True)
+
+    patron = relationship("User", foreign_keys=[patron_id])
+    staff = relationship("User", foreign_keys=[staff_id])
+
+    __table_args__ = (
+        Index("idx_parent_session_patron_status", "patron_id", "status"),
+        Index("idx_parent_session_branch_scheduled", "branch_id", "scheduled_at"),
+    )
+
+
+# ============================================================================
+# Component 2: Care Coordinator
+# ============================================================================
+
+class CareCoordinatorAssignment(Base, TimestampMixin):
+    """Links a family to a care coordinator for ongoing check-ins."""
+    __tablename__ = "care_coordinator_assignments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    coordinator_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    parent_session_id = Column(Integer, ForeignKey("parent_onboarding_sessions.id", ondelete="SET NULL"), nullable=True)
+
+    status = Column(
+        SQLEnum(CareAssignmentStatus, name="care_assignment_status", native_enum=False),
+        default=CareAssignmentStatus.active,
+        nullable=False,
+        index=True,
+    )
+
+    check_in_frequency = Column(
+        SQLEnum(CheckInFrequency, name="check_in_frequency", native_enum=False),
+        default=CheckInFrequency.biweekly,
+        nullable=False,
+    )
+
+    risk_level = Column(
+        SQLEnum(RiskLevel, name="care_risk_level", native_enum=False),
+        default=RiskLevel.low,
+        nullable=False,
+    )
+
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date, nullable=True)
+    notes = Column(Text, nullable=True)  # Staff-only
+
+    patron = relationship("User", foreign_keys=[patron_id])
+    coordinator = relationship("User", foreign_keys=[coordinator_id])
+    parent_session = relationship("ParentOnboardingSession")
+    check_ins = relationship("CareCoordinatorCheckIn", back_populates="assignment")
+
+    __table_args__ = (
+        Index("idx_care_assignment_coordinator_status", "coordinator_id", "status"),
+    )
+
+
+class CareCoordinatorCheckIn(Base, TimestampMixin):
+    """Individual check-in record between coordinator and family."""
+    __tablename__ = "care_coordinator_check_ins"
+
+    id = Column(Integer, primary_key=True, index=True)
+    assignment_id = Column(Integer, ForeignKey("care_coordinator_assignments.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    check_in_type = Column(
+        SQLEnum(CareCheckInType, name="care_check_in_type", native_enum=False),
+        nullable=False,
+    )
+
+    scheduled_date = Column(Date, nullable=False)
+    completed_date = Column(Date, nullable=True)
+    mood_assessment = Column(Integer, nullable=True)  # 1-5 scale
+    concerns_raised = Column(Text, nullable=True)  # Staff-only, sensitive
+    actions_taken = Column(Text, nullable=True)
+    follow_up_needed = Column(Boolean, default=False, nullable=False)
+    next_check_in_date = Column(Date, nullable=True)
+
+    assignment = relationship("CareCoordinatorAssignment", back_populates="check_ins")
+
+    __table_args__ = (
+        Index("idx_check_in_scheduled", "assignment_id", "scheduled_date"),
+    )
+
+
+# ============================================================================
+# Component 3: Resource Guide (Hybrid CMS/i18n)
+# ============================================================================
+
+class ParentResourceGuideSection(Base, TimestampMixin):
+    """CMS-managed section of the parent resource guide."""
+    __tablename__ = "parent_resource_guide_sections"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title_key = Column(String(100), nullable=False)  # i18n key reference
+    icon = Column(String(50), nullable=True)  # Icon name for display
+    display_order = Column(Integer, default=0, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
+    branch_id = Column(Integer, nullable=True, index=True)  # NULL = global, set = branch-specific
+
+    items = relationship("ParentResourceGuideItem", back_populates="section", order_by="ParentResourceGuideItem.display_order")
+
+    __table_args__ = (
+        Index("idx_guide_section_branch_active", "branch_id", "is_active"),
+    )
+
+
+class ParentResourceGuideItem(Base, TimestampMixin):
+    """Individual resource within a guide section."""
+    __tablename__ = "parent_resource_guide_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    section_id = Column(Integer, ForeignKey("parent_resource_guide_sections.id", ondelete="CASCADE"), nullable=False, index=True)
+    title = Column(String(300), nullable=False)
+    description = Column(Text, nullable=True)
+    contact_info = Column(String(300), nullable=True)
+    url = Column(String(500), nullable=True)
+    languages = Column(ARRAY(String), default=list)
+    display_order = Column(Integer, default=0, nullable=False)
+
+    section = relationship("ParentResourceGuideSection", back_populates="items")
+
+
+# ============================================================================
+# Component 4: Emergency Childcare
+# ============================================================================
+
+class ChildcareSession(Base, TimestampMixin):
+    """A block of time when emergency childcare is available at the library."""
+    __tablename__ = "childcare_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    branch_id = Column(Integer, nullable=False, index=True)
+    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="SET NULL"), nullable=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    date = Column(Date, nullable=False, index=True)
+    start_time = Column(String(5), nullable=False)  # HH:MM
+    end_time = Column(String(5), nullable=False)
+
+    max_children = Column(Integer, nullable=False, default=6)
+    age_range_min_months = Column(Integer, default=0)
+    age_range_max_months = Column(Integer, default=60)  # Up to 5 years
+
+    status = Column(
+        SQLEnum(ChildcareSessionStatus, name="childcare_session_status", native_enum=False),
+        default=ChildcareSessionStatus.available,
+        nullable=False,
+        index=True,
+    )
+
+    staff = relationship("User", foreign_keys=[staff_id])
+    registrations = relationship("ChildcareRegistration", back_populates="session")
+
+    __table_args__ = (
+        Index("idx_childcare_session_branch_date", "branch_id", "date"),
+    )
+
+
+class ChildcareRegistration(Base, TimestampMixin):
+    """A parent reserving a childcare slot."""
+    __tablename__ = "childcare_registrations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(Integer, ForeignKey("childcare_sessions.id", ondelete="CASCADE"), nullable=False, index=True)
+    patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    child_name = Column(String(200), nullable=False)
+    child_age_months = Column(Integer, nullable=False)
+    special_needs_notes = Column(Text, nullable=True)
+    emergency_contact_name = Column(String(200), nullable=False)
+    emergency_contact_phone = Column(String(50), nullable=False)
+
+    status = Column(
+        SQLEnum(ChildcareRegistrationStatus, name="childcare_registration_status", native_enum=False),
+        default=ChildcareRegistrationStatus.registered,
+        nullable=False,
+    )
+
+    checked_in_at = Column(DateTime(timezone=True), nullable=True)
+    checked_out_at = Column(DateTime(timezone=True), nullable=True)
+
+    patron = relationship("User", foreign_keys=[patron_id])
+    session = relationship("ChildcareSession", back_populates="registrations")
+
+    __table_args__ = (
+        Index("idx_childcare_reg_patron", "patron_id", "session_id"),
+    )
+
+
+# ============================================================================
+# Component 5: Community Connection Groups
+# ============================================================================
+
+class ParentConnectionGroup(Base, TimestampMixin):
+    """Recurring group for building friendships among isolated/new parents."""
+    __tablename__ = "parent_connection_groups"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(200), nullable=False)
+    description = Column(Text, nullable=True)
+    facilitator_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    branch_id = Column(Integer, nullable=False, index=True)
+
+    group_type = Column(
+        SQLEnum(ConnectionGroupType, name="connection_group_type", native_enum=False),
+        default=ConnectionGroupType.general,
+        nullable=False,
+        index=True,
+    )
+
+    max_members = Column(Integer, default=12)
+    meeting_frequency = Column(
+        SQLEnum(MeetingFrequency, name="meeting_frequency", native_enum=False),
+        default=MeetingFrequency.weekly,
+        nullable=False,
+    )
+    meeting_day_of_week = Column(String(20), nullable=True)  # monday, tuesday, etc.
+    meeting_time = Column(String(5), nullable=True)  # HH:MM
+    location = Column(String(300), nullable=True)
+    languages = Column(ARRAY(String), default=list)
+    is_active = Column(Boolean, default=True, nullable=False, index=True)
+
+    facilitator = relationship("User", foreign_keys=[facilitator_id])
+    members = relationship("ParentConnectionGroupMember", back_populates="group")
+
+    __table_args__ = (
+        Index("idx_connection_group_branch_active", "branch_id", "is_active"),
+    )
+
+
+class ParentConnectionGroupMember(Base, TimestampMixin):
+    """Membership in a parent connection group."""
+    __tablename__ = "parent_connection_group_members"
+
+    id = Column(Integer, primary_key=True, index=True)
+    group_id = Column(Integer, ForeignKey("parent_connection_groups.id", ondelete="CASCADE"), nullable=False, index=True)
+    patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+
+    status = Column(
+        SQLEnum(GroupMemberStatus, name="group_member_status", native_enum=False),
+        default=GroupMemberStatus.active,
+        nullable=False,
+    )
+
+    joined_date = Column(Date, nullable=False)
+    left_date = Column(Date, nullable=True)
+    attendance_count = Column(Integer, default=0, nullable=False)
+
+    patron = relationship("User", foreign_keys=[patron_id])
+    group = relationship("ParentConnectionGroup", back_populates="members")
+
+    __table_args__ = (
+        Index("idx_group_member_unique", "group_id", "patron_id", unique=True),
+    )
+
+
+# ============================================================================
+# Component 6: Social Service Enrollment Facilitation
+# ============================================================================
+
+class ServiceEnrollmentFacilitation(Base, TimestampMixin):
+    """Tracks library-facilitated enrollment in social services."""
+    __tablename__ = "service_enrollment_facilitations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    partner_id = Column(Integer, ForeignKey("outreach_partners.id", ondelete="SET NULL"), nullable=True, index=True)
+    staff_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    service_name = Column(String(300), nullable=False)
+    status = Column(
+        SQLEnum(EnrollmentFacilitationStatus, name="enrollment_facilitation_status", native_enum=False),
+        default=EnrollmentFacilitationStatus.identified,
+        nullable=False,
+        index=True,
+    )
+
+    application_date = Column(Date, nullable=True)
+    enrollment_date = Column(Date, nullable=True)
+    documents_needed = Column(JSONB, default=list)
+    documents_provided = Column(JSONB, default=list)
+    notes = Column(Text, nullable=True)  # Staff-only
+    outcome_notes = Column(Text, nullable=True)
+
+    patron = relationship("User", foreign_keys=[patron_id])
+    staff = relationship("User", foreign_keys=[staff_id])
+
+    __table_args__ = (
+        Index("idx_enrollment_patron_status", "patron_id", "status"),
+    )
+
+
+# ============================================================================
+# Component 7: Home Visits
+# ============================================================================
+
+class ParentHomeVisit(Base, TimestampMixin):
+    """Home visit scheduling and tracking for individual families."""
+    __tablename__ = "parent_home_visits"
+
+    id = Column(Integer, primary_key=True, index=True)
+    patron_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    visitor_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    parent_session_id = Column(Integer, ForeignKey("parent_onboarding_sessions.id", ondelete="SET NULL"), nullable=True)
+
+    purpose = Column(
+        SQLEnum(HomeVisitPurpose, name="home_visit_purpose", native_enum=False),
+        nullable=False,
+    )
+
+    status = Column(
+        SQLEnum(HomeVisitStatus, name="home_visit_status", native_enum=False),
+        default=HomeVisitStatus.scheduled,
+        nullable=False,
+        index=True,
+    )
+
+    scheduled_date = Column(Date, nullable=False)
+    scheduled_time = Column(String(5), nullable=True)  # HH:MM
+    actual_start = Column(DateTime(timezone=True), nullable=True)
+    actual_end = Column(DateTime(timezone=True), nullable=True)
+
+    address = Column(Text, nullable=True)
+    visit_notes = Column(Text, nullable=True)  # Staff-only, sensitive
+    items_brought = Column(JSONB, default=list)  # Books, packets, etc.
+    services_discussed = Column(JSONB, default=list)
+    follow_up_needed = Column(Boolean, default=False, nullable=False)
+    next_visit_date = Column(Date, nullable=True)
+
+    patron = relationship("User", foreign_keys=[patron_id])
+    visitor = relationship("User", foreign_keys=[visitor_id])
+    parent_session = relationship("ParentOnboardingSession")
+
+    __table_args__ = (
+        Index("idx_home_visit_patron_status", "patron_id", "status"),
+        Index("idx_home_visit_visitor_date", "visitor_id", "scheduled_date"),
+    )

@@ -706,6 +706,18 @@ from .patron_activity import PatronActivity, PatronActivityType
 from .patron_onboarding import (
     PatronOnboardingProgress, OnboardingAnalyticsEvent, ReadingGoal,
 )
+from .parent_onboarding import (
+    ParentOnboardingSession, CareCoordinatorAssignment, CareCoordinatorCheckIn,
+    ParentResourceGuideSection, ParentResourceGuideItem,
+    ChildcareSession, ChildcareRegistration,
+    ParentConnectionGroup, ParentConnectionGroupMember,
+    ServiceEnrollmentFacilitation, ParentHomeVisit,
+    ParentOnboardingStatus, CareAssignmentStatus, CheckInFrequency,
+    RiskLevel, CareCheckInType, ChildcareSessionStatus,
+    ChildcareRegistrationStatus, ConnectionGroupType, GroupMemberStatus,
+    MeetingFrequency, EnrollmentFacilitationStatus, HomeVisitPurpose,
+    HomeVisitStatus,
+)
 from .generated_content import ContentType, GeneratedContent
 from .collection_alert import (
     CollectionAlert, AlertType,
