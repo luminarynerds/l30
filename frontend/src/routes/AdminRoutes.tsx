@@ -47,9 +47,6 @@ const AdminPublicRecordsPage = lazy(() => import('../pages/AdminPublicRecordsPag
 const AdminSMSSettingsPage = lazy(() => import('../pages/AdminSMSSettingsPage'))
 const AdminMetaTagsPage = lazy(() => import('../pages/AdminMetaTagsPage'))
 const AdminSocialSharingPage = lazy(() => import('../pages/AdminSocialSharingPage'))
-// OverDrive contract cancelled - imports preserved but commented out
-// const AdminOverDriveSettingsPage = lazy(() => import('../pages/AdminOverDriveSettingsPage'))
-// const AdminOverDriveWebhooksPage = lazy(() => import('../pages/AdminOverDriveWebhooksPage'))
 const AdminEDISettingsPage = lazy(() => import('../pages/AdminEDISettingsPage'))
 const AdminRecommendationsPage = lazy(() => import('../pages/AdminRecommendationsPage'))
 const AdminSemanticSearchPage = lazy(() => import('../pages/AdminSemanticSearchPage'))
@@ -145,8 +142,6 @@ export default function AdminRoutes(): React.ReactElement {
       <Route path="sms" element={<AdminAuth><AdminSMSSettingsPage /></AdminAuth>} />
       <Route path="meta-tags" element={<AdminAuth><AdminMetaTagsPage /></AdminAuth>} />
       <Route path="social-sharing" element={<AdminAuth><AdminSocialSharingPage /></AdminAuth>} />
-      {/* OverDrive contract cancelled - routes preserved but hidden */}
-
       <Route path="edi" element={<AdminAuth><AdminEDISettingsPage /></AdminAuth>} />
       <Route path="recommendations" element={<StaffAuth><AdminRecommendationsPage /></StaffAuth>} />
       <Route path="semantic-search" element={<StaffAuth><AdminSemanticSearchPage /></StaffAuth>} />

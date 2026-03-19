@@ -4,7 +4,7 @@ Semantic Search API Endpoints
 Provides AI-powered semantic search using pgvector embeddings:
 - Pure semantic search with cosine similarity
 - Hybrid search combining semantic + keyword (RRF fusion)
-- Cross-collection discovery (local + OverDrive + Gutenberg)
+- Cross-collection discovery (local + Gutenberg)
 - Intelligent autocomplete with typo tolerance (pg_trgm)
 - Find similar items / "more like this"
 - Hidden gem discovery (underrated books by subject similarity)
@@ -77,7 +77,7 @@ async def semantic_search(
         None, description="Comma-separated entity types to search"
     ),
     sources: Optional[str] = Query(
-        None, description="Comma-separated source collections (local,gutenberg,overdrive)"
+        None, description="Comma-separated source collections (local,gutenberg)"
     ),
     min_similarity: float = Query(0.3, ge=0.0, le=1.0, description="Minimum similarity threshold"),
     db: AsyncSession = Depends(get_db),
@@ -86,7 +86,7 @@ async def semantic_search(
     Search using semantic/vector similarity with pgvector.
 
     Uses HNSW index for fast approximate nearest neighbor search.
-    Supports cross-collection search across local catalog, Gutenberg, and OverDrive.
+    Supports cross-collection search across local catalog and Gutenberg.
 
     **Examples:**
     - `/search/semantic?q=books about space exploration`
@@ -178,8 +178,8 @@ async def cross_collection_search(
     """
     Search across all collections using semantic similarity.
 
-    Searches local catalog, Gutenberg public domain books, and OverDrive
-    digital content in a single query with unified relevance scoring.
+    Searches local catalog and Gutenberg public domain books
+    in a single query with unified relevance scoring.
     """
     service = get_semantic_search_service(db)
 

@@ -73,10 +73,6 @@ MONITORED_ENDPOINTS = [
     ("Indie - Authors", "/api/v1/indie/authors", "GET"),
     ("Indie - Ebooks", "/api/v1/indie/ebooks", "GET"),
 
-    # OverDrive
-    ("OverDrive - Search", "/api/v1/overdrive/search", "GET"),
-    ("OverDrive - Available", "/api/v1/overdrive/available", "GET"),
-
     # Staff APIs
     ("Staff - Dashboard", "/api/v1/staff/dashboard", "GET"),
     ("Staff - Patrons", "/api/v1/staff/patrons", "GET"),

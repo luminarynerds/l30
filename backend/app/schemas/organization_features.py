@@ -81,7 +81,6 @@ class OrganizationFeaturesBase(BaseModel):
     faq_chatbot_enabled: bool = True
     financial_reports_enabled: bool = True
     book_clubs_enabled: bool = True
-    overdrive_enabled: bool = True
     sip2_rfid_enabled: bool = True
     signage_enabled: bool = True
     printing_enabled: bool = True
@@ -167,7 +166,6 @@ class OrganizationFeaturesUpdate(BaseModel):
     faq_chatbot_enabled: Optional[bool] = None
     financial_reports_enabled: Optional[bool] = None
     book_clubs_enabled: Optional[bool] = None
-    overdrive_enabled: Optional[bool] = None
     sip2_rfid_enabled: Optional[bool] = None
     signage_enabled: Optional[bool] = None
     printing_enabled: Optional[bool] = None

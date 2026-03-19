@@ -3534,23 +3534,6 @@
       "allowPatronsToCheckOut": "Allow patrons to check out items themselves",
       "describeWhyYouReMaking": "Describe why you're making these changes..."
     },
-    "adminOverDriveSettings": {
-      "failedToLoadOverdriveConfiguration": "Failed to load OverDrive configuration",
-      "failedToSaveConfiguration": "Failed to save configuration",
-      "syncStartedThisMayTake": "Sync started - this may take a few minutes",
-      "failedToStartSync": "Failed to start sync",
-      "yourOverdriveLibraryId": "Your OverDrive Library ID",
-      "noWebhookEventsYet": "No webhook events yet"
-    },
-    "adminOverDriveWebhooks": {
-      "failedToSaveConfiguration": "Failed to save configuration",
-      "testWebhookSentSuccessfully": "Test webhook sent successfully",
-      "failedToSendTestWebhook": "Failed to send test webhook",
-      "eventQueuedForRetry": "Event queued for retry",
-      "failedToRetryEvent": "Failed to retry event",
-      "failedToDeleteEvent": "Failed to delete event",
-      "noWebhookEventsFound": "No webhook events found"
-    },
     "adminPersonalizationConfig": {
       "brightBackgroundWithDarkText": "Bright background with dark text, ideal for daytime use",
       "darkBackgroundWithLightText": "Dark background with light text, easy on eyes in low light",
@@ -3670,7 +3653,6 @@
       "emailTemplatesDeliveryAndMarketing": "Email templates, delivery, and marketing",
       "databaseSubscriptionsAndAccess": "Database subscriptions and access",
       "readingChallengesAndTracking": "Reading challenges and tracking",
-      "overdriveAndAudiobookIntegration": "OverDrive and audiobook integration",
       "publicAboutPageContent": "Public about page content",
       "seoAndMetadataSettings": "SEO and metadata settings",
       "socialMediaSharingConfig": "Social media sharing config",
@@ -6751,11 +6733,6 @@
         "yourLibraryCardOpensDoors": "Your library card opens doors to thousands of books, movies, music, and more. Let\\",
         "searchOurCatalogToDiscover": "Search our catalog to discover materials on any topic. Filter by format, availability, and more.",
         "setYourNotificationPreferencesTo": "Set your notification preferences to never miss a due date or hold pickup."
-      }
-    },
-    "overdrive": {
-      "overDriveAuth": {
-        "enterYourLibraryCardNumber": "Enter your library card number"
       }
     },
     "print": {

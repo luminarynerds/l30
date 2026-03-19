@@ -46,8 +46,8 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
     try {
       const [accountRes, checkoutsRes, holdsRes, insightsRes] = await Promise.allSettled([
         fetch(`${API_BASE}/patron/account`, { headers }),
-        fetch(`${API_BASE}/overdrive/account/checkouts`, { headers }),
-        fetch(`${API_BASE}/overdrive/account/holds`, { headers }),
+        fetch(`${API_BASE}/circulation/checkouts`, { headers }),
+        fetch(`${API_BASE}/circulation/holds`, { headers }),
         fetch(`${API_BASE}/reading/insights/summary`, { headers }),
       ])
 

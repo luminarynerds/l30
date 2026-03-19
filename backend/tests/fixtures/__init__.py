@@ -8,7 +8,6 @@ This package contains pytest fixtures used across all tests to:
 """
 
 from .external_services import (
-    mock_overdrive_httpx,
     mock_z3950_service,
     mock_sip2_service,
     mock_email_service,
@@ -17,7 +16,6 @@ from .external_services import (
 )
 
 __all__ = [
-    "mock_overdrive_httpx",
     "mock_z3950_service",
     "mock_sip2_service",
     "mock_email_service",

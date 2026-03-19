@@ -39,7 +39,6 @@ function StatusIndicator({ status, className }: { status: string; className?: st
 /** Background colors for source badges (mirrors CatalogListCard). */
 const SOURCE_BADGE_COLORS: Record<string, string> = {
   local: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-  overdrive: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
   indie: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
   hoopla: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
   kanopy: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300',
@@ -47,7 +46,7 @@ const SOURCE_BADGE_COLORS: Record<string, string> = {
 
 interface CatalogGridCardProps {
   item: CatalogItem
-  /** Content source identifier (e.g. 'local', 'indie', 'overdrive'). */
+  /** Content source identifier (e.g. 'local', 'indie'). */
   source?: string | undefined
   /** User's shelf status for this item, if any. */
   shelfStatus?: string | undefined

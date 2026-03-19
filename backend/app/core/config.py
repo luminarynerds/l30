@@ -162,7 +162,6 @@ class Settings(BaseSettings):
 
     # Feature Flags - External Services
     # These flags allow disabling expensive or unnecessary services while preserving all data
-    overdrive_enabled: bool = Field(default=False, alias="OVERDRIVE_ENABLED")  # Legacy - sunset Feb 2026
     hoopla_enabled: bool = Field(default=False, alias="HOOPLA_ENABLED")  # Legacy - sunset Feb 2026
     kanopy_enabled: bool = Field(default=True, alias="KANOPY_ENABLED")
 

@@ -6,7 +6,7 @@ Supports:
 - Text embeddings with pgvector storage (real Vector columns)
 - Author similarity embeddings
 - Hidden gem discovery scoring
-- Cross-collection embedding unification (local + OverDrive + Gutenberg)
+- Cross-collection embedding unification (local + Gutenberg)
 - Embedding metadata tracking
 - Semantic search caching
 - Batch embedding generation tracking

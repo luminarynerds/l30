@@ -28,7 +28,6 @@ from ..models.link_health import (
     LinkSource,
     LinkStatus,
 )
-from ..models.overdrive import OverDriveCatalogLink
 from ..models.streaming import StreamingCatalogItem
 
 logger = logging.getLogger(__name__)

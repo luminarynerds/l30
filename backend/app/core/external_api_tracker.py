@@ -2,7 +2,7 @@
 External API health tracking wrapper.
 
 Wraps httpx calls to external services (Google Books, OpenLibrary,
-Twilio, SendGrid, Stripe, OverDrive, etc.) and emits per-service
+Twilio, SendGrid, Stripe, etc.) and emits per-service
 metrics for success/error rates, latency, and rate limit status.
 
 Monitoring Checklist Item #30: Centralized external API health dashboard.

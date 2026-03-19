@@ -60,7 +60,6 @@ class CacheStrategy:
     MEDIA_PATTERNS = [
         re.compile(r"^/api/v\d+/streaming(?:/|$)"),
         re.compile(r"^/api/v\d+/indie(?:/|$)"),
-        re.compile(r"^/api/v\d+/overdrive(?:/|$)"),
     ]
 
 

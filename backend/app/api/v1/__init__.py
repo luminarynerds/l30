@@ -153,9 +153,6 @@ from . import (
     open_library,
     organization_features,
     outreach,
-    # overdrive,  # DISABLED: Contract cancelled - kept for libraries that opt in
-    # overdrive_staff,  # DISABLED: Contract cancelled
-    # overdrive_webhooks,  # DISABLED: Contract cancelled
     patron_claims_returned,
     # patron_communication,  # DISABLED: missing model dependencies
     # patron_engagement,  # DISABLED: optional
@@ -353,9 +350,6 @@ __all__ = [
     # "meta_tags",             # optional
     # "monitoring",            # references non-existent ReviewModerationStatus
     # "notifications",         # missing PatronNotification model
-    # "overdrive",             # contract cancelled
-    # "overdrive_staff",       # contract cancelled
-    # "overdrive_webhooks",    # contract cancelled
     # "patron_communication",  # missing model dependencies
     # "patron_engagement",     # optional
     # "postgres_search",       # optional

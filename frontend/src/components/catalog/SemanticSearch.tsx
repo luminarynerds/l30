@@ -74,7 +74,6 @@ function SourceBadge({ source }: { source: string }) {
   const config: Record<string, { label: string; color: string }> = {
     local: { label: 'Catalog', color: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300' },
     gutenberg: { label: 'Gutenberg', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' },
-    overdrive: { label: 'OverDrive', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800/30 dark:text-lsc-orange-light' },
   }
   const { label, color } = config[source] || { label: source, color: 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300' }
   return (
