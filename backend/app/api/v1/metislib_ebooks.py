@@ -263,7 +263,7 @@ async def get_download_url(
     client = _require_metislib()
     patron_hash = generate_patron_hash(current_user.id)
     try:
-        result = await client.get_download_url(ebook_id, patron_hash)
+        result = await client.get_download_url(ebook_id, patron_hash, patron_email=current_user.email)
         title = result.get("title", "") if isinstance(result, dict) else ""
         await log_ebook_event(db, current_user.id, "metislib", "download", title)
         await db.commit()
