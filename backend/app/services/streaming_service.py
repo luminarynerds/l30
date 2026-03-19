@@ -1008,7 +1008,7 @@ class StreamingServiceManager:
 
         return DeepLinkResponse(
             streaming_item_id=item.id,
-            service=config.service if config else StreamingService.HOOPLA,
+            service=config.service if config else StreamingService.PALACE,
             title=item.title,
             app_deep_link=app_link,
             web_deep_link=web_link,
