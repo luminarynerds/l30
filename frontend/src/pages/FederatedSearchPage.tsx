@@ -25,7 +25,6 @@ export default function FederatedSearchPage() {
   const {
     state,
     search,
-    cancel,
     clear,
     updateFilters,
     setPage,

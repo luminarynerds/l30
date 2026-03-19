@@ -73,7 +73,7 @@ const LESSON_TYPE_CONFIG: Record<LessonType, { icon: React.ReactNode; label: str
 export default function AdminLessonEditorPage() {
   const { t } = useTranslation()
   const { courseId, lessonId } = useParams<{ courseId: string; lessonId: string }>();
-  const [searchParams] = useSearchParams();
+  const [_searchParams] = useSearchParams();
   const navigate = useNavigate();
   const isNew = lessonId === 'new';
 

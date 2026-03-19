@@ -7,7 +7,6 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useComplianceContext } from '../contexts/ComplianceContext';
-import { useComplianceAlerts } from '../hooks/useComplianceApi';
 import {
   AlertTriangle,
   CheckCircle2,

@@ -106,7 +106,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
 
   // ========== MODALS STATE ==========
   const [showCreateModal, setShowCreateModal] = useState(false)
-  const [_showEditModal, setShowEditModal] = useState(false)
+  const [_showEditModal, _setShowEditModal] = useState(false)
   const [showWorkflowModal, setShowWorkflowModal] = useState(false)
 
   // ========== FORMS STATE ==========
@@ -121,7 +121,7 @@ export default function AdminLawEnforcementPage(): React.ReactElement {
     description: "",
   })
 
-  const [_editRequest, setEditRequest] = useState<Partial<LawEnforcementRequest> | null>(null)
+  const [_editRequest, _setEditRequest] = useState<Partial<LawEnforcementRequest> | null>(null)
 
   // ========== WORKFLOW ACTION STATE ==========
   const [workflowAction, setWorkflowAction] = useState<{

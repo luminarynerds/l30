@@ -12,15 +12,6 @@ import CatalogGridCard from '@/pages/catalog/components/CatalogGridCard'
 // Copy & helpers (kept local to preserve exact behavior)
 // ---------------------------------------------------------------------------
 
-const CATALOG_COPY = {
-  loadingResults: 'Loading results...',
-  clearFiltersCta: 'Clear filters',
-  noFilterMatches: 'No matches for your current filters. Clear one filter or try a broader keyword.',
-  noSearchMatches: 'No matches for your search. Try a broader keyword.',
-  singleResult: '1 item found. Open it to view availability and details.',
-  multiResultNextStep: 'Use filters or open an item for details.',
-} as const
-
 function getEmptyStateHeadline(activeQuery: string, hasFilters: boolean): string {
   if (activeQuery && hasFilters) {
     return `No items matched '${activeQuery}' with current filters.`

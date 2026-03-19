@@ -21,9 +21,6 @@ import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   migrationProjectApi,
   type MigrationProjectData,
-  type MigrationPhase,
-  type PhaseUploadResult,
-  type PhaseExecuteResult,
 } from '@/api/migration-project-api'
 
 // ── Constants ─────────────────────────────────────────────────────────────
@@ -218,7 +215,7 @@ export default function MigrationProjectPage() {
     if (!project || !activePhase) return
     try {
       setError(null)
-      const result = await migrationProjectApi.dryRunPhase(project.id, activePhase)
+      await migrationProjectApi.dryRunPhase(project.id, activePhase)
       // Refresh project to see updated state
       const updated = await migrationProjectApi.getProject(project.id)
       setProject(updated)

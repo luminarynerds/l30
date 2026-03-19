@@ -19,7 +19,7 @@ interface Props {
 
 export const PreVacationTaskTriage: React.FC<Props> = ({ vacationStart, vacationEnd, onTasksProcessed: _onTasksProcessed }) => {
   const { t } = useTranslation()
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [tasks] = useState<Task[]>([]);
   const daysBefore = Math.ceil((vacationStart.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
 
   const completedCount = tasks.filter(t => t.status !== 'pending').length;

@@ -92,7 +92,7 @@ function transformDashboardResponse(api: ApiDashboardResponse): DashboardData {
     },
     fund_health: [],
     pipeline,
-    bottlenecks: api.bottlenecks.map((b, i) => ({
+    bottlenecks: api.bottlenecks.map((b) => ({
       message: b.description,
       severity: (b.severity === "critical" ? "critical" : "warning") as "warning" | "critical",
       count: b.count,

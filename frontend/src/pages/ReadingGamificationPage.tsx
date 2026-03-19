@@ -42,7 +42,7 @@ export default function ReadingGamificationPage(): React.ReactElement {
   const [logNotes, setLogNotes] = useState('')
 
   // Queries
-  const { data: balance, isLoading: loadingBalance } = useQuery({
+  const { data: balance } = useQuery({
     queryKey: ['reading', 'balance'],
     queryFn: getReadingBalance,
     enabled: !!user,
