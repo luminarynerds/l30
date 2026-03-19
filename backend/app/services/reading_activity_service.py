@@ -72,6 +72,10 @@ class ReadingActivityService:
         Wrapped in try/except so failures never break the circulation flow.
         """
         try:
+            from .organization_features_service import OrganizationFeaturesService
+            if not await OrganizationFeaturesService.is_feature_enabled(db, "reading_shelf_enabled"):
+                return
+
             from ..models.reading_status import ReadingStatus, ShelfStatus
 
             result = await db.execute(
@@ -110,6 +114,10 @@ class ReadingActivityService:
         Wrapped in try/except so failures never break the expiry flow.
         """
         try:
+            from .organization_features_service import OrganizationFeaturesService
+            if not await OrganizationFeaturesService.is_feature_enabled(db, "reading_shelf_enabled"):
+                return
+
             await ReadingActivityService.log_activity(
                 db,
                 user_id=user_id,

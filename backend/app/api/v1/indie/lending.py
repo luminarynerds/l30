@@ -92,23 +92,25 @@ async def borrow_ebook(
 
     await log_ebook_event(db, current_user.id, "indie", "borrow", ebook.title, ebook.author.pen_name, source_ref_id=borrow.id)
 
-    # Auto-add to reading shelf as "currently_reading"
+    # Auto-add to reading shelf as "currently_reading" (only if shelf feature enabled)
     if ebook.catalog_item_id:
         try:
-            existing_status = await db.execute(
-                select(ReadingStatus.id).where(
-                    ReadingStatus.user_id == current_user.id,
-                    ReadingStatus.catalog_item_id == ebook.catalog_item_id,
+            from ...services.organization_features_service import OrganizationFeaturesService
+            if await OrganizationFeaturesService.is_feature_enabled(db, "reading_shelf_enabled"):
+                existing_status = await db.execute(
+                    select(ReadingStatus.id).where(
+                        ReadingStatus.user_id == current_user.id,
+                        ReadingStatus.catalog_item_id == ebook.catalog_item_id,
+                    )
                 )
-            )
-            if not existing_status.scalar_one_or_none():
-                _status, _milestone = await ReadingStatusService.set_status(
-                    db, current_user.id, ebook.catalog_item_id, ShelfStatus.currently_reading
-                )
-                logger.info(
-                    "Auto-added indie ebook borrow to reading shelf for user %s, catalog_item %s",
-                    current_user.id, ebook.catalog_item_id,
-                )
+                if not existing_status.scalar_one_or_none():
+                    _status, _milestone = await ReadingStatusService.set_status(
+                        db, current_user.id, ebook.catalog_item_id, ShelfStatus.currently_reading
+                    )
+                    logger.info(
+                        "Auto-added indie ebook borrow to reading shelf for user %s, catalog_item %s",
+                        current_user.id, ebook.catalog_item_id,
+                    )
         except Exception:
             logger.exception(
                 "Failed to auto-add indie ebook borrow to reading shelf for user %s",
