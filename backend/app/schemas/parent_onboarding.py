@@ -1,0 +1,549 @@
+"""
+Pydantic schemas for the parent onboarding system.
+"""
+from datetime import date, datetime
+from typing import Optional
+
+from pydantic import BaseModel, Field, field_validator
+
+from ..models.parent_onboarding import (
+    CareAssignmentStatus, CareCheckInType, CheckInFrequency,
+    ChildcareRegistrationStatus, ChildcareSessionStatus,
+    ConnectionGroupType, EnrollmentFacilitationStatus,
+    GroupMemberStatus, HomeVisitPurpose, HomeVisitStatus,
+    MeetingFrequency, ParentOnboardingStatus, RiskLevel,
+)
+
+
+# ============================================================================
+# Component 1: Welcome Onboarding Sessions
+# ============================================================================
+
+class ParentOnboardingSessionCreate(BaseModel):
+    """Schema for scheduling a parent onboarding session."""
+    patron_id: int
+    staff_id: Optional[int] = None
+    branch_id: int
+    scheduled_at: datetime
+    baby_age_months: Optional[int] = Field(None, ge=0, le=60)
+    languages_spoken: list[str] = []
+
+
+class ParentOnboardingSessionUpdate(BaseModel):
+    """Schema for updating a session."""
+    staff_id: Optional[int] = None
+    scheduled_at: Optional[datetime] = None
+    status: Optional[ParentOnboardingStatus] = None
+    baby_age_months: Optional[int] = Field(None, ge=0, le=60)
+    languages_spoken: Optional[list[str]] = None
+    family_situation_notes: Optional[str] = Field(None, max_length=5000)
+    needs_identified: Optional[list[dict]] = None
+    services_referred: Optional[list[dict]] = None
+    welcome_packet_id: Optional[int] = None
+
+
+class ParentOnboardingSessionComplete(BaseModel):
+    """Schema for completing a session with outcomes."""
+    family_situation_notes: Optional[str] = Field(None, max_length=5000)
+    needs_identified: list[dict] = []
+    services_referred: list[dict] = []
+    welcome_packet_id: Optional[int] = None
+
+
+class ParentOnboardingSessionResponse(BaseModel):
+    """Response schema for a parent onboarding session."""
+    id: int
+    patron_id: int
+    staff_id: Optional[int] = None
+    branch_id: int
+    status: ParentOnboardingStatus
+    scheduled_at: datetime
+    completed_at: Optional[datetime] = None
+    baby_age_months: Optional[int] = None
+    languages_spoken: list[str] = []
+    family_situation_notes: Optional[str] = None
+    needs_identified: list[dict] = []
+    services_referred: list[dict] = []
+    welcome_packet_id: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ParentOnboardingSessionListResponse(BaseModel):
+    """Paginated list of sessions."""
+    sessions: list[ParentOnboardingSessionResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+# ============================================================================
+# Component 2: Care Coordinator
+# ============================================================================
+
+class CareCoordinatorAssignmentCreate(BaseModel):
+    """Schema for assigning a care coordinator."""
+    patron_id: int
+    coordinator_id: int
+    parent_session_id: Optional[int] = None
+    check_in_frequency: CheckInFrequency = CheckInFrequency.biweekly
+    risk_level: RiskLevel = RiskLevel.low
+    start_date: date
+    notes: Optional[str] = Field(None, max_length=5000)
+
+
+class CareCoordinatorAssignmentUpdate(BaseModel):
+    """Schema for updating an assignment."""
+    coordinator_id: Optional[int] = None
+    status: Optional[CareAssignmentStatus] = None
+    check_in_frequency: Optional[CheckInFrequency] = None
+    risk_level: Optional[RiskLevel] = None
+    end_date: Optional[date] = None
+    notes: Optional[str] = Field(None, max_length=5000)
+
+
+class CareCoordinatorAssignmentResponse(BaseModel):
+    """Response schema for a care coordinator assignment."""
+    id: int
+    patron_id: int
+    coordinator_id: Optional[int] = None
+    parent_session_id: Optional[int] = None
+    status: CareAssignmentStatus
+    check_in_frequency: CheckInFrequency
+    risk_level: RiskLevel
+    start_date: date
+    end_date: Optional[date] = None
+    notes: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class CareCoordinatorAssignmentListResponse(BaseModel):
+    """Paginated list of assignments."""
+    assignments: list[CareCoordinatorAssignmentResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class CareCheckInCreate(BaseModel):
+    """Schema for logging a check-in."""
+    check_in_type: CareCheckInType
+    scheduled_date: date
+    completed_date: Optional[date] = None
+    mood_assessment: Optional[int] = Field(None, ge=1, le=5)
+    concerns_raised: Optional[str] = Field(None, max_length=5000)
+    actions_taken: Optional[str] = Field(None, max_length=5000)
+    follow_up_needed: bool = False
+    next_check_in_date: Optional[date] = None
+
+
+class CareCheckInResponse(BaseModel):
+    """Response schema for a check-in."""
+    id: int
+    assignment_id: int
+    check_in_type: CareCheckInType
+    scheduled_date: date
+    completed_date: Optional[date] = None
+    mood_assessment: Optional[int] = None
+    concerns_raised: Optional[str] = None
+    actions_taken: Optional[str] = None
+    follow_up_needed: bool
+    next_check_in_date: Optional[date] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class CareCheckInListResponse(BaseModel):
+    """Paginated list of check-ins."""
+    check_ins: list[CareCheckInResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+# ============================================================================
+# Component 3: Resource Guide
+# ============================================================================
+
+class ResourceGuideSectionCreate(BaseModel):
+    """Schema for creating a resource guide section."""
+    title_key: str = Field(..., max_length=100)
+    icon: Optional[str] = Field(None, max_length=50)
+    display_order: int = 0
+    branch_id: Optional[int] = None
+
+
+class ResourceGuideSectionUpdate(BaseModel):
+    """Schema for updating a section."""
+    title_key: Optional[str] = Field(None, max_length=100)
+    icon: Optional[str] = Field(None, max_length=50)
+    display_order: Optional[int] = None
+    is_active: Optional[bool] = None
+    branch_id: Optional[int] = None
+
+
+class ResourceGuideItemCreate(BaseModel):
+    """Schema for adding an item to a section."""
+    title: str = Field(..., min_length=1, max_length=300)
+    description: Optional[str] = Field(None, max_length=2000)
+    contact_info: Optional[str] = Field(None, max_length=300)
+    url: Optional[str] = Field(None, max_length=500)
+    languages: list[str] = []
+    display_order: int = 0
+
+
+class ResourceGuideItemUpdate(BaseModel):
+    """Schema for updating a guide item."""
+    title: Optional[str] = Field(None, max_length=300)
+    description: Optional[str] = Field(None, max_length=2000)
+    contact_info: Optional[str] = Field(None, max_length=300)
+    url: Optional[str] = Field(None, max_length=500)
+    languages: Optional[list[str]] = None
+    display_order: Optional[int] = None
+
+
+class ResourceGuideItemResponse(BaseModel):
+    """Response schema for a guide item."""
+    id: int
+    section_id: int
+    title: str
+    description: Optional[str] = None
+    contact_info: Optional[str] = None
+    url: Optional[str] = None
+    languages: list[str] = []
+    display_order: int
+
+    class Config:
+        from_attributes = True
+
+
+class ResourceGuideSectionResponse(BaseModel):
+    """Response schema for a section with items."""
+    id: int
+    title_key: str
+    icon: Optional[str] = None
+    display_order: int
+    is_active: bool
+    branch_id: Optional[int] = None
+    items: list[ResourceGuideItemResponse] = []
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# Component 4: Emergency Childcare
+# ============================================================================
+
+class ChildcareSessionCreate(BaseModel):
+    """Schema for creating a childcare session."""
+    branch_id: int
+    room_id: Optional[int] = None
+    staff_id: Optional[int] = None
+    date: date
+    start_time: str = Field(..., pattern=r"^\d{2}:\d{2}$")
+    end_time: str = Field(..., pattern=r"^\d{2}:\d{2}$")
+    max_children: int = Field(6, ge=1, le=20)
+    age_range_min_months: int = Field(0, ge=0)
+    age_range_max_months: int = Field(60, ge=0)
+
+
+class ChildcareSessionUpdate(BaseModel):
+    """Schema for updating a childcare session."""
+    room_id: Optional[int] = None
+    staff_id: Optional[int] = None
+    start_time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
+    end_time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
+    max_children: Optional[int] = Field(None, ge=1, le=20)
+    status: Optional[ChildcareSessionStatus] = None
+
+
+class ChildcareSessionResponse(BaseModel):
+    """Response schema for a childcare session."""
+    id: int
+    branch_id: int
+    room_id: Optional[int] = None
+    staff_id: Optional[int] = None
+    date: date
+    start_time: str
+    end_time: str
+    max_children: int
+    age_range_min_months: int
+    age_range_max_months: int
+    status: ChildcareSessionStatus
+    registered_count: int = 0
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ChildcareSessionListResponse(BaseModel):
+    """Paginated list of childcare sessions."""
+    sessions: list[ChildcareSessionResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class ChildcareRegistrationCreate(BaseModel):
+    """Schema for registering a child for childcare."""
+    child_name: str = Field(..., min_length=1, max_length=200)
+    child_age_months: int = Field(..., ge=0, le=60)
+    special_needs_notes: Optional[str] = Field(None, max_length=2000)
+    emergency_contact_name: str = Field(..., min_length=1, max_length=200)
+    emergency_contact_phone: str = Field(..., min_length=10, max_length=50)
+
+
+class ChildcareRegistrationUpdate(BaseModel):
+    """Schema for updating a childcare registration."""
+    status: Optional[ChildcareRegistrationStatus] = None
+    special_needs_notes: Optional[str] = Field(None, max_length=2000)
+
+
+class ChildcareRegistrationResponse(BaseModel):
+    """Response schema for a childcare registration."""
+    id: int
+    session_id: int
+    patron_id: int
+    child_name: str
+    child_age_months: int
+    special_needs_notes: Optional[str] = None
+    emergency_contact_name: str
+    emergency_contact_phone: str
+    status: ChildcareRegistrationStatus
+    checked_in_at: Optional[datetime] = None
+    checked_out_at: Optional[datetime] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# Component 5: Connection Groups
+# ============================================================================
+
+class ParentConnectionGroupCreate(BaseModel):
+    """Schema for creating a connection group."""
+    name: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = Field(None, max_length=2000)
+    facilitator_id: Optional[int] = None
+    branch_id: int
+    group_type: ConnectionGroupType = ConnectionGroupType.general
+    max_members: int = Field(12, ge=2, le=30)
+    meeting_frequency: MeetingFrequency = MeetingFrequency.weekly
+    meeting_day_of_week: Optional[str] = Field(None, max_length=20)
+    meeting_time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
+    location: Optional[str] = Field(None, max_length=300)
+    languages: list[str] = []
+
+
+class ParentConnectionGroupUpdate(BaseModel):
+    """Schema for updating a connection group."""
+    name: Optional[str] = Field(None, max_length=200)
+    description: Optional[str] = Field(None, max_length=2000)
+    facilitator_id: Optional[int] = None
+    group_type: Optional[ConnectionGroupType] = None
+    max_members: Optional[int] = Field(None, ge=2, le=30)
+    meeting_frequency: Optional[MeetingFrequency] = None
+    meeting_day_of_week: Optional[str] = Field(None, max_length=20)
+    meeting_time: Optional[str] = None
+    location: Optional[str] = Field(None, max_length=300)
+    languages: Optional[list[str]] = None
+    is_active: Optional[bool] = None
+
+
+class ParentConnectionGroupResponse(BaseModel):
+    """Response schema for a connection group."""
+    id: int
+    name: str
+    description: Optional[str] = None
+    facilitator_id: Optional[int] = None
+    branch_id: int
+    group_type: ConnectionGroupType
+    max_members: int
+    meeting_frequency: MeetingFrequency
+    meeting_day_of_week: Optional[str] = None
+    meeting_time: Optional[str] = None
+    location: Optional[str] = None
+    languages: list[str] = []
+    is_active: bool
+    member_count: int = 0
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ParentConnectionGroupListResponse(BaseModel):
+    """Paginated list of connection groups."""
+    groups: list[ParentConnectionGroupResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+class GroupMemberResponse(BaseModel):
+    """Response schema for a group member."""
+    id: int
+    group_id: int
+    patron_id: int
+    status: GroupMemberStatus
+    joined_date: date
+    left_date: Optional[date] = None
+    attendance_count: int
+
+    class Config:
+        from_attributes = True
+
+
+# ============================================================================
+# Component 6: Service Enrollment Facilitation
+# ============================================================================
+
+class ServiceEnrollmentCreate(BaseModel):
+    """Schema for starting service enrollment facilitation."""
+    patron_id: int
+    partner_id: Optional[int] = None
+    staff_id: Optional[int] = None
+    service_name: str = Field(..., min_length=1, max_length=300)
+    documents_needed: list[str] = []
+    notes: Optional[str] = Field(None, max_length=5000)
+
+
+class ServiceEnrollmentUpdate(BaseModel):
+    """Schema for updating enrollment status."""
+    status: Optional[EnrollmentFacilitationStatus] = None
+    partner_id: Optional[int] = None
+    application_date: Optional[date] = None
+    enrollment_date: Optional[date] = None
+    documents_needed: Optional[list[str]] = None
+    documents_provided: Optional[list[str]] = None
+    notes: Optional[str] = Field(None, max_length=5000)
+    outcome_notes: Optional[str] = Field(None, max_length=5000)
+
+
+class ServiceEnrollmentResponse(BaseModel):
+    """Response schema for service enrollment facilitation."""
+    id: int
+    patron_id: int
+    partner_id: Optional[int] = None
+    staff_id: Optional[int] = None
+    service_name: str
+    status: EnrollmentFacilitationStatus
+    application_date: Optional[date] = None
+    enrollment_date: Optional[date] = None
+    documents_needed: list[str] = []
+    documents_provided: list[str] = []
+    notes: Optional[str] = None
+    outcome_notes: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ServiceEnrollmentListResponse(BaseModel):
+    """Paginated list of service enrollments."""
+    enrollments: list[ServiceEnrollmentResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+# ============================================================================
+# Component 7: Home Visits
+# ============================================================================
+
+class ParentHomeVisitCreate(BaseModel):
+    """Schema for scheduling a home visit."""
+    patron_id: int
+    visitor_id: Optional[int] = None
+    parent_session_id: Optional[int] = None
+    purpose: HomeVisitPurpose
+    scheduled_date: date
+    scheduled_time: Optional[str] = Field(None, pattern=r"^\d{2}:\d{2}$")
+    address: Optional[str] = Field(None, max_length=1000)
+
+
+class ParentHomeVisitUpdate(BaseModel):
+    """Schema for updating a home visit."""
+    visitor_id: Optional[int] = None
+    status: Optional[HomeVisitStatus] = None
+    scheduled_date: Optional[date] = None
+    scheduled_time: Optional[str] = None
+    address: Optional[str] = Field(None, max_length=1000)
+    visit_notes: Optional[str] = Field(None, max_length=5000)
+    items_brought: Optional[list[dict]] = None
+    services_discussed: Optional[list[dict]] = None
+    follow_up_needed: Optional[bool] = None
+    next_visit_date: Optional[date] = None
+
+
+class ParentHomeVisitComplete(BaseModel):
+    """Schema for completing a home visit."""
+    visit_notes: Optional[str] = Field(None, max_length=5000)
+    items_brought: list[dict] = []
+    services_discussed: list[dict] = []
+    follow_up_needed: bool = False
+    next_visit_date: Optional[date] = None
+
+
+class ParentHomeVisitResponse(BaseModel):
+    """Response schema for a home visit."""
+    id: int
+    patron_id: int
+    visitor_id: Optional[int] = None
+    parent_session_id: Optional[int] = None
+    purpose: HomeVisitPurpose
+    status: HomeVisitStatus
+    scheduled_date: date
+    scheduled_time: Optional[str] = None
+    actual_start: Optional[datetime] = None
+    actual_end: Optional[datetime] = None
+    address: Optional[str] = None
+    visit_notes: Optional[str] = None
+    items_brought: list[dict] = []
+    services_discussed: list[dict] = []
+    follow_up_needed: bool
+    next_visit_date: Optional[date] = None
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ParentHomeVisitListResponse(BaseModel):
+    """Paginated list of home visits."""
+    visits: list[ParentHomeVisitResponse]
+    total: int
+    limit: int
+    offset: int
+
+
+# ============================================================================
+# Dashboard
+# ============================================================================
+
+class ParentOnboardingDashboard(BaseModel):
+    """Staff dashboard summary."""
+    active_families: int
+    upcoming_sessions: int
+    overdue_check_ins: int
+    active_childcare_sessions: int
+    active_connection_groups: int
+    pending_enrollments: int
+    upcoming_home_visits: int

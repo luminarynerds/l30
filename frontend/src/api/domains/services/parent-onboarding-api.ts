@@ -1,0 +1,605 @@
+/**
+ * Parent Onboarding Service API Client
+ */
+import api from '@/lib/api-client';
+import { API_BASE } from '@/api/types'
+
+// ============================================================================
+// Helper Functions
+// ============================================================================
+
+/**
+ * Builds a query string from an object of parameters
+ */
+function buildQueryString(params?: Record<string, unknown>): string {
+  if (!params) return '';
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      searchParams.append(key, String(value));
+    }
+  });
+  const queryString = searchParams.toString();
+  return queryString ? `?${queryString}` : '';
+}
+
+// ============================================================================
+// Types
+// ============================================================================
+
+export type ParentOnboardingStatus =
+  | 'scheduled'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled'
+  | 'no_show';
+
+export type CareAssignmentStatus =
+  | 'active'
+  | 'paused'
+  | 'completed'
+  | 'transferred';
+
+export type CheckInFrequency =
+  | 'weekly'
+  | 'biweekly'
+  | 'monthly';
+
+export type RiskLevel =
+  | 'low'
+  | 'medium'
+  | 'high';
+
+export type ChildcareSessionStatus =
+  | 'available'
+  | 'full'
+  | 'in_progress'
+  | 'completed'
+  | 'cancelled';
+
+export type ChildcareRegistrationStatus =
+  | 'registered'
+  | 'checked_in'
+  | 'checked_out'
+  | 'no_show'
+  | 'cancelled';
+
+export type ConnectionGroupType =
+  | 'first_time_parents'
+  | 'teen_parents'
+  | 'single_parents'
+  | 'postpartum_support'
+  | 'general';
+
+export type EnrollmentFacilitationStatus =
+  | 'identified'
+  | 'contacted'
+  | 'application_started'
+  | 'application_submitted'
+  | 'enrolled'
+  | 'denied'
+  | 'withdrawn';
+
+export type HomeVisitPurpose =
+  | 'intake'
+  | 'resource_delivery'
+  | 'check_in'
+  | 'service_enrollment'
+  | 'follow_up';
+
+export type HomeVisitStatus =
+  | 'scheduled'
+  | 'confirmed'
+  | 'completed'
+  | 'cancelled'
+  | 'rescheduled';
+
+export interface ParentOnboardingSession {
+  id: number;
+  patron_id: number;
+  patron_name?: string;
+  coordinator_id?: number;
+  coordinator_name?: string;
+  status: ParentOnboardingStatus;
+  session_type: string;
+  scheduled_date: string;
+  scheduled_time?: string;
+  duration_minutes?: number;
+  location?: string;
+  notes?: string;
+  outcomes?: string;
+  resources_provided?: string[];
+  referrals_made?: string[];
+  follow_up_date?: string;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface CareCoordinatorAssignment {
+  id: number;
+  patron_id: number;
+  patron_name?: string;
+  coordinator_id: number;
+  coordinator_name?: string;
+  status: CareAssignmentStatus;
+  risk_level: RiskLevel;
+  check_in_frequency: CheckInFrequency;
+  assigned_at: string;
+  last_check_in?: string;
+  next_check_in_due?: string;
+  total_check_ins: number;
+  notes?: string;
+  goals?: string[];
+  transferred_from_id?: number;
+  transferred_reason?: string;
+}
+
+export interface CareCheckIn {
+  id: number;
+  assignment_id: number;
+  coordinator_id: number;
+  coordinator_name?: string;
+  check_in_date: string;
+  method: string;
+  risk_level: RiskLevel;
+  mood_assessment?: string;
+  needs_identified?: string[];
+  actions_taken?: string[];
+  referrals_made?: string[];
+  follow_up_needed: boolean;
+  follow_up_notes?: string;
+  notes?: string;
+  created_at: string;
+}
+
+export interface ChildcareSession {
+  id: number;
+  name: string;
+  description?: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  location: string;
+  capacity: number;
+  registered_count: number;
+  status: ChildcareSessionStatus;
+  age_range_min?: number;
+  age_range_max?: number;
+  staff_assigned?: string[];
+  notes?: string;
+  created_at: string;
+}
+
+export interface ChildcareRegistration {
+  id: number;
+  session_id: number;
+  patron_id: number;
+  patron_name?: string;
+  child_name: string;
+  child_age: number;
+  status: ChildcareRegistrationStatus;
+  special_needs?: string;
+  emergency_contact_name: string;
+  emergency_contact_phone: string;
+  allergies?: string;
+  notes?: string;
+  checked_in_at?: string;
+  checked_out_at?: string;
+  registered_at: string;
+}
+
+export interface ParentConnectionGroup {
+  id: number;
+  name: string;
+  description?: string;
+  group_type: ConnectionGroupType;
+  facilitator_id?: number;
+  facilitator_name?: string;
+  meeting_schedule?: string;
+  meeting_location?: string;
+  max_members: number;
+  current_members: number;
+  is_active: boolean;
+  next_meeting_date?: string;
+  topics?: string[];
+  created_at: string;
+}
+
+export interface ServiceEnrollment {
+  id: number;
+  patron_id: number;
+  patron_name?: string;
+  service_name: string;
+  service_provider?: string;
+  status: EnrollmentFacilitationStatus;
+  coordinator_id?: number;
+  coordinator_name?: string;
+  identified_date: string;
+  contacted_date?: string;
+  application_date?: string;
+  enrollment_date?: string;
+  denial_reason?: string;
+  withdrawal_reason?: string;
+  notes?: string;
+  follow_up_date?: string;
+  created_at: string;
+  updated_at?: string;
+}
+
+export interface ParentHomeVisit {
+  id: number;
+  patron_id: number;
+  patron_name?: string;
+  visitor_id: number;
+  visitor_name?: string;
+  purpose: HomeVisitPurpose;
+  status: HomeVisitStatus;
+  scheduled_date: string;
+  scheduled_time?: string;
+  address?: string;
+  duration_minutes?: number;
+  notes?: string;
+  outcomes?: string;
+  resources_delivered?: string[];
+  follow_up_needed: boolean;
+  follow_up_date?: string;
+  completed_at?: string;
+  cancelled_reason?: string;
+  rescheduled_to?: string;
+  created_at: string;
+}
+
+export interface ParentOnboardingDashboard {
+  active_families: number;
+  upcoming_sessions: number;
+  overdue_check_ins: number;
+  active_childcare_sessions: number;
+  active_connection_groups: number;
+  pending_enrollments: number;
+  upcoming_home_visits: number;
+  recent_sessions: ParentOnboardingSession[];
+  overdue_assignments: CareCoordinatorAssignment[];
+  upcoming_visits: ParentHomeVisit[];
+}
+
+export interface ResourceGuideItem {
+  id: number;
+  section_id: number;
+  title: string;
+  description?: string;
+  url?: string;
+  phone?: string;
+  address?: string;
+  eligibility?: string;
+  notes?: string;
+  sort_order: number;
+}
+
+export interface ResourceGuideSection {
+  id: number;
+  title: string;
+  description?: string;
+  icon?: string;
+  sort_order: number;
+  items: ResourceGuideItem[];
+}
+
+// ============================================================================
+// Sessions API
+// ============================================================================
+
+export async function createSession(data: {
+  patron_id: number;
+  session_type: string;
+  scheduled_date: string;
+  scheduled_time?: string;
+  duration_minutes?: number;
+  location?: string;
+  notes?: string;
+}): Promise<ParentOnboardingSession> {
+  return api.post<ParentOnboardingSession>(`${API_BASE}/parent-onboarding/sessions`, data);
+}
+
+export async function listSessions(params?: {
+  status?: ParentOnboardingStatus;
+  patron_id?: number;
+  coordinator_id?: number;
+  date_from?: string;
+  date_to?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<{ sessions: ParentOnboardingSession[]; total: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/sessions${buildQueryString(params)}`);
+}
+
+export async function getSession(id: number): Promise<ParentOnboardingSession> {
+  return api.get(`${API_BASE}/parent-onboarding/sessions/${id}`);
+}
+
+export async function updateSession(id: number, data: Partial<ParentOnboardingSession>): Promise<ParentOnboardingSession> {
+  return api.patch<ParentOnboardingSession>(`${API_BASE}/parent-onboarding/sessions/${id}`, data);
+}
+
+export async function completeSession(id: number, data: {
+  outcomes?: string;
+  resources_provided?: string[];
+  referrals_made?: string[];
+  follow_up_date?: string;
+  notes?: string;
+}): Promise<ParentOnboardingSession> {
+  return api.post<ParentOnboardingSession>(`${API_BASE}/parent-onboarding/sessions/${id}/complete`, data);
+}
+
+// ============================================================================
+// Care Assignments API
+// ============================================================================
+
+export async function createCareAssignment(data: {
+  patron_id: number;
+  coordinator_id: number;
+  risk_level?: RiskLevel;
+  check_in_frequency?: CheckInFrequency;
+  notes?: string;
+  goals?: string[];
+}): Promise<CareCoordinatorAssignment> {
+  return api.post<CareCoordinatorAssignment>(`${API_BASE}/parent-onboarding/care-assignments`, data);
+}
+
+export async function listCareAssignments(params?: {
+  status?: CareAssignmentStatus;
+  coordinator_id?: number;
+  risk_level?: RiskLevel;
+  overdue_check_in?: boolean;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<{ assignments: CareCoordinatorAssignment[]; total: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/care-assignments${buildQueryString(params)}`);
+}
+
+export async function getCareAssignment(id: number): Promise<CareCoordinatorAssignment> {
+  return api.get(`${API_BASE}/parent-onboarding/care-assignments/${id}`);
+}
+
+export async function updateCareAssignment(id: number, data: Partial<CareCoordinatorAssignment>): Promise<CareCoordinatorAssignment> {
+  return api.patch<CareCoordinatorAssignment>(`${API_BASE}/parent-onboarding/care-assignments/${id}`, data);
+}
+
+export async function createCheckIn(assignmentId: number, data: {
+  method: string;
+  risk_level?: RiskLevel;
+  mood_assessment?: string;
+  needs_identified?: string[];
+  actions_taken?: string[];
+  referrals_made?: string[];
+  follow_up_needed?: boolean;
+  follow_up_notes?: string;
+  notes?: string;
+}): Promise<CareCheckIn> {
+  return api.post<CareCheckIn>(`${API_BASE}/parent-onboarding/care-assignments/${assignmentId}/check-ins`, data);
+}
+
+export async function listCheckIns(assignmentId: number, params?: {
+  limit?: number;
+  offset?: number;
+}): Promise<{ check_ins: CareCheckIn[]; total: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/care-assignments/${assignmentId}/check-ins${buildQueryString(params)}`);
+}
+
+// ============================================================================
+// Childcare API
+// ============================================================================
+
+export async function createChildcareSession(data: {
+  name: string;
+  description?: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  location: string;
+  capacity: number;
+  age_range_min?: number;
+  age_range_max?: number;
+  notes?: string;
+}): Promise<ChildcareSession> {
+  return api.post<ChildcareSession>(`${API_BASE}/parent-onboarding/childcare`, data);
+}
+
+export async function listChildcareSessions(params?: {
+  status?: ChildcareSessionStatus;
+  date_from?: string;
+  date_to?: string;
+  available_only?: boolean;
+  limit?: number;
+  offset?: number;
+}): Promise<{ sessions: ChildcareSession[]; total: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/childcare${buildQueryString(params)}`);
+}
+
+export async function getChildcareSession(id: number): Promise<ChildcareSession> {
+  return api.get(`${API_BASE}/parent-onboarding/childcare/${id}`);
+}
+
+export async function registerForChildcare(sessionId: number, data: {
+  child_name: string;
+  child_age: number;
+  special_needs?: string;
+  emergency_contact_name: string;
+  emergency_contact_phone: string;
+  allergies?: string;
+  notes?: string;
+}): Promise<ChildcareRegistration> {
+  return api.post<ChildcareRegistration>(`${API_BASE}/parent-onboarding/childcare/${sessionId}/register`, data);
+}
+
+export async function listChildcareRegistrations(sessionId: number, params?: {
+  status?: ChildcareRegistrationStatus;
+  limit?: number;
+  offset?: number;
+}): Promise<{ registrations: ChildcareRegistration[]; total: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/childcare/${sessionId}/registrations${buildQueryString(params)}`);
+}
+
+export async function updateChildcareRegistration(sessionId: number, registrationId: number, data: {
+  status: ChildcareRegistrationStatus;
+}): Promise<ChildcareRegistration> {
+  return api.patch<ChildcareRegistration>(`${API_BASE}/parent-onboarding/childcare/${sessionId}/registrations/${registrationId}`, data);
+}
+
+// ============================================================================
+// Connection Groups API
+// ============================================================================
+
+export async function createConnectionGroup(data: {
+  name: string;
+  description?: string;
+  group_type: ConnectionGroupType;
+  facilitator_id?: number;
+  meeting_schedule?: string;
+  meeting_location?: string;
+  max_members: number;
+  topics?: string[];
+}): Promise<ParentConnectionGroup> {
+  return api.post<ParentConnectionGroup>(`${API_BASE}/parent-onboarding/connection-groups`, data);
+}
+
+export async function listConnectionGroups(params?: {
+  group_type?: ConnectionGroupType;
+  is_active?: boolean;
+  has_availability?: boolean;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<{ groups: ParentConnectionGroup[]; total: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/connection-groups${buildQueryString(params)}`);
+}
+
+export async function getConnectionGroup(id: number): Promise<ParentConnectionGroup> {
+  return api.get(`${API_BASE}/parent-onboarding/connection-groups/${id}`);
+}
+
+export async function joinConnectionGroup(groupId: number): Promise<{ message: string }> {
+  return api.post<{ message: string }>(`${API_BASE}/parent-onboarding/connection-groups/${groupId}/join`, undefined);
+}
+
+export async function leaveConnectionGroup(groupId: number): Promise<{ message: string }> {
+  return api.post<{ message: string }>(`${API_BASE}/parent-onboarding/connection-groups/${groupId}/leave`, undefined);
+}
+
+// ============================================================================
+// Service Enrollments API
+// ============================================================================
+
+export async function createServiceEnrollment(data: {
+  patron_id: number;
+  service_name: string;
+  service_provider?: string;
+  coordinator_id?: number;
+  notes?: string;
+}): Promise<ServiceEnrollment> {
+  return api.post<ServiceEnrollment>(`${API_BASE}/parent-onboarding/service-enrollments`, data);
+}
+
+export async function listServiceEnrollments(params?: {
+  status?: EnrollmentFacilitationStatus;
+  patron_id?: number;
+  coordinator_id?: number;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<{ enrollments: ServiceEnrollment[]; total: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/service-enrollments${buildQueryString(params)}`);
+}
+
+export async function getServiceEnrollment(id: number): Promise<ServiceEnrollment> {
+  return api.get(`${API_BASE}/parent-onboarding/service-enrollments/${id}`);
+}
+
+export async function updateServiceEnrollmentStatus(id: number, data: {
+  status: EnrollmentFacilitationStatus;
+  denial_reason?: string;
+  withdrawal_reason?: string;
+  notes?: string;
+}): Promise<ServiceEnrollment> {
+  return api.post<ServiceEnrollment>(`${API_BASE}/parent-onboarding/service-enrollments/${id}/status`, data);
+}
+
+// ============================================================================
+// Home Visits API
+// ============================================================================
+
+export async function createHomeVisit(data: {
+  patron_id: number;
+  visitor_id: number;
+  purpose: HomeVisitPurpose;
+  scheduled_date: string;
+  scheduled_time?: string;
+  address?: string;
+  duration_minutes?: number;
+  notes?: string;
+}): Promise<ParentHomeVisit> {
+  return api.post<ParentHomeVisit>(`${API_BASE}/parent-onboarding/home-visits`, data);
+}
+
+export async function listHomeVisits(params?: {
+  status?: HomeVisitStatus;
+  patron_id?: number;
+  visitor_id?: number;
+  purpose?: HomeVisitPurpose;
+  date_from?: string;
+  date_to?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<{ visits: ParentHomeVisit[]; total: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/home-visits${buildQueryString(params)}`);
+}
+
+export async function getHomeVisit(id: number): Promise<ParentHomeVisit> {
+  return api.get(`${API_BASE}/parent-onboarding/home-visits/${id}`);
+}
+
+export async function updateHomeVisit(id: number, data: Partial<ParentHomeVisit>): Promise<ParentHomeVisit> {
+  return api.patch<ParentHomeVisit>(`${API_BASE}/parent-onboarding/home-visits/${id}`, data);
+}
+
+export async function updateHomeVisitStatus(id: number, data: {
+  status: HomeVisitStatus;
+  outcomes?: string;
+  resources_delivered?: string[];
+  follow_up_needed?: boolean;
+  follow_up_date?: string;
+  cancelled_reason?: string;
+  rescheduled_to?: string;
+}): Promise<ParentHomeVisit> {
+  return api.post<ParentHomeVisit>(`${API_BASE}/parent-onboarding/home-visits/${id}/status`, data);
+}
+
+export async function getMyHomeVisits(params?: {
+  status?: HomeVisitStatus;
+  limit?: number;
+  offset?: number;
+}): Promise<{ visits: ParentHomeVisit[]; total: number }> {
+  return api.get(`${API_BASE}/parent-onboarding/home-visits/my${buildQueryString(params)}`);
+}
+
+// ============================================================================
+// Resource Guide API
+// ============================================================================
+
+export async function getResourceGuide(): Promise<ResourceGuideSection[]> {
+  return api.get(`${API_BASE}/parent-onboarding/resource-guide`);
+}
+
+export async function getResourceGuideSection(id: number): Promise<ResourceGuideSection> {
+  return api.get(`${API_BASE}/parent-onboarding/resource-guide/${id}`);
+}
+
+// ============================================================================
+// Dashboard API
+// ============================================================================
+
+export async function getDashboard(): Promise<ParentOnboardingDashboard> {
+  return api.get(`${API_BASE}/parent-onboarding/dashboard`);
+}

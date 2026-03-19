@@ -41,6 +41,7 @@ from .feature_guards import (
     require_notifications_enabled,
     require_outreach_enabled,
     require_overdrive_enabled,
+    require_parent_onboarding_enabled,
     require_patron_engagement_enabled,
     require_patron_portal_enabled,
     require_printing_enabled,
@@ -316,6 +317,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(home_delivery_deliveries.router, prefix="/api/v1", dependencies=_hd_deps)
     app.include_router(home_delivery_reports.router, prefix="/api/v1", dependencies=_hd_deps)
     app.include_router(home_delivery_volunteers.router, prefix="/api/v1", dependencies=_hd_deps)
+
+    # --- Parent onboarding ---
+    parent_onboarding = _lazy_import('app.api.v1.parent_onboarding')
+    app.include_router(parent_onboarding.router, prefix="/api/v1", dependencies=[Depends(require_parent_onboarding_enabled)])
 
     # --- Emergency services ---
     emergency_operations = _lazy_import('app.api.v1.emergency_operations')

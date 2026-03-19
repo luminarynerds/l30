@@ -2862,5 +2862,37 @@
     },
     "subtitle": "Learning, creating, and growing together. Free for everyone.",
     "title": "Your Space -- Programs for Young People"
+  },
+  "parentOnboarding": {
+    "title": "Willkommen in der Elternschaft",
+    "subtitle": "Ihre Bibliothek ist hier, um Ihrer wachsenden Familie zu helfen",
+    "resourceGuide": {
+      "title": "Eltern-Ressourcenführer",
+      "subtitle": "Sie haben ein Baby. Hier ist genau, was zu tun ist.",
+      "printGuide": "Diesen Leitfaden Drucken"
+    },
+    "childcare": {
+      "title": "Notfall-Kinderbetreuung",
+      "register": "Kind Anmelden"
+    },
+    "connectionGroups": {
+      "title": "Eltern-Verbindungsgruppen",
+      "join": "Gruppe Beitreten"
+    },
+    "homeVisits": {
+      "title": "Hausbesuche",
+      "schedule": "Besuch Planen"
+    },
+    "wizard": {
+      "step1": "Familieninformationen",
+      "step2": "Bedarfsermittlung",
+      "step3": "Ressourcen",
+      "step4": "Nachverfolgung",
+      "step5": "Zusammenfassung",
+      "next": "Weiter",
+      "previous": "Zurück",
+      "submit": "Sitzung Abschließen",
+      "cancel": "Abbrechen"
+    }
   }
 }

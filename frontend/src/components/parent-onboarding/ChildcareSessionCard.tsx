@@ -1,0 +1,118 @@
+import {
+  Calendar,
+  Clock,
+  MapPin,
+  Users,
+  Baby,
+} from 'lucide-react'
+import type { ChildcareSession } from '@/api/domains/services/parent-onboarding-api'
+
+interface ChildcareSessionCardProps {
+  session: ChildcareSession
+  onRegister: (sessionId: number) => void
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
+function formatTime(time: string): string {
+  const [h, m] = time.split(':')
+  const hour = parseInt(h, 10)
+  const suffix = hour >= 12 ? 'PM' : 'AM'
+  const display = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour
+  return `${display}:${m} ${suffix}`
+}
+
+export default function ChildcareSessionCard({ session, onRegister }: ChildcareSessionCardProps) {
+  const spotsRemaining = session.capacity - session.registered_count
+  const isFull = spotsRemaining <= 0
+  const isAvailable = session.status === 'available' && !isFull
+
+  const ageRange =
+    session.age_range_min != null && session.age_range_max != null
+      ? `${session.age_range_min}–${session.age_range_max} months`
+      : session.age_range_min != null
+        ? `${session.age_range_min}+ months`
+        : null
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-sm hover:shadow-md transition-shadow p-5">
+      <div className="space-y-3">
+        {/* Title */}
+        <h3 className="font-semibold text-earth-900 dark:text-earth-100 text-base">
+          {session.name}
+        </h3>
+
+        {session.description && (
+          <p className="text-sm text-earth-600 dark:text-earth-400 line-clamp-2">
+            {session.description}
+          </p>
+        )}
+
+        {/* Meta info */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-earth-600 dark:text-earth-400">
+          <span className="flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+            {formatDate(session.date)}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+            {formatTime(session.start_time)} – {formatTime(session.end_time)}
+          </span>
+          <span className="flex items-center gap-1.5">
+            <MapPin className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+            {session.location}
+          </span>
+        </div>
+
+        {/* Spots & age range */}
+        <div className="flex items-center gap-4 text-sm">
+          <span
+            className={`flex items-center gap-1.5 font-medium ${
+              isFull
+                ? 'text-red-600 dark:text-red-400'
+                : spotsRemaining <= 3
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : 'text-earth-700 dark:text-earth-300'
+            }`}
+          >
+            <Users className="w-4 h-4" aria-hidden="true" />
+            {isFull ? 'Full' : `${spotsRemaining} spot${spotsRemaining !== 1 ? 's' : ''} left`}
+          </span>
+
+          {ageRange && (
+            <span className="flex items-center gap-1.5 text-earth-600 dark:text-earth-400">
+              <Baby className="w-4 h-4 text-lsc-orange" aria-hidden="true" />
+              {ageRange}
+            </span>
+          )}
+        </div>
+
+        {/* Register button */}
+        <button
+          type="button"
+          disabled={!isAvailable}
+          onClick={() => onRegister(session.id)}
+          className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${
+            isAvailable
+              ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+              : 'bg-earth-200 dark:bg-earth-700 text-earth-400 dark:text-earth-500 cursor-not-allowed'
+          }`}
+        >
+          {isFull
+            ? 'Session Full'
+            : session.status === 'cancelled'
+              ? 'Cancelled'
+              : session.status === 'completed'
+                ? 'Completed'
+                : 'Register'}
+        </button>
+      </div>
+    </div>
+  )
+}

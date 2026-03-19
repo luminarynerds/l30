@@ -1,0 +1,338 @@
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import * as Sentry from '@sentry/browser'
+import {
+  Loader2,
+  Baby,
+  Calendar,
+  Clock,
+  MapPin,
+  Users,
+  AlertTriangle,
+  CheckCircle,
+  X,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import {
+  listChildcareSessions,
+  registerForChildcare,
+  type ChildcareSession,
+  type ChildcareSessionStatus,
+} from '@/api/parent-onboarding-api'
+import { useTranslation } from '@/i18n'
+
+function formatDate(d: string): string {
+  return new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+}
+
+function SessionStatusBadge({ status }: { status: ChildcareSessionStatus }) {
+  const base = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium'
+  const colors: Record<ChildcareSessionStatus, string> = {
+    available: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    full: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    completed: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
+    cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+  }
+  return (
+    <span className={`${base} ${colors[status]}`}>
+      {status.replace(/_/g, ' ')}
+    </span>
+  )
+}
+
+export default function ChildcarePage() {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+
+  const [showRegisterModal, setShowRegisterModal] = useState(false)
+  const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null)
+  const [childName, setChildName] = useState('')
+  const [childAge, setChildAge] = useState('')
+  const [specialNeeds, setSpecialNeeds] = useState('')
+  const [emergencyContactName, setEmergencyContactName] = useState('')
+  const [emergencyContactPhone, setEmergencyContactPhone] = useState('')
+  const [allergies, setAllergies] = useState('')
+
+  const {
+    data,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ['childcare-sessions'],
+    queryFn: () => listChildcareSessions({ available_only: true, limit: 50 }),
+  })
+
+  const registerMutation = useMutation({
+    mutationFn: (params: { sessionId: number; data: Parameters<typeof registerForChildcare>[1] }) =>
+      registerForChildcare(params.sessionId, params.data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['childcare-sessions'] })
+      toast.success(t('Registration successful!'))
+      resetForm()
+    },
+    onError: (err) => {
+      Sentry.captureException(err)
+      toast.error(t('Failed to register. Please try again.'))
+    },
+  })
+
+  function resetForm() {
+    setShowRegisterModal(false)
+    setSelectedSessionId(null)
+    setChildName('')
+    setChildAge('')
+    setSpecialNeeds('')
+    setEmergencyContactName('')
+    setEmergencyContactPhone('')
+    setAllergies('')
+  }
+
+  function handleRegister() {
+    if (!selectedSessionId || !childName || !childAge || !emergencyContactName || !emergencyContactPhone) {
+      toast.error(t('Please fill in all required fields'))
+      return
+    }
+    registerMutation.mutate({
+      sessionId: selectedSessionId,
+      data: {
+        child_name: childName,
+        child_age: Number(childAge),
+        special_needs: specialNeeds || undefined,
+        emergency_contact_name: emergencyContactName,
+        emergency_contact_phone: emergencyContactPhone,
+        allergies: allergies || undefined,
+      },
+    })
+  }
+
+  function openRegister(sessionId: number) {
+    setSelectedSessionId(sessionId)
+    setShowRegisterModal(true)
+  }
+
+  if (error) {
+    Sentry.captureException(error)
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
+          <p className="text-red-700 dark:text-red-300">{t('Failed to load childcare sessions')}</p>
+        </div>
+      </div>
+    )
+  }
+
+  const sessions = data?.sessions ?? []
+
+  return (
+    <div className="max-w-5xl mx-auto p-6 space-y-6">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+          {t('Childcare Sessions')}
+        </h1>
+        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+          {t('Browse and register for upcoming childcare sessions during library programs.')}
+        </p>
+      </div>
+
+      {/* Sessions Grid */}
+      {sessions.length === 0 ? (
+        <div className="text-center py-12">
+          <Baby className="w-12 h-12 text-lsc-dark/20 dark:text-lsc-cream/30 mx-auto mb-3" />
+          <p className="text-lsc-dark/50 dark:text-lsc-cream/60">{t('No upcoming childcare sessions available')}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {sessions.map((session: ChildcareSession) => {
+            const spotsLeft = session.capacity - session.registered_count
+            const isFull = session.status === 'full' || spotsLeft <= 0
+            return (
+              <div
+                key={session.id}
+                className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5 flex flex-col"
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <h3 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">
+                    {session.name}
+                  </h3>
+                  <SessionStatusBadge status={session.status} />
+                </div>
+
+                {session.description && (
+                  <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mb-3">
+                    {session.description}
+                  </p>
+                )}
+
+                <div className="space-y-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/80 flex-1">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                    {formatDate(session.date)}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                    {session.start_time} - {session.end_time}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                    {session.location}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Users className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                    {session.registered_count}/{session.capacity} {t('registered')}
+                    {!isFull && (
+                      <span className="text-green-600 dark:text-green-400 font-medium">
+                        ({spotsLeft} {t('spots left')})
+                      </span>
+                    )}
+                  </div>
+                  {(session.age_range_min !== undefined || session.age_range_max !== undefined) && (
+                    <div className="flex items-center gap-2">
+                      <Baby className="w-3.5 h-3.5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+                      {t('Ages')} {session.age_range_min ?? 0}-{session.age_range_max ?? '12+'}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-lsc-border dark:border-earth-700">
+                  {session.status === 'available' && !isFull ? (
+                    <button
+                      onClick={() => openRegister(session.id)}
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
+                    >
+                      <CheckCircle className="w-4 h-4" />
+                      {t('Register')}
+                    </button>
+                  ) : (
+                    <p className="text-center text-xs text-lsc-dark/40 dark:text-lsc-cream/50">
+                      {isFull ? t('Session Full') : t('Registration not available')}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {/* Registration Modal */}
+      {showRegisterModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 w-full max-w-lg p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+                {t('Register for Childcare')}
+              </h2>
+              <button onClick={resetForm} className="p-1 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded">
+                <X className="w-5 h-5 text-lsc-dark/50 dark:text-lsc-cream/60" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  {t('Child Name')} *
+                </label>
+                <input
+                  type="text"
+                  value={childName}
+                  onChange={(e) => setChildName(e.target.value)}
+                  className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  {t('Child Age')} *
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="18"
+                  value={childAge}
+                  onChange={(e) => setChildAge(e.target.value)}
+                  className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  {t('Emergency Contact Name')} *
+                </label>
+                <input
+                  type="text"
+                  value={emergencyContactName}
+                  onChange={(e) => setEmergencyContactName(e.target.value)}
+                  className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  {t('Emergency Contact Phone')} *
+                </label>
+                <input
+                  type="tel"
+                  value={emergencyContactPhone}
+                  onChange={(e) => setEmergencyContactPhone(e.target.value)}
+                  className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  {t('Allergies')}
+                </label>
+                <input
+                  type="text"
+                  value={allergies}
+                  onChange={(e) => setAllergies(e.target.value)}
+                  className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  placeholder={t('List any allergies')}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                  {t('Special Needs')}
+                </label>
+                <textarea
+                  value={specialNeeds}
+                  onChange={(e) => setSpecialNeeds(e.target.value)}
+                  rows={2}
+                  className="w-full text-sm border border-lsc-border dark:border-earth-600 rounded-lg px-3 py-2 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                  placeholder={t('Any special needs or accommodations')}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 justify-end mt-6">
+              <button
+                onClick={resetForm}
+                className="px-4 py-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+              >
+                {t('Cancel')}
+              </button>
+              <button
+                onClick={handleRegister}
+                disabled={registerMutation.isPending}
+                className="flex items-center gap-1.5 px-4 py-2 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors disabled:opacity-50"
+              >
+                {registerMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+                {t('Register')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

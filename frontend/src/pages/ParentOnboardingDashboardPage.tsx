@@ -1,0 +1,302 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
+import * as Sentry from '@sentry/browser'
+import {
+  Users,
+  Calendar,
+  Heart,
+  Baby,
+  UsersRound,
+  ClipboardList,
+  Home,
+  Loader2,
+  RefreshCw,
+  AlertTriangle,
+  Clock,
+  ChevronRight,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import {
+  getDashboard,
+  type ParentOnboardingDashboard,
+  type ParentOnboardingSession,
+  type CareCoordinatorAssignment,
+  type ParentHomeVisit,
+} from '@/api/parent-onboarding-api'
+import { useTranslation } from '@/i18n'
+
+function StatCard({
+  label,
+  value,
+  icon,
+  color = 'text-lsc-dark dark:text-lsc-cream',
+}: {
+  label: string
+  value: string | number
+  icon: React.ReactNode
+  color?: string
+}) {
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
+      <div className="flex items-start justify-between mb-2">
+        <div className="p-2 bg-lsc-cream dark:bg-earth-700/50 rounded-lg">{icon}</div>
+      </div>
+      <p className={`text-2xl font-bold ${color}`}>{value}</p>
+      <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{label}</p>
+    </div>
+  )
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const base = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium'
+  const colors: Record<string, string> = {
+    scheduled: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+    in_progress: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    completed: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+    cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
+    no_show: 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300',
+    confirmed: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+    rescheduled: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400',
+  }
+  return (
+    <span className={`${base} ${colors[status] ?? 'bg-earth-100 text-earth-800 dark:bg-earth-800 dark:text-earth-300'}`}>
+      {status.replace(/_/g, ' ')}
+    </span>
+  )
+}
+
+function formatDate(d: string): string {
+  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+export default function ParentOnboardingDashboardPage() {
+  const { t } = useTranslation()
+
+  const {
+    data: dashboard,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery<ParentOnboardingDashboard>({
+    queryKey: ['parent-onboarding-dashboard'],
+    queryFn: getDashboard,
+  })
+
+  if (error) {
+    Sentry.captureException(error)
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
+      </div>
+    )
+  }
+
+  if (error || !dashboard) {
+    return (
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-2" />
+          <p className="text-red-700 dark:text-red-300">{t('Failed to load dashboard data')}</p>
+          <button
+            onClick={() => refetch()}
+            className="mt-3 px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-lg text-sm hover:bg-red-200 dark:hover:bg-red-900/50"
+          >
+            {t('Retry')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-7xl mx-auto p-6 space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+            {t('Parent Onboarding Dashboard')}
+          </h1>
+          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
+            {t('Overview of parent onboarding services and activities')}
+          </p>
+        </div>
+        <button
+          onClick={() => {
+            refetch()
+            toast.success(t('Dashboard refreshed'))
+          }}
+          className="flex items-center gap-2 px-3 py-2 text-sm bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-lg hover:bg-lsc-border dark:hover:bg-earth-600 transition-colors"
+        >
+          <RefreshCw className="w-4 h-4" />
+          {t('Refresh')}
+        </button>
+      </div>
+
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+        <StatCard
+          label={t('Active Families')}
+          value={dashboard.active_families}
+          icon={<Users className="w-5 h-5 text-lsc-orange" />}
+        />
+        <StatCard
+          label={t('Upcoming Sessions')}
+          value={dashboard.upcoming_sessions}
+          icon={<Calendar className="w-5 h-5 text-blue-500" />}
+        />
+        <StatCard
+          label={t('Overdue Check-ins')}
+          value={dashboard.overdue_check_ins}
+          icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
+          color={dashboard.overdue_check_ins > 0 ? 'text-red-600 dark:text-red-400' : undefined}
+        />
+        <StatCard
+          label={t('Active Childcare')}
+          value={dashboard.active_childcare_sessions}
+          icon={<Baby className="w-5 h-5 text-pink-500" />}
+        />
+        <StatCard
+          label={t('Active Groups')}
+          value={dashboard.active_connection_groups}
+          icon={<UsersRound className="w-5 h-5 text-purple-500" />}
+        />
+        <StatCard
+          label={t('Pending Enrollments')}
+          value={dashboard.pending_enrollments}
+          icon={<ClipboardList className="w-5 h-5 text-amber-500" />}
+        />
+        <StatCard
+          label={t('Upcoming Visits')}
+          value={dashboard.upcoming_home_visits}
+          icon={<Home className="w-5 h-5 text-teal-500" />}
+        />
+      </div>
+
+      {/* Recent Sessions & Overdue Assignments */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent Sessions */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              {t('Recent Sessions')}
+            </h2>
+            <Calendar className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+          </div>
+          {dashboard.recent_sessions.length === 0 ? (
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 text-center py-6">
+              {t('No recent sessions')}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {dashboard.recent_sessions.map((session: ParentOnboardingSession) => (
+                <Link
+                  key={session.id}
+                  to={`/staff/parent-onboarding/sessions/${session.id}`}
+                  className="flex items-center justify-between p-3 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700/50 transition-colors group"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                      {session.patron_name ?? `Patron #${session.patron_id}`}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
+                        {formatDate(session.scheduled_date)}
+                      </span>
+                      <StatusBadge status={session.status} />
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-lsc-dark/30 dark:text-lsc-cream/40 group-hover:text-lsc-orange transition-colors" />
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Overdue Check-ins */}
+        <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+              {t('Overdue Check-ins')}
+            </h2>
+            <Clock className="w-5 h-5 text-red-400" />
+          </div>
+          {dashboard.overdue_assignments.length === 0 ? (
+            <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 text-center py-6">
+              {t('No overdue check-ins')}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {dashboard.overdue_assignments.map((assignment: CareCoordinatorAssignment) => (
+                <div
+                  key={assignment.id}
+                  className="flex items-center justify-between p-3 rounded-lg bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                      {assignment.patron_name ?? `Patron #${assignment.patron_id}`}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs text-red-600 dark:text-red-400">
+                        {t('Due')}: {assignment.next_check_in_due ? formatDate(assignment.next_check_in_due) : t('N/A')}
+                      </span>
+                      <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
+                        assignment.risk_level === 'high'
+                          ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                          : assignment.risk_level === 'medium'
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                          : 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                      }`}>
+                        {assignment.risk_level}
+                      </span>
+                    </div>
+                  </div>
+                  <Heart className="w-4 h-4 text-red-400" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Upcoming Home Visits */}
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
+            {t('Upcoming Home Visits')}
+          </h2>
+          <Home className="w-5 h-5 text-lsc-dark/40 dark:text-lsc-cream/50" />
+        </div>
+        {dashboard.upcoming_visits.length === 0 ? (
+          <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/60 text-center py-6">
+            {t('No upcoming home visits')}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {dashboard.upcoming_visits.map((visit: ParentHomeVisit) => (
+              <div
+                key={visit.id}
+                className="p-3 rounded-lg border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/30 transition-colors"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                    {visit.patron_name ?? `Patron #${visit.patron_id}`}
+                  </span>
+                  <StatusBadge status={visit.status} />
+                </div>
+                <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 space-y-1">
+                  <p>{formatDate(visit.scheduled_date)}{visit.scheduled_time ? ` at ${visit.scheduled_time}` : ''}</p>
+                  <p className="capitalize">{visit.purpose.replace(/_/g, ' ')}</p>
+                  {visit.visitor_name && <p>{t('Visitor')}: {visit.visitor_name}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

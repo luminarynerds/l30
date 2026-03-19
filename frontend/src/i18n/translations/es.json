@@ -513,14 +513,7 @@
     "via": "a través de {name}",
     "warningConsequences": "Advertencia: Esta acción tiene consecuencias",
     "welcomeBack": "Bienvenido de nuevo, {name}",
-    "expired": "Expirado",
-    "download": "Descargar",
     "borrowInPalace": "Tomar prestado en Palace",
-    "cancelHold": "Cancelar reserva",
-    "failedReturn": "Error al devolver el título",
-    "failedCancelHold": "Error al cancelar reserva",
-    "failedGetDownload": "Error al obtener enlace de descarga",
-    "dayWait": "~{days} días de espera",
     "yesCancelHold": "Yes, cancel hold",
     "yesRemove": "Yes, remove",
     "yesRevoke": "Yes, revoke",
@@ -3041,5 +3034,68 @@
     "subtitle": "{count} tarjetas en tu colección",
     "noCards": "Aún no tienes tarjetas",
     "noCardsDesc": "Cuando compres un libro electrónico independiente, recibirás una tarjeta coleccionable como recuerdo."
+  },
+  "parentOnboarding": {
+    "title": "Bienvenido a la Paternidad",
+    "subtitle": "Su biblioteca está aquí para ayudar a su familia en crecimiento",
+    "dashboard": {
+      "title": "Panel de Incorporación de Padres",
+      "activeFamilies": "Familias Activas",
+      "upcomingSessions": "Próximas Sesiones",
+      "overdueCheckIns": "Seguimientos Atrasados",
+      "activeChildcare": "Sesiones de Cuidado Infantil Activas",
+      "activeGroups": "Grupos de Conexión Activos",
+      "pendingEnrollments": "Inscripciones Pendientes",
+      "upcomingVisits": "Próximas Visitas a Domicilio"
+    },
+    "sessions": {
+      "title": "Sesiones de Incorporación",
+      "schedule": "Programar Sesión",
+      "complete": "Completar Sesión"
+    },
+    "resourceGuide": {
+      "title": "Guía de Recursos para Padres",
+      "subtitle": "Tiene un bebé. Esto es exactamente lo que debe hacer.",
+      "printGuide": "Imprimir Esta Guía"
+    },
+    "childcare": {
+      "title": "Cuidado Infantil de Emergencia",
+      "subtitle": "Cuidado infantil gratuito para que pueda acceder a los recursos de la biblioteca",
+      "spotsAvailable": "{count} lugares disponibles",
+      "full": "Sesión Completa",
+      "register": "Registrar Niño"
+    },
+    "connectionGroups": {
+      "title": "Grupos de Conexión para Padres",
+      "subtitle": "Construya amistades reales con otros padres",
+      "join": "Unirse al Grupo",
+      "types": {
+        "first_time_parents": "Padres Primerizos",
+        "teen_parents": "Padres Adolescentes",
+        "single_parents": "Padres Solteros",
+        "postpartum_support": "Apoyo Posparto",
+        "general": "Todos los Padres Bienvenidos"
+      }
+    },
+    "serviceEnrollment": {
+      "title": "Servicios Sociales",
+      "subtitle": "Le ayudamos a inscribirse, no solo le indicamos los recursos"
+    },
+    "homeVisits": {
+      "title": "Visitas a Domicilio",
+      "subtitle": "Vamos a usted — en su hogar, en su horario",
+      "schedule": "Programar Visita"
+    },
+    "wizard": {
+      "step1": "Información Familiar",
+      "step2": "Evaluación de Necesidades",
+      "step3": "Recursos",
+      "step4": "Seguimiento",
+      "step5": "Resumen",
+      "next": "Siguiente",
+      "previous": "Anterior",
+      "submit": "Completar Sesión",
+      "cancel": "Cancelar"
+    }
   }
 }

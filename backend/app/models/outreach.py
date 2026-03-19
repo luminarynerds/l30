@@ -32,6 +32,8 @@ class PartnerType(str, Enum):
     HEALTHCARE = "healthcare"
     BUSINESS = "business"
     GOVERNMENT = "government"
+    SOCIAL_SERVICES = "social_services"
+    MATERNAL_HEALTH = "maternal_health"
     OTHER = "other"
 
 
@@ -104,6 +106,7 @@ class VisitType(str, Enum):
     COLLECTION_DELIVERY = "collection_delivery"
     COLLECTION_PICKUP = "collection_pickup"
     ASSESSMENT = "assessment"
+    HOME_VISIT = "home_visit"
     OTHER = "other"
 
 

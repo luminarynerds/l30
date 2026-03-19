@@ -2862,5 +2862,46 @@
     },
     "subtitle": "Learning, creating, and growing together. Free for everyone.",
     "title": "Your Space -- Programs for Young People"
+  },
+  "parentOnboarding": {
+    "title": "مرحبًا بك في الأبوة والأمومة",
+    "subtitle": "مكتبتك هنا لمساعدة عائلتك المتنامية",
+    "dashboard": {
+      "title": "لوحة تحكم تأهيل الوالدين",
+      "activeFamilies": "العائلات النشطة",
+      "upcomingSessions": "الجلسات القادمة",
+      "overdueCheckIns": "المتابعات المتأخرة"
+    },
+    "resourceGuide": {
+      "title": "دليل موارد الوالدين",
+      "subtitle": "لديك طفل. إليك بالضبط ما يجب فعله.",
+      "printGuide": "اطبع هذا الدليل"
+    },
+    "childcare": {
+      "title": "رعاية الأطفال الطارئة",
+      "subtitle": "رعاية مجانية للأطفال حتى تتمكن من الوصول إلى موارد المكتبة",
+      "register": "تسجيل طفل"
+    },
+    "connectionGroups": {
+      "title": "مجموعات التواصل للوالدين",
+      "subtitle": "ابنِ صداقات حقيقية مع آباء آخرين",
+      "join": "انضم إلى المجموعة"
+    },
+    "homeVisits": {
+      "title": "الزيارات المنزلية",
+      "subtitle": "نأتي إليك — في منزلك، في موعدك",
+      "schedule": "جدولة زيارة"
+    },
+    "wizard": {
+      "step1": "معلومات العائلة",
+      "step2": "تقييم الاحتياجات",
+      "step3": "الموارد",
+      "step4": "المتابعة",
+      "step5": "الملخص",
+      "next": "التالي",
+      "previous": "السابق",
+      "submit": "إكمال الجلسة",
+      "cancel": "إلغاء"
+    }
   }
 }
