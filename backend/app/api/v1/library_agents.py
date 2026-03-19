@@ -224,9 +224,7 @@ async def chat_with_agent(
             await pipeline.ingest_patron_interaction(
                 db=db,
                 title=message_req.message[:200],
-                content=f"Q: {message_req.message}
-
-A: {agent_response}",
+                content=f"Q: {message_req.message}\n\nA: {agent_response}",
                 category="patron_chat",
                 source_reference_id=str(conversation.id),
                 persona_domain=agent.department or "shared",

@@ -64,8 +64,8 @@ async def get_author_dashboard(
         author.id, db
     )
 
-    # Get Stripe account status
-    stripe_status = await # Stripe removed - MetisLib handles payouts # StripeConnectService.get_account_status(author.id, db)
+    # Stripe removed - MetisLib handles payouts
+    stripe_status = None
 
     # Get recent payouts
     payout_result = await db.execute(
