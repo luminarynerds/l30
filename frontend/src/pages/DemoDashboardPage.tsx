@@ -78,7 +78,7 @@ const TIERS: Tier[] = [
       { id: 'book_clubs', name: 'Book Clubs', description: 'Discussion groups with reading schedules', href: '/book-clubs' },
       { id: 'reading_programs', name: 'Reading Programs', description: 'Summer reading, challenges, and badges', href: '/programs' },
       { id: 'youth_services', name: 'Youth Services', description: 'Homework help, coding tracks, teen mentors', href: '/youth' },
-      { id: 'seed_library', name: 'Seed Library', description: 'Community seed exchange and cannabis collection', href: '/seed-library' },
+      { id: 'seed_library', name: 'Seed Library', description: 'Community seed exchange and botanical lending', href: '/seed-library' },
     ],
   },
   {
@@ -122,7 +122,6 @@ const TIERS: Tier[] = [
       { id: 'makerspace', name: 'Makerspace', description: '3D printers, laser cutters, and equipment booking', href: '/makerspace' },
       { id: 'genealogy', name: 'Genealogy', description: 'Family tree builder and research tools', href: '/genealogy' },
       { id: 'legal_resources', name: 'Legal Resources', description: 'Legal forms, calculators, and document wizard', href: '/legal' },
-      { id: 'cannabis_collection', name: 'Cannabis Collection', description: 'Strain library and educational resources', href: '/cannabis' },
     ],
   },
 ]

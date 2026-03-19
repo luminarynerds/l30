@@ -128,7 +128,6 @@ class OrganizationFeaturesService:
             streaming_enabled=True,
             staff_scheduling_enabled=True,
             beta_features_enabled=False,
-            cannabis_info_enabled=True,
             storytime_enabled=True,
             digital_access_enabled=True,
             collection_management_enabled=True,

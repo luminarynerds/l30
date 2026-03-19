@@ -744,7 +744,7 @@ async def seed_batch_patron_services(session: AsyncSession) -> bool:
     if r.scalar() == 0:
         print("  Seeding age verifications, consents, COPPA compliance...")
 
-        # Age verifications (adults verifying 21+ for cannabis content)
+        # Age verifications (adults verifying 21+ for age-gated content)
         verified_patrons = random.sample(patron_ids, min(len(patron_ids), 10))
         for pid in verified_patrons:
             await session.execute(text("""

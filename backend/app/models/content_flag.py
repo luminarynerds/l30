@@ -104,7 +104,7 @@ class ContentFlag(Base):
     __table_args__ = (
         CheckConstraint("confidence_score >= 0 AND confidence_score <= 100",
                        name="check_confidence_score_range"),
-        CheckConstraint("review_type IN ('event_review', 'indie_review', 'cannabis_review', 'other')",
+        CheckConstraint("review_type IN ('event_review', 'indie_review', 'other')",
                        name="check_review_type_valid"),
     )
 

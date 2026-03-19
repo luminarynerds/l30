@@ -952,23 +952,8 @@ class AuditReversalStrategy:
         return True
 
     async def _revert_strain_list_privacy(self, list_id: int, is_public: bool) -> bool:
-        """Revert strain list privacy setting."""
-        try:
-            from ...models.cannabis import StrainList
-
-            result = await self.db.execute(
-                select(StrainList).where(StrainList.id == list_id)
-            )
-            strain_list = result.scalar_one_or_none()
-
-            if not strain_list:
-                return False
-
-            strain_list.is_public = is_public
-            return True
-        except ImportError:
-            logger.warning("StrainList model not found - cannot revert strain list privacy")
-            return False
+        """Revert strain list privacy setting. Cannabis module removed."""
+        return False
 
     async def _revert_patron_merge(
         self,

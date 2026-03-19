@@ -18,7 +18,6 @@ from .feature_guards import (
     require_beta_features_enabled,
     require_board_features_enabled,
     require_book_clubs_enabled,
-    require_cannabis_info_enabled,
     require_collection_management_enabled,
     require_community_features_enabled,
     require_compliance_enabled,
@@ -631,10 +630,6 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(patron_claims_returned.router, prefix="/api/v1")
     app.include_router(publishers.router, prefix="/api/v1")
     app.include_router(found_items.router, prefix="/api/v1")
-
-    # Cannabis info
-    cannabis_strains = _lazy_import('app.api.v1.cannabis_strains')
-    app.include_router(cannabis_strains.router, prefix="/api/v1", dependencies=[Depends(require_cannabis_info_enabled)])
 
     # Gamification
     collectible_cards = _lazy_import('app.api.v1.collectible_cards')

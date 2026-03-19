@@ -82,7 +82,7 @@ export const StaffFeatureFlagsModal: React.FC<StaffFeatureFlagsModalProps> = ({
     {
       key: 'seed_library_enabled' as const,
       label: 'Seed Library',
-      description: t('components.staff.staffFeatureFlags.cannabisStrainInformationAndSeed'),
+      description: 'Seed library and botanical seed lending',
     },
   ];
 

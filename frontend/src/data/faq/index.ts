@@ -24,7 +24,6 @@ import { indieCatalogCategory } from './indie-catalog'
 import { systemStatusCategory } from './system-status'
 import { youthResourcesCategory } from './youth-resources'
 import { intellectualFreedomCategory } from './intellectual-freedom'
-import { cannabisEducationCategory } from './cannabis-education'
 import { ebookProtectionCategory } from './ebook-protection'
 
 // Re-export individual categories for granular imports
@@ -44,7 +43,6 @@ export {
   systemStatusCategory,
   youthResourcesCategory,
   intellectualFreedomCategory,
-  cannabisEducationCategory,
   ebookProtectionCategory,
 }
 
@@ -67,6 +65,5 @@ export const faqCategories: FAQCategory[] = [
   systemStatusCategory,
   youthResourcesCategory,
   intellectualFreedomCategory,
-  cannabisEducationCategory,
   ebookProtectionCategory,
 ]

@@ -93,7 +93,7 @@ export const StaffFeatureFlagsPage: React.FC = () => {
         {
           key: 'seed_library_enabled' as const,
           label: 'Seed Library',
-          description: t('components.staff.staffFeatureFlags.cannabisStrainInformationAndSeed2'),
+          description: 'Seed library and botanical seed lending',
         },
       ],
     },

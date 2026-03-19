@@ -19,7 +19,6 @@ ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS marketing_enabled BOO
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS streaming_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS staff_scheduling_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS beta_features_enabled BOOLEAN NOT NULL DEFAULT FALSE;
-ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS cannabis_info_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS storytime_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS digital_access_enabled BOOLEAN NOT NULL DEFAULT TRUE;
 ALTER TABLE organization_features ADD COLUMN IF NOT EXISTS collection_management_enabled BOOLEAN NOT NULL DEFAULT TRUE;

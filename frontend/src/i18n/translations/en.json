@@ -2159,7 +2159,6 @@
     "learningAndClasses": "Learning & Classes",
     "learningAndClassesDesc": "ESL, computer classes, AI tools, and courses",
     "learningOpportunities": "Learning Opportunities",
-    "legalHelp": "Legal Help",
     "localAuthors": "Local Authors",
     "localAuthorsDesc": "Books by local and indie authors",
     "login": "Sign In",
@@ -3073,7 +3072,6 @@
   "aITools": {
     "getHelpBrainstormingEditingDrafting": "Get help brainstorming, editing, drafting cover letters, or getting unstuck. Runs entirely on library computers.",
     "tellUsWhatYouLiked": "Tell us what you liked (or didn\\",
-    "plantingGuidesGrowingTipsAnd": "Planting guides, growing tips, and cannabis strain information (21+). Explore our seed library collection and educational resources.",
     "augmentedRealityWalkingToursOf": "Augmented reality walking tours of L30. Point your device at buildings and landmarks to see how they looked in the past.",
     "createProfessionalPodcastsWithAi": "Create professional podcasts with AI-powered script writing, voice cloning, and audio editing. Perfect for local creators, businesses, and storytellers.",
     "aiAtTheLibrary": "AI at the Library",
@@ -3224,24 +3222,6 @@
       "searchBooksMaterialsIndividualItems": "Search, books, materials, individual items",
       "userAuthorizationAndRoleChecks": "User authorization and role checks",
       "popularAndTrendingItems": "Popular and trending items"
-    },
-    "adminCannabis": {
-      "searchStrainsByNameOr": "Search strains by name or description...",
-      "searchStrainsByNameOr2": "Search strains by name or description",
-      "filterByStrainType": "Filter by strain type",
-      "tryAdjustingYourSearchOr": "Try adjusting your search or add a new strain.",
-      "noItemsPendingModerationGreat": "No items pending moderation. Great work!",
-      "explainWhyThisContentWas": "Explain why this content was rejected...",
-      "noEducationalResourcesFound": "No educational resources found.",
-      "noTrainingResourcesAvailableYet": "No training resources available yet.",
-      "noPublishedQAYet": "No published Q&A yet.",
-      "briefDescriptionForCatalogViews": "Brief description for catalog views...",
-      "failedToCreateStrain": "Failed to create strain",
-      "failedToUpdateStrain": "Failed to update strain",
-      "failedToDeleteStrain": "Failed to delete strain",
-      "failedToVerifyStrain": "Failed to verify strain",
-      "failedToModerateContent": "Failed to moderate content",
-      "failedToLoadStrainDetails": "Failed to load strain details"
     },
     "adminCourseBulkImport": {
       "pleaseDropAJsonFile": "Please drop a JSON file"
@@ -3582,12 +3562,7 @@
       "usersMustReLoginAfter": "Users must re-login after"
     },
     "adminSeedLibrary": {
-      "failedToCreateStrain": "Failed to create strain",
-      "failedToUpdateStrain": "Failed to update strain",
-      "failedToDeleteStrain": "Failed to delete strain",
-      "failedToVerifyStrain": "Failed to verify strain",
       "failedToModerateReview": "Failed to moderate review",
-      "failedToLoadStrain": "Failed to load strain",
       "reasonForRejectionOptional": "Reason for rejection (optional)",
       "briefDescriptionForListViews": "Brief description for list views",
       "detailedDescriptionIncludingEffectsTaste": "Detailed description including effects, taste, and growing information"
@@ -3859,29 +3834,6 @@
     "employmentServicesTrainingProgramsAnd": "Employment services, training programs, and hiring incentives",
     "needHelpGettingStarted": "Need Help Getting Started?",
     "freeTaxPreparationVita": "Free Tax Preparation (VITA)"
-  },
-  "cannabis": {
-    "knownForRelaxingCalmingEffects": "Known for relaxing, calming effects. Often preferred for evening use, rest, and relaxation.",
-    "knownForUpliftingEnergizingEffects": "Known for uplifting, energizing effects. Often preferred for daytime use, creativity, and focus.",
-    "aCombinationOfIndicaAnd": "A combination of Indica and Sativa genetics, offering balanced or targeted effects.",
-    "cannabisMayIncreaseTheAnticoagulant": "Cannabis may increase the anticoagulant effects, raising bleeding risk. Monitor closely with healthcare provider.",
-    "combiningWithCannabisMayCause": "Combining with cannabis may cause increased sedation, cognitive impairment, and respiratory depression.",
-    "interactionsCanAlterMedicationEffectiveness": "Interactions can alter medication effectiveness and may trigger mood episodes. Consult your psychiatrist.",
-    "cannabisCanAffectHeartRate": "Cannabis can affect heart rate and blood pressure. Discuss with your cardiologist before use.",
-    "cannabisMaySignificantlyAlterBlood": "Cannabis may significantly alter blood levels of these medications, risking organ rejection or toxicity.",
-    "cbdCannabidiolIsUsedMedicinally": "CBD (cannabidiol) is used medicinally for seizures but interactions with other anti-epileptics are complex.",
-    "consultYourPharmacistTheyHave": "Consult your pharmacist — they have access to your full medication profile",
-    "askYourPrimaryCarePhysician": "Ask your primary care physician or specialist",
-    "searchByNameEffectsFlavors": "Search by name, effects, flavors, or terpenes...",
-    "filterByStrainType": "Filter by strain type",
-    "filterByMaxThc": "Filter by max THC",
-    "tryAdjustingYourSearchTerms": "Try adjusting your search terms or clearing filters.",
-    "noPopularStrainsAvailableYet": "No popular strains available yet.",
-    "terpeneInformationIsBeingPrepared": "Terpene information is being prepared. Check back soon.",
-    "educationalResourcesAreBeingPrepared": "Educational resources are being prepared. Check back soon.",
-    "noUpcomingEventsAtThis": "No upcoming events at this time.",
-    "checkBackSoonForNew": "Check back soon for new events.",
-    "beTheFirstToStart": "Be the first to start a discussion."
   },
   "cashDrawer": {
     "sessionNeedsManagerApprovalDiscrepancy": "Session needs manager approval (discrepancy detected)",
@@ -5126,9 +5078,6 @@
     "knownForRelaxingCalmingEffects": "Known for relaxing, calming effects. Often used in the evening for rest and relaxation.",
     "knownForUpliftingEnergizingEffects": "Known for uplifting, energizing effects. Often used during the day for creativity and focus.",
     "aCombinationOfIndicaAnd": "A combination of Indica and Sativa genetics, offering balanced effects based on the specific cross.",
-    "searchByStrainNameEffects": "Search by strain name, effects, or terpenes...",
-    "filterByStrainType": "Filter by strain type",
-    "noStrainsFoundMatchingYour": "No strains found matching your search.",
     "tryAdjustingYourSearchTerms": "Try adjusting your search terms or filters.",
     "startWithLowDosesAnd": "Start with low doses and go slow",
     "consultHealthcareProvidersForMedical": "Consult healthcare providers for medical use",
@@ -6985,7 +6934,6 @@
         "weeklyFeaturedCookieProgram": "Weekly featured cookie program",
         "trackFrequentlyChallengedAndBanned": "Track frequently challenged and banned books",
         "publicPatronFacingPortalAnd": "Public patron-facing portal and services",
-        "cannabisStrainInformationAndSeed": "Cannabis strain information and seed library (21+ age verified)",
         "badgesPointsAchievementsAndLeaderboards2": "Badges, points, achievements, and leaderboards for patrons",
         "patronReadingChallengesAndProgress": "Patron reading challenges and progress tracking",
         "onlineCoursesAndTrainingContent": "Online courses and training content for staff and patrons",
@@ -6998,7 +6946,6 @@
         "trackingOfFrequentlyChallengedAnd": "Tracking of frequently challenged and banned books",
         "publicFacingPortalAndServices": "Public-facing portal and services for patrons",
         "patronSelfCheckoutFunctionalityAt": "Patron self-checkout functionality at library kiosks",
-        "cannabisStrainInformationAndSeed2": "Cannabis strain information and seed library collection (21+ age verified)",
         "systemWideLimitsAndDefaults": "System-wide limits and defaults"
       },
       "staffListWithOnboardingStatus": {

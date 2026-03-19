@@ -287,7 +287,6 @@ ROUTE_CATEGORY_MAP: List[Tuple[str, EndpointCategory]] = [
 
     # ── Remaining content endpoints ───────────────────────────────────────
     ("/announcements", EndpointCategory.CONTENT),
-    ("/cannabis-strains", EndpointCategory.CONTENT),
     ("/events", EndpointCategory.CONTENT),
     ("/emergency", EndpointCategory.CONTENT),
     ("/favorites", EndpointCategory.CONTENT),
