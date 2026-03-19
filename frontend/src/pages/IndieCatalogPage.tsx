@@ -22,6 +22,7 @@ import {
   Heart,
   CalendarClock,
   Bell,
+  ShoppingCart,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -37,6 +38,7 @@ import {
   type IndieEbookPublic,
   type ContentRating,
 } from '@/api/indie-api'
+import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
 import NewThisWeekSection from '@/components/indie/NewThisWeekSection'
@@ -235,13 +237,29 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                     Borrow
                   </button>
                 ) : (
-                  <button
-                    onClick={() => onJoinWaitlist(ebook.id)}
-                    disabled={isBorrowing}
-                    className="ml-auto px-3 py-1.5 text-sm border border-lsc-orange text-lsc-orange rounded-lg hover:bg-lsc-orange/10 disabled:opacity-50"
-                  >
-                    Join Waitlist
-                  </button>
+                  <div className="ml-auto flex items-center gap-2">
+                    <button
+                      onClick={() => onJoinWaitlist(ebook.id)}
+                      disabled={isBorrowing}
+                      className="px-3 py-1.5 text-sm border border-lsc-orange text-lsc-orange rounded-lg hover:bg-lsc-orange/10 disabled:opacity-50"
+                    >
+                      Join Waitlist
+                    </button>
+                    <button
+                      onClick={async () => {
+                        try {
+                          const data = await overflowPurchase(ebook.id)
+                          if (data.checkout_url) window.location.href = data.checkout_url
+                        } catch {
+                          toast.error('Purchase unavailable right now')
+                        }
+                      }}
+                      className="px-3 py-1.5 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-1"
+                    >
+                      <ShoppingCart className="w-3 h-3" />
+                      Buy $15
+                    </button>
+                  </div>
                 )}
               </>
             )}

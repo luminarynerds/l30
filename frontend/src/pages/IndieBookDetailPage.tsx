@@ -17,6 +17,7 @@ import {
   Globe,
   ShieldCheck,
   Code,
+  ShoppingCart,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -30,6 +31,7 @@ import {
   type BookCard,
   type PublicReview,
 } from '@/api/indie-api'
+import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
@@ -327,6 +329,32 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <p className="text-sm text-amber-700/80 dark:text-amber-400/80">
                   {book.content_warnings.join(', ')}
                 </p>
+              </div>
+            )}
+
+            {/* Overflow Purchase — when no copies available */}
+            {user && book.available_copies === 0 && (
+              <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl p-5">
+                <div className="flex items-center justify-between flex-wrap gap-3">
+                  <div>
+                    <p className="font-semibold text-emerald-800 dark:text-emerald-200">All copies are currently borrowed</p>
+                    <p className="text-sm text-emerald-700/80 dark:text-emerald-300/80 mt-1">Skip the wait — buy your own copy for $15</p>
+                  </div>
+                  <button
+                    onClick={async () => {
+                      try {
+                        const data = await overflowPurchase(book.id)
+                        if (data.checkout_url) window.location.href = data.checkout_url
+                      } catch {
+                        toast.error('Purchase unavailable right now')
+                      }
+                    }}
+                    className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors"
+                  >
+                    <ShoppingCart className="w-4 h-4" />
+                    Buy Now — $15
+                  </button>
+                </div>
               </div>
             )}
 
