@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Calendar, MapPin, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import type { CatalogItem } from '@/api/api'
+import { buildCoverAlt } from '@/pages/catalog/utils/catalogHelpers'
 import {
   FORMAT_ICONS,
   SENSORY_WARNINGS,
@@ -47,10 +48,10 @@ export function ItemHeader({ item, simplifiedView, showImages }: ItemHeaderProps
       return a.display_order - b.display_order
     })
     sorted.forEach((img) => {
-      allImages.push({ url: img.image_url, alt: img.caption || `${item.title} image` })
+      allImages.push({ url: img.image_url, alt: img.caption || buildCoverAlt(item.title, item.author, item.item_type) })
     })
   } else if (item.cover_url) {
-    allImages.push({ url: item.cover_url, alt: `${item.title} cover` })
+    allImages.push({ url: item.cover_url, alt: buildCoverAlt(item.title, item.author, item.item_type) })
   }
 
   const hasMultipleImages = allImages.length > 1

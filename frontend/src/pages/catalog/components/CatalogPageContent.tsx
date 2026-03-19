@@ -90,6 +90,7 @@ export default function CatalogPage(): React.ReactElement {
     data,
     isLoading,
     error,
+    refetch,
     filteredItems,
     readingLists,
 
@@ -149,7 +150,7 @@ export default function CatalogPage(): React.ReactElement {
       />
 
       {/* Screen reader live region */}
-      <div aria-live="polite" aria-atomic="true" className="sr-only">
+      <div role="status" aria-live="assertive" aria-atomic="true" className="sr-only">
         {isLoading
           ? CATALOG_COPY.loadingResults
           : data && (activeQuery || hasActiveFilters)
@@ -246,6 +247,7 @@ export default function CatalogPage(): React.ReactElement {
             viewMode={viewMode}
             isLoading={isLoading}
             error={error}
+            onRetry={refetch}
             data={data}
             activeQuery={activeQuery}
             hasActiveFilters={hasActiveFilters}
