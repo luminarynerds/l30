@@ -1,0 +1,19 @@
+"""Pydantic schemas for reading milestone endpoints."""
+
+from datetime import datetime
+from typing import Optional
+
+from pydantic import BaseModel
+
+
+class ReadingMilestoneResponse(BaseModel):
+    id: int
+    milestone_type: str
+    milestone_key: str
+    title: str
+    description: Optional[str] = None
+    earned_at: datetime
+    dismissed: bool
+
+    class Config:
+        from_attributes = True

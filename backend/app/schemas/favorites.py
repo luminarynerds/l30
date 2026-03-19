@@ -13,6 +13,7 @@ class CatalogItemSummary(BaseModel):
     author: Optional[str] = None
     item_type: str
     cover_url: Optional[str] = None
+    page_count: Optional[int] = None
 
     class Config:
         from_attributes = True
