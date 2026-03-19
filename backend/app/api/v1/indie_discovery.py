@@ -118,7 +118,7 @@ class AuthorProfileResponse(BaseModel):
     approved_books: int
     total_borrows: int
     follower_count: int
-    joined_at: datetime
+    joined_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
@@ -452,7 +452,7 @@ async def get_author_profile(
         approved_books=author.approved_books,
         total_borrows=author.total_borrows,
         follower_count=getattr(author, 'follower_count', 0),
-        joined_at=author.created_at
+        joined_at=author.verified_at or author.agreement_accepted_at
     )
 
 

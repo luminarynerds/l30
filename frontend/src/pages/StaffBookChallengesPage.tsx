@@ -711,7 +711,7 @@ function ChallengeDetailModal({
                   <div key={note.id} className="bg-lsc-cream dark:bg-earth-700 rounded-lg p-3">
                     <p className="text-sm text-lsc-dark dark:text-lsc-cream">{note.note}</p>
                     <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 mt-1">
-                      {new Date(note.created_at).toLocaleString()}
+                      {note.created_at ? new Date(note.created_at).toLocaleString() : 'Just now'}
                     </p>
                   </div>
                 ))

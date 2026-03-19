@@ -131,13 +131,13 @@ async def get_analytics_dashboard(
             IndieAuthor.pen_name,
             func.count(func.distinct(IndieEbook.id)).label("ebook_count"),
             func.count(IndieEbookBorrow.id).label("borrow_count"),
-            func.coalesce(AuthorBalance.total_earned, 0).label("total_earnings"),
+            func.coalesce(AuthorBalance.paid_balance, 0).label("total_earnings"),
         )
         .outerjoin(IndieEbook, IndieEbook.author_id == IndieAuthor.id)
         .outerjoin(IndieEbookBorrow, IndieEbookBorrow.ebook_id == IndieEbook.id)
         .outerjoin(AuthorBalance, AuthorBalance.author_id == IndieAuthor.id)
-        .group_by(IndieAuthor.id, IndieAuthor.pen_name, AuthorBalance.total_earned)
-        .order_by(func.coalesce(AuthorBalance.total_earned, 0).desc())
+        .group_by(IndieAuthor.id, IndieAuthor.pen_name, AuthorBalance.paid_balance)
+        .order_by(func.coalesce(AuthorBalance.paid_balance, 0).desc())
         .limit(10)
     )
     top_authors = [
