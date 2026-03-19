@@ -173,15 +173,15 @@ interface ClosureResponse {
 
 interface ServicePriorityCreate {
   service_name: string;
-  service_description?: string;
+  service_description?: string | undefined;
   service_category: string;
   priority: string;
   rto_minutes: number;
   rpo_minutes: number;
   max_acceptable_downtime: number;
-  manual_workaround?: string | null;
-  required_staff_roles?: string[] | null;
-  critical_forms?: string[] | null;
+  manual_workaround?: string | null | undefined;
+  required_staff_roles?: string[] | null | undefined;
+  critical_forms?: string[] | null | undefined;
 }
 
 interface ServicePriorityResponse {

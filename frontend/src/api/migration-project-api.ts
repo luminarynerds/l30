@@ -83,12 +83,12 @@ async function handleResponse<T>(res: Response): Promise<T> {
 export const migrationProjectApi = {
   async createProject(data: {
     name: string
-    source_system_name?: string
-    source_system_type?: string
-    cutover_strategy?: string
-    estimated_catalog_size?: number
-    estimated_patron_count?: number
-    notes?: string
+    source_system_name?: string | undefined
+    source_system_type?: string | undefined
+    cutover_strategy?: string | undefined
+    estimated_catalog_size?: number | undefined
+    estimated_patron_count?: number | undefined
+    notes?: string | undefined
   }): Promise<MigrationProjectData> {
     const res = await fetch(`${BASE}/`, {
       method: 'POST',

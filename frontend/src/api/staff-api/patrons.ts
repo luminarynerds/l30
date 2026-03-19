@@ -353,15 +353,15 @@ export interface AccountSettings {
 }
 
 export interface AccountSettingsUpdate {
-  notification_email?: boolean
-  notification_sms?: boolean
-  notification_hold_ready?: boolean
-  notification_due_reminder?: boolean
-  notification_overdue?: boolean
-  checkout_limit?: number
-  hold_limit?: number
-  communication_preferences?: Record<string, unknown>
-  display_preferences?: Record<string, unknown>
+  notification_email?: boolean | undefined
+  notification_sms?: boolean | undefined
+  notification_hold_ready?: boolean | undefined
+  notification_due_reminder?: boolean | undefined
+  notification_overdue?: boolean | undefined
+  checkout_limit?: number | undefined
+  hold_limit?: number | undefined
+  communication_preferences?: Record<string, unknown> | undefined
+  display_preferences?: Record<string, unknown> | undefined
 }
 
 // ==================== Merge History Types ====================

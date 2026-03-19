@@ -84,7 +84,7 @@ const SOURCE_BADGE_COLORS: Record<string, string> = {
 interface CatalogListCardProps {
   item: CatalogItem
   /** Content source identifier (e.g. 'local', 'indie', 'overdrive'). */
-  source?: string
+  source?: string | undefined
   simplifiedView: boolean
   quietMode: boolean
   showImages: boolean
@@ -92,7 +92,7 @@ interface CatalogListCardProps {
   onSpeak: (text: string) => void
   onStopSpeak: () => void
   /** User's shelf status for this item, if any. */
-  shelfStatus?: string
+  shelfStatus?: string | undefined
 }
 
 export default function CatalogListCard({

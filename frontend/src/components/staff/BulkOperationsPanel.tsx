@@ -51,9 +51,9 @@ export interface BulkOperationResult<T = unknown> {
   successCount: number
   failureCount: number
   message: string
-  details?: T
-  failedIds?: number[]
-  errors?: Array<{ id: number; error: string }>
+  details?: T | undefined
+  failedIds?: number[] | undefined
+  errors?: Array<{ id: number; error: string }> | undefined
 }
 
 export interface BulkOperationProgress {

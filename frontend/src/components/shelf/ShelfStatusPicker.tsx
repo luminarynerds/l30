@@ -12,12 +12,12 @@ const STATUS_OPTIONS: { key: ShelfStatus; label: string; icon: typeof Clock; col
 ]
 
 interface ShelfStatusPickerProps {
-  currentStatus?: ShelfStatus
+  currentStatus?: ShelfStatus | undefined
   onSelect: (status: ShelfStatus) => void
-  onRemove?: () => void
+  onRemove?: (() => void) | undefined
   onClose: () => void
   /** 'popover' anchored to icon (desktop), 'sheet' slides from bottom (mobile) */
-  variant?: 'popover' | 'sheet'
+  variant?: 'popover' | 'sheet' | undefined
 }
 
 export default function ShelfStatusPicker({

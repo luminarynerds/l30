@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom"
-import { LogOut, LogIn, RefreshCw, Search, Bookmark, UserPlus, DoorOpen, ClipboardCheck, Banknote } from "lucide-react"
+import { LogOut, LogIn, RefreshCw, Search, Bookmark, UserPlus, DoorOpen, ClipboardCheck, Banknote, type LucideIcon } from "lucide-react"
 import type { StaffDashboardStats } from "../../../api/api"
 
 interface DeskAction {
   label: string
   to: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: LucideIcon
   color: string
-  badge?: number
+  badge?: number | undefined
 }
 
 const circulationActions = (_stats?: StaffDashboardStats | null): DeskAction[] => [
