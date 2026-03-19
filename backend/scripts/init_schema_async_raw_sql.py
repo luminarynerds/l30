@@ -44,6 +44,18 @@ async def extract_sql_from_models():
     sync_url = DATABASE_URL.replace("postgresql+asyncpg://", "postgresql://")
     engine = create_mock_engine(sync_url, lambda sql, *a, **kw: None)
 
+    # Tables to skip — models exist but features are deferred/unused.
+    # Loaded from skip list file if present, otherwise empty set.
+    skip_tables: set[str] = set()
+    skip_file = Path(__file__).parent / "deferred_tables.txt"
+    if skip_file.exists():
+        skip_tables = {
+            line.strip() for line in skip_file.read_text().splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        }
+        if skip_tables:
+            print(f"  Skipping {len(skip_tables)} deferred tables (see scripts/deferred_tables.txt)")
+
     enum_stmts = []
     table_stmts = []  # list of (table_name, sql)
     index_stmts = []  # list of (table_name, sql)
@@ -52,6 +64,8 @@ async def extract_sql_from_models():
     # Collect ENUMs and per-table DDL (tolerant of broken FKs)
     seen_enums = set()
     for name, table in Base.metadata.tables.items():
+        if name in skip_tables:
+            continue
         # Enums
         for col in table.columns:
             if hasattr(col.type, 'enums') and hasattr(col.type, 'name'):
