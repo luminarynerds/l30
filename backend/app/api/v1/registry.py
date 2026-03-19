@@ -680,10 +680,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(standard_ebooks.router, prefix="/api/v1", dependencies=_ebook_deps)
 
     # Indie platform (extended)
-    indie_stripe_connect = _lazy_import('app.api.v1.indie_stripe_connect')
     indie_marc = _lazy_import('app.api.v1.indie_marc')
     indie_review = _lazy_import('app.api.v1.indie_review')
-    app.include_router(indie_stripe_connect.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_marc.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_review.router, prefix="/api/v1", dependencies=_indie_deps)
 
@@ -875,6 +873,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # =====================================================================
     knowledge_base = _lazy_import('app.api.v1.knowledge_base')
     app.include_router(knowledge_base.router, prefix="/api/v1")
+    knowledge_pipeline = _lazy_import('app.api.v1.knowledge_pipeline')
+    app.include_router(knowledge_pipeline.router, prefix="/api/v1")
 
     # Learning platform
     learning = _lazy_import('app.api.v1.learning')
