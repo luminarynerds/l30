@@ -1,0 +1,159 @@
+import { useState } from 'react'
+import * as Sentry from '@sentry/browser'
+import toast from 'react-hot-toast'
+import { CalendarPlus } from 'lucide-react'
+import type { HomeVisitPurpose } from '@/api/domains/services/parent-onboarding-api'
+
+interface HomeVisitFormData {
+  scheduledDate: string
+  scheduledTime: string
+  purpose: HomeVisitPurpose
+  address: string
+  notes: string
+}
+
+interface HomeVisitSchedulerProps {
+  patronId: number
+  onSchedule: (data: HomeVisitFormData) => void
+}
+
+const PURPOSE_OPTIONS: { value: HomeVisitPurpose; label: string }[] = [
+  { value: 'intake', label: 'Intake' },
+  { value: 'resource_delivery', label: 'Resource Delivery' },
+  { value: 'check_in', label: 'Check-in' },
+  { value: 'service_enrollment', label: 'Service Enrollment' },
+  { value: 'follow_up', label: 'Follow-up' },
+]
+
+const INPUT_CLASSES =
+  'w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
+
+export default function HomeVisitScheduler({ patronId, onSchedule }: HomeVisitSchedulerProps) {
+  const [form, setForm] = useState<HomeVisitFormData>({
+    scheduledDate: '',
+    scheduledTime: '',
+    purpose: 'check_in',
+    address: '',
+    notes: '',
+  })
+  const [submitting, setSubmitting] = useState(false)
+
+  const update = (field: keyof HomeVisitFormData, value: string) => {
+    setForm(prev => ({ ...prev, [field]: value }))
+  }
+
+  const isValid = form.scheduledDate.length > 0 && form.scheduledTime.length > 0
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!isValid) return
+
+    setSubmitting(true)
+    try {
+      onSchedule(form)
+      toast.success('Home visit scheduled')
+      setForm({
+        scheduledDate: '',
+        scheduledTime: '',
+        purpose: 'check_in',
+        address: '',
+        notes: '',
+      })
+    } catch (err) {
+      Sentry.captureException(err)
+      toast.error('Failed to schedule home visit')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 shadow-sm p-5">
+      <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4 flex items-center gap-2">
+        <CalendarPlus className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+        Schedule Home Visit
+      </h3>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              Date <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="date"
+              value={form.scheduledDate}
+              onChange={e => update('scheduledDate', e.target.value)}
+              className={INPUT_CLASSES}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+              Time <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="time"
+              value={form.scheduledTime}
+              onChange={e => update('scheduledTime', e.target.value)}
+              className={INPUT_CLASSES}
+              required
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            Purpose
+          </label>
+          <select
+            value={form.purpose}
+            onChange={e => update('purpose', e.target.value)}
+            className={INPUT_CLASSES}
+          >
+            {PURPOSE_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            Address
+          </label>
+          <input
+            type="text"
+            value={form.address}
+            onChange={e => update('address', e.target.value)}
+            className={INPUT_CLASSES}
+            placeholder="Home address for the visit"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">
+            Notes
+          </label>
+          <textarea
+            value={form.notes}
+            onChange={e => update('notes', e.target.value)}
+            rows={3}
+            className={INPUT_CLASSES}
+            placeholder="Additional notes or instructions for the visit"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={!isValid || submitting}
+          className="w-full py-2 rounded-lg text-sm font-medium bg-lsc-orange text-white hover:bg-lsc-orange/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          {submitting ? 'Scheduling...' : 'Schedule Visit'}
+        </button>
+      </form>
+    </div>
+  )
+}

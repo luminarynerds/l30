@@ -2778,5 +2778,46 @@
     },
     "subtitle": "Learning, creating, and growing together. Free for everyone.",
     "title": "Your Space -- Programs for Young People"
+  },
+  "parentOnboarding": {
+    "title": "欢迎成为父母",
+    "subtitle": "您的图书馆在这里帮助您的成长家庭",
+    "dashboard": {
+      "title": "家长入职仪表板",
+      "activeFamilies": "活跃家庭",
+      "upcomingSessions": "即将到来的会议",
+      "overdueCheckIns": "逾期签到"
+    },
+    "resourceGuide": {
+      "title": "家长资源指南",
+      "subtitle": "您有了宝宝。以下是您接下来需要做的事情。",
+      "printGuide": "打印此指南"
+    },
+    "childcare": {
+      "title": "紧急托儿服务",
+      "subtitle": "免费托儿服务，让您可以使用图书馆资源",
+      "register": "登记儿童"
+    },
+    "connectionGroups": {
+      "title": "家长联系小组",
+      "subtitle": "与其他父母建立真正的友谊",
+      "join": "加入小组"
+    },
+    "homeVisits": {
+      "title": "家访",
+      "subtitle": "我们来到您身边——在您的家中，按您的时间",
+      "schedule": "安排访问"
+    },
+    "wizard": {
+      "step1": "家庭信息",
+      "step2": "需求评估",
+      "step3": "资源",
+      "step4": "后续跟进",
+      "step5": "摘要",
+      "next": "下一步",
+      "previous": "上一步",
+      "submit": "完成会议",
+      "cancel": "取消"
+    }
   }
 }

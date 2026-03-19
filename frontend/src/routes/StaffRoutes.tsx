@@ -173,6 +173,12 @@ const AdminMaterialCostsPage = lazy(() => import('../pages/AdminMaterialCostsPag
 const AdminPatronSettingsPage = lazy(() => import('../pages/AdminPatronSettingsPage'))
 const AdminStaffSettingsPage = lazy(() => import('../pages/AdminStaffSettingsPage'))
 const AdminCirculationRulesPage = lazy(() => import('../pages/AdminCirculationRulesPage'))
+const ParentOnboardingDashboardPage = lazy(() => import('../pages/ParentOnboardingDashboardPage'))
+const ParentOnboardingSessionPage = lazy(() => import('../pages/ParentOnboardingSessionPage'))
+const ChildcarePage = lazy(() => import('../pages/ChildcarePage'))
+const ParentHomeVisitsPage = lazy(() => import('../pages/ParentHomeVisitsPage'))
+const ParentConnectionGroupsPage = lazy(() => import('../pages/ParentConnectionGroupsPage'))
+const ParentResourcesPage = lazy(() => import('../pages/ParentResourcesPage'))
 
 const Auth = ({ children }: { children: React.ReactElement }) => (
   <RequireAuth requiredRoles={['STAFF', 'ADMIN', 'DIRECTOR']}>{children}</RequireAuth>
@@ -360,6 +366,14 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/virus-scan" element={<AdminAuth><AdminVirusScanSettingsPage /></AdminAuth>} />
       <Route path="admin/search-engine" element={<AdminAuth><AdminSearchEngineSettingsPage /></AdminAuth>} />
       <Route path="admin/storage" element={<AdminAuth><AdminStorageSettingsPage /></AdminAuth>} />
+
+      {/* Parent Onboarding */}
+      <Route path="parent-onboarding" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentOnboardingDashboardPage /></Auth></RequireFeature>} />
+      <Route path="parent-onboarding/sessions/:id" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentOnboardingSessionPage /></Auth></RequireFeature>} />
+      <Route path="parent-onboarding/childcare" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ChildcarePage /></Auth></RequireFeature>} />
+      <Route path="parent-onboarding/home-visits" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentHomeVisitsPage /></Auth></RequireFeature>} />
+      <Route path="parent-onboarding/connection-groups" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentConnectionGroupsPage /></Auth></RequireFeature>} />
+      <Route path="parent-onboarding/resources" element={<RequireFeature feature="parent_onboarding_enabled"><Auth><ParentResourcesPage /></Auth></RequireFeature>} />
     </Routes>
   )
 }

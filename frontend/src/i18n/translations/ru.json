@@ -2778,5 +2778,37 @@
     },
     "subtitle": "Learning, creating, and growing together. Free for everyone.",
     "title": "Your Space -- Programs for Young People"
+  },
+  "parentOnboarding": {
+    "title": "Добро пожаловать в родительство",
+    "subtitle": "Ваша библиотека здесь, чтобы помочь вашей растущей семье",
+    "resourceGuide": {
+      "title": "Руководство по ресурсам для родителей",
+      "subtitle": "У вас есть ребёнок. Вот что именно нужно делать дальше.",
+      "printGuide": "Распечатать руководство"
+    },
+    "childcare": {
+      "title": "Экстренный уход за детьми",
+      "register": "Зарегистрировать ребёнка"
+    },
+    "connectionGroups": {
+      "title": "Группы связи для родителей",
+      "join": "Присоединиться к группе"
+    },
+    "homeVisits": {
+      "title": "Домашние визиты",
+      "schedule": "Запланировать визит"
+    },
+    "wizard": {
+      "step1": "Информация о семье",
+      "step2": "Оценка потребностей",
+      "step3": "Ресурсы",
+      "step4": "Последующие действия",
+      "step5": "Сводка",
+      "next": "Далее",
+      "previous": "Назад",
+      "submit": "Завершить сессию",
+      "cancel": "Отмена"
+    }
   }
 }

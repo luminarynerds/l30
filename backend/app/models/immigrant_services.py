@@ -127,6 +127,7 @@ class PacketType(str, Enum):
     youth = "youth"
     job_seeker = "job_seeker"
     student = "student"
+    new_parent = "new_parent"
 
 
 class ImpactStoryStatus(str, Enum):

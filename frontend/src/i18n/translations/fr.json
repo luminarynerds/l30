@@ -3062,5 +3062,37 @@
     },
     "subtitle": "Learning, creating, and growing together. Free for everyone.",
     "title": "Your Space -- Programs for Young People"
+  },
+  "parentOnboarding": {
+    "title": "Bienvenue dans la Parentalité",
+    "subtitle": "Votre bibliothèque est là pour aider votre famille grandissante",
+    "resourceGuide": {
+      "title": "Guide des Ressources pour Parents",
+      "subtitle": "Vous avez un bébé. Voici exactement quoi faire.",
+      "printGuide": "Imprimer ce Guide"
+    },
+    "childcare": {
+      "title": "Garde d'Enfants d'Urgence",
+      "register": "Inscrire un Enfant"
+    },
+    "connectionGroups": {
+      "title": "Groupes de Connexion pour Parents",
+      "join": "Rejoindre le Groupe"
+    },
+    "homeVisits": {
+      "title": "Visites à Domicile",
+      "schedule": "Planifier une Visite"
+    },
+    "wizard": {
+      "step1": "Informations Familiales",
+      "step2": "Évaluation des Besoins",
+      "step3": "Ressources",
+      "step4": "Suivi",
+      "step5": "Résumé",
+      "next": "Suivant",
+      "previous": "Précédent",
+      "submit": "Terminer la Session",
+      "cancel": "Annuler"
+    }
   }
 }
