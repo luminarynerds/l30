@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { useTranslation } from '@/i18n'
 import { Link } from 'react-router-dom'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 import {
   BookOpen,
@@ -136,6 +137,7 @@ function GenreCard({ genre, expanded, onToggle }: {
 
 export default function GutenbergPage(): React.ReactElement {
   const { t } = useTranslation()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const [expandedGenres, setExpandedGenres] = useState<Set<string>>(new Set())
 
   const genres: Genre[] = useMemo(() => [
@@ -313,14 +315,16 @@ export default function GutenbergPage(): React.ReactElement {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-            <Link
-              to="/makerspace"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
-            >
-              <Hammer className="w-4 h-4" aria-hidden="true" />
-              Explore MakerSpace 3.0
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
+            {isFeatureEnabled('makerspace_enabled') && (
+              <Link
+                to="/makerspace"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+              >
+                <Hammer className="w-4 h-4" aria-hidden="true" />
+                Explore MakerSpace 3.0
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            )}
             <Link
               to="/digital"
               className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
@@ -579,23 +583,25 @@ export default function GutenbergPage(): React.ReactElement {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
-              <Link
-                to="/indie/discover"
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
-              >
-                <PenLine className="w-4 h-4" aria-hidden="true" />
-                Browse Indie Authors
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/indie"
-                className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
-              >
-                View full indie catalog
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
-            </div>
+            {isFeatureEnabled('indie_platform_enabled') && (
+              <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center mt-6 pt-6 border-t border-lsc-border dark:border-earth-700">
+                <Link
+                  to="/indie/discover"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange"
+                >
+                  <PenLine className="w-4 h-4" aria-hidden="true" />
+                  Browse Indie Authors
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/indie"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                >
+                  View full indie catalog
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
           </div>
         </section>
 
@@ -650,13 +656,15 @@ export default function GutenbergPage(): React.ReactElement {
                     <span>{t('gutenberg.supportAuthorsDirectlyNotMiddlemen')}</span>
                   </li>
                 </ul>
-                <Link
-                  to="/indie/discover"
-                  className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
-                >
-                  Browse indie catalog
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
+                {isFeatureEnabled('indie_platform_enabled') && (
+                  <Link
+                    to="/indie/discover"
+                    className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  >
+                    Browse indie catalog
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
               <div className="p-4 bg-lsc-cream dark:bg-lsc-brown/30 rounded-xl">
                 <div className="flex items-center gap-2 mb-3">
@@ -699,13 +707,15 @@ export default function GutenbergPage(): React.ReactElement {
                     <span>Workshops and training</span>
                   </li>
                 </ul>
-                <Link
-                  to="/makerspace"
-                  className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
-                >
-                  Explore MakerSpace 3.0
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
+                {isFeatureEnabled('makerspace_enabled') && (
+                  <Link
+                    to="/makerspace"
+                    className="inline-flex items-center gap-1 mt-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light hover:underline"
+                  >
+                    Explore MakerSpace 3.0
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </div>
           </div>
