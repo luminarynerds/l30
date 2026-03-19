@@ -127,6 +127,9 @@ const AmaListingPage = lazy(() => import('../pages/AmaListingPage'))
 const AmaDetailPage = lazy(() => import('../pages/AmaDetailPage'))
 const PatronReportsDashboardPage = lazy(() => import('../pages/PatronReportsDashboardPage'))
 const PublicLibraryStatsPage = lazy(() => import('../pages/PublicLibraryStatsPage'))
+const ParentMentorsPage = lazy(() => import('../pages/ParentMentorsPage'))
+const ParentMentorRequestPage = lazy(() => import('../pages/ParentMentorRequestPage'))
+const ParentMentorVolunteerPage = lazy(() => import('../pages/ParentMentorVolunteerPage'))
 
 export const publicAuthRoutes: React.ReactElement = (
   <>
@@ -283,6 +286,9 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="library-stats" element={<PublicLibraryStatsPage />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="board-demo" element={withFeature('board_features_enabled', <BoardDemoPage />)} />
+      <Route path="parent-mentors" element={<ParentMentorsPage />} />
+      <Route path="parent-mentors/request" element={<ParentMentorRequestPage />} />
+      <Route path="parent-mentors/volunteer" element={<ParentMentorVolunteerPage />} />
       <Route path="connect" element={<LibrarianConnectPage />} />
       <Route path="demo" element={<DemoLandingPage />} />
       <Route path="demo/dashboard" element={<DemoDashboardPage />} />

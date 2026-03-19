@@ -11,7 +11,7 @@ import {
   CreditCard, Heart, Baby, BookMarked,
   Cpu, Building2, MessageCircle, Bookmark, Globe, Package, PenTool,
   ClipboardList, RefreshCw, AlertCircle, Info, X,
-  ArrowRight, GraduationCap, Gavel, Phone,
+  ArrowRight, GraduationCap, Gavel, Phone, Users,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -160,6 +160,7 @@ export default function HomePage(): React.ReactElement {
         { icon: Building2, titleKey: 'home.resourceCenters.business.title', descKey: 'home.resourceCenters.business.description', link: '/business' },
         { icon: Globe, titleKey: 'home.resourceCenters.community.title', descKey: 'home.resourceCenters.community.description', link: '/community' },
         { icon: MessageCircle, titleKey: 'home.quickLinks.askLibrarian.title', descKey: 'home.quickLinks.askLibrarian.description', link: '/ask-librarian' },
+        { icon: Users, titleKey: 'home.quickLinks.parentMentors.title', descKey: 'home.quickLinks.parentMentors.description', link: '/parent-mentors' },
       ],
     },
   ]
@@ -223,6 +224,25 @@ export default function HomePage(): React.ReactElement {
           </div>
         </section>
       )}
+
+      {/* Parent Mentors featured highlight */}
+      <Link
+        to="/parent-mentors"
+        className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-orange/30 dark:border-lsc-orange/20 hover:border-lsc-orange dark:hover:border-lsc-orange transition-all group"
+      >
+        <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center flex-shrink-0">
+          <Heart className="w-6 h-6 text-lsc-orange" aria-hidden="true" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange transition-colors">
+            {t('home.parentMentors.headline')}
+          </p>
+          <p className="text-sm text-earth-600 dark:text-earth-400 mt-0.5">
+            {t('home.parentMentors.subtext')}
+          </p>
+        </div>
+        <ArrowRight className="w-5 h-5 text-earth-400 group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all flex-shrink-0" aria-hidden="true" />
+      </Link>
 
       {/* Personalized welcome + account quick actions for logged-in patrons */}
       {isAuthenticated && user?.onboarding_completed_at && (
