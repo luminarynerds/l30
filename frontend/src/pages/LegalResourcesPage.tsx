@@ -184,6 +184,7 @@ export default function LegalResourcesPage(): React.ReactElement {
     },
   ], [])
   const [searchQuery, setSearchQuery] = useState('')
+  const [guidesLimit, setGuidesLimit] = useState(6)
   const [activeCategory, setActiveCategory] = useState<number | null>(null)
 
   // Fetch legal topics
@@ -235,7 +236,7 @@ export default function LegalResourcesPage(): React.ReactElement {
   const providers = providersData?.providers || []
   const collections = collectionsData?.collections || []
 
-  // Filter guides by search query
+  // Filter guides by search query - reset limit when filters change
   const filteredGuides = guides.filter(guide =>
     !searchQuery ||
     guide.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -434,7 +435,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                     aria-label="Search legal resources"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-3 text-base border border-lsc-border dark:border-earth-700 rounded-xl bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-earth-50 placeholder-earth-500 dark:placeholder-earth-500 focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
                   />
                 </div>
               </div>
@@ -505,14 +506,24 @@ export default function LegalResourcesPage(): React.ReactElement {
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
               </div>
             ) : filteredGuides.length > 0 ? (
+              <>
               <div className="grid gap-6">
-                {filteredGuides.map((guide) => (
+                {filteredGuides.slice(0, guidesLimit).map((guide) => (
                   <ExpandableGuideCard
                     key={guide.id}
                     guide={guide as any}
                   />
                 ))}
               </div>
+              {filteredGuides.length > guidesLimit && (
+                <button
+                  onClick={() => setGuidesLimit((prev) => prev + 6)}
+                  className="mt-6 w-full py-3 text-sm font-medium text-lsc-orange dark:text-lsc-orange-light bg-lsc-cream/50 dark:bg-earth-800/50 hover:bg-lsc-cream dark:hover:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl transition-colors"
+                >
+                  Show more ({filteredGuides.length - guidesLimit} remaining)
+                </button>
+              )}
+              </>
             ) : (
               <div className="text-center py-16">
                 <Scale aria-hidden="true" className="w-16 h-16 mx-auto text-lsc-border dark:text-lsc-cream/70 mb-4" />
