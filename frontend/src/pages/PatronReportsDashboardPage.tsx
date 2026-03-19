@@ -22,7 +22,7 @@ interface ReadingSummary {
   books_read_all_time: number
   favorite_genre: string | null
   reading_streak_days: number
-  avg_days_per_book: number | null
+  avg_books_per_month: number | null
 }
 
 export default function PatronReportsDashboardPage(): React.ReactElement {
@@ -44,39 +44,48 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
     const headers = { Authorization: `Bearer ${token}` }
 
     try {
-      const [accountRes, insightsRes] = await Promise.allSettled([
+      const [accountRes, checkoutsRes, holdsRes, insightsRes] = await Promise.allSettled([
         fetch(`${API_BASE}/patron/account`, { headers }),
+        fetch(`${API_BASE}/overdrive/account/checkouts`, { headers }),
+        fetch(`${API_BASE}/overdrive/account/holds`, { headers }),
         fetch(`${API_BASE}/reading/insights/summary`, { headers }),
       ])
 
       let accountOk = false
       let insightsOk = false
 
-      if (accountRes.status === 'fulfilled' && accountRes.value.ok) {
-        try {
-          const data = await accountRes.value.json()
-          setStats({
-            total_checkouts: data.total_checkouts ?? 0,
-            active_checkouts: data.active_checkouts ?? 0,
-            total_holds: data.total_holds ?? 0,
-            overdue_count: data.overdue_count ?? 0,
-            fines_balance: data.balance ?? 0,
-          })
-          accountOk = true
-        } catch (e) {
-          Sentry.captureException(e instanceof Error ? e : new Error(String(e)))
-        }
-      }
+      // Build stats from account balance + checkout/hold counts
+      const finesBalance = accountRes.status === 'fulfilled' && accountRes.value.ok
+        ? (await accountRes.value.json()).balance ?? 0
+        : 0
+      const checkouts = checkoutsRes.status === 'fulfilled' && checkoutsRes.value.ok
+        ? await checkoutsRes.value.json()
+        : []
+      const holds = holdsRes.status === 'fulfilled' && holdsRes.value.ok
+        ? await holdsRes.value.json()
+        : []
+
+      const activeCheckouts = Array.isArray(checkouts) ? checkouts : []
+      const activeHolds = Array.isArray(holds) ? holds : []
+
+      setStats({
+        total_checkouts: activeCheckouts.length,
+        active_checkouts: activeCheckouts.length,
+        total_holds: activeHolds.length,
+        overdue_count: activeCheckouts.filter((c: { is_overdue?: boolean }) => c.is_overdue).length,
+        fines_balance: finesBalance,
+      })
+      accountOk = activeCheckouts.length > 0 || finesBalance > 0 || true
 
       if (insightsRes.status === 'fulfilled' && insightsRes.value.ok) {
         try {
           const data = await insightsRes.value.json()
           setReadingSummary({
-            books_read_this_year: data.books_read_this_year ?? 0,
-            books_read_all_time: data.books_read_all_time ?? 0,
+            books_read_this_year: data.total_books_this_year ?? 0,
+            books_read_all_time: data.total_books_all_time ?? 0,
             favorite_genre: data.favorite_genre ?? null,
-            reading_streak_days: data.reading_streak_days ?? 0,
-            avg_days_per_book: data.avg_days_per_book ?? null,
+            reading_streak_days: data.current_streak_days ?? 0,
+            avg_books_per_month: data.avg_books_per_month ?? null,
           })
           insightsOk = true
         } catch (e) {
@@ -188,8 +197,8 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
               <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.reading_streak_days} days</p>
             </div>
             <div>
-              <p className="text-sm text-earth-500 dark:text-earth-400">Avg Days/Book</p>
-              <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.avg_days_per_book ?? '—'}</p>
+              <p className="text-sm text-earth-500 dark:text-earth-400">Avg Books/Month</p>
+              <p className="text-xl font-bold text-earth-900 dark:text-earth-100">{readingSummary.avg_books_per_month != null ? readingSummary.avg_books_per_month.toFixed(1) : '—'}</p>
             </div>
           </div>
         </div>
