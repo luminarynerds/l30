@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   FileCheck,
   BookOpen,
+  BookMarked,
   ArrowRight,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
@@ -29,6 +30,13 @@ const guides: Guide[] = [
     href: '/guides/library-card',
     icon: <CreditCard className="w-6 h-6" />,
     color: 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400',
+  },
+  {
+    title: 'Placing a Hold',
+    description: 'Learn how to reserve books and other items for pickup at your preferred branch.',
+    href: '/guides/placing-holds',
+    icon: <BookMarked className="w-6 h-6" />,
+    color: 'bg-sage-100 dark:bg-sage-900/30 text-sage-700 dark:text-sage-400',
   },
   {
     title: 'Wireless Printing',

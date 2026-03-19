@@ -8,7 +8,7 @@ import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types';
 import {
   BookOpen, Calendar, Monitor,
-  CreditCard, Heart, Baby, BookMarked,
+  CreditCard, Heart, Baby, BookMarked, Search as SearchIcon, HelpCircle,
   Cpu, Building2, MessageCircle, Bookmark, Globe, Package, PenTool,
   ClipboardList, RefreshCw, AlertCircle, Info, X,
   ArrowRight, GraduationCap, Gavel, Phone,
@@ -20,6 +20,7 @@ import { useOnboarding } from '@/contexts/OnboardingContext'
 import { useEssentialsMode } from '@/contexts/EssentialsModeContext'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { libraryCardsCategory, borrowingCategory } from '@/data/faq'
 
 // Lazy load below-fold components to reduce initial bundle size
 const InfoCard = lazy(() => import('../components/InfoCard'))
@@ -307,20 +308,55 @@ export default function HomePage(): React.ReactElement {
           </p>
         </div>
 
-        {/* Get Your Card — standalone CTA */}
-        <Link
-          to="/card-application"
-          className="flex items-center justify-between gap-4 p-4 md:p-6 mb-8 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark dark:text-lsc-cream transition-all duration-300 shadow-glow-rose group"
-        >
-          <div className="flex items-center gap-4">
-            <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
-            <div>
-              <span className="font-serif text-lg md:text-xl">{t('home.quickLinks.libraryCard.title')}</span>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-0.5">{t('home.quickLinks.libraryCard.description')}</p>
+        {/* Get Started + Place a Hold — dual CTA */}
+        <div className="grid md:grid-cols-2 gap-4 mb-8">
+          {/* Get Started as a New Patron */}
+          <Link
+            to="/get-started"
+            className="flex items-center justify-between gap-4 p-4 md:p-6 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark dark:text-lsc-cream transition-all duration-300 shadow-glow-rose group"
+          >
+            <div className="flex items-center gap-4">
+              <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
+              <div>
+                <span className="font-serif text-lg md:text-xl">{t('home.quickLinks.getStarted.title')}</span>
+                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-0.5">{t('home.quickLinks.getStarted.description')}</p>
+              </div>
+            </div>
+            <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />
+          </Link>
+
+          {/* Place a Hold */}
+          <div className="flex flex-col justify-center p-4 md:p-6 rounded-2xl bg-sage-50 dark:bg-sage-900/20 border border-sage-200 dark:border-sage-700">
+            <div className="flex items-center gap-3 mb-2">
+              <BookMarked className="w-5 h-5 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+              <span className="font-serif text-lg text-lsc-dark dark:text-lsc-cream">{t('home.placeHold.title')}</span>
+            </div>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+              {t('home.placeHold.description')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {isAuthenticated ? (
+                <>
+                  <Link to="/account?tab=holds" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-sage-100 dark:bg-sage-800/30 text-sage-800 dark:text-lsc-orange hover:bg-sage-200 dark:hover:bg-sage-800/50 transition-colors">
+                    {t('home.placeHold.myHolds')}
+                  </Link>
+                  <Link to="/catalog" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-sage-100 dark:bg-sage-800/30 text-sage-800 dark:text-lsc-orange hover:bg-sage-200 dark:hover:bg-sage-800/50 transition-colors">
+                    {t('home.placeHold.browseCatalog')}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link to="/catalog" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-sage-100 dark:bg-sage-800/30 text-sage-800 dark:text-lsc-orange hover:bg-sage-200 dark:hover:bg-sage-800/50 transition-colors">
+                    {t('home.placeHold.browseCatalog')}
+                  </Link>
+                  <Link to="/guides/placing-holds" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg text-sage-700 dark:text-lsc-orange-light hover:underline">
+                    {t('home.placeHold.learnHow')} →
+                  </Link>
+                </>
+              )}
             </div>
           </div>
-          <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />
-        </Link>
+        </div>
 
         {/* Grouped intent sections — scroll-reveal with staggered cards */}
         <div ref={intentsRef} className="space-y-8 md:space-y-12">
@@ -348,6 +384,65 @@ export default function HomePage(): React.ReactElement {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Quick Answers — FAQ quick-access */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
+        <div className="flex items-center gap-2 mb-4">
+          <HelpCircle className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
+          <h2 className="font-serif text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
+            {t('home.quickAnswers.title')}
+          </h2>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3 mb-4">
+          {[
+            libraryCardsCategory.items[0],
+            borrowingCategory.items[0],
+            libraryCardsCategory.items[5],
+            borrowingCategory.items[1],
+          ].filter(Boolean).map((faq, idx) => (
+            <div
+              key={idx}
+              className="p-3 rounded-lg bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border/50 dark:border-earth-700/50"
+            >
+              <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+                {faq!.question}
+              </p>
+              <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+                {faq!.quickAnswer}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              const formData = new FormData(e.currentTarget)
+              const query = formData.get('faqSearch') as string
+              if (query?.trim()) {
+                navigate(`/faq?q=${encodeURIComponent(query.trim())}`)
+              } else {
+                navigate('/faq')
+              }
+            }}
+            className="flex-1 relative"
+          >
+            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-earth-400" aria-hidden="true" />
+            <input
+              type="search"
+              name="faqSearch"
+              placeholder={t('home.quickAnswers.searchPlaceholder')}
+              className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
+            />
+          </form>
+          <Link
+            to="/faq"
+            className="text-sm font-medium text-sage-800 dark:text-lsc-orange-light hover:underline whitespace-nowrap"
+          >
+            {t('home.quickAnswers.seeAll')} →
+          </Link>
         </div>
       </section>
 

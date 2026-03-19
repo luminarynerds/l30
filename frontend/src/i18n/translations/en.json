@@ -2029,6 +2029,10 @@
         "description": "Homework help, coding, and more",
         "title": "Kids & Teens"
       },
+      "getStarted": {
+        "description": "Apply for a card, create your account, and place your first hold",
+        "title": "Get Started as a New Patron"
+      },
       "libraryCard": {
         "description": "Free. Always has been.",
         "title": "Get a Library Card"
@@ -2070,12 +2074,71 @@
       "donateButton": "Make a Gift",
       "title": "Support Your Library"
     },
+    "placeHold": {
+      "browseCatalog": "Browse Catalog",
+      "description": "Reserve any item and pick it up at your branch when it's ready.",
+      "learnHow": "Learn how holds work",
+      "myHolds": "My Holds",
+      "title": "Place a Hold"
+    },
+    "quickAnswers": {
+      "searchPlaceholder": "Search FAQs...",
+      "seeAll": "See all FAQs",
+      "title": "Quick Answers"
+    },
     "welcome": {
       "customize": "Customize",
       "greeting": "Welcome back, {name}",
       "myHolds": "My Holds",
       "renewItems": "Checked Out"
     }
+  },
+  "getStarted": {
+    "detailedGuide": "Detailed Library Card Guide",
+    "detailedGuideDescription": "Step-by-step walkthrough with tips and troubleshooting",
+    "needHelp": "Need Help?",
+    "needHelpDescription": "Chat with a librarian for personalized assistance",
+    "step1": {
+      "actionLabel": "Apply for Card",
+      "expectedResult": "You'll receive a confirmation email. Your card is reviewed within 1-2 business days.",
+      "instruction": "Fill out a quick application with your name, email, and address. A library card gives you borrowing privileges at any branch — books, DVDs, games, and more. It's completely free for local residents.",
+      "title": "Apply for Your Library Card"
+    },
+    "step2": {
+      "actionLabel": "Create Account",
+      "expectedResult": "You can log in immediately to browse the catalog, place holds, and access digital resources.",
+      "instruction": "Create an online account with your email and a password. Your account lets you manage holds, renew items, track your reading history, and access eBooks and audiobooks from home. You don't need to wait for your card to be approved.",
+      "title": "Create Your Online Account"
+    },
+    "step3": {
+      "actionLabel": "Browse Catalog",
+      "expectedResult": "You'll see a confirmation and the item appears in your My Holds list. You'll be notified when it's ready for pickup.",
+      "instruction": "Search the catalog for something you'd like to read, watch, or listen to. When you find it, click \"Place Hold\" and choose your pickup branch. The item will be set aside for you when available.",
+      "title": "Place Your First Hold"
+    },
+    "subtitle": "Three simple steps to start using everything your library has to offer.",
+    "title": "Get Started at the Library"
+  },
+  "placingHoldsGuide": {
+    "step1": {
+      "title": "Search the Catalog"
+    },
+    "step2": {
+      "title": "Find Your Item"
+    },
+    "step3": {
+      "title": "Click \"Place Hold\""
+    },
+    "step4": {
+      "title": "Choose Your Pickup Branch"
+    },
+    "step5": {
+      "title": "Confirm Your Hold"
+    },
+    "step6": {
+      "title": "Track Your Hold"
+    },
+    "title": "How to Place a Hold"
   },
   "linkedData": {
     "author": "Author",
