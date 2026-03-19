@@ -704,7 +704,8 @@ from .manybooks import (
 )
 from .patron_activity import PatronActivity, PatronActivityType
 from .patron_onboarding import (
-    PatronOnboardingProgress, OnboardingAnalyticsEvent, ReadingGoal,
+    PatronOnboardingProgress, OnboardingAnalyticsEvent,
+    ReadingGoal,  # Note: this is the Enum, not the DB model
 )
 from .parent_onboarding import (
     ParentOnboardingSession, CareCoordinatorAssignment, CareCoordinatorCheckIn,
@@ -718,6 +719,7 @@ from .parent_onboarding import (
     MeetingFrequency, EnrollmentFacilitationStatus, HomeVisitPurpose,
     HomeVisitStatus,
 )
+from .reading_goal import ReadingGoal as ReadingGoalModel  # DB model for yearly targets
 from .generated_content import ContentType, GeneratedContent
 from .collection_alert import (
     CollectionAlert, AlertType,

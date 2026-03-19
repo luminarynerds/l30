@@ -27,10 +27,13 @@ class ReadingMilestoneService:
         user_id: int,
         trigger: str = "general",
     ) -> Optional[ReadingMilestone]:
-        """Check all milestone conditions and award the first new one found.
+        """Check all milestone conditions and award every applicable one.
 
-        Returns the newly earned milestone, or None.
+        Returns the first newly earned milestone for display, or None.
+        All qualifying milestones are persisted regardless of return value.
         """
+        first_awarded: Optional[ReadingMilestone] = None
+
         # Check books finished milestones
         finished_count_result = await db.execute(
             select(func.count(ReadingStatus.id))
@@ -51,8 +54,22 @@ class ReadingMilestoneService:
                     title=f"{threshold} {'Book' if threshold == 1 else 'Books'} Finished!",
                     description=f"You've finished {threshold} {'book' if threshold == 1 else 'books'}. Keep going!",
                 )
-                if milestone:
-                    return milestone
+                if milestone and first_awarded is None:
+                    first_awarded = milestone
+
+        # Check genre explored milestones
+        milestone = await ReadingMilestoneService._check_genre_explored(
+            db, user_id
+        )
+        if milestone and first_awarded is None:
+            first_awarded = milestone
+
+        # Check reading goal percentage milestones
+        milestone = await ReadingMilestoneService._check_goal_progress(
+            db, user_id, finished_count
+        )
+        if milestone and first_awarded is None:
+            first_awarded = milestone
 
         # Check first progress log milestone
         if trigger == "progress":
@@ -71,10 +88,120 @@ class ReadingMilestoneService:
                     title="First Reading Log!",
                     description="You logged your first reading progress. Your reading journey begins!",
                 )
-                if milestone:
-                    return milestone
+                if milestone and first_awarded is None:
+                    first_awarded = milestone
 
-        return None
+        return first_awarded
+
+    @staticmethod
+    async def _check_genre_explored(
+        db: AsyncSession,
+        user_id: int,
+    ) -> Optional[ReadingMilestone]:
+        """Award genre_explored milestone for each new genre a patron finishes a book in.
+
+        Uses the catalog item's ``subjects`` field as the genre source.
+        Returns the first newly awarded genre milestone, or None.
+        """
+        from ..models.catalog import CatalogItem
+
+        result = await db.execute(
+            select(CatalogItem.subjects)
+            .join(ReadingStatus, ReadingStatus.catalog_item_id == CatalogItem.id)
+            .where(
+                ReadingStatus.user_id == user_id,
+                ReadingStatus.status == ShelfStatus.finished,
+                CatalogItem.subjects.isnot(None),
+                CatalogItem.subjects != "",
+            )
+        )
+        subjects_list = result.scalars().all()
+
+        seen_genres: set[str] = set()
+        for subjects in subjects_list:
+            for part in subjects.split(","):
+                genre = part.strip()
+                if genre:
+                    seen_genres.add(genre)
+
+        first_awarded: Optional[ReadingMilestone] = None
+        for genre in sorted(seen_genres):
+            genre_slug = genre.lower().replace(" ", "-")
+            milestone = await ReadingMilestoneService._try_award(
+                db,
+                user_id,
+                milestone_type="genre_explored",
+                milestone_key=f"genre_explored_{genre_slug}",
+                title=f"Genre Explorer: {genre}!",
+                description=f"You finished your first book in {genre}. Keep exploring!",
+            )
+            if milestone:
+                logger.info(
+                    "Genre explored milestone awarded: user_id=%s genre=%s",
+                    user_id,
+                    genre,
+                )
+                if first_awarded is None:
+                    first_awarded = milestone
+
+        return first_awarded
+
+    @staticmethod
+    async def _check_goal_progress(
+        db: AsyncSession,
+        user_id: int,
+        finished_count: int,
+    ) -> Optional[ReadingMilestone]:
+        """Award goal percentage milestones when patron hits 25/50/75/100 pct of reading goal."""
+        from datetime import datetime, timezone
+
+        from ..models.reading_goal import ReadingGoal
+
+        current_year = datetime.now(timezone.utc).year
+
+        result = await db.execute(
+            select(ReadingGoal).where(
+                ReadingGoal.user_id == user_id,
+                ReadingGoal.year == current_year,
+            )
+        )
+        goal = result.scalar_one_or_none()
+        if not goal or goal.target_books <= 0:
+            return None
+
+        year_start = datetime(current_year, 1, 1, tzinfo=timezone.utc)
+        finished_this_year_result = await db.execute(
+            select(func.count(ReadingStatus.id)).where(
+                ReadingStatus.user_id == user_id,
+                ReadingStatus.status == ShelfStatus.finished,
+                ReadingStatus.finished_at >= year_start,
+            )
+        )
+        finished_this_year = finished_this_year_result.scalar() or 0
+
+        pct = (finished_this_year / goal.target_books) * 100
+
+        first_awarded: Optional[ReadingMilestone] = None
+        for threshold in GOAL_THRESHOLDS:
+            if pct >= threshold:
+                milestone = await ReadingMilestoneService._try_award(
+                    db,
+                    user_id,
+                    milestone_type="goal_percent",
+                    milestone_key=f"goal_{threshold}_pct",
+                    title=f"Reading Goal: {threshold}% Complete!",
+                    description=f"You've reached {threshold}% of your {current_year} reading goal ({finished_this_year}/{goal.target_books} books).",
+                )
+                if milestone:
+                    logger.info(
+                        "Goal milestone awarded: user_id=%s threshold=%s%%",
+                        user_id,
+                        threshold,
+                    )
+                    if first_awarded is None:
+                        first_awarded = milestone
+
+        return first_awarded
 
     @staticmethod
     async def _try_award(
