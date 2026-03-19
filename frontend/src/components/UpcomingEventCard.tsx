@@ -2,8 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Calendar, Clock, MapPin } from 'lucide-react'
 import { getEvents } from '@/api/api'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 
 export default function UpcomingEventCard(): React.ReactElement | null {
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const { data } = useQuery({
     queryKey: ['events', 'upcoming'],
     queryFn: () => getEvents({ per_page: 1 }),
@@ -11,7 +13,7 @@ export default function UpcomingEventCard(): React.ReactElement | null {
 
   const nextEvent = data?.data?.[0]
 
-  if (!nextEvent) {
+  if (!nextEvent || !isFeatureEnabled('events_enabled')) {
     return null
   }
 
