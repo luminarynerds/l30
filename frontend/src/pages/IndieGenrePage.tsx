@@ -160,7 +160,7 @@ export default function IndieGenrePage(): React.ReactElement {
   // Set page title
   useEffect(() => {
     if (data) {
-      document.title = `${data.genre} Books | Indie eBooks`
+      document.title = `${decodeURIComponent(data.genre)} Books | Indie eBooks`
     }
     return () => { document.title = 'L30 Library' }
   }, [data])
@@ -173,7 +173,7 @@ export default function IndieGenrePage(): React.ReactElement {
           <span className="mx-2">/</span>
           <Link to="/indie/discover" className="hover:text-lsc-orange hover:underline">Discover</Link>
           <span className="mx-2">/</span>
-          <span className="text-lsc-dark dark:text-lsc-cream">{data.genre}</span>
+          <span className="text-lsc-dark dark:text-lsc-cream">{decodeURIComponent(data.genre)}</span>
         </nav>
 
         {/* Header */}
@@ -183,7 +183,7 @@ export default function IndieGenrePage(): React.ReactElement {
               <div className="flex items-center gap-3 mb-2">
                 <Tag className="w-8 h-8 text-lsc-orange" />
                 <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                  {data.genre}
+                  {decodeURIComponent(data.genre)}
                 </h1>
               </div>
               {data.description && (
