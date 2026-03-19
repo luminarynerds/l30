@@ -460,7 +460,7 @@ export default function IndieCatalogPage(): React.ReactElement {
         <div className="flex flex-col md:flex-row items-center gap-6 p-6 md:p-8">
           <div className="flex-shrink-0 w-full md:w-auto flex justify-center">
             <img
-              src="/images/indie/collector-card-sample.jpg"
+              src="/images/indie/direct-submission-spell.webp"
               alt="L30 Collector Series - Sample trading card featuring indie author Margaux Vane"
               className="rounded-lg shadow-xl max-h-72 object-contain"
             />

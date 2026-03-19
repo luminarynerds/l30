@@ -39,7 +39,7 @@ function FilterChip({ label, isSelected, onClick }: FilterChipProps): React.Reac
       onClick={onClick}
       className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-forest-500 focus:ring-offset-1 ${
         isSelected
-          ? 'bg-lsc-dark dark:bg-lsc-cream !text-white dark:!text-lsc-dark shadow-sm'
+          ? 'bg-lsc-dark dark:bg-lsc-cream text-white dark:text-lsc-dark shadow-sm'
           : 'bg-lsc-cream dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-border dark:hover:bg-earth-600 border border-lsc-border dark:border-earth-500'
       }`}
       aria-pressed={isSelected}

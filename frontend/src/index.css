@@ -53,11 +53,24 @@
   --focus-ring-color: #C88080;
 }
 
+@layer base {
 body {
   margin: 0;
   min-height: 100vh;
   background-color: #1E1A24;
   color: #F0ECF0;
+  border-color: #4A4550;
+}
+}
+
+@layer base {
+  .light body,
+  .light #root {
+    background-color: #FAF8FA;
+  }
+  .light {
+    color: #1E1A24;
+  }
 }
 
 /* ============================================================================
@@ -85,11 +98,11 @@ body {
   --foundation-green: #4A6E66;
 }
 
-.light body,
-.light #root {
-  background-color: #FAF8FA;
-  color: #1E1A24;
-}
+
+
+
+
+
 
 /* ============================================================================
    High Contrast mode
@@ -388,6 +401,7 @@ body {
 .dark select option {
   background-color: #252030;
   color: #F0ECF0;
+  border-color: #4A4550;
 }
 
 /* ============================================================================
@@ -648,34 +662,6 @@ textarea:focus-visible,
 .hover\:bg-blue-50:hover, .hover\:bg-indigo-50:hover,
 .hover\:bg-violet-50:hover, .hover\:bg-purple-50:hover {
   background-color: #302838 !important;
-}
-
-/* --- Text colors: blue/violet/purple/indigo → dusty rose --- */
-.text-blue-500, .text-blue-600, .text-indigo-500, .text-indigo-600,
-.text-violet-500, .text-violet-600, .text-purple-500, .text-purple-600,
-.text-violet-300, .text-violet-400, .text-cyan-400, .text-cyan-500 {
-  color: #C88080 !important;
-}
-.text-blue-700, .text-indigo-700, .text-violet-700, .text-purple-700 {
-  color: #904E4E !important;
-}
-.text-blue-400, .text-indigo-400, .text-violet-400, .text-purple-400 {
-  color: #D49898 !important;
-}
-.text-cyan-600, .text-teal-500, .text-teal-600 {
-  color: #7BA098 !important;
-}
-
-/* Hover text variants */
-.hover\:text-blue-600:hover, .hover\:text-blue-700:hover,
-.hover\:text-indigo-600:hover, .hover\:text-violet-600:hover,
-.hover\:text-purple-600:hover {
-  color: #904E4E !important;
-}
-.hover\:text-blue-500:hover, .hover\:text-indigo-500:hover,
-.hover\:text-violet-500:hover, .hover\:text-violet-400:hover,
-.hover\:text-violet-300:hover {
-  color: #C88080 !important;
 }
 
 /* --- Border colors --- */
