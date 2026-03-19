@@ -165,16 +165,34 @@ class AnonymizationService:
         return cleaned, detected
 
     async def _apply_ner(self, text: str) -> tuple[str, set[str]]:
-        """Use Ollama to detect remaining PII via NER."""
-        ollama = self._get_ollama()
-        result = await ollama.generate(
-            prompt=text,
-            system_prompt=_NER_SYSTEM_PROMPT,
-            temperature=0.1,
-            max_tokens=1000,
-        )
+        """Use Ollama to detect remaining PII via NER.
 
-        response_text = result.get("response", "").strip()
+        Uses /api/generate directly (compatible with older Ollama versions
+        that don't support /api/chat).
+        """
+        import httpx
+
+        ollama = self._get_ollama()
+        prompt = f"{_NER_SYSTEM_PROMPT}\n\nText to analyze:\n{text}"
+
+        try:
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                resp = await client.post(
+                    f"{ollama.base_url}/api/generate",
+                    json={
+                        "model": ollama.model,
+                        "prompt": prompt,
+                        "stream": False,
+                        "options": {"temperature": 0.1, "num_predict": 1000},
+                    },
+                )
+                resp.raise_for_status()
+                data = resp.json()
+        except Exception as e:
+            logger.warning("Ollama NER generate failed: %s", e)
+            return text, set()
+
+        response_text = data.get("response", "").strip()
         if not response_text:
             return text, set()
 
