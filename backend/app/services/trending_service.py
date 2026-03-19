@@ -16,6 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..models.indie_author import (
     IndieEbook, IndieEbookBorrow, EbookSubmissionStatus, BorrowStatus
 )
+from ..core.cache import DEFAULT_LOCK_TIMEOUT, DEFAULT_LOCK_RETRY_DELAY, DEFAULT_LOCK_MAX_RETRIES
+from ..core.cache_strategies import CacheTTL
 from ..core.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -32,7 +34,7 @@ except ImportError:
 
 # Cache configuration
 TRENDING_CACHE_KEY_PREFIX = "indie_trending"
-TRENDING_CACHE_TTL = 1800  # 30 minutes in seconds (reduced from 1 hour for fresher data)
+TRENDING_CACHE_TTL = CacheTTL.WARM  # 15 minutes (closest tier, reduced from 1 hour for fresher data)
 
 
 class TrendingService:
@@ -51,9 +53,9 @@ class TrendingService:
         self._cache_hits = 0
         self._cache_misses = 0
         # Lock configuration for stampede protection
-        self._lock_timeout = 30  # seconds
-        self._lock_retry_delay = 0.1  # seconds
-        self._lock_max_retries = 50
+        self._lock_timeout = DEFAULT_LOCK_TIMEOUT
+        self._lock_retry_delay = DEFAULT_LOCK_RETRY_DELAY
+        self._lock_max_retries = DEFAULT_LOCK_MAX_RETRIES
 
     def get_cache_metrics(self) -> dict:
         """Get cache hit/miss metrics."""

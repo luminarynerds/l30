@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BookOpen, Users, DollarSign, Clock, Shield, Mail, TrendingUp } from 'lucide-react'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 export default function LibrarianConnectPage() {
   const [searchParams] = useSearchParams();
@@ -29,7 +30,7 @@ export default function LibrarianConnectPage() {
             lending platform and start fulfilling those requests today.
           </p>
           <a
-            href="mailto:howdy@littleschitt.com?subject=Library%20Connection%20Inquiry"
+            href={`mailto:${CONTACT_EMAIL}?subject=Library%20Connection%20Inquiry`}
             className="inline-flex items-center gap-2 px-8 py-4 bg-amber-600 hover:bg-amber-700
               text-white font-medium rounded-lg text-lg motion-safe:transition-colors"
           >
@@ -164,7 +165,7 @@ export default function LibrarianConnectPage() {
             Setup takes about 15 minutes. We'll walk you through everything.
           </p>
           <a
-            href="mailto:howdy@littleschitt.com?subject=Library%20Connection%20Inquiry"
+            href={`mailto:${CONTACT_EMAIL}?subject=Library%20Connection%20Inquiry`}
             className="inline-flex items-center gap-2 px-8 py-4 bg-amber-600 hover:bg-amber-700
               text-white font-medium rounded-lg text-lg motion-safe:transition-colors"
           >

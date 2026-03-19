@@ -15,6 +15,7 @@ from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.cache import get_redis
+from ..core.cache_strategies import CacheTTL
 from ..models.organization_features import OrganizationFeatures
 from ..models.user import User
 
@@ -25,7 +26,7 @@ _CACHE_KEY = "org_features:snapshot"
 # TTL ensures stale data is never served for long, even if
 # invalidation fails. 60 seconds is safe since toggles rarely change
 # and invalidate_cache() is called on every update.
-_CACHE_TTL_SECONDS = 60
+_CACHE_TTL_SECONDS = CacheTTL.SHORT  # 1 minute
 
 
 class OrganizationFeaturesService:

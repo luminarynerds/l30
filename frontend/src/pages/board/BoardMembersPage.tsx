@@ -4,6 +4,7 @@ import { LayoutGrid, List } from "lucide-react";
 import api from "../../api/api";
 import BoardMemberGallery from "../../components/board/BoardMemberGallery";
 import { API_BASE } from '@/api/types'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 interface BoardMember {
   id: number;
@@ -208,10 +209,10 @@ export default function BoardMembersPage() {
         <p className="text-earth-600 dark:text-earth-200">
           If you have questions or would like to contact the board, please email{" "}
           <a
-            href="mailto:howdy@littleschitt.com"
+            href={`mailto:${CONTACT_EMAIL}`}
             className="text-lsc-orange hover:underline"
           >
-            howdy@littleschitt.com
+            {CONTACT_EMAIL}
           </a>
           .
         </p>

@@ -17,6 +17,7 @@ import {
   Trash2,
   PenTool,
 } from 'lucide-react'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 export default function TermsOfServicePage(): React.ReactElement {
   return (
@@ -323,7 +324,7 @@ export default function TermsOfServicePage(): React.ReactElement {
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
-            Our designated DMCA agent can be reached at howdy@littleschitt.com
+            Our designated DMCA agent can be reached at {CONTACT_EMAIL}
           </li>
           <li className="flex items-start gap-2">
             <span className="text-lsc-orange dark:text-lsc-orange-light mt-1">•</span>
@@ -518,7 +519,7 @@ export default function TermsOfServicePage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>howdy@littleschitt.com</span>
+            <span>{CONTACT_EMAIL}</span>
           </div>
         </div>
       </section>

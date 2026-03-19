@@ -27,6 +27,7 @@ import { useMemo } from 'react'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 interface TimelineEvent {
   year: string;
@@ -565,7 +566,7 @@ export default function AboutPage(): React.ReactElement {
 
           <p className="text-earth-600 dark:text-earth-300 text-sm leading-relaxed max-w-3xl">
             We subscribe to the American Library Association's <em>{t('about.libraryBillOfRights')}</em> and the <em>{t('about.freedomToReadStatement')}</em>. These aren't just posters on our wall. They're how we operate. If you have concerns about something in our collection, we genuinely want to hear from you. Start the conversation at the front desk or email us at{' '}
-            <a href="mailto:howdy@littleschitt.com" className="text-lsc-orange hover:underline">howdy@littleschitt.com</a>.
+            <a href={`mailto:${CONTACT_EMAIL}`} className="text-lsc-orange hover:underline">{CONTACT_EMAIL}</a>.
           </p>
         </div>
       </section>
@@ -707,9 +708,9 @@ export default function AboutPage(): React.ReactElement {
           </div>
 
           <div className="flex items-center justify-center gap-6 text-sm text-earth-600 dark:text-earth-300">
-            <a href="mailto:howdy@littleschitt.com" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Mail className="w-4 h-4" />
-              howdy@littleschitt.com
+              {CONTACT_EMAIL}
             </a>
             <a href="tel:5551234567" className="flex items-center gap-2 hover:text-lsc-orange hover:underline transition-colors">
               <Phone className="w-4 h-4" />

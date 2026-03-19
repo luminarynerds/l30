@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Users, Calendar, ChevronRight, Filter } from "lucide-react";
 import api from "../../api/api";
 import { API_BASE } from '@/api/types'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 interface Committee {
   id: number;
@@ -186,10 +187,10 @@ export default function BoardCommittees() {
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80">
           For questions about committee activities, please contact{" "}
           <a
-            href="mailto:howdy@littleschitt.com"
+            href={`mailto:${CONTACT_EMAIL}`}
             className="text-lsc-orange hover:underline"
           >
-            howdy@littleschitt.com
+            {CONTACT_EMAIL}
           </a>
           .
         </p>

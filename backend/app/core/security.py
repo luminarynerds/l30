@@ -23,6 +23,8 @@ import jwt
 from jwt.exceptions import PyJWTError as JWTError
 from passlib.context import CryptContext
 
+from .cache_strategies import CacheTTL
+
 from .config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -87,7 +89,7 @@ _redis_client: Optional["redis.Redis"] = None
 # Maps token_hash -> timestamp_verified
 _TOKEN_VERIFY_CACHE: OrderedDict[str, float] = OrderedDict()
 _TOKEN_CACHE_MAX_SIZE = 10000
-_TOKEN_CACHE_TTL_SECONDS = 300  # 5 minutes — accept this security window during Redis outage
+_TOKEN_CACHE_TTL_SECONDS = CacheTTL.MEDIUM  # 5 minutes — accept this security window during Redis outage
 _redis_available = True
 _redis_last_check = 0.0
 _REDIS_RETRY_INTERVAL = 10.0  # seconds between Redis reconnection attempts

@@ -11,6 +11,7 @@
 
 import { useState, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { CONTACT_EMAIL } from '@/constants/contact'
 import {
   Search,
   Database,
@@ -296,10 +297,10 @@ export default function DatabasesPage(): React.ReactElement {
             <strong>Questions?</strong> Contact the Reference Desk at (555)
             123-4567 or{' '}
             <a
-              href="mailto:howdy@littleschitt.com"
+              href={`mailto:${CONTACT_EMAIL}`}
               className="underline hover:no-underline"
             >
-              howdy@littleschitt.com
+              {CONTACT_EMAIL}
             </a>
           </p>
         </div>
