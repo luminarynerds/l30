@@ -358,8 +358,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                       className={clsx(
                         'flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
                         active
-                          ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-cream dark:text-lsc-cream'
-                          : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10',
+                          ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-cream font-semibold'
+                          : 'text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-orange',
                       )}
                     >
                       <ItemIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
