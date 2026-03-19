@@ -133,6 +133,7 @@ class Settings(BaseSettings):
     elasticsearch_enabled: bool = Field(default=False, alias="ELASTICSEARCH_ENABLED")
 
     # AI / Embedding Services
+    ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
     openai_api_key: str = Field(default="", alias="OPENAI_API_KEY")
     embedding_api_url: str = Field(default="https://api.openai.com/v1/embeddings", alias="EMBEDDING_API_URL")
     embedding_model: str = Field(default="text-embedding-3-small", alias="EMBEDDING_MODEL")
@@ -176,10 +177,6 @@ class Settings(BaseSettings):
     # Storage
     storage_backend: str = Field(default="local", alias="STORAGE_BACKEND")
     storage_local_path: str = Field(default="/app/uploads", alias="STORAGE_LOCAL_PATH")
-
-    # Email
-    sendgrid_api_key: str = Field(default="", alias="SENDGRID_API_KEY")
-    from_email: str = Field(default="noreply@littleschitt.com", alias="FROM_EMAIL")
 
     # Database Pool
     db_pool_size: int = Field(default=10, alias="DB_POOL_SIZE")

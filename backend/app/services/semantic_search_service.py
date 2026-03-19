@@ -49,7 +49,8 @@ class SemanticSearchService:
         self.embedding_api_url = self.settings.embedding_api_url
         self.embedding_model = self.settings.embedding_model
         self.embedding_dimension = self.settings.embedding_dimension
-        self.cache_ttl_hours = 24
+        from ..core.cache_strategies import CacheTTL
+        self.cache_ttl_seconds = CacheTTL.DAILY  # 24 hours
 
     # =========================================================================
     # Embedding Generation
@@ -799,7 +800,7 @@ class SemanticSearchService:
             results_count=len(results.get("results", [])),
             results_json=results,
             search_time_ms=results.get("search_time_ms", 0),
-            expires_at=utc_now() + timedelta(hours=self.cache_ttl_hours),
+            expires_at=utc_now() + timedelta(seconds=self.cache_ttl_seconds),
         )
         self.db.add(cache)
         try:

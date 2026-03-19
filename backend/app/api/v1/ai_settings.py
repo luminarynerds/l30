@@ -1,6 +1,5 @@
 """AI Settings API endpoints for admin fine-tuning."""
 
-import os
 from datetime import datetime, timezone
 from typing import Any, List, Optional
 from urllib.parse import urlparse
@@ -11,10 +10,7 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-# Load Ollama URL from environment with sensible default
-# Configuration should be set via OLLAMA_BASE_URL environment variable
-# This is centralized in app/core/config.py Settings class
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+from ...core.config import get_settings
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
@@ -166,7 +162,7 @@ async def get_ollama_status(
         select(AIConfiguration).where(AIConfiguration.config_key == "ollama")
     )
     config = result.scalar_one_or_none()
-    base_url = OLLAMA_BASE_URL
+    base_url = get_settings().ollama_base_url
     if config and config.config_value:
         base_url = config.config_value.get("base_url", base_url)
 
@@ -217,7 +213,7 @@ async def test_generation(
         select(AIConfiguration).where(AIConfiguration.config_key == "ollama")
     )
     ollama_config = result.scalar_one_or_none()
-    base_url = OLLAMA_BASE_URL
+    base_url = get_settings().ollama_base_url
     if ollama_config and ollama_config.config_value:
         base_url = ollama_config.config_value.get("base_url", base_url)
 
@@ -290,7 +286,7 @@ async def pull_ollama_model(
         select(AIConfiguration).where(AIConfiguration.config_key == "ollama")
     )
     config = result.scalar_one_or_none()
-    base_url = OLLAMA_BASE_URL
+    base_url = get_settings().ollama_base_url
     if config and config.config_value:
         base_url = config.config_value.get("base_url", base_url)
 

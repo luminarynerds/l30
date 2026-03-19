@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronUp, Heart, Mail } from 'lucide-react'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 const BlueskyIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className} {...props}>
@@ -102,7 +103,7 @@ export default function Footer() {
   const socialLinks = [
     { href: 'https://bsky.app/profile/library2030.org', label: 'Bluesky', icon: BlueskyIcon },
     { href: 'https://mastodon.social/@library2030', label: 'Mastodon', icon: MastodonIcon },
-    { href: 'mailto:howdy@littleschitt.com', label: t('footer.emailUs'), icon: Mail },
+    { href: `mailto:${CONTACT_EMAIL}`, label: t('footer.emailUs'), icon: Mail },
   ]
 
   return (

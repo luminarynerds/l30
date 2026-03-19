@@ -27,7 +27,8 @@ class WeatherIntegrationService:
     def __init__(self, db: AsyncSession, openweather_api_key: Optional[str] = None):
         self.db = db
         self.openweather_api_key = openweather_api_key or None
-        self.weather_cache_ttl = 600  # 10 minutes
+        from ..core.cache_strategies import CacheTTL
+        self.weather_cache_ttl = CacheTTL.STANDARD  # 10 minutes
 
     async def get_weather(self, latitude: float, longitude: float) -> Dict[str, Any]:
         """

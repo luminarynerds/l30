@@ -25,12 +25,13 @@ from ..core.cache import (
     make_cache_key,
     invalidate_cache,
 )
+from ..core.cache_strategies import CacheTTL
 from .autocomplete_service_optimized import OptimizedAutocompleteService
 
 logger = logging.getLogger(__name__)
 
 # Cache configuration
-AUTOCOMPLETE_CACHE_TTL = 300  # 5 minutes
+AUTOCOMPLETE_CACHE_TTL = CacheTTL.MEDIUM  # 5 minutes
 AUTOCOMPLETE_CACHE_PREFIX = "autocomplete"
 
 

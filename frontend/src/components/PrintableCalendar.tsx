@@ -2,6 +2,7 @@ import { useMemo, useRef, useEffect } from 'react'
 import FocusTrap from 'focus-trap-react'
 import { Printer, X, Calendar } from 'lucide-react'
 import type { Event } from '@/api/api'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 interface PrintableCalendarProps {
   events: Event[]
@@ -439,7 +440,7 @@ export default function PrintableCalendar({
             {/* Footer */}
             <div className="print-footer mt-8 pt-4 border-t border-lsc-border dark:border-earth-700 text-center text-sm text-lsc-dark/70 dark:text-lsc-cream/70 print:border-earth-300 print:text-earth-600">
               <p>
-                L30 Community Library | (555) 123-4567 | howdy@littleschitt.com
+                L30 Community Library | (555) 123-4567 | {CONTACT_EMAIL}
               </p>
               <p className="mt-1">
                 Printed on {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
