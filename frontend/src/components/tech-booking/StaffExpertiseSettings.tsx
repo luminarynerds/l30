@@ -255,7 +255,7 @@ export function StaffExpertiseSettings() {
                     }
                   }}
                 />
-                <Button onClick={addLanguage} variant="outline" size="icon">
+                <Button onClick={addLanguage} variant="outline" size="sm">
                   <Plus className="w-4 h-4" />
                 </Button>
               </div>

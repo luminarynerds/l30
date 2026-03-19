@@ -42,7 +42,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
   const [branchId, setBranchId] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isTypesLoading, setIsTypesLoading] = useState(true)
-  const [reportData, setReportData] = useState<unknown>(null)
+  const [reportData, setReportData] = useState<Record<string, unknown> | null>(null)
 
   useEffect(() => {
     loadTypes()
@@ -75,7 +75,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
 
       if (selectedFormat === 'json') {
         const data = await generateReport(params)
-        setReportData(data)
+        setReportData(data as Record<string, unknown>)
         toast.success('Report generated')
       } else {
         await downloadReport(params)

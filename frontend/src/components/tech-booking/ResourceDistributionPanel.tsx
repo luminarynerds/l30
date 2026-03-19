@@ -333,16 +333,14 @@ export function ResourceDistributionPanel({
                   <p className="text-sm text-earth-600 dark:text-earth-300">
                     Resource preview would display here
                   </p>
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="mt-3"
+                  <a
+                    href={previewResource.resource_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center justify-center gap-2 px-3 py-2 text-sm min-h-[44px] bg-transparent border-2 border-lsc-border dark:border-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 rounded-lg font-medium transition-all"
                   >
-                    <a href={previewResource.resource_url} target="_blank" rel="noopener noreferrer">
-                      Open Full Resource
-                    </a>
-                  </Button>
+                    Open Full Resource
+                  </a>
                 </div>
               </div>
             </div>

@@ -276,10 +276,7 @@ export async function unifiedSearch(
  * and available for searching, along with supported formats.
  */
 export async function getAvailableSources(): Promise<AvailableSourcesResponse> {
-  // Skip unified search for browse-all queries — catalog handles these better
-  if (params.query === "*") {
-    // fall through to catalog fallback below
-  } else try {
+  try {
     return await fetchApi<AvailableSourcesResponse>('/search/unified/sources')
   } catch {
     // Return default empty response on error
@@ -309,8 +306,13 @@ export async function quickSearch(
 
   // Skip unified search for browse-all queries — catalog handles these better
   if (params.query === "*") {
-    // fall through to catalog fallback below
-  } else try {
+    return {
+      query: params.query,
+      suggestions: [],
+    }
+  }
+
+  try {
     return await fetchApi<QuickSearchResponse>(`/search/unified/quick?${urlParams}`)
   } catch {
     // Return empty suggestions on error
@@ -331,10 +333,7 @@ export async function getUnifiedItemDetails(
   source: ContentSource,
   sourceId: string
 ): Promise<UnifiedItemDetailsResponse | null> {
-  // Skip unified search for browse-all queries — catalog handles these better
-  if (params.query === "*") {
-    // fall through to catalog fallback below
-  } else try {
+  try {
     return await fetchApi<UnifiedItemDetailsResponse>(
       `/search/unified/item/${encodeURIComponent(source)}/${encodeURIComponent(sourceId)}`
     )

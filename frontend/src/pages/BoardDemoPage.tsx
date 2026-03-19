@@ -743,7 +743,7 @@ function DashboardScene() {
             <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} />
             <Tooltip
               contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '12px' }}
-              formatter={(value: number | string) => [Number(value).toLocaleString(), 'Checkouts'] as [string, string]}
+              formatter={(value) => [Number(value).toLocaleString(), 'Checkouts']}
             />
             <Bar dataKey="checkouts" radius={[4, 4, 0, 0]} animationDuration={1500}>
               {[3200, 3450, 3100, 3800, 4050, 3900, 4200, 3750, 4127, 3950, 4300, 4500].map((_, i) => (
@@ -779,7 +779,7 @@ function DashboardScene() {
             <YAxis tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={40} domain={[2300, 'auto']} />
             <Tooltip
               contentStyle={{ borderRadius: '8px', border: '1px solid #e5e7eb', fontSize: '12px' }}
-              formatter={(value: number | string) => [Number(value).toLocaleString(), 'Active Patrons'] as [string, string]}
+              formatter={(value) => [Number(value).toLocaleString(), 'Active Patrons']}
             />
             <Area type="monotone" dataKey="patrons" stroke="#10b981" strokeWidth={2} fill="url(#patronGradient)" animationDuration={2000} />
           </AreaChart>

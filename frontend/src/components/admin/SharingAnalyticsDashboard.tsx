@@ -402,7 +402,7 @@ const SharingAnalyticsDashboard: React.FC = () => {
                 cx="50%"
                 cy="50%"
                 outerRadius={100}
-                label={({ platform, percentage }: { platform: string; percentage: number }) =>
+                label={({ platform, percentage }: Record<string, any>) =>
                   `${getPlatformDisplayName(platform)} ${percentage.toFixed(0)}%`
                 }
               >
