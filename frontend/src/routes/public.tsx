@@ -65,7 +65,9 @@ const EmailOnPhoneGuide = lazy(() => import('../pages/guides/EmailOnPhoneGuide')
 const LibraryCardGuide = lazy(() => import('../pages/guides/LibraryCardGuide'))
 const ScamRecognitionGuide = lazy(() => import('../pages/guides/ScamRecognitionGuide'))
 const CheckPrintJobsGuide = lazy(() => import('../pages/guides/CheckPrintJobsGuide'))
+const PlacingHoldsGuide = lazy(() => import('../pages/guides/PlacingHoldsGuide'))
 const GuidesIndexPage = lazy(() => import("../pages/GuidesIndexPage"))
+const GetStartedPage = lazy(() => import('../pages/GetStartedPage'))
 const CareersPage = lazy(() => import('../pages/CareersPage'))
 const BoardDemoPage = lazy(() => import('../pages/BoardDemoPage'))
 const DemoLandingPage = lazy(() => import('../pages/DemoLandingPage'))
@@ -270,6 +272,9 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="guides/library-card" element={<LibraryCardGuide />} />
       <Route path="guides/scam-recognition" element={<ScamRecognitionGuide />} />
       <Route path="guides/check-print-jobs" element={<CheckPrintJobsGuide />} />
+      <Route path="guides/placing-holds" element={<PlacingHoldsGuide />} />
+      <Route path="get-started" element={<GetStartedPage />} />
+      <Route path="new-patron" element={<Navigate to="/get-started" replace />} />
       <Route path="indie-authors/register" element={withFeature('indie_platform_enabled', <IndieAuthorRegisterPage />)} />
       <Route path="indie/author/edit" element={withFeature('indie_platform_enabled', withAuth(<IndieAuthorEditProfilePage />))} />
       <Route path="indie/author/register" element={withFeature('indie_platform_enabled', <IndieAuthorRegisterPage />)} />

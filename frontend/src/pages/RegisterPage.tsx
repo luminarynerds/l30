@@ -526,12 +526,24 @@ export default function RegisterPage(): React.ReactElement {
             </nav>
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Cross-link: card application */}
+              {/* Cross-link: card application + timeline clarity */}
               <div className="bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-700 rounded-lg p-3 text-sm text-earth-600 dark:text-earth-300 mb-4">
-                Looking for a library card?{' '}
-                <Link to="/card-application" className="text-[#9B4B4B] dark:text-lsc-orange-light hover:text-[#9B4B4B]/80 dark:hover:text-lsc-orange-light/80 font-medium underline">
-                  Apply for a library card
-                </Link>
+                <p className="mb-1">
+                  <strong>Applied for a library card?</strong> Your application is reviewed separately (1-2 business days). You can create your account now and your card will be linked once approved.
+                </p>
+                <p>
+                  <Link to="/card-application?tab=check" className="text-[#9B4B4B] dark:text-lsc-orange-light hover:text-[#9B4B4B]/80 dark:hover:text-lsc-orange-light/80 font-medium underline">
+                    Check application status
+                  </Link>
+                  {' · '}
+                  <Link to="/card-application" className="text-[#9B4B4B] dark:text-lsc-orange-light hover:text-[#9B4B4B]/80 dark:hover:text-lsc-orange-light/80 font-medium underline">
+                    Apply for a card
+                  </Link>
+                  {' · '}
+                  <Link to="/get-started" className="text-[#9B4B4B] dark:text-lsc-orange-light hover:text-[#9B4B4B]/80 dark:hover:text-lsc-orange-light/80 font-medium underline">
+                    Full getting started guide
+                  </Link>
+                </p>
               </div>
 
               {/* Step 1: Account Details */}

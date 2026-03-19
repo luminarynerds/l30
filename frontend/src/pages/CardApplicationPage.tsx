@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CreditCard, CheckCircle, AlertCircle, Clock, User, Mail, MapPin, IdCard } from 'lucide-react'
+import { CreditCard, CheckCircle, AlertCircle, Clock, User, Mail, MapPin, IdCard, Info } from 'lucide-react'
 import { submitCardApplication, checkApplicationStatus, CardApplication, CardApplicationCreate } from '@/api/card-applications-api'
 import { useTranslation } from '@/i18n'
 
@@ -181,6 +181,32 @@ export default function CardApplicationPage(): React.ReactElement {
         </div>
       </section>
 
+      {/* When to create an account — timeline clarity */}
+      <section className="bg-sage-50 dark:bg-sage-900/20 border border-sage-200 dark:border-sage-700 rounded-xl p-6">
+        <div className="flex items-start gap-4">
+          <div className="w-10 h-10 rounded-full bg-sage-100 dark:bg-sage-800/50 flex items-center justify-center flex-shrink-0">
+            <Info aria-hidden="true" className="w-5 h-5 text-sage-700 dark:text-sage-400" />
+          </div>
+          <div>
+            <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">When Should I Create an Online Account?</h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
+              Your library card application and online account are separate. You don't need to wait for card approval to create an account — <strong>you can do both at the same time!</strong>
+            </p>
+            <ul className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 space-y-1 list-disc list-inside mb-3">
+              <li><strong>Library card</strong> — gives you borrowing privileges at any branch</li>
+              <li><strong>Online account</strong> — lets you place holds, renew items, and access digital resources</li>
+            </ul>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+              We recommend: apply for your card, then{' '}
+              <Link to="/register" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+                create your account
+              </Link>{' '}
+              right away. Once your card is approved, it will be linked automatically.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Cross-link: account login/register */}
       <div className="bg-earth-50 dark:bg-earth-800/30 border border-earth-200 dark:border-earth-700 rounded-lg p-4 text-sm text-earth-600 dark:text-earth-300">
         Already have an account?{' '}
@@ -191,6 +217,10 @@ export default function CardApplicationPage(): React.ReactElement {
         Need to create an account first?{' '}
         <Link to="/register" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
           Register
+        </Link>
+        {' | '}
+        <Link to="/get-started" className="text-lsc-orange hover:text-lsc-orange/80 font-medium underline">
+          New patron? See the full getting started guide
         </Link>
       </div>
 
