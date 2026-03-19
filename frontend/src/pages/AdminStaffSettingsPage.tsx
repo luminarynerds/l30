@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Save, RefreshCw, Users, Building2, Lock, Calendar, GraduationCap, ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import { Save, RefreshCw, Users, Building2, Lock, Calendar, GraduationCap, ChevronDown, ChevronRight, Plus, Shield } from 'lucide-react';
 import { AdminLayout } from '../components/admin/AdminLayout';
 
 const safeInt = (val: string, fallback: number) => { const n = parseInt(val); return isNaN(n) ? fallback : n; };

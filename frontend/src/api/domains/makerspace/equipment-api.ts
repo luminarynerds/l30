@@ -1049,6 +1049,8 @@ export function formatEquipmentType(type: EquipmentType | null): string {
     gaming_console: 'Gaming Console',
     vr_headset: 'VR Headset',
     telescope: 'Telescope',
+    microscope: 'Microscope',
+    tools: 'Tools',
     other: 'Other Equipment',
   }
 

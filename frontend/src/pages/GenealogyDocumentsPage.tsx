@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   FileText, Upload, Search, Loader, Plus, X, Check,
   Eye, Link2, AlertTriangle, Clock, RefreshCw, ChevronDown,
-  FileImage, Scroll, Users
+  FileImage, Scroll, Users, BookOpen
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
