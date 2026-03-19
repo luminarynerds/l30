@@ -1,4 +1,4 @@
-"""Streaming service models for Palace Project, Kanopy, and legacy Hoopla integration."""
+"""Streaming service models for Palace Project and Kanopy integration."""
 
 from app.models.mixins import TimestampMixin
 from decimal import Decimal
