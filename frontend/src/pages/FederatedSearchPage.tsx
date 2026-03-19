@@ -25,7 +25,7 @@ export default function FederatedSearchPage() {
   const {
     state,
     search,
-    clear,
+    clear: _clear,
     updateFilters,
     setPage,
     isLoading,
@@ -90,25 +90,28 @@ export default function FederatedSearchPage() {
       <div className="mb-6">
         <FederatedSearchBox
           initialQuery={initialQuery}
-          onSearch={(query) =>
+          selectedSources={['local-catalog', 'open-library', 'worldcat'] as any}
+          onSearch={(query) => {
             search({
               q: query,
               sources: ['local-catalog', 'open-library', 'worldcat'],
             })
-          }
-          onClear={clear}
+          }}
         />
       </div>
 
       {/* Filters */}
       {state.results.length > 0 && (
         <div className="mb-6">
-          <SearchFilters onFilterChange={updateFilters} />
+          <SearchFilters
+            onFiltersChange={updateFilters}
+            sources={['local-catalog', 'open-library', 'worldcat'] as any}
+          />
         </div>
       )}
 
       {/* Loading State */}
-      {isLoading && <SearchLoadingState sourceStatuses={state.sourceStatus} />}
+      {isLoading && <SearchLoadingState sourceStatus={state.sourceStatus} status="searching" />}
 
       {/* Error State */}
       {isError && (

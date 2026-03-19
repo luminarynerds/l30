@@ -215,9 +215,11 @@ function normalizeNoShowResponse(data: NoShowReport): NoShowTrackingResponse {
       patron_email: patron.email,
       no_show_count: patron.no_show_count,
     })),
-    weekly_trend: (data.by_day_of_week ?? []).map((day: { day_name: string; no_show_count: number }) => ({
-      day: day.day_name,
-      no_shows: day.no_show_count,
+    weekly_trend: Object.entries(data.by_day_of_week ?? {}).map(([day_name, no_show_count]) => ({
+      week_start: day_name,
+      total_reservations: 0,
+      no_show_count,
+      no_show_rate: 0,
     })),
   }
 }

@@ -700,7 +700,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
 
       {showReceiveModal && selectedPO && (
         <ReceiveItemsModal
-          po={selectedPO as PurchaseOrderDetail}
+          po={selectedPO as any}
           token={token || ""}
           onClose={() => {
             setShowReceiveModal(false)

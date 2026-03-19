@@ -491,7 +491,7 @@ export default function AdminSemanticSearchPage() {
         toast.error(t('admin.adminSemanticSearch.selectAPdfFile'))
         return
       }
-      formData.append('file', input.files[0])
+      formData.append('file', input.files[0]!)
       uploadPdfMutation.mutate(formData)
     } else {
       if (!docTextContent.trim()) {

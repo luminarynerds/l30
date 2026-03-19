@@ -105,7 +105,7 @@ export function SessionInProgressView({
         {/* Controls */}
         <div className="flex gap-2">
           <Button
-            variant={isActive ? 'destructive' : 'default'}
+            variant={isActive ? 'danger' : 'default'}
             size="sm"
             onClick={() => setIsActive(!isActive)}
             className="flex-1"

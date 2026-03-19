@@ -103,13 +103,14 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
     try {
       const blockDetails = await getFocusTimeBlock(approval.focus_block_id)
       if (blockDetails.block) {
-        setApprovalDetails({
+        const details: ApprovalWithDetails = {
           ...approval,
-          work_type: blockDetails.block.work_type,
+          work_type: blockDetails.block.work_type as string,
           start_time: blockDetails.block.start_time,
           end_time: blockDetails.block.end_time,
-          description: blockDetails.block.description ?? undefined,
-        })
+          ...(blockDetails.block.description != null ? { description: blockDetails.block.description } : {}),
+        }
+        setApprovalDetails(details)
       }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
@@ -318,7 +319,7 @@ export const FocusTimeApprovalDashboard: React.FC = () => {
               <Button
                 onClick={handleSubmitDecision}
                 disabled={rejectMutation.isPending || !decisionComment.trim()}
-                variant="destructive"
+                variant="danger"
                 className="flex-1"
               >
                 {rejectMutation.isPending ? (

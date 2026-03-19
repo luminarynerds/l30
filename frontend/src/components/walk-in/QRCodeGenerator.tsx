@@ -42,7 +42,6 @@ export default function QRCodeGenerator({ reservationId, roomName }: QRCodeGener
             size={256}
             level="H"
             includeMargin={true}
-            renderAs="canvas"
           />
         </div>
       </div>

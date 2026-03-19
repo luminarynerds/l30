@@ -178,16 +178,14 @@ export function PatronSessionDetailsCard({
                     )}
                   </div>
                   {resource.resource_url && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      asChild
-                      className="flex-shrink-0"
+                    <a
+                      href={resource.resource_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex-shrink-0 inline-flex items-center justify-center gap-2 px-3 py-2 text-sm min-h-[44px] bg-transparent text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/30 border-none rounded-lg font-medium transition-all"
                     >
-                      <a href={resource.resource_url} target="_blank" rel="noopener noreferrer">
-                        <Download className="w-4 h-4" />
-                      </a>
-                    </Button>
+                      <Download className="w-4 h-4" />
+                    </a>
                   )}
                 </div>
               ))}

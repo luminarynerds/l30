@@ -267,8 +267,8 @@ export const OnboardingFeedbackForm: React.FC<OnboardingFeedbackFormProps> = ({
                 <p className="text-sm text-earth-700 dark:text-earth-200 mb-2">{item.comments}</p>
 
                 <p className="text-xs text-earth-600 dark:text-earth-300">
-                  {new Date(item.created_at).toLocaleDateString()} at{' '}
-                  {new Date(item.created_at).toLocaleTimeString()}
+                  {new Date(item.created_at ?? item.submitted_at).toLocaleDateString()} at{' '}
+                  {new Date(item.created_at ?? item.submitted_at).toLocaleTimeString()}
                 </p>
               </div>
             ))
