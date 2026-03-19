@@ -422,6 +422,12 @@ async def checkin_item(
     if send_notifications and next_hold:
         await _send_hold_notification(next_hold, item, db)
 
+    # Log activity for the patron's reading shelf feed
+    from ..services.reading_activity_service import ReadingActivityService
+    await ReadingActivityService.log_book_returned(
+        db, user_id=patron_id, catalog_item_id=item.id, title=item.title,
+    )
+
     # Common: Check if returning items should lift a suspension
     from ..services.suspension_service import check_and_lift_on_return
     await check_and_lift_on_return(patron_id, db)
@@ -485,6 +491,12 @@ async def checkin_by_barcode(
     next_hold = await _process_hold_queue(item, db)
     if send_notifications and next_hold:
         await _send_hold_notification(next_hold, item, db)
+
+    # Log activity for the patron's reading shelf feed
+    from ..services.reading_activity_service import ReadingActivityService
+    await ReadingActivityService.log_book_returned(
+        db, user_id=patron_id, catalog_item_id=item.id, title=item.title,
+    )
 
     # Check if returning items should lift a suspension
     from ..services.suspension_service import check_and_lift_on_return

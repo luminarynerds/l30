@@ -224,6 +224,7 @@ async def expire_overdrive_checkouts() -> dict[str, int]:
     Mark expired OverDrive checkouts.
 
     Runs hourly to update status of checkouts that have passed their expiry.
+    Also logs reading activity entries so patrons see expiry in their feed.
     """
     logger.info("Starting OverDrive checkout expiration check")
     expired_count = 0
@@ -233,27 +234,52 @@ async def expire_overdrive_checkouts() -> dict[str, int]:
 
     try:
         async with AsyncSessionLocal() as db:
-            # Find expired active checkouts
-            result = await db.execute(
-                update(OverDriveCheckout)
-                .where(
+            # Fetch expired checkouts before updating so we have user_id/title
+            fetch_result = await db.execute(
+                select(
+                    OverDriveCheckout.id,
+                    OverDriveCheckout.user_id,
+                    OverDriveCheckout.title,
+                ).where(
                     and_(
                         OverDriveCheckout.status == OverDriveCheckoutStatus.active,
                         OverDriveCheckout.expires_at < utc_now(),
                     )
                 )
-                .values(status=OverDriveCheckoutStatus.expired)
-                .returning(OverDriveCheckout.id)
             )
-            expired_ids = result.scalars().all()
-            expired_count = len(expired_ids)
+            expiring_rows = fetch_result.all()
+
+            if expiring_rows:
+                expired_ids = [row.id for row in expiring_rows]
+                await db.execute(
+                    update(OverDriveCheckout)
+                    .where(OverDriveCheckout.id.in_(expired_ids))
+                    .values(status=OverDriveCheckoutStatus.expired)
+                )
+
+                # Log activity for each expired checkout
+                from .reading_activity_service import ReadingActivityService
+                for row in expiring_rows:
+                    try:
+                        await ReadingActivityService.log_ebook_expired(
+                            db,
+                            user_id=row.user_id,
+                            title=row.title,
+                        )
+                    except Exception:
+                        logger.warning(
+                            "Failed to log ebook_expired activity for user %s",
+                            row.user_id,
+                        )
+
+            expired_count = len(expiring_rows)
 
             await db.commit()
 
-        logger.info(f"Marked {expired_count} OverDrive checkouts as expired")
+        logger.info("Marked %s OverDrive checkouts as expired", expired_count)
 
     except Exception as e:
-        logger.error(f"Error expiring OverDrive checkouts: {e}", exc_info=True)
+        logger.error("Error expiring OverDrive checkouts: %s", e, exc_info=True)
 
     return {"expired": expired_count}
 
