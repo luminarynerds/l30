@@ -26,6 +26,7 @@ from ...models.ai_agents import (
 from ...models.ai_config import AIConfiguration
 from ...models.user import User
 from ...services.ollama_service import get_ollama_service
+from ...services.faq_chatbot_service import FAQChatbotService
 
 logger = logging.getLogger(__name__)
 
@@ -612,6 +613,21 @@ async def generate_agent_response(
             # Build system prompt from agent personality
             system_prompt = generate_system_prompt(agent)
 
+            # Inject RAG context from knowledge base (non-blocking)
+            try:
+                faq_service = FAQChatbotService()
+                rag_results = await faq_service._semantic_search(db, user_message, location_id=None, limit=3)
+                rag_context = ""
+                if rag_results["results"]:
+                    rag_context = "\n\n---\nRelevant library knowledge (use this to inform your response, but respond naturally):\n"
+                    for r in rag_results["results"]:
+                        rag_context += f"- {r['text_content']}\n"
+                    rag_context += "---\n"
+                enriched_prompt = system_prompt + rag_context
+            except Exception as rag_err:
+                logger.warning(f"RAG context unavailable, continuing without it: {rag_err}")
+                enriched_prompt = system_prompt
+
             # Build multi-turn messages from conversation history
             messages = []
             history = context.get("history", [])
@@ -623,7 +639,7 @@ async def generate_agent_response(
             # Call Ollama with multi-turn chat
             result = await ollama.chat(
                 messages=messages,
-                system_prompt=system_prompt,
+                system_prompt=enriched_prompt,
                 temperature=config_temperature,
                 max_tokens=config_max_tokens,
             )
