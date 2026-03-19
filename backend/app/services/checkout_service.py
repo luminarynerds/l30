@@ -424,6 +424,12 @@ async def return_checkout(
         db, patron=user, item=item, checkout=checkout, was_overdue=was_overdue,
     )
 
+    # Log activity for the patron's reading shelf feed
+    from .reading_activity_service import ReadingActivityService
+    await ReadingActivityService.log_book_returned(
+        db, user_id=user.id, catalog_item_id=item.id, title=item.title,
+    )
+
     # Check if returning items should lift a suspension
     from .suspension_service import check_and_lift_on_return
     await check_and_lift_on_return(user.id, db)
