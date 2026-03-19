@@ -192,6 +192,20 @@ class IndieLendingService:
             if ebook:
                 ebook.current_borrows = max(0, ebook.current_borrows - 1)
 
+                # Log activity for the patron's reading shelf feed
+                try:
+                    from .reading_activity_service import ReadingActivityService
+                    await ReadingActivityService.log_ebook_expired(
+                        db,
+                        user_id=borrow.user_id,
+                        title=ebook.title,
+                    )
+                except Exception:
+                    logger.warning(
+                        "Failed to log ebook_expired activity for user %s",
+                        borrow.user_id,
+                    )
+
             count += 1
 
         if count > 0:

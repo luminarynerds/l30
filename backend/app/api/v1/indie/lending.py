@@ -35,6 +35,8 @@ from ....schemas.indie_author import (
 from ....services.indie_ebook_service import get_file_service, get_lending_service
 from ....utils.range_response import create_range_response
 from ....utils.ebook_checkout_log import log_ebook_event
+from ....models.reading_status import ReadingStatus, ShelfStatus
+from ....services.reading_status_service import ReadingStatusService
 from ..auth import get_current_user
 from .error_codes import error_detail
 
@@ -89,6 +91,29 @@ async def borrow_ebook(
         raise HTTPException(status_code=400, detail=str(e))
 
     await log_ebook_event(db, current_user.id, "indie", "borrow", ebook.title, ebook.author.pen_name, source_ref_id=borrow.id)
+
+    # Auto-add to reading shelf as "currently_reading"
+    if ebook.catalog_item_id:
+        try:
+            existing_status = await db.execute(
+                select(ReadingStatus.id).where(
+                    ReadingStatus.user_id == current_user.id,
+                    ReadingStatus.catalog_item_id == ebook.catalog_item_id,
+                )
+            )
+            if not existing_status.scalar_one_or_none():
+                _status, _milestone = await ReadingStatusService.set_status(
+                    db, current_user.id, ebook.catalog_item_id, ShelfStatus.currently_reading
+                )
+                logger.info(
+                    "Auto-added indie ebook borrow to reading shelf for user %s, catalog_item %s",
+                    current_user.id, ebook.catalog_item_id,
+                )
+        except Exception:
+            logger.exception(
+                "Failed to auto-add indie ebook borrow to reading shelf for user %s",
+                current_user.id,
+            )
 
     return BorrowResponse(
         id=borrow.id,

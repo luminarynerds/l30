@@ -53,6 +53,8 @@ from ...services.overdrive_service import (
     get_overdrive_service,
 )
 from ...core.encryption import encrypt_token, decrypt_token
+from ...models.reading_status import ReadingStatus, ShelfStatus
+from ...services.reading_status_service import ReadingStatusService
 from .auth import get_current_user
 from app.core.datetime_utils import utc_now
 
@@ -513,6 +515,37 @@ async def checkout_title(
         db.add(checkout)
         await db.commit()
         await db.refresh(checkout)
+
+        # Auto-add to reading shelf as "currently_reading"
+        try:
+            link_result = await db.execute(
+                select(OverDriveCatalogLink.catalog_item_id).where(
+                    OverDriveCatalogLink.overdrive_product_id == checkout_request.overdrive_id,
+                    OverDriveCatalogLink.catalog_item_id.isnot(None),
+                )
+            )
+            catalog_item_id = link_result.scalar_one_or_none()
+            if catalog_item_id:
+                # Only set if patron doesn't already have a status for this item
+                existing_status = await db.execute(
+                    select(ReadingStatus.id).where(
+                        ReadingStatus.user_id == current_user.id,
+                        ReadingStatus.catalog_item_id == catalog_item_id,
+                    )
+                )
+                if not existing_status.scalar_one_or_none():
+                    _status, _milestone = await ReadingStatusService.set_status(
+                        db, current_user.id, catalog_item_id, ShelfStatus.currently_reading
+                    )
+                    logger.info(
+                        "Auto-added OverDrive checkout to reading shelf for user %s, catalog_item %s",
+                        current_user.id, catalog_item_id,
+                    )
+        except Exception:
+            logger.exception(
+                "Failed to auto-add OverDrive checkout to reading shelf for user %s",
+                current_user.id,
+            )
 
         return OverDriveCheckoutResponse(
             id=checkout.id,
