@@ -1,6 +1,5 @@
 import { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { AdminLayout } from "../components/admin/AdminLayout";
 import {
   Search,
   Settings,
@@ -149,8 +148,8 @@ export default function AdminSettingsHubPage() {
   const filteredItems = filteredCategories.reduce((sum, c) => sum + c.items.length, 0);
 
   return (
-    <AdminLayout title="Settings Hub">
-      <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-earth-800 dark:to-earth-700 border-b border-lsc-border dark:border-earth-700">
+    <>
+    <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-earth-800 dark:to-earth-700 border-b border-lsc-border dark:border-earth-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
@@ -244,6 +243,6 @@ export default function AdminSettingsHubPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </>
   );
 }

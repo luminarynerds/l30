@@ -9,6 +9,7 @@ import { I18nProvider } from './i18n/I18nContext'
 import { PanicAlertProvider } from './contexts/PanicAlertContext'
 import { AdvancedSearchProvider } from './contexts/AdvancedSearchContext'
 import AppRoutes from './components/AppRoutes'
+import { AccessibilityOverlay } from './features/accessibility/components/AccessibilityOverlay'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,6 +48,7 @@ export default function App(): React.ReactElement {
                   <PreferencesProvider>
                     <AdvancedSearchProvider>
                       <AppRoutes />
+                      <AccessibilityOverlay />
                     </AdvancedSearchProvider>
                   </PreferencesProvider>
                 </UnifiedAccessibilityProvider>

@@ -132,6 +132,7 @@ const PublicLibraryStatsPage = lazy(() => import('../pages/PublicLibraryStatsPag
 const ParentMentorsPage = lazy(() => import('../pages/ParentMentorsPage'))
 const ParentMentorRequestPage = lazy(() => import('../pages/ParentMentorRequestPage'))
 const ParentMentorVolunteerPage = lazy(() => import('../pages/ParentMentorVolunteerPage'))
+const LifeSituationsPage = lazy(() => import('../pages/LifeSituationsPage'))
 
 export const publicAuthRoutes: React.ReactElement = (
   <>
@@ -289,6 +290,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="my-reports" element={withAuth(<PatronReportsDashboardPage />)} />
       <Route path="library-stats" element={<PublicLibraryStatsPage />} />
+      <Route path="help-guide" element={<LifeSituationsPage />} />
+      <Route path="life-situations" element={<Navigate to="/help-guide" replace />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="board-demo" element={withFeature('board_features_enabled', <BoardDemoPage />)} />
       <Route path="parent-mentors" element={withFeature('community_features_enabled', <ParentMentorsPage />)} />

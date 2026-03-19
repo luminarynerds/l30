@@ -11,7 +11,7 @@ import {
   CreditCard, Heart, Baby, BookMarked, Search as SearchIcon, HelpCircle,
   Cpu, Building2, MessageCircle, Bookmark, Globe, Package, PenTool,
   ClipboardList, RefreshCw, AlertCircle, Info, X,
-  ArrowRight, GraduationCap, Gavel, Phone, Users,
+  ArrowRight, GraduationCap, Gavel, Phone, Users, Printer, Wifi, HelpCircle, Compass,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -300,6 +300,34 @@ export default function HomePage(): React.ReactElement {
           </div>
         </section>
       )}
+
+      {/* I Need Help With... Quick Links */}
+      <section className="scroll-reveal">
+        <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
+          I Need Help With...
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {[
+            { icon: Printer, label: 'Printing', to: '/tech' },
+            { icon: Compass, label: 'Job Search', to: '/business?tab=career' },
+            { icon: CreditCard, label: 'Get a Card', to: '/card-application' },
+            { icon: Wifi, label: 'WiFi & Computers', to: '/tech' },
+            { icon: Calendar, label: 'Book a Room', to: '/rooms' },
+            { icon: Heart, label: 'Community Help', to: '/community' },
+            { icon: MessageCircle, label: 'Ask a Librarian', to: '/ask-librarian' },
+            { icon: HelpCircle, label: 'Life Situations', to: '/help-guide' },
+          ].map(({ icon: Icon, label, to }) => (
+            <Link
+              key={label}
+              to={to}
+              className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-lsc-orange dark:hover:border-lsc-orange/40 hover:bg-lsc-orange/5 dark:hover:bg-earth-800/70 transition-all text-sm font-medium text-lsc-dark dark:text-lsc-cream group"
+            >
+              <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+              <span className="group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">{label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Community Pulse - Live activity mosaic */}
       <Suspense fallback={null}>
