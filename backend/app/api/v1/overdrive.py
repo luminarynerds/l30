@@ -516,31 +516,32 @@ async def checkout_title(
         await db.commit()
         await db.refresh(checkout)
 
-        # Auto-add to reading shelf as "currently_reading"
+        # Auto-add to reading shelf as "currently_reading" (only if shelf feature enabled)
         try:
-            link_result = await db.execute(
-                select(OverDriveCatalogLink.catalog_item_id).where(
-                    OverDriveCatalogLink.overdrive_product_id == checkout_request.overdrive_id,
-                    OverDriveCatalogLink.catalog_item_id.isnot(None),
-                )
-            )
-            catalog_item_id = link_result.scalar_one_or_none()
-            if catalog_item_id:
-                # Only set if patron doesn't already have a status for this item
-                existing_status = await db.execute(
-                    select(ReadingStatus.id).where(
-                        ReadingStatus.user_id == current_user.id,
-                        ReadingStatus.catalog_item_id == catalog_item_id,
+            from ...services.organization_features_service import OrganizationFeaturesService
+            if await OrganizationFeaturesService.is_feature_enabled(db, "reading_shelf_enabled"):
+                link_result = await db.execute(
+                    select(OverDriveCatalogLink.catalog_item_id).where(
+                        OverDriveCatalogLink.overdrive_product_id == checkout_request.overdrive_id,
+                        OverDriveCatalogLink.catalog_item_id.isnot(None),
                     )
                 )
-                if not existing_status.scalar_one_or_none():
-                    _status, _milestone = await ReadingStatusService.set_status(
-                        db, current_user.id, catalog_item_id, ShelfStatus.currently_reading
+                catalog_item_id = link_result.scalar_one_or_none()
+                if catalog_item_id:
+                    existing_status = await db.execute(
+                        select(ReadingStatus.id).where(
+                            ReadingStatus.user_id == current_user.id,
+                            ReadingStatus.catalog_item_id == catalog_item_id,
+                        )
                     )
-                    logger.info(
-                        "Auto-added OverDrive checkout to reading shelf for user %s, catalog_item %s",
-                        current_user.id, catalog_item_id,
-                    )
+                    if not existing_status.scalar_one_or_none():
+                        _status, _milestone = await ReadingStatusService.set_status(
+                            db, current_user.id, catalog_item_id, ShelfStatus.currently_reading
+                        )
+                        logger.info(
+                            "Auto-added OverDrive checkout to reading shelf for user %s, catalog_item %s",
+                            current_user.id, catalog_item_id,
+                        )
         except Exception:
             logger.exception(
                 "Failed to auto-add OverDrive checkout to reading shelf for user %s",
