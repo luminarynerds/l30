@@ -41,19 +41,28 @@ export function useReadingStatus(catalogItemId?: number) {
     ? allStatuses.find((s) => s.catalog_item_id === catalogItemId)
     : undefined
 
-  const handleSetStatus = async (status: ShelfStatus, privateNotes?: string | null) => {
-    if (!token || !catalogItemId) return
+  const invalidateShelfQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
+    queryClient.invalidateQueries({ queryKey: ['reading-stats'] })
+    queryClient.invalidateQueries({ queryKey: ['reading-activity'] })
+    queryClient.invalidateQueries({ queryKey: ['reading-milestones'] })
+    queryClient.invalidateQueries({ queryKey: ['patron-tags'] })
+  }
+
+  const handleSetStatus = async (status: ShelfStatus, privateNotes?: string | null, personalTags?: string[]) => {
+    if (!token || !catalogItemId) return null
     setIsUpdating(true)
     try {
-      await setReadingStatus(token, catalogItemId, status, privateNotes)
+      const result = await setReadingStatus(token, catalogItemId, status, privateNotes, personalTags)
       const label = SHELF_LABELS[status]
       toast.success(`Moved to ${label}`)
       announceToScreenReader(`Moved to ${label}`)
-      queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
-      queryClient.invalidateQueries({ queryKey: ['reading-stats'] })
+      invalidateShelfQueries()
+      return result
     } catch {
       toast.error('Failed to update reading status')
       announceToScreenReader('Failed to update reading status')
+      return null
     } finally {
       setIsUpdating(false)
     }
@@ -66,8 +75,7 @@ export function useReadingStatus(catalogItemId?: number) {
       await removeReadingStatus(token, catalogItemId)
       toast.success('Removed from shelves')
       announceToScreenReader('Removed from shelves')
-      queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
-      queryClient.invalidateQueries({ queryKey: ['reading-stats'] })
+      invalidateShelfQueries()
     } catch {
       toast.error('Failed to remove from shelves')
     } finally {
@@ -82,8 +90,7 @@ export function useReadingStatus(catalogItemId?: number) {
       await setReadingStatus(token, itemId, 'want_to_read')
       toast.success('Added to Want to Read')
       announceToScreenReader('Added to Want to Read shelf')
-      queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
-      queryClient.invalidateQueries({ queryKey: ['reading-stats'] })
+      invalidateShelfQueries()
     } catch {
       toast.error('Failed to add to shelf')
       announceToScreenReader('Failed to add to shelf')
