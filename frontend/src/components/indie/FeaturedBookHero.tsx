@@ -4,8 +4,10 @@
  * Mirrors FeaturedEventHero design pattern.
  */
 
+import { Link } from 'react-router-dom'
 import { BookOpen, Star, Users, BookMarked } from 'lucide-react'
 import type { BookCard } from '@/api/indie-api'
+import { generateSlug } from '@/api/indie-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 import { getRatingInfo } from '@/utils/content-ratings'
 import ShareButton from '@/components/ShareButton'
@@ -64,7 +66,7 @@ export default function FeaturedBookHero({
             {book.cover_url ? (
               <img
                 src={book.cover_url}
-                alt={`Cover of ${book.title}`}
+                alt=""
                 className="w-full h-full object-cover"
                 onError={(e) => {
                   (e.target as HTMLImageElement).style.display = 'none'
@@ -94,33 +96,34 @@ export default function FeaturedBookHero({
             )}
 
             {/* Content rating badge */}
-            <span className={`rounded-full px-3 py-1 text-xs font-medium ${ratingInfo.color}`}>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-medium ${ratingInfo.color}`}
+              title={ratingInfo.description}
+              aria-label={ratingInfo.description}
+            >
               {ratingInfo.label}
             </span>
           </div>
 
           {/* Title */}
-          <h2
-            className="max-w-2xl cursor-pointer text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream md:text-3xl"
-            onClick={() => onBookClick(book.slug)}
-            onKeyDown={(e: React.KeyboardEvent) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                onBookClick(book.slug)
-              }
-            }}
-            tabIndex={0}
-            role="link"
-          >
-            {book.title}
+          <h2 className="max-w-2xl text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream md:text-3xl">
+            <Link
+              to={`/indie/book/${book.slug}`}
+              className="hover:text-lsc-orange transition-colors"
+            >
+              {book.title}
+            </Link>
           </h2>
 
           {/* Author */}
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             by{' '}
-            <span className="font-medium text-lsc-orange hover:underline cursor-pointer">
+            <Link
+              to={`/indie/author/${generateSlug(book.author_pen_name, book.author_id ?? 0)}`}
+              className="font-medium text-lsc-orange underline hover:text-lsc-orange/80"
+            >
               {book.author_pen_name}
-            </span>
+            </Link>
           </p>
 
           {/* Rating + Reader count */}
@@ -147,13 +150,14 @@ export default function FeaturedBookHero({
           <div className="flex flex-wrap items-center gap-3 pt-1">
             {/* Borrow / Unavailable CTA */}
             {isAvailable ? (
-              <button
-                onClick={() => onBookClick(book.slug)}
+              <Link
+                to={`/indie/book/${book.slug}`}
+                aria-label={`Borrow ${book.title}`}
                 className="inline-flex items-center gap-2 rounded-xl bg-lsc-orange px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-lsc-orange/90 focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-offset-2"
               >
                 <BookMarked className="h-4 w-4" aria-hidden="true" />
                 Borrow
-              </button>
+              </Link>
             ) : (
               <span className="inline-flex items-center gap-2 rounded-xl bg-lsc-dark/10 dark:bg-lsc-cream/10 border-2 border-lsc-dark/20 dark:border-lsc-cream/20 px-5 py-2.5 text-sm font-semibold text-lsc-dark/50 dark:text-lsc-cream/50">
                 Unavailable
