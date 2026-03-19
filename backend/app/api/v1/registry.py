@@ -344,18 +344,12 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     # --- Indie platform (batch 2) ---
     indie_admin_advanced = _lazy_import('app.api.v1.indie_admin_advanced')
     indie_author_dashboard = _lazy_import('app.api.v1.indie_author_dashboard')
-    indie_discovery = _lazy_import('app.api.v1.indie_discovery')
-    indie_discovery_collections = _lazy_import('app.api.v1.indie_discovery_collections')
-    indie_discovery_search = _lazy_import('app.api.v1.indie_discovery_search')
-    indie_reading_lists = _lazy_import('app.api.v1.indie_reading_lists')
     indie_tax_compliance = _lazy_import('app.api.v1.indie_tax_compliance')
+    indie_preorder = _lazy_import('app.api.v1.indie_preorder')
     app.include_router(indie_admin_advanced.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_author_dashboard.router, prefix="/api/v1", dependencies=_indie_deps)
-    app.include_router(indie_discovery.router, prefix="/api/v1", dependencies=_indie_deps)
-    app.include_router(indie_discovery_collections.router, prefix="/api/v1", dependencies=_indie_deps)
-    app.include_router(indie_discovery_search.router, prefix="/api/v1", dependencies=_indie_deps)
-    app.include_router(indie_reading_lists.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_tax_compliance.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_preorder.router, prefix="/api/v1", dependencies=_indie_deps)
 
     # --- Learning platform ---
     learning_platform = _lazy_import('app.api.v1.learning_platform')
@@ -688,11 +682,8 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(open_library.router, prefix="/api/v1", dependencies=_ebook_deps)
     app.include_router(standard_ebooks.router, prefix="/api/v1", dependencies=_ebook_deps)
 
-    # Indie platform (extended)
-    indie_marc = _lazy_import('app.api.v1.indie_marc')
-    indie_review = _lazy_import('app.api.v1.indie_review')
-    app.include_router(indie_marc.router, prefix="/api/v1", dependencies=_indie_deps)
-    app.include_router(indie_review.router, prefix="/api/v1", dependencies=_indie_deps)
+    # Indie platform (extended) — indie_marc and indie_review flat files removed;
+    # endpoints served by app.api.v1.indie.marc and app.api.v1.indie.review
 
     # Patron engagement
     journey_analytics = _lazy_import('app.api.v1.journey_analytics')
