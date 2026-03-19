@@ -74,6 +74,16 @@ class KnowledgeEntry(Base):
     view_count = Column(Integer, default=0, nullable=False)
     helpful_count = Column(Integer, default=0, nullable=False)
 
+    # Knowledge pipeline fields
+    source_type = Column(String(50), nullable=True, default="manual", index=True)  # manual, patron_interaction, document_import, synthetic
+    persona_domain = Column(String(50), nullable=True, index=True)  # reference, youth, digital, outreach, shared
+    location_id = Column(Integer, ForeignKey("branches.id"), nullable=True, index=True)  # None = system-wide
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    version = Column(Integer, nullable=False, default=1)
+    review_status = Column(String(20), nullable=False, default="approved")  # pending, approved, rejected
+    embedding_id = Column(Integer, ForeignKey("text_embeddings.id"), nullable=True)
+    source_reference_id = Column(String(255), nullable=True)  # FK to source record
+
     def __repr__(self) -> str:
         return f"<KnowledgeEntry(category='{self.category}', title='{self.title}')>"
 
