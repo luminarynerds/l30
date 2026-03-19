@@ -6,7 +6,7 @@ import {
   Heart, BookOpen, Home, ListChecks, PenTool, ClipboardCheck,
   GraduationCap, Target, ScrollText, Sparkles, BarChart3, FileText,
   Settings, ToggleRight, ShieldCheck, Monitor, Activity, Server, Database, HardDrive, Upload,
-  ChevronDown, ChevronRight, X, Calendar, CreditCard,
+  ChevronDown, ChevronRight, X, Calendar, CreditCard, Brain, Bot,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
@@ -152,6 +152,9 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Storage', path: '/staff/admin/storage', icon: HardDrive },
       { label: 'System Health', path: '/staff/admin/system-health', icon: Activity },
       { label: 'Virus Scanning', path: '/staff/admin/virus-scan', icon: ShieldCheck },
+      { label: 'AI Settings', path: '/staff/admin/ai', icon: Zap, featureFlag: 'ai_tools_enabled' },
+      { label: 'AI Agents', path: '/staff/admin/ai/agents', icon: Bot, featureFlag: 'ai_tools_enabled' },
+      { label: 'Training Pipeline', path: '/staff/admin/ai/training', icon: Brain, featureFlag: 'ai_tools_enabled' },
       { label: 'Library Migration', path: '/staff/admin/migration-project', icon: Upload, featureFlag: 'migration_enabled' },
     ],
   },
