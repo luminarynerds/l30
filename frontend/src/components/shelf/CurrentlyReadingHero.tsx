@@ -1,17 +1,24 @@
 import { Link } from 'react-router-dom'
 import { BookOpen } from 'lucide-react'
+import { useAuth } from '@/contexts/AuthContext'
 import { useReadingStatus } from '@/hooks/useReadingStatus'
 import { useReadingProgress } from '@/hooks/useReadingProgress'
+import { setReadingStatus } from '@/api/domains/content/reading-status-api'
+import { useQueryClient } from '@tanstack/react-query'
 import ProgressBar from './ProgressBar'
+import TagInput from './TagInput'
 import type { ReadingStatusRecord } from '@/api/domains/content/reading-status-api'
 
 interface CurrentlyReadingHeroProps {
   activeFilters?: string[]
+  allTags?: string[]
 }
 
-export default function CurrentlyReadingHero({ activeFilters = [] }: CurrentlyReadingHeroProps) {
+export default function CurrentlyReadingHero({ activeFilters = [], allTags = [] }: CurrentlyReadingHeroProps) {
+  const { token } = useAuth()
   const { allStatuses } = useReadingStatus()
   const { progressMap, handleLogProgress } = useReadingProgress()
+  const queryClient = useQueryClient()
 
   let currentlyReading = allStatuses.filter(
     (s: ReadingStatusRecord) => s.status === 'currently_reading',
@@ -46,6 +53,13 @@ export default function CurrentlyReadingHero({ activeFilters = [] }: CurrentlyRe
         </div>
       </section>
     )
+  }
+
+  const handleTagsChange = async (entry: ReadingStatusRecord, newTags: string[]) => {
+    if (!token) return
+    await setReadingStatus(token, entry.catalog_item_id, entry.status, entry.private_notes, newTags)
+    queryClient.invalidateQueries({ queryKey: ['reading-statuses'] })
+    queryClient.invalidateQueries({ queryKey: ['patron-tags'] })
   }
 
   const handlePageSubmit = (catalogItemId: number, totalPages: number | null) => (page: number) => {
@@ -111,19 +125,14 @@ export default function CurrentlyReadingHero({ activeFilters = [] }: CurrentlyRe
                   onPageSubmit={handlePageSubmit(entry.catalog_item_id, totalPages)}
                 />
 
-                {/* Tag chips */}
-                {entry.personal_tags && entry.personal_tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {entry.personal_tags.map((tag: string) => (
-                      <span
-                        key={tag}
-                        className="text-[10px] px-1.5 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/70"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                {/* Inline tag editor */}
+                <div className="mt-2">
+                  <TagInput
+                    tags={entry.personal_tags ?? []}
+                    allTags={allTags}
+                    onChange={(newTags) => handleTagsChange(entry, newTags)}
+                  />
+                </div>
               </div>
             </div>
           )

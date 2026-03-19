@@ -93,7 +93,7 @@ export default function ReadingShelfPage() {
       <StatsBar stats={stats} />
 
       {/* Zone 1: Currently Reading Hero */}
-      <CurrentlyReadingHero activeFilters={activeFilters} />
+      <CurrentlyReadingHero activeFilters={activeFilters} allTags={allTags} />
 
       {/* Zone 2: Activity & Milestones Feed */}
       <ActivityFeed />
@@ -108,7 +108,7 @@ export default function ReadingShelfPage() {
       />
 
       {/* Zone 3: Remaining shelf tabs */}
-      <ShelfTabs activeFilters={activeFilters} />
+      <ShelfTabs activeFilters={activeFilters} allTags={allTags} />
 
       {/* Export button */}
       <ExportButton />
