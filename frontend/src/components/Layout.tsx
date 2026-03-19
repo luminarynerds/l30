@@ -21,7 +21,6 @@ import HeaderSearch from './HeaderSearch'
 import LibraryStatusBanner from './LibraryStatusBanner'
 import SystemStatusBanner from './SystemStatusBanner'
 import NavigationProgress from './NavigationProgress'
-import AccessibilityQuickControls from './AccessibilityQuickControls'
 import { PanicAlertSystem } from './PanicAlertSystem'
 import { QuickAccessibilityWidget } from '../features/accessibility/components/QuickAccessibilityWidget'
 import { QuietModeToggle } from '@/components/neurodivergent/QuietModeToggle'
@@ -705,7 +704,6 @@ export default function Layout(): React.ReactElement {
       </main>
 
       {!isAdminRoute && <Footer />}
-      {!isAdminRoute && <AccessibilityQuickControls />}
 
       {/* Mobile Bottom Navigation */}
       {!isAdminRoute && (
