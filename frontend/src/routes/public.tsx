@@ -127,6 +127,7 @@ const AmaListingPage = lazy(() => import('../pages/AmaListingPage'))
 const AmaDetailPage = lazy(() => import('../pages/AmaDetailPage'))
 const PatronReportsDashboardPage = lazy(() => import('../pages/PatronReportsDashboardPage'))
 const PublicLibraryStatsPage = lazy(() => import('../pages/PublicLibraryStatsPage'))
+const LifeSituationsPage = lazy(() => import('../pages/LifeSituationsPage'))
 
 export const publicAuthRoutes: React.ReactElement = (
   <>
@@ -281,6 +282,8 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="share-experience" element={<PatronPositivityPage />} />
       <Route path="my-reports" element={withAuth(<PatronReportsDashboardPage />)} />
       <Route path="library-stats" element={<PublicLibraryStatsPage />} />
+      <Route path="help-guide" element={<LifeSituationsPage />} />
+      <Route path="life-situations" element={<Navigate to="/help-guide" replace />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="board-demo" element={withFeature('board_features_enabled', <BoardDemoPage />)} />
       <Route path="connect" element={<LibrarianConnectPage />} />
