@@ -61,7 +61,7 @@ export default function InventoryManagementPage(): React.ReactElement {
   const [newAuditLocation, setNewAuditLocation] = useState('')
 
   // Queries
-  const { data: copiesData, isLoading: loadingCopies } = useQuery({
+  const { data: copiesData, isLoading: loadingCopies, error: copiesError, refetch: refetchCopies } = useQuery({
     queryKey: ['inventory', 'copies', page, filters],
     queryFn: () => getInventoryCopies({ ...filters, page, per_page: 20 }),
     enabled: activeTab === 'copies',
@@ -290,6 +290,22 @@ export default function InventoryManagementPage(): React.ReactElement {
             {loadingCopies ? (
               <div className="flex items-center justify-center h-64">
                 <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
+              </div>
+            ) : copiesError ? (
+              <div className="text-center py-12">
+                <XCircle className="w-10 h-10 mx-auto mb-3 text-red-400" />
+                <p className="text-earth-600 dark:text-earth-300 mb-3">{t('inventory.loadError', 'Unable to load inventory data.')}</p>
+                <button
+                  onClick={() => refetchCopies()}
+                  className="px-4 py-2 text-sm font-medium bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 transition-colors"
+                >
+                  {t('common.retry', 'Try Again')}
+                </button>
+              </div>
+            ) : !copiesData?.items?.length ? (
+              <div className="text-center py-12">
+                <Package className="w-10 h-10 mx-auto mb-3 text-earth-300 dark:text-earth-600" />
+                <p className="text-earth-600 dark:text-earth-300">{t('inventory.noCopies', 'No copies found matching your filters.')}</p>
               </div>
             ) : (
               <div className="overflow-x-auto">

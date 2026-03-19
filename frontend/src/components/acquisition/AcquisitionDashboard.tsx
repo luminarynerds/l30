@@ -16,47 +16,67 @@ import {
 import toast from "react-hot-toast"
 import { API_BASE } from "@/api/types"
 
-interface DashboardSummary {
-  total_budget_available: number
-  active_orders: number
-  pending_selections: number
-  upcoming_releases: number
+interface FundSummary {
+  total_allocated: number
+  total_spent: number
+  total_available: number
+  funds_with_warnings: number
 }
 
-interface FundHealth {
-  id: number
-  name: string
-  status: "ok" | "warning" | "critical"
-  available: number
-  allocated: number
-  burn_rate: number
+interface SelectionSummary {
+  total_pending: number
+  total_approved: number
+  total_ordered: number
 }
 
-interface PipelineStage {
-  stage: string
+interface OrderStatusCount {
+  draft: number
+  pending_approval: number
+  approved: number
+  submitted: number
+  partially_received: number
+  received: number
+}
+
+interface TopVendor {
+  vendor_id: number
+  vendor_name: string
+  order_count: number
+}
+
+interface VendorSummaryData {
+  total_active_vendors: number
+  top_vendors: TopVendor[]
+}
+
+interface ReleaseSummary {
+  upcoming_count: number
+  high_demand_count: number
+}
+
+interface Bottleneck {
+  type: string
+  description: string
   count: number
+  severity: string
 }
 
-interface BottleneckAlert {
-  message: string
-  severity: "warning" | "critical"
-  count: number
-  category: string
-}
-
-interface ActivityItem {
-  id: number
+interface RecentAction {
+  action: string
   description: string
   timestamp: string
-  type: string
+  entity_type: string
+  entity_id: number | null
 }
 
 interface DashboardData {
-  summary: DashboardSummary
-  fund_health: FundHealth[]
-  pipeline: PipelineStage[]
-  bottlenecks: BottleneckAlert[]
-  recent_activity: ActivityItem[]
+  fund_summary: FundSummary
+  selection_summary: SelectionSummary
+  order_summary: OrderStatusCount
+  vendor_summary: VendorSummaryData
+  release_summary: ReleaseSummary
+  bottlenecks: Bottleneck[]
+  recent_activity: RecentAction[]
 }
 
 // Shape returned by the backend /acquisition/dashboard endpoint
@@ -254,31 +274,37 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
     )
   }
 
+  const activeOrders = (data.order_summary?.draft ?? 0) +
+    (data.order_summary?.pending_approval ?? 0) +
+    (data.order_summary?.approved ?? 0) +
+    (data.order_summary?.submitted ?? 0) +
+    (data.order_summary?.partially_received ?? 0)
+
   const summaryCards = [
     {
       label: "Total Budget Available",
-      value: formatMoney(data.summary.total_budget_available),
+      value: formatMoney(data.fund_summary?.total_available ?? 0),
       icon: <DollarSign className="w-5 h-5" />,
       color: "text-green-600 dark:text-green-400",
       onClick: () => onNavigateTab("funds"),
     },
     {
       label: "Active Orders",
-      value: String(data.summary.active_orders),
+      value: String(activeOrders),
       icon: <ShoppingCart className="w-5 h-5" />,
       color: "text-lsc-orange",
       onClick: () => onNavigateTab("orders"),
     },
     {
       label: "Pending Selections",
-      value: String(data.summary.pending_selections),
+      value: String(data.selection_summary?.total_pending ?? 0),
       icon: <BookOpen className="w-5 h-5" />,
       color: "text-purple-600 dark:text-purple-400",
       onClick: () => onNavigateTab("selection"),
     },
     {
       label: "Upcoming Releases",
-      value: String(data.summary.upcoming_releases),
+      value: String(data.release_summary?.upcoming_count ?? 0),
       icon: <Calendar className="w-5 h-5" />,
       color: "text-amber-600 dark:text-amber-400",
       onClick: () => onNavigateTab("releases"),
@@ -311,66 +337,75 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
         ))}
       </div>
 
-      {/* Fund Health */}
-      {data.fund_health.length > 0 && (
+      {/* Fund Overview */}
+      {data.fund_summary && (
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
-            Fund Health
+            Fund Overview
           </h4>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {data.fund_health.map((fund) => {
-              const colors = getStatusColor(fund.status)
-              const burnPct = Math.min(fund.burn_rate * 100, 100)
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {(() => {
+              const fs = data.fund_summary
+              const spentPct = fs.total_allocated > 0 ? Math.min((fs.total_spent / fs.total_allocated) * 100, 100) : 0
+              const budgetStatus = spentPct >= 90 ? "critical" : spentPct >= 75 ? "warning" : "ok"
+              const colors = getStatusColor(budgetStatus)
 
               return (
-                <div
-                  key={fund.id}
-                  className={`border rounded-xl p-3 ${colors.border} ${colors.bg}`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
-                      {fund.name}
-                    </span>
-                    <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${colors.dot}`} />
-                  </div>
-                  <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
-                    {formatMoney(fund.available)}
-                  </p>
-                  <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">
-                    of {formatMoney(fund.allocated)} allocated
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all ${
-                          fund.status === "critical"
-                            ? "bg-red-500"
-                            : fund.status === "warning"
-                              ? "bg-amber-500"
-                              : "bg-green-500"
-                        }`}
-                        style={{ width: `${burnPct}%` }}
-                      />
+                <>
+                  <div className={`border rounded-xl p-3 ${colors.border} ${colors.bg}`}>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Budget Utilization</span>
+                      <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${colors.dot}`} />
                     </div>
-                    <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-                      {Math.round(burnPct)}%
-                    </span>
+                    <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
+                      {formatMoney(fs.total_available)}
+                    </p>
+                    <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mb-2">
+                      of {formatMoney(fs.total_allocated)} allocated
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1.5 bg-earth-100 dark:bg-earth-700 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all ${
+                            budgetStatus === "critical" ? "bg-red-500" : budgetStatus === "warning" ? "bg-amber-500" : "bg-green-500"
+                          }`}
+                          style={{ width: `${spentPct}%` }}
+                        />
+                      </div>
+                      <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        {Math.round(spentPct)}%
+                      </span>
+                    </div>
                   </div>
-                </div>
+                  <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-3 bg-white dark:bg-earth-800">
+                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Total Spent</span>
+                    <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-1">{formatMoney(fs.total_spent)}</p>
+                  </div>
+                  <div className="border border-lsc-border dark:border-earth-700 rounded-xl p-3 bg-white dark:bg-earth-800">
+                    <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Funds with Warnings</span>
+                    <p className="text-lg font-bold text-lsc-dark dark:text-lsc-cream mt-1">{fs.funds_with_warnings}</p>
+                  </div>
+                </>
               )
-            })}
+            })()}
           </div>
         </div>
       )}
 
       {/* Order Pipeline */}
-      {data.pipeline.length > 0 && (
+      {data.order_summary && (
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
             Order Pipeline
           </h4>
           <div className="flex items-center gap-1 overflow-x-auto pb-2">
-            {data.pipeline.map((stage, index) => {
+            {([
+              { stage: "draft", count: data.order_summary.draft ?? 0 },
+              { stage: "pending", count: data.order_summary.pending_approval ?? 0 },
+              { stage: "approved", count: data.order_summary.approved ?? 0 },
+              { stage: "submitted", count: data.order_summary.submitted ?? 0 },
+              { stage: "received", count: (data.order_summary.partially_received ?? 0) + (data.order_summary.received ?? 0) },
+            ] as const).map((stage, index, arr) => {
               const config = pipelineStageConfig[stage.stage] || {
                 label: stage.stage.charAt(0).toUpperCase() + stage.stage.slice(1),
                 color: "bg-earth-300 dark:bg-earth-500",
@@ -390,7 +425,7 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                       <span>{config.label}</span>
                     </div>
                   </div>
-                  {index < data.pipeline.length - 1 && (
+                  {index < arr.length - 1 && (
                     <ArrowRight className="w-4 h-4 text-lsc-dark/20 dark:text-lsc-cream/20 flex-shrink-0 mx-1" />
                   )}
                 </div>
@@ -401,14 +436,14 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       )}
 
       {/* Bottleneck Alerts */}
-      {data.bottlenecks.length > 0 && (
+      {(data.bottlenecks?.length ?? 0) > 0 && (
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
             Bottleneck Alerts
           </h4>
           <div className="space-y-2">
             {data.bottlenecks.map((alert, index) => {
-              const isCritical = alert.severity === "critical"
+              const isCritical = alert.severity === "critical" || alert.severity === "error"
               return (
                 <div
                   key={index}
@@ -425,20 +460,22 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                      {alert.message}
+                      {alert.description}
                     </p>
                     <div className="flex items-center gap-3 mt-1">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${
-                          isCritical
-                            ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
-                            : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
-                        }`}
-                      >
-                        {alert.count} affected
-                      </span>
+                      {alert.count > 0 && (
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${
+                            isCritical
+                              ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                              : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                          }`}
+                        >
+                          {alert.count} affected
+                        </span>
+                      )}
                       <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 capitalize">
-                        {alert.category}
+                        {alert.type}
                       </span>
                     </div>
                   </div>
@@ -450,15 +487,15 @@ export default function AcquisitionDashboard({ token, formatMoney, onNavigateTab
       )}
 
       {/* Recent Activity */}
-      {data.recent_activity.length > 0 && (
+      {(data.recent_activity?.length ?? 0) > 0 && (
         <div className="space-y-3">
           <h4 className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream uppercase tracking-wide">
             Recent Activity
           </h4>
           <div className="border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border/50 dark:divide-earth-700/50 bg-white dark:bg-earth-800">
-            {data.recent_activity.map((item) => (
-              <div key={item.id} className="flex items-start gap-3 p-3">
-                <span className="mt-0.5 text-lsc-orange">{getActivityIcon(item.type)}</span>
+            {data.recent_activity.map((item, index) => (
+              <div key={item.entity_id ?? index} className="flex items-start gap-3 p-3">
+                <span className="mt-0.5 text-lsc-orange">{getActivityIcon(item.entity_type)}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm text-lsc-dark dark:text-lsc-cream">
                     {item.description}

@@ -6,7 +6,6 @@ import {
   BookOpen, BarChart3, Clock, TrendingUp, Library,
   Star, Award, Loader2, ArrowRight,
 } from 'lucide-react'
-import toast from 'react-hot-toast'
 import { useTranslation } from '@/i18n'
 import { API_BASE } from '@/api/types'
 
@@ -32,6 +31,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
   const [isLoading, setIsLoading] = useState(true)
   const [stats, setStats] = useState<PatronStats | null>(null)
   const [readingSummary, setReadingSummary] = useState<ReadingSummary | null>(null)
+  const [loadError, setLoadError] = useState(false)
 
   useEffect(() => {
     if (!user || !token) return
@@ -40,6 +40,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
 
   const loadData = async () => {
     setIsLoading(true)
+    setLoadError(false)
     const headers = { Authorization: `Bearer ${token}` }
 
     try {
@@ -47,6 +48,9 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
         fetch(`${API_BASE}/patron/account`, { headers }),
         fetch(`${API_BASE}/reading/insights/summary`, { headers }),
       ])
+
+      let accountOk = false
+      let insightsOk = false
 
       if (accountRes.status === 'fulfilled' && accountRes.value.ok) {
         try {
@@ -58,6 +62,7 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
             overdue_count: data.overdue_count ?? 0,
             fines_balance: data.balance ?? 0,
           })
+          accountOk = true
         } catch (e) {
           Sentry.captureException(e instanceof Error ? e : new Error(String(e)))
         }
@@ -73,13 +78,18 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
             reading_streak_days: data.reading_streak_days ?? 0,
             avg_days_per_book: data.avg_days_per_book ?? null,
           })
+          insightsOk = true
         } catch (e) {
           Sentry.captureException(e instanceof Error ? e : new Error(String(e)))
         }
       }
+
+      if (!accountOk && !insightsOk) {
+        setLoadError(true)
+      }
     } catch (error) {
       Sentry.captureException(error instanceof Error ? error : new Error(String(error)))
-      toast.error('Unable to load some data')
+      setLoadError(true)
     } finally {
       setIsLoading(false)
     }
@@ -129,6 +139,18 @@ export default function PatronReportsDashboardPage(): React.ReactElement {
           {t('patronReports.subtitle', 'Your reading activity, stats, and library usage at a glance')}
         </p>
       </div>
+
+      {/* Data load error banner */}
+      {loadError && (
+        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 mb-6">
+          <p className="text-amber-800 dark:text-amber-200 text-sm">
+            {t('patronReports.loadError', 'Unable to load your statistics right now. Some data may be unavailable.')}{' '}
+            <button onClick={loadData} className="underline hover:no-underline font-medium">
+              {t('patronReports.retry', 'Try again')}
+            </button>
+          </p>
+        </div>
+      )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
