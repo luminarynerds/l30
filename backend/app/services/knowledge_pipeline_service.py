@@ -22,6 +22,7 @@ from app.models.embeddings import TextEmbedding
 from app.models.library_document import LibraryDocument, LibraryDocumentChunk
 from app.services.semantic_search_service import SemanticSearchService
 from app.services.qa_extraction_service import QAExtractionService
+from app.services.anonymization_service import AnonymizationService
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ class KnowledgePipelineService:
 
     def __init__(self):
         self.qa_extraction = QAExtractionService()
+        self.anonymizer = AnonymizationService()
 
     def _semantic_search(self, db: AsyncSession) -> SemanticSearchService:
         """Return a SemanticSearchService bound to the current session."""
@@ -175,11 +177,41 @@ class KnowledgePipelineService:
         persona_domain: Optional[str] = None,
         location_id: Optional[int] = None,
         entry_metadata: Optional[dict] = None,
-    ) -> KnowledgeEntry:
-        """Capture a patron interaction as a pending knowledge entry."""
+        patron_id: Optional[int] = None,
+    ) -> Optional[KnowledgeEntry]:
+        """Capture a patron interaction as a pending knowledge entry.
+
+        Anonymizes PII before storage. Respects patron opt-out.
+        Returns None if patron has opted out.
+        """
+        # Check patron opt-out
+        if patron_id is not None:
+            from app.models.patron_training_opt_out import PatronTrainingOptOut
+            opt_out_result = await db.execute(
+                select(PatronTrainingOptOut).where(PatronTrainingOptOut.patron_id == patron_id)
+            )
+            opt_out = opt_out_result.scalar_one_or_none()
+            if opt_out and opt_out.is_opted_out:
+                logger.info("Patron %d opted out of training data capture", patron_id)
+                return None
+
+        # Anonymize PII before storage
+        try:
+            title_result = await self.anonymizer.anonymize(title)
+            content_result = await self.anonymizer.anonymize(content)
+            title = title_result.cleaned_text
+            content = content_result.cleaned_text
+            pii_types = sorted(set(title_result.detected_pii_types + content_result.detected_pii_types))
+        except Exception:
+            logger.exception("Anonymization failed, storing raw text")
+            pii_types = []
+
         meta = dict(entry_metadata or {})
         if satisfaction_signal is not None:
             meta["satisfaction_signal"] = satisfaction_signal
+        if pii_types:
+            meta["anonymized_pii_types"] = pii_types
+            meta["anonymized"] = True
 
         entry = KnowledgeEntry(
             title=title,

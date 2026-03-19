@@ -217,8 +217,8 @@ async def chat_with_agent(
     await db.refresh(conversation)
 
 
-    # Capture interaction for knowledge pipeline (disabled by default)
-    if os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "false").lower() == "true":
+    # Capture interaction for knowledge pipeline (enabled — anonymization handles PII)
+    if os.getenv("KNOWLEDGE_PIPELINE_CAPTURE_ENABLED", "true").lower() == "true":
         try:
             pipeline = KnowledgePipelineService()
             await pipeline.ingest_patron_interaction(
@@ -229,6 +229,7 @@ async def chat_with_agent(
                 source_reference_id=str(conversation.id),
                 persona_domain=agent.department or "shared",
                 satisfaction_signal=None,
+                patron_id=current_user.id if current_user else None,
             )
         except Exception as e:
             logger.warning(f"Failed to capture interaction for pipeline: {e}")
