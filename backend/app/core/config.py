@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     hold_expiry_days: int = Field(default=7, alias="HOLD_EXPIRY_DAYS")
     overdue_fine_per_day: str = Field(default="0.25", alias="OVERDUE_FINE_PER_DAY")
 
+    # Cache Warming
+    cache_warming_enabled: bool = Field(default=True, alias="CACHE_WARMING_ENABLED")
+    cache_refresh_interval_minutes: int = Field(default=30, alias="CACHE_REFRESH_INTERVAL_MINUTES")
+
     # Scheduler Job Store
     scheduler_job_store: str = Field(default="sqlalchemy", alias="SCHEDULER_JOB_STORE")
     scheduler_retry_enabled: bool = Field(default=True, alias="SCHEDULER_RETRY_ENABLED")
