@@ -5,6 +5,7 @@
  */
 
 import { useRef, useState, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Sparkles, BookOpen } from 'lucide-react'
 import type { BookCard } from '@/api/indie-api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
@@ -20,61 +21,54 @@ const SCROLL_AMOUNT = (CARD_WIDTH + GAP) * 2
 
 function NewBookCard({
   book,
-  onBookClick,
 }: {
   book: BookCard
   onBookClick: (slug: string) => void
 }): React.ReactElement {
   return (
-    <div
-      className="flex-shrink-0 w-[180px] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
-      role="listitem"
-      tabIndex={0}
-      aria-label={`${book.title} by ${book.author_pen_name} — new this week`}
-      onClick={() => onBookClick(book.slug)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onBookClick(book.slug)
-        }
-      }}
-    >
-      {/* Cover image with "New" badge overlay */}
-      <div className="h-48 bg-lsc-cream dark:bg-earth-700 flex items-center justify-center overflow-hidden relative">
-        {book.cover_url ? (
-          <img
-            src={book.cover_url}
-            alt={`Cover of ${book.title}`}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none'
-            }}
-          />
-        ) : (
-          <BookOpen className="w-10 h-10 text-lsc-orange/40" aria-hidden="true" />
-        )}
+    <li className="flex-shrink-0 w-[180px]">
+      <Link
+        to={`/indie/book/${book.slug}`}
+        aria-label={`${book.title} by ${book.author_pen_name} — new this week`}
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden group block"
+      >
+        {/* Cover image with "New" badge overlay */}
+        <div className="h-48 bg-lsc-cream dark:bg-earth-700 flex items-center justify-center overflow-hidden relative">
+          {book.cover_url ? (
+            <img
+              src={book.cover_url}
+              alt=""
+              className="w-full h-full object-cover"
+              loading="lazy"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = 'none'
+              }}
+            />
+          ) : (
+            <BookOpen className="w-10 h-10 text-lsc-orange/40" aria-hidden="true" />
+          )}
 
-        {/* "New" badge */}
-        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-lsc-orange px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
-          New
-        </span>
-      </div>
+          {/* "New" badge */}
+          <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-lsc-orange px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            New
+          </span>
+        </div>
 
-      {/* Card content — compact */}
-      <div className="p-2.5">
-        {/* Title */}
-        <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-0.5">
-          {book.title}
-        </h3>
+        {/* Card content — compact */}
+        <div className="p-2.5">
+          {/* Title */}
+          <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-0.5">
+            {book.title}
+          </h3>
 
-        {/* Author */}
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
-          {book.author_pen_name}
-        </p>
-      </div>
-    </div>
+          {/* Author */}
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate">
+            {book.author_pen_name}
+          </p>
+        </div>
+      </Link>
+    </li>
   )
 }
 
@@ -141,11 +135,10 @@ export default function NewThisWeekSection({
         )}
 
         {/* Scrollable container */}
-        <div
+        <ul
           ref={scrollRef}
           onScroll={updateScrollButtons}
-          className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth px-1 py-2"
-          role="list"
+          className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth px-1 py-2 list-none m-0 p-0"
         >
           {books.map((book) => (
             <NewBookCard
@@ -154,7 +147,7 @@ export default function NewThisWeekSection({
               onBookClick={onBookClick}
             />
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )

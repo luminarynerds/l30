@@ -10,8 +10,8 @@ export default {
         'lsc-cream': 'rgb(240 236 240 / <alpha-value>)',   // Warm white (light mode base / dark text)
         'lsc-dark': 'rgb(30 26 36 / <alpha-value>)',     // Deep plum (dark base)
         'lsc-brown': 'rgb(42 37 48 / <alpha-value>)',    // Surface plum
-        'lsc-orange': 'rgb(200 128 128 / <alpha-value>)',// Deepened rose accent (neuro-friendly)
-        'lsc-orange-light': 'rgb(212 152 152 / <alpha-value>)', // Lighter rose
+        'lsc-orange': 'rgb(var(--accent-orange-rgb) / <alpha-value>)',       // Theme-aware rose accent (WCAG AA)
+        'lsc-orange-light': 'rgb(var(--accent-orange-light-rgb) / <alpha-value>)', // Theme-aware lighter rose (WCAG AA)
         'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
         'lsc-border': 'var(--border-light)', // Subtle border (theme-aware)
         'lsc-foundation-green': '#7BA098',  // Muted sage
@@ -19,8 +19,8 @@ export default {
         'brand-cream': 'rgb(240 236 240 / <alpha-value>)',
         'brand-dark': 'rgb(30 26 36 / <alpha-value>)',
         'brand-surface': 'rgb(42 37 48 / <alpha-value>)',
-        'brand-accent': 'rgb(200 128 128 / <alpha-value>)',
-        'brand-accent-light': 'rgb(212 152 152 / <alpha-value>)',
+        'brand-accent': 'rgb(var(--accent-orange-rgb) / <alpha-value>)',
+        'brand-accent-light': 'rgb(var(--accent-orange-light-rgb) / <alpha-value>)',
         'brand-white': 'var(--card-white)',
         'brand-border': 'var(--border-light)',
         'brand-green': '#7BA098',

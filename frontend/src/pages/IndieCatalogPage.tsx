@@ -109,7 +109,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
               </h3>
               <Link
                 to={`/indie/author/${generateSlug(ebook.author_pen_name, ebook.author_id)}`}
-                className="text-sm text-lsc-orange hover:underline"
+                className="text-sm text-lsc-orange underline hover:text-lsc-orange/80"
               >
                 by {ebook.author_pen_name}
               </Link>
@@ -123,7 +123,11 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                 {formatGenre(ebook.genre)}
               </span>
             )}
-            <span className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}>
+            <span
+              className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}
+              title={ratingInfo.description}
+              aria-label={ratingInfo.description}
+            >
               {ratingInfo.label}
             </span>
             {ebook.is_preorder ? (
@@ -152,12 +156,13 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
 
           {/* Stats */}
           <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-            {ebook.average_rating && (
-              <span className="flex items-center gap-1">
-                <Star className="w-3 h-3 text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400" />
-                {ebook.average_rating.toFixed(1)} ({ebook.rating_count})
-              </span>
-            )}
+            <span className="flex items-center gap-1">
+              <Star aria-hidden="true" className={clsx('w-3 h-3', ebook.average_rating ? 'text-yellow-500 dark:text-yellow-400 fill-yellow-500 dark:fill-yellow-400' : 'text-lsc-dark/30 dark:text-lsc-cream/30')} />
+              {ebook.average_rating
+                ? <>{ebook.average_rating.toFixed(1)} ({ebook.rating_count})</>
+                : <span className="text-lsc-dark/50 dark:text-lsc-cream/50">No ratings yet</span>
+              }
+            </span>
             {!settings.noFOMO && ebook.total_borrows > 0 && (
               <span className="flex items-center gap-1">
                 <Users className="w-3 h-3" />
@@ -194,7 +199,8 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
           <div className="mt-3 flex items-center gap-2">
             <Link
               to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
-              className="text-sm text-lsc-orange hover:underline"
+              className="text-sm text-lsc-orange underline hover:text-lsc-orange/80"
+              aria-label={`View details for ${ebook.title}`}
             >
               View Details
             </Link>
@@ -213,6 +219,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                   <button
                     onClick={() => onPlaceHold(ebook.id)}
                     disabled={isBorrowing}
+                    aria-label={`Place hold on ${ebook.title}`}
                     className="ml-auto px-3 py-1.5 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center gap-1"
                   >
                     {isBorrowing ? (
@@ -226,6 +233,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                   <button
                     onClick={() => onBorrow(ebook.id)}
                     disabled={isBorrowing}
+                    aria-label={`Borrow ${ebook.title}`}
                     className="ml-auto px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50 flex items-center gap-1"
                   >
                     {isBorrowing ? (
@@ -239,6 +247,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                   <button
                     onClick={() => onJoinWaitlist(ebook.id)}
                     disabled={isBorrowing}
+                    aria-label={`Join waitlist for ${ebook.title}`}
                     className="ml-auto px-3 py-1.5 text-sm border border-lsc-orange text-lsc-orange rounded-lg hover:bg-lsc-orange/10 disabled:opacity-50"
                   >
                     Join Waitlist
@@ -344,12 +353,12 @@ export default function IndieCatalogPage(): React.ReactElement {
         <div className="flex items-center justify-center gap-2 mb-2">
           <Heart className="w-6 h-6 text-lsc-orange" />
           <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Local Authors, Local Stories
+            Indie Authors, Independent Voices
           </h1>
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
-          eBooks written by people from around here. Your neighbor might be a novelist.
-          (Okay, probably not Greg from the hardware store. But you never know.)
+          Independently published eBooks available to borrow for free through the library.
+          Real authors, real stories — no waitlists on most titles.
         </p>
         {!user && (
           <p className="mt-2 text-sm text-lsc-orange">
@@ -473,7 +482,7 @@ export default function IndieCatalogPage(): React.ReactElement {
               Your Story Deserves a Card
             </h2>
             <p className="text-lsc-cream/80 mb-4 max-w-md">
-              Publish with us and get your very own collectible trading card.
+              List your eBook with us and get your very own collectible trading card.
               Limited edition, serialized, and yes — they look this good.
             </p>
             <Link
@@ -494,9 +503,9 @@ export default function IndieCatalogPage(): React.ReactElement {
             <User className="w-6 h-6 text-lsc-orange" />
           </div>
           <div>
-            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Got a book in you?</h2>
+            <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream">Written a book?</h2>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-              Share your stories with folks who actually know your name
+              List your eBook in our indie catalog and let patrons borrow it for free
             </p>
           </div>
         </div>
@@ -510,7 +519,7 @@ export default function IndieCatalogPage(): React.ReactElement {
       </div>
 
       {/* Search */}
-      <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
+      <form onSubmit={handleSearch} role="search" aria-label="Search indie eBooks" className="max-w-2xl mx-auto">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
@@ -532,6 +541,8 @@ export default function IndieCatalogPage(): React.ReactElement {
           <button
             type="button"
             onClick={() => setShowFilters(!showFilters)}
+            aria-expanded={showFilters}
+            aria-label={showFilters ? 'Hide filters' : 'Show filters'}
             className={clsx(
               'px-4 py-3 rounded-xl border flex items-center gap-2',
               showFilters
@@ -626,7 +637,8 @@ export default function IndieCatalogPage(): React.ReactElement {
       {data && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            <h2 className="sr-only">Browse eBooks</h2>
+            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80" aria-live="polite">
               {data.total === 0
                 ? 'No eBooks found'
                 : `Showing ${data.items.length} of ${data.total} eBooks`}

@@ -5,6 +5,7 @@
  */
 
 import { useRef, useState, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Heart, BookOpen, Star } from 'lucide-react'
 import type { BookCard } from '@/api/indie-api'
 import { useAccessibility } from '@/features/accessibility/hooks/useAccessibility'
@@ -47,69 +48,62 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
 
 function StaffPickCard({
   book,
-  onBookClick,
 }: {
   book: BookCard
   onBookClick: (slug: string) => void
 }): React.ReactElement {
   return (
-    <div
-      className="flex-shrink-0 w-[200px] bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden group"
-      role="listitem"
-      tabIndex={0}
-      aria-label={`${book.title} by ${book.author_pen_name}`}
-      onClick={() => onBookClick(book.slug)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onBookClick(book.slug)
-        }
-      }}
-    >
-      {/* Cover image */}
-      <div className="h-52 bg-lsc-cream dark:bg-earth-700 flex items-center justify-center overflow-hidden">
-        {book.cover_url ? (
-          <img
-            src={book.cover_url}
-            alt={`Cover of ${book.title}`}
-            className="w-full h-full object-cover"
-            loading="lazy"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none'
-            }}
-          />
-        ) : (
-          <BookOpen className="w-10 h-10 text-lsc-orange/40" aria-hidden="true" />
-        )}
-      </div>
+    <li className="flex-shrink-0 w-[200px]">
+      <Link
+        to={`/indie/book/${book.slug}`}
+        aria-label={`${book.title} by ${book.author_pen_name}`}
+        className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden group block"
+      >
+        {/* Cover image */}
+        <div className="h-52 bg-lsc-cream dark:bg-earth-700 flex items-center justify-center overflow-hidden">
+          {book.cover_url ? (
+            <img
+              src={book.cover_url}
+              alt=""
+              className="w-full h-full object-cover"
+              loading="lazy"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = 'none'
+              }}
+            />
+          ) : (
+            <BookOpen className="w-10 h-10 text-lsc-orange/40" aria-hidden="true" />
+          )}
+        </div>
 
-      {/* Card content */}
-      <div className="p-3">
-        {/* Title */}
-        <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-1">
-          {book.title}
-        </h3>
+        {/* Card content */}
+        <div className="p-3">
+          {/* Title */}
+          <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-1">
+            {book.title}
+          </h3>
 
-        {/* Author */}
-        <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate mb-1.5">
-          by {book.author_pen_name}
-        </p>
+          {/* Author */}
+          <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 truncate mb-1.5">
+            by {book.author_pen_name}
+          </p>
 
-        {/* Star rating */}
-        {book.average_rating !== null && book.average_rating > 0 && (
-          <div className="mb-1.5">
-            <StarRating rating={book.average_rating} />
-          </div>
-        )}
+          {/* Star rating */}
+          {book.average_rating !== null && book.average_rating > 0 && (
+            <div className="mb-1.5">
+              <StarRating rating={book.average_rating} />
+            </div>
+          )}
 
-        {/* Genre badge */}
-        {book.genre && (
-          <span className="inline-block text-[11px] px-2 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
-            {formatGenre(book.genre)}
-          </span>
-        )}
-      </div>
-    </div>
+          {/* Genre badge */}
+          {book.genre && (
+            <span className="inline-block text-[11px] px-2 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/70 dark:text-lsc-cream/80 font-medium">
+              {formatGenre(book.genre)}
+            </span>
+          )}
+        </div>
+      </Link>
+    </li>
   )
 }
 
@@ -176,11 +170,10 @@ export default function StaffPicksSection({
         )}
 
         {/* Scrollable container */}
-        <div
+        <ul
           ref={scrollRef}
           onScroll={updateScrollButtons}
-          className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth px-1 py-2"
-          role="list"
+          className="flex gap-4 overflow-x-auto scrollbar-hide scroll-smooth px-1 py-2 list-none m-0 p-0"
         >
           {books.map((book) => (
             <StaffPickCard
@@ -189,7 +182,7 @@ export default function StaffPicksSection({
               onBookClick={onBookClick}
             />
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )
