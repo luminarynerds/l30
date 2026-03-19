@@ -249,6 +249,32 @@ async def place_hold_on_ebook(
         raise HTTPException(status_code=502, detail="Error placing hold")
 
 
+@router.post("/{ebook_id}/buy")
+async def overflow_purchase(
+    ebook_id: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Overflow purchase -- patron buys when holds are backed up."""
+    client = _require_metislib()
+    try:
+        result = await client._request(
+            "POST", "/overflow/checkout",
+            json_body={"ebook_id": ebook_id, "library_id": 3},
+        )
+        title = result.get("title", "") if isinstance(result, dict) else ""
+        await log_ebook_event(db, current_user.id, "metislib", "overflow_purchase", title)
+        await db.commit()
+        return result
+    except MetisLibNotFound:
+        raise HTTPException(status_code=404, detail="Ebook not found")
+    except MetisLibUnavailable:
+        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
+    except MetisLibError as e:
+        logger.error(f"MetisLib overflow purchase error: {e}")
+        raise HTTPException(status_code=502, detail="Purchase unavailable")
+
+
 # ============================================================================
 # Download / Return
 # ============================================================================
