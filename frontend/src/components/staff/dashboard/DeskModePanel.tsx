@@ -10,7 +10,7 @@ interface DeskAction {
   badge?: number
 }
 
-const circulationActions = (stats?: StaffDashboardStats | null): DeskAction[] => [
+const circulationActions = (_stats?: StaffDashboardStats | null): DeskAction[] => [
   { label: "Check Out", to: "/staff/checkout/streamlined", icon: LogOut, color: "bg-lsc-orange" },
   { label: "Check In", to: "/staff/circulation?tab=checkin", icon: LogIn, color: "bg-emerald-600" },
   { label: "Renew", to: "/staff/circulation?tab=renew", icon: RefreshCw, color: "bg-sky-600" },

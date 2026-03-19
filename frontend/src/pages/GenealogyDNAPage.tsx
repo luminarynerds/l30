@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import {
-  Dna, Plus, Loader, X, Users, Info,
+  Dna, Plus, Loader, Users, Info,
   ExternalLink,
   TrendingUp, Database
 } from 'lucide-react'

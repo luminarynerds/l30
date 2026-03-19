@@ -36,7 +36,6 @@ export function PatronSessionDetailsCard({
   const [expandedSection, setExpandedSection] = useState<string | null>(null)
 
   const startTime = new Date(booking.start_time)
-  const endTime = new Date(booking.end_time)
   const impact = booking.impact_tracking
   const confidenceImprovement = impact
     ? impact.confidence_after && impact.confidence_before

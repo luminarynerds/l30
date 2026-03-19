@@ -35,7 +35,6 @@ import {
   generateSlug,
   getDiscoveryPage,
   type IndieEbookPublic,
-  type PreorderPublic,
   type ContentRating,
 } from '@/api/indie-api'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'

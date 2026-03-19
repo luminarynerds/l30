@@ -5,7 +5,6 @@ import {
   DollarSign,
   Sparkles,
   BookOpen,
-  Bot,
   Users,
   Heart,
   ArrowRight,

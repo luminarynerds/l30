@@ -38,7 +38,6 @@ export function showShelfToast({ status, onUndo, onChange }: ShelfToastOptions) 
 }
 
 function ShelfToastContent({
-  toastId,
   visible,
   status,
   onUndo,

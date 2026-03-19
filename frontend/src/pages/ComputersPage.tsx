@@ -13,11 +13,11 @@ type Tab = 'stations' | 'book' | 'session'
 export default function ComputersPage() {
   const [tab, setTab] = useState<Tab>('stations')
   const {
-    reservations, currentSession, loading,
+    reservations, currentSession,
     fetchReservations, fetchCurrentSession,
     createReservation, cancelReservation,
   } = useComputerSessions()
-  const [selectedComputer, setSelectedComputer] = useState<number | null>(null)
+  const [selectedComputer, _setSelectedComputer] = useState<number | null>(null)
 
   useEffect(() => {
     fetchReservations()

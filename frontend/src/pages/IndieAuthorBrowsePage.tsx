@@ -5,18 +5,6 @@ import { getPublicAuthorLists } from '@/api/domains/content/indie-api'
 import { useUnifiedAccessibility } from '@/features/accessibility/hooks/useUnifiedAccessibility'
 import toast from 'react-hot-toast'
 
-interface AuthorListResponse {
-  id: number
-  title: string
-  description?: string
-  slug: string
-  is_active: boolean
-  display_order: number
-  items_count: number
-  items: AuthorItemResponse[]
-  created_at?: string
-}
-
 interface AuthorItemResponse {
   id: number
   author_id: number
@@ -137,7 +125,7 @@ export default function IndieAuthorBrowsePage() {
 
 interface AuthorCardProps {
   author: AuthorBriefResponse
-  staffNote?: string
+  staffNote?: string | undefined
 }
 
 function AuthorCard({ author, staffNote }: AuthorCardProps) {
