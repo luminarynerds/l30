@@ -409,7 +409,7 @@ export default function LegalResourcesPage(): React.ReactElement {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
-                    ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'
+                    ? 'border-lsc-orange text-lsc-orange dark:text-lsc-orange-light'
                     : 'border-transparent text-lsc-dark/70 dark:text-lsc-cream/80 hover:text-lsc-dark dark:hover:text-earth-50'
                 }`}
               >
