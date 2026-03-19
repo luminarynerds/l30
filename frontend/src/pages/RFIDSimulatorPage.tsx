@@ -6,7 +6,7 @@ import { API_BASE as API_ROOT } from '@/api/types';
 import {
   Loader2, Tag, Plus, AlertTriangle,
   Wifi, WifiOff, Settings, RefreshCw, X, Check, Zap,
-  FlaskConical, Cpu, List, BarChart3, Wrench
+  FlaskConical, Cpu, List, BarChart3, Wrench, Play, Square
 } from "lucide-react"
 import toast from "react-hot-toast"
 import * as rfidSimulatorApi from "../api/rfid-simulator-api"

@@ -57,6 +57,8 @@ const HoldQueueStatus: React.FC = () => {
     slate: 'text-earth-600 dark:text-earth-300 bg-earth-50 dark:bg-earth-700/50',
   } as const;
 
+  const isWarning = holds.longest_wait_days >= 14 || holds.total_pending >= 20;
+
   return (
     <div className="p-6 space-y-6">
       {/* Alert if needed */}

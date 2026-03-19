@@ -255,12 +255,12 @@ export default function BulkItemOperations({
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to assign items'
       toast.error(message)
-      const errorResult: BulkOperationResult = {
+      const errorResult = {
         success: false,
         successCount: 0,
         failureCount: ids.length,
         message,
-      }
+      } as BulkOperationResult<BulkMendingAssignResponse>
       assignMendingResolverRef.current?.(errorResult)
       assignMendingResolverRef.current = null
       return errorResult

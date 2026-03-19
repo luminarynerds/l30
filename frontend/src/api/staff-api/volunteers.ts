@@ -23,7 +23,7 @@ export interface SkillLevelOption {
 export async function getVolunteerRoles(token?: string): Promise<VolunteerRoleOption[]> {
   try {
     const result = await fetchApi('/volunteers/config/roles', {
-      ...(token && { token }),
+      ...(token && { headers: { Authorization: `Bearer ${token}` } }),
     })
     return result || []
   } catch (error) {
@@ -38,7 +38,7 @@ export async function getVolunteerRoles(token?: string): Promise<VolunteerRoleOp
 export async function getSkillLevels(token?: string): Promise<SkillLevelOption[]> {
   try {
     const result = await fetchApi('/volunteers/config/skill-levels', {
-      ...(token && { token }),
+      ...(token && { headers: { Authorization: `Bearer ${token}` } }),
     })
     return result || []
   } catch (error) {

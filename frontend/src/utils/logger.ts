@@ -7,13 +7,6 @@
  * Monitoring Checklist Item #15: Frontend error tracking.
  */
 
-// Type definitions for ImportMeta
-interface ImportMetaEnv {
-  VITE_SENTRY_DSN?: string
-  MODE?: string
-  VITE_APP_VERSION?: string
-}
-
 export enum LogLevel {
   DEBUG = 'debug',
   INFO = 'info',

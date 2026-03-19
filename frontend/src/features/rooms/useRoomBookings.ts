@@ -80,5 +80,17 @@ export function useRoomBookings() {
     return result
   }, [fetchBookings])
 
-  return { rooms, bookings, loading, error, fetchRooms, fetchBookings, cancelBooking, checkInBooking }
+  const createBooking = useCallback(async (data: {
+    room_id: number
+    start_time: string
+    end_time: string
+    purpose?: string
+    attendee_count?: number
+  }) => {
+    const result = await api.post(`${API_BASE}/rooms/reservations`, data)
+    await fetchBookings()
+    return result
+  }, [fetchBookings])
+
+  return { rooms, bookings, loading, error, fetchRooms, fetchBookings, cancelBooking, checkInBooking, createBooking }
 }
