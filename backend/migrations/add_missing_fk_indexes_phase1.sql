@@ -10,8 +10,7 @@
 -- - Run ANALYZE after creating indexes
 --
 -- Tables covered in Phase 1:
--- 1. cannabis_strains (36 indexes)
--- 2. lost_item_records (28 indexes)
+-- 1. lost_item_records (28 indexes)
 -- 3. offline_modes (28 indexes)
 -- 4. makerspace_resources (27 indexes)
 -- 5. staff_onboarding (26 indexes)
@@ -22,19 +21,6 @@
 -- 10. library_systems (22 indexes)
 
 BEGIN;
-
--- =============================================================================
--- Table: cannabis_strains (36 missing indexes)
--- =============================================================================
-
-CREATE INDEX IF NOT EXISTS idx_cannabis_strains_deleted_by_id ON cannabis_strains(deleted_by_id);
-CREATE INDEX IF NOT EXISTS idx_cannabis_strains_list_id ON cannabis_strains(list_id);
-CREATE INDEX IF NOT EXISTS idx_cannabis_strains_moderated_by_id ON cannabis_strains(moderated_by_id);
-CREATE INDEX IF NOT EXISTS idx_cannabis_strains_review_id ON cannabis_strains(review_id);
-CREATE INDEX IF NOT EXISTS idx_cannabis_strains_strain_id ON cannabis_strains(strain_id);
-CREATE INDEX IF NOT EXISTS idx_cannabis_strains_thread_id ON cannabis_strains(thread_id);
-CREATE INDEX IF NOT EXISTS idx_cannabis_strains_user_id ON cannabis_strains(user_id);
-CREATE INDEX IF NOT EXISTS idx_cannabis_strains_verified_by_id ON cannabis_strains(verified_by_id);
 
 -- =============================================================================
 -- Table: lost_item_records (28 missing indexes)
@@ -169,7 +155,6 @@ COMMIT;
 -- =============================================================================
 
 -- Run ANALYZE to update statistics
-ANALYZE cannabis_strains;
 ANALYZE lost_item_records;
 ANALYZE offline_modes;
 ANALYZE makerspace_resources;

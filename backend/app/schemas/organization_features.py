@@ -73,7 +73,6 @@ class OrganizationFeaturesBase(BaseModel):
     streaming_enabled: bool = True
     staff_scheduling_enabled: bool = True
     beta_features_enabled: bool = True
-    cannabis_info_enabled: bool = True
     storytime_enabled: bool = True
     digital_access_enabled: bool = True
     collection_management_enabled: bool = True
@@ -160,7 +159,6 @@ class OrganizationFeaturesUpdate(BaseModel):
     streaming_enabled: Optional[bool] = None
     staff_scheduling_enabled: Optional[bool] = None
     beta_features_enabled: Optional[bool] = None
-    cannabis_info_enabled: Optional[bool] = None
     storytime_enabled: Optional[bool] = None
     digital_access_enabled: Optional[bool] = None
     collection_management_enabled: Optional[bool] = None

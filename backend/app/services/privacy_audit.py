@@ -113,7 +113,7 @@ class PrivacyAuditLogger:
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
     ) -> AuditLog:
-        """Log a cannabis strain list privacy setting change."""
+        """Log a strain list privacy setting change (legacy, cannabis module removed)."""
         return await PrivacyAuditLogger.log_privacy_change(
             db=db,
             user_id=user_id,

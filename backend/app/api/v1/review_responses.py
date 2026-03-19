@@ -2,7 +2,6 @@
 
 Provides CRUD endpoints for author/staff responses to reviews on:
 - Event reviews
-- Cannabis strain reviews
 - Indie ebook reviews
 
 Access control ensures only review authors or staff can create responses.
@@ -20,17 +19,14 @@ from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...models.user import User, UserRole
 from ...models.review_response import (
-    EventReviewResponse, StrainReviewResponse, IndieEbookReviewResponse,
+    EventReviewResponse, IndieEbookReviewResponse,
     ResponseModerationStatus
 )
 from ...models.event_review import EventReview
-from ...models.cannabis_strain import StrainReview
 from ...models.indie_author import IndieEbookBorrow
 from ...schemas.review_response import (
     EventReviewResponseCreate, EventReviewResponseResponse,
     EventReviewResponseUpdate, ReviewResponseApprovalRequest,
-    StrainReviewResponseCreate, StrainReviewResponseResponse,
-    StrainReviewResponseUpdate,
     IndieEbookReviewResponseCreate, IndieEbookReviewResponseResponse,
     IndieEbookReviewResponseUpdate
 )
@@ -201,161 +197,6 @@ async def approve_event_review_response(
 
     logger.info(
         f"Event review response {approval_data.approved and 'approved' or 'rejected'}: "
-        f"response={response_id}, staff={staff_user.id}"
-    )
-
-    return response
-
-
-# ============================================================================
-# Strain Review Responses
-# ============================================================================
-
-@router.post("/strain/{review_id}", response_model=StrainReviewResponseResponse)
-async def create_strain_review_response(
-    review_id: int,
-    response_data: StrainReviewResponseCreate,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Create a response to a cannabis strain review.
-
-    Only library staff can create responses.
-    """
-    # Verify review exists
-    await get_or_404(db, StrainReview, review_id, "Review not found")
-
-    # Check authorization - only staff can respond
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
-    if not is_staff:
-        raise HTTPException(
-            status_code=403,
-            detail="Only staff can respond to reviews"
-        )
-
-    # Create response
-    response = StrainReviewResponse(
-        review_id=review_id,
-        author_id=current_user.id,
-        content=response_data.content,
-        author_name=current_user.first_name,
-        author_email=current_user.email,
-        is_staff_response=True,
-        moderation_status=ResponseModerationStatus.APPROVED,
-    )
-
-    db.add(response)
-    await db.commit()
-    await db.refresh(response)
-
-    logger.info(f"Strain review response created: review={review_id}, staff={current_user.id}")
-
-    return response
-
-
-@router.get("/strain/{review_id}", response_model=list[StrainReviewResponseResponse])
-async def get_strain_review_responses(
-    review_id: int,
-    approved_only: bool = Query(True),
-    db: AsyncSession = Depends(get_db)
-):
-    """Get responses for a strain review.
-
-    By default, returns only approved responses.
-    """
-    query = select(StrainReviewResponse).where(
-        StrainReviewResponse.review_id == review_id
-    )
-
-    if approved_only:
-        query = query.where(
-            StrainReviewResponse.moderation_status == ResponseModerationStatus.APPROVED
-        )
-
-    query = query.order_by(StrainReviewResponse.moderated_at)
-    result = await db.execute(query)
-    responses = result.scalars().all()
-
-    return responses
-
-
-@router.put("/strain-response/{response_id}", response_model=StrainReviewResponseResponse)
-async def update_strain_review_response(
-    response_id: int,
-    response_data: StrainReviewResponseUpdate,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Update a strain review response.
-
-    Only the response author or staff can update.
-    """
-    response = await get_or_404(db, StrainReviewResponse, response_id, "Response not found")
-
-    # Check authorization
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
-    if response.author_id != current_user.id and not is_staff:
-        raise HTTPException(status_code=403, detail="Not authorized to update this response")
-
-    response.content = response_data.content
-    response.updated_at = datetime.now(timezone.utc)
-
-    await db.commit()
-    await db.refresh(response)
-
-    logger.info(f"Strain review response updated: response={response_id}")
-
-    return response
-
-
-@router.delete("/strain-response/{response_id}")
-async def delete_strain_review_response(
-    response_id: int,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db)
-):
-    """Delete a strain review response.
-
-    Only the response author or staff can delete.
-    """
-    response = await get_or_404(db, StrainReviewResponse, response_id, "Response not found")
-
-    # Check authorization
-    is_staff = current_user.role in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]
-    if response.author_id != current_user.id and not is_staff:
-        raise HTTPException(status_code=403, detail="Not authorized to delete this response")
-
-    await db.delete(response)
-    await db.commit()
-
-    logger.info(f"Strain review response deleted: response={response_id}")
-
-    return {"success": True}
-
-
-@router.post("/strain-response/{response_id}/approve", response_model=StrainReviewResponseResponse)
-async def approve_strain_review_response(
-    response_id: int,
-    approval_data: ReviewResponseApprovalRequest,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db)
-):
-    """Approve or reject a pending strain review response."""
-    response = await get_or_404(db, StrainReviewResponse, response_id, "Response not found")
-
-    response.moderation_status = (
-        ResponseModerationStatus.APPROVED if approval_data.approved
-        else ResponseModerationStatus.REJECTED
-    )
-    response.moderated_by_id = staff_user.id
-    response.moderated_at = datetime.now(timezone.utc)
-    response.moderation_reason = approval_data.reason
-
-    await db.commit()
-    await db.refresh(response)
-
-    logger.info(
-        f"Strain review response {approval_data.approved and 'approved' or 'rejected'}: "
         f"response={response_id}, staff={staff_user.id}"
     )
 

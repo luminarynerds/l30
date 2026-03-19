@@ -80,7 +80,6 @@ DEFAULT_FEATURES = {
             "makerspace": False,
             "genealogy": False,
             "legal_resources": False,
-            "cannabis_collection": False,
         },
     },
 }

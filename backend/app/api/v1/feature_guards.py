@@ -119,9 +119,6 @@ require_staff_scheduling_enabled = _make_feature_guard(
 require_beta_features_enabled = _make_feature_guard(
     "beta_features_enabled", "Beta features"
 )
-require_cannabis_info_enabled = _make_feature_guard(
-    "cannabis_info_enabled", "Cannabis information"
-)
 require_storytime_enabled = _make_feature_guard(
     "storytime_enabled", "Storytime"
 )

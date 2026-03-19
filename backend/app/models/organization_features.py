@@ -62,7 +62,6 @@ class OrganizationFeatures(Base, TimestampMixin):
     streaming_enabled = Column(Boolean, nullable=False, default=True)
     staff_scheduling_enabled = Column(Boolean, nullable=False, default=True)
     beta_features_enabled = Column(Boolean, nullable=False, default=False)
-    cannabis_info_enabled = Column(Boolean, nullable=False, default=True)
     storytime_enabled = Column(Boolean, nullable=False, default=True)
     digital_access_enabled = Column(Boolean, nullable=False, default=True)
     collection_management_enabled = Column(Boolean, nullable=False, default=True)

@@ -150,8 +150,6 @@ const AdminSystemHealthPage = lazy(() => import('../pages/AdminSystemHealthPage'
 const AdminMonitoringPage = lazy(() => import('../pages/AdminMonitoringPage'))
 const AdminCacheMetricsPage = lazy(() => import('../pages/AdminCacheMetricsPage'))
 const AdminLinkHealthPage = lazy(() => import('../pages/AdminLinkHealthPage'))
-const AdminSeedLibraryPage = lazy(() => import('../pages/AdminSeedLibraryPage'))
-const AdminCannabisPage = lazy(() => import('../pages/AdminCannabisPage'))
 const ConsortiumManagementPage = lazy(() => import('../pages/ConsortiumManagementPage'))
 const TreasurerDashboardPage = lazy(() => import('../pages/TreasurerDashboardPage'))
 const BoardTreasurerDashboardPage = lazy(() => import('../pages/BoardTreasurerDashboardPage'))
@@ -344,8 +342,6 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/monitoring" element={<AdminAuth><AdminMonitoringPage /></AdminAuth>} />
       <Route path="admin/cache" element={<AdminAuth><AdminCacheMetricsPage /></AdminAuth>} />
       <Route path="admin/link-health" element={<AdminAuth><AdminLinkHealthPage /></AdminAuth>} />
-      <Route path="admin/seed-library" element={<RequireFeature feature="seed_library_enabled"><AdminAuth><AdminSeedLibraryPage /></AdminAuth></RequireFeature>} />
-      <Route path="admin/cannabis" element={<Auth><AdminCannabisPage /></Auth>} />
       <Route path="admin/consortium" element={<RequireFeature feature="outreach_enabled"><AdminAuth><ConsortiumManagementPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/treasurer" element={<RequireAuth requiredRoles={['ADMIN', 'STAFF']}><TreasurerDashboardPage /></RequireAuth>} />
       <Route path="admin/board-treasurer" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardTreasurerDashboardPage /></AdminAuth></RequireFeature>} />

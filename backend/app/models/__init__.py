@@ -9,8 +9,7 @@ from .event import Event
 from .event_registration import EventRegistration, RegistrationStatus
 from .event_review import EventReview, ReviewModerationStatus
 from .ama_session import AmaSession, AmaQuestion, AmaQuestionUpvote, AmaSessionStatus, QuestionModerationStatus
-from .review_response import EventReviewResponse, StrainReviewResponse, IndieEbookReviewResponse
-from .cannabis_strain import StrainReview, ReviewHelpfulVote, StrainReviewEditHistory, CannabisStrain
+from .review_response import EventReviewResponse, IndieEbookReviewResponse
 from .indie_author import (
     IndieAuthor, IndieEbook, EbookSubmissionReview,
     IndieEbookBorrow, IndieEbookWaitlist, IndieEbookVersion,
@@ -1023,8 +1022,6 @@ __all__ = [
     'Event', 'EventRegistration', 'RegistrationStatus', 'EventReview', 'ReviewModerationStatus', 'EventReviewResponse',
     # AMA
     'AmaSession', 'AmaQuestion', 'AmaQuestionUpvote', 'AmaSessionStatus', 'QuestionModerationStatus',
-    # Cannabis Strain Reviews
-    'StrainReview', 'StrainReviewResponse',
     # Indie Ebook Reviews
     'IndieEbookBorrow', 'IndieEbookReviewResponse',
     # Circulation

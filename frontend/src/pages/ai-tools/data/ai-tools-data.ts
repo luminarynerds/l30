@@ -40,7 +40,7 @@ export const aiTools: AITool[] = [
   {
     name: 'Seed Library Helper',
     tagline: 'From our Master Gardeners to your garden.',
-    description: 'Planting guides, growing tips, and cannabis strain information (21+). Explore our seed library collection and educational resources.',
+    description: 'Planting guides, growing tips, and seed lending. Explore our seed library collection and educational resources.',
     icon: Sprout,
     status: 'available',
     iconColor: 'text-green-500 dark:text-green-400',
