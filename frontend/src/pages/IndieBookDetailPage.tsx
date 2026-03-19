@@ -40,9 +40,13 @@ import { useAccessibility } from '@/features/accessibility/hooks/useAccessibilit
 import { getRatingInfo } from '@/utils/content-ratings'
 
 function formatGenre(genre: string): string {
-  return genre
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase())
+  try {
+    return decodeURIComponent(genre)
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+  } catch {
+    return genre.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  }
 }
 
 function StarRating({ rating }: { rating: number }): React.ReactElement {
