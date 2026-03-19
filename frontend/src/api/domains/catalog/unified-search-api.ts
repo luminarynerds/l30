@@ -199,7 +199,10 @@ export async function unifiedSearch(
     urlParams.set('offset', String(params.offset))
   }
 
-  try {
+  // Skip unified search for browse-all queries — catalog handles these better
+  if (params.query === "*") {
+    // fall through to catalog fallback below
+  } else try {
     const unified = await fetchApi<UnifiedSearchResponse>(`/search/unified?${urlParams}`)
     // If unified search returns results, use them; otherwise fall back to catalog
     if (unified.total_results > 0) return unified
@@ -273,7 +276,10 @@ export async function unifiedSearch(
  * and available for searching, along with supported formats.
  */
 export async function getAvailableSources(): Promise<AvailableSourcesResponse> {
-  try {
+  // Skip unified search for browse-all queries — catalog handles these better
+  if (params.query === "*") {
+    // fall through to catalog fallback below
+  } else try {
     return await fetchApi<AvailableSourcesResponse>('/search/unified/sources')
   } catch {
     // Return default empty response on error
@@ -301,7 +307,10 @@ export async function quickSearch(
     urlParams.set('limit', String(params.limit))
   }
 
-  try {
+  // Skip unified search for browse-all queries — catalog handles these better
+  if (params.query === "*") {
+    // fall through to catalog fallback below
+  } else try {
     return await fetchApi<QuickSearchResponse>(`/search/unified/quick?${urlParams}`)
   } catch {
     // Return empty suggestions on error
@@ -322,7 +331,10 @@ export async function getUnifiedItemDetails(
   source: ContentSource,
   sourceId: string
 ): Promise<UnifiedItemDetailsResponse | null> {
-  try {
+  // Skip unified search for browse-all queries — catalog handles these better
+  if (params.query === "*") {
+    // fall through to catalog fallback below
+  } else try {
     return await fetchApi<UnifiedItemDetailsResponse>(
       `/search/unified/item/${encodeURIComponent(source)}/${encodeURIComponent(sourceId)}`
     )
