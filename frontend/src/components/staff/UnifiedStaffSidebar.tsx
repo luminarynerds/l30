@@ -224,7 +224,6 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'API Status', path: '/staff/admin/api-status', icon: Server },
       { label: 'Cache Metrics', path: '/staff/admin/cache', icon: Database },
       { label: 'Virus Scanning', path: '/staff/admin/virus-scan', icon: ShieldCheck },
-<<<<<<< HEAD
       { label: 'AI Settings', path: '/staff/admin/ai', icon: Zap, featureFlag: 'ai_tools_enabled' },
       { label: 'AI Agents', path: '/staff/admin/ai/agents', icon: Bot, featureFlag: 'ai_tools_enabled' },
       { label: 'Training Pipeline', path: '/staff/admin/ai/training', icon: Brain, featureFlag: 'ai_tools_enabled' },
