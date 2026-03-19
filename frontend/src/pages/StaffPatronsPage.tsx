@@ -7,6 +7,7 @@ import { PatronStatisticsDashboard, PatronFinesTab, PatronHistoryTab } from "../
 import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
+import { getPatronStatistics, type PatronStatistics } from "../api/api"
 import { Barcode, Bell } from "lucide-react"
 import toast from "react-hot-toast"
 
@@ -55,8 +56,19 @@ export default function StaffPatronsPage(): React.ReactElement {
   )
 
   // Statistics state
+  const [patronStats, setPatronStats] = useState<PatronStatistics | null>(null)
+  const [statsLoading, setStatsLoading] = useState(true)
   const [activeAlertFilter, setActiveAlertFilter] = useState<"none" | "overdue" | "fines" | "inactive">("none")
   const [isDashboardExpanded, setIsDashboardExpanded] = useState(true)
+
+  useEffect(() => {
+    if (!token) return
+    setStatsLoading(true)
+    getPatronStatistics(token)
+      .then(setPatronStats)
+      .catch(() => setPatronStats(null))
+      .finally(() => setStatsLoading(false))
+  }, [token])
 
   // Bulk operations state
   const [isBulkMode, setIsBulkMode] = useState(false)
@@ -229,8 +241,8 @@ export default function StaffPatronsPage(): React.ReactElement {
 
           {/* Statistics Dashboard */}
           <PatronStatisticsDashboard
-            statistics={null}
-            isLoading={false}
+            statistics={patronStats}
+            isLoading={statsLoading}
             isDashboardExpanded={isDashboardExpanded}
             onExpandChange={setIsDashboardExpanded}
             activeAlertFilter={activeAlertFilter}
