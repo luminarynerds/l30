@@ -85,6 +85,16 @@ export const FORMAT_LABELS: Record<string, string> = {
   other: 'Other',
 }
 
+/** Build a descriptive alt text for a catalog item cover image. */
+export function buildCoverAlt(title: string, author?: string | null, itemType?: string | null): string {
+  const formatLabel = itemType ? FORMAT_LABELS[itemType] || itemType : null
+  const parts = [title]
+  if (author) parts.push(`by ${author}`)
+  if (formatLabel) parts.push(`${formatLabel} cover`)
+  else parts.push('cover')
+  return parts.join(', ')
+}
+
 /** Tailwind background classes for fallback cover placeholders. */
 export const ITEM_TYPE_COLORS: Record<string, string> = {
   book: 'bg-lsc-orange/90',

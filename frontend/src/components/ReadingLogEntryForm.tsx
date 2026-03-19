@@ -84,7 +84,7 @@ export default function ReadingLogEntryForm({
 
   if (success) {
     return (
-      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 text-center space-y-4">
+      <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm border border-lsc-border dark:border-earth-700 text-center space-y-4" role="status" aria-live="polite">
         <CheckCircle className="w-16 h-16 text-lsc-orange dark:text-lsc-orange-light mx-auto" aria-hidden="true" />
         <h3 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
           Reading logged!

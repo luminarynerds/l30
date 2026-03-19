@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
 import type { CatalogItem } from '@/api/api'
+import { buildCoverAlt } from '@/pages/catalog/utils/catalogHelpers'
 import { formatItemType } from './ItemOverview'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
 
@@ -30,7 +31,7 @@ export function RelatedItems({ items }: RelatedItemsProps): React.ReactElement {
               {candidate.cover_url ? (
                 <img
                   src={candidate.cover_url}
-                  alt={`${candidate.title} cover`}
+                  alt={buildCoverAlt(candidate.title, candidate.author, candidate.item_type)}
                   className="w-full h-full object-cover"
                 />
               ) : (

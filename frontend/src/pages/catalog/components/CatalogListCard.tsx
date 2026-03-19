@@ -146,7 +146,7 @@ export default function CatalogListCard({
             {hasCover ? (
               <img
                 src={coverSrc!}
-                alt={`Cover of ${item.title}`}
+                alt=""
                 className="w-full h-full object-cover"
                 loading="lazy"
                 onError={() => setImageError(true)}

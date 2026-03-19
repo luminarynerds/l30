@@ -22,6 +22,7 @@ export {
 } from '../utils/catalogItemUtils'
 import CatalogItemThumbnail from './CatalogItemThumbnail'
 
+import { buildCoverAlt } from '@/pages/catalog/utils/catalogHelpers'
 import {
   FORMAT_ICONS,
   SENSORY_WARNINGS,
@@ -59,7 +60,7 @@ export function ItemOverview({
             {item.cover_url ? (
               <img
                 src={item.cover_url}
-                alt={`${item.title} cover`}
+                alt={buildCoverAlt(item.title, item.author, item.item_type)}
                 className="w-full h-full object-cover rounded-xl"
               />
             ) : (
