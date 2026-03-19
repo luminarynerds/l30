@@ -583,51 +583,6 @@ def init_scheduler() -> None:
         misfire_grace_time=3600,
     )
 
-    # === INDIE AUTHOR PAYOUT JOBS ===
-
-    # Weekly payouts every Sunday at 2 AM
-    scheduler.add_job(
-        process_weekly_payouts,
-        CronTrigger(day_of_week=6, hour=2, minute=0),
-        id="indie_weekly_payouts",
-        name="Indie Author Weekly Payouts",
-        replace_existing=True,
-        misfire_grace_time=3600,
-    )
-
-    # Biweekly payouts every other Sunday at 2:30 AM
-    # APScheduler doesn't natively support "every other week", so we run
-    # every Sunday and let the service skip weeks based on calendar logic
-    scheduler.add_job(
-        process_biweekly_payouts,
-        CronTrigger(day_of_week=6, hour=2, minute=30),
-        id="indie_biweekly_payouts",
-        name="Indie Author Biweekly Payouts",
-        replace_existing=True,
-        misfire_grace_time=3600,
-    )
-
-    # Monthly payouts on last day of month at 3 AM
-    # Run on 28-31 and let the service handle end-of-month correctly
-    scheduler.add_job(
-        process_monthly_payouts,
-        CronTrigger(day="last", hour=3, minute=0),
-        id="indie_monthly_payouts",
-        name="Indie Author Monthly Payouts",
-        replace_existing=True,
-        misfire_grace_time=3600,
-    )
-
-    # Quarterly payouts on last day of Mar, Jun, Sep, Dec at 3:30 AM
-    scheduler.add_job(
-        process_quarterly_payouts,
-        CronTrigger(month="3,6,9,12", day="last", hour=3, minute=30),
-        id="indie_quarterly_payouts",
-        name="Indie Author Quarterly Payouts",
-        replace_existing=True,
-        misfire_grace_time=3600,
-    )
-
     # === RELEASE INGESTION JOBS ===
 
     # Daily release ingestion at 4:30 AM
