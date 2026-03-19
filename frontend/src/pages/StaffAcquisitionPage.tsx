@@ -2,12 +2,18 @@ import { useState, useEffect, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../contexts/AuthContext"
 import { StaffLayout } from '../components/staff/StaffLayout'
-import { Loader2, DollarSign, Users, ShoppingCart, Package, Plus, Edit, Trash2, X, Check, Search, Calendar, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck, FileText, Copy, Share2, Save } from "lucide-react"
+import { Loader2, DollarSign, Users, ShoppingCart, Package, Plus, Edit, Trash2, X, Check, Search, Calendar, Edit2, FileDown, Mail, CheckCircle, XCircle, Send, Truck, FileText, Copy, Save, LayoutDashboard } from "lucide-react"
 import toast from "react-hot-toast"
 import EditPurchaseOrderModal from "../components/acquisition/EditPurchaseOrderModal"
 import RejectPOModal from "../components/acquisition/RejectPOModal"
 import ReceiveItemsModal from "../components/acquisition/ReceiveItemsModal"
 import AcquisitionReleasesTab from "../components/acquisition/AcquisitionReleasesTab"
+import SelectionEnrichment from "../components/acquisition/SelectionEnrichment"
+import BudgetIntelligence from "../components/acquisition/BudgetIntelligence"
+import VendorComparison from "../components/acquisition/VendorComparison"
+import TemplateSuggestions from "../components/acquisition/TemplateSuggestions"
+import AcquisitionDashboard from "../components/acquisition/AcquisitionDashboard"
+import AcquisitionErrorBoundary from "../components/acquisition/AcquisitionErrorBoundary"
 import WorkflowNextStep from "../components/WorkflowNextStep"
 import { API_BASE as API_ROOT } from '@/api/types'
 import { useTranslation } from '@/i18n'
@@ -29,13 +35,14 @@ const RELEASES_API = `${API_BASE}/releases`
 
 interface Fund { id: number; code: string; name: string; fiscal_year: number; allocated_amount: number; encumbered_amount: number; spent_amount: number; available_amount: number; status: string }
 interface Vendor { id: number; name: string; contact_name: string | null; email: string | null; phone: string | null; is_active: boolean }
-interface SelectionItem { id: number; title: string; author: string | null; isbn: string | null; cover_url: string | null; priority: string; source: string }
+interface SelectionItem { id: number; title: string; author: string | null; isbn: string | null; cover_url: string | null; priority: string; source: string; status?: string; estimated_price?: number; notes?: string }
 interface PurchaseOrder { id: number; po_number: string; vendor_name: string | null; fund_name: string | null; status: string; total_amount: number; total_items: number }
 interface PurchaseOrderItem { id: number; title: string; author: string | null; isbn: string | null; quantity: number; unit_price: number; notes: string | null }
 interface PurchaseOrderDetail { id: number; po_number: string; vendor_id: number | null; vendor_name: string | null; fund_id: number | null; fund_name: string | null; status: string; total_amount: number; total_items: number; notes: string | null; items: PurchaseOrderItem[]; created_by_id: number }
 interface ExternalSearchResult { source: string; source_id: string; title: string; author: string | null; isbn: string | null; cover_url: string | null }
 
 const TABS = [
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "funds", label: "Funds", icon: DollarSign },
   { id: "vendors", label: "Vendors", icon: Users },
   { id: "selection", label: "Selection", icon: Search },
@@ -63,7 +70,7 @@ export default function StaffAcquisitionPage(): React.ReactElement {
   const { t } = useTranslation()
   const { user, token, isLoading: authLoading, isAuthenticated } = useAuth()
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState("funds")
+  const [activeTab, setActiveTab] = useState("dashboard")
   const [isLoading, setIsLoading] = useState(false)
   const [funds, setFunds] = useState<Fund[]>([])
   const [showFundForm, setShowFundForm] = useState(false)
@@ -112,7 +119,9 @@ export default function StaffAcquisitionPage(): React.ReactElement {
     if (!token) return
     setIsLoading(true)
     try {
-      if (activeTab === "funds") {
+      if (activeTab === "dashboard") {
+        // Dashboard fetches its own data
+      } else if (activeTab === "funds") {
         const data = await apiFetch<{ items: Fund[] }>(token, "/funds")
         setFunds(data.items)
       } else if (activeTab === "vendors") {
@@ -472,8 +481,8 @@ export default function StaffAcquisitionPage(): React.ReactElement {
 
   const openCreatePOFromTemplate = (tmpl: OrderTemplate) => {
     setSelectedTemplateForPO(tmpl)
-    setTemplatePOVendorId(tmpl.vendor_id || (vendors.length > 0 ? vendors[0].id : null))
-    setTemplatePOFundId(tmpl.fund_id || (funds.length > 0 ? funds[0].id : null))
+    setTemplatePOVendorId(tmpl.vendor_id || (vendors.length > 0 ? vendors[0]?.id ?? null : null))
+    setTemplatePOFundId(tmpl.fund_id || (funds.length > 0 ? funds[0]?.id ?? null : null))
     setShowCreatePOFromTemplate(true)
   }
 
@@ -546,19 +555,36 @@ export default function StaffAcquisitionPage(): React.ReactElement {
             {TABS.map((tab) => (<button key={tab.id} onClick={() => setActiveTab(tab.id)} className={"flex items-center gap-2 px-4 py-2 font-medium border-b-2 transition-colors whitespace-nowrap " + (activeTab === tab.id ? "border-earth-600 text-lsc-orange" : "border-transparent text-lsc-dark/70 dark:text-lsc-cream/70")}><tab.icon aria-hidden="true" className="w-4 h-4" />{tab.label}</button>))}
           </div>
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm p-6">
-            {isLoading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div> : activeTab === "funds" ? (
+            {isLoading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" /></div> : activeTab === "dashboard" ? (
+              <AcquisitionErrorBoundary fallbackMessage="Failed to load dashboard">
+                <AcquisitionDashboard
+                  token={token || ""}
+                  formatMoney={formatMoney}
+                  onNavigateTab={(tab: string) => setActiveTab(tab)}
+                />
+              </AcquisitionErrorBoundary>
+            ) : activeTab === "funds" ? (
               <div className="space-y-4">
                 <div className="flex justify-between items-center"><h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Budget Funds</h2><button onClick={() => { setEditingFund(null); setFundForm({ code: "", name: "", fiscal_year: 2026, allocated_amount: 0 }); setShowFundForm(true) }} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />Add Fund</button></div>
-                {funds.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No funds yet</p> : <div className="grid gap-4">{funds.map((fund) => (<div key={fund.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4"><div className="flex justify-between items-start"><div><div className="flex items-center gap-2"><span className="font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{fund.code}</span><span className="px-2 py-0.5 text-xs font-medium rounded bg-green-100 dark:bg-green-900/30 text-green-700">{fund.status}</span></div><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{fund.name}</h3><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">FY {fund.fiscal_year}</p></div><button onClick={() => { setEditingFund(fund); setFundForm({ code: fund.code, name: fund.name, fiscal_year: fund.fiscal_year, allocated_amount: fund.allocated_amount }); setShowFundForm(true) }} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit fund ${fund.name}`}><Edit aria-hidden="true" className="w-4 h-4" /></button></div><div className="mt-4 grid grid-cols-4 gap-4 text-sm"><div><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Allocated</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(fund.allocated_amount)}</p></div><div><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Encumbered</p><p className="font-semibold text-lsc-orange">{formatMoney(fund.encumbered_amount)}</p></div><div><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Spent</p><p className="font-semibold text-lsc-orange">{formatMoney(fund.spent_amount)}</p></div><div><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Available</p><p className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{formatMoney(fund.available_amount)}</p></div></div><div className="mt-3 h-2 bg-lsc-cream rounded-full overflow-hidden"><div className="h-full flex"><div className="bg-lsc-orange/30" style={{ width: (fund.allocated_amount > 0 ? (fund.spent_amount / fund.allocated_amount) * 100 : 0) + "%" }} /><div className="bg-lsc-orange" style={{ width: (fund.allocated_amount > 0 ? (fund.encumbered_amount / fund.allocated_amount) * 100 : 0) + "%" }} /></div></div></div>))}</div>}
+                {funds.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No funds yet</p> : <div className="grid gap-4">{funds.map((fund) => (<div key={fund.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4"><div className="flex justify-between items-start"><div><div className="flex items-center gap-2"><span className="font-mono text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{fund.code}</span><span className="px-2 py-0.5 text-xs font-medium rounded bg-green-100 dark:bg-green-900/30 text-green-700">{fund.status}</span></div><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{fund.name}</h3><p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">FY {fund.fiscal_year}</p></div><button onClick={() => { setEditingFund(fund); setFundForm({ code: fund.code, name: fund.name, fiscal_year: fund.fiscal_year, allocated_amount: fund.allocated_amount }); setShowFundForm(true) }} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit fund ${fund.name}`}><Edit aria-hidden="true" className="w-4 h-4" /></button></div><div className="mt-4 grid grid-cols-4 gap-4 text-sm"><div><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Allocated</p><p className="font-semibold text-lsc-dark dark:text-lsc-cream">{formatMoney(fund.allocated_amount)}</p></div><div><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Encumbered</p><p className="font-semibold text-lsc-orange">{formatMoney(fund.encumbered_amount)}</p></div><div><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Spent</p><p className="font-semibold text-lsc-orange">{formatMoney(fund.spent_amount)}</p></div><div><p className="text-lsc-dark/70 dark:text-lsc-cream/70">Available</p><p className="font-semibold text-lsc-orange dark:text-lsc-orange-light">{formatMoney(fund.available_amount)}</p></div></div><div className="mt-3 h-2 bg-lsc-cream rounded-full overflow-hidden" role="progressbar" aria-label={`Budget usage for ${fund.name}`} aria-valuenow={fund.allocated_amount > 0 ? Math.round(((fund.spent_amount + fund.encumbered_amount) / fund.allocated_amount) * 100) : 0} aria-valuemin={0} aria-valuemax={100}><div className="h-full flex"><div className="bg-lsc-orange/30" style={{ width: (fund.allocated_amount > 0 ? (fund.spent_amount / fund.allocated_amount) * 100 : 0) + "%" }} /><div className="bg-lsc-orange" style={{ width: (fund.allocated_amount > 0 ? (fund.encumbered_amount / fund.allocated_amount) * 100 : 0) + "%" }} /></div></div></div>))}</div>}
+                <AcquisitionErrorBoundary fallbackMessage="Failed to load budget intelligence">
+                  <BudgetIntelligence token={token || ""} formatMoney={formatMoney} />
+                </AcquisitionErrorBoundary>
               </div>
             ) : activeTab === "vendors" ? (
               <div className="space-y-4">
                 <div className="flex justify-between items-center"><h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Vendors</h2><button onClick={() => { setEditingVendor(null); setVendorForm({ name: "", contact_name: "", email: "", phone: "" }); setShowVendorForm(true) }} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />Add Vendor</button></div>
                 {vendors.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No vendors yet</p> : <div className="grid gap-4 md:grid-cols-2">{vendors.map((vendor) => (<div key={vendor.id} className="border border-lsc-border dark:border-earth-700 rounded-xl p-4"><div className="flex justify-between items-start"><div><h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{vendor.name}</h3>{vendor.contact_name && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{vendor.contact_name}</p>}{vendor.email && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{vendor.email}</p>}{vendor.phone && <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{vendor.phone}</p>}</div><button onClick={() => { setEditingVendor(vendor); setVendorForm({ name: vendor.name, contact_name: vendor.contact_name || "", email: vendor.email || "", phone: vendor.phone || "" }); setShowVendorForm(true) }} className="p-2 text-lsc-dark/70 hover:text-lsc-orange rounded-xl" aria-label={`Edit vendor ${vendor.name}`}><Edit aria-hidden="true" className="w-4 h-4" /></button></div></div>))}</div>}
+                <AcquisitionErrorBoundary fallbackMessage="Failed to load vendor performance">
+                  <VendorComparison token={token || ""} vendors={vendors} formatMoney={formatMoney} />
+                </AcquisitionErrorBoundary>
               </div>
             ) : activeTab === "selection" ? (
               <div className="space-y-6">
                 <div className="space-y-4"><h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Search Open Library</h2><div className="flex gap-2"><input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleExternalSearch()} placeholder={t('staffAcquisition.searchByTitleAuthorOr')} aria-label={t('staffAcquisition.searchByTitleAuthorOr2')} className="flex-1 px-4 py-2 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream" /><button onClick={handleExternalSearch} disabled={isSearching} className="px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange text-white rounded-xl font-medium flex items-center gap-2">{isSearching ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : <Search aria-hidden="true" className="w-4 h-4" />}Search</button></div>{searchResults.length > 0 && <div className="border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border dark:divide-earth-700 max-h-64 overflow-y-auto">{searchResults.map((result, idx) => (<div key={idx} className="p-3 flex items-center gap-4 hover:bg-lsc-cream dark:hover:bg-lsc-brown/30">{result.cover_url && <img src={result.cover_url} alt={`Cover of ${result.title}`} className="w-10 h-14 object-cover rounded" />}<div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{result.title}</p><p className="text-sm text-lsc-dark/70 truncate">{result.author}</p></div><button onClick={() => handleAddToSelection(result)} className="px-3 py-1 bg-lsc-orange hover:bg-lsc-orange/90 text-white text-sm rounded-xl flex items-center gap-1"><Plus aria-hidden="true" className="w-3 h-3" />Add</button></div>))}</div>}</div>
+                <AcquisitionErrorBoundary fallbackMessage="Failed to load enrichment tools">
+                  <SelectionEnrichment token={token || ""} items={selectionItems} onRefresh={loadData} />
+                </AcquisitionErrorBoundary>
                 <div className="space-y-4"><div className="flex justify-between items-center"><h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Selection List ({selectionItems.length})</h2>{selectedItems.length > 0 && <button onClick={handleConvertToPO} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><ShoppingCart aria-hidden="true" className="w-4 h-4" />Create PO ({selectedItems.length})</button>}</div>{selectionItems.length === 0 ? <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffAcquisition.noItemsInSelectionList')}</p> : <div className="border border-lsc-border dark:border-earth-700 rounded-xl divide-y divide-lsc-border dark:divide-earth-700">{selectionItems.map((item) => (<div key={item.id} className="p-3 flex items-center gap-4"><input type="checkbox" checked={selectedItems.includes(item.id)} onChange={(e) => setSelectedItems(e.target.checked ? [...selectedItems, item.id] : selectedItems.filter((i) => i !== item.id))} className="w-4 h-4 rounded border-lsc-border text-lsc-orange" />{item.cover_url && <img src={item.cover_url} alt={`Cover of ${item.title}`} className="w-10 h-14 object-cover rounded" />}<div className="flex-1 min-w-0"><p className="font-medium text-lsc-dark dark:text-lsc-cream truncate">{item.title}</p><p className="text-sm text-lsc-dark/70 truncate">{item.author}</p><div className="flex gap-2 mt-1"><span className="text-xs px-2 py-0.5 bg-lsc-cream rounded">{item.priority}</span><span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">{item.source}</span></div></div><button onClick={() => handleRemoveSelection(item.id)} className="p-2 text-lsc-dark/70 hover:text-red-600 rounded-xl" aria-label={`Remove ${item.title} from selection`}><Trash2 aria-hidden="true" className="w-4 h-4" /></button></div>))}</div>}</div>
               </div>
             ) : activeTab === "orders" ? (
@@ -580,6 +606,9 @@ export default function StaffAcquisitionPage(): React.ReactElement {
                   <h2 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Order Templates</h2>
                   <button onClick={openCreateTemplate} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium"><Plus aria-hidden="true" className="w-4 h-4" />Create Template</button>
                 </div>
+                <AcquisitionErrorBoundary fallbackMessage="Failed to load template suggestions">
+                  <TemplateSuggestions token={token || ""} onTemplateCreated={loadData} />
+                </AcquisitionErrorBoundary>
                 {templates.length === 0 ? (
                   <p className="text-center py-8 text-lsc-dark/70 dark:text-lsc-cream/70">No templates yet. Create one to speed up recurring orders.</p>
                 ) : (

@@ -148,6 +148,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(acquisition.external.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(acquisition.vendors.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(acquisition.templates.router, prefix="/api/v1", dependencies=_acq_deps)
+    app.include_router(acquisition.intelligence.router, prefix="/api/v1", dependencies=_acq_deps)
     app.include_router(donations.router, prefix="/api/v1", dependencies=_acq_deps)
 
     # --- Processing queue ---
