@@ -100,6 +100,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'Staff Picks', path: '/staff/picks', icon: ListChecks },
       { label: 'Indie Review', path: '/staff/indie-review', icon: PenTool },
       { label: 'Program Planning', path: '/staff/program-planning', icon: ClipboardCheck },
+      { label: 'Author AMAs', path: '/staff/admin/amas', icon: MessageSquare, featureFlag: 'ama_enabled' },
     ],
   },
   {

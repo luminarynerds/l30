@@ -95,6 +95,7 @@ const StaffVerificationReviewPage = lazy(() => import('../pages/StaffVerificatio
 const StaffDownloadMonitorPage = lazy(() => import('../pages/StaffDownloadMonitorPage'))
 const StaffAuthorApplicationsPage = lazy(() => import('../pages/StaffAuthorApplicationsPage'))
 const UnifiedReportsPage = lazy(() => import('../pages/UnifiedReportsPage'))
+const AdminAmaPage = lazy(() => import('../pages/AdminAmaPage'))
 
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -311,6 +312,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="admin/users" element={<AdminAuth><AdminUsersPage /></AdminAuth>} />
       <Route path="admin/events" element={<RequireFeature feature="events_enabled"><Auth><EventManagementPage /></Auth></RequireFeature>} />
       <Route path="admin/event-marketing" element={<RequireFeature feature="events_enabled"><Auth><EventMarketingDashboard /></Auth></RequireFeature>} />
+      <Route path="admin/amas" element={<RequireFeature feature="ama_enabled"><Auth><AdminAmaPage /></Auth></RequireFeature>} />
       <Route path="admin/board" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardManagementPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/board/public-comments" element={<RequireFeature feature="board_features_enabled"><AdminAuth><BoardPublicCommentsAdminPage /></AdminAuth></RequireFeature>} />
       <Route path="admin/staff" element={<AdminAuth><StaffManagementPage /></AdminAuth>} />
