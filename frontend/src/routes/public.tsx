@@ -286,9 +286,9 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="library-stats" element={<PublicLibraryStatsPage />} />
       <Route path="board-management" element={<Navigate to="/board/meetings" replace />} />
       <Route path="board-demo" element={withFeature('board_features_enabled', <BoardDemoPage />)} />
-      <Route path="parent-mentors" element={<ParentMentorsPage />} />
-      <Route path="parent-mentors/request" element={<ParentMentorRequestPage />} />
-      <Route path="parent-mentors/volunteer" element={<ParentMentorVolunteerPage />} />
+      <Route path="parent-mentors" element={withFeature('community_features_enabled', <ParentMentorsPage />)} />
+      <Route path="parent-mentors/request" element={withFeature('community_features_enabled', <ParentMentorRequestPage />)} />
+      <Route path="parent-mentors/volunteer" element={withFeature('community_features_enabled', <ParentMentorVolunteerPage />)} />
       <Route path="connect" element={<LibrarianConnectPage />} />
       <Route path="demo" element={<DemoLandingPage />} />
       <Route path="demo/dashboard" element={<DemoDashboardPage />} />
