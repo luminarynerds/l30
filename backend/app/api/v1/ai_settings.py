@@ -344,8 +344,8 @@ async def get_ai_stats(
     # Models used
     models = {}
     for b in briefs:
-        if b.model_used:
-            models[b.model_used] = models.get(b.model_used, 0) + 1
+        if b.ai_model_used:
+            models[b.ai_model_used] = models.get(b.ai_model_used, 0) + 1
 
     return {
         "total_generations": total,
