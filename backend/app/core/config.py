@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     # Database (REQUIRED - no default for security)
     database_url: str = Field(alias="DATABASE_URL")
 
+    # Rate limiting
+    rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
+
     # Redis
     redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
     redis_ssl: bool = Field(default=False, alias="REDIS_SSL")
