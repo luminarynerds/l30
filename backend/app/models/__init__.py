@@ -34,6 +34,10 @@ from .circulation import Checkout, Hold, CheckoutStatus, HoldStatus
 from .fine import Fine, FineStatus, FineType
 from .favorite import Favorite
 from .reading_status import ReadingStatus, ShelfStatus
+from .reading_progress import ReadingProgress
+from .reading_activity import ReadingActivity
+from .reading_milestone import ReadingMilestone
+from .patron_shelf_preferences import PatronShelfPreferences
 from .review import Review
 from .reading_list import ReadingList, ListItem
 from .inventory import ItemCopy, ConditionChange, InventoryAudit
@@ -1029,6 +1033,11 @@ __all__ = [
     'Checkout', 'Hold', 'CheckoutStatus', 'HoldStatus',
     # Fines
     'Fine', 'FineStatus', 'FineType',
+    # Reading Progress & Shelf Dashboard
+    'ReadingProgress',
+    'ReadingActivity',
+    'ReadingMilestone',
+    'PatronShelfPreferences',
     # Favorites and Reading Lists
     'Favorite', 'ReadingList', 'ListItem',
     # Inventory

@@ -8,7 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...models.reading_status import ShelfStatus
 from ...models.user import User
-from ...schemas.reading_status import ReadingStatusResponse, ReadingStatusSet, ReadingStatsResponse
+from ...schemas.reading_status import (
+    MilestoneEarnedBrief,
+    ReadingStatusResponse,
+    ReadingStatusSet,
+    ReadingStatusWithMilestone,
+    ReadingStatsResponse,
+)
 from ...services.reading_status_service import ReadingStatusService
 from .auth import get_current_user
 
@@ -29,18 +35,22 @@ async def get_my_reading_statuses(
     )
 
 
-@router.put("/reading-status/{catalog_item_id}", response_model=ReadingStatusResponse)
+@router.put("/reading-status/{catalog_item_id}", response_model=ReadingStatusWithMilestone)
 async def set_reading_status(
     catalog_item_id: int,
     data: ReadingStatusSet,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Set or update reading status for a catalog item."""
+    """Set or update reading status for a catalog item. Returns milestone if one was earned."""
     try:
-        return await ReadingStatusService.set_status(
-            db, current_user.id, catalog_item_id, data.status, data.private_notes
+        reading_status, milestone_data = await ReadingStatusService.set_status(
+            db, current_user.id, catalog_item_id, data.status, data.private_notes, data.personal_tags
         )
+        response = ReadingStatusWithMilestone.model_validate(reading_status)
+        if milestone_data:
+            response.milestone_earned = MilestoneEarnedBrief(**milestone_data)
+        return response
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
