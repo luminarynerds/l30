@@ -1,5 +1,6 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -24,8 +25,8 @@ app = FastAPI(
     title=settings.app_name,
     description="L30 Library Platform API",
     version="0.1.0",
-    docs_url="/docs",
-    redoc_url="/redoc",
+    docs_url="/docs" if settings.api_docs_enabled else None,
+    redoc_url="/redoc" if settings.api_docs_enabled else None,
 )
 
 # Rate limiting
@@ -53,6 +54,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Trusted host validation (prevents host header attacks)
+_trusted = [h.strip() for h in settings.trusted_hosts.split(",") if h.strip()]
+if _trusted and _trusted != ["*"]:
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_trusted)
 
 # =====================================================================
 # Router registration — delegated to registry.py (single source of truth)

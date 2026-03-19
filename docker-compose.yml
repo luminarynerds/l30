@@ -138,6 +138,8 @@ services:
       - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-768}
       - WORKERS=2
       - RATE_LIMIT_ENABLED=true
+      - TRUSTED_HOSTS=littleschitt.com,librarians.cloud,localhost,l30-nginx
+      - API_DOCS_ENABLED=false
       - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
       - ELASTICSEARCH_ENABLED=false
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}

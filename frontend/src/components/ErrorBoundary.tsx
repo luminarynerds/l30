@@ -93,8 +93,8 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
           </ul>
         </div>
 
-        {/* Error Details (Expandable) */}
-        {error && (
+        {/* Error Details (only in development) */}
+        {error && import.meta.env.DEV && (
           <details className="mb-6 p-4 bg-lsc-cream dark:bg-lsc-dark/50 rounded-xl text-sm">
             <summary className="cursor-pointer text-lsc-dark/70 dark:text-lsc-cream/70 font-medium hover:text-lsc-orange dark:hover:text-lsc-orange">
               Technical details (for advanced users)
