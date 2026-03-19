@@ -16,7 +16,7 @@ export default function QuietModeBanner({ onEnable, onDismiss }: QuietModeBanner
       </p>
       <button
         onClick={onEnable}
-        className="px-3 py-1.5 text-sm font-semibold bg-lsc-dark dark:bg-lsc-cream text-white dark:text-lsc-dark rounded-lg hover:bg-lsc-dark/80 dark:hover:bg-lsc-cream/80 flex-shrink-0"
+        className="px-3 py-1.5 text-sm font-semibold bg-lsc-dark dark:bg-lsc-cream !text-white dark:!text-lsc-dark rounded-lg hover:bg-lsc-dark/80 dark:hover:bg-lsc-cream/80 flex-shrink-0"
       >
         {t('catalog.banner.enable')}
       </button>

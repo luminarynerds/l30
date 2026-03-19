@@ -95,7 +95,7 @@ function TiltCard({ card }: { card: GalleryCard }) {
         <img
           src={card.cached_cover_url}
           alt={card.cached_title}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-contain"
           loading="lazy"
         />
         {card.edition.toUpperCase() !== 'STANDARD' && (

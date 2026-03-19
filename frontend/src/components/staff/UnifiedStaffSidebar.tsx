@@ -292,8 +292,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       <div className="p-4 bg-earth-900 dark:bg-earth-950 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white dark:bg-earth-800/20 rounded-xl flex items-center justify-center">
-              <Shield aria-hidden="true" className="w-6 h-6 text-lsc-orange dark:text-lsc-orange-light" />
+            <div className="w-10 h-10 bg-white/10 dark:bg-white/10 rounded-xl flex items-center justify-center">
+              <Shield aria-hidden="true" className="w-6 h-6 text-lsc-cream dark:text-lsc-cream" />
             </div>
             <div>
               <p className="font-semibold">Staff Portal</p>
@@ -358,7 +358,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                       className={clsx(
                         'flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
                         active
-                          ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-orange-light'
+                          ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-cream dark:text-lsc-cream'
                           : 'text-lsc-dark/70 dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10',
                       )}
                     >
