@@ -95,7 +95,7 @@ else
 fi
 
 echo "🚀 Starting application..."
-exec gunicorn -w "${WORKERS:-4}" -k uvicorn.workers.UvicornWorker \
+exec gunicorn -w "${WORKERS:-2}" -k uvicorn.workers.UvicornWorker --preload \
     -b 0.0.0.0:8000 \
     --timeout 120 --graceful-timeout 30 --keep-alive 5 \
     --worker-tmp-dir /tmp \
