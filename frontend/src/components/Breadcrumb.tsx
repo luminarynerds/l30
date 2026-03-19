@@ -63,7 +63,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps): React.ReactEleme
               ) : (
                 <Link
                   to={item.href ?? '/'}
-                  className="text-earth-500 dark:text-earth-300 hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
+                  className="text-earth-500 dark:text-earth-300 underline hover:text-lsc-orange dark:hover:text-lsc-orange-light transition-colors"
                 >
                   {item.label}
                 </Link>
