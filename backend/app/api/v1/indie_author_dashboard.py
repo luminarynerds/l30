@@ -22,7 +22,6 @@ from ...models.indie_author import (
     PayoutFrequency
 )
 from ...services.indie_royalty_service import RoyaltyCalculationService
-from ...services.stripe_connect_service import StripeConnectService
 from .auth import get_current_user
 from ._core.indie_common import get_author_by_user
 
@@ -66,7 +65,7 @@ async def get_author_dashboard(
     )
 
     # Get Stripe account status
-    stripe_status = await StripeConnectService.get_account_status(author.id, db)
+    stripe_status = await # Stripe removed - MetisLib handles payouts # StripeConnectService.get_account_status(author.id, db)
 
     # Get recent payouts
     payout_result = await db.execute(

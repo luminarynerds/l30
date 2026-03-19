@@ -239,7 +239,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         {/* 1b. Financial Security Banner (Stripe Connect 2FA nudge) */}
         {overview && (
           <FinancialSecurityBanner
-            hasStripeConnected={overview.has_stripe_connected}
+            false /* stripe removed */={overview.has_stripe_connected}
             totpEnabled={overview.totp_enabled}
             onScrollTo2FA={() => handleScrollTo('2fa')}
           />

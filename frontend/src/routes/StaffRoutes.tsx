@@ -32,7 +32,6 @@ const StaffIndieReviewPage = lazy(() => import('../pages/StaffIndieReviewPage'))
 const AdminIndieSettingsPage = lazy(() => import('../pages/AdminIndieSettingsPage'))
 const AdminIndieAuthorsPage = lazy(() => import('../pages/AdminIndieAuthorsPage'))
 const AdminIndieContentPage = lazy(() => import('../pages/AdminIndieContentPage'))
-const AdminIndieFinancialsPage = lazy(() => import('../pages/AdminIndieFinancialsPage'))
 const AdminIndieAnalyticsPage = lazy(() => import('../pages/AdminIndieAnalyticsPage'))
 const AdminIndieAuditPage = lazy(() => import("../pages/AdminIndieAuditPage"))
 const AdminIndieCardsPage = lazy(() => import('../pages/AdminIndieCardsPage'))
@@ -216,7 +215,6 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="indie-settings" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieSettingsPage /></Auth></RequireFeature>} />
       <Route path="indie-authors" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAuthorsPage /></Auth></RequireFeature>} />
       <Route path="indie-content" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieContentPage /></Auth></RequireFeature>} />
-      <Route path="indie-financials" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieFinancialsPage /></Auth></RequireFeature>} />
       <Route path="indie-analytics" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAnalyticsPage /></Auth></RequireFeature>} />
       <Route path="indie-audit" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieAuditPage /></Auth></RequireFeature>} />
       <Route path="indie-cards" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieCardsPage /></Auth></RequireFeature>} />
