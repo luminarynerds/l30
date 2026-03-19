@@ -11,9 +11,12 @@ import {
   Send,
   Car,
   Navigation,
-  ArrowRight
+  ArrowRight,
+  FileText,
+  ClipboardList
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
+import QuickContactCard from '@/components/QuickContactCard'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -130,6 +133,9 @@ export default function ContactPage(): React.ReactElement {
           </div>
         </div>
       </section>
+
+      {/* Quick Numbers */}
+      <QuickContactCard />
 
       {/* Contact Info Cards */}
       <section className="grid md:grid-cols-3 gap-6">
@@ -382,6 +388,38 @@ export default function ContactPage(): React.ReactElement {
                 </div>
               )}
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Forms & Applications */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center gap-2 mb-6">
+          <FileText aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+          <h2 className="font-serif font-bold text-xl text-lsc-dark dark:text-lsc-cream">
+            Forms & Applications
+          </h2>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {[
+            { label: 'Library Card Application', to: '/register', description: 'Get your free library card' },
+            { label: 'Room Booking', to: '/rooms', description: 'Reserve a meeting room' },
+            { label: 'Interlibrary Loan Request', to: '/interlibrary-loan', description: 'Request items from other libraries' },
+            { label: 'Program Registration', to: '/events', description: 'Sign up for events and classes' },
+            { label: 'Volunteer Application', to: '/community?tab=volunteer', description: 'Join our volunteer team' },
+            { label: 'Suggest a Purchase', to: '/suggest-purchase', description: 'Request a book or item' },
+          ].map(({ label, to, description }) => (
+            <Link
+              key={label}
+              to={to}
+              className="flex items-start gap-3 p-4 rounded-xl border border-lsc-border dark:border-earth-700 hover:border-lsc-orange/40 dark:hover:border-lsc-orange/30 transition-colors group"
+            >
+              <ClipboardList aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" />
+              <div>
+                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">{label}</span>
+                <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5">{description}</p>
+              </div>
+            </Link>
           ))}
         </div>
       </section>

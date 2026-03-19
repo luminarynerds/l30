@@ -17,6 +17,7 @@ import {
   TrendingUp,
   CreditCard,
   Landmark,
+  Briefcase,
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
@@ -60,6 +61,16 @@ const quickAccessSections: QuickAccessSection[] = [
       { name: 'Affordable Housing Registry', url: '#' },
       { name: 'Emergency Shelter Info', url: '#' },
       { name: 'Rent Assistance Program', url: '#' },
+    ],
+  },
+  {
+    title: 'Jobs & Employment',
+    icon: <Briefcase aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />,
+    links: [
+      { name: 'Resume Writing Help', url: '\/business?tab=career' },
+      { name: 'Job Search Resources', url: '\/business?tab=career' },
+      { name: 'Computer & WiFi Access', url: '\/tech' },
+      { name: 'Workforce Development', url: '#' },
     ],
   },
   {
