@@ -436,6 +436,18 @@ export default function EventsPage(): React.ReactElement {
         </div>
       )}
 
+      {!isLoading && !data && !error && (
+        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+          <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
+          <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">
+            {t('events.unavailable', 'Events unavailable')}
+          </h3>
+          <p className="text-sm max-w-md mx-auto">
+            {t('events.unavailableHelp', 'Unable to load events at this time. Please try again later.')}
+          </p>
+        </div>
+      )}
+
       {detailEvent && (
         <EventDetailModal
           event={detailEvent}

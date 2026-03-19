@@ -362,7 +362,7 @@ export async function fetchAllCirculationReports(trendDays: number = 30): Promis
   trends: TrendDataPoint[]
   inventory: InventorySummary
 }> {
-  const [daily, holds, fines, popular, overdue, trends, inventory] = await Promise.all([
+  const results = await Promise.allSettled([
     getDailyStats(),
     getHoldsStats(),
     getFineStats(),
@@ -372,14 +372,19 @@ export async function fetchAllCirculationReports(trendDays: number = 30): Promis
     getInventorySummary(),
   ])
 
+  const defaultDaily: DailyStats = { date: new Date().toISOString().slice(0, 10), checkouts_today: 0, returns_today: 0, active_checkouts: 0, overdue_count: 0 }
+  const defaultHolds: HoldStats = { pending_holds: 0, ready_for_pickup: 0, avg_wait_days: null }
+  const defaultFines: FineStats = { outstanding_total: 0, paid_this_month: 0, waived_this_month: 0, patrons_with_fines: 0 }
+  const defaultInventory: InventorySummary = { total_copies: 0, total_titles: 0, by_condition: {}, total_lost: 0, total_damaged: 0, lost_by_patron: 0, lost_in_transit: 0, in_mending: 0, items_found: 0 }
+
   return {
-    daily,
-    holds,
-    fines,
-    popular,
-    overdue,
-    trends,
-    inventory,
+    daily: results[0].status === 'fulfilled' ? results[0].value : defaultDaily,
+    holds: results[1].status === 'fulfilled' ? results[1].value : defaultHolds,
+    fines: results[2].status === 'fulfilled' ? results[2].value : defaultFines,
+    popular: results[3].status === 'fulfilled' ? results[3].value : [],
+    overdue: results[4].status === 'fulfilled' ? results[4].value : [],
+    trends: results[5].status === 'fulfilled' ? results[5].value : [],
+    inventory: results[6].status === 'fulfilled' ? results[6].value : defaultInventory,
   }
 }
 
