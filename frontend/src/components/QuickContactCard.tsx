@@ -1,0 +1,69 @@
+import { Phone } from 'lucide-react'
+
+interface QuickContactCardProps {
+  variant?: 'full' | 'compact'
+}
+
+const PHONE_NUMBERS = [
+  { label: 'Main Line', number: '(555) 123-4567', tel: '5551234567' },
+  { label: 'Tech Help', number: '(555) 123-4567 ext. 5', tel: '5551234567,5' },
+  { label: "Children's", number: '(555) 123-4567 ext. 3', tel: '5551234567,3' },
+  { label: 'Reference', number: '(555) 123-4567 ext. 2', tel: '5551234567,2' },
+  { label: 'TTY', number: '(555) 123-4568', tel: '5551234568' },
+]
+
+const CRISIS_NUMBERS = [
+  { label: '211', description: 'Community services', tel: '211' },
+  { label: '988', description: 'Mental health crisis', tel: '988' },
+  { label: '911', description: 'Emergency', tel: '911' },
+]
+
+export default function QuickContactCard({ variant = 'full' }: QuickContactCardProps) {
+  return (
+    <div className="bg-lsc-white dark:bg-earth-800 rounded-xl border border-lsc-border dark:border-earth-700 p-5">
+      <div className="flex items-center gap-2 mb-4">
+        <Phone aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+        <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">Quick Numbers</h2>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+        {PHONE_NUMBERS.map(({ label, number, tel }) => (
+          <a
+            key={label}
+            href={`tel:${tel}`}
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg hover:bg-lsc-cream dark:hover:bg-earth-700 transition-colors group"
+          >
+            <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{label}</span>
+            <span className="text-sm font-medium text-lsc-orange dark:text-lsc-orange-light group-hover:underline">{number}</span>
+          </a>
+        ))}
+      </div>
+
+      {variant === 'full' && (
+        <div className="border-t border-lsc-border dark:border-earth-700 pt-3 mt-3">
+          <p className="text-xs font-medium text-lsc-dark/50 dark:text-lsc-cream/50 uppercase tracking-wide mb-2">Crisis Lines</p>
+          <div className="flex flex-wrap gap-2">
+            {CRISIS_NUMBERS.map(({ label, description, tel }) => (
+              <a
+                key={label}
+                href={`tel:${tel}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 rounded-lg text-sm font-medium hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+              >
+                <Phone aria-hidden="true" className="w-3 h-3" />
+                {label} &mdash; {description}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {variant === 'full' && (
+        <div className="border-t border-lsc-border dark:border-earth-700 pt-3 mt-3">
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+            Mon-Thu: 9 AM - 8 PM &middot; Fri-Sat: 10 AM - 6 PM &middot; Sun: 9 AM - 8 PM
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}

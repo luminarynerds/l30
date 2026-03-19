@@ -280,9 +280,39 @@ export default function TechSupportPage(): React.ReactElement {
                   <Printer aria-hidden="true" className="w-4 h-4" /> B&W printing: $0.10/page
                 </span>
                 <span className="flex items-center gap-1">
+                  <Printer aria-hidden="true" className="w-4 h-4" /> Color printing: $0.25/page
+                </span>
+                <span className="flex items-center gap-1">
                   <Wifi aria-hidden="true" className="w-4 h-4" /> Free WiFi throughout building
                 </span>
               </div>
+            </div>
+
+            {/* Printer Locations */}
+            <div className="bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-xl p-6 mb-8">
+              <div className="flex items-center gap-2 mb-4">
+                <Printer aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
+                <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">Printer Locations</h3>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4 mb-4">
+                <div className="bg-lsc-cream dark:bg-earth-800/30 rounded-lg p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <MapPin aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                    <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">Main Floor Computer Lab</h4>
+                  </div>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">B&W and color printing available. Use library computers or bring your own device via WiFi.</p>
+                </div>
+                <div className="bg-lsc-cream dark:bg-earth-800/30 rounded-lg p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <MapPin aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
+                    <h4 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream">Second Floor Reference Area</h4>
+                  </div>
+                  <p className="text-sm text-earth-600 dark:text-earth-300">B&W printing only.</p>
+                </div>
+              </div>
+              <p className="text-sm text-earth-600 dark:text-earth-300">
+                Bring your own device or use a library computer. Staff can help at any service desk.
+              </p>
             </div>
 
             {filteredResources.length > 0 ? (

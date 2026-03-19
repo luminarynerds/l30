@@ -182,10 +182,20 @@ export default function AskLibrarianPage() {
                     <ArrowLeft className="h-6 w-6" />
                   </button>
                   <div>
-                    <h2 className="text-xl font-bold">{chatSession.agent.name}</h2>
+                    <h2 className="text-xl font-bold">
+                      {chatSession.agent.name}
+                      <span className="ml-2 text-xs font-medium bg-white/20 px-1.5 py-0.5 rounded">(AI)</span>
+                    </h2>
                     <p className="text-white/90 text-sm">{chatSession.agent.role}</p>
                   </div>
                 </div>
+              </div>
+
+              {/* AI Disclosure Banner */}
+              <div className="bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-800 px-4 py-3">
+                <p className="text-xs text-amber-800 dark:text-amber-200">
+                  You&apos;re chatting with <strong>{chatSession.agent.name}</strong>, an AI library assistant. Responses are AI-generated and may not always be accurate.
+                </p>
               </div>
 
               {/* Messages */}
@@ -211,10 +221,13 @@ export default function AskLibrarianPage() {
                 {isTyping && (
                   <div className="flex justify-start">
                     <div className="bg-lsc-border dark:bg-earth-700 px-4 py-2 rounded-lg rounded-bl-none">
-                      <div className="flex gap-2">
-                        <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
-                        <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
+                      <div className="flex items-center gap-2">
+                        <div className="flex gap-1.5">
+                          <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce"></div>
+                          <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce" style={{ animationDelay: "0.1s" }}></div>
+                          <div className="w-2 h-2 bg-lsc-dark dark:bg-lsc-cream rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
+                        </div>
+                        <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">is thinking... (usually under 10 seconds)</span>
                       </div>
                     </div>
                   </div>

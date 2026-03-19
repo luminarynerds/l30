@@ -29,6 +29,8 @@ import {
   Volume2,
   Settings2,
   Heart,
+  Phone as PhoneIcon,
+  Users as UsersIcon,
 } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import { useAuth } from '../contexts/AuthContext'
@@ -133,6 +135,9 @@ export default function MobileMoreMenu({ onOpenAuth }: MobileMoreMenuProps): Rea
       { to: '/register', label: t('navigation.getALibraryCard'), icon: CreditCard },
       { to: '/legal', label: t('navigation.legalHelp') || 'Legal Help', icon: Scale },
       { to: '/donate', label: t('footer.donate'), icon: Heart },
+      { to: '/contact', label: 'Contact Us', icon: PhoneIcon },
+      { to: '/community', label: 'Community Help', icon: UsersIcon },
+      { to: '/help-guide', label: 'Life Situations', icon: Heart },
     ],
     [t]
   )
