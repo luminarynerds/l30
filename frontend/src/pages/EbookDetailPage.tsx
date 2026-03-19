@@ -18,6 +18,7 @@ import {
   Feather,
   Star,
   BookMarked,
+  ShoppingCart,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -27,6 +28,7 @@ import {
   borrowMetisLibEbook,
   placeMetisLibHold,
   getMetisLibDownloadUrl,
+  overflowPurchase,
 } from '@/api/domains/catalog/metislib-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
@@ -95,6 +97,18 @@ export default function EbookDetailPage(): React.ReactElement {
     },
     onError: (err: { userMessage?: string; message?: string }) => {
       toast.error(err.userMessage || err.message || 'Failed to place hold')
+    },
+  })
+
+  const buyMutation = useMutation({
+    mutationFn: () => overflowPurchase(Number(id)),
+    onSuccess: (data) => {
+      if (data.checkout_url) {
+        window.location.href = data.checkout_url
+      }
+    },
+    onError: (err: { userMessage?: string; message?: string }) => {
+      toast.error(err.userMessage || err.message || 'Purchase unavailable right now')
     },
   })
 
@@ -227,6 +241,25 @@ export default function EbookDetailPage(): React.ReactElement {
                   )}
                   Place Hold
                 </button>
+                {ebook.available_copies === 0 && user && (
+                  <div className="space-y-1.5">
+                    <button
+                      onClick={() => buyMutation.mutate()}
+                      disabled={buyMutation.isPending}
+                      className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                      {buyMutation.isPending ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <ShoppingCart className="w-4 h-4" />
+                      )}
+                      Buy Now &mdash; $15
+                    </button>
+                    <p className="text-xs text-earth-400 dark:text-earth-500 text-center">
+                      Skip the wait &mdash; buy your own copy
+                    </p>
+                  </div>
+                )}
               </>
             )}
             {borrowMutation.isSuccess && borrowMutation.data?.access_id && (

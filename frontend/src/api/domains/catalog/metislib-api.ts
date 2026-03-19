@@ -14,6 +14,8 @@ export interface MetisLibEbook {
   average_rating: number | null
   total_ratings: number
   entry_type?: 'ebook' | 'indie_ebook'
+  available_copies?: number
+  total_copies?: number
 }
 
 export interface MetisLibCatalogResponse {
@@ -88,4 +90,8 @@ export async function returnMetisLibEbook(accessId: number, rating?: number): Pr
 export async function getMyMetisLibCheckouts(): Promise<MetisLibCheckout[]> {
   const result = await apiClient<MetisLibCheckout[] | { items: MetisLibCheckout[] }>('/ebooks/me/checkouts')
   return Array.isArray(result) ? result : result.items || []
+}
+
+export async function overflowPurchase(ebookId: number): Promise<{ checkout_url: string; session_id: string }> {
+  return apiClient(`/ebooks/${ebookId}/buy`, { method: 'POST' })
 }
