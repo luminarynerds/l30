@@ -214,13 +214,16 @@ class IndieAuthor(Base):
     stripe_charges_enabled = Column(Boolean, default=False, nullable=False)  # Can receive transfers
     stripe_oauth_state = Column(String(255), nullable=True)  # Temporary state for OAuth (cleared after use)
 
+    # Pinned ebook (engagement platform)
+    pinned_ebook_id = Column(Integer, ForeignKey("indie_ebooks.id", ondelete="SET NULL"), nullable=True)
+
     # Timestamps, server_default=func.now())
 
     # Relationships
     user = relationship("User", foreign_keys=[user_id], back_populates="indie_author")
     verified_by = relationship("User", foreign_keys=[verified_by_id])
     application_decided_by = relationship("User", foreign_keys=[application_decided_by_id])
-    ebooks = relationship("IndieEbook", back_populates="author", cascade="all, delete-orphan")
+    ebooks = relationship("IndieEbook", back_populates="author", foreign_keys="[IndieEbook.author_id]", cascade="all, delete-orphan")
 
     # Analytics relationships (from indie_analytics module)
     dashboard = relationship("AuthorDashboard", back_populates="author", uselist=False, cascade="all, delete-orphan")
@@ -235,6 +238,12 @@ class IndieAuthor(Base):
 
     # AMA sessions
     ama_sessions = relationship("AmaSession", back_populates="indie_author", lazy="select")
+
+    # Engagement platform
+    pinned_ebook = relationship("IndieEbook", foreign_keys=[pinned_ebook_id])
+    updates = relationship("AuthorUpdate", back_populates="author", lazy="dynamic")
+    followers = relationship("PatronAuthorFollow", back_populates="author", lazy="dynamic")
+    indie_followers = relationship("IndieAuthorFollow", back_populates="author", lazy="select")
 
 
 class IndieEbook(Base):
@@ -365,7 +374,7 @@ class IndieEbook(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     # Relationships
-    author = relationship("IndieAuthor", back_populates="ebooks")
+    author = relationship("IndieAuthor", back_populates="ebooks", foreign_keys=[author_id])
     staff_reviewer = relationship("User", foreign_keys=[staff_reviewer_id])
     cataloged_by = relationship("User", foreign_keys=[cataloged_by_id])
     catalog_item = relationship("CatalogItem", foreign_keys=[catalog_item_id])

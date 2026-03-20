@@ -29,7 +29,7 @@ class IndieAuthorFollow(Base, TimestampMixin):
 
     # Relationships - using lazy="select" to prevent circular reference GC issues
     user = relationship('User', backref='indie_author_follows', lazy='select')
-    author = relationship('IndieAuthor', backref='followers', lazy='select')
+    author = relationship('IndieAuthor', back_populates='indie_followers', lazy='select')
 
     __table_args__ = (
         UniqueConstraint('user_id', 'author_id', name='uq_indie_user_author_follow'),

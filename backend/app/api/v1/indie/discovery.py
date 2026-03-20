@@ -24,6 +24,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ....core.database import get_db
+from ....core.config import get_settings
+from ....services.metislib_client import get_metislib_client
+from ....services.metislib_errors import MetisLibError, MetisLibNotFound, MetisLibUnavailable
 from ....models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
