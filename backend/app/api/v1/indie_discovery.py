@@ -501,15 +501,27 @@ async def get_discovery_page(
         IndieEbook.lending_enabled == True
     )
 
-    # Featured (highest rated with minimum borrows)
+    # Featured (staff-curated first, then algorithmic fallback)
     featured_result = await db.execute(
         select(IndieEbook)
         .options(selectinload(IndieEbook.author))
-        .where(base_filter, IndieEbook.rating_count >= 3)
-        .order_by(desc(IndieEbook.average_rating), desc(IndieEbook.total_borrows))
+        .where(base_filter, IndieEbook.is_featured == True)
+        .order_by(IndieEbook.featured_order, desc(IndieEbook.average_rating))
         .limit(6)
     )
-    featured = featured_result.scalars().all()
+    featured = list(featured_result.scalars().all())
+
+    # Algorithmic fallback if no curated featured books
+    if len(featured) < 6:
+        already_ids = [e.id for e in featured]
+        fallback_result = await db.execute(
+            select(IndieEbook)
+            .options(selectinload(IndieEbook.author))
+            .where(base_filter, IndieEbook.rating_count >= 3, IndieEbook.id.notin_(already_ids))
+            .order_by(desc(IndieEbook.average_rating), desc(IndieEbook.total_borrows))
+            .limit(6 - len(featured))
+        )
+        featured.extend(fallback_result.scalars().all())
 
     # Trending (most borrows in recent period)
     trending_result = await db.execute(
@@ -531,18 +543,27 @@ async def get_discovery_page(
     )
     new_arrivals = new_result.scalars().all()
 
-    # Staff picks (featured flag or high quality score)
+    # Staff picks (staff-curated first, then algorithmic fallback)
     staff_result = await db.execute(
         select(IndieEbook)
         .options(selectinload(IndieEbook.author))
-        .where(
-            base_filter,
-            IndieEbook.ai_quality_score >= 85
-        )
-        .order_by(desc(IndieEbook.average_rating))
+        .where(base_filter, IndieEbook.is_staff_pick == True)
+        .order_by(IndieEbook.staff_pick_order, desc(IndieEbook.average_rating))
         .limit(6)
     )
-    staff_picks = staff_result.scalars().all()
+    staff_picks = list(staff_result.scalars().all())
+
+    # Algorithmic fallback
+    if len(staff_picks) < 6:
+        already_ids = [e.id for e in featured] + [e.id for e in staff_picks]
+        fallback_result = await db.execute(
+            select(IndieEbook)
+            .options(selectinload(IndieEbook.author))
+            .where(base_filter, IndieEbook.ai_quality_score >= 85, IndieEbook.id.notin_(already_ids))
+            .order_by(desc(IndieEbook.average_rating))
+            .limit(6 - len(staff_picks))
+        )
+        staff_picks.extend(fallback_result.scalars().all())
 
     # Popular genres with counts
     genre_result = await db.execute(

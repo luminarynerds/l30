@@ -331,6 +331,14 @@ class IndieEbook(Base):
     preorder_release_date = Column(DateTime(timezone=True), nullable=True)
     catalog_item_id = Column(Integer, ForeignKey("catalog_items.id", ondelete="SET NULL"), nullable=True, index=True)
 
+    # Staff curation
+    is_featured = Column(Boolean, default=False, nullable=False, index=True)
+    is_staff_pick = Column(Boolean, default=False, nullable=False, index=True)
+    featured_order = Column(Integer, default=0, nullable=False)
+    staff_pick_order = Column(Integer, default=0, nullable=False)
+    curated_by_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    curated_at = Column(DateTime(timezone=True), nullable=True)
+
     # MARC Cataloging Fields (staff-enhanced)
     marc_leader = Column(String(24), nullable=True)  # MARC leader field
     marc_008 = Column(String(40), nullable=True)  # Fixed-length data elements

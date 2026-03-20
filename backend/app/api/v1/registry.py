@@ -427,6 +427,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     indie_admin_financials = _lazy_import('app.api.v1.indie_admin_financials')
     indie_admin_settings = _lazy_import('app.api.v1.indie_admin_settings')
     indie_procurement = _lazy_import('app.api.v1.indie_procurement')
+    indie_admin_curation = _lazy_import('app.api.v1.indie_admin_curation')
     app.include_router(indie_admin_analytics.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_admin_audit.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_admin_authors.router, prefix="/api/v1", dependencies=_indie_deps)
@@ -434,6 +435,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(indie_admin_financials.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_admin_settings.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_procurement.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_admin_curation.router, prefix="/api/v1", dependencies=_indie_deps)
 
     # --- ILL ---
     interlibrary_loan = _lazy_import('app.api.v1.interlibrary_loan')
