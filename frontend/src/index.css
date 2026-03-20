@@ -49,10 +49,19 @@
   --accent-green: #7BA098;
   --accent-purple: #C88080;
   --text-primary-light: #F0ECF0;
-  --text-primary-dark: #F0ECF0;
+  --text-primary-dark: #1E1A24;
   --focus-bg-dark: #2A2530;
   --highlight-bg: #302838;
   --focus-ring-color: #C88080;
+}
+
+/* Suppress all transitions during initial render to prevent FOUC/flicker */
+.no-transitions,
+.no-transitions *,
+.no-transitions *::before,
+.no-transitions *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
 }
 
 @layer base {
@@ -83,7 +92,7 @@ body {
   color-scheme: light;
   --bg-cream: #FAF8FA;
   --text-dark: #1E1A24;
-  --brown-header: #FFFFFF;
+  --brown-header: #1E1A24;
   --accent-orange: #945252;
   --accent-orange-light: #9E5A5A;
   --accent-orange-rgb: 148 82 82;
@@ -118,7 +127,7 @@ body {
   color-scheme: light;
   --bg-cream: #FFFFFF;
   --text-dark: #000000;
-  --brown-header: #FFFFFF;
+  --brown-header: #000000;
   --accent-orange: #B22222;
   --accent-orange-light: #CC3333;
   --accent-orange-rgb: 178 34 34;
