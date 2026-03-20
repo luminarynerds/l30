@@ -457,7 +457,7 @@ export default function BoardMeetingsPage() {
       <div className="mt-12 bg-lsc-cream dark:bg-earth-800 rounded-xl p-6">
         <h2 className="text-xl font-semibold mb-4 text-earth-900 dark:text-lsc-cream">Meeting Information</h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90 mb-2">
-          Regular board meetings are held on the second Tuesday of each month at
+          Regular board meetings are held on the second Monday of each month at
           6:00 PM at the L30 Community Library, 123 Main Street.
         </p>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/90">

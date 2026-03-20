@@ -130,7 +130,7 @@ export const accountFeaturesCategory: FAQCategory = {
             <li>Process takes up to 30 days</li>
           </ul>
           <p className="mt-4 text-sm">
-            Contact us at <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a> or visit Account Settings.
+            Contact us at <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a> or visit Account Settings.
           </p>
         </div>
       ),

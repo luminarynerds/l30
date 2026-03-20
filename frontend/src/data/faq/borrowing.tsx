@@ -53,7 +53,7 @@ export const borrowingCategory: FAQCategory = {
           <p className="font-medium">4 ways to renew:</p>
           <ol className="list-decimal list-inside space-y-1 ml-2">
             <li>Online through your account</li>
-            <li>Call <a href="tel:5558675309" className="text-lsc-orange hover:underline">(555) 867-5309</a></li>
+            <li>Call <a href="tel:5551234567" className="text-lsc-orange hover:underline">(555) 123-4567</a></li>
             <li>Use our mobile app</li>
             <li>Visit us in person</li>
           </ol>
