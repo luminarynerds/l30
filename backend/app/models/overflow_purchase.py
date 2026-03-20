@@ -5,8 +5,8 @@ When ebook hold queues are long, patrons can buy an ebook outright.
 The library gets a kickback (revenue share) per sale.
 """
 from sqlalchemy import (
-    Column, Integer, String, Text, DateTime,
-    ForeignKey, Enum as SQLEnum, Float
+    Column, Integer, String, DateTime,
+    ForeignKey, Enum as SQLEnum
 )
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
