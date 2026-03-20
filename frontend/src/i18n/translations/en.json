@@ -1649,6 +1649,7 @@
       "reviewCount": "{count, plural, =1 {1 review} other {# reviews}}"
     },
     "register": "Register",
+    "registerFor": "Register for {{title}}",
     "registerForEvent": "Register for Event",
     "registerNow": "Register Now",
     "registered": "You're registered",
@@ -1678,6 +1679,7 @@
     "viewMode": "View mode",
     "waitlist": "Join Waitlist",
     "waitlistAvailable": "Waitlist available",
+    "waitlistFor": "Join waitlist for {{title}}",
     "week": "Week",
     "weekView": "Week View",
     "whosGoing": {

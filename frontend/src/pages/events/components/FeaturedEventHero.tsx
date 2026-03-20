@@ -149,6 +149,7 @@ export default function FeaturedEventHero({
           {event.registration_required && !isRegistered && (
             <button
               onClick={() => onRegister(event)}
+              aria-label={isFull ? t('events.waitlistFor', { title: event.title }) : t('events.registerFor', { title: event.title })}
               className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-earth-800 ${
                 isFull
                   ? 'bg-cream-50/10 hover:bg-cream-50/20 text-cream-100 border-2 border-lsc-orange focus:ring-lsc-orange'
