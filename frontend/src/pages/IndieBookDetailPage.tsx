@@ -2,9 +2,9 @@
  * Public Book Detail Page
  * SEO-friendly page for individual indie ebooks
  */
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
   User,
@@ -18,6 +18,11 @@ import {
   ShieldCheck,
   Code,
   ShoppingCart,
+  Heart,
+  ListPlus,
+  UserPlus,
+  UserCheck,
+  ChevronDown,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -32,6 +37,17 @@ import {
   type PublicReview,
 } from '@/api/indie-api'
 import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
+import {
+  favoriteEbook,
+  unfavoriteEbook,
+  getFavoriteStatus,
+  getFavoriteCount,
+  followAuthor,
+  unfollowAuthor,
+  getFollowStatus,
+  getMyReadingLists,
+  addToReadingList,
+} from '@/api/domains/content/indie-engagement-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
 import EbookActionPanel from '@/components/indie/EbookActionPanel'
@@ -130,6 +146,9 @@ export default function IndieBookDetailPage(): React.ReactElement {
   const { settings } = useAccessibility()
   const { slug } = useParams<{ slug: string }>()
   const { user: _user } = useAuth()
+  const user = _user
+  const queryClient = useQueryClient()
+  const [showListDropdown, setShowListDropdown] = useState(false)
   const { data: book, isLoading, error } = useQuery({
     queryKey: ['indie-book', slug],
     queryFn: () => getPublicBookDetail(slug!),
@@ -140,6 +159,54 @@ export default function IndieBookDetailPage(): React.ReactElement {
     queryKey: ['indie-book-reviews', slug],
     queryFn: () => getPublicBookReviews(slug!),
     enabled: !!slug,
+  })
+
+  // Engagement queries
+  const { data: favStatus } = useQuery({
+    queryKey: ['fav-status', book?.id],
+    queryFn: () => getFavoriteStatus(book!.id),
+    enabled: !!book && !!user,
+  })
+  const { data: favCount } = useQuery({
+    queryKey: ['fav-count', book?.id],
+    queryFn: () => getFavoriteCount(book!.id),
+    enabled: !!book,
+  })
+  const { data: followStatus } = useQuery({
+    queryKey: ['follow-status', book?.author_id],
+    queryFn: () => getFollowStatus(book!.author_id),
+    enabled: !!book && !!user,
+  })
+  const { data: readingLists } = useQuery({
+    queryKey: ['my-reading-lists'],
+    queryFn: getMyReadingLists,
+    enabled: !!user && showListDropdown,
+  })
+
+  const favMutation = useMutation({
+    mutationFn: () =>
+      favStatus?.favorited ? unfavoriteEbook(book!.id) : favoriteEbook(book!.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['fav-status', book?.id] })
+      queryClient.invalidateQueries({ queryKey: ['fav-count', book?.id] })
+    },
+    onError: () => toast.error('Could not update favorite'),
+  })
+  const followMutation = useMutation({
+    mutationFn: () =>
+      followStatus?.following ? unfollowAuthor(book!.author_id) : followAuthor(book!.author_id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['follow-status', book?.author_id] })
+    },
+    onError: () => toast.error('Could not update follow'),
+  })
+  const addToListMutation = useMutation({
+    mutationFn: (listId: number) => addToReadingList(listId, book!.id),
+    onSuccess: () => {
+      toast.success('Added to list!')
+      setShowListDropdown(false)
+    },
+    onError: (err: Error) => toast.error(err.message || 'Failed to add'),
   })
 
   const { data: recommendations } = useQuery({
@@ -178,9 +245,11 @@ export default function IndieBookDetailPage(): React.ReactElement {
   useEffect(() => {
     if (book) {
       document.title = `${book.title} by ${book.author_pen_name} | Indie Books`
+    } else if (!isLoading && (error || !book)) {
+      document.title = 'Book Not Found — L30 Community Library'
     }
     return () => { document.title = 'L30 Library' }
-  }, [book])
+  }, [book, isLoading, error])
 
   if (isLoading) {
     return (
@@ -192,8 +261,8 @@ export default function IndieBookDetailPage(): React.ReactElement {
 
   if (error || !book) {
     return (
-      <div className="text-center py-16">
-        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
+      <div className="text-center py-16" role="alert">
+        <AlertCircle className="w-16 h-16 mx-auto mb-4 text-red-500" aria-hidden="true" />
         <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Book Not Found
         </h1>
@@ -262,6 +331,59 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <Code className="w-4 h-4" />
                 Embed
               </button>
+            </div>
+
+            {/* Favorite + Add to List */}
+            <div className="flex gap-2">
+              <button
+                onClick={() => {
+                  if (!user) { toast.error('Sign in to favorite'); return }
+                  favMutation.mutate()
+                }}
+                disabled={favMutation.isPending}
+                className={clsx(
+                  'flex-1 py-2 rounded-lg flex items-center justify-center gap-2 text-sm font-medium transition-colors border',
+                  favStatus?.favorited
+                    ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400'
+                    : 'border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800'
+                )}
+                aria-label={favStatus?.favorited ? 'Remove from favorites' : 'Add to favorites'}
+              >
+                <Heart className={clsx('w-4 h-4', favStatus?.favorited && 'fill-red-500')} />
+                {favCount?.count ?? 0}
+              </button>
+
+              <div className="flex-1 relative">
+                <button
+                  onClick={() => {
+                    if (!user) { toast.error('Sign in to add to list'); return }
+                    setShowListDropdown(!showListDropdown)
+                  }}
+                  className="w-full py-2 border border-lsc-border dark:border-earth-700 rounded-lg flex items-center justify-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800"
+                  aria-label="Add to reading list"
+                >
+                  <ListPlus className="w-4 h-4" />
+                  Add to List
+                  <ChevronDown className="w-3 h-3" />
+                </button>
+                {showListDropdown && readingLists && (
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-lsc-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg shadow-lg z-20 py-1 max-h-48 overflow-y-auto">
+                    {readingLists.length > 0 ? readingLists.map((list) => (
+                      <button
+                        key={list.id}
+                        onClick={() => addToListMutation.mutate(list.id)}
+                        className="w-full text-left px-3 py-2 text-sm hover:bg-lsc-cream dark:hover:bg-earth-700 text-lsc-dark dark:text-lsc-cream"
+                      >
+                        {list.name} ({list.item_count})
+                      </button>
+                    )) : (
+                      <p className="px-3 py-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+                        No lists yet. Create one from your dashboard.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -409,9 +531,30 @@ export default function IndieBookDetailPage(): React.ReactElement {
             {/* Author Info */}
             {book.author_bio && (
               <div className="bg-lsc-cream/50 dark:bg-earth-800 rounded-xl p-4">
-                <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-3">
-                  About the Author
-                </h3>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+                    About the Author
+                  </h3>
+                  {user && (
+                    <button
+                      onClick={() => followMutation.mutate()}
+                      disabled={followMutation.isPending}
+                      className={clsx(
+                        'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+                        followStatus?.following
+                          ? 'bg-lsc-orange/10 text-lsc-orange border border-lsc-orange/30'
+                          : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+                      )}
+                      aria-label={followStatus?.following ? 'Unfollow author' : 'Follow author'}
+                    >
+                      {followStatus?.following ? (
+                        <><UserCheck className="w-4 h-4" /> Following</>
+                      ) : (
+                        <><UserPlus className="w-4 h-4" /> Follow</>
+                      )}
+                    </button>
+                  )}
+                </div>
                 <div className="flex gap-4">
                   {book.author_profile_image && (
                     <img
