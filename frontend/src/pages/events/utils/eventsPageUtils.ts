@@ -21,7 +21,7 @@ export function isToday(dateStr: string): boolean {
 export function isThisWeek(dateStr: string): boolean {
   const eventDate = new Date(dateStr)
   const today = new Date()
-  const weekFromNow = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000)
+  const weekFromNow = new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000)
   return eventDate >= today && eventDate <= weekFromNow
 }
 
@@ -61,8 +61,8 @@ export function groupEventsBySeries(events: Event[]): { standalone: Event[]; ser
 export function isNewThisWeek(createdAt: string): boolean {
   const created = new Date(createdAt)
   const now = new Date()
-  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
-  return created >= sevenDaysAgo
+  const threeDaysAgo = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000)
+  return created >= threeDaysAgo
 }
 
 export function getCapacityUrgency(
