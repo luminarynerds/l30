@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import { Calendar, MapPin, Video, Clock, FileText, Sparkles, ChevronLeft, AlertCircle, CheckCircle, Loader2, Download } from "lucide-react";
 import api from "../../api/api";
 import MeetingRecordingPlayer from "../../components/board/MeetingRecordingPlayer";
 import { API_BASE } from '@/api/types'
@@ -357,7 +357,16 @@ export default function MeetingDetailPage() {
           {/* Quick Links */}
           <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow p-6">
             <h2 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4">Resources</h2>
-            <div className="space-y-2">
+            <div className="space-y-3">
+              <a
+                href={`${API_BASE}/board/meetings/${meetingId}/packet/pdf`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange text-white rounded-xl text-sm font-semibold hover:bg-lsc-orange/90 transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                Download Board Packet
+              </a>
               <Link to="/board/documents" className="block text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline">
                 View Meeting Documents
               </Link>
