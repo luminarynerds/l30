@@ -207,6 +207,14 @@ class Settings(BaseSettings):
     lulu_webhook_secret: str = Field(default="", alias="LULU_WEBHOOK_SECRET")
     stripe_pod_webhook_secret: str = Field(default="", alias="STRIPE_POD_WEBHOOK_SECRET")
 
+    # Stripe - Overflow Purchases
+    stripe_secret_key: str = Field(default="", alias="STRIPE_SECRET_KEY")
+    stripe_publishable_key: str = Field(default="", alias="STRIPE_PUBLISHABLE_KEY")
+    stripe_overflow_webhook_secret: str = Field(default="", alias="STRIPE_OVERFLOW_WEBHOOK_SECRET")
+    overflow_purchase_enabled: bool = Field(default=False, alias="OVERFLOW_PURCHASE_ENABLED")
+    overflow_purchase_price_cents: int = Field(default=1499, alias="OVERFLOW_PURCHASE_PRICE_CENTS")
+    library_kickback_percent: int = Field(default=15, alias="LIBRARY_KICKBACK_PERCENT")
+
     # DMCA
     dmca_agent_email: str = Field(default="", alias="DMCA_AGENT_EMAIL")
     dmca_strike_threshold: int = Field(default=3, alias="DMCA_STRIKE_THRESHOLD")

@@ -626,6 +626,7 @@ class RoyaltyTransactionStatus(str, Enum):
     PENDING = "pending"           # Calculated but not yet confirmed
     EARNED = "earned"             # Confirmed, waiting for payout batch
     PAID = "paid"                 # Successfully paid to author
+    CLAWED_BACK = "clawed_back"   # Reversed due to refund
 
 
 class RoyaltyTransaction(Base):
