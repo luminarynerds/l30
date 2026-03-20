@@ -7,6 +7,7 @@
  * - Disable: Password + TOTP code confirmation
  */
 import React, { useState } from 'react'
+import toast from 'react-hot-toast'
 import {
   Shield,
   ShieldCheck,
@@ -55,6 +56,17 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   const [disablePassword, setDisablePassword] = useState('')
   const [disableCode, setDisableCode] = useState('')
 
+  // Clear sensitive data on unmount
+  React.useEffect(() => {
+    return () => {
+      setSetupData(null)
+      setRecoveryCodes([])
+      setCode('')
+      setDisablePassword('')
+      setDisableCode('')
+    }
+  }, [])
+
   const handleBeginSetup = async () => {
     setLoading(true)
     setError('')
@@ -75,6 +87,7 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
     setError('')
     try {
       const data = await confirm2FA(code)
+      setSetupData(null)  // Clear TOTP secret immediately
       setRecoveryCodes(data.recovery_codes)
       setStep('recovery-codes')
       onStatusChange()
@@ -103,19 +116,23 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   }
 
   const handleCopyCodes = async () => {
-    await navigator.clipboard.writeText(recoveryCodes.join('\n'))
-    setCopiedCodes(true)
-    setTimeout(() => setCopiedCodes(false), 2000)
+    try {
+      await navigator.clipboard.writeText(recoveryCodes.join('\n'))
+      setCopiedCodes(true)
+      setTimeout(() => setCopiedCodes(false), 2000)
+    } catch {
+      toast.error('Could not copy to clipboard. Please select and copy the codes manually.')
+    }
   }
 
   // --- ENABLED STATE ---
   if (enabled && step === 'idle') {
     return (
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           {!focusMode && <ShieldCheck className={`w-5 h-5 ${quietMode ? 'text-gray-600 dark:text-gray-400' : 'text-green-600 dark:text-green-400'}`} />}
           {twoFALabel}
-        </h3>
+        </p>
 
         <div className={`p-4 bg-white dark:bg-lsc-brown rounded-xl border-l-4 ${quietMode ? 'border-gray-400' : 'border-green-500'}`}>
           <p className="font-medium text-lsc-dark dark:text-lsc-cream">
@@ -161,20 +178,22 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   if (step === 'disabling') {
     return (
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Shield className="w-5 h-5" />
           {t('accountSecurity.twoFactor.disableTitle')}
-        </h3>
+        </p>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
           {t('accountSecurity.twoFactor.disableDesc')}
         </p>
         <form onSubmit={handleDisable} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="2fa-disable-password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               {t('accountSecurity.twoFactor.password')}
             </label>
             <input
+              id="2fa-disable-password"
               type="password"
+              autoComplete="current-password"
               value={disablePassword}
               onChange={e => setDisablePassword(e.target.value)}
               className="w-full px-4 py-2 border border-sage/30 dark:border-earth-500 rounded-xl bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent"
@@ -182,12 +201,14 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="2fa-disable-code" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               {t('accountSecurity.twoFactor.authCode')}
             </label>
             <input
+              id="2fa-disable-code"
               type="text"
               inputMode="numeric"
+              autoComplete="one-time-code"
               maxLength={6}
               value={disableCode}
               onChange={e => setDisableCode(e.target.value.replace(/\D/g, ''))}
@@ -224,10 +245,10 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   if (step === 'recovery-codes') {
     return (
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-green-600" />
           {t('accountSecurity.twoFactor.enabled')}
-        </h3>
+        </p>
         <div className="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-400 rounded-xl mb-4">
           <p className="font-medium text-amber-800 dark:text-amber-200">
             {t('accountSecurity.twoFactor.saveRecoveryCodes')}
@@ -271,10 +292,10 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   if (step === 'qr' && setupData) {
     return (
       <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-        <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+        <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
           <Shield className="w-5 h-5" />
           {t('accountSecurity.twoFactor.setupTitle')}
-        </h3>
+        </p>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
           {t('accountSecurity.twoFactor.setupDesc')}
         </p>
@@ -301,12 +322,14 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
 
         <form onSubmit={handleConfirm} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+            <label htmlFor="2fa-confirm-code" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               {t('accountSecurity.twoFactor.enterCode')}
             </label>
             <input
+              id="2fa-confirm-code"
               type="text"
               inputMode="numeric"
+              autoComplete="one-time-code"
               maxLength={6}
               value={code}
               onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
@@ -343,10 +366,10 @@ export const TwoFactorSetup: React.FC<TwoFactorSetupProps> = ({
   // --- IDLE / NOT ENABLED ---
   return (
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+      <p className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
         {!focusMode && <Shield className="w-5 h-5" />}
         {twoFALabel}
-      </h3>
+      </p>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
         {simplifiedView
           ? 'Add extra security by requiring a code from your phone when you sign in.'

@@ -4,7 +4,7 @@
  * Toggle switches for email notification preferences.
  */
 import React, { useState } from 'react'
-import { Bell } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { updateSecurityAlertPreferences } from '@/api/account-security-api'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 import { useTranslation } from '@/i18n'
@@ -20,7 +20,7 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
   alertChanges,
   onStatusChange,
 }) => {
-  const { simplifiedView, focusMode } = useNeurodivergentUX()
+  const { simplifiedView } = useNeurodivergentUX()
   const { t } = useTranslation()
   const [newLogin, setNewLogin] = useState(alertNewLogin)
   const [changes, setChanges] = useState(alertChanges)
@@ -43,28 +43,25 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
       // Revert on failure
       if (field === 'new_login') setNewLogin(!value)
       else setChanges(!value)
+      toast.error('Failed to update notification preference. Please try again.')
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        {!focusMode && <Bell className="w-5 h-5" />}
-        {simplifiedView ? 'Email notifications' : t('accountSecurity.alerts.title')}
-      </h3>
+    <div>
       <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
-        {t('accountSecurity.alerts.description')}
+        {simplifiedView ? 'Get notified about important security events.' : t('accountSecurity.alerts.description')}
       </p>
 
       <div className="space-y-3">
-        <label className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl cursor-pointer">
+        <div className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl">
           <div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <p id="alert-new-login-label" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {t('accountSecurity.alerts.newSignIn')}
             </p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p id="alert-new-login-desc" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               {t('accountSecurity.alerts.newSignInDesc')}
             </p>
           </div>
@@ -72,6 +69,8 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
             type="button"
             role="switch"
             aria-checked={newLogin}
+            aria-labelledby="alert-new-login-label"
+            aria-describedby="alert-new-login-desc"
             onClick={() => handleToggle('new_login', !newLogin)}
             disabled={saving}
             className={`relative w-11 h-6 rounded-full transition-colors ${
@@ -79,19 +78,20 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
             }`}
           >
             <span
+              aria-hidden="true"
               className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
                 newLogin ? 'translate-x-5' : ''
               }`}
             />
           </button>
-        </label>
+        </div>
 
-        <label className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl cursor-pointer">
+        <div className="flex items-center justify-between p-3 bg-white dark:bg-lsc-brown rounded-xl">
           <div>
-            <p className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+            <p id="alert-changes-label" className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
               {t('accountSecurity.alerts.securityChange')}
             </p>
-            <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
+            <p id="alert-changes-desc" className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
               {t('accountSecurity.alerts.securityChangeDesc')}
             </p>
           </div>
@@ -99,6 +99,8 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
             type="button"
             role="switch"
             aria-checked={changes}
+            aria-labelledby="alert-changes-label"
+            aria-describedby="alert-changes-desc"
             onClick={() => handleToggle('changes', !changes)}
             disabled={saving}
             className={`relative w-11 h-6 rounded-full transition-colors ${
@@ -106,12 +108,13 @@ export const SecurityAlerts: React.FC<SecurityAlertsProps> = ({
             }`}
           >
             <span
+              aria-hidden="true"
               className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${
                 changes ? 'translate-x-5' : ''
               }`}
             />
           </button>
-        </label>
+        </div>
       </div>
     </div>
   )

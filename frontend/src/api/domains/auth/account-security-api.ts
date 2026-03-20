@@ -68,6 +68,7 @@ export interface SecurityOverview {
   security_alert_changes: boolean
   active_sessions_count: number
   known_devices_count: number
+  has_stripe_connected: boolean
 }
 
 // ==================== 2FA ====================

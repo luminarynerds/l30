@@ -16,9 +16,11 @@ import json
 import logging
 import secrets
 import string
+import base64
 from base64 import b64decode, b64encode
 
 import pyotp
+from cryptography.fernet import Fernet
 from passlib.context import CryptContext
 
 from .config import get_settings
@@ -44,29 +46,37 @@ def generate_totp_secret() -> str:
     return pyotp.random_base32(length=32)
 
 
-def encrypt_totp_secret(secret: str) -> str:
-    """
-    Encrypt TOTP secret for storage.
+def _get_totp_fernet() -> Fernet:
+    """Derive a separate Fernet key from the app secret for TOTP encryption.
+    Uses key derivation so compromising this key doesn't compromise JWT signing."""
+    key_material = f"totp-encryption-{settings.secret_key}".encode()
+    key = hashlib.sha256(key_material).digest()
+    fernet_key = base64.urlsafe_b64encode(key)
+    return Fernet(fernet_key)
 
-    Uses XOR with the app secret key for basic at-rest protection.
-    The real security is in the TOTP protocol itself (time-limited codes).
-    """
-    key = settings.secret_key.encode()
-    secret_bytes = secret.encode()
-    encrypted = bytes(
-        s ^ key[i % len(key)] for i, s in enumerate(secret_bytes)
-    )
-    return b64encode(encrypted).decode()
+
+def encrypt_totp_secret(secret: str) -> str:
+    """Encrypt TOTP secret using Fernet (AES-128-CBC + HMAC)."""
+    f = _get_totp_fernet()
+    return f.encrypt(secret.encode()).decode()
 
 
 def decrypt_totp_secret(encrypted: str) -> str:
-    """Decrypt a stored TOTP secret."""
-    key = settings.secret_key.encode()
-    encrypted_bytes = b64decode(encrypted.encode())
-    decrypted = bytes(
-        e ^ key[i % len(key)] for i, e in enumerate(encrypted_bytes)
-    )
-    return decrypted.decode()
+    """Decrypt TOTP secret using Fernet, with legacy XOR fallback."""
+    f = _get_totp_fernet()
+    try:
+        return f.decrypt(encrypted.encode()).decode()
+    except Exception:
+        # Fallback: try legacy XOR decryption for existing secrets
+        try:
+            key = settings.secret_key.encode()
+            encrypted_bytes = b64decode(encrypted.encode())
+            decrypted = bytes(
+                e ^ key[i % len(key)] for i, e in enumerate(encrypted_bytes)
+            )
+            return decrypted.decode()
+        except Exception:
+            raise ValueError("Failed to decrypt TOTP secret")
 
 
 def get_totp_uri(secret: str, email: str) -> str:
@@ -86,6 +96,25 @@ def verify_totp_code(secret: str, code: str) -> bool:
         return False
     totp = pyotp.TOTP(secret, digits=TOTP_DIGITS, interval=TOTP_INTERVAL)
     return totp.verify(code, valid_window=TOTP_VALID_WINDOW)
+
+
+async def verify_totp_code_once(secret: str, code: str, user_id: int) -> bool:
+    """Verify TOTP code and reject replays within the validity window."""
+    if not verify_totp_code(secret, code):
+        return False
+    # Check replay via Redis
+    try:
+        import redis.asyncio as aioredis
+        r = aioredis.from_url(settings.redis_url)
+        replay_key = f"totp_used:{user_id}:{code}"
+        was_set = await r.set(replay_key, "1", nx=True, ex=90)  # 90s = TOTP_INTERVAL * 3
+        await r.aclose()
+        if not was_set:
+            return False  # Code already used
+        return True
+    except Exception:
+        # If Redis is down, allow the code (fail-open for availability)
+        return True
 
 
 def generate_recovery_codes() -> tuple[list[str], list[str]]:
