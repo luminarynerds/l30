@@ -75,7 +75,7 @@ vi.mock("../../i18n/I18nContext", () => ({
         "navigation.legalHelp": "Legal Help",
         "header.libraryName": "L30 Community Library",
         "header.libraryFullName": "L30 Community Library",
-        "header.librarySubtitle": "Regional Library",
+        "header.librarySubtitle": "Community Library",
         "header.switchToLightMode": "Switch to light mode",
         "header.switchToDarkMode": "Switch to dark mode",
         "catalog.searchButton": "Search",
