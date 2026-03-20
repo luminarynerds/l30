@@ -26,6 +26,10 @@ const ROOM_TYPE_LABELS: Record<string, string> = {
   meeting_room: 'Meeting Room',
   computer_lab: 'Computer Lab',
   event_space: 'Event Space',
+  makerspace: 'Makerspace',
+  workshop: 'Workshop',
+  teen_space: 'Teen Space',
+  quiet_room: 'Quiet Room',
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -79,7 +83,7 @@ export default function RoomBookingPage() {
   const [selectedRoom, setSelectedRoom] = useState<number | null>(null)
   const [selectedDate, setSelectedDate] = useState('')
   const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(null)
-  const [guestCount, setGuestCount] = useState('2')
+  const [guestCount, setGuestCount] = useState('1')
   const [purpose, setPurpose] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -225,7 +229,7 @@ export default function RoomBookingPage() {
     setSelectedRoom(null)
     setSelectedDate('')
     setSelectedSlot(null)
-    setGuestCount('2')
+    setGuestCount('1')
     setPurpose('')
     setName('')
     setEmail('')
@@ -477,6 +481,7 @@ export default function RoomBookingPage() {
                         <input
                           type="radio"
                           name="room"
+                          required
                           id={`room-${room.id}`}
                           value={room.id}
                           checked={selectedRoom === room.id}
@@ -485,11 +490,16 @@ export default function RoomBookingPage() {
                         />
                         <div className="flex-1">
                           <span className="font-semibold text-lsc-dark dark:text-lsc-cream">{room.name}</span>
-                          <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
-                            {ROOM_TYPE_LABELS[room.room_type] || room.room_type}
-                          </span>
+                          {room.name.toLowerCase() !== (ROOM_TYPE_LABELS[room.room_type] || room.room_type).toLowerCase() && (
+                            <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300">
+                              {ROOM_TYPE_LABELS[room.room_type] || room.room_type}
+                            </span>
+                          )}
                           {room.requires_approval && (
-                            <span className="ml-1 text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
+                            <span 
+                              className="ml-1 text-xs px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 cursor-help"
+                              title="Staff will review and approve your reservation within 24 hours. You'll receive an email notification."
+                            >
                               Requires approval
                             </span>
                           )}
@@ -544,7 +554,7 @@ export default function RoomBookingPage() {
                     : undefined
                   }
                   aria-describedby={!selectedRoom ? 'room-date-hint' : undefined}
-                  className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
+                  className={`w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 text-lsc-dark dark:text-lsc-cream ${!selectedRoom ? 'bg-earth-100 dark:bg-earth-900 opacity-60' : 'bg-white dark:bg-earth-800'}`}
                   required
                   disabled={!selectedRoom}
                 />
@@ -595,6 +605,12 @@ export default function RoomBookingPage() {
                       <p className="text-sm mt-1">{t('roomBooking.trySelectingADifferentDate')}</p>
                     </div>
                   )}
+
+                  {!loadingAvailability && !availability && (
+                    <p className="text-sm text-earth-500 dark:text-earth-400 py-4 text-center">
+                      Select a date to see available time slots.
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -602,12 +618,13 @@ export default function RoomBookingPage() {
               <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
                 <label htmlFor="room-guests" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-3">
                   <Users className="w-4 h-4 inline mr-2" />
-                  Number of People
+                  Number of People *
                 </label>
                 <input
                   type="number"
                   id="room-guests"
                   min="1"
+                  required
                   max={selectedRoomData?.capacity || 12}
                   value={guestCount}
                   onChange={e => setGuestCount(e.target.value)}
@@ -635,29 +652,31 @@ export default function RoomBookingPage() {
 
               {/* Contact Information */}
               <div className="space-y-4">
-                <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Your Information *</h2>
+                <h2 className="text-xl font-semibold text-lsc-dark dark:text-lsc-cream">Your Information</h2>
 
                 <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <label htmlFor="room-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Full Name</label>
+                  <label htmlFor="room-name" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Full Name *</label>
                   <input
                     type="text"
                     id="room-name"
                     value={name}
                     onChange={e => setName(e.target.value)}
                     placeholder="John Doe"
+                    autoComplete="name"
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                     required
                   />
                 </div>
 
                 <div className="bg-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
-                  <label htmlFor="room-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Email</label>
+                  <label htmlFor="room-email" className="block text-sm font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Email *</label>
                   <input
                     type="email"
                     id="room-email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="john@example.com"
+                    autoComplete="email"
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                     required
                   />
@@ -670,7 +689,8 @@ export default function RoomBookingPage() {
                     id="room-phone"
                     value={phone}
                     onChange={e => setPhone(e.target.value)}
-                    placeholder="(555) 867-5309"
+                    placeholder="(555) 123-4567"
+                    autoComplete="tel"
                     className="w-full px-4 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream"
                   />
                 </div>
@@ -705,7 +725,7 @@ export default function RoomBookingPage() {
                     className={`w-full py-3 px-6 font-semibold rounded-lg transition flex items-center justify-center gap-2 ${
                       isFormReady
                         ? 'bg-lsc-orange text-white hover:bg-lsc-orange/90 cursor-pointer'
-                        : 'bg-earth-300 dark:bg-earth-600 text-earth-500 dark:text-earth-400 cursor-not-allowed'
+                        : 'bg-earth-200 dark:bg-earth-700 text-earth-500 dark:text-earth-300 cursor-not-allowed'
                     }`}
                   >
                     {submitting ? (
@@ -729,7 +749,7 @@ export default function RoomBookingPage() {
               Questions about room reservations?
             </h3>
             <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              Contact the front desk at <strong>(555) 867-5309</strong> or visit us in person at <strong>123 Main Street</strong>.
+              Contact the front desk at <strong>(555) 123-4567</strong> or visit us in person at <strong>123 Main Street</strong>.
             </p>
             <a href="/contact" className="text-lsc-orange hover:text-lsc-orange/80 font-semibold">
               Contact us &rarr;
