@@ -5,7 +5,7 @@
  */
 import { useState, useEffect, useCallback } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Settings, Shield, ToggleLeft, FileText, Megaphone, Heart, Loader2, AlertCircle, Save, Plus, Trash2, Check } from 'lucide-react'
+import { Settings, Shield, ToggleLeft, FileText, Megaphone, Heart, Loader2, AlertCircle, Save, Plus, Trash2, Check, TrendingUp } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { getAllSettings, updateSettings, getUpdateTypes, createUpdateType, editUpdateType, type PlatformSettings, type UpdateTypeResponse } from '@/api/domains/content/indie-engagement-api'
 
@@ -265,6 +265,117 @@ export default function StaffIndiePlatformSettingsPage(): React.ReactElement {
           <button onClick={addReaction} disabled={!newReactionSlug || !newReactionLabel} className="flex items-center gap-1 px-3 py-1.5 bg-lsc-orange text-white text-sm rounded-lg disabled:opacity-50"><Plus className="w-3 h-3" /> Add</button>
         </div>
         <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50 mt-2">Changes to reaction types require saving above.</p>
+      </section>
+
+      {/* Demand & Card Thresholds */}
+      <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6">
+        <h2 className="text-lg font-serif font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
+          <TrendingUp className="w-5 h-5 text-lsc-orange" />
+          Demand &amp; Card Thresholds
+        </h2>
+        <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-4">
+          Configure when demand badges appear and when the digital access card purchase unlocks.
+          Thresholds are holds-to-copies ratios (e.g., 5 means 5 holds per copy).
+        </p>
+
+        <div className="space-y-4">
+          {/* Enable toggle */}
+          <label className="flex items-center justify-between">
+            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">Enable demand indicators</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={localSettings.buy_now_trigger?.enabled ?? true}
+              onClick={() => setSetting('buy_now_trigger', {
+                ...(localSettings.buy_now_trigger || {}),
+                enabled: !(localSettings.buy_now_trigger?.enabled ?? true),
+              })}
+              className={clsx(
+                'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                (localSettings.buy_now_trigger?.enabled ?? true)
+                  ? 'bg-lsc-orange'
+                  : 'bg-lsc-dark/20 dark:bg-lsc-cream/20'
+              )}
+            >
+              <span className={clsx(
+                'inline-block h-4 w-4 rounded-full bg-white transition-transform',
+                (localSettings.buy_now_trigger?.enabled ?? true) ? 'translate-x-6' : 'translate-x-1'
+              )} />
+            </button>
+          </label>
+
+          {/* Growing interest threshold */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              &ldquo;Growing interest&rdquo; threshold (holds:copies ratio)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={localSettings.buy_now_trigger?.growing_threshold ?? 5}
+              onChange={(e) => setSetting('buy_now_trigger', {
+                ...(localSettings.buy_now_trigger || {}),
+                growing_threshold: parseInt(e.target.value) || 5,
+              })}
+              className="w-24 px-3 py-2 rounded-lg border border-lsc-dark/20 dark:border-lsc-cream/20 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            />
+          </div>
+
+          {/* High demand threshold */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              &ldquo;High demand&rdquo; threshold (holds:copies ratio)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={localSettings.buy_now_trigger?.high_threshold ?? 10}
+              onChange={(e) => setSetting('buy_now_trigger', {
+                ...(localSettings.buy_now_trigger || {}),
+                high_threshold: parseInt(e.target.value) || 10,
+              })}
+              className="w-24 px-3 py-2 rounded-lg border border-lsc-dark/20 dark:border-lsc-cream/20 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            />
+          </div>
+
+          {/* Card unlock threshold */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Card unlock threshold (holds:copies ratio)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={localSettings.buy_now_trigger?.min_holds_ratio ?? 15}
+              onChange={(e) => setSetting('buy_now_trigger', {
+                ...(localSettings.buy_now_trigger || {}),
+                min_holds_ratio: parseInt(e.target.value) || 15,
+              })}
+              className="w-24 px-3 py-2 rounded-lg border border-lsc-dark/20 dark:border-lsc-cream/20 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            />
+          </div>
+
+          {/* Min absolute holds */}
+          <div>
+            <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              Minimum absolute holds (regardless of ratio)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={localSettings.buy_now_trigger?.min_absolute_holds ?? 3}
+              onChange={(e) => setSetting('buy_now_trigger', {
+                ...(localSettings.buy_now_trigger || {}),
+                min_absolute_holds: parseInt(e.target.value) || 3,
+              })}
+              className="w-24 px-3 py-2 rounded-lg border border-lsc-dark/20 dark:border-lsc-cream/20 bg-lsc-white dark:bg-earth-900 text-lsc-dark dark:text-lsc-cream"
+            />
+          </div>
+        </div>
       </section>
     </div>
   )
