@@ -91,7 +91,7 @@ def _mask_email(email: str) -> str:
 @limiter.limit("5/minute")
 @router.post("/2fa/setup", response_model=TwoFactorSetupResponse)
 async def setup_2fa(
-    req: Request,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -117,14 +117,14 @@ async def setup_2fa(
     qr_base64 = base64.b64encode(buffer.getvalue()).decode()
     qr_image = f"data:image/png;base64,{qr_base64}"
 
-    return TwoFactorSetupResponse(qr_uri=uri, secret=secret, qr_image=qr_image)
+    return TwoFactorSetupResponse(secret=secret, qr_image=qr_image)
 
 
 @limiter.limit("5/minute")
 @router.post("/2fa/confirm", response_model=TwoFactorConfirmResponse)
 async def confirm_2fa(
-    request: TwoFactorConfirmRequest,
-    req: Request,
+    confirm_request: TwoFactorConfirmRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -142,7 +142,7 @@ async def confirm_2fa(
         )
 
     secret = decrypt_totp_secret(current_user.totp_secret)
-    if not await verify_totp_code_once(secret, request.code, current_user.id):
+    if not await verify_totp_code_once(secret, confirm_request.code, current_user.id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid code. Please try again with a fresh code from your authenticator app.",
@@ -159,8 +159,8 @@ async def confirm_2fa(
         target_user_id=current_user.id,
         action=AuditAction.TWO_FA_ENABLED,
         details={"method": "totp"},
-        ip_address=req.client.host if req.client else None,
-        user_agent=req.headers.get("user-agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent", "")[:255],
     ))
 
     await db.commit()
@@ -172,8 +172,8 @@ async def confirm_2fa(
 @limiter.limit("3/minute")
 @router.post("/2fa/disable")
 async def disable_2fa(
-    request: TwoFactorDisableRequest,
-    req: Request,
+    disable_request: TwoFactorDisableRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -184,14 +184,14 @@ async def disable_2fa(
             detail="Two-factor authentication is not enabled.",
         )
 
-    if not await verify_password_async(request.password, current_user.password_hash):
+    if not await verify_password_async(disable_request.password, current_user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Incorrect password.",
         )
 
     secret = decrypt_totp_secret(current_user.totp_secret)
-    if not await verify_totp_code_once(secret, request.code, current_user.id):
+    if not await verify_totp_code_once(secret, disable_request.code, current_user.id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid authentication code.",
@@ -207,8 +207,8 @@ async def disable_2fa(
         target_user_id=current_user.id,
         action=AuditAction.TWO_FA_DISABLED,
         details={"method": "totp"},
-        ip_address=req.client.host if req.client else None,
-        user_agent=req.headers.get("user-agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent", "")[:255],
     ))
 
     await db.commit()
@@ -220,7 +220,7 @@ async def disable_2fa(
 @limiter.limit("10/minute")
 @router.post("/2fa/dismiss-setup")
 async def dismiss_2fa_setup(
-    req: Request,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -246,8 +246,8 @@ async def dismiss_2fa_setup(
 @limiter.limit("5/minute")
 @router.post("/2fa/verify")
 async def verify_2fa_login(
-    request: TwoFactorVerifyRequest,
-    req: Request,
+    verify_request: TwoFactorVerifyRequest,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ):
     """Verify 2FA code during login — consumes pending token, issues real tokens."""
@@ -257,7 +257,7 @@ async def verify_2fa_login(
         verify_2fa_pending_token,
     )
 
-    user_id = verify_2fa_pending_token(request.pending_token)
+    user_id = verify_2fa_pending_token(verify_request.pending_token)
     if user_id is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -273,8 +273,8 @@ async def verify_2fa_login(
         )
 
     secret = decrypt_totp_secret(user.totp_secret)
-    if not await verify_totp_code_once(secret, request.code, user.id):
-        attempts = increment_2fa_attempts(request.pending_token)
+    if not await verify_totp_code_once(secret, verify_request.code, user.id):
+        attempts = increment_2fa_attempts(verify_request.pending_token)
         remaining = MAX_2FA_ATTEMPTS - attempts
 
         db.add(AuditLog(
@@ -282,8 +282,8 @@ async def verify_2fa_login(
             target_user_id=user.id,
             action=AuditAction.TWO_FA_VERIFY_FAILED,
             details={"attempts_remaining": remaining},
-            ip_address=req.client.host if req.client else None,
-            user_agent=req.headers.get("user-agent", "")[:255],
+            ip_address=request.client.host if request.client else None,
+            user_agent=request.headers.get("user-agent", "")[:255],
         ))
         await db.commit()
 
@@ -299,7 +299,7 @@ async def verify_2fa_login(
         )
 
     # Consume pending token and issue real tokens
-    consume_2fa_pending_token(request.pending_token)
+    consume_2fa_pending_token(verify_request.pending_token)
 
     access_token = create_access_token(
         subject=user.id, email=user.email, role=user.role.value, staff_role=user.staff_role
@@ -309,15 +309,15 @@ async def verify_2fa_login(
     db.add(RefreshToken(
         user_id=user.id,
         token=refresh_token,
-        device_info=req.headers.get("user-agent", "")[:255],
-        ip_address=req.client.host if req.client else None,
+        device_info=request.headers.get("user-agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
         expires_at=get_refresh_token_expiry(),
     ))
 
     # Handle trusted device
-    if request.trust_device:
-        ua = req.headers.get("user-agent", "")
-        ip = req.client.host if req.client else ""
+    if verify_request.trust_device:
+        ua = request.headers.get("user-agent", "")
+        ip = request.client.host if request.client else ""
         device_hash = compute_device_hash(ua, ip)
 
         existing = await db.execute(
@@ -349,8 +349,8 @@ async def verify_2fa_login(
         admin_id=user.id,
         target_user_id=user.id,
         action=AuditAction.TWO_FA_VERIFY_SUCCESS,
-        ip_address=req.client.host if req.client else None,
-        user_agent=req.headers.get("user-agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent", "")[:255],
     ))
 
     await db.commit()
@@ -374,8 +374,8 @@ async def verify_2fa_login(
 @limiter.limit("3/minute")
 @router.post("/2fa/recovery")
 async def verify_2fa_recovery(
-    request: TwoFactorRecoveryRequest,
-    req: Request,
+    recovery_request: TwoFactorRecoveryRequest,
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ):
     """Use a recovery code during login — burns the code, issues real tokens."""
@@ -384,7 +384,7 @@ async def verify_2fa_recovery(
         verify_2fa_pending_token,
     )
 
-    user_id = verify_2fa_pending_token(request.pending_token)
+    user_id = verify_2fa_pending_token(recovery_request.pending_token)
     if user_id is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -400,7 +400,7 @@ async def verify_2fa_recovery(
         )
 
     hashed_codes = json.loads(user.recovery_codes)
-    matched_index = verify_recovery_code(request.recovery_code, hashed_codes)
+    matched_index = verify_recovery_code(recovery_request.recovery_code, hashed_codes)
 
     if matched_index is None:
         raise HTTPException(
@@ -412,7 +412,7 @@ async def verify_2fa_recovery(
     hashed_codes[matched_index] = None
     user.recovery_codes = json.dumps(hashed_codes)
 
-    consume_2fa_pending_token(request.pending_token)
+    consume_2fa_pending_token(recovery_request.pending_token)
 
     access_token = create_access_token(
         subject=user.id, email=user.email, role=user.role.value, staff_role=user.staff_role
@@ -422,8 +422,8 @@ async def verify_2fa_recovery(
     db.add(RefreshToken(
         user_id=user.id,
         token=refresh_token,
-        device_info=req.headers.get("user-agent", "")[:255],
-        ip_address=req.client.host if req.client else None,
+        device_info=request.headers.get("user-agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
         expires_at=get_refresh_token_expiry(),
     ))
 
@@ -433,8 +433,8 @@ async def verify_2fa_recovery(
         target_user_id=user.id,
         action=AuditAction.RECOVERY_CODE_USED,
         details={"codes_remaining": remaining},
-        ip_address=req.client.host if req.client else None,
-        user_agent=req.headers.get("user-agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent", "")[:255],
     ))
 
     await db.commit()
@@ -462,7 +462,7 @@ async def verify_2fa_recovery(
 @limiter.limit("20/minute")
 @router.get("/recovery-codes/count", response_model=RecoveryCodesCountResponse)
 async def get_recovery_codes_count(
-    req: Request,
+    request: Request,
     current_user: User = Depends(get_current_user),
 ):
     """Get count of remaining recovery codes."""
@@ -477,8 +477,8 @@ async def get_recovery_codes_count(
 @limiter.limit("3/minute")
 @router.post("/recovery-codes/regenerate", response_model=RecoveryCodesResponse)
 async def regenerate_recovery_codes(
-    request: RecoveryCodesRegenerateRequest,
-    req: Request,
+    regen_request: RecoveryCodesRegenerateRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -489,14 +489,14 @@ async def regenerate_recovery_codes(
             detail="Two-factor authentication must be enabled first.",
         )
 
-    if not await verify_password_async(request.password, current_user.password_hash):
+    if not await verify_password_async(regen_request.password, current_user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Incorrect password.",
         )
 
     secret = decrypt_totp_secret(current_user.totp_secret)
-    if not await verify_totp_code_once(secret, request.code, current_user.id):
+    if not await verify_totp_code_once(secret, regen_request.code, current_user.id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid authentication code.",
@@ -509,8 +509,8 @@ async def regenerate_recovery_codes(
         admin_id=current_user.id,
         target_user_id=current_user.id,
         action=AuditAction.RECOVERY_CODES_REGENERATED,
-        ip_address=req.client.host if req.client else None,
-        user_agent=req.headers.get("user-agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent", "")[:255],
     ))
 
     await db.commit()
@@ -524,13 +524,13 @@ async def regenerate_recovery_codes(
 @limiter.limit("3/minute")
 @router.post("/recovery-email", response_model=RecoveryEmailResponse)
 async def set_recovery_email(
-    request: RecoveryEmailRequest,
-    req: Request,
+    email_request: RecoveryEmailRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Set a recovery email address (sends verification link)."""
-    if request.email.lower() == current_user.email.lower():
+    if email_request.email.lower() == current_user.email.lower():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Recovery email must be different from your primary email.",
@@ -539,7 +539,7 @@ async def set_recovery_email(
     import secrets
     token = secrets.token_urlsafe(32)
 
-    current_user.recovery_email = request.email
+    current_user.recovery_email = email_request.email
     current_user.recovery_email_verified = False
     current_user.recovery_email_token = token
     current_user.recovery_email_token_expires = datetime.now(timezone.utc) + timedelta(hours=24)
@@ -548,9 +548,9 @@ async def set_recovery_email(
         admin_id=current_user.id,
         target_user_id=current_user.id,
         action=AuditAction.RECOVERY_EMAIL_ADDED,
-        details={"recovery_email": _mask_email(request.email)},
-        ip_address=req.client.host if req.client else None,
-        user_agent=req.headers.get("user-agent", "")[:255],
+        details={"recovery_email": _mask_email(email_request.email)},
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent", "")[:255],
     ))
 
     await db.commit()
@@ -560,7 +560,7 @@ async def set_recovery_email(
         from ...core.email import send_recovery_email_verification
         verification_url = f"{settings.frontend_url}/account/verify-recovery-email?token={token}"
         await send_recovery_email_verification(
-            to_email=request.email,
+            to_email=email_request.email,
             first_name=current_user.first_name,
             verification_url=verification_url,
         )
@@ -568,7 +568,7 @@ async def set_recovery_email(
         logger.warning(f"Failed to send recovery email verification: {e}")
 
     return RecoveryEmailResponse(
-        recovery_email=request.email,
+        recovery_email=email_request.email,
         verified=False,
         message="Verification email sent. Please check your inbox.",
     )
@@ -577,8 +577,8 @@ async def set_recovery_email(
 @limiter.limit("5/minute")
 @router.post("/recovery-email/verify", response_model=RecoveryEmailResponse)
 async def verify_recovery_email(
-    request: RecoveryEmailVerifyRequest,
-    req: Request,
+    verify_email_request: RecoveryEmailVerifyRequest,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -589,7 +589,7 @@ async def verify_recovery_email(
             detail="No recovery email verification pending.",
         )
 
-    if not secrets_module.compare_digest(current_user.recovery_email_token or "", request.token):
+    if not secrets_module.compare_digest(current_user.recovery_email_token or "", verify_email_request.token):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid verification token.",
@@ -612,8 +612,8 @@ async def verify_recovery_email(
         admin_id=current_user.id,
         target_user_id=current_user.id,
         action=AuditAction.RECOVERY_EMAIL_VERIFIED,
-        ip_address=req.client.host if req.client else None,
-        user_agent=req.headers.get("user-agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent", "")[:255],
     ))
 
     await db.commit()
@@ -628,7 +628,7 @@ async def verify_recovery_email(
 @limiter.limit("3/minute")
 @router.delete("/recovery-email")
 async def remove_recovery_email(
-    req: Request,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -650,8 +650,8 @@ async def remove_recovery_email(
         target_user_id=current_user.id,
         action=AuditAction.RECOVERY_EMAIL_REMOVED,
         details={"removed_email": _mask_email(old_email)},
-        ip_address=req.client.host if req.client else None,
-        user_agent=req.headers.get("user-agent", "")[:255],
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent", "")[:255],
     ))
 
     await db.commit()
@@ -665,7 +665,7 @@ async def remove_recovery_email(
 @limiter.limit("20/minute")
 @router.get("/alert-preferences", response_model=SecurityAlertPreferences)
 async def get_alert_preferences(
-    req: Request,
+    request: Request,
     current_user: User = Depends(get_current_user),
 ):
     """Get security alert preferences."""
@@ -679,7 +679,7 @@ async def get_alert_preferences(
 @router.put("/alert-preferences", response_model=SecurityAlertPreferences)
 async def update_alert_preferences(
     prefs: SecurityAlertPreferences,
-    req: Request,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -718,7 +718,7 @@ SECURITY_ACTIONS = {
 @limiter.limit("20/minute")
 @router.get("/activity", response_model=SecurityActivityResponse)
 async def get_security_activity(
-    req: Request,
+    request: Request,
     page: int = 1,
     per_page: int = Query(default=20, le=100),
     current_user: User = Depends(get_current_user),
@@ -778,7 +778,7 @@ async def get_security_activity(
 @limiter.limit("20/minute")
 @router.get("/overview", response_model=SecurityOverview)
 async def get_security_overview(
-    req: Request,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
