@@ -271,7 +271,7 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                       className="px-3 py-1.5 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-1"
                     >
                       <ShoppingCart className="w-3 h-3" />
-                      Buy $15
+                      Pre-order
                     </button>
                   </div>
                 )}
