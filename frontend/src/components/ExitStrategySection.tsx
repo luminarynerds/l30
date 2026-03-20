@@ -31,7 +31,7 @@
  */
 
 import React, { useState } from 'react'
-import { ChevronDown, LogOut, ArrowRight } from 'lucide-react'
+import { ChevronDown, Rocket, ArrowRight, ShieldCheck } from 'lucide-react'
 
 
 interface AlternativePromo {
@@ -123,9 +123,9 @@ const ExitStrategySection = React.forwardRef<
           `}
         >
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <LogOut className="w-5 h-5 flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light" />
+            <Rocket className="w-5 h-5 flex-shrink-0 text-lsc-orange dark:text-lsc-orange-light" />
             <span className="truncate">
-              How to {service.includes('Free Trial') ? 'end' : 'stop using'}{' '}
+              How to get started with{' '}
               <span className="font-bold">{service}</span>
             </span>
           </div>
@@ -150,7 +150,7 @@ const ExitStrategySection = React.forwardRef<
             {/* Steps Section */}
             <div>
               <h4 className="text-sm font-bold uppercase tracking-wider text-lsc-dark dark:text-lsc-cream mb-3">
-                Steps to Stop Access
+                Getting Started
               </h4>
               <ol className="space-y-2">
                 {cancelSteps.map((step, index) => (
@@ -178,8 +178,9 @@ const ExitStrategySection = React.forwardRef<
 
             {/* Timeline Section */}
             <div className="bg-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-lsc-dark dark:text-lsc-cream mb-2">
-                Timeline
+              <h4 className="text-xs font-bold uppercase tracking-wider text-lsc-dark dark:text-lsc-cream mb-2 flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                Data & Privacy
               </h4>
               <p className="text-sm sm:text-base text-lsc-dark/80 dark:text-lsc-cream/80 leading-relaxed">
                 {timeline}

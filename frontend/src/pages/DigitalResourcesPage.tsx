@@ -34,11 +34,11 @@ interface Resource {
   downloadLimits?: string // e.g., "5 per week"
   // Transparency fields
   privacyPolicyUrl?: string // Link to vendor's privacy policy
-  // Exit strategy information for transparency
-  exitStrategy?: {
-    service: string // Name of service for exit strategy section
-    steps: string[] // Steps to stop using/cancel
-    timeline: string // When access stops
+  // Getting started + data removal info
+  usageGuide?: {
+    service: string
+    getStarted: string[] // Steps to start using
+    dataRemoval: string // How to remove your data when done
     alternativePromo?: {
       title: string
       description: string
@@ -149,8 +149,8 @@ function ResourceCard({ resource, expanded, onToggle }: {
       </button>
 
       {/* Expanded content with all details */}
-      {expanded && (
-        <div id={`resource-details-${resourceId}`} className="px-5 pb-5 pt-0">
+      <div id={`resource-details-${resourceId}`} className="px-5 pb-5 pt-0" hidden={!expanded}>
+        {expanded && (
           <div className="border-t border-lsc-border dark:border-earth-700 pt-5 space-y-5">
 
             {/* Main description */}
@@ -265,18 +265,18 @@ function ResourceCard({ resource, expanded, onToggle }: {
             )}
 
             {/* Exit strategy section - transparency and empowerment */}
-            {resource.exitStrategy && (
+            {resource.usageGuide && (
               <ExitStrategySection
-                service={resource.exitStrategy.service}
-                cancelSteps={resource.exitStrategy.steps}
-                timeline={resource.exitStrategy.timeline}
-                {...(resource.exitStrategy.alternativePromo ? { alternativePromo: resource.exitStrategy.alternativePromo } : {})}
+                service={resource.usageGuide.service}
+                cancelSteps={resource.usageGuide.getStarted}
+                timeline={resource.usageGuide.dataRemoval}
+                {...(resource.usageGuide.alternativePromo ? { alternativePromo: resource.usageGuide.alternativePromo } : {})}
                 defaultExpanded={false}
               />
             )}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }
@@ -302,10 +302,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       features: ['Open-source platform built by libraries', 'eBooks & audiobooks', 'No corporate middlemen or tracking', 'OPDS-based open catalog', 'Supports EPUB, PDF, and audiobook formats', 'No waitlists on most titles'],
       offlineAccess: true,
       downloadLimits: 'Varies by title availability',
-      exitStrategy: {
+      usageGuide: {
         service: 'Palace Project',
-        steps: ['Simply stop using the app or browser', 'No account cancellation needed', 'Borrowed items automatically return at due date'],
-        timeline: 'Your account is tied to your library card - no separate data to manage',
+        getStarted: ['Download the Palace Project app or visit the website', 'Sign in with your library card number', 'Browse and borrow eBooks and audiobooks instantly'],
+        dataRemoval: 'No separate account to delete. Access is tied to your library card. Borrowed items return automatically at due date.',
       },
     },
     {
@@ -320,10 +320,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       deviceSupport: 'Any device with a browser or e-reader',
       features: ['75,000+ free eBooks', 'Download in EPUB, Kindle, HTML, or plain text', 'No account needed', 'Keep books forever', '60+ languages'],
       offlineAccess: true,
-      exitStrategy: {
+      usageGuide: {
         service: 'Project Gutenberg',
-        steps: ['Nothing to cancel - these are free public domain books', 'No account exists to close', 'Downloaded books are yours permanently'],
-        timeline: 'No account, no data, no commitment',
+        getStarted: ['Visit gutenberg.org or browse through our catalog', 'Search for any title or author', 'Download in EPUB, Kindle, or plain text. No account needed.'],
+        dataRemoval: 'No account exists. No data is stored. Downloaded books are yours to keep forever.',
       },
     },
     {
@@ -338,10 +338,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       deviceSupport: 'Desktop + Mobile',
       features: ['Every title reviewed by library staff', 'Support independent authors directly', 'Diverse genres and perspectives', 'Growing collection'],
       offlineAccess: true,
-      exitStrategy: {
+      usageGuide: {
         service: 'Indie Authors',
-        steps: ['Simply stop browsing the catalog', 'No separate account to manage', 'Access tied to your library card'],
-        timeline: 'Available as long as you have an active library card',
+        getStarted: ['Browse the indie catalog from the library website', 'Sign in with your library card to borrow', 'Read on any device with a browser'],
+        dataRemoval: 'No separate account. Borrowing history is tied to your library card. Contact the library to request data removal.',
       },
     },
     {
@@ -357,10 +357,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       offlineAccess: false,
       downloadLimits: '10 plays per month',
       privacyPolicyUrl: 'https://www.kanopy.com/privacy',
-      exitStrategy: {
+      usageGuide: {
         service: 'Kanopy',
-        steps: ['Simply stop using Kanopy', 'No account cancellation needed', 'Plays auto-expire after 72 hours'],
-        timeline: 'Your account remains on file, plays reset monthly',
+        getStarted: ['Visit kanopy.com and select our library', 'Sign in with your library card number', 'Start streaming films and documentaries (10 plays per month)'],
+        dataRemoval: 'Contact Kanopy support to request account deletion. Viewing history is cleared when your account is removed.',
       },
     },
   ], [t])
@@ -379,10 +379,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       offlineAccess: true,
       downloadLimits: '5 downloads per week (keep forever)',
       privacyPolicyUrl: 'https://www.freegalmusic.com/privacy-policy',
-      exitStrategy: {
+      usageGuide: {
         service: 'Freegal Music',
-        steps: ['Simply stop using Freegal', 'No account cancellation required', 'Downloaded songs remain yours forever'],
-        timeline: 'Your account remains on file, downloaded music is yours permanently',
+        getStarted: ['Visit freegalmusic.com or download the Freegal app', 'Sign in with your library card number', 'Stream unlimited music or download 5 songs per week to keep forever'],
+        dataRemoval: 'Downloaded songs are yours permanently. Contact Freegal support to request account data deletion.',
       },
     },
     {
@@ -397,10 +397,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       features: ['7,000+ publications', '60+ languages', '100+ countries', 'Current issues only', 'Read offline after download'],
       offlineAccess: true,
       privacyPolicyUrl: 'https://www.pressreader.com/privacy-policy',
-      exitStrategy: {
+      usageGuide: {
         service: 'PressReader',
-        steps: ['Simply stop visiting PressReader', 'No account creation needed', 'No cancellation required'],
-        timeline: 'No account to manage - access controlled by library card',
+        getStarted: ['Visit pressreader.com or download the PressReader app', 'Connect through our library for free access', 'Browse 7,000+ newspapers and magazines from around the world'],
+        dataRemoval: 'No personal account is created. Access is controlled by your library card. No data to remove.',
       },
     },
     {
@@ -415,10 +415,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       features: ['Unbiased product testing', 'Detailed buying guides', 'Car reviews & reliability ratings', 'Health & food safety reports'],
       offlineAccess: false,
       privacyPolicyUrl: 'https://www.consumerreports.org/cro/customerservice/privacy-policy/highlights/index.htm',
-      exitStrategy: {
+      usageGuide: {
         service: 'Consumer Reports',
-        steps: ['Simply stop visiting Consumer Reports through the library', 'No account cancellation needed', 'Access controlled by library card'],
-        timeline: 'No personal account to manage',
+        getStarted: ['Access Consumer Reports through the library website', 'No login needed when on the library network', 'Search product reviews, ratings, and buying guides'],
+        dataRemoval: 'No personal account is created. Access is provided through the library. No data to remove.',
       },
     },
     {
@@ -433,10 +433,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       features: ['Unlimited courses', 'Certificates of completion', 'Expert instructors', 'Business, tech, creative content', 'Download for offline viewing'],
       offlineAccess: true,
       privacyPolicyUrl: 'https://www.linkedin.com/legal/privacy-policy',
-      exitStrategy: {
+      usageGuide: {
         service: 'LinkedIn Learning',
-        steps: ['Log into your LinkedIn account', 'Go to Account > Manage your account > Learning', 'Visit "Settings"', 'Select "Remove LinkedIn Learning from my account"'],
-        timeline: 'Your access to courses will be removed immediately, but your certificates remain',
+        getStarted: ['Visit the library website and find LinkedIn Learning', 'Create or connect your LinkedIn account', 'Browse 16,000+ courses in business, tech, and creative skills'],
+        dataRemoval: 'Log into LinkedIn > Account > Manage your account > Learning > Settings > Remove LinkedIn Learning. Certificates you earned remain on your profile.',
       },
     },
     {
@@ -451,10 +451,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       features: ['70+ languages', 'Conversation-based', 'ESL courses', 'Progress tracking', 'Mobile app available'],
       offlineAccess: true,
       privacyPolicyUrl: 'https://mangolanguages.com/legal/privacy-policy/',
-      exitStrategy: {
+      usageGuide: {
         service: 'Mango Languages',
-        steps: ['Simply stop using the platform', 'No account cancellation needed', 'Your progress is automatically saved'],
-        timeline: 'Your account remains on file as long as you have an active library card',
+        getStarted: ['Visit mangolanguages.com or download the Mango app', 'Sign in with your library card number', 'Choose from 70+ languages and start your first lesson'],
+        dataRemoval: 'Contact Mango Languages support to request account deletion. Your progress data will be removed.',
       },
     },
     {
@@ -503,19 +503,19 @@ export default function DigitalResourcesPage(): React.ReactElement {
         <h2 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4 text-center">
           What do you need? We'll point you there.
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {useCaseGuide.map(item => (
             <div key={item.need} className="flex items-baseline gap-2 p-2 rounded-lg hover:bg-lsc-cream/50 dark:hover:bg-lsc-brown/20">
-              <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
+              <dt className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 whitespace-nowrap">
                 {item.need}
-              </span>
-              <span className="border-b border-dotted border-lsc-dark/30 dark:border-lsc-cream/30 flex-1 min-w-4" />
-              <span className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">
+              </dt>
+              <span className="border-b border-dotted border-lsc-dark/30 dark:border-lsc-cream/30 flex-1 min-w-4" aria-hidden="true" />
+              <dd className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream whitespace-nowrap">
                 {item.service}
-              </span>
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
         <p className="text-xs text-lsc-dark/60 dark:text-lsc-cream/70 text-center mt-4">
           No single vendor. No single point of failure. No one between you and what you need.
         </p>
@@ -531,9 +531,9 @@ export default function DigitalResourcesPage(): React.ReactElement {
             <Play className="w-6 h-6 text-purple-600 dark:text-purple-400" aria-hidden="true" />
           </div>
           <div className="flex-1">
-            <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
+            <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
               Browse & Stream Now
-            </h3>
+            </span>
             <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
               Search our streaming catalogs, check out content, and manage your digital borrowing - all in one place.
             </p>
@@ -543,10 +543,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       )}
 
       {/* Start Here */}
-      <section>
+      <section aria-labelledby="essentials-heading">
         <div className="flex items-center gap-2 mb-4">
           <Sparkles aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 id="essentials-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             The Essentials
           </h2>
         </div>
@@ -566,8 +566,8 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </section>
 
       {/* Everything Else */}
-      <section>
-        <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+      <section aria-labelledby="go-deeper-heading">
+        <h2 id="go-deeper-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
           Go Deeper
         </h2>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-6">
@@ -680,12 +680,12 @@ export default function DigitalResourcesPage(): React.ReactElement {
       />
 
       {/* Build Your Own AI Tools - Promotional Section */}
-      <section className="rounded-xl bg-gradient-to-br from-lsc-orange/5 to-lsc-orange/10 dark:from-lsc-orange/10 dark:to-lsc-orange/20 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30 p-6 sm:p-8">
+      <section aria-labelledby="build-heading" className="rounded-xl bg-gradient-to-br from-lsc-orange/5 to-lsc-orange/10 dark:from-lsc-orange/10 dark:to-lsc-orange/20 border-2 border-lsc-orange/30 dark:border-lsc-orange-light/30 p-6 sm:p-8">
         <div className="max-w-3xl">
           <div className="flex items-start gap-4 mb-4">
             <Sparkles className="w-6 h-6 sm:w-7 sm:h-7 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1">
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
+              <h2 id="build-heading" className="text-2xl sm:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
                 Stop Renting. Start Building.
               </h2>
               <p className="text-base text-lsc-dark/70 dark:text-lsc-cream/80 mb-4">
@@ -697,7 +697,7 @@ export default function DigitalResourcesPage(): React.ReactElement {
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-lsc-orange hover:bg-lsc-orange/90 text-white font-semibold rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lsc-orange dark:focus:ring-offset-earth-800"
                 >
                   Explore AI Tools Class
-                  <ChevronDown className="w-5 h-5 rotate-270" aria-hidden="true" />
+                  <ArrowRight className="w-5 h-5" aria-hidden="true" />
                 </a>
                 <a
                   href="/events"
@@ -712,10 +712,10 @@ export default function DigitalResourcesPage(): React.ReactElement {
       </section>
 
       {/* Honest Answers */}
-      <section className="text-center">
+      <section aria-labelledby="faq-heading" className="text-center">
         <div className="flex items-center justify-center gap-2 mb-2">
           <AlertCircle aria-hidden="true" className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light" />
-          <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
+          <h2 id="faq-heading" className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
             The Questions Nobody Asks
           </h2>
         </div>
