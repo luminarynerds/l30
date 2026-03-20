@@ -34,7 +34,9 @@ export function useBreadcrumbs(): Breadcrumb[] {
 
       // Map routes to readable labels
       const decoded = decodeURIComponent(segment)
-      let label = decoded ? decoded.charAt(0).toUpperCase() + decoded.slice(1).replace(/-/g, ' ') : ''
+      let label = decoded
+        ? decoded.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+        : ''
 
       // Special cases for common routes
       switch (segment) {
@@ -185,6 +187,17 @@ export function useBreadcrumbs(): Breadcrumb[] {
         case 'reports':
           label = 'Reports'
           break
+      }
+
+      // Skip path-structure segments that don't correspond to real pages
+      if (segment === 'book' && pathSegments[i - 1] === 'indie') {
+        continue
+      }
+      if (segment === 'author' && pathSegments[i - 1] === 'indie') {
+        continue
+      }
+      if (segment === 'genre' && pathSegments[i - 1] === 'indie') {
+        continue
       }
 
       // Skip numeric IDs unless they're the last segment
