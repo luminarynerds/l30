@@ -11,13 +11,18 @@ import {
   getMyFavorites,
   removeFavorite,
   getMyLists,
+  createList,
+  getList,
   deleteList,
+  removeFromList,
+  updateListPrivacy,
   getMyEventRegistrations,
   Checkout,
   Hold,
   FinesSummary,
   Favorite,
   ReadingList,
+  ReadingListWithItems,
   MyEventRegistration,
 } from '../services/api'
 import {
@@ -32,6 +37,9 @@ import { useTranslation } from '@/i18n'
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
 import { fetchApi } from '@/lib/api-client'
 import { NotificationsSection } from '../components/account/NotificationsSection'
+import { ListsSection } from '../components/account/ListsSection'
+import { SecuritySection } from '../components/account/SecuritySection'
+import { useSessions, usePasswordChange } from '../hooks/useSecurity'
 import { getNotificationPreferences, updateNotificationPreferences, NotificationPreferences } from '@/api/notifications-api'
 import { getActiveBorrows, returnEbook, type EbookBorrow } from '@/api/domains/content/indie-api'
 
@@ -74,12 +82,17 @@ export default function AccountPage(): React.ReactElement {
   const [cancellingId, setCancellingId] = useState<number | null>(null)
   const [removingFavId, setRemovingFavId] = useState<number | null>(null)
   const [deletingListId, setDeletingListId] = useState<number | null>(null)
+  const [creatingList, setCreatingList] = useState(false)
 
   const [subscription, setSubscription] = useState<{ tier: string; status: string; expires_at: string; can_borrow: boolean } | null>(null)
 
   const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences | null>(null)
   const [notifLoading, setNotifLoading] = useState(false)
   const [notifSaving, setNotifSaving] = useState(false)
+
+  // Security: sessions + password change
+  const sessionsHook = useSessions(token)
+  const passwordHook = usePasswordChange(token)
 
   const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -229,6 +242,12 @@ export default function AccountPage(): React.ReactElement {
     }
   }, [activeTab, isAuthenticated, notifPrefs, loadNotificationPrefs])
 
+  useEffect(() => {
+    if (activeTab === 'security' && isAuthenticated) {
+      sessionsHook.fetch()
+    }
+  }, [activeTab, isAuthenticated]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleNotifUpdate = async (field: string, value: boolean | number) => {
     if (!token) return
     setNotifSaving(true)
@@ -324,6 +343,57 @@ export default function AccountPage(): React.ReactElement {
       toast.error(t('account.failedToDeleteList'))
     } finally {
       setDeletingListId(null)
+    }
+  }
+
+  const handleCreateList = async (name: string, description?: string): Promise<ReadingList | null> => {
+    if (!token) return null
+    setCreatingList(true)
+    try {
+      const newList = await createList(token, name, description)
+      toast.success('List created')
+      await fetchLists()
+      return newList
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create list')
+      return null
+    } finally {
+      setCreatingList(false)
+    }
+  }
+
+  const handleGetList = async (listId: number): Promise<ReadingListWithItems | null> => {
+    if (!token) return null
+    try {
+      return await getList(token, listId)
+    } catch (err) {
+      toast.error('Failed to load list')
+      return null
+    }
+  }
+
+  const handleRemoveItemFromList = async (listId: number, catalogItemId: number): Promise<boolean> => {
+    if (!token) return false
+    try {
+      await removeFromList(token, listId, catalogItemId)
+      toast.success('Item removed from list')
+      return true
+    } catch (err) {
+      toast.error('Failed to remove item')
+      return false
+    }
+  }
+
+  const handleUpdateListPrivacy = async (listId: number, isPublic: boolean): Promise<ReadingList | null> => {
+    if (!token) return null
+    try {
+      const updated = await updateListPrivacy(token, listId, isPublic)
+      toast.success(isPublic ? 'List made public' : 'List made private')
+      setLists(prev => prev.map(l => l.id === listId ? { ...l, is_public: isPublic } : l))
+      return updated
+    } catch (err) {
+      toast.error('Failed to update list privacy')
+      return null
     }
   }
 
@@ -1008,69 +1078,18 @@ export default function AccountPage(): React.ReactElement {
               )}
 
               {activeTab === 'lists' && (
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Reading Lists</h2>
-                    <button
-                      onClick={fetchLists}
-                      disabled={listsLoading}
-                      className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
-                    >
-                      <RefreshCw className={`w-5 h-5 ${listsLoading ? 'animate-spin' : ''}`} />
-                      Refresh
-                    </button>
-                  </div>
-
-                  {listsLoading ? (
-                    <div className="flex justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-                    </div>
-                  ) : lists.length === 0 ? (
-                    <div className="text-center py-12">
-                      <List className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noReadingListsYet')}</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {lists.map(list => (
-                        <div key={list.id} className="p-4 rounded-2xl border-2 border-sage/20 bg-cream dark:bg-earth-800">
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{list.name}</h3>
-                              {list.description && (
-                                <p className="text-lsc-dark/70 text-sm mt-1">{list.description}</p>
-                              )}
-                              <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                                <div className="flex items-center gap-1">
-                                  <Book className="w-4 h-4" />
-                                  <span>{list.item_count} {list.item_count === 1 ? 'item' : 'items'}</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <Calendar className="w-4 h-4" />
-                                  <span>Created: {formatDate(list.created_at)}</span>
-                                </div>
-                              </div>
-                            </div>
-                            <button
-                              onClick={() => handleDeleteList(list.id)}
-                              disabled={deletingListId === list.id}
-                              className="ml-4 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors disabled:opacity-50 flex items-center gap-2"
-                            >
-                              {deletingListId === list.id ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                              ) : (
-                                <>
-                                  <Trash2 className="w-4 h-4" />
-                                  Delete
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <ListsSection
+                  lists={lists}
+                  loading={listsLoading}
+                  creating={creatingList}
+                  deletingId={deletingListId}
+                  onRefresh={fetchLists}
+                  onCreate={handleCreateList}
+                  onDelete={handleDeleteList}
+                  onGetList={handleGetList}
+                  onRemoveItem={handleRemoveItemFromList}
+                  onUpdatePrivacy={handleUpdateListPrivacy}
+                />
               )}
 
               {activeTab === 'history' && (
@@ -1184,15 +1203,19 @@ export default function AccountPage(): React.ReactElement {
               )}
 
               {activeTab === 'security' && (
-                <div>
-                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Security Settings</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-4">{t('account.manageYourPasswordAndAccount')}</p>
-                  <div className="space-y-3">
-                    <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
-                      <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80">{t('account.securitySettingsWillBeAvailable')}</p>
-                    </div>
-                  </div>
-                </div>
+                <SecuritySection
+                  sessions={sessionsHook.sessions}
+                  sessionsLoading={sessionsHook.loading}
+                  revokingSessionId={sessionsHook.revokingId}
+                  onSessionRefresh={sessionsHook.fetch}
+                  onRevokeSession={sessionsHook.revoke}
+                  onRevokeAllOtherSessions={sessionsHook.revokeAllOthers}
+                  isRevokingAllSessions={sessionsHook.revokingAll}
+                  onChangePassword={(current, newPw, confirm) => {
+                    passwordHook.change({ currentPassword: current, newPassword: newPw, confirmPassword: confirm })
+                  }}
+                  isChangingPassword={passwordHook.isChanging}
+                />
               )}
               {activeTab === 'author-dashboard' && user?.indie_author && (
                 <div>
