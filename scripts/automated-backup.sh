@@ -11,6 +11,13 @@
 
 set -euo pipefail
 
+# Source environment variables from .env.prod if available
+if [ -f /opt/l30/.env.prod ]; then
+    set -a
+    source /opt/l30/.env.prod
+    set +a
+fi
+
 BACKUP_DIR="/opt/l30/backups/daily"
 RETENTION_DAYS=30
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)

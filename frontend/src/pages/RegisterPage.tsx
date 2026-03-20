@@ -7,6 +7,7 @@ import { normalizeAuthError } from '../utils/authErrors'
 import { AUTH_CONFIG } from '../constants/authConfig'
 import { useTranslation } from '../i18n/I18nContext'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { getAccessToken } from '@/utils/tokenStore'
 import { PatronWelcomeWizard } from '../components/onboarding'
 import { resendVerification, checkDuplicate, saveRegistrationPreferences, getAddressSuggestions, AddressSuggestion } from '@/api/auth-api'
 
@@ -397,7 +398,7 @@ export default function RegisterPage(): React.ReactElement {
   const handleWelcomeWizardClose = async () => {
     try {
       // Save registration preferences
-      const token = localStorage.getItem('access_token')
+      const token = getAccessToken()
       if (token) {
         await saveRegistrationPreferences(token, cardDelivery || 'print', true)
       }

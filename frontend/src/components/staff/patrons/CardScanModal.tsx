@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react"
 import { X, Barcode, Loader2, AlertCircle } from "lucide-react"
 import { PatronContextCard } from "./PatronContextCard"
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
 
 interface CardScanModalProps {
@@ -48,20 +48,7 @@ export function CardScanModal({ isOpen, onClose }: CardScanModalProps) {
       setError(null)
 
       // First try to find by library card number (exact match)
-      const response = await fetch(
-        `${API_BASE}/staff/patrons?search=${encodeURIComponent(input)}&limit=1`,
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("access_token")}`,
-          },
-        }
-      )
-
-      if (!response.ok) {
-        throw new Error("Search failed")
-      }
-
-      const data = await response.json()
+      const data = await fetchApi(`/staff/patrons?search=${encodeURIComponent(input)}&limit=1`)
 
       if (data.patrons && data.patrons.length > 0) {
         setFoundPatronId(data.patrons[0].id)

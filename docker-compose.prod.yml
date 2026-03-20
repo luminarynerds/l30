@@ -16,6 +16,7 @@ services:
       POSTGRES_DB: ${DB_NAME:-l30_library}
     command:
       - "postgres"
+      # Connection and memory settings
       - "-c"
       - "max_connections=100"
       - "-c"
@@ -26,6 +27,7 @@ services:
       - "work_mem=4MB"
       - "-c"
       - "maintenance_work_mem=256MB"
+      # Autovacuum tuning for better maintenance
       - "-c"
       - "autovacuum_vacuum_scale_factor=0.05"
       - "-c"
@@ -36,12 +38,14 @@ services:
       - "autovacuum_max_workers=4"
       - "-c"
       - "log_autovacuum_min_duration=1000"
+      # Slow query logging
       - "-c"
       - "log_min_duration_statement=500"
       - "-c"
       - "log_lock_waits=on"
       - "-c"
       - "log_temp_files=0"
+      # Enable pg_stat_statements for query analysis
       - "-c"
       - "shared_preload_libraries=pg_stat_statements"
       - "-c"
@@ -49,7 +53,8 @@ services:
     volumes:
       - l30_postgres_data:/var/lib/postgresql/data
       - ./backups:/backups:rw
-      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-extensions.sql:ro
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/10-init-extensions.sql:ro
+      - ./scripts/init-bootstrap.sql:/docker-entrypoint-initdb.d/20-init-bootstrap.sql:ro
     ports:
       - "127.0.0.1:5434:5432"
     healthcheck:
@@ -80,13 +85,14 @@ services:
   redis:
     image: redis:7-alpine
     container_name: l30-redis
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD} --maxmemory 1gb --maxmemory-policy allkeys-lru
+    env_file: .env.prod
+    command: ["sh", "-c", "redis-server --appendonly yes --maxmemory 1gb --maxmemory-policy allkeys-lru --requirepass $$REDIS_PASSWORD"]
     volumes:
       - l30_redis_data:/data
     ports:
       - "127.0.0.1:6379:6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-change_me_in_production}", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD --no-auth-warning --raw incr ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -117,8 +123,8 @@ services:
     container_name: l30-backend
     env_file: .env.prod
     environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - REDIS_URL=${REDIS_URL}
+      - DATABASE_URL=postgresql+asyncpg://${DB_USER:-l30}:${DB_PASSWORD}@database:5432/${DB_NAME:-l30_library}
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
       - SECRET_KEY=${SECRET_KEY}
       - JWT_SECRET=${JWT_SECRET}
       - DEBUG=false
@@ -128,7 +134,17 @@ services:
       - SENDGRID_API_KEY=${SENDGRID_API_KEY}
       - FROM_EMAIL=${FROM_EMAIL:-howdy@littleschitt.com}
       - CORS_ORIGINS=${CORS_ORIGINS}
-      - WORKERS=4
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama-zcuy-ollama-1:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
+      - EMBEDDING_API_URL=${EMBEDDING_API_URL:-http://ollama-zcuy-ollama-1:11434/v1/embeddings}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-nomic-embed-text}
+      - EMBEDDING_DIMENSION=${EMBEDDING_DIMENSION:-768}
+      - WORKERS=2
+      - RATE_LIMIT_ENABLED=true
+      - TRUSTED_HOSTS=littleschitt.com,librarians.cloud,localhost,l30-nginx
+      - API_DOCS_ENABLED=false
+      - SEARCH_ENGINE=${SEARCH_ENGINE:-postgresql}
+      - ELASTICSEARCH_ENABLED=false
       - STORAGE_BACKEND=${STORAGE_BACKEND:-local}
       - STORAGE_LOCAL_PATH=/app/uploads
       - S3_BUCKET=${S3_BUCKET:-}
@@ -138,6 +154,12 @@ services:
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
       - DB_POOL_SIZE=${DB_POOL_SIZE:-10}
       - DB_MAX_OVERFLOW=${DB_MAX_OVERFLOW:-15}
+      - METISLIB_ENABLED=${METISLIB_ENABLED:-false}
+      - METISLIB_BASE_URL=${METISLIB_BASE_URL:-http://metislib-backend:8000/api/v1}
+      - METISLIB_API_KEY=${METISLIB_API_KEY}
+      - METISLIB_LIBRARY_ID=${METISLIB_LIBRARY_ID:-lsc}
+      - METISLIB_TIMEOUT_SECONDS=${METISLIB_TIMEOUT_SECONDS:-10}
+      - METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET}
     volumes:
       - l30_uploads:/app/uploads
       - ./backend/scripts:/app/scripts:ro
@@ -155,6 +177,8 @@ services:
     restart: always
     networks:
       - l30_network
+      - metislib_default
+      - ollama-zcuy_default
     deploy:
       resources:
         limits:
@@ -214,7 +238,7 @@ services:
   nginx:
     build:
       context: .
-      dockerfile: nginx/Dockerfile.prod
+      dockerfile: ./nginx/Dockerfile.prod
     container_name: l30-nginx
     ports:
       - "127.0.0.1:8081:80"
@@ -222,11 +246,13 @@ services:
       - l30_nginx_cache:/var/cache/nginx
     environment:
       - DOMAIN=${DOMAIN:-littleschitt.com}
-      - API_BACKEND=http://backend:8000
-      - FRONTEND_BACKEND=http://frontend:80
+      - API_BACKEND=http://l30-backend:8000
+      - FRONTEND_BACKEND=http://l30-frontend:80
     depends_on:
-      - frontend
-      - backend
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/health"]
       interval: 30s
@@ -276,3 +302,7 @@ networks:
     driver: bridge
     driver_opts:
       com.docker.network.bridge.default_bridge: "false"
+  metislib_default:
+    external: true
+  ollama-zcuy_default:
+    external: true

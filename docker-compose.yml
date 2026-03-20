@@ -1,3 +1,10 @@
+# =============================================================================
+# L30 Library System - Development Docker Compose
+# =============================================================================
+# FOR DEVELOPMENT ONLY. Production uses docker-compose.prod.yml
+# This file has higher resource limits for local development.
+# =============================================================================
+
 name: l30
 
 # Docker Compose configuration for Library 2030 (L/30)

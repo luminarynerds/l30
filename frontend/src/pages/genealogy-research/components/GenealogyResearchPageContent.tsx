@@ -17,6 +17,7 @@ import {
 } from '@/api/genealogy-research-api'
 
 import toast from 'react-hot-toast'
+import DOMPurify from 'dompurify'
 import { useGenealogyProjects } from '@/pages/genealogy-research/hooks/useGenealogyProjects'
 import { GENEALOGY_TABS, type TabId } from '@/pages/genealogy-research/utils/genealogyTabs'
 import { useTranslation } from '@/i18n'
@@ -1610,7 +1611,7 @@ function ProjectSearchTab({ projectId }: { projectId: number }) {
                   </div>
                   {result.snippet && (
                     <p className="text-xs text-earth-600 dark:text-earth-300 leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: result.snippet.replace(/\*\*(.*?)\*\*/g, '<mark class="bg-amber-200 dark:bg-amber-900/50 px-0.5 rounded">$1</mark>') }}
+                      dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(result.snippet).replace(/\*\*(.*?)\*\*/g, '<mark class="bg-amber-200 dark:bg-amber-900/50 px-0.5 rounded">$1</mark>') }}
                     />
                   )}
                 </div>

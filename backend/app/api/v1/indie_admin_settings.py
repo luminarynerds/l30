@@ -55,7 +55,7 @@ class UpdateSettingsRequest(BaseModel):
 
 
 def _require_admin(user: User):
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
+    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
         raise HTTPException(status_code=403, detail="Admin access required")
 
 
@@ -153,14 +153,23 @@ async def update_platform_settings(
     if not updates:
         raise HTTPException(status_code=400, detail="No settings to update")
 
-    # Build SET clause dynamically
+    # Build SET clause with column whitelist to prevent injection
+    ALLOWED_COLUMNS = {
+        "commission_rate", "royalty_per_checkout", "audiobook_royalty_per_checkout",
+        "min_payout_threshold", "royalty_holdback_rate", "backup_withholding_rate",
+        "max_upload_size_mb", "auto_approve_verified", "require_isbn",
+        "max_active_submissions",
+    }
+
     set_parts = []
     params = {}
     for key, value in updates.items():
+        if key not in ALLOWED_COLUMNS:
+            raise HTTPException(status_code=400, detail=f"Invalid setting: {key}")
         set_parts.append(f"{key} = :{key}")
         params[key] = value
     set_parts.append("updated_at = NOW()")
-    set_parts.append(f"updated_by = :user_id")
+    set_parts.append("updated_by = :user_id")
     params["user_id"] = current_user.id
 
     query = text(f"UPDATE indie_platform_config SET {', '.join(set_parts)} WHERE id = 1")
