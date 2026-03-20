@@ -417,6 +417,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
                 <Button variant="primary"
                   onClick={() => setExpandedFilters(!expandedFilters)}
                   aria-expanded={expandedFilters}
+                  aria-controls="catalog-advanced-filters"
                 >
                   Advanced Filters
                 </Button>
@@ -434,7 +435,7 @@ const CatalogSearchWidget: React.FC<CatalogSearchWidgetProps> = React.memo(
 
           {/* Advanced Filters */}
           {expandedFilters && showAdvancedFilters && (
-            <div className="mt-6 pt-6 border-t border-lsc-border space-y-4">
+            <div id="catalog-advanced-filters" className="mt-6 pt-6 border-t border-lsc-border space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Category Filter */}
                 <div>
