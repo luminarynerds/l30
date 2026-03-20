@@ -63,12 +63,14 @@ interface FilterSectionProps {
 }
 
 function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveFilter }: FilterSectionProps): React.ReactElement {
+  const sectionId = `filter-section-${title.toLowerCase().replace(/\s+/g, '-')}`
   return (
     <div className="border-b border-lsc-border/50 dark:border-earth-700/50 last:border-b-0">
       <button
         onClick={onToggle}
         className="w-full flex items-center justify-between py-2 text-left focus:outline-none focus:ring-2 focus:ring-lsc-orange focus:ring-inset rounded-lg"
         aria-expanded={isExpanded}
+        aria-controls={sectionId}
       >
         <div className="flex items-center gap-2">
           <span className="text-lsc-orange dark:text-lsc-orange-light">{icon}</span>
@@ -83,7 +85,7 @@ function FilterSection({ title, icon, children, isExpanded, onToggle, hasActiveF
         />
       </button>
       {isExpanded && (
-        <div className="pb-3 pt-1">
+        <div id={sectionId} className="pb-3 pt-1">
           {children}
         </div>
       )}
