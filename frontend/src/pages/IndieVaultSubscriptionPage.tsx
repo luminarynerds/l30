@@ -66,8 +66,8 @@ const tiers = [
     price: 25,
     tagline: 'Instant access + limited-edition collectible.',
     description: 'Numbered physical card with unique art per library. Prints when 15 patrons commit.',
-    image: '/images/indie/vault/card-standard-sample.webp',
-    imageAlt: 'Dungeon Crawler Chronicles - Access It Now card #37 of 100',
+    image: '/images/indie/vault/card-glacial-protocol.webp',
+    imageAlt: 'The Glacial Protocol - System Edge Series collectible card',
     breakdown: [
       { label: 'Author', amount: 9, color: 'bg-emerald-500' },
       { label: 'Library', amount: 9, color: 'bg-blue-500' },
