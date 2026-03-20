@@ -36,7 +36,7 @@ const DEFAULT_FORM_DATA: AudiobookFormData = {
   content_rating: 'general',
   content_warnings: [],
   total_copies: 5,
-  borrow_duration_days: 21,
+  borrow_duration_days: 14,
 }
 
 export function IndieAudiobookFormPage() {
