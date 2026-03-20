@@ -13,6 +13,7 @@ from fastapi import Depends, HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.cache_strategies import CacheTTL
 from ..core.database import get_db
 from ..models.permission import Permission, RolePermission, RoleSettings
 from ..models.user import User, UserRole
@@ -33,7 +34,7 @@ def _get_current_user():
 # =============================================================================
 
 # Cache TTL in seconds (5 minutes)
-PERMISSION_CACHE_TTL = 300
+PERMISSION_CACHE_TTL = CacheTTL.MEDIUM
 
 # Cache data structure: {role: (permissions_set, timestamp)}
 _permissions_cache: dict[UserRole, tuple[set[str], datetime]] = {}

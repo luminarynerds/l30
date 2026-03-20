@@ -20,10 +20,12 @@ from ..core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
+from ..core.cache_strategies import CacheTTL
+
 COURTLISTENER_BASE = "https://www.courtlistener.com/api/rest/v4"
-CACHE_TTL = 3600  # 1 hour
-SEARCH_CACHE_TTL = 1800  # 30 minutes
-COURTS_CACHE_TTL = 86400  # 24 hours
+CACHE_TTL = CacheTTL.LONG       # 1 hour
+SEARCH_CACHE_TTL = CacheTTL.HALF_HOUR  # 30 minutes
+COURTS_CACHE_TTL = CacheTTL.DAILY  # 24 hours
 
 
 class BankruptcyFiling(BaseModel):

@@ -26,6 +26,7 @@
 
 import { AlertCircle, AlertTriangle, Info, RefreshCw, X, ExternalLink } from 'lucide-react'
 import { ReactNode, useState } from 'react'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 export interface ErrorAlertProps {
   /** Main error title */
@@ -77,7 +78,7 @@ export function ErrorAlert({
   onAction,
   actionText = 'Go back',
   showSupport = false,
-  supportLink = 'mailto:howdy@littleschitt.com',
+  supportLink = `mailto:${CONTACT_EMAIL}`,
   errorCode,
   dismissible = false,
   onDismiss,

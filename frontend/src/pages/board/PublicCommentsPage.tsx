@@ -12,6 +12,7 @@ import {
   ChevronLeft,
   Info,
 } from 'lucide-react'
+import { CONTACT_EMAIL } from '@/constants/contact'
 import api from '../../api/api'
 import {
   getMeetingCommentPeriods,
@@ -228,8 +229,8 @@ export default function PublicCommentsPage() {
               </p>
               <p className="text-lsc-orange dark:text-lsc-orange-light text-sm">
                 To submit a public comment, please email{' '}
-                <a href="mailto:howdy@littleschitt.com" className="underline hover:no-underline font-medium">
-                  howdy@littleschitt.com
+                <a href={`mailto:${CONTACT_EMAIL}`} className="underline hover:no-underline font-medium">
+                  {CONTACT_EMAIL}
                 </a>{' '}
                 or attend the meeting in person.
               </p>

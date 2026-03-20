@@ -30,6 +30,8 @@ from ..models.indie_author import (
     IndieEbook, IndieEbookBorrow, IndieAuthor,
     EbookSubmissionStatus, BorrowStatus
 )
+from ..core.cache import DEFAULT_LOCK_TIMEOUT, DEFAULT_LOCK_RETRY_DELAY, DEFAULT_LOCK_MAX_RETRIES
+from ..core.cache_strategies import CacheTTL
 from ..core.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -88,15 +90,15 @@ class RecommendationService:
         self._redis_client: Optional[aioredis.Redis] = None
         # In-memory fallback cache
         self._cache: "OrderedDict[str, tuple[tuple[list[RecommendationResult], str], datetime]]" = OrderedDict()
-        self._cache_ttl = 3600  # 1 hour
+        self._cache_ttl = CacheTTL.LONG  # 1 hour
         self._cache_max_entries = 1000
         # Cache metrics
         self._cache_hits = 0
         self._cache_misses = 0
         # Lock timeout for thundering herd protection
-        self._lock_timeout = 30  # seconds
-        self._lock_retry_delay = 0.1  # seconds
-        self._lock_max_retries = 50  # max retries while waiting for lock
+        self._lock_timeout = DEFAULT_LOCK_TIMEOUT
+        self._lock_retry_delay = DEFAULT_LOCK_RETRY_DELAY
+        self._lock_max_retries = DEFAULT_LOCK_MAX_RETRIES
 
     async def _get_redis_client(self) -> Optional[aioredis.Redis]:
         """Get or create async Redis client."""

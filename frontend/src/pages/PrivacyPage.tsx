@@ -1,5 +1,6 @@
 import { Shield, Lock, Eye, FileText, UserCheck, Database, Bell, HelpCircle, Cookie, BarChart3 } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { PRIVACY_EMAIL } from '@/constants/contact'
 
 export default function PrivacyPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -254,7 +255,7 @@ export default function PrivacyPage(): React.ReactElement {
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Bell aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>privacy@littleschitt.com</span>
+            <span>{PRIVACY_EMAIL}</span>
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <span>(555) 867-5309</span>

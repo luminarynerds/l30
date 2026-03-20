@@ -1,5 +1,6 @@
 import { PersonStanding, Eye, Ear, Hand, Monitor, MessageCircle, Phone, Mail } from 'lucide-react'
 import { useTranslation } from '@/i18n'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 export default function AccessibilityPage(): JSX.Element {
   const { t } = useTranslation()
@@ -218,7 +219,7 @@ export default function AccessibilityPage(): JSX.Element {
           </div>
           <div className="flex items-center gap-2 text-lsc-dark dark:text-lsc-cream/80">
             <Mail aria-hidden="true" className="w-4 h-4 text-lsc-orange dark:text-lsc-orange-light" />
-            <span>howdy@littleschitt.com</span>
+            <span>{CONTACT_EMAIL}</span>
           </div>
         </div>
         <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-4">

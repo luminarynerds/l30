@@ -1,7 +1,6 @@
 """AI Tools API - Chat with AI personalities like Ernie, Reader Advisory, Writing Assistant"""
 
 import logging
-import os
 
 logger = logging.getLogger(__name__)
 from datetime import datetime, timezone
@@ -13,10 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-# Load Ollama URL from environment with sensible default
-# Configuration should be set via OLLAMA_BASE_URL environment variable
-# This is centralized in app/core/config.py Settings class
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+from ...core.config import get_settings
 
 from ...core.database import get_db
 from ...models.ai_tools import AITool
@@ -139,12 +135,12 @@ async def get_ollama_base_url(db: AsyncSession) -> str:
         )
         config = result.scalar_one_or_none()
         if config and config.config_value:
-            return config.config_value.get("base_url", OLLAMA_BASE_URL)
+            return config.config_value.get("base_url", get_settings().ollama_base_url)
     except Exception as e:
         logger.warning("Failed to load Ollama base URL from config: %s", e)
         pass
 
-    return OLLAMA_BASE_URL
+    return get_settings().ollama_base_url
 
 
 # ============================================================================

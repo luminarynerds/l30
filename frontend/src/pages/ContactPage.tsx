@@ -19,6 +19,7 @@ import StandardPageLayout from '@/components/StandardPageLayout'
 import QuickContactCard from '@/components/QuickContactCard'
 import { useTranslation } from '@/i18n'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 interface FAQItem {
   question: string
@@ -56,7 +57,7 @@ const faqItems: FAQItem[] = [
   },
   {
     question: 'Something seems broken. Where do I report it?',
-    answer: 'First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn\'t working, call us at (555) 123-4567 or email howdy@littleschitt.com. Please describe what you were trying to do - that helps us fix it faster.',
+    answer: `First, check our System Status page to see if we already know about the issue. If everything shows "operational" but something still isn't working, call us at (555) 123-4567 or email ${CONTACT_EMAIL}. Please describe what you were trying to do - that helps us fix it faster.`,
   },
 ]
 
@@ -165,10 +166,10 @@ export default function ContactPage(): React.ReactElement {
           </div>
           <h2 className="font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">Email</h2>
           <a
-            href="mailto:howdy@littleschitt.com"
+            href={`mailto:${CONTACT_EMAIL}`}
             className="text-lsc-orange dark:text-lsc-orange-light hover:text-lsc-orange dark:hover:text-lsc-orange300 font-medium"
           >
-            howdy@littleschitt.com
+            {CONTACT_EMAIL}
           </a>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
             We respond within 1-2 business days (Monday through Friday)
