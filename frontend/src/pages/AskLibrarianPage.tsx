@@ -25,7 +25,7 @@ interface ChatSession {
 }
 
 /** Small helper: toggleable bio text with "Read more / Show less" */
-function ExpandableBio({ text }: { text: string }) {
+function ExpandableBio({ text, name }: { text: string; name: string }) {
   const [expanded, setExpanded] = useState(false);
   return (
     <div className="mb-4">
@@ -41,6 +41,7 @@ function ExpandableBio({ text }: { text: string }) {
             setExpanded((v) => !v);
           }}
           className="text-xs text-earth-700 dark:text-earth-300 hover:text-lsc-orange dark:hover:text-lsc-orange-light font-medium mt-1 underline underline-offset-2"
+          aria-label={expanded ? `Show less about ${name}` : `Read more about ${name}`}
         >
           {expanded ? "Show less" : "Read more"}
         </button>
@@ -314,6 +315,7 @@ export default function AskLibrarianPage() {
                       <div
                         style={{ backgroundColor: agent.avatar_color || "var(--text-muted)" }}
                         className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                        aria-hidden="true"
                       >
                         <span className="text-2xl font-bold text-white">{agent.initials}</span>
                       </div>
@@ -323,15 +325,24 @@ export default function AskLibrarianPage() {
                           <h3 className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">
                             {agent.name}
                           </h3>
-                          <span className="text-earth-700 dark:text-earth-300">
-                            {getAgentIcon(agent.emoji || "", "w-5 h-5", true)}
+                          <span className="text-earth-700 dark:text-earth-300" aria-hidden="true">
+                            {getAgentIcon(agent.emoji || "", "w-5 h-5", false)}
                           </span>
                         </div>
-                        <p className="text-sm text-earth-700 dark:text-earth-300 font-medium mb-3">
+                        <p className="text-sm text-earth-700 dark:text-earth-300 font-medium mb-1">
                           {agent.role}
                         </p>
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/30 px-2 py-0.5 rounded-full mb-3">
+                          <Sparkles className="w-3 h-3" />
+                          AI Assistant
+                        </span>
+                        {agent.specialty && (
+                          <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-2">
+                            Best for: {agent.specialty}
+                          </p>
+                        )}
                         <div className="flex-1">
-                          <ExpandableBio text={agent.bio} />
+                          <ExpandableBio text={agent.bio} name={agent.name} />
                         </div>
                         <button
                           onClick={() => startChat(agent)}
