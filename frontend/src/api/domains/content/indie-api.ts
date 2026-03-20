@@ -107,6 +107,8 @@ export interface IndieEbookPublic {
   is_preorder?: boolean
   preorder_release_date?: string | null
   hold_count?: number
+  demand_level?: 'none' | 'growing' | 'high' | 'card_available'
+  demand_progress?: number
 }
 
 export interface PreorderPublic {
@@ -1798,6 +1800,8 @@ export interface BuyNowStatus {
   price: number
   active_holds: number
   total_copies: number
+  demand_level: string
+  demand_progress: number
 }
 
 export async function getPatronType(): Promise<PatronTypeInfo> {
@@ -1812,7 +1816,7 @@ export async function getBuyNowStatus(ebookId: number): Promise<BuyNowStatus> {
   try {
     return await fetchApi<BuyNowStatus>(`/indie/ebook/${ebookId}/buy-now-status`)
   } catch {
-    return { show_buy_now: false, price: 0, active_holds: 0, total_copies: 0 }
+    return { show_buy_now: false, price: 0, active_holds: 0, total_copies: 0, demand_level: 'none', demand_progress: 0 }
   }
 }
 
