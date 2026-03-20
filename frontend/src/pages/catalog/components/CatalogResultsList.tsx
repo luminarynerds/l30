@@ -37,8 +37,8 @@ interface CatalogResultsListProps {
   onSpeak: (text: string, itemId: number) => void
   onStopSpeak: () => void
   shouldVirtualize: boolean
-  virtualizer: Virtualizer<HTMLDivElement, Element>
-  virtualScrollRef: React.RefObject<HTMLDivElement>
+  virtualizer: Virtualizer<HTMLElement, Element>
+  virtualScrollRef: React.RefObject<HTMLElement>
   preferPagination: boolean
   currentPage: number
   onPageChange: (page: number) => void
@@ -108,10 +108,9 @@ export default function CatalogResultsList({
 
     if (shouldVirtualize) {
       return (
-        <div
-          ref={virtualScrollRef}
+        <ul
+          ref={virtualScrollRef as React.RefObject<HTMLUListElement>}
           className="h-[600px] overflow-auto"
-          role="list"
           aria-label="Catalog results"
         >
           <div
@@ -124,9 +123,8 @@ export default function CatalogResultsList({
             {virtualizer.getVirtualItems().map((virtualRow) => {
               const item = filteredItems[virtualRow.index]!
               return (
-                <div
+                <li
                   key={`${item.source}-${item.id}`}
-                  role="listitem"
                   style={{
                     position: 'absolute',
                     top: 0,
@@ -148,18 +146,18 @@ export default function CatalogResultsList({
                     onStopSpeak={onStopSpeak}
                     shelfStatus={shelfStatusMap.get(item.id)}
                   />
-                </div>
+                </li>
               )
             })}
           </div>
-        </div>
+        </ul>
       )
     }
 
     return (
-      <div className="flex flex-col gap-3" role="list">
+      <ul className="flex flex-col gap-3">
         {filteredItems.map((item: CatalogDisplayItem) => (
-          <div key={`${item.source}-${item.id}`} role="listitem">
+          <li key={`${item.source}-${item.id}`}>
             <CatalogListCard
               item={item}
               {...(item.source ? { source: item.source } : {})}
@@ -171,20 +169,20 @@ export default function CatalogResultsList({
               onStopSpeak={onStopSpeak}
               shelfStatus={shelfStatusMap.get(item.id)}
             />
-          </div>
+          </li>
         ))}
-      </div>
+      </ul>
     )
   }
 
   const renderGridItems = () => (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]" role="list">
+    <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-[18px]">
       {filteredItems.map((item: CatalogDisplayItem) => (
-        <div key={`${item.source}-${item.id}`} role="listitem">
+        <li key={`${item.source}-${item.id}`}>
           <CatalogGridCard item={item} {...(item.source ? { source: item.source } : {})} shelfStatus={shelfStatusMap.get(item.id)} />
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 
   return (
