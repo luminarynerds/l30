@@ -159,7 +159,7 @@ export default function Footer() {
           <nav aria-label={t('footer.footerNavigation')}>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 sm:gap-8 mb-8 sm:mb-10">
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.services')}</h3>
+                <h2 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.services')}</h2>
                 <ul className="space-y-2">
                   {mainLinks.map(({ to, label }) => (
                     <li key={to}>
@@ -171,7 +171,7 @@ export default function Footer() {
                 </ul>
               </div>
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.about')}</h3>
+                <h2 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.about')}</h2>
                 <ul className="space-y-2">
                   {aboutLinks.map(({ to, label }) => (
                     <li key={to}>
@@ -183,7 +183,7 @@ export default function Footer() {
                 </ul>
               </div>
               <div>
-                <h3 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.legal')}</h3>
+                <h2 className="text-xs font-medium uppercase tracking-wider text-[#908F89] mb-3">{t('footer.legal')}</h2>
                 <ul className="space-y-2">
                   {legalLinks.map(({ to, label }) => (
                     <li key={to}>
