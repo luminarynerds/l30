@@ -4,7 +4,7 @@
  */
 import { Link } from 'react-router-dom'
 import {
-  BookOpen, Headphones, CreditCard, Package, Sparkles, Globe,
+  BookOpen, Headphones, CreditCard, Package, Globe,
   ArrowRight, ChevronRight, DollarSign, Heart, Building2, Shield,
 } from 'lucide-react'
 
@@ -98,24 +98,7 @@ const tiers = [
     ],
     platformCut: 8.29,
   },
-  {
-    name: 'Premium Holographic Card',
-    icon: Sparkles,
-    price: 45,
-    tagline: 'Holo foil. Gilded edges. Collector-grade.',
-    description: 'The premium collectible. Same eBook access, elevated physical artifact.',
-    image: '/images/indie/vault/card-premium-sample.webp',
-    imageAlt: 'Aurora Thorne - Premium holographic collector card on display',
-    breakdown: [
-      { label: 'Author', amount: 9, color: 'bg-emerald-500' },
-      { label: 'Library', amount: 9, color: 'bg-blue-500' },
-      { label: 'Premium print', amount: 5, color: 'bg-amber-500' },
-      { label: 'Shipping', amount: 2, color: 'bg-amber-400' },
-      { label: 'Stripe', amount: 1.61, color: 'bg-slate-400' },
-      { label: 'Platform', amount: 18.39, color: 'bg-lsc-orange' },
-    ],
-    platformCut: 18.39,
-  },
+
   {
     name: 'Out-of-County Access',
     icon: Globe,

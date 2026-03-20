@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
@@ -20,7 +20,7 @@ from ....core.security import (
     validate_password,
     verify_password_async,
 )
-from ....models.user import PasswordHistory, User
+from ....models.user import PasswordHistory, RefreshToken, User
 from ....schemas.user import (
     ChangePasswordRequest,
     ForgotPasswordRequest,
@@ -272,6 +272,21 @@ async def change_password(
         await db.delete(old_entry)
 
     current_user.password_hash = await hash_password_async(change_request.new_password)
+
+    # Revoke all other refresh tokens for security
+    other_tokens = await db.execute(
+        select(RefreshToken).where(
+            and_(
+                RefreshToken.user_id == current_user.id,
+                RefreshToken.revoked_at.is_(None),
+            )
+        )
+    )
+    current_token_hint = request.cookies.get("refresh_token", "")
+    for token_row in other_tokens.scalars():
+        if token_row.token != current_token_hint:
+            token_row.revoked_at = datetime.now(timezone.utc)
+
     await db.commit()
 
     return MessageResponse(message="Password changed successfully")

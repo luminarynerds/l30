@@ -29,6 +29,7 @@ import { TwoFactorSetup } from './TwoFactorSetup'
 import { RecoveryOptions } from './RecoveryOptions'
 import { SecurityAlerts } from './SecurityAlerts'
 import { SecurityActivity } from './SecurityActivity'
+import { SecuritySkeleton } from './SkeletonLoaders'
 
 interface SecuritySectionProps {
   sessions: Session[]
@@ -38,7 +39,7 @@ interface SecuritySectionProps {
   onRevokeSession: (sessionId: number) => void
   onRevokeAllOtherSessions?: () => void
   isRevokingAllSessions?: boolean
-  onChangePassword: (currentPassword: string, newPassword: string, confirmPassword: string) => void
+  onChangePassword: (currentPassword: string, newPassword: string, confirmPassword: string) => Promise<boolean>
   isChangingPassword: boolean
 }
 
@@ -117,10 +118,12 @@ const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
     </button>
     <div
       id={`section-${id}`}
-      className={`motion-safe:transition-all motion-safe:duration-300 overflow-hidden ${collapsed ? 'max-h-0 opacity-0' : 'max-h-[2000px] opacity-100'}`}
+      className={`grid motion-safe:transition-[grid-template-rows] motion-safe:duration-300 ${collapsed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'}`}
     >
-      <div className="px-6 pb-6">
-        {children}
+      <div className="overflow-hidden">
+        <div className="px-6 pb-6">
+          {children}
+        </div>
       </div>
     </div>
   </div>
@@ -152,6 +155,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
   // Security overview state
   const [overview, setOverview] = useState<SecurityOverview | null>(null)
+  const [overviewError, setOverviewError] = useState(false)
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
   // Collapsible section state
@@ -191,10 +195,11 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
 
   const fetchOverview = useCallback(async () => {
     try {
+      setOverviewError(false)
       const data = await getSecurityOverview()
       setOverview(data)
     } catch {
-      // Non-critical — sections still work independently
+      setOverviewError(true)
     }
   }, [])
 
@@ -209,15 +214,28 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
     }, 50)
   }
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const strength = useMemo(() => calculatePasswordStrength(passwordData.newPassword), [passwordData.newPassword])
+
+  const requirements = useMemo(() => [
+    { met: passwordData.newPassword.length >= 8, label: 'At least 8 characters' },
+    { met: /[a-z]/.test(passwordData.newPassword), label: 'One lowercase letter' },
+    { met: /[A-Z]/.test(passwordData.newPassword), label: 'One uppercase letter' },
+    { met: /[0-9]/.test(passwordData.newPassword), label: 'One number' },
+    { met: /[^a-zA-Z0-9]/.test(passwordData.newPassword), label: 'One special character' },
+  ], [passwordData.newPassword])
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    onChangePassword(
+    const success = await onChangePassword(
       passwordData.currentPassword,
       passwordData.newPassword,
       passwordData.confirmPassword
     )
-    if (!isChangingPassword) {
+    if (success) {
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' })
+      setShowCurrentPassword(false)
+      setShowNewPassword(false)
+      setShowConfirmPassword(false)
     }
   }
 
@@ -231,6 +249,17 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
       </p>
 
       <div className="space-y-6">
+        {/* Loading skeleton */}
+        {!overview && !overviewError && <SecuritySkeleton />}
+
+        {/* Error state */}
+        {overviewError && !overview && (
+          <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-xl text-sm text-red-700 dark:text-red-300 flex items-center justify-between">
+            <span>Unable to load security status.</span>
+            <button onClick={() => { setOverviewError(false); fetchOverview() }} className="underline">Retry</button>
+          </div>
+        )}
+
         {/* 1. Security Checklist */}
         {overview && (
           <SecurityChecklist overview={overview} onScrollTo={handleScrollTo} />
@@ -239,7 +268,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         {/* 1b. Financial Security Banner (Stripe Connect 2FA nudge) */}
         {overview && (
           <FinancialSecurityBanner
-            hasStripeConnected={false}
+            hasStripeConnected={overview.has_stripe_connected}
             totpEnabled={overview.totp_enabled}
             onScrollTo2FA={() => handleScrollTo('2fa')}
           />
@@ -250,7 +279,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
           <CollapsibleSection
             id="2fa"
             title="Two-Factor Authentication"
-            icon={<Shield className="w-5 h-5" />}
+            icon={<Shield className="w-5 h-5" aria-hidden="true" />}
             status={sectionStatuses['2fa'] || 'attention'}
             collapsed={collapsedSections['2fa'] ?? false}
             onToggle={() => toggleSection('2fa')}
@@ -265,22 +294,25 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         </div>
 
         {/* 3. Change Password */}
+        <div ref={el => { sectionRefs.current['password'] = el }}>
         <CollapsibleSection
           id="password"
           title="Change Password"
-          icon={<Key className="w-5 h-5" />}
+          icon={<Key className="w-5 h-5" aria-hidden="true" />}
           status={sectionStatuses['password'] || 'active'}
           collapsed={collapsedSections['password'] ?? true}
           onToggle={() => toggleSection('password')}
         >
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="security-current-password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Current Password
               </label>
               <div className="relative">
                 <input
+                  id="security-current-password"
                   type={showCurrentPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   value={passwordData.currentPassword}
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, currentPassword: e.target.value })
@@ -290,21 +322,24 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 />
                 <button
                   type="button"
+                  aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
                   onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
-                  {showCurrentPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showCurrentPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                 </button>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="security-new-password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 New Password
               </label>
               <div className="relative">
                 <input
+                  id="security-new-password"
                   type={showNewPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
                   value={passwordData.newPassword}
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, newPassword: e.target.value })
@@ -314,28 +349,35 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 />
                 <button
                   type="button"
+                  aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
                   onClick={() => setShowNewPassword(!showNewPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
-                  {showNewPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showNewPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                 </button>
               </div>
               {passwordData.newPassword && (
                 <div className="mt-2">
-                  <div className="flex items-center gap-2 mb-1">
-                    <div className="flex-1 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full transition-all duration-300 ${calculatePasswordStrength(passwordData.newPassword).color}`}
-                        style={{ width: `${(calculatePasswordStrength(passwordData.newPassword).score + 1) * 20}%` }}
-                      />
+                  <div role="status" aria-live="polite">
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="flex-1 h-2 bg-earth-200 dark:bg-earth-700 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full transition-all duration-300 ${strength.color}`}
+                          style={{ width: `${(strength.score + 1) * 20}%` }}
+                        />
+                      </div>
+                      <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 min-w-[70px]">
+                        {strength.label}
+                      </span>
                     </div>
-                    <span className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 min-w-[70px]">
-                      {calculatePasswordStrength(passwordData.newPassword).label}
-                    </span>
                   </div>
-                  <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-                    Use 12+ characters with uppercase, lowercase, numbers, and symbols for best security
-                  </p>
+                  <ul className="text-xs space-y-0.5 mt-1" aria-label="Password requirements">
+                    {requirements.map(r => (
+                      <li key={r.label} className={r.met ? 'text-green-600 dark:text-green-400' : 'text-earth-400'}>
+                        {r.met ? '✓' : '○'} {r.label}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
               {!passwordData.newPassword && (
@@ -346,12 +388,14 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
+              <label htmlFor="security-confirm-password" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
                 Confirm New Password
               </label>
               <div className="relative">
                 <input
+                  id="security-confirm-password"
                   type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
                   value={passwordData.confirmPassword}
                   onChange={(e) =>
                     setPasswordData({ ...passwordData, confirmPassword: e.target.value })
@@ -361,12 +405,16 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                 />
                 <button
                   type="button"
+                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                 >
-                  {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showConfirmPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                 </button>
               </div>
+              {passwordData.confirmPassword && passwordData.newPassword !== passwordData.confirmPassword && (
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1" role="alert">Passwords do not match</p>
+              )}
             </div>
 
             <button
@@ -388,13 +436,14 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
             </button>
           </form>
         </CollapsibleSection>
+        </div>
 
         {/* 4. Recovery Options */}
         <div ref={el => { sectionRefs.current['recovery'] = el }}>
           <CollapsibleSection
             id="recovery"
             title="Recovery Options"
-            icon={<LifeBuoy className="w-5 h-5" />}
+            icon={<LifeBuoy className="w-5 h-5" aria-hidden="true" />}
             status={sectionStatuses['recovery'] || 'attention'}
             collapsed={collapsedSections['recovery'] ?? false}
             onToggle={() => toggleSection('recovery')}
@@ -414,7 +463,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
           <CollapsibleSection
             id="alerts"
             title="Security Alerts"
-            icon={<Bell className="w-5 h-5" />}
+            icon={<Bell className="w-5 h-5" aria-hidden="true" />}
             status={sectionStatuses['alerts'] || 'attention'}
             collapsed={collapsedSections['alerts'] ?? false}
             onToggle={() => toggleSection('alerts')}
@@ -431,7 +480,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         <CollapsibleSection
           id="activity"
           title="Recent Activity"
-          icon={<History className="w-5 h-5" />}
+          icon={<History className="w-5 h-5" aria-hidden="true" />}
           status="info"
           collapsed={collapsedSections['activity'] ?? true}
           onToggle={() => toggleSection('activity')}
@@ -440,10 +489,11 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
         </CollapsibleSection>
 
         {/* 7. Active Sessions */}
+        <div ref={el => { sectionRefs.current['sessions'] = el }}>
         <CollapsibleSection
           id="sessions"
           title="Active Sessions"
-          icon={<Smartphone className="w-5 h-5" />}
+          icon={<Smartphone className="w-5 h-5" aria-hidden="true" />}
           status="info"
           collapsed={collapsedSections['sessions'] ?? true}
           onToggle={() => toggleSection('sessions')}
@@ -536,10 +586,11 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
                       <button
                         onClick={() => setConfirmRevokeSessionId(session.id)}
                         disabled={revokingSessionId === session.id}
+                        aria-label={revokingSessionId === session.id ? 'Revoking session...' : 'Revoke session'}
                         className="ml-4 px-4 py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 text-sm"
                       >
                         {revokingSessionId === session.id ? (
-                          <Loader2 className="w-4 h-4 motion-safe:animate-spin" />
+                          <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
                         ) : (
                           'Revoke'
                         )}
@@ -551,6 +602,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({
             </div>
           )}
         </CollapsibleSection>
+        </div>
       </div>
 
       <ConfirmDialog

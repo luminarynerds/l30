@@ -1211,8 +1211,8 @@ export default function AccountPage(): React.ReactElement {
                   onRevokeSession={sessionsHook.revoke}
                   onRevokeAllOtherSessions={sessionsHook.revokeAllOthers}
                   isRevokingAllSessions={sessionsHook.revokingAll}
-                  onChangePassword={(current, newPw, confirm) => {
-                    passwordHook.change({ currentPassword: current, newPassword: newPw, confirmPassword: confirm })
+                  onChangePassword={async (current, newPw, confirm) => {
+                    return await passwordHook.change({ currentPassword: current, newPassword: newPw, confirmPassword: confirm })
                   }}
                   isChangingPassword={passwordHook.isChanging}
                 />

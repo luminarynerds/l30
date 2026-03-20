@@ -6,14 +6,16 @@
  * - Recovery codes count + regenerate
  */
 import React, { useState } from 'react'
-import { LifeBuoy, Mail, Key, Loader2, Trash2 } from 'lucide-react'
+import { Mail, Key, Loader2, Trash2, Copy } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { useNeurodivergentUX } from '@/hooks/useNeurodivergentUX'
 import { useTranslation } from '@/i18n'
 import {
-  setRecoveryEmail,
+  setRecoveryEmail as setRecoveryEmailApi,
   removeRecoveryEmail,
   regenerateRecoveryCodes,
 } from '@/api/account-security-api'
+import ConfirmDialog from '../ConfirmDialog'
 
 interface RecoveryOptionsProps {
   totpEnabled: boolean
@@ -30,7 +32,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
   recoveryCodesRemaining,
   onStatusChange,
 }) => {
-  const { simplifiedView, focusMode } = useNeurodivergentUX()
+  const { simplifiedView } = useNeurodivergentUX()
   const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
@@ -43,13 +45,16 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
   const [regenCode, setRegenCode] = useState('')
   const [newCodes, setNewCodes] = useState<string[]>([])
 
+  // Remove confirmation
+  const [showRemoveConfirm, setShowRemoveConfirm] = useState(false)
+
   const handleSetEmail = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError('')
     setSuccess('')
     try {
-      const res = await setRecoveryEmail(email)
+      const res = await setRecoveryEmailApi(email)
       setSuccess(res.message)
       setEmail('')
       onStatusChange()
@@ -90,23 +95,27 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
     }
   }
 
-  return (
-    <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
-      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-4 flex items-center gap-2">
-        {!focusMode && <LifeBuoy className="w-5 h-5" />}
-        {simplifiedView ? 'Backup options' : t('accountSecurity.recovery.title')}
-      </h3>
+  const handleCopyCodes = async () => {
+    try {
+      await navigator.clipboard.writeText(newCodes.join('\n'))
+      toast.success('Recovery codes copied')
+    } catch {
+      toast.error('Could not copy to clipboard')
+    }
+  }
 
+  return (
+    <div>
       {/* Recovery Email */}
       <div className="mb-4 p-4 bg-white dark:bg-lsc-brown rounded-xl">
         <div className="flex items-center gap-2 mb-2">
-          <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+          <Mail className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
           <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('accountSecurity.recovery.recoveryEmail')}</span>
         </div>
 
         {recoveryEmailSet ? (
           <div className="flex items-center justify-between">
-            <div>
+            <div className="flex items-center gap-2">
               <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
                 recoveryEmailVerified
                   ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
@@ -114,20 +123,31 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               }`}>
                 {recoveryEmailVerified ? t('accountSecurity.recovery.verified') : t('accountSecurity.recovery.pendingVerification')}
               </span>
+              {recoveryEmailSet && !recoveryEmailVerified && (
+                <button
+                  type="button"
+                  onClick={() => { if (email) handleSetEmail({ preventDefault: () => {} } as React.FormEvent) }}
+                  className="text-xs text-lsc-orange hover:underline"
+                >
+                  Resend verification
+                </button>
+              )}
             </div>
             <button
               type="button"
-              onClick={handleRemoveEmail}
+              onClick={() => setShowRemoveConfirm(true)}
               disabled={loading}
               className="text-sm text-red-600 dark:text-red-400 hover:underline flex items-center gap-1"
             >
-              <Trash2 className="w-3 h-3" />
+              <Trash2 className="w-3 h-3" aria-hidden="true" />
               {t('accountSecurity.recovery.remove')}
             </button>
           </div>
         ) : (
           <form onSubmit={handleSetEmail} className="flex gap-2">
+            <label htmlFor="recovery-email-input" className="sr-only">Recovery email address</label>
             <input
+              id="recovery-email-input"
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -140,7 +160,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
               disabled={loading}
               className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
             >
-              {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('accountSecurity.recovery.add')}
+              {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : t('accountSecurity.recovery.add')}
             </button>
           </form>
         )}
@@ -151,7 +171,7 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
         <div className="p-4 bg-white dark:bg-lsc-brown rounded-xl">
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <Key className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" />
+              <Key className="w-4 h-4 text-lsc-dark/70 dark:text-lsc-cream/70" aria-hidden="true" />
               <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{simplifiedView ? 'Backup login codes' : t('accountSecurity.recovery.recoveryCodes')}</span>
             </div>
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -168,41 +188,59 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
                   </code>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={() => setNewCodes([])}
-                className="text-xs text-lsc-orange hover:underline"
-              >
-                {t('accountSecurity.recovery.doneSaved')}
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopyCodes}
+                  className="text-xs text-lsc-orange hover:underline flex items-center gap-1"
+                >
+                  <Copy className="w-3 h-3" aria-hidden="true" />
+                  Copy codes
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNewCodes([])}
+                  className="text-xs text-lsc-orange hover:underline"
+                >
+                  {t('accountSecurity.recovery.doneSaved')}
+                </button>
+              </div>
             </div>
           ) : showRegenerate ? (
             <form onSubmit={handleRegenerate} className="space-y-3 mt-2">
-              <input
-                type="password"
-                value={regenPassword}
-                onChange={e => setRegenPassword(e.target.value)}
-                placeholder={t('accountSecurity.recovery.currentPassword')}
-                className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
-                required
-              />
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                value={regenCode}
-                onChange={e => setRegenCode(e.target.value.replace(/\D/g, ''))}
-                placeholder={t('accountSecurity.recovery.twoFACode')}
-                className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono"
-                required
-              />
+              <div>
+                <label htmlFor="regen-password" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Password</label>
+                <input
+                  id="regen-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={regenPassword}
+                  onChange={e => setRegenPassword(e.target.value)}
+                  className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream"
+                  required
+                />
+              </div>
+              <div>
+                <label htmlFor="regen-totp-code" className="block text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 mb-1">Authentication code</label>
+                <input
+                  id="regen-totp-code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={regenCode}
+                  onChange={e => setRegenCode(e.target.value.replace(/\D/g, ''))}
+                  className="w-full px-3 py-1.5 text-sm border border-sage/30 dark:border-earth-500 rounded-lg bg-white dark:bg-lsc-dark text-lsc-dark dark:text-lsc-cream font-mono"
+                  required
+                />
+              </div>
               <div className="flex gap-2">
                 <button
                   type="submit"
                   disabled={loading}
                   className="px-3 py-1.5 text-sm bg-lsc-orange text-white rounded-lg disabled:opacity-50"
                 >
-                  {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('accountSecurity.recovery.regenerate')}
+                  {loading ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" /> : t('accountSecurity.recovery.regenerate')}
                 </button>
                 <button
                   type="button"
@@ -227,6 +265,16 @@ export const RecoveryOptions: React.FC<RecoveryOptionsProps> = ({
 
       {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400" role="alert">{error}</p>}
       {success && <p className="mt-3 text-sm text-green-600 dark:text-green-400" role="status">{success}</p>}
+
+      <ConfirmDialog
+        isOpen={showRemoveConfirm}
+        title="Remove Recovery Email"
+        message="This will remove your backup recovery email. You won't be able to recover your account via email if you lose access."
+        confirmLabel="Remove"
+        confirmVariant="danger"
+        onConfirm={() => { handleRemoveEmail(); setShowRemoveConfirm(false) }}
+        onCancel={() => setShowRemoveConfirm(false)}
+      />
     </div>
   )
 }

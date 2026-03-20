@@ -51,7 +51,7 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
     <div className="p-6 bg-cream dark:bg-earth-800 rounded-xl">
       <div className="flex items-center gap-3 mb-4">
         <div className="p-2 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20">
-          <Shield className="w-5 h-5 text-lsc-orange" />
+          <Shield className="w-5 h-5 text-lsc-orange" aria-hidden="true" />
         </div>
         <div>
           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">
@@ -72,23 +72,25 @@ export const SecurityChecklist: React.FC<SecurityChecklistProps> = ({
             <div className="flex items-center gap-3">
               {item.done ? (
                 <div className="w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
-                  <Check className="w-3.5 h-3.5 text-green-600 dark:text-green-400" />
+                  <Check className="w-3.5 h-3.5 text-green-600 dark:text-green-400" aria-hidden="true" />
                 </div>
               ) : (
                 <div className="w-5 h-5 rounded-full border-2 border-sage/30 dark:border-earth-500" />
               )}
-              <span className={`text-sm ${item.done ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-lsc-dark dark:text-lsc-cream font-medium'}`}>
+              <span className="sr-only">{item.done ? 'Completed' : 'Not completed'}</span>
+              <span id={`checklist-${item.section}-label`} className={`text-sm ${item.done ? 'text-lsc-dark/70 dark:text-lsc-cream/70' : 'text-lsc-dark dark:text-lsc-cream font-medium'}`}>
                 {item.label}
               </span>
             </div>
             {!item.done && (
               <button
                 type="button"
+                aria-describedby={`checklist-${item.section}-label`}
                 onClick={() => onScrollTo(item.section)}
                 className="flex items-center gap-1 text-xs text-lsc-orange hover:text-lsc-orange/80 font-medium"
               >
                 {item.action}
-                <ChevronRight className="w-3 h-3" />
+                <ChevronRight className="w-3 h-3" aria-hidden="true" />
               </button>
             )}
           </div>

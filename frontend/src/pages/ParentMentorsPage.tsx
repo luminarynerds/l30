@@ -119,18 +119,13 @@ export default function ParentMentorsPage(): React.ReactElement {
             </p>
           </div>
 
-          {/* Video placeholder */}
+          {/* Community photo */}
           <div className="mt-8 max-w-2xl">
-            <div className="relative aspect-video rounded-xl bg-earth-100 dark:bg-earth-800 border border-earth-200 dark:border-earth-700 flex items-center justify-center group cursor-pointer hover:border-lsc-orange dark:hover:border-lsc-orange transition-colors">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-16 h-16 rounded-full bg-lsc-orange/10 dark:bg-lsc-orange/20 flex items-center justify-center group-hover:bg-lsc-orange/20 dark:group-hover:bg-lsc-orange/30 transition-colors">
-                  <Play className="w-7 h-7 text-lsc-orange ml-1" aria-hidden="true" />
-                </div>
-                <p className="text-sm text-earth-500 dark:text-earth-400 italic">
-                  &ldquo;I&apos;m not broken. She just knows.&rdquo;
-                </p>
-              </div>
-            </div>
+            <img
+              src="/images/families-community.webp"
+              alt="Diverse group of parents and children playing together at a community gathering"
+              className="rounded-xl shadow-lg w-full"
+            />
           </div>
         </section>
 
