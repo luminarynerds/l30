@@ -383,7 +383,7 @@ async def get_author_profile(
         approved_books=author.approved_books,
         total_borrows=author.total_borrows,
         follower_count=getattr(author, 'follower_count', 0),
-        joined_at=author.created_at
+        joined_at=author.agreement_accepted_at
     )
 
 
