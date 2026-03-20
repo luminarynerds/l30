@@ -691,6 +691,10 @@ class IndieEbookPublicResponse(BaseModel):
     preorder_release_date: Optional[datetime] = None
     hold_count: int = 0
 
+    # Demand momentum
+    demand_level: str = "none"  # none | growing | high | card_available
+    demand_progress: float = 0.0  # 0.0 to 1.0
+
     # Community tagging (populated when served via MetisLib)
     from_our_community: bool = False
     source_label: str = "From the network"
