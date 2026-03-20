@@ -47,6 +47,7 @@ class CacheTTL(int, Enum):
     MEDIUM = 300           # 5 minutes: search results, catalog listings
     STANDARD = 600         # 10 minutes: patron profiles, reading lists
     WARM = 900             # 15 minutes: recommendations, discovery feeds
+    HALF_HOUR = 1800       # 30 minutes: search results, trending, sitemaps
     # Stable reference data
     LONG = 3600            # 1 hour: branch info, policies, schedules
     EXTENDED = 14400       # 4 hours: statistical summaries
