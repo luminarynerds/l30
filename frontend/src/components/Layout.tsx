@@ -163,6 +163,7 @@ export default function Layout(): React.ReactElement {
     () => [
       { to: '/catalog', label: t('navigation.catalog'), icon: Search },
       ...(isFeatureEnabled('events_enabled') ? [{ to: '/events', label: t('navigation.events'), icon: Calendar }] : []),
+      ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: 'Rooms', icon: DoorOpen }] : []),
       { to: '/branches', label: t('navigation.hoursAndLocations'), icon: MapPin },
       { to: '/account', label: t('navigation.account'), icon: User },
     ],
@@ -350,15 +351,15 @@ export default function Layout(): React.ReactElement {
 
               {/* Right side actions */}
               <div className="hidden lg:flex items-center gap-1.5 shrink-0">
-                {isStaffUser && <HeaderSOSButton />}
-                <HeaderSearch />
+                {isStaffUser && <HeaderSOSButton variant="desktop" />}
+                <HeaderSearch variant="desktop" />
 
                 <QuietModeToggle showLabel={false} className="!px-2 !py-2 !rounded-lg !border-0" />
 
                 <LanguageSwitcher />
 
                 {/* Notifications (authenticated only) */}
-                {isAuthenticated && <NotificationsDropdown />}
+                {isAuthenticated && <NotificationsDropdown variant="desktop" />}
 
                 {/* Donate CTA */}
                 <Link
@@ -655,9 +656,9 @@ export default function Layout(): React.ReactElement {
                 <span className="sm:hidden">L30</span>
               </Link>
               <div className="flex lg:hidden items-center gap-1">
-                {isStaffUser && <HeaderSOSButton />}
-                <HeaderSearch />
-                {isAuthenticated && <NotificationsDropdown />}
+                {isStaffUser && <HeaderSOSButton variant="mobile" />}
+                <HeaderSearch variant="mobile" />
+                {isAuthenticated && <NotificationsDropdown variant="mobile" />}
               </div>
             </div>
           </div>
