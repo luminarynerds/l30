@@ -88,8 +88,8 @@ def _mask_email(email: str) -> str:
 # ─── 2FA Setup/Confirm/Disable ──────────────────────────────────────────────
 
 
-@router.post("/2fa/setup", response_model=TwoFactorSetupResponse)
 @limiter.limit("5/minute")
+@router.post("/2fa/setup", response_model=TwoFactorSetupResponse)
 async def setup_2fa(
     req: Request,
     current_user: User = Depends(get_current_user),
@@ -120,8 +120,8 @@ async def setup_2fa(
     return TwoFactorSetupResponse(qr_uri=uri, secret=secret, qr_image=qr_image)
 
 
-@router.post("/2fa/confirm", response_model=TwoFactorConfirmResponse)
 @limiter.limit("5/minute")
+@router.post("/2fa/confirm", response_model=TwoFactorConfirmResponse)
 async def confirm_2fa(
     request: TwoFactorConfirmRequest,
     req: Request,
@@ -169,8 +169,8 @@ async def confirm_2fa(
     return TwoFactorConfirmResponse(recovery_codes=plain_codes)
 
 
-@router.post("/2fa/disable")
 @limiter.limit("3/minute")
+@router.post("/2fa/disable")
 async def disable_2fa(
     request: TwoFactorDisableRequest,
     req: Request,
@@ -217,8 +217,8 @@ async def disable_2fa(
     return {"message": "Two-factor authentication has been disabled."}
 
 
-@router.post("/2fa/dismiss-setup")
 @limiter.limit("10/minute")
+@router.post("/2fa/dismiss-setup")
 async def dismiss_2fa_setup(
     req: Request,
     current_user: User = Depends(get_current_user),
@@ -243,8 +243,8 @@ async def dismiss_2fa_setup(
 # ─── 2FA Login Verification ─────────────────────────────────────────────────
 
 
-@router.post("/2fa/verify")
 @limiter.limit("5/minute")
+@router.post("/2fa/verify")
 async def verify_2fa_login(
     request: TwoFactorVerifyRequest,
     req: Request,
@@ -371,8 +371,8 @@ async def verify_2fa_login(
     return response
 
 
-@router.post("/2fa/recovery")
 @limiter.limit("3/minute")
+@router.post("/2fa/recovery")
 async def verify_2fa_recovery(
     request: TwoFactorRecoveryRequest,
     req: Request,
@@ -459,8 +459,8 @@ async def verify_2fa_recovery(
 # ─── Recovery Codes ──────────────────────────────────────────────────────────
 
 
-@router.get("/recovery-codes/count", response_model=RecoveryCodesCountResponse)
 @limiter.limit("20/minute")
+@router.get("/recovery-codes/count", response_model=RecoveryCodesCountResponse)
 async def get_recovery_codes_count(
     req: Request,
     current_user: User = Depends(get_current_user),
@@ -474,8 +474,8 @@ async def get_recovery_codes_count(
     return RecoveryCodesCountResponse(total=8, remaining=remaining)
 
 
-@router.post("/recovery-codes/regenerate", response_model=RecoveryCodesResponse)
 @limiter.limit("3/minute")
+@router.post("/recovery-codes/regenerate", response_model=RecoveryCodesResponse)
 async def regenerate_recovery_codes(
     request: RecoveryCodesRegenerateRequest,
     req: Request,
@@ -521,8 +521,8 @@ async def regenerate_recovery_codes(
 # ─── Recovery Email ──────────────────────────────────────────────────────────
 
 
-@router.post("/recovery-email", response_model=RecoveryEmailResponse)
 @limiter.limit("3/minute")
+@router.post("/recovery-email", response_model=RecoveryEmailResponse)
 async def set_recovery_email(
     request: RecoveryEmailRequest,
     req: Request,
@@ -574,8 +574,8 @@ async def set_recovery_email(
     )
 
 
-@router.post("/recovery-email/verify", response_model=RecoveryEmailResponse)
 @limiter.limit("5/minute")
+@router.post("/recovery-email/verify", response_model=RecoveryEmailResponse)
 async def verify_recovery_email(
     request: RecoveryEmailVerifyRequest,
     req: Request,
@@ -625,8 +625,8 @@ async def verify_recovery_email(
     )
 
 
-@router.delete("/recovery-email")
 @limiter.limit("3/minute")
+@router.delete("/recovery-email")
 async def remove_recovery_email(
     req: Request,
     current_user: User = Depends(get_current_user),
@@ -662,8 +662,8 @@ async def remove_recovery_email(
 # ─── Security Alert Preferences ──────────────────────────────────────────────
 
 
-@router.get("/alert-preferences", response_model=SecurityAlertPreferences)
 @limiter.limit("20/minute")
+@router.get("/alert-preferences", response_model=SecurityAlertPreferences)
 async def get_alert_preferences(
     req: Request,
     current_user: User = Depends(get_current_user),
@@ -675,8 +675,8 @@ async def get_alert_preferences(
     )
 
 
-@router.put("/alert-preferences", response_model=SecurityAlertPreferences)
 @limiter.limit("10/minute")
+@router.put("/alert-preferences", response_model=SecurityAlertPreferences)
 async def update_alert_preferences(
     prefs: SecurityAlertPreferences,
     req: Request,
@@ -715,8 +715,8 @@ SECURITY_ACTIONS = {
 }
 
 
-@router.get("/activity", response_model=SecurityActivityResponse)
 @limiter.limit("20/minute")
+@router.get("/activity", response_model=SecurityActivityResponse)
 async def get_security_activity(
     req: Request,
     page: int = 1,
@@ -775,8 +775,8 @@ async def get_security_activity(
 # ─── Security Overview ───────────────────────────────────────────────────────
 
 
-@router.get("/overview", response_model=SecurityOverview)
 @limiter.limit("20/minute")
+@router.get("/overview", response_model=SecurityOverview)
 async def get_security_overview(
     req: Request,
     current_user: User = Depends(get_current_user),
