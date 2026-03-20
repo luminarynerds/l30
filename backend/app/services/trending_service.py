@@ -34,7 +34,7 @@ except ImportError:
 
 # Cache configuration
 TRENDING_CACHE_KEY_PREFIX = "indie_trending"
-TRENDING_CACHE_TTL = CacheTTL.WARM  # 15 minutes (closest tier, reduced from 1 hour for fresher data)
+TRENDING_CACHE_TTL = CacheTTL.HALF_HOUR  # 30 minutes (reduced from 1 hour for fresher data)
 
 
 class TrendingService:

@@ -24,7 +24,7 @@ from ..core.cache_strategies import CacheTTL
 
 COURTLISTENER_BASE = "https://www.courtlistener.com/api/rest/v4"
 CACHE_TTL = CacheTTL.LONG       # 1 hour
-SEARCH_CACHE_TTL = CacheTTL.WARM # 15 minutes (closest tier)
+SEARCH_CACHE_TTL = CacheTTL.HALF_HOUR  # 30 minutes
 COURTS_CACHE_TTL = CacheTTL.DAILY  # 24 hours
 
 
