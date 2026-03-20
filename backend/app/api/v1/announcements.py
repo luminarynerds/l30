@@ -5,7 +5,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import case, cast, func, or_, select, String
+from sqlalchemy import and_, case, cast, func, or_, select, String
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
@@ -226,6 +226,18 @@ async def list_announcements(
         query = query.where(audience_filter)
         count_query = count_query.where(audience_filter)
 
+    # Auto-filter: hide staff-only announcements from non-staff users
+    is_staff = current_user and current_user.role in ("STAFF", "ADMIN", "SUPER_ADMIN")
+    if not is_staff:
+        public_filter = or_(
+            Announcement.target_audience == None,
+            Announcement.target_audience == "",
+            Announcement.target_audience == "all",
+            Announcement.target_audience == "patrons",
+        )
+        query = query.where(public_filter)
+        count_query = count_query.where(public_filter)
+
     # Filter by homepage
     if homepage_only:
         query = query.where(Announcement.show_on_homepage == True)
@@ -239,6 +251,7 @@ async def list_announcements(
     priority_rank = case(
         (cast(Announcement.priority, String) == 'urgent', 0),
         (cast(Announcement.priority, String) == 'high', 1),
+        (cast(Announcement.priority, String) == 'important', 1),
         (cast(Announcement.priority, String) == 'normal', 2),
         (cast(Announcement.priority, String) == 'low', 3),
         else_=4,

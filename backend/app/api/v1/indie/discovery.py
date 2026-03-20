@@ -253,9 +253,55 @@ async def get_book_detail(
 
     The slug format is: title-slug-{id}
     Example: /indie/public/book/the-great-adventure-123
+
+    Always tries the local DB first (catalog IDs are local), then falls back
+    to MetisLib for books not stored locally.
     """
     ebook_id = parse_slug_id(slug)
 
+    # --- Try local DB first (catalog uses local IDs) ---
+    result = await db.execute(
+        select(IndieEbook)
+        .options(selectinload(IndieEbook.author))
+        .where(
+            IndieEbook.id == ebook_id,
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+            IndieEbook.lending_enabled == True
+        )
+    )
+    ebook = result.scalar_one_or_none()
+
+    if ebook:
+        return BookDetailResponse(
+            id=ebook.id,
+            slug=generate_slug(ebook.title, ebook.id),
+            title=ebook.title,
+            description=ebook.description,
+            cover_url=ebook.cover_url,
+            genre=ebook.genre,
+            subjects=ebook.subjects or [],
+            language=ebook.language,
+            word_count=ebook.word_count,
+            isbn=ebook.isbn,
+            publication_year=ebook.publication_year,
+            content_rating=ebook.content_rating,
+            content_warnings=ebook.content_warnings or [],
+            author_id=ebook.author_id,
+            author_pen_name=ebook.author.pen_name,
+            author_bio=ebook.author.bio,
+            author_profile_image=ebook.author.profile_image_url,
+            author_verified=ebook.author.verification_status == AuthorVerificationStatus.VERIFIED,
+            purchase_url=ebook.purchase_url,
+            available_copies=ebook.available_copies,
+            total_copies=ebook.total_copies,
+            borrow_duration_days=ebook.borrow_duration_days,
+            average_rating=ebook.average_rating,
+            rating_count=ebook.rating_count,
+            total_borrows=ebook.total_borrows,
+            created_at=ebook.created_at
+        )
+
+    # --- Fall back to MetisLib for network-only books ---
     settings = get_settings()
     if settings.metislib_enabled:
         client = get_metislib_client()
@@ -268,45 +314,30 @@ async def get_book_detail(
                 data["content_warnings"] = []
             if data.get("subjects") is None:
                 data["subjects"] = []
+            # Normalize MetisLib field names to match frontend expectations
+            if "author_name" in data and "author_pen_name" not in data:
+                data["author_pen_name"] = data.pop("author_name")
+            data.setdefault("author_pen_name", "Unknown Author")
+            data.setdefault("author_id", 0)
+            data.setdefault("author_bio", None)
+            data.setdefault("author_profile_image", None)
+            data.setdefault("author_verified", False)
+            data.setdefault("purchase_url", data.get("external_url"))
+            data.setdefault("available_copies", data.get("copies_available", 0))
+            data.setdefault("total_copies", data.get("copies_owned", 0))
+            data.setdefault("borrow_duration_days", 14)
+            data.setdefault("rating_count", data.get("total_ratings", 0))
+            data.setdefault("total_borrows", 0)
+            data.setdefault("average_rating", None)
+            data.setdefault("slug", slug)
+            data.setdefault("created_at", None)
             return data
         except MetisLibNotFound:
-            raise HTTPException(status_code=404, detail="Book not found")
-        except MetisLibUnavailable:
-            raise HTTPException(status_code=503, detail="Indie ebook service temporarily unavailable")
-        except MetisLibError as e:
-            raise HTTPException(status_code=502, detail=str(e))
+            pass
+        except (MetisLibUnavailable, MetisLibError):
+            pass
 
-    # --- Local DB fallback ---
-    ebook = await get_approved_ebook(db, ebook_id)
-
-    return BookDetailResponse(
-        id=ebook.id,
-        slug=generate_slug(ebook.title, ebook.id),
-        title=ebook.title,
-        description=ebook.description,
-        cover_url=ebook.cover_url,
-        genre=ebook.genre,
-        subjects=ebook.subjects or [],
-        language=ebook.language,
-        word_count=ebook.word_count,
-        isbn=ebook.isbn,
-        publication_year=ebook.publication_year,
-        content_rating=ebook.content_rating,
-        content_warnings=ebook.content_warnings or [],
-        author_id=ebook.author_id,
-        author_pen_name=ebook.author.pen_name,
-        author_bio=ebook.author.bio,
-        author_profile_image=ebook.author.profile_image_url,
-        author_verified=ebook.author.verification_status == AuthorVerificationStatus.VERIFIED,
-        purchase_url=ebook.purchase_url,
-        available_copies=ebook.available_copies,
-        total_copies=ebook.total_copies,
-        borrow_duration_days=ebook.borrow_duration_days,
-        average_rating=ebook.average_rating,
-        rating_count=ebook.rating_count,
-        total_borrows=ebook.total_borrows,
-        created_at=ebook.created_at
-    )
+    raise HTTPException(status_code=404, detail="Book not found")
 
 
 @router.get("/book/{slug}/recommendations")

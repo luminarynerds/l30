@@ -89,10 +89,18 @@ export function useItemReviews(item: CatalogItem | undefined) {
         }
       }
 
-      // Remove duplicates and filter out current item
-      const uniqueItems = Array.from(
+      // Remove duplicates by ID, then deduplicate by title (keep first format per title)
+      const idUnique = Array.from(
         new Map(allSimilarItems.map(i => [i.id, i])).values()
       ).filter(i => i.id !== item.id)
+
+      const seenTitles = new Set<string>()
+      const uniqueItems = idUnique.filter(i => {
+        const normalizedTitle = (i.title || '').toLowerCase().trim()
+        if (seenTitles.has(normalizedTitle)) return false
+        seenTitles.add(normalizedTitle)
+        return true
+      })
 
       // Return based on user's count preference
       return { items: uniqueItems.slice(0, preferences.count) }

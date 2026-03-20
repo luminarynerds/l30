@@ -45,3 +45,17 @@ class VerificationQueueItem(BaseModel):
     submitted_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class StaffQueueItemResponse(BaseModel):
+    id: int
+    author_id: int
+    author_pen_name: str
+    evidence_type: str
+    status: str
+    url: Optional[str] = None
+    has_file: bool = False
+    notes: Optional[str] = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}

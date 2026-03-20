@@ -77,7 +77,7 @@ export default function ExternalResourcesSection({
         params.append('limit', maxResources.toString());
 
         const response = await api.get(`${API_BASE}/learning/external-resources?${params}`);
-        setResources(response.data || []);
+        setResources(Array.isArray(response) ? response : []);
       } catch (_err) {
         Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
         setError('Unable to load external resources. Please try again later.');

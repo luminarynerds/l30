@@ -7,10 +7,8 @@ import toast from "react-hot-toast"
 import { getItemCopyLifecycle, LifecycleTimeline as LifecycleTimelineType } from "../api/api"
 import { LifecycleTimeline } from "../components/LifecycleTimeline"
 import WorkflowNextStep from "../components/WorkflowNextStep"
-import { API_BASE as API_ROOT } from '@/api/types'
+import { fetchApi } from '@/lib/api-client'
 import { useTranslation } from '@/i18n'
-
-const API_BASE = `${API_ROOT}/inventory`
 
 interface ItemCopy { id: number; barcode: string; copy_number: number; condition: string; catalog_title: string | null; catalog_author: string | null; location: string | null; replacement_cost: number | null; is_available: boolean }
 interface Audit { id: number; name: string; location_filter: string | null; started_at: string; completed_at: string | null; items_expected: number; items_found: number; items_missing: number; items_misplaced: number }
@@ -28,18 +26,6 @@ const CONDITION_COLORS: Record<string, string> = {
   poor: "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300",
   damaged: "bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300",
   withdrawn: "bg-earth-100 dark:bg-earth-700 text-earth-700 dark:text-earth-200",
-}
-
-async function apiFetch<T>(token: string, endpoint: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(API_BASE + endpoint, {
-    ...options,
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token, ...options.headers },
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: "Request failed" }))
-    throw new Error(err.detail || "Request failed")
-  }
-  return res.json()
 }
 
 export default function StaffInventoryPage(): React.ReactElement {
@@ -78,13 +64,13 @@ export default function StaffInventoryPage(): React.ReactElement {
     setIsLoading(true)
     try {
       if (activeTab === "copies") {
-        let endpoint = "/copies?"
-        if (conditionFilter) endpoint += "condition=" + conditionFilter + "&"
-        if (locationFilter) endpoint += "location=" + encodeURIComponent(locationFilter) + "&"
-        const data = await apiFetch<{ items: ItemCopy[] }>(token, endpoint)
+        const params: Record<string, string> = {}
+        if (conditionFilter) params.condition = conditionFilter
+        if (locationFilter) params.location = locationFilter
+        const data = await fetchApi<{ items: ItemCopy[] }>('/inventory/copies', { params, token })
         setCopies(data.items)
       } else if (activeTab === "audits") {
-        const data = await apiFetch<{ items: Audit[] }>(token, "/audits")
+        const data = await fetchApi<{ items: Audit[] }>('/inventory/audits', { token })
         setAudits(data.items)
       }
     } catch (_err) {
@@ -102,7 +88,7 @@ export default function StaffInventoryPage(): React.ReactElement {
     e.preventDefault()
     if (!token) return
     try {
-      await apiFetch(token, "/copies", { method: "POST", body: JSON.stringify(copyForm) })
+      await fetchApi('/inventory/copies', { method: 'POST', body: copyForm, token })
       toast.success("Copy created")
       setShowCopyForm(false)
       loadData()
@@ -116,7 +102,7 @@ export default function StaffInventoryPage(): React.ReactElement {
     const reason = prompt("Reason for withdrawal:")
     if (!reason) return
     try {
-      await apiFetch(token, "/copies/" + copyId + "/withdraw", { method: "POST", body: JSON.stringify({ reason }) })
+      await fetchApi('/inventory/copies/' + copyId + '/withdraw', { method: 'POST', body: { reason }, token })
       toast.success("Item withdrawn")
       loadData()
     } catch (_err) {
@@ -128,7 +114,7 @@ export default function StaffInventoryPage(): React.ReactElement {
     e.preventDefault()
     if (!token) return
     try {
-      const audit = await apiFetch<Audit>(token, "/audits", { method: "POST", body: JSON.stringify(auditForm) })
+      const audit = await fetchApi<Audit>('/inventory/audits', { method: 'POST', body: auditForm, token })
       toast.success("Audit started")
       setShowAuditForm(false)
       setActiveAudit(audit)
@@ -141,13 +127,14 @@ export default function StaffInventoryPage(): React.ReactElement {
   const handleScan = async () => {
     if (!token || !activeAudit || !scanBarcode.trim()) return
     try {
-      await apiFetch(token, "/audits/" + activeAudit.id + "/scan", {
-        method: "POST",
-        body: JSON.stringify({ barcode: scanBarcode, found_at_location: scanLocation || null }),
+      await fetchApi('/inventory/audits/' + activeAudit.id + '/scan', {
+        method: 'POST',
+        body: { barcode: scanBarcode, found_at_location: scanLocation || null },
+        token,
       })
       toast.success("Item scanned")
       setScanBarcode("")
-      const updated = await apiFetch<Audit>(token, "/audits/" + activeAudit.id)
+      const updated = await fetchApi<Audit>('/inventory/audits/' + activeAudit.id, { token })
       setActiveAudit(updated)
     } catch (_err) {
       toast.error(_err instanceof Error ? _err.message : "Scan failed")
@@ -157,7 +144,7 @@ export default function StaffInventoryPage(): React.ReactElement {
   const handleCompleteAudit = async () => {
     if (!token || !activeAudit) return
     try {
-      await apiFetch(token, "/audits/" + activeAudit.id + "/complete", { method: "POST" })
+      await fetchApi('/inventory/audits/' + activeAudit.id + '/complete', { method: 'POST', token })
       toast.success("Audit completed")
       setActiveAudit(null)
       loadData()
@@ -185,8 +172,7 @@ export default function StaffInventoryPage(): React.ReactElement {
   if (!user || user.role === "PATRON") return <></>
 
   return (
-    <StaffLayout title="Inventory">
-          <div className="flex items-center justify-between flex-wrap gap-4"><div><h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">Inventory</h1><p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('staffInventory.managePhysicalCopiesAndRun')}</p></div><button onClick={() => navigate("/staff/inventory/scan")} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"><QrCode aria-hidden="true" className="w-4 h-4" />Mobile Scan</button></div>
+    <StaffLayout title="Inventory" subtitle={t('staffInventory.managePhysicalCopiesAndRun')} actions={<button onClick={() => navigate("/staff/inventory/scan")} className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium text-sm"><QrCode aria-hidden="true" className="w-4 h-4" />Mobile Scan</button>}>
           
           <WorkflowNextStep
             currentStage="Inventory"

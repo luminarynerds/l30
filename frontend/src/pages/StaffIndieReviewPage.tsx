@@ -30,6 +30,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx, formatDate } from '@/utils/helpers'
+import { formatGenre } from '@/utils/format-utils'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   getStaffReviewQueue,
@@ -336,7 +337,7 @@ function ReviewDetailPanel({ ebookId, onClose }: {
                 </div>
               ) : (
                 <div className="flex items-center gap-1 group">
-                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.genre || 'Not specified'}</p>
+                  <p className="text-sm text-lsc-dark dark:text-lsc-cream">{ebook.genre ? formatGenre(ebook.genre) : 'Not specified'}</p>
                   <button
                     onClick={() => {
                       setGenreValue(ebook.genre || '')
@@ -1324,7 +1325,7 @@ export default function StaffIndieReviewPage(): React.ReactElement {
                           {item.author_pen_name}
                         </td>
                         <td className="px-4 py-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
-                          {item.genre || '-'}
+                          {item.genre ? formatGenre(item.genre) : '-'}
                         </td>
                         <td className="px-4 py-3 text-center">
                           {item.has_lcsh ? (

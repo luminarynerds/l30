@@ -25,6 +25,7 @@ import { formatDurationFriendly } from '@/api/indie-audiobook-api'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useTranslation } from '@/i18n'
+import { formatGenre } from '@/utils/format-utils'
 
 // Placeholder API function - would be implemented in production
 async function getAudiobooksForReview() {
@@ -130,7 +131,7 @@ function ReviewCard({ audiobook, onAction }: {
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 bg-lsc-cream dark:bg-earth-800 rounded-lg">
           <div>
             <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Genre</div>
-            <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{audiobook.genre}</div>
+            <div className="text-sm font-semibold text-lsc-dark dark:text-lsc-cream">{formatGenre(audiobook.genre)}</div>
           </div>
           <div>
             <div className="text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70">Duration</div>

@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext';
 import api from '@/lib/api-client';
@@ -224,7 +225,7 @@ export default function AdminDashboardPage() {
       stats: `${featureFlagsEnabled} of ${featureFlagsTotal} enabled`,
       color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.enableDisableSystemFeatures'),
-      link: '/admin/features',
+      link: '/staff/admin/features',
     },
     {
       id: 'personalization',
@@ -233,7 +234,7 @@ export default function AdminDashboardPage() {
       stats: `${personalizedCount} items configured`,
       color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.themesFontsAndFocusModes'),
-      link: '/admin/personalization',
+      link: '/staff/admin/personalization',
     },
     {
       id: 'financial',
@@ -242,7 +243,7 @@ export default function AdminDashboardPage() {
       stats: 'Active',
       color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.finePoliciesAndPaymentSettings'),
-      link: '/admin/financial-config',
+      link: '/staff/admin/financial-config',
     },
     {
       id: 'email',
@@ -251,7 +252,7 @@ export default function AdminDashboardPage() {
       stats: features?.email_notifications_enabled ? 'Enabled' : 'Disabled',
       color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.emailAndNotificationSettings'),
-      link: '/admin/email-notifications',
+      link: '/staff/admin/email-notifications',
     },
     {
       id: 'limits',
@@ -260,7 +261,7 @@ export default function AdminDashboardPage() {
       stats: `${features?.max_holds_per_patron || 0} holds, ${features?.max_checkouts_per_patron || 0} checkouts`,
       color: 'from-earth-600 to-earth-700',
       description: t('admin.adminDashboard.coppaAgeAndResourceLimits'),
-      link: '/admin/system-limits',
+      link: '/staff/admin/system-limits',
     },
     {
       id: 'settings',
@@ -269,17 +270,17 @@ export default function AdminDashboardPage() {
       stats: 'Configured',
       color: 'from-earth-600 to-earth-700',
       description: 'General site configuration',
-      link: '/admin/site-settings',
+      link: '/staff/admin/site-settings',
     },
   ];
 
   const quickNavItems = [
-    { label: 'Feature Flags', icon: <ToggleRight className="w-5 h-5" />, link: '/admin/features', description: 'Manage feature toggles' },
-    { label: 'Personalization', icon: <Palette className="w-5 h-5" />, link: '/admin/personalization', description: t('admin.adminDashboard.configureThemesAndFonts') },
-    { label: 'Financial Config', icon: <Wallet className="w-5 h-5" />, link: '/admin/financial-config', description: 'Fine policies' },
-    { label: 'Email Settings', icon: <Mail className="w-5 h-5" />, link: '/admin/email-notifications', description: 'Notification settings' },
-    { label: 'System Limits', icon: <Target className="w-5 h-5" />, link: '/admin/system-limits', description: 'Resource thresholds' },
-    { label: 'Site Settings', icon: <Settings className="w-5 h-5" />, link: '/admin/site-settings', description: 'General configuration' },
+    { label: 'Feature Flags', icon: <ToggleRight className="w-5 h-5" />, link: '/staff/admin/features', description: 'Manage feature toggles' },
+    { label: 'Personalization', icon: <Palette className="w-5 h-5" />, link: '/staff/admin/personalization', description: t('admin.adminDashboard.configureThemesAndFonts') },
+    { label: 'Financial Config', icon: <Wallet className="w-5 h-5" />, link: '/staff/admin/financial-config', description: 'Fine policies' },
+    { label: 'Email Settings', icon: <Mail className="w-5 h-5" />, link: '/staff/admin/email-notifications', description: 'Notification settings' },
+    { label: 'System Limits', icon: <Target className="w-5 h-5" />, link: '/staff/admin/system-limits', description: 'Resource thresholds' },
+    { label: 'Site Settings', icon: <Settings className="w-5 h-5" />, link: '/staff/admin/site-settings', description: 'General configuration' },
   ];
 
   return (
@@ -447,9 +448,9 @@ export default function AdminDashboardPage() {
             <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-4">Quick Navigation</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {quickNavItems.map((item) => (
-                <a
+                <Link
                   key={item.label}
-                  href={item.link}
+                  to={item.link}
                   className="group p-4 bg-white dark:bg-earth-800 border border-lsc-border dark:border-earth-700 rounded-lg hover:border-lsc-orange dark:hover:border-lsc-orange hover:shadow-md dark:hover:shadow-orange-500/10 transition-all"
                 >
                   <div className="flex items-center gap-3 mb-2">
@@ -457,7 +458,7 @@ export default function AdminDashboardPage() {
                     <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.label}</h3>
                   </div>
                   <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{item.description}</p>
-                </a>
+                </Link>
               ))}
             </div>
           </div>
@@ -466,12 +467,12 @@ export default function AdminDashboardPage() {
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">System Health</h2>
-              <a
-                href="/admin/system-health"
+              <Link
+                to="/staff/admin/system-health"
                 className="text-sm font-medium text-lsc-orange hover:text-lsc-orange/70 transition-colors"
               >
                 View full dashboard &rarr;
-              </a>
+              </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {systemHealth.map((health) => (
@@ -515,9 +516,9 @@ export default function AdminDashboardPage() {
                   <li>- Monitor system health to ensure optimal performance</li>
                   <li>
                     - Visit{' '}
-                    <a href="/help" className="underline hover:no-underline">
+                    <Link to="/help" className="underline hover:no-underline">
                       Admin Documentation
-                    </a>{' '}
+                    </Link>{' '}
                     for detailed guides
                   </li>
                 </ul>

@@ -264,7 +264,9 @@ export const publicLayoutRoutes: React.ReactElement = (
       <Route path="public-reading-lists/:id" element={<PublicReadingListDetailPage />} />
       <Route path="staff-reviews" element={<StaffReviewsPage />} />
       <Route path="tech-support" element={<Navigate to="/tech" replace />} />
+      <Route path="tech-help" element={<Navigate to="/tech" replace />} />
       <Route path="self-service-tech" element={<Navigate to="/tech" replace />} />
+      <Route path="legal-help" element={<Navigate to="/legal" replace />} />
       <Route path="hotspot" element={<Navigate to="/catalog?q=hotspot" replace />} />
       <Route path="guides" element={<GuidesIndexPage />} />
       <Route path="guides/wireless-printing" element={<WirelessPrintingGuide />} />

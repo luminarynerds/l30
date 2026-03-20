@@ -24,6 +24,7 @@ import {
 import toast from 'react-hot-toast'
 import { ShareButton } from '@/components/ShareButton'
 import { clsx } from '@/utils/helpers'
+import { formatGenre } from '@/utils/format-utils'
 import { useAuth } from '@/contexts/AuthContext'
 import {
   getPublicAuthorDetail,
@@ -85,7 +86,7 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
           <div className="flex items-center gap-2 mt-2 flex-wrap">
             {book.genre && (
               <span className="text-xs px-2 py-1 bg-lsc-cream dark:bg-lsc-brown text-lsc-dark/70 dark:text-lsc-cream/80 rounded">
-                {book.genre}
+                {formatGenre(book.genre)}
               </span>
             )}
             <span className={clsx('text-xs px-2 py-1 rounded', ratingInfo.color)}>

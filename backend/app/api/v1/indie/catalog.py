@@ -28,6 +28,7 @@ from ....schemas.indie_author import (
 from ....services.recommendation_service import get_recommendation_service
 from ....services.trending_service import get_trending_service
 from ..dependencies import require_staff
+from ..auth import get_optional_user
 from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
@@ -69,14 +70,17 @@ async def browse_indie_catalog(
         safe_q = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         search_filter = or_(
             IndieEbook.title.ilike(f"%{safe_q}%"),
-            IndieEbook.description.ilike(f"%{safe_q}%")
+            IndieEbook.description.ilike(f"%{safe_q}%"),
+            IndieAuthor.pen_name.ilike(f"%{safe_q}%")
         )
-        query = query.where(search_filter)
-        count_query = count_query.where(search_filter)
+        query = query.join(IndieEbook.author).where(search_filter)
+        count_query = count_query.join(IndieAuthor, IndieEbook.author_id == IndieAuthor.id).where(search_filter)
 
     if genre:
-        query = query.where(IndieEbook.genre == genre)
-        count_query = count_query.where(IndieEbook.genre == genre)
+        # Normalize: case-insensitive + treat spaces/underscores as equivalent
+        genre_normalized = genre.lower().replace(" ", "_")
+        query = query.where(func.lower(func.replace(IndieEbook.genre, " ", "_")) == genre_normalized)
+        count_query = count_query.where(func.lower(func.replace(IndieEbook.genre, " ", "_")) == genre_normalized)
 
     if content_rating:
         query = query.where(IndieEbook.content_rating == content_rating)
@@ -299,4 +303,60 @@ async def get_cache_metrics(
     return {
         "recommendations": recommendation_service.get_cache_metrics(),
         "trending": trending_service.get_cache_metrics()
+    }
+
+
+# ============================================================================
+# Patron Type & Buy-Now Status (used by EbookActionPanel)
+# ============================================================================
+
+@router.get("/patron-type")
+async def get_patron_type(
+    current_user: User | None = Depends(get_optional_user),
+):
+    """
+    Return the current user's patron type for the indie action panel.
+    Anonymous visitors get 'anonymous'; authenticated users without a
+    patron_type set get 'authenticated_visitor'.
+    """
+    if not current_user:
+        return {"patron_type": "anonymous", "is_resident": None}
+
+    pt = getattr(current_user, "patron_type", None)
+    if pt == "adult" or pt == "teen":
+        return {"patron_type": "resident_cardholder", "is_resident": True}
+    elif pt == "child":
+        return {"patron_type": "resident_cardholder", "is_resident": True}
+    elif pt == "out_of_county":
+        return {"patron_type": "out_of_county_subscriber", "is_resident": False}
+    elif pt:
+        return {"patron_type": "resident_cardholder", "is_resident": True}
+    else:
+        return {"patron_type": "authenticated_visitor", "is_resident": None}
+
+
+@router.get("/ebook/{ebook_id}/buy-now-status")
+async def get_buy_now_status(
+    ebook_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Return buy-now eligibility for a specific ebook.
+    Currently returns conservative defaults: buy-now is only shown when
+    all copies are checked out.
+    """
+    result = await db.execute(
+        select(IndieEbook).where(IndieEbook.id == ebook_id)
+    )
+    ebook = result.scalar_one_or_none()
+
+    if not ebook:
+        return {"show_buy_now": False, "price": 0, "active_holds": 0, "total_copies": 0}
+
+    show = ebook.available_copies == 0 and ebook.total_copies > 0
+    return {
+        "show_buy_now": show,
+        "price": 20,
+        "active_holds": 0,
+        "total_copies": ebook.total_copies,
     }

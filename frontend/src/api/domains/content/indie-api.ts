@@ -1801,11 +1801,19 @@ export interface BuyNowStatus {
 }
 
 export async function getPatronType(): Promise<PatronTypeInfo> {
-  return fetchApi<PatronTypeInfo>('/indie/patron-type')
+  try {
+    return await fetchApi<PatronTypeInfo>('/indie/patron-type')
+  } catch {
+    return { patron_type: 'anonymous' as PatronType, is_resident: null }
+  }
 }
 
 export async function getBuyNowStatus(ebookId: number): Promise<BuyNowStatus> {
-  return fetchApi<BuyNowStatus>(`/indie/ebook/${ebookId}/buy-now-status`)
+  try {
+    return await fetchApi<BuyNowStatus>(`/indie/ebook/${ebookId}/buy-now-status`)
+  } catch {
+    return { show_buy_now: false, price: 0, active_holds: 0, total_copies: 0 }
+  }
 }
 
 export async function purchaseDigitalAccess(

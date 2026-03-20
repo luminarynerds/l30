@@ -31,6 +31,7 @@ import {
   Book, Layers, Users, ArrowRight, ChevronDown, ChevronUp, RefreshCw,
 } from "lucide-react"
 import toast from "react-hot-toast"
+import { formatGenre } from "@/utils/format-utils"
 
 type ActiveTab = "series" | "issues" | "story-arcs" | "reading-order" | "creators"
 
@@ -258,7 +259,7 @@ function SeriesTab({ series, isLoading, onRefresh }: SeriesTabProps) {
                 )}
                 <div className="flex gap-3 text-xs text-earth-500 dark:text-earth-300 mt-2">
                   {s.total_issues_published && <span>{s.total_issues_published} issues published</span>}
-                  {s.genres && s.genres.length > 0 && <span>Genres: {s.genres.join(", ")}</span>}
+                  {s.genres && s.genres.length > 0 && <span>Genres: {s.genres.map(formatGenre).join(", ")}</span>}
                 </div>
               </div>
               <button onClick={() => handleEdit(s)}

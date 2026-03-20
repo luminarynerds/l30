@@ -52,6 +52,7 @@ import {
 } from '@/api/domains/catalog/bibframe-api'
 import { useDebounce } from '@/hooks/useDebounce'
 import { clsx } from '@/utils/helpers'
+import { formatGenre } from '@/utils/format-utils'
 
 // ==================== Constants ====================
 
@@ -382,7 +383,7 @@ function WorkDetailPanel({ workId, onClose }: WorkDetailPanelProps): React.React
                     <Tag className="w-4 h-4 text-lsc-orange mt-0.5 flex-shrink-0" aria-hidden="true" />
                     <div>
                       <dt className="text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/70 uppercase tracking-wide">Genre / Form</dt>
-                      <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{work.genre_form}</dd>
+                      <dd className="text-sm text-lsc-dark dark:text-lsc-cream">{formatGenre(work.genre_form)}</dd>
                     </div>
                   </div>
                 )}
@@ -541,7 +542,7 @@ function WorkCard({ work, onClick }: WorkCardProps): React.ReactElement {
           {work.genre_form && (
             <span className="inline-flex items-center gap-1">
               <Tag className="w-3 h-3" aria-hidden="true" />
-              {work.genre_form}
+              {formatGenre(work.genre_form)}
             </span>
           )}
           {work.language && (

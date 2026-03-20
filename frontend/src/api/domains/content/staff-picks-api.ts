@@ -46,8 +46,8 @@ export async function getStaffPicksLists(
   includeInactive: boolean = false
 ): Promise<StaffPicksList[]> {
   try {
-    const params = includeInactive ? '?include_inactive=true' : ''
-    return await fetchApi<StaffPicksList[]>(`/staff/picks/lists${params}`, { token })
+    const params = includeInactive ? '?active_only=false' : ''
+    return await fetchApi<StaffPicksList[]>(`/staff/picks${params}`, { token })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to load staff picks lists')
@@ -62,7 +62,7 @@ export async function createStaffPicksList(
   description?: string
 ): Promise<StaffPicksList> {
   try {
-    return await fetchApi<StaffPicksList>('/staff/picks/lists', {
+    return await fetchApi<StaffPicksList>('/staff/picks', {
       method: 'POST',
       token,
       body: { title, description: description || null, is_active: true, display_order: 0 },
@@ -80,7 +80,7 @@ export async function getStaffPicksListWithItems(
   listId: number
 ): Promise<StaffPicksListWithItems> {
   try {
-    return await fetchApi<StaffPicksListWithItems>(`/staff/picks/lists/${listId}`, { token })
+    return await fetchApi<StaffPicksListWithItems>(`/staff/picks/${listId}`, { token })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to load list')
@@ -95,8 +95,8 @@ export async function updateStaffPicksList(
   updates: { title?: string; description?: string; is_active?: boolean; display_order?: number }
 ): Promise<StaffPicksList> {
   try {
-    return await fetchApi<StaffPicksList>(`/staff/picks/lists/${listId}`, {
-      method: 'PATCH',
+    return await fetchApi<StaffPicksList>(`/staff/picks/${listId}`, {
+      method: 'PUT',
       token,
       body: updates,
     })
@@ -110,7 +110,7 @@ export async function updateStaffPicksList(
 
 export async function deleteStaffPicksList(token: string, listId: number): Promise<void> {
   try {
-    await fetchApi<void>(`/staff/picks/lists/${listId}`, {
+    await fetchApi<void>(`/staff/picks/${listId}`, {
       method: 'DELETE',
       token,
       skipJsonParse: true,
@@ -130,7 +130,7 @@ export async function addItemToStaffPicksList(
   staffNotes?: string
 ): Promise<StaffPicksItem> {
   try {
-    return await fetchApi<StaffPicksItem>(`/staff/picks/lists/${listId}/items`, {
+    return await fetchApi<StaffPicksItem>(`/staff/picks/${listId}/items`, {
       method: 'POST',
       token,
       body: { catalog_item_id: catalogItemId, staff_notes: staffNotes || null, display_order: 0 },
@@ -149,7 +149,7 @@ export async function removeItemFromStaffPicksList(
   itemId: number
 ): Promise<void> {
   try {
-    await fetchApi<void>(`/staff/picks/lists/${listId}/items/${itemId}`, {
+    await fetchApi<void>(`/staff/picks/${listId}/items/${itemId}`, {
       method: 'DELETE',
       token,
       skipJsonParse: true,
@@ -166,7 +166,7 @@ export async function removeItemFromStaffPicksList(
 
 export async function getPublicStaffPicksLists(limit: number = 10): Promise<StaffPicksList[]> {
   try {
-    return await fetchApi<StaffPicksList[]>(`/staff/picks/public?limit=${limit}`)
+    return await fetchApi<StaffPicksList[]>(`/staff/picks/public/lists?limit=${limit}`)
   } catch {
     return []
   }
@@ -189,7 +189,7 @@ export async function updateStaffPicksItem(
   updates: { staff_notes?: string; display_order?: number }
 ): Promise<StaffPicksItem> {
   try {
-    return await fetchApi<StaffPicksItem>(`/staff/picks/lists/${listId}/items/${itemId}`, {
+    return await fetchApi<StaffPicksItem>(`/staff/picks/${listId}/items/${itemId}`, {
       method: 'PATCH',
       token,
       body: updates,
@@ -208,7 +208,7 @@ export async function reorderStaffPicksItems(
   itemIds: number[]
 ): Promise<StaffPicksItem[]> {
   try {
-    return await fetchApi<StaffPicksItem[]>(`/staff/picks/lists/${listId}/reorder`, {
+    return await fetchApi<StaffPicksItem[]>(`/staff/picks/${listId}/reorder`, {
       method: 'POST',
       token,
       body: { item_ids: itemIds },

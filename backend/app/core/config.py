@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     # Scheduler settings (From time_config and financial_config)
     scheduler_enabled: bool = Field(default=True, alias="SCHEDULER_ENABLED")
     scheduler_timezone: str = Field(default="UTC", alias="SCHEDULER_TIMEZONE")
+    library_timezone: str = Field(default="America/New_York", alias="LIBRARY_TIMEZONE")
     overdue_notice_interval_days: int = Field(
         default=7, alias="OVERDUE_NOTICE_INTERVAL_DAYS"
     )
