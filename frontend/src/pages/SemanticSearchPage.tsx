@@ -392,7 +392,7 @@ function SimilarAuthorCard({
           {onSearch && (
             <button
               onClick={() => onSearch(author.author_name)}
-              className="text-xs text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1"
+              className="text-xs text-rose-700 dark:text-rose-400 hover:underline flex items-center gap-1"
             >
               <Search className="w-3 h-3" />
               Explore

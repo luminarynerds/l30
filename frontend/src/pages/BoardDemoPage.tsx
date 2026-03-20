@@ -110,7 +110,7 @@ const SCENES: DemoScene[] = [
     title: 'Community Value',
     subtitle: 'Proving Our Worth in Dollars and Lives',
     icon: Heart,
-    color: 'text-rose-600',
+    color: 'text-rose-700',
     bgGradient: 'from-rose-50 to-pink-50 dark:from-rose-950/30 dark:to-pink-950/30',
     durationMinutes: 4,
     talkingPoints: [
@@ -827,7 +827,7 @@ function CommunityValueScene() {
       <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 overflow-hidden">
         <div className="p-4 border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
           <h4 className="font-semibold text-earth-900 dark:text-earth-50 flex items-center gap-2">
-            <FileText className="w-4 h-4 text-rose-600" />
+            <FileText className="w-4 h-4 text-rose-700" />
             Value Breakdown by Service
           </h4>
           <span className="text-xs text-earth-400 bg-earth-100 dark:bg-earth-700 px-2 py-1 rounded">FY 2025-2026</span>
