@@ -255,24 +255,58 @@ async def overflow_purchase(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Overflow purchase -- patron buys when holds are backed up."""
+    """Create a Stripe Checkout Session for an overflow ebook purchase."""
+    from ...services.overflow_purchase_service import OverflowPurchaseService
+
+    settings = get_settings()
+    if not settings.overflow_purchase_enabled:
+        raise HTTPException(status_code=403, detail="Overflow purchases are not enabled")
+
     client = _require_metislib()
     try:
-        result = await client._request(
-            "POST", "/overflow/checkout",
-            json_body={"ebook_id": ebook_id, "library_id": 3},
-        )
-        title = result.get("title", "") if isinstance(result, dict) else ""
-        await log_ebook_event(db, current_user.id, "metislib", "overflow_purchase", title)
-        await db.commit()
-        return result
+        ebook = await client.get_ebook(ebook_id)
     except MetisLibNotFound:
         raise HTTPException(status_code=404, detail="Ebook not found")
-    except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="Ebooks service temporarily unavailable")
     except MetisLibError as e:
-        logger.error(f"MetisLib overflow purchase error: {e}")
-        raise HTTPException(status_code=502, detail="Purchase unavailable")
+        logger.error("MetisLib error fetching ebook %s: %s", ebook_id, e)
+        raise HTTPException(status_code=502, detail="Error fetching ebook details")
+
+    title = ebook.get("title", f"Ebook #{ebook_id}")
+    author = ebook.get("author_name", ebook.get("author", ""))
+    hosts = settings.trusted_hosts.split(",") if settings.trusted_hosts else ["littleschitt.com"]
+    base_url = f"https://{hosts[0].strip()}"
+
+    service = OverflowPurchaseService(db)
+    try:
+        result = await service.create_checkout_session(
+            user_id=current_user.id,
+            metislib_ebook_id=ebook_id,
+            ebook_title=title,
+            ebook_author=author,
+            success_url=f"{base_url}/ebooks/{ebook_id}?purchase=success",
+            cancel_url=f"{base_url}/ebooks/{ebook_id}?purchase=cancelled",
+        )
+        await log_ebook_event(db, current_user.id, "metislib", "overflow_checkout_started", title)
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        logger.error("Overflow purchase error: %s", e)
+        raise HTTPException(status_code=500, detail="Failed to create checkout session")
+
+
+@router.post("/{ebook_id}/buy/cancel")
+async def cancel_overflow_purchase(
+    ebook_id: int,
+    session_id: str = Query(..., description="Stripe checkout session ID"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Cancel a pending overflow purchase session."""
+    from ...services.overflow_purchase_service import OverflowPurchaseService
+    service = OverflowPurchaseService(db)
+    await service.handle_session_expired(session_id)
+    return {"status": "cancelled"}
 
 
 # ============================================================================
