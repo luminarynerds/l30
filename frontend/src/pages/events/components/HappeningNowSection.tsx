@@ -45,13 +45,13 @@ export default function HappeningNowSection({
                 aria-label={t('events.eventLabel', { title: event.title })}
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-12 h-12 flex-shrink-0 bg-red-100 dark:bg-red-900/40 rounded-lg flex items-center justify-center">
-                    <span className="text-lg font-bold text-red-600 dark:text-red-400">
-                      {formatTime(event.start_time).split(':')[0]}
+                  <div className="w-14 h-12 flex-shrink-0 bg-red-100 dark:bg-red-900/40 rounded-lg flex items-center justify-center">
+                    <span className="text-xs font-bold text-red-600 dark:text-red-400 text-center leading-tight">
+                      {formatTime(event.start_time)}
                     </span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1">
+                    <h3 className="font-medium text-sm text-lsc-dark dark:text-lsc-cream line-clamp-1" title={event.title}>
                       {event.title}
                     </h3>
                     <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -113,7 +113,7 @@ export default function HappeningNowSection({
                   </div>
                 </div>
                 <div className="border-l border-lsc-border dark:border-earth-500 pl-2">
-                  <h3 className="font-medium text-xs text-lsc-dark dark:text-lsc-cream line-clamp-1 max-w-[150px]">
+                  <h3 className="font-medium text-xs text-lsc-dark dark:text-lsc-cream line-clamp-1 max-w-[150px]" title={event.title}>
                     {event.title}
                   </h3>
                   <p className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">

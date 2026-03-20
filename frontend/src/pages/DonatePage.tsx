@@ -344,7 +344,7 @@ export default function DonatePage(): React.ReactElement {
             <div>
               <h3 className="font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('donate.giftAnIndieVaultAccess')}</h3>
               <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80 mb-3">
-                Know a reader who loves discovering new voices? Indie Vault cards give patrons access to our growing collection of eBooks from independent authors. Cards start at $20 and directly support both the library and local writers.
+                Know a reader who loves discovering new voices? Indie Vault cards give patrons access to our growing collection of eBooks from independent authors. Cards start at $25 and directly support both the library and local writers.
               </p>
               <Link
                 to="/indie/vault/subscribe"

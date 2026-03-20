@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
   Building2,
@@ -353,7 +354,21 @@ export default function BusinessResourcesPage(): React.ReactElement {
     }
   }
 
-  const [activeTab, setActiveTab] = useState<TabId>('databases')
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab] = useState<TabId>(() => {
+    const urlTab = searchParams.get('tab')
+    const validTabs: TabId[] = ['databases', 'career', 'smallbiz', 'financial', 'facilities']
+    return urlTab && validTabs.includes(urlTab as TabId) ? (urlTab as TabId) : 'databases'
+  })
+
+  // Sync tab with URL changes
+  useEffect(() => {
+    const urlTab = searchParams.get('tab')
+    const validTabs: TabId[] = ['databases', 'career', 'smallbiz', 'financial', 'facilities']
+    if (urlTab && validTabs.includes(urlTab as TabId)) {
+      setActiveTab(urlTab as TabId)
+    }
+  }, [searchParams])
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null)
 

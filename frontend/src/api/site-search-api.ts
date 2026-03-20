@@ -29,5 +29,5 @@ export async function siteSearch(
   params.set('page', page.toString())
   params.set('per_page', perPage.toString())
 
-  return fetchApi<SiteSearchResponse>(`/search/site?${params.toString()}`)
+  return fetchApi<SiteSearchResponse>(`/search?${params.toString()}`)
 }

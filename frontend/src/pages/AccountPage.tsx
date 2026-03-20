@@ -668,7 +668,7 @@ export default function AccountPage(): React.ReactElement {
                         <CreditCard className="w-8 h-8 text-earth-400 dark:text-earth-500 flex-shrink-0" />
                         <div>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Indie Card</p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Unlimited borrows for $35/year</p>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Access cards starting at $25</p>
                         </div>
                         <ChevronRight className="w-5 h-5 text-earth-400/50 ml-auto" />
                       </Link>

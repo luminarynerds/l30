@@ -12,7 +12,7 @@ from difflib import SequenceMatcher
 from sqlalchemy import and_, or_, select, func, cast, String
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..models.user import User, PatronStatus
+from ..models.user import User, PatronStatus, UserRole
 from ..models.catalog import CatalogItem, ItemStatus
 from ..models.circulation import Checkout, CheckoutStatus
 from ..models.event import Event
@@ -184,13 +184,16 @@ class StaffSearchService:
                 User.patron_status,
             )
             .where(
-                or_(
-                    User.first_name.ilike(search_term),
-                    User.last_name.ilike(search_term),
-                    User.email.ilike(search_term),
-                    User.phone.ilike(search_term),
-                    User.library_card.ilike(search_term),
-                    func.concat(User.first_name, " ", User.last_name).ilike(search_term),
+                and_(
+                    User.role == UserRole.PATRON,
+                    or_(
+                        User.first_name.ilike(search_term),
+                        User.last_name.ilike(search_term),
+                        User.email.ilike(search_term),
+                        User.phone.ilike(search_term),
+                        User.library_card.ilike(search_term),
+                        func.concat(User.first_name, " ", User.last_name).ilike(search_term),
+                    ),
                 )
             )
             .limit(limit)
@@ -353,16 +356,13 @@ class StaffSearchService:
                 Event.is_published,
             )
             .where(
-                and_(
-                    Event.is_published.is_(True),
-                    or_(
-                        Event.title.ilike(search_term),
-                        Event.description.ilike(search_term),
-                        Event.location.ilike(search_term),
-                    ),
-                    or_(Event.end_time.is_(None), Event.end_time >= now),
+                or_(
+                    Event.title.ilike(search_term),
+                    Event.description.ilike(search_term),
+                    Event.location.ilike(search_term),
                 )
             )
+            .order_by(Event.start_time.desc())
             .limit(limit)
         )
         rows = (await self.db.execute(stmt)).all()
@@ -402,10 +402,9 @@ class StaffSearchService:
                 result_count=0,
             )
             self.db.add(recent_search)
-            await self.db.commit()
+            await self.db.flush()
         except Exception:
-            # Don't fail search if tracking fails
-            await self.db.rollback()
+            pass
 
     def _score_match(
         self, query: str, *fields: str
