@@ -12,13 +12,12 @@ import {
   shareResource,
   getShareStats,
   buildShareableResource,
-  fetchSharingConfig,
   type ShareableResourceType,
   type ShareStats,
   type SharePlatform,
-  type SharingConfig,
 } from '@/api/share-service'
 import { useTranslation } from '@/i18n'
+import { useSharingConfig } from '@/hooks/useSharingConfig'
 import { clean } from '@/lib/utils'
 
 interface ShareButtonProps {
@@ -167,12 +166,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const [isLoading, setIsLoading] = useState(false)
   const [stats, setStats] = useState<ShareStats | null>(null)
   const [shareInProgress, setShareInProgress] = useState<SharePlatform | null>(null)
-  const [sharingConfig, setSharingConfig] = useState<SharingConfig | null>(null)
-
-  // Fetch sharing config on mount (cached, non-blocking)
-  useEffect(() => {
-    fetchSharingConfig().then(setSharingConfig)
-  }, [])
+  const { data: sharingConfig } = useSharingConfig()
 
   // Filter platforms based on admin config
   const enabledPlatforms = useMemo(() => {
