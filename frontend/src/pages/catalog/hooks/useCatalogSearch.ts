@@ -218,7 +218,7 @@ export function useCatalogSearch() {
 
   const searchInputRef = useRef<HTMLInputElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
-  const virtualScrollRef = useRef<HTMLDivElement>(null)
+  const virtualScrollRef = useRef<HTMLElement>(null)
 
   // Filter states
   const [filters, setFilters] = useState<CatalogFilters>({ ...EMPTY_FILTERS })
@@ -239,7 +239,13 @@ export function useCatalogSearch() {
     const urlType = searchParams.get('type') || searchParams.get('item_type')
     const urlIsNew = searchParams.get('is_new')
     if (urlType) {
-      setFilters(prev => ({ ...prev, item_type: urlType }))
+      // "non-book" is a meta-filter: show DVDs, CDs, equipment, etc.
+      // We clear item_type and set a flag for the landing panel to show non-book browse
+      if (urlType === 'non-book') {
+        setFilters(prev => ({ ...prev, item_type: 'dvd' }))
+      } else {
+        setFilters(prev => ({ ...prev, item_type: urlType }))
+      }
     }
     if (urlIsNew === 'true') {
       setShowNewArrivals(true)
@@ -379,6 +385,12 @@ export function useCatalogSearch() {
             announceToScreenReaderRef.current(simplifiedViewRef.current ? 'Full view enabled' : 'Simplified view enabled')
           }
           break
+        case '?': {
+          e.preventDefault()
+          const helpBtn = document.querySelector('[aria-label*="Keyboard shortcuts"]') as HTMLButtonElement
+          helpBtn?.click()
+          break
+        }
       }
     }
 
