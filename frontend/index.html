@@ -88,7 +88,61 @@
     <script defer src="https://analytics.littleschitt.com/hello" data-website-id="d6874de1-68e8-4e3b-baab-2657a1517331"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Inline skeleton: prevents blank-screen flicker while React loads (~300ms) -->
+      <!-- React replaces this entire content on mount -->
+      <style>
+        .app-skeleton { min-height: 100vh; display: flex; flex-direction: column; }
+        .dark .app-skeleton { background: #111111; color: #FAFAF8; }
+        .light .app-skeleton { background: #FAFAF8; color: #1a1a1a; }
+        .skel-header {
+          height: 64px; border-bottom: 1px solid rgba(128,128,128,0.15);
+          display: flex; align-items: center; padding: 0 24px; gap: 16px;
+        }
+        .skel-logo { width: 48px; height: 28px; border-radius: 4px; }
+        .skel-nav { display: flex; gap: 24px; margin-left: auto; }
+        .skel-nav-item { width: 60px; height: 12px; border-radius: 4px; }
+        .skel-hero {
+          max-width: 720px; margin: 80px auto 0; padding: 0 24px; text-align: center;
+        }
+        .skel-tagline { width: 140px; height: 10px; border-radius: 4px; margin: 0 auto 24px; }
+        .skel-title { height: 48px; border-radius: 6px; margin: 0 auto 16px; max-width: 500px; }
+        .skel-title-2 { height: 48px; border-radius: 6px; margin: 0 auto 32px; max-width: 400px; }
+        .skel-search {
+          height: 52px; border-radius: 12px; max-width: 560px; margin: 0 auto 32px;
+          border: 1px solid rgba(128,128,128,0.2);
+        }
+        .skel-chips { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+        .skel-chip { width: 100px; height: 36px; border-radius: 8px; }
+        .dark .skel-pulse { background: rgba(255,255,255,0.06); }
+        .light .skel-pulse { background: rgba(0,0,0,0.06); }
+        @keyframes skel-shimmer {
+          0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; }
+        }
+        .skel-pulse { animation: skel-shimmer 1.5s ease-in-out infinite; }
+      </style>
+      <div class="app-skeleton">
+        <div class="skel-header">
+          <div class="skel-logo skel-pulse"></div>
+          <div class="skel-nav">
+            <div class="skel-nav-item skel-pulse"></div>
+            <div class="skel-nav-item skel-pulse"></div>
+            <div class="skel-nav-item skel-pulse"></div>
+          </div>
+        </div>
+        <div class="skel-hero">
+          <div class="skel-tagline skel-pulse"></div>
+          <div class="skel-title skel-pulse"></div>
+          <div class="skel-title-2 skel-pulse"></div>
+          <div class="skel-search skel-pulse"></div>
+          <div class="skel-chips">
+            <div class="skel-chip skel-pulse"></div>
+            <div class="skel-chip skel-pulse"></div>
+            <div class="skel-chip skel-pulse"></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
