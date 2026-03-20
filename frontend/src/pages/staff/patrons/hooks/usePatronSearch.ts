@@ -78,6 +78,14 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
     await runSearch(pageToLoad, queryToLoad)
   }, [currentPage, searchQuery, runSearch])
 
+  // Auto-load patrons on mount
+  useEffect(() => {
+    if (token && isAuthenticated && !hasSearchedRef.current) {
+      hasSearchedRef.current = true
+      void runSearch(1, "")
+    }
+  }, [token, isAuthenticated, runSearch])
+
   // After the first explicit search, keep results synchronized with page/filter/sort changes
   useEffect(() => {
     if (token && isAuthenticated && hasSearchedRef.current) {

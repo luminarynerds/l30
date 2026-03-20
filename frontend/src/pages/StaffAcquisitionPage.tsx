@@ -59,7 +59,13 @@ async function apiFetch<T>(token: string, endpoint: string, options: RequestInit
   })
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: "Request failed" }))
-    throw new Error(err.detail || "Request failed")
+    let detail = err.detail || "Request failed"
+    if (Array.isArray(detail)) {
+      detail = detail.map((d: { msg?: string }) => d.msg || JSON.stringify(d)).join("; ")
+    } else if (typeof detail === "object") {
+      detail = JSON.stringify(detail)
+    }
+    throw new Error(String(detail))
   }
   return res.json()
 }

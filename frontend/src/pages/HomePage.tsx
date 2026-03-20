@@ -141,7 +141,7 @@ export default function HomePage(): React.ReactElement {
   // Fetch published announcements for banner
   const { data: announcementsData } = useQuery({
     queryKey: ['announcements-homepage'],
-    queryFn: () => getAnnouncements({ active_only: true, per_page: 5 }),
+    queryFn: () => getAnnouncements({ active_only: true, homepage_only: true, per_page: 5 }),
     enabled: !isEssentialsMode,
   })
 
@@ -213,7 +213,11 @@ export default function HomePage(): React.ReactElement {
 
   const activeAnnouncements = announcementsData?.items?.filter(
     (a) => !a.ends_at || new Date(a.ends_at) > new Date()
-  )?.filter((a) => !dismissedIds.includes(a.id))
+  )?.filter((a) => {
+    // Defense in depth: exclude staff-only announcements on public homepage
+    if (a.target_audience === 'staff' && !isAuthenticated) return false
+    return true
+  })?.filter((a) => !dismissedIds.includes(a.id))
 
   return (
     <div className="space-y-12 md:space-y-20">

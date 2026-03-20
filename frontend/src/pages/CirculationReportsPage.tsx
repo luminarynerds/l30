@@ -216,17 +216,9 @@ export default function CirculationReportsPage(): React.ReactElement {
   if (!isAuthenticated) return <></>
 
   return (
-    <StaffLayout title="Circulation Reports">
+    <StaffLayout title="Circulation Reports" subtitle="Analytics and statistics for library operations">
           {/* Header */}
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-                Circulation Reports
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-                Analytics and statistics for library operations
-              </p>
-            </div>
+          <div className="flex items-center justify-end">
             <div className="flex items-center gap-2">
               <select aria-label="Select time range"
                 value={trendDays}

@@ -24,6 +24,7 @@ import {
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { clean } from '@/lib/utils'
+import { formatGenre } from '@/utils/format-utils'
 
 type ActiveTab = "quick-add" | "templates" | "batch" | "volumes" | "stats"
 
@@ -376,7 +377,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                       <p><strong>Publisher:</strong> {String(seriesInfo.auto_populate_info.publisher)}</p>
                     )}
                     {seriesInfo.auto_populate_info.genre && (
-                      <p><strong>Genre:</strong> {String(seriesInfo.auto_populate_info.genre)}</p>
+                      <p><strong>Genre:</strong> {formatGenre(String(seriesInfo.auto_populate_info.genre))}</p>
                     )}
                   </div>
                 )}
@@ -689,7 +690,7 @@ export default function StaffMangaCatalogingPage(): React.ReactElement {
                             Series: {t.series_title} | Author: {t.author || "N/A"} | Publisher: {t.publisher || "N/A"}
                           </p>
                           <div className="flex gap-3 mt-2 text-xs text-earth-500 dark:text-earth-300">
-                            <span>Genre: {t.genre}</span>
+                            <span>Genre: {formatGenre(t.genre)}</span>
                             <span>Format: {t.format}</span>
                             <span>Language: {t.original_language}</span>
                             {t.auto_fetch_cover && <span className="text-green-600">Auto-cover</span>}

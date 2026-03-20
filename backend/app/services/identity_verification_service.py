@@ -5,6 +5,7 @@ from typing import Optional
 
 from cryptography.fernet import Fernet
 from sqlalchemy import select, func
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
@@ -188,7 +189,7 @@ class IdentityVerificationService:
 
     async def get_pending_evidence(self, db: AsyncSession) -> list[AuthorIdentityEvidence]:
         result = await db.execute(
-            select(AuthorIdentityEvidence)
+            select(AuthorIdentityEvidence).options(selectinload(AuthorIdentityEvidence.author))
             .where(AuthorIdentityEvidence.status == EvidenceStatus.PENDING)
             .order_by(AuthorIdentityEvidence.created_at.asc())
         )

@@ -440,7 +440,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                     <Link
                       key={item.path}
                       to={item.path}
-                      onClick={isMobile ? onClose : undefined}
+                      onClick={isMobile && onClose ? () => setTimeout(onClose, 0) : undefined}
                       className={clsx(
                         'flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
                         active

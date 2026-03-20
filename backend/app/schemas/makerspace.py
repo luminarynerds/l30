@@ -117,8 +117,8 @@ class MakerspaceResourceResponse(MakerspaceResourceBase):
     total_revenue: Decimal
     last_maintenance_date: date | None
     next_maintenance_date: date | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -180,8 +180,8 @@ class CertificationTypeUpdate(BaseModel):
 class CertificationTypeResponse(CertificationTypeBase):
     id: int
     is_active: bool
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -221,8 +221,8 @@ class CertificationResponse(BaseModel):
     suspended_reason: str | None
     renewal_count: int
     notes: str | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -309,8 +309,8 @@ class ReservationResponse(BaseModel):
     cancellation_reason: str | None
     notes: str | None
     staff_notes: str | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -422,8 +422,8 @@ class JobResponse(BaseModel):
     contact_phone: str | None
     notes: str | None
     staff_notes: str | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -497,8 +497,8 @@ class PaymentResponse(BaseModel):
     refund_reason: str | None
     processed_by_id: int | None
     notes: str | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -560,8 +560,8 @@ class ConsumableResponse(ConsumableBase):
     id: int
     is_active: bool
     last_order_date: date | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -586,7 +586,7 @@ class ConsumableUsageResponse(BaseModel):
     quantity_used: Decimal
     cost: Decimal
     recorded_by_id: int | None
-    created_at: datetime
+    created_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -675,8 +675,8 @@ class SafetyIncidentResponse(BaseModel):
     is_resolved: bool
     resolved_at: datetime | None
     resolved_by_id: int | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -739,8 +739,8 @@ class MaintenanceResponse(BaseModel):
     labor_hours: Decimal
     next_maintenance_date: date | None
     notes: str | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -1076,8 +1076,8 @@ class WaitlistResponse(BaseModel):
     notify_sms: bool
     contact_phone: str | None
     notes: str | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -1257,8 +1257,8 @@ class WorkshopResponse(BaseModel):
     materials_list_url: str | None
     tags: list[str] | None
     created_by_id: int | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True
@@ -1330,8 +1330,8 @@ class WorkshopRegistrationResponse(BaseModel):
     confirmation_sent_at: datetime | None
     reminder_sent_at: datetime | None
     notes: str | None
-    created_at: datetime
-    updated_at: datetime | None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
     class Config:
         from_attributes = True

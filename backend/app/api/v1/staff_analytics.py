@@ -130,7 +130,8 @@ async def get_circulation_trends(
     def pct_change(current: int, previous: int) -> float:
         if previous == 0:
             return 100.0 if current > 0 else 0.0
-        return round(((current - previous) / previous) * 100, 1)
+        change = round(((current - previous) / previous) * 100, 1)
+        return max(-999.9, min(999.9, change))
 
     checkout_change = pct_change(total_checkouts, prev_checkouts)
     return_change = pct_change(total_returns, prev_returns)

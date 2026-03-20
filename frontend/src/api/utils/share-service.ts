@@ -48,24 +48,37 @@ export interface SharingConfig {
 
 /** Cached config with expiry to avoid hitting the API on every share. */
 let _configCache: { data: SharingConfig; expiresAt: number } | null = null
+let _configInflight: Promise<SharingConfig | null> | null = null
 const CONFIG_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
 
 /**
  * Fetch social sharing config from the backend.
- * Uses a 5-minute in-memory cache to avoid redundant requests.
+ * Uses a 5-minute in-memory cache and deduplicates concurrent requests
+ * so only one network call is made even when many components mount at once.
  */
 export async function fetchSharingConfig(): Promise<SharingConfig | null> {
   if (_configCache && Date.now() < _configCache.expiresAt) {
     return _configCache.data
   }
 
-  try {
-    const data = await fetchApi<SharingConfig>('/sharing/config', { method: 'GET' })
-    _configCache = { data, expiresAt: Date.now() + CONFIG_CACHE_TTL_MS }
-    return data
-  } catch {
-    return null
+  // Deduplicate in-flight requests (prevents N calls when N components mount simultaneously)
+  if (_configInflight) {
+    return _configInflight
   }
+
+  _configInflight = (async () => {
+    try {
+      const data = await fetchApi<SharingConfig>('/sharing/config', { method: 'GET' })
+      _configCache = { data, expiresAt: Date.now() + CONFIG_CACHE_TTL_MS }
+      return data
+    } catch {
+      return null
+    } finally {
+      _configInflight = null
+    }
+  })()
+
+  return _configInflight
 }
 
 /**

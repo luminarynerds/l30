@@ -72,3 +72,17 @@ export function formatCurrency(amount: number | null | undefined): string {
   if (amount === null || amount === undefined) return "-"
   return `$${amount.toFixed(2)}`
 }
+
+/**
+ * Convert a snake_case genre string to Title Case.
+ * Handles both snake_case ("cozy_fantasy") and already-formatted ("Horror and Suspense") values.
+ *
+ * @example formatGenre("cozy_fantasy")        // "Cozy Fantasy"
+ * @example formatGenre("literary_fiction")     // "Literary Fiction"
+ * @example formatGenre("Horror and Suspense")  // "Horror And Suspense"
+ */
+export function formatGenre(genre: string): string {
+  return genre
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+}

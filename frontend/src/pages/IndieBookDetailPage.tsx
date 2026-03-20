@@ -175,7 +175,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
   const { data: followStatus } = useQuery({
     queryKey: ['follow-status', book?.author_id],
     queryFn: () => getFollowStatus(book!.author_id),
-    enabled: !!book && !!user,
+    enabled: !!book && !!user && !!book.author_id,
   })
   const { data: readingLists } = useQuery({
     queryKey: ['my-reading-lists'],

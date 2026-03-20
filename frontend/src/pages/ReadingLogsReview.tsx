@@ -151,13 +151,13 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
           </div>
 
           {/* Tab Navigation */}
-          <div className="flex gap-1 bg-lsc-cream/50 dark:bg-earth-800/50 rounded-xl p-1">
+          <div className="flex border-b border-lsc-border dark:border-earth-700">
             <button
               onClick={() => setActiveTab("read-to-reduce")}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors -mb-px ${
                 activeTab === "read-to-reduce"
-                  ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  ? "border-b-2 border-lsc-orange text-lsc-orange font-semibold bg-lsc-orange/5 dark:bg-lsc-orange/10"
+                  : "border-b-2 border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600"
               }`}
             >
               <Book aria-hidden="true" className="w-4 h-4" />
@@ -170,10 +170,10 @@ export default function ReadingLogsReviewPage(): React.ReactElement {
             </button>
             <button
               onClick={() => setActiveTab("programs")}
-              className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              className={`flex-1 flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium transition-colors -mb-px ${
                 activeTab === "programs"
-                  ? "bg-lsc-white dark:bg-earth-800 text-lsc-orange shadow-sm"
-                  : "text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  ? "border-b-2 border-lsc-orange text-lsc-orange font-semibold bg-lsc-orange/5 dark:bg-lsc-orange/10"
+                  : "border-b-2 border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream hover:border-lsc-border dark:hover:border-earth-600"
               }`}
             >
               <Trophy aria-hidden="true" className="w-4 h-4" />

@@ -16,6 +16,7 @@ class AnnouncementPriority(str, Enum):
 
     LOW = "low"
     NORMAL = "normal"
+    IMPORTANT = "important"
     HIGH = "high"
     URGENT = "urgent"
 

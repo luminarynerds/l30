@@ -2,11 +2,13 @@
 
 import logging
 from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ...core.config import get_settings
 from ...core.database import get_db
 from ...models.homepage_content import LibraryHours, LibraryHoursOverride
 from ...models.user import User
@@ -24,6 +26,10 @@ from .dependencies import require_staff
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/library-hours", tags=["library-hours"])
+
+
+def _get_library_tz() -> ZoneInfo:
+    return ZoneInfo(get_settings().library_timezone)
 
 
 def _time_to_str(t: time | None) -> str | None:
@@ -72,7 +78,8 @@ async def get_library_hours(db: AsyncSession = Depends(get_db)):
     )
     weekly = weekly_result.scalars().all()
 
-    today = date.today()
+    # Use library-local date so override lookups are correct near midnight
+    today = datetime.now(_get_library_tz()).date()
     overrides_result = await db.execute(
         select(LibraryHoursOverride)
         .where(LibraryHoursOverride.date >= today)
@@ -90,7 +97,8 @@ async def get_library_hours(db: AsyncSession = Depends(get_db)):
 @router.get("/is-open", response_model=IsOpenResponse)
 async def check_is_open(db: AsyncSession = Depends(get_db)):
     """Public — is the library open right now?"""
-    now = datetime.now()
+    # Use library local timezone so open/closed matches wall-clock time
+    now = datetime.now(_get_library_tz())
     today = now.date()
     current_time = now.time()
 

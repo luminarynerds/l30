@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ....core.database import get_db
 from ....models.user import User, UserRole
 from ....schemas.identity_verification import (
-    EvidenceSubmitRequest, EvidenceResponse, EvidenceReviewRequest,
+    EvidenceSubmitRequest, EvidenceResponse, EvidenceReviewRequest, StaffQueueItemResponse,
     VerificationLevelResponse,
 )
 from ....services.identity_verification_service import get_identity_verification_service
@@ -104,7 +104,7 @@ async def list_my_evidence(
 
 # ---- Staff Review ----
 
-@router.get("/staff/queue", response_model=list[EvidenceResponse])
+@router.get("/staff/queue", response_model=list[StaffQueueItemResponse])
 async def staff_evidence_queue(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -114,7 +114,7 @@ async def staff_evidence_queue(
         raise HTTPException(status_code=403, detail=error_detail("STAFF_REQUIRED"))
     service = get_identity_verification_service()
     evidence_list = await service.get_pending_evidence(db)
-    return [EvidenceResponse.model_validate(e) for e in evidence_list]
+    return [StaffQueueItemResponse(id=e.id, author_id=e.author_id, author_pen_name=e.author.pen_name if e.author else "Unknown", evidence_type=e.evidence_type.value if hasattr(e.evidence_type, "value") else e.evidence_type, status=e.status.value if hasattr(e.status, "value") else e.status, url=e.url, has_file=e.encrypted_file is not None, notes=e.review_notes, created_at=e.created_at) for e in evidence_list]
 
 
 @router.post("/staff/evidence/{evidence_id}/review", response_model=EvidenceResponse)

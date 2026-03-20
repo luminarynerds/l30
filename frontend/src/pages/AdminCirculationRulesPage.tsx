@@ -1,3 +1,4 @@
+import { StaffLayout } from "../components/staff/StaffLayout";
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -212,6 +213,7 @@ export default function AdminCirculationRulesPage() {
   };
 
   return (
+    <StaffLayout title="Circulation Rules">
     <div className="max-w-5xl mx-auto p-6 space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -623,5 +625,6 @@ export default function AdminCirculationRulesPage() {
           </button>
         </div>
     </div>
+    </StaffLayout>
   );
 }

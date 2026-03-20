@@ -25,6 +25,7 @@ import {
   type ContentRating,
 } from '@/api/indie-api'
 import { clean } from '@/lib/utils'
+import { formatGenre } from '@/utils/format-utils'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -110,7 +111,7 @@ function BookCard({ book }: { book: BookCardType }): React.ReactElement {
           </span>
           {book.genre && (
             <span className="text-xs text-lsc-dark/70 dark:text-lsc-cream/70">
-              {book.genre}
+              {formatGenre(book.genre)}
             </span>
           )}
         </div>

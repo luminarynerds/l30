@@ -190,8 +190,11 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
   const shouldShow = !sharingConfig || (sharingConfig.sharing_enabled && sharingConfig.share_buttons_enabled)
   const shouldShowCounts = showCount && (!sharingConfig || sharingConfig.share_counts_enabled)
 
-  // Fetch share statistics on mount
+  // Fetch share statistics lazily when share popup opens (not on mount)
   useEffect(() => {
+    if (!isOpen) return
+    if (stats) return // Already loaded
+
     const loadStats = async () => {
       try {
         const statsData = await getShareStats(resourceType, resourceId)
@@ -203,7 +206,7 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
     }
 
     loadStats()
-  }, [resourceType, resourceId])
+  }, [isOpen, resourceType, resourceId])
 
   const handleShare = async (platform: SharePlatform) => {
     try {
