@@ -66,6 +66,8 @@ const tiers = [
     price: 25,
     tagline: 'Instant access + limited-edition collectible.',
     description: 'Numbered physical card with unique art per library. Prints when 15 patrons commit.',
+    image: '/images/indie/vault/card-standard-sample.webp',
+    imageAlt: 'Dungeon Crawler Chronicles - Access It Now card #37 of 100',
     breakdown: [
       { label: 'Author', amount: 9, color: 'bg-emerald-500' },
       { label: 'Library', amount: 9, color: 'bg-blue-500' },
@@ -82,6 +84,8 @@ const tiers = [
     price: 40,
     tagline: 'Card plus paperback for only $15 more.',
     description: 'The collectible card and a printed paperback, shipped together.',
+    image: '/images/indie/vault/book-cover-sample.webp',
+    imageAlt: 'Love on the Court by Sarah Jenkins - sample paperback',
     breakdown: [
       { label: 'Author', amount: 9, color: 'bg-emerald-500' },
       { label: 'Library', amount: 9, color: 'bg-blue-500' },
@@ -100,6 +104,8 @@ const tiers = [
     price: 45,
     tagline: 'Holo foil. Gilded edges. Collector-grade.',
     description: 'The premium collectible. Same eBook access, elevated physical artifact.',
+    image: '/images/indie/vault/card-premium-sample.webp',
+    imageAlt: 'Aurora Thorne - Premium holographic collector card on display',
     breakdown: [
       { label: 'Author', amount: 9, color: 'bg-emerald-500' },
       { label: 'Library', amount: 9, color: 'bg-blue-500' },
@@ -143,6 +149,18 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
           No hidden fees. No platform tax on content. We show you exactly where your money goes
           because we believe transparency is the foundation of trust.
         </p>
+
+        {/* Hero card showcase */}
+        <div className="pt-8">
+          <img
+            src="/images/indie/vault/card-hero-margaux.webp"
+            alt="L30 Collector Series card - Margaux Vane, front and back"
+            className="rounded-xl shadow-2xl mx-auto max-w-3xl w-full"
+          />
+          <p className="text-xs text-earth-400 dark:text-earth-500 mt-3 italic">
+            L30 Collector Series. Limited edition. Numbered. Unique art per library.
+          </p>
+        </div>
       </header>
 
       {/* The Promise */}
@@ -214,8 +232,19 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
                   </div>
                 </div>
 
-                {/* Description */}
-                <p className="text-sm text-earth-600 dark:text-earth-300">{tier.description}</p>
+                {/* Description + optional image */}
+                <div className={tier.image ? "flex gap-6 items-start" : ""}>
+                  <div className="flex-1">
+                    <p className="text-sm text-earth-600 dark:text-earth-300">{tier.description}</p>
+                  </div>
+                  {tier.image && (
+                    <img
+                      src={tier.image}
+                      alt={tier.imageAlt || ''}
+                      className="w-32 md:w-40 rounded-lg shadow-lg flex-shrink-0 hidden sm:block"
+                    />
+                  )}
+                </div>
 
                 {/* Price breakdown bar */}
                 <PriceBar items={tier.breakdown} total={tier.price} />
@@ -266,11 +295,18 @@ export default function IndieVaultSubscriptionPage(): React.ReactElement {
 
       {/* What authors earn */}
       <section className="rounded-xl border-2 border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/50 dark:bg-emerald-950/20 p-8 space-y-6">
-        <div className="flex items-center gap-3">
-          <Heart className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-          <h2 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-            What authors earn per title
-          </h2>
+        <div className="flex items-start gap-6">
+          <div className="flex items-center gap-3 flex-1">
+            <Heart className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+            <h2 className="font-serif text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
+              What authors earn per title
+            </h2>
+          </div>
+          <img
+            src="/images/indie/vault/card-author-sample.webp"
+            alt="Eliza Reed - Indie Author Trading Card #42 of 250"
+            className="w-28 md:w-36 rounded-lg shadow-lg hidden md:block -mt-2"
+          />
         </div>
         <div className="space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
