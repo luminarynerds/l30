@@ -14,6 +14,18 @@ export default {
         'lsc-orange-light': 'rgb(var(--accent-orange-light-rgb) / <alpha-value>)', // Theme-aware lighter rose (WCAG AA)
         'lsc-white': 'var(--card-white)',     // Card surface (theme-aware)
         'lsc-border': 'var(--border-light)', // Subtle border (theme-aware)
+        'lsc-header': 'rgb(30 26 36 / <alpha-value>)',       // Deep plum heading text (#1E1A24)
+        'lsc-blue': '#4A6E66',                             // Sage-teal (links, icons)
+        'lsc-blue-light': '#7BA098',                       // Lighter sage for dark mode
+        'lsc-green': '#7BA098',                            // Sage green (success states, buttons)
+        'lsc-gold': '#B8860B',                             // Dark goldenrod (staff message board)
+        'lsc-primary': 'rgb(var(--accent-orange-rgb) / <alpha-value>)', // Theme-aware primary action
+        'lsc-accent': 'rgb(var(--accent-orange-rgb) / <alpha-value>)',  // Theme-aware accent
+        'lsc-orange-dark': '#783E3E',                      // Darker rose (hover states)
+        'lsc-orange300': '#D49898',                        // Light rose (dark mode hover text)
+        'lsc-orange800': '#783E3E',                        // Deep rose (hover/dark variants)
+        'lsc-600': '#904E4E',                              // Mid-dark rose
+        'lsc-cream0': 'rgb(240 236 240 / 0)',              // Transparent cream (ring-lsc-cream0)
         'lsc-foundation-green': '#7BA098',  // Muted sage
         // Platform-neutral aliases (new code should use these)
         'brand-cream': 'rgb(240 236 240 / <alpha-value>)',
@@ -24,6 +36,30 @@ export default {
         'brand-white': 'var(--card-white)',
         'brand-border': 'var(--border-light)',
         'brand-green': '#7BA098',
+        brand: {
+          DEFAULT: 'rgb(var(--accent-orange-rgb) / <alpha-value>)',
+          50: '#FAF3F3',
+          200: '#E6C8C8',
+          300: '#D49898',
+          400: '#C88080',
+          500: 'rgb(var(--accent-orange-rgb) / <alpha-value>)',
+          600: '#904E4E',
+          700: '#783E3E',
+          800: '#602E2E',
+          900: '#482020',
+        },
+        library: {
+          50: '#FAF3F3',
+          100: '#F2E0E0',
+          200: '#E6C8C8',
+          300: '#D49898',
+          400: '#C88080',
+          500: '#B07070',
+          600: '#904E4E',
+          700: '#783E3E',
+          800: '#602E2E',
+          900: '#482020',
+        },
         sage: {
           DEFAULT: '#C88080',
           50: '#FAF3F3',

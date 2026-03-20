@@ -130,7 +130,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
       </div>
 
       {/* Report Type Selection */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+      <div role="radiogroup" aria-label="Report type" className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
         {(isTypesLoading ? Object.keys(REPORT_TYPE_CONFIG) as ReportType[] : availableTypes).map((type) => {
           const config = REPORT_TYPE_CONFIG[type]
           if (!config) return null
@@ -140,6 +140,8 @@ export default function UnifiedReportsPage(): React.ReactElement {
           return (
             <button
               key={type}
+              role="radio"
+              aria-checked={isSelected}
               onClick={() => setSelectedType(type)}
               className={`p-4 rounded-xl border-2 transition-all text-left ${
                 isSelected
@@ -148,9 +150,9 @@ export default function UnifiedReportsPage(): React.ReactElement {
               }`}
             >
               <Icon className={`w-6 h-6 mb-2 ${isSelected ? 'text-library-600' : 'text-earth-400'}`} />
-              <h3 className={`font-semibold text-sm ${isSelected ? 'text-library-700 dark:text-library-300' : 'text-earth-700 dark:text-earth-300'}`}>
+              <h2 className={`font-semibold text-sm ${isSelected ? 'text-library-700 dark:text-library-300' : 'text-earth-700 dark:text-earth-300'}`}>
                 {config.label}
-              </h3>
+              </h2>
               <p className="text-xs text-earth-500 dark:text-earth-400 mt-1">{config.description}</p>
             </button>
           )
@@ -158,42 +160,54 @@ export default function UnifiedReportsPage(): React.ReactElement {
       </div>
 
       {/* Filters & Format */}
-      <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 mb-8">
+      <form
+        onSubmit={(e) => { e.preventDefault(); handleGenerate() }}
+        className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 p-6 mb-8"
+        aria-label="Report filters"
+      >
         <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">
           {t('unifiedReports.filters', 'Report Filters')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Start Date</label>
+            <label htmlFor="report-start-date" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Start Date</label>
             <input
+              id="report-start-date"
               type="date"
               value={startDate}
+              max={endDate || undefined}
               onChange={(e) => setStartDate(e.target.value)}
               className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">End Date</label>
+            <label htmlFor="report-end-date" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">End Date</label>
             <input
+              id="report-end-date"
               type="date"
               value={endDate}
+              min={startDate || undefined}
               onChange={(e) => setEndDate(e.target.value)}
               className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Branch ID</label>
+            <label htmlFor="report-branch-id" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Branch ID</label>
             <input
+              id="report-branch-id"
               type="number"
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
               placeholder="All branches"
+              min={1}
+              step={1}
               className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Format</label>
+            <label htmlFor="report-format" className="block text-sm font-medium text-earth-700 dark:text-earth-300 mb-1">Format</label>
             <select
+              id="report-format"
               value={selectedFormat}
               onChange={(e) => setSelectedFormat(e.target.value as OutputFormat)}
               className="w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-900 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
@@ -205,7 +219,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
           </div>
           <div className="flex items-end">
             <button
-              onClick={handleGenerate}
+              type="submit"
               disabled={isLoading}
               className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-library-600 hover:bg-library-700 text-white rounded-lg transition-colors disabled:opacity-50"
             >
@@ -214,7 +228,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
             </button>
           </div>
         </div>
-      </div>
+      </form>
 
       {/* Quick Export Bar */}
       <div className="bg-earth-50 dark:bg-earth-900 rounded-xl border border-earth-200 dark:border-earth-700 p-4 mb-8">
@@ -235,7 +249,7 @@ export default function UnifiedReportsPage(): React.ReactElement {
                       toast.error(`Failed to export ${fmt.toUpperCase()}`)
                     })
                 }}
-                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
+                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-600 text-earth-700 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700 transition-colors"
               >
                 <Download className="w-3 h-3" />
                 {fmt.toUpperCase()}
