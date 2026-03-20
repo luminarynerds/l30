@@ -11,7 +11,9 @@ import {
   Heart,
   Loader2,
   ShoppingCart,
+  TrendingUp,
 } from 'lucide-react'
+import { clsx } from '@/utils/helpers'
 import { useTranslation } from '@/i18n'
 import { useAuth } from '@/contexts/AuthContext'
 import {
@@ -75,6 +77,8 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
   const patronType = patronQuery.data?.patron_type ?? 'anonymous'
   const showBuyNow = buyNowQuery.data?.show_buy_now ?? false
   const price = buyNowQuery.data?.price ?? 20
+  const demandLevel = buyNowQuery.data?.demand_level ?? 'none'
+  const demandProgress = buyNowQuery.data?.demand_progress ?? 0
 
   if (isLoading) {
     return (
@@ -103,6 +107,47 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
           {book.available_copies}/{book.total_copies} {t('indieBookDetail.copies')}
         </span>
       </div>
+
+      {/* Demand momentum indicator */}
+      {demandLevel !== 'none' && (
+        <div className="mb-3">
+          <div className="flex items-center justify-between mb-1">
+            <span className={clsx(
+              'text-xs font-medium flex items-center gap-1',
+              demandLevel === 'card_available'
+                ? 'text-green-600 dark:text-green-400'
+                : demandLevel === 'high'
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : 'text-slate-500 dark:text-slate-400'
+            )}>
+              <TrendingUp className="w-3 h-3" />
+              {demandLevel === 'card_available'
+                ? 'Card available'
+                : demandLevel === 'high'
+                  ? 'High demand'
+                  : 'Growing interest'}
+            </span>
+          </div>
+          <div className="w-full h-1.5 bg-lsc-dark/10 dark:bg-lsc-cream/10 rounded-full overflow-hidden">
+            <div
+              className={clsx(
+                'h-full rounded-full transition-all duration-500',
+                demandLevel === 'card_available'
+                  ? 'bg-green-500'
+                  : demandLevel === 'high'
+                    ? 'bg-amber-500'
+                    : 'bg-slate-400'
+              )}
+              style={{ width: `${Math.round(demandProgress * 100)}%` }}
+              role="progressbar"
+              aria-valuenow={Math.round(demandProgress * 100)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Demand progress: ${Math.round(demandProgress * 100)}%`}
+            />
+          </div>
+        </div>
+      )}
 
       {/* CTA buttons — vary by patron type */}
       {patronType === 'resident_cardholder' && (
