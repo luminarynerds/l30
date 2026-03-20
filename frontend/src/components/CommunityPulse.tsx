@@ -20,6 +20,7 @@ import {
 import api from '@/lib/api-client'
 import { logger } from '@/utils/logger'
 import { useTranslation } from '@/i18n/I18nContext'
+import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { clsx } from '@/utils/helpers'
 
 // ---------------------------------------------------------------------------
@@ -213,6 +214,8 @@ function TileSkeleton({ className }: { className?: string }) {
 export default function CommunityPulse({ upcomingEvent: externalEvent }: CommunityPulseProps): React.ReactElement {
   const prefersReduced = usePrefersReducedMotion()
   const { t } = useTranslation()
+  const { isFeatureEnabled } = useOrganizationFeatures()
+  const eventsEnabled = isFeatureEnabled('events_enabled')
 
   const { data: pulseData, isLoading } = useQuery<CommunityPulseData | null>({
     queryKey: ['community-pulse'],
@@ -300,7 +303,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
         <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
 
           {/* Next event */}
-          {nextEvent && countdown ? (
+          {eventsEnabled && (nextEvent && countdown ? (
             <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6 hover:border-lsc-orange/30 transition-all duration-300">
               <div className="flex items-center gap-2 mb-3">
                 <Calendar className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
@@ -330,7 +333,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </Link>
             </div>
-          )}
+          ))}
 
           {/* Popular this week */}
           <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6 hover:border-lsc-orange/30 transition-all duration-300">

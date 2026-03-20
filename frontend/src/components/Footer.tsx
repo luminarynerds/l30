@@ -15,6 +15,7 @@ const MastodonIcon = ({ className, ...props }: React.SVGProps<SVGSVGElement>) =>
   </svg>
 )
 import { useTranslation } from '../i18n/I18nContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 
 // Library hours configuration
 const LIBRARY_HOURS = {
@@ -61,6 +62,7 @@ function getLibraryStatus(): { isOpen: boolean; statusText: string; statusKey: s
 
 export default function Footer() {
   const { t } = useTranslation()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const [showBackToTop, setShowBackToTop] = useState(false)
   const libraryStatus = useMemo(() => getLibraryStatus(), [])
 
@@ -78,9 +80,9 @@ export default function Footer() {
 
   const mainLinks = [
     { to: '/catalog', label: t('navigation.catalog') },
-    { to: '/events', label: t('navigation.events') },
+    ...(isFeatureEnabled('events_enabled') ? [{ to: '/events', label: t('navigation.events') }] : []),
     { to: '/digital', label: t('navigation.digitalResources') },
-    { to: '/rooms', label: t('navigation.rooms') },
+    ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ to: '/rooms', label: t('navigation.rooms') }] : []),
     { to: '/ask-librarian', label: t('navigation.askALibrarian') },
   ]
 
@@ -89,7 +91,7 @@ export default function Footer() {
     { to: '/branches', label: t('navigation.hoursAndLocations') },
     { to: '/faq', label: t('navigation.faq') },
     { to: '/careers', label: t('footer.careers') },
-    { to: '/board/meetings', label: t('footer.boardMeetings') },
+    ...(isFeatureEnabled('board_features_enabled') ? [{ to: '/board/meetings', label: t('footer.boardMeetings') }] : []),
   ]
 
   const legalLinks = [
