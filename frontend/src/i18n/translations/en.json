@@ -1838,7 +1838,7 @@
     "languageSelector": "Select language",
     "libraryFullName": "L30 Community Library",
     "libraryName": "L30",
-    "librarySubtitle": "Regional Library",
+    "librarySubtitle": "Community Library",
     "switchToDarkMode": "Switch to dark mode",
     "switchToEssentialsMode": "Switch to calm mode",
     "switchToFullMode": "Switch to enhanced mode",
@@ -2537,7 +2537,7 @@
   },
   "terms": {
     "accountTermination": "Account Termination",
-    "agreementText1": "These Terms of Service govern your use of the L30 Regional Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
+    "agreementText1": "These Terms of Service govern your use of the L30 Community Library's physical locations, website, digital resources, and all related services. By obtaining a library card, accessing our website, or using any of our services, you acknowledge that you have read, understood, and agree to be bound by these terms.",
     "agreementText2": "If you do not agree with any part of these terms, please contact us to discuss your concerns or refrain from using our services.",
     "agreementToTerms": "Agreement to Terms",
     "borrow1": "Standard loan period is 21 days for books and 7 days for high-demand items",
@@ -2580,7 +2580,7 @@
     "liability2": "The accuracy, completeness, or currency of information in our collection",
     "liability3": "Security of personal property left unattended on library premises",
     "liability4": "Content accessed through external links or third-party databases",
-    "liabilityIntro": "L30 Regional Library provides services and resources in good faith but cannot guarantee:",
+    "liabilityIntro": "L30 Community Library provides services and resources in good faith but cannot guarantee:",
     "liabilityLimit": "The library shall not be liable for any indirect, incidental, or consequential damages arising from your use of our services. Our total liability is limited to the amount of any fees you have paid to the library.",
     "libraryCardUsage": "Library Card Usage",
     "limitationOfLiability": "Limitation of Liability",
@@ -6226,7 +6226,7 @@
       "eventDetailsAndWhatTo": "Event details and what to expect..."
     },
     "footer": {
-      "littleSchittCreekRegionalLibrary": "L30 Regional Library"
+      "littleSchittCreekRegionalLibrary": "L30 Community Library"
     },
     "guidanceComponentsExample": {
       "whyRemoveYourPersonalData": "Why Remove Your Personal Data?",
@@ -6255,7 +6255,7 @@
     "layout": {
       "chatEmailOrCallFor": "Chat, email, or call for research help",
       "browseAndBorrowDigitalBooks": "Browse and borrow digital books",
-      "littleSchittCreekRegionalLibrary": "L30 Regional Library",
+      "littleSchittCreekRegionalLibrary": "L30 Community Library",
       "focusTunnelIsOn": "Focus tunnel is on.",
       "thisNarrowsPageWidthTo": "This narrows page width to reduce distractions."
     },
