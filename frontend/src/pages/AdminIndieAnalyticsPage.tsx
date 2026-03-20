@@ -79,7 +79,7 @@ export default function AdminIndieAnalyticsPage() {
               {/* Top Books */}
               <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
                 <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700">
-                  <h2 className="font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+                  <h2 className="font-semibold text-lsc-header dark:text-earth-100 flex items-center gap-2">
                     <BookOpen className="h-4 w-4" /> Top Books
                   </h2>
                 </div>
@@ -92,7 +92,7 @@ export default function AdminIndieAnalyticsPage() {
                         <div className="flex items-center gap-3">
                           <span className="text-sm font-bold text-earth-400 w-6">{i + 1}</span>
                           <div>
-                            <div className="text-sm font-medium text-earth-900 dark:text-earth-100">{b.title}</div>
+                            <div className="text-sm font-medium text-lsc-header dark:text-earth-100">{b.title}</div>
                             <div className="text-xs text-earth-500">{b.author_pen_name}</div>
                           </div>
                         </div>
@@ -106,7 +106,7 @@ export default function AdminIndieAnalyticsPage() {
               {/* Top Authors */}
               <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700">
                 <div className="px-4 py-3 border-b border-earth-200 dark:border-earth-700">
-                  <h2 className="font-semibold text-earth-900 dark:text-earth-100 flex items-center gap-2">
+                  <h2 className="font-semibold text-lsc-header dark:text-earth-100 flex items-center gap-2">
                     <Users className="h-4 w-4" /> Top Authors
                   </h2>
                 </div>
@@ -119,7 +119,7 @@ export default function AdminIndieAnalyticsPage() {
                         <div className="flex items-center gap-3">
                           <span className="text-sm font-bold text-earth-400 w-6">{i + 1}</span>
                           <div>
-                            <div className="text-sm font-medium text-earth-900 dark:text-earth-100">{a.pen_name}</div>
+                            <div className="text-sm font-medium text-lsc-header dark:text-earth-100">{a.pen_name}</div>
                             <div className="text-xs text-earth-500">{a.ebook_count} books · {a.total_borrows} borrows</div>
                           </div>
                         </div>

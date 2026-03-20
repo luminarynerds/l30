@@ -223,6 +223,24 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(indie_downloads.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_accessibility.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_staff_author_lists.router, prefix="/api/v1", dependencies=_indie_deps)
+    indie_platform_settings = _lazy_import('app.api.v1.indie.platform_settings')
+    app.include_router(indie_platform_settings.router, prefix="/api/v1", dependencies=_indie_deps)
+    indie_follows = _lazy_import('app.api.v1.indie.follows')
+    indie_favorites = _lazy_import('app.api.v1.indie.favorites')
+    indie_patron_reading_lists = _lazy_import('app.api.v1.indie.patron_reading_lists')
+    indie_author_updates = _lazy_import('app.api.v1.indie.author_updates')
+    indie_author_analytics_v2 = _lazy_import('app.api.v1.indie.author_analytics')
+    indie_editorial = _lazy_import('app.api.v1.indie.editorial')
+    indie_discovery_feed = _lazy_import('app.api.v1.indie.discovery_feed')
+    app.include_router(indie_follows.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_favorites.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_patron_reading_lists.router, prefix="/api/v1", dependencies=_indie_deps)
+    if hasattr(indie_patron_reading_lists, 'public_router'):
+        app.include_router(indie_patron_reading_lists.public_router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_author_updates.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_author_analytics_v2.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_editorial.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_discovery_feed.router, prefix="/api/v1", dependencies=_indie_deps)
 
     # --- Emergency services ---
     panic_alert = _lazy_import('app.api.v1.panic_alert')
@@ -613,6 +631,12 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(board_committees.router, prefix="/api/v1", dependencies=_board_deps)
     app.include_router(board_meeting_prep.router, prefix="/api/v1", dependencies=_board_deps)
     app.include_router(board_motions.router, prefix="/api/v1", dependencies=_board_deps)
+
+    # --- Homepage content management (no toggle) ---
+    homepage_quick_links = _lazy_import('app.api.v1.homepage_quick_links')
+    library_hours = _lazy_import('app.api.v1.library_hours')
+    app.include_router(homepage_quick_links.router, prefix="/api/v1")
+    app.include_router(library_hours.router, prefix="/api/v1")
 
     # Core infrastructure (no toggle)
     cache_dashboard = _lazy_import('app.api.v1.cache_dashboard')

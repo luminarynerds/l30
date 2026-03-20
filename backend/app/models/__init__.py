@@ -810,6 +810,13 @@ from .indie_features import (
     IndieAuthorFollow, IndieBorrowHistory,
     IndieAuthorEnhancements, IndieEbookEnhancements,
 )
+from .indie_engagement import (
+    PatronAuthorFollow, PatronFavorite,
+    PatronReadingList, ReadingListItem,
+    AuthorUpdateType, AuthorUpdate, UpdateReaction,
+    EditorialFeatureType, EditorialFeature,
+    IndiePlatformSetting,
+)
 from .law_enforcement_request import (
     LawEnforcementRequest, LawEnforcementAuditLog,
     LawEnforcementChecklist, LawEnforcementResponseTemplate,
@@ -1005,6 +1012,7 @@ from .pod_order import PodOrder, PodTitleConfig, PodOrderStatus
 from .dmca import DmcaNotice, DmcaCounterNotice, DmcaStrike, DmcaAuditLog, DmcaNoticeStatus
 from .identity_evidence import AuthorIdentityEvidence, EvidenceType, EvidenceStatus
 from .download_event import DownloadEvent, DownloadAnomaly, AnomalyType, AnomalyStatus
+from .homepage_content import HomepageQuickLink, LibraryHours, LibraryHoursOverride
 
 from .book_drop import (
     BookDrop, SIP2Device, CheckInSession, CheckInResult,
@@ -1468,4 +1476,10 @@ __all__ = [
     # Cash Drawer
     'CashDrawer', 'CashDrawerSession', 'CashTransaction',
     'DrawerMode', 'CashSessionStatus', 'TransactionDirection', 'TransactionCategory',
+    # Indie Engagement Platform
+    'PatronAuthorFollow', 'PatronFavorite',
+    'PatronReadingList', 'ReadingListItem',
+    'AuthorUpdateType', 'AuthorUpdate', 'UpdateReaction',
+    'EditorialFeatureType', 'EditorialFeature',
+    'IndiePlatformSetting',
 ]

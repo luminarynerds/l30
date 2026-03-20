@@ -110,7 +110,7 @@ export default function AdminIndieSettingsPage() {
                   min={0} max={1} step={0.01}
                   value={form.commission_rate}
                   onChange={(e) => setForm({ ...form, commission_rate: parseFloat(e.target.value) })}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-earth-900 dark:text-earth-100"
+                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
                 />
                 <p className="text-xs text-earth-500 mt-1">{(form.commission_rate * 100).toFixed(0)}% platform fee</p>
               </div>
@@ -124,7 +124,7 @@ export default function AdminIndieSettingsPage() {
                   min={0} step={1}
                   value={form.min_payout_threshold}
                   onChange={(e) => setForm({ ...form, min_payout_threshold: parseFloat(e.target.value) })}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-earth-900 dark:text-earth-100"
+                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
                 />
               </div>
 
@@ -137,7 +137,7 @@ export default function AdminIndieSettingsPage() {
                   min={1}
                   value={form.max_upload_size_mb}
                   onChange={(e) => setForm({ ...form, max_upload_size_mb: parseInt(e.target.value) })}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-earth-900 dark:text-earth-100"
+                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
                 />
               </div>
 
@@ -150,7 +150,7 @@ export default function AdminIndieSettingsPage() {
                   min={1}
                   value={form.max_active_submissions}
                   onChange={(e) => setForm({ ...form, max_active_submissions: parseInt(e.target.value) })}
-                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-earth-900 dark:text-earth-100"
+                  className="w-full rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
                 />
               </div>
 

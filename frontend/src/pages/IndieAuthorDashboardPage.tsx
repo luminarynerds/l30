@@ -2,12 +2,14 @@
  * Indie Author Dashboard
  * Manage your books, view stats, and upload new content
  */
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   BookOpen,
   Upload,
   TrendingUp,
+  Megaphone,
   Clock,
   Star,
   Users,
@@ -37,6 +39,9 @@ import {
   type EbookSubmissionStatus,
 } from '@/api/indie-api'
 import { getActiveAudiobookBorrows } from '@/api/indie-audiobook-api'
+import { getMyUpdates } from '@/api/domains/content/indie-engagement-api'
+import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
+import AuthorUpdateForm from '@/components/indie/AuthorUpdateForm'
 import { useTranslation } from '@/i18n'
 
 const STATUS_LABELS: Record<EbookSubmissionStatus, { labelKey: string; color: string; icon: React.ReactNode }> = {
@@ -158,6 +163,14 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
     queryFn: () => getActiveAudiobookBorrows(),
     enabled: !!profile,
   })
+
+  // Author updates
+  const { data: myUpdates } = useQuery({
+    queryKey: ['indie-my-updates'],
+    queryFn: getMyUpdates,
+    enabled: !!profile,
+  })
+  const [showUpdateForm, setShowUpdateForm] = useState(false)
 
   // Not logged in
   if (!user) {
@@ -373,6 +386,49 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
             📍 <Link to="/indie/audiobooks/upload" className="text-lsc-orange hover:underline">{t('indieAuthorDashboard.uploadANewAudiobook')}</Link> to grow your collection.
           </p>
+        </div>
+      )}
+
+      {/* My Updates Section */}
+      {isVerified && (
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-serif font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
+              <Megaphone className="w-5 h-5 text-lsc-orange" />
+              My Updates
+            </h2>
+            <button
+              onClick={() => setShowUpdateForm(true)}
+              className="text-sm text-lsc-orange hover:underline flex items-center gap-1"
+            >
+              <Plus className="w-4 h-4" />
+              Create Update
+            </button>
+          </div>
+          {myUpdates && myUpdates.length > 0 ? (
+            <div className="space-y-3">
+              {myUpdates.slice(0, 5).map((update) => (
+                <AuthorUpdateCard key={update.id} update={update} showAuthor={false} />
+              ))}
+              {myUpdates.length > 5 && (
+                <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50 text-center">
+                  + {myUpdates.length - 5} more updates
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="text-center py-8 bg-lsc-cream dark:bg-earth-800 rounded-xl">
+              <Megaphone className="w-10 h-10 mx-auto mb-2 text-lsc-dark/20 dark:text-lsc-cream/20" />
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">
+                Share updates with your readers! Announce new books, events, or milestones.
+              </p>
+            </div>
+          )}
+          <AuthorUpdateForm
+            isOpen={showUpdateForm}
+            onClose={() => setShowUpdateForm(false)}
+            onSaved={() => {}}
+          />
         </div>
       )}
 

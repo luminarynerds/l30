@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { searchCatalog } from '@/api/catalog-api'
 import { getAnnouncements } from '@/api/announcements-api'
+import { getActiveQuickLinks, getIsOpen } from '@/api/domains/content/homepage-content-api'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types';
 import {
@@ -11,7 +12,8 @@ import {
   CreditCard, Heart, Baby, BookMarked, Search as SearchIcon, HelpCircle,
   Cpu, Building2, MessageCircle, Bookmark, Globe, Package, PenTool,
   ClipboardList, RefreshCw, AlertCircle, Info, X,
-  ArrowRight, GraduationCap, Gavel, Phone, Users, Printer, Wifi, HelpCircle, Compass,
+  ArrowRight, GraduationCap, Gavel, Phone, Users, Printer, Wifi, Compass,
+  MapPin, Clock, Coffee, Music, Palette, Shield, Truck, Utensils, Link as LinkIcon,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -44,7 +46,21 @@ const GENRE_LABELS: Record<string, string> = {
   music: 'Music & Film',
 }
 
-// Check if library is currently open based on hours
+// Lucide icon name → component map for API-driven quick links
+const ICON_MAP: Record<string, React.ComponentType<any>> = {
+  'printer': Printer, 'compass': Compass, 'credit-card': CreditCard, 'wifi': Wifi,
+  'calendar': Calendar, 'heart': Heart, 'message-circle': MessageCircle,
+  'help-circle': HelpCircle, 'book-open': BookOpen, 'search': SearchIcon,
+  'phone': Phone, 'users': Users, 'baby': Baby, 'building-2': Building2,
+  'gavel': Gavel, 'graduation-cap': GraduationCap, 'globe': Globe,
+  'package': Package, 'pen-tool': PenTool, 'monitor': Monitor, 'cpu': Cpu,
+  'map-pin': MapPin, 'clock': Clock, 'coffee': Coffee, 'music': Music,
+  'palette': Palette, 'bookmark': Bookmark, 'shield': Shield, 'truck': Truck,
+  'utensils': Utensils, 'link': LinkIcon, 'book-marked': BookMarked,
+  'clipboard-list': ClipboardList, 'arrow-right': ArrowRight,
+}
+
+// Check if library is currently open based on hours (fallback when API unavailable)
 function isLibraryOpen(): boolean {
   const now = new Date()
   const day = now.getDay() // 0 = Sunday, 1 = Monday, etc.
@@ -102,6 +118,23 @@ export default function HomePage(): React.ReactElement {
   const { data: recentItems } = useQuery({
     queryKey: ['catalog', { is_new: true, per_page: 3 }],
     queryFn: () => searchCatalog({ is_new: true, per_page: 3 }),
+    enabled: !isEssentialsMode,
+  })
+
+  // Fetch staff-managed quick links for "I Need Help With..." section
+  const { data: quickLinks } = useQuery({
+    queryKey: ['homepage-quick-links'],
+    queryFn: getActiveQuickLinks,
+    staleTime: 5 * 60_000,
+    enabled: !isEssentialsMode,
+  })
+
+  // Fetch real-time library open status (replaces hardcoded isLibraryOpen)
+  const { data: openStatus } = useQuery({
+    queryKey: ['library-is-open'],
+    queryFn: getIsOpen,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
     enabled: !isEssentialsMode,
   })
 
@@ -305,33 +338,29 @@ export default function HomePage(): React.ReactElement {
         </section>
       )}
 
-      {/* I Need Help With... Quick Links */}
-      <section className="scroll-reveal">
-        <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
-          I Need Help With...
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {[
-            { icon: Printer, label: 'Printing', to: '/tech' },
-            { icon: Compass, label: 'Job Search', to: '/business?tab=career' },
-            { icon: CreditCard, label: 'Get a Card', to: '/card-application' },
-            { icon: Wifi, label: 'WiFi & Computers', to: '/tech' },
-            ...(isFeatureEnabled('meeting_rooms_enabled') ? [{ icon: Calendar, label: 'Book a Room', to: '/rooms' }] : []),
-            { icon: Heart, label: 'Community Help', to: '/community' },
-            { icon: MessageCircle, label: 'Ask a Librarian', to: '/ask-librarian' },
-            { icon: HelpCircle, label: 'Life Situations', to: '/help-guide' },
-          ].map(({ icon: Icon, label, to }) => (
-            <Link
-              key={label}
-              to={to}
-              className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-lsc-orange dark:hover:border-lsc-orange/40 hover:bg-lsc-orange/5 dark:hover:bg-earth-800/70 transition-all text-sm font-medium text-lsc-dark dark:text-lsc-cream group"
-            >
-              <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
-              <span className="group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">{label}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* I Need Help With... Quick Links (staff-managed via API) */}
+      {quickLinks && quickLinks.length > 0 && (
+        <section className="scroll-reveal">
+          <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
+            I Need Help With...
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {quickLinks.map((link) => {
+              const Icon = ICON_MAP[link.icon] || LinkIcon
+              return (
+                <Link
+                  key={link.id}
+                  to={link.url}
+                  className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-lsc-orange dark:hover:border-lsc-orange/40 hover:bg-lsc-orange/5 dark:hover:bg-earth-800/70 transition-all text-sm font-medium text-lsc-dark dark:text-lsc-cream group"
+                >
+                  <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+                  <span className="group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">{link.label}</span>
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Community Pulse - Live activity mosaic */}
       <Suspense fallback={null}>
@@ -341,7 +370,7 @@ export default function HomePage(): React.ReactElement {
       {/* Hours & Location - Modern Heritage Cards */}
       <Suspense fallback={null}>
         <section className="grid md:grid-cols-2 gap-6">
-          <InfoCard type="hours" isOpen={isLibraryOpen()} />
+          <InfoCard type="hours" isOpen={openStatus?.is_open ?? isLibraryOpen()} />
           <InfoCard type="location" />
         </section>
       </Suspense>
@@ -365,13 +394,13 @@ export default function HomePage(): React.ReactElement {
           {/* Get Started as a New Patron */}
           <Link
             to="/get-started"
-            className="flex items-center justify-between gap-4 p-4 md:p-6 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark dark:text-white transition-all duration-300 shadow-glow-rose group"
+            className="flex items-center justify-between gap-4 p-4 md:p-6 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-white transition-all duration-300 shadow-glow-rose group"
           >
             <div className="flex items-center gap-4">
               <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
               <div>
                 <span className="font-serif text-lg md:text-xl">{t('home.quickLinks.getStarted.title')}</span>
-                <p className="text-lsc-dark/70 dark:text-white/70 text-sm mt-0.5">{t('home.quickLinks.getStarted.description')}</p>
+                <p className="text-white/80 text-sm mt-0.5">{t('home.quickLinks.getStarted.description')}</p>
               </div>
             </div>
             <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />

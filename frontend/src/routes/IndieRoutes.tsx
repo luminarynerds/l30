@@ -32,6 +32,10 @@ const IndieMyCardsPage = lazy(() => import('../pages/IndieMyCardsPage'))
 const IndieCardGalleryPage = lazy(() => import("../pages/IndieCardGalleryPage"))
 const IndieAuthorBrowsePage = lazy(() => import('../pages/IndieAuthorBrowsePage'))
 const IndieAuthorEditProfilePage = lazy(() => import('../pages/IndieAuthorEditProfilePage'))
+const IndieReadingListPage = lazy(() => import('../pages/IndieReadingListPage'))
+const IndieSharedListPage = lazy(() => import('../pages/IndieSharedListPage'))
+const IndieEditorialPage = lazy(() => import('../pages/IndieEditorialPage'))
+const IndieEditorialDetailPage = lazy(() => import('../pages/IndieEditorialDetailPage'))
 
 /**
  * Redirects /indie/vault to either the subscription management page (active subscribers)
@@ -109,6 +113,10 @@ export default function IndieRoutes(): React.ReactElement {
       <Route path="dmca" element={<DmcaNoticePage />} />
       <Route path="my-cards" element={<RequireAuth><IndieMyCardsPage /></RequireAuth>} />
       <Route path="cards" element={<IndieCardGalleryPage />} />
+      <Route path="reading-lists/:id" element={<RequireAuth><IndieReadingListPage /></RequireAuth>} />
+      <Route path="lists/:shareToken" element={<IndieSharedListPage />} />
+      <Route path="editorial" element={<IndieEditorialPage />} />
+      <Route path="editorial/:id" element={<IndieEditorialDetailPage />} />
     </Routes>
   )
 }

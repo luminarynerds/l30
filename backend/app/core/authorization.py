@@ -117,6 +117,9 @@ async def load_role_settings_cache(db: AsyncSession) -> None:
 
     result = await db.execute(select(RoleSettings))
     for settings in result.scalars().all():
+        # Expunge from session so the cached object doesn't trigger
+        # DetachedInstanceError when accessed in a different request/session
+        db.expunge(settings)
         _role_settings_cache[settings.role] = (settings, now)
 
     logger.debug("Loaded role settings cache for %s roles", len(_role_settings_cache))
