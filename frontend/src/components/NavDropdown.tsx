@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
+import { useState, useRef, useEffect, useCallback, useMemo, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronDown } from 'lucide-react'
@@ -48,6 +48,7 @@ export default function NavDropdown({
   const dropdownRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const menuId = useId()
   const location = useLocation()
 
   // Flatten sections into a single items list for keyboard navigation
@@ -274,6 +275,7 @@ export default function NavDropdown({
   return (
     <div ref={dropdownRef} className="relative" onKeyDown={handleKeyDown}>
       <button
+        type="button"
         ref={buttonRef}
         onClick={toggleDropdown}
         className={clsx(
@@ -285,6 +287,7 @@ export default function NavDropdown({
         )}
         aria-expanded={isOpen}
         aria-haspopup="menu"
+        aria-controls={menuId}
         aria-label={`${label}, ${allItems.length} items`}
       >
         <Icon aria-hidden="true" className="w-5 h-5" />
@@ -302,6 +305,7 @@ export default function NavDropdown({
       {isOpen && createPortal(
         customContent ? (
           <div
+            id={menuId}
             ref={menuRef}
             style={getMenuStyle()}
             className={clsx(
@@ -316,6 +320,7 @@ export default function NavDropdown({
           </div>
         ) : (
           <div
+            id={menuId}
             ref={menuRef}
             role="menu"
             aria-label={label}
