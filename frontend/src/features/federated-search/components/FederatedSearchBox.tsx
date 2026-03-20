@@ -336,9 +336,14 @@ export function FederatedSearchBox({
                 {/* Recent Searches */}
                 {recentSearches.length > 0 && (
                   <div>
-                    <div className="px-4 py-2 text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wider border-b border-earth-200 dark:border-earth-700">
-                      <Clock className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
-                      Recent Searches
+                    <div className="px-4 py-2 text-xs font-semibold text-earth-600 dark:text-earth-300 uppercase tracking-wider border-b border-earth-200 dark:border-earth-700 flex items-center justify-between">
+                      <span>
+                        <Clock className="w-3 h-3 inline-block mr-1.5 -mt-0.5" aria-hidden="true" />
+                        Recent Searches
+                      </span>
+                      <span className="normal-case font-normal text-earth-400 dark:text-earth-500" title="Search history is stored only in your browser and never sent to our servers">
+                        Stored locally
+                      </span>
                     </div>
                     {recentSearches.slice(0, 5).map((search, index) => (
                       <button

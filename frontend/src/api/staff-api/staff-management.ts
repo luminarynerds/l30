@@ -505,8 +505,9 @@ export async function exportUsersCSV(
 export async function listStaff(token: string, page = 1, perPage = 20, filters?: { department?: string; role?: string; search?: string }): Promise<StaffListResult> {
   try {
     const params = new URLSearchParams()
-    params.set('page', page.toString())
-    params.set('per_page', perPage.toString())
+    const offset = (page - 1) * perPage
+    params.set('limit', perPage.toString())
+    params.set('offset', offset.toString())
     if (filters?.department) params.set('department', filters.department)
     if (filters?.role) params.set('role', filters.role)
     if (filters?.search) params.set('search', filters.search)

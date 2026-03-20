@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..core.tracing import get_tracer, add_span_attributes
-from ..models.catalog import CatalogItem
+from ..models.catalog import CatalogItem, ItemStatus
 from ..models.indie_author import IndieEbook, IndieAuthor, EbookSubmissionStatus, AuthorVerificationStatus
 from app.core.datetime_utils import utc_now
 
@@ -297,11 +297,23 @@ class UnifiedSearchService:
                     CatalogItem.description.ilike(f"%{safe_query}%"),
                 )
 
-                stmt = (
-                    select(CatalogItem)
-                    .where(search_filter)
-                    .limit(limit)
-                )
+                # Apply format filter at SQL level to avoid limit/filter interaction bug
+                if formats:
+                    format_item_types = self._get_item_types_for_formats(formats)
+                    if format_item_types:
+                        stmt = (
+                            select(CatalogItem)
+                            .where(search_filter, CatalogItem.item_type.in_(format_item_types))
+                            .limit(limit)
+                        )
+                    else:
+                        return []
+                else:
+                    stmt = (
+                        select(CatalogItem)
+                        .where(search_filter)
+                        .limit(limit)
+                    )
 
                 result = await self.db.execute(stmt)
                 items = result.scalars().all()
@@ -310,10 +322,6 @@ class UnifiedSearchService:
                 for item in items:
                     # Map item type to format
                     format_type = self._map_local_format(item.item_type)
-
-                    # Skip if format filter doesn't match
-                    if formats and format_type not in formats:
-                        continue
 
                     # Calculate relevance (simple title match scoring)
                     relevance = self._calculate_relevance(query, item.title, item.author)
@@ -334,7 +342,7 @@ class UnifiedSearchService:
                         publication_year=item.publication_year,
                         subjects=item.subjects if isinstance(item.subjects, list) else [],
                         language=getattr(item, "language", None),
-                        is_available=getattr(item, "copies_available", 0) > 0,
+                        is_available=item.status == ItemStatus.available if item.status else False,
                         copies_available=getattr(item, "copies_available", None),
                         copies_total=getattr(item, "copies_total", None),
                         hold_count=getattr(item, "hold_count", None),
@@ -510,6 +518,20 @@ class UnifiedSearchService:
             return f"title:{hash_value}"
 
         return ""
+
+    def _get_item_types_for_formats(self, formats: list[ContentFormat]) -> list[str]:
+        """Map ContentFormat values to matching catalog item_type strings for SQL filtering."""
+        format_to_types: dict[ContentFormat, list[str]] = {
+            ContentFormat.BOOK: ["Book", "book", "Large Print", "large print"],
+            ContentFormat.DVD: ["DVD", "dvd"],
+            ContentFormat.BLURAY: ["Blu-ray", "blu-ray", "Bluray", "bluray"],
+            ContentFormat.CD: ["CD", "cd", "Audio", "audio", "Audiobook", "audiobook"],
+            ContentFormat.MAGAZINE: ["Magazine", "magazine", "Periodical", "periodical"],
+        }
+        item_types: list[str] = []
+        for fmt in formats:
+            item_types.extend(format_to_types.get(fmt, []))
+        return item_types
 
     def _map_local_format(self, item_type: str | None) -> ContentFormat:
         """Map local catalog item type to ContentFormat."""

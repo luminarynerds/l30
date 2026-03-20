@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../../contexts/AuthContext"
-import { searchCatalog, CatalogItem, CatalogSearchResult, checkDuplicates, DuplicateCandidate, bulkUpdateCatalogItems, fetchCoverForItem, listCatalogImages, CatalogImage as CatalogImageType } from "../../api/catalog-api"
+import { CatalogItem, CatalogSearchResult, checkDuplicates, DuplicateCandidate, bulkUpdateCatalogItems, fetchCoverForItem, listCatalogImages, CatalogImage as CatalogImageType } from "../../api/catalog-api"
+import { fetchApi } from "@/lib/api-client"
 import { searchZ3950, Z3950SearchResult } from "../../api/cataloging-api"
 import { CatalogItemCreate, createCatalogItem, updateCatalogItem, deleteCatalogItem } from "../../api/staff-api/catalog"
 import { BulkAction, useBulkSelection } from "../../components/staff/BulkOperationsPanel"
@@ -102,7 +103,11 @@ export function useStaffCataloging() {
     if (!token) return
     setIsSearching(true)
     try {
-      const result = await searchCatalog({ query: searchQuery, page, per_page: 20 })
+      const params = new URLSearchParams()
+      if (searchQuery) params.set('q', searchQuery)
+      params.set('page', page.toString())
+      params.set('per_page', '20')
+      const result = await fetchApi<CatalogSearchResult>(`/staff/catalog/items?${params}`)
       setSearchResults(result)
       setCurrentPage(page)
       setSelectedIds([])

@@ -213,7 +213,7 @@ export async function unifiedSearch(
 
   // Fallback to /catalog endpoint
     const fallbackParams = new URLSearchParams()
-    if (params.query && params.query !== '*') fallbackParams.set('search', params.query)
+    if (params.query && params.query !== '*') fallbackParams.set('q', params.query)
     if (params.limit !== undefined) fallbackParams.set('limit', String(params.limit))
     if (params.offset !== undefined) {
       const page = Math.floor((params.offset) / (params.limit || 20)) + 1

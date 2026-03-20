@@ -137,7 +137,7 @@ export default function EventsPage(): React.ReactElement {
     upcoming: !showPastEvents,
   }), [filters, showPastEvents])
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, isFetching, error } = useQuery({
     queryKey: ['events', effectiveFilters],
     queryFn: () => getEvents(effectiveFilters),
   })
@@ -436,7 +436,7 @@ export default function EventsPage(): React.ReactElement {
         </div>
       )}
 
-      {!isLoading && !data && !error && (
+      {!isLoading && !isFetching && !data && !error && (
         <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <Calendar aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <h3 className="text-lg font-medium text-lsc-dark dark:text-lsc-cream mb-2">

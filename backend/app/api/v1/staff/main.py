@@ -669,8 +669,8 @@ async def list_staff(
     db: AsyncSession = Depends(get_db),
 ):
     """List all staff members (STAFF, ADMIN, SUPER_ADMIN roles)."""
-    query = select(User).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]))
-    count_query = select(func.count(User.id)).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN]))
+    query = select(User).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]))
+    count_query = select(func.count(User.id)).where(User.role.in_([UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]))
 
     if search:
         safe_search = search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

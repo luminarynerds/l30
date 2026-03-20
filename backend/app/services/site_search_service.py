@@ -9,8 +9,8 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import get_settings
-from ..models.announcements import Announcement
-from ..models.catalog import CatalogItem
+from ..models.announcements import Announcement, AnnouncementStatus
+from ..models.catalog import CatalogItem, CatalogingStatus
 from ..models.event import Event
 
 logger = logging.getLogger(__name__)
@@ -118,10 +118,13 @@ class SiteSearchService:
                 CatalogItem.description
             )
             .where(
-                or_(
-                    CatalogItem.title.ilike(search_term),
-                    CatalogItem.author.ilike(search_term),
-                    CatalogItem.description.ilike(search_term),
+                and_(
+                    CatalogItem.cataloging_status == CatalogingStatus.CATALOGED,
+                    or_(
+                        CatalogItem.title.ilike(search_term),
+                        CatalogItem.author.ilike(search_term),
+                        CatalogItem.description.ilike(search_term),
+                    ),
                 )
             )
             .order_by(CatalogItem.title.asc())
@@ -196,7 +199,10 @@ class SiteSearchService:
                         Event.description.ilike(search_term),
                         Event.location.ilike(search_term),
                     ),
-                    or_(Event.end_time.is_(None), Event.end_time >= now),
+                    or_(
+                        Event.end_time >= now,
+                        and_(Event.end_time.is_(None), Event.start_time >= now),
+                    ),
                 )
             )
             .order_by(Event.start_time.asc())
@@ -231,6 +237,7 @@ class SiteSearchService:
             .where(
                 and_(
                     Announcement.active.is_(True),
+                    Announcement.status == AnnouncementStatus.PUBLISHED,
                     or_(
                         Announcement.starts_at.is_(None),
                         Announcement.starts_at <= now,
