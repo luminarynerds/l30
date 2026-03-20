@@ -20,8 +20,10 @@ import {
   BookMarked,
   User,
   Tag,
+  Newspaper,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
+import { useAuth } from '@/contexts/AuthContext'
 import {
   getDiscoveryPage,
   getCollectionList,
@@ -29,6 +31,16 @@ import {
   type BookCard,
   type ContentRating,
 } from '@/api/indie-api'
+import {
+  getHappeningNow,
+  getForYouFeed,
+  getEditorialFeatures,
+  type HappeningNowResponse,
+  type ForYouFeedResponse,
+  type EditorialFeatureResponse,
+} from '@/api/domains/content/indie-engagement-api'
+import HappeningNowSection from '@/components/indie/HappeningNowSection'
+import EditorialFeatureCard from '@/components/indie/EditorialFeatureCard'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -152,6 +164,8 @@ function SectionHeader({
 }
 
 export default function IndieDiscoverPage(): React.ReactElement {
+  const { user } = useAuth()
+
   const { data, isLoading, error } = useQuery({
     queryKey: ['indie-discover'],
     queryFn: getDiscoveryPage,
@@ -161,6 +175,29 @@ export default function IndieDiscoverPage(): React.ReactElement {
     queryKey: ['indie-collections'],
     queryFn: getCollectionList,
   })
+
+  const { data: happeningNow } = useQuery<HappeningNowResponse>({
+    queryKey: ['indie-happening-now'],
+    queryFn: getHappeningNow,
+    staleTime: 60_000,
+  })
+
+  const { data: forYouData } = useQuery<ForYouFeedResponse>({
+    queryKey: ['indie-for-you'],
+    queryFn: () => getForYouFeed(1),
+    enabled: !!user,
+    staleTime: 120_000,
+  })
+
+  const { data: editorialRaw } = useQuery({
+    queryKey: ['indie-editorial-preview'],
+    queryFn: () => getEditorialFeatures(1),
+    staleTime: 300_000,
+  })
+
+  const editorialFeatures: EditorialFeatureResponse[] = Array.isArray(editorialRaw)
+    ? editorialRaw.slice(0, 3)
+    : ((editorialRaw as any)?.items ?? []).slice(0, 3)
 
   // Set page title
   useEffect(() => {
@@ -220,6 +257,44 @@ export default function IndieDiscoverPage(): React.ReactElement {
           </div>
         </div>
 
+        {/* Happening Now Section */}
+        {happeningNow && <HappeningNowSection data={happeningNow} />}
+
+        {/* For You Section (authenticated users only) */}
+        {user && forYouData && forYouData.items.length > 0 && (
+          <section>
+            <SectionHeader icon={Heart} title="For You" link="/indie/feed" linkText="See more" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+              {forYouData.items.slice(0, 6).map((item) => (
+                <Link
+                  key={`${item.type}-${item.item.id}`}
+                  to={item.item.slug ? `/indie/book/${item.item.slug}` : `/indie`}
+                  className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden group"
+                >
+                  <div className="aspect-[2/3] bg-lsc-cream dark:bg-earth-700 overflow-hidden flex items-center justify-center">
+                    {item.item.cover_url ? (
+                      <img src={item.item.cover_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                    ) : (
+                      <BookOpen className="w-10 h-10 text-lsc-orange/30" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <h3 className="font-serif font-semibold text-sm text-lsc-dark dark:text-lsc-cream line-clamp-2 leading-snug mb-0.5">
+                      {item.item.title}
+                    </h3>
+                    {item.item.author_pen_name && (
+                      <p className="text-xs text-lsc-orange truncate">{item.item.author_pen_name}</p>
+                    )}
+                    <p className="text-[10px] text-lsc-dark/50 dark:text-lsc-cream/50 mt-1 line-clamp-1">
+                      {item.feed_reason_detail || item.feed_reason}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Featured Section */}
         {data.featured.length > 0 && (
           <section>
@@ -276,6 +351,18 @@ export default function IndieDiscoverPage(): React.ReactElement {
                     {collection.book_count} books
                   </span>
                 </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* From the Library (Editorial Features) */}
+        {editorialFeatures.length > 0 && (
+          <section>
+            <SectionHeader icon={Newspaper} title="From the Library" link="/indie/editorial" linkText="View all" />
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {editorialFeatures.map((feature) => (
+                <EditorialFeatureCard key={feature.id} feature={feature} />
               ))}
             </div>
           </section>

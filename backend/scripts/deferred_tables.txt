@@ -252,7 +252,7 @@ emergency_notifications
 emergency_resources
 enrollments
 eod_security_checks
-eod_sessions
+## eod_sessions  # needed by scheduler EOD auto-logout job
 eod_statistics
 eod_tasks
 eod_templates
@@ -281,7 +281,7 @@ expertise_recognitions
 expungement_eligibility
 external_resource_enrollments
 external_resources
-failed_job_records
+## failed_job_records  # needed by scheduler retry system
 fairness_policies
 family_challenge_registrations
 family_reading_challenges
@@ -382,7 +382,7 @@ introduction_announcements
 inventory_audits
 item_copies
 item_lifecycle_events
-job_alert_thresholds
+## job_alert_thresholds  # needed by scheduler alerting
 joint_grant_opportunities
 journey_alerts
 journey_dropoffs
@@ -893,7 +893,7 @@ system_status_logs
 take_home_reading_bundles
 task_batch_suggestions
 teacher_training_modules
-tech_assistance_bookings
+## tech_assistance_bookings  # needed by scheduler tech booking reminders
 tech_assistance_staff
 tech_classes
 tech_follow_up_bookings

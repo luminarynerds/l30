@@ -7,7 +7,6 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import {
-  Accessibility,
   X,
   Sun,
   Moon,
@@ -161,7 +160,7 @@ export function QuickAccessibilityWidget({
   return (
     <div
       ref={widgetRef}
-      className={`fixed ${positionClasses[settings.quickSettingsPosition || position]} z-[9980]`}
+      className={`fixed ${positionClasses[settings.quickSettingsPosition || position]} z-[9980] hidden lg:block`}
     >
       {/* Floating button when closed */}
       {!isOpen && (
@@ -171,7 +170,7 @@ export function QuickAccessibilityWidget({
           aria-label="Open accessibility quick settings"
           aria-expanded={isOpen}
         >
-          <Accessibility className="w-6 h-6" aria-hidden="true" />
+          <Settings className="w-6 h-6" aria-hidden="true" />
         </button>
       )}
 
@@ -189,7 +188,7 @@ export function QuickAccessibilityWidget({
           {/* Header */}
           <div className="flex items-center justify-between p-3 border-b border-earth-200 dark:border-earth-700 bg-earth-50 dark:bg-earth-800">
             <div className="flex items-center gap-2">
-              <Accessibility className="w-5 h-5 text-amber-500" aria-hidden="true" />
+              <Settings className="w-5 h-5 text-amber-500" aria-hidden="true" />
               <span className="font-medium text-earth-900 dark:text-earth-100">
                 Quick Settings
               </span>

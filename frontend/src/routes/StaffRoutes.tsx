@@ -98,6 +98,10 @@ const StaffDownloadMonitorPage = lazy(() => import('../pages/StaffDownloadMonito
 const StaffAuthorApplicationsPage = lazy(() => import('../pages/StaffAuthorApplicationsPage'))
 const UnifiedReportsPage = lazy(() => import('../pages/UnifiedReportsPage'))
 const AdminAmaPage = lazy(() => import('../pages/AdminAmaPage'))
+const StaffEditorialManagerPage = lazy(() => import('../pages/StaffEditorialManagerPage'))
+const StaffIndiePlatformSettingsPage = lazy(() => import('../pages/StaffIndiePlatformSettingsPage'))
+const StaffAuthorUpdatesQueuePage = lazy(() => import('../pages/StaffAuthorUpdatesQueuePage'))
+const StaffHomepageManagerPage = lazy(() => import('../pages/StaffHomepageManagerPage'))
 
 // ─── Admin page imports (moved from AdminRoutes) ───
 const AdminDashboardPage = lazy(() => import('../pages/AdminDashboardPage'))
@@ -231,6 +235,9 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="indie-verification" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffVerificationReviewPage /></Auth></RequireFeature>} />
       <Route path="indie-downloads" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffDownloadMonitorPage /></Auth></RequireFeature>} />
       <Route path="indie-curation" element={<RequireFeature feature="indie_platform_enabled"><Auth><AdminIndieCurationPage /></Auth></RequireFeature>} />
+      <Route path="indie-editorial" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffEditorialManagerPage /></Auth></RequireFeature>} />
+      <Route path="indie-platform-settings" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffIndiePlatformSettingsPage /></Auth></RequireFeature>} />
+      <Route path="indie-updates-queue" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffAuthorUpdatesQueuePage /></Auth></RequireFeature>} />
       <Route path="author-applications" element={<RequireFeature feature="indie_platform_enabled"><Auth><StaffAuthorApplicationsPage /></Auth></RequireFeature>} />
       <Route path="makerspace" element={<RequireFeature feature="makerspace_enabled"><Auth><StaffMakerspacePage /></Auth></RequireFeature>} />
       <Route path="lost-damaged" element={<Auth><StaffLostDamagedPage /></Auth>} />
@@ -288,6 +295,7 @@ export default function StaffRoutes(): React.ReactElement {
       <Route path="print" element={<Auth><StaffPrintManagementPage /></Auth>} />
       <Route path="reports/unified" element={<Auth><UnifiedReportsPage /></Auth>} />
       <Route path="reference-chat" element={<RequireFeature feature="ai_tools_enabled"><Auth><StaffReferenceChatPage /></Auth></RequireFeature>} />
+      <Route path="homepage" element={<Auth><StaffHomepageManagerPage /></Auth>} />
 
       {/* ─── Admin routes (moved from /admin/*) ─── */}
       <Route path="admin" element={<AdminAuth><AdminDashboardPage /></AdminAuth>} />

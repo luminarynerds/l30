@@ -226,12 +226,12 @@ export default function AdminIndieContentPage() {
                 <input
                   type="text" placeholder="Search titles..."
                   value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-                  className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                  className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
                 />
               </div>
               <select
                 value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
-                className="rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-earth-900 dark:text-earth-100"
+                className="rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-lsc-header dark:text-earth-100"
               >
                 <option value="">All statuses</option>
                 <option value="submitted">Submitted</option>
@@ -253,7 +253,7 @@ export default function AdminIndieContentPage() {
                   <div key={item.id} className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <h3 className="font-medium text-earth-900 dark:text-earth-100">{item.title}</h3>
+                        <h3 className="font-medium text-lsc-header dark:text-earth-100">{item.title}</h3>
                         <p className="text-sm text-earth-500">by {item.author_pen_name}</p>
                         <div className="flex items-center gap-2 mt-2">
                           {statusBadge(item.status)}
@@ -270,7 +270,7 @@ export default function AdminIndieContentPage() {
                             <select
                               value={ratingOverride}
                               onChange={(e) => setRatingOverride(e.target.value)}
-                              className="text-sm rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-2 py-1 w-48 text-earth-900 dark:text-earth-100"
+                              className="text-sm rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-2 py-1 w-48 text-lsc-header dark:text-earth-100"
                             >
                               <option value="">No rating</option>
                               <option value="g">G - General</option>
@@ -291,7 +291,7 @@ export default function AdminIndieContentPage() {
                             <textarea
                               value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)}
                               placeholder="Notes (optional)"
-                              className="text-sm rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-2 py-1 w-48 text-earth-900 dark:text-earth-100"
+                              className="text-sm rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-2 py-1 w-48 text-lsc-header dark:text-earth-100"
                               rows={2}
                             />
                             <div className="flex gap-1">
@@ -339,7 +339,7 @@ export default function AdminIndieContentPage() {
                 placeholder="Search indie catalog..."
                 value={catalogSearch}
                 onChange={(e) => { setCatalogSearch(e.target.value); setCatalogPage(1) }}
-                className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+                className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
               />
             </div>
 
@@ -364,7 +364,7 @@ export default function AdminIndieContentPage() {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-earth-900 dark:text-earth-100 truncate">{ebook.title}</h3>
+                        <h3 className="font-medium text-lsc-header dark:text-earth-100 truncate">{ebook.title}</h3>
                         <p className="text-sm text-earth-500">{ebook.author_name}</p>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="text-sm font-medium text-sage-600">${ebook.price_per_copy?.toFixed(2) ?? '10.00'}</span>
@@ -379,7 +379,7 @@ export default function AdminIndieContentPage() {
                         <select
                           defaultValue={1}
                           onChange={(e) => { catalogQtyRefs.current[ebook.id] = Number(e.target.value) }}
-                          className="rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-2 py-1 text-sm text-earth-900 dark:text-earth-100"
+                          className="rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-2 py-1 text-sm text-lsc-header dark:text-earth-100"
                         >
                           {[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={n}>{n}</option>)}
                         </select>
@@ -431,7 +431,7 @@ export default function AdminIndieContentPage() {
                     </thead>
                     <tbody className="divide-y divide-earth-100 dark:divide-earth-700">
                       {historyData.items.map((order) => (
-                        <tr key={order.id} className="text-earth-900 dark:text-earth-100">
+                        <tr key={order.id} className="text-lsc-header dark:text-earth-100">
                           <td className="py-2 pr-3 whitespace-nowrap text-earth-500 text-xs">
                             {order.created_at ? new Date(order.created_at).toLocaleDateString() : '-'}
                           </td>
@@ -465,19 +465,19 @@ export default function AdminIndieContentPage() {
       {purchaseTarget && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-md w-full mx-4 shadow-xl">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-4">Confirm Purchase</h3>
+            <h3 className="text-lg font-semibold text-lsc-header dark:text-earth-100 mb-4">Confirm Purchase</h3>
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-earth-500">Title</span>
-                <span className="text-earth-900 dark:text-earth-100 font-medium text-right max-w-[60%] truncate">{purchaseTarget.title}</span>
+                <span className="text-lsc-header dark:text-earth-100 font-medium text-right max-w-[60%] truncate">{purchaseTarget.title}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-earth-500">Copies</span>
-                <span className="text-earth-900 dark:text-earth-100">{purchaseTarget.copies}</span>
+                <span className="text-lsc-header dark:text-earth-100">{purchaseTarget.copies}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-earth-500">Price per copy</span>
-                <span className="text-earth-900 dark:text-earth-100">${purchaseTarget.price.toFixed(2)}</span>
+                <span className="text-lsc-header dark:text-earth-100">${purchaseTarget.price.toFixed(2)}</span>
               </div>
               <div className="border-t border-earth-200 dark:border-earth-700 pt-2 flex justify-between font-semibold">
                 <span>Total</span>
@@ -490,12 +490,12 @@ export default function AdminIndieContentPage() {
                   value={poNumber}
                   onChange={(e) => setPoNumber(e.target.value)}
                   placeholder="e.g., PO-2026-001"
-                  className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
+                  className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-header dark:text-earth-100"
                 />
               </div>
             </div>
             <div className="flex gap-3 mt-6">
-              <button onClick={() => setPurchaseTarget(null)} className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm text-earth-900 dark:text-earth-100">
+              <button onClick={() => setPurchaseTarget(null)} className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm text-lsc-header dark:text-earth-100">
                 Cancel
               </button>
               <button

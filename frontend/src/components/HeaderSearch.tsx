@@ -26,6 +26,8 @@ import {
 
 interface HeaderSearchProps {
   className?: string
+  /** Which trigger button to render. Prevents duplicate buttons in the DOM. */
+  variant?: 'desktop' | 'mobile'
 }
 
 const RECENT_SEARCHES_KEY = 'lsc_recent_searches'
@@ -90,7 +92,7 @@ const typeFilters: Array<{ value: 'all' | StaffSearchEntityType; label: string }
   { value: 'event', label: 'Events' },
 ]
 
-export default function HeaderSearch({ className }: HeaderSearchProps): React.ReactElement {
+export default function HeaderSearch({ className, variant }: HeaderSearchProps): React.ReactElement {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -416,26 +418,33 @@ export default function HeaderSearch({ className }: HeaderSearchProps): React.Re
 
   return (
     <>
-      <div ref={containerRef} className={clsx('relative hidden lg:block', className)}>
+      {variant !== 'mobile' && (
+        <div ref={containerRef} className={clsx('relative', !variant && 'hidden lg:block', className)}>
+          <button
+            type="button"
+            onClick={() => setIsExpanded(true)}
+            className="flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]"
+            aria-label={t('catalog.searchButton')}
+            aria-expanded={isExpanded}
+          >
+            <Search aria-hidden="true" className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
+      {variant !== 'desktop' && (
         <button
           type="button"
           onClick={() => setIsExpanded(true)}
-          className="flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]"
+          className={clsx(
+            'flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]',
+            !variant && 'lg:hidden'
+          )}
           aria-label={t('catalog.searchButton')}
-          aria-expanded={isExpanded}
         >
-          <Search aria-hidden="true" className="w-5 h-5" />
+          <Search aria-hidden="true" className="w-6 h-6" />
         </button>
-      </div>
-
-      <button
-        type="button"
-        onClick={() => setIsExpanded(true)}
-        className="lg:hidden flex items-center justify-center w-10 h-10 rounded-xl text-[#4D4D4A] dark:text-[#A8A8A2] hover:bg-[#F5F5F0] dark:hover:bg-earth-800/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A86060]"
-        aria-label={t('catalog.searchButton')}
-      >
-        <Search aria-hidden="true" className="w-6 h-6" />
-      </button>
+      )}
 
       {isExpanded && (
         <div className="fixed inset-0 z-50 bg-[#111111]/95 backdrop-blur-sm">

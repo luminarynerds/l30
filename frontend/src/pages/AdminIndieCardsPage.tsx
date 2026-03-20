@@ -151,7 +151,7 @@ export default function AdminIndieCardsPage() {
         {/* Create form */}
         {showCreate && (
           <div className="bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-4 space-y-4">
-            <h2 className="font-semibold text-earth-900 dark:text-earth-100">Issue New Card</h2>
+            <h2 className="font-semibold text-lsc-header dark:text-earth-100">Issue New Card</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs text-earth-500 mb-1">Ebook ID *</label>
@@ -160,7 +160,7 @@ export default function AdminIndieCardsPage() {
                   value={ebookId}
                   onChange={(e) => setEbookId(e.target.value)}
                   placeholder="e.g. 42"
-                  className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
+                  className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-header dark:text-earth-100"
                 />
               </div>
               <div>
@@ -170,7 +170,7 @@ export default function AdminIndieCardsPage() {
                   value={ownerId}
                   onChange={(e) => setOwnerId(e.target.value)}
                   placeholder="patron user id"
-                  className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
+                  className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-header dark:text-earth-100"
                 />
               </div>
               <div>
@@ -178,7 +178,7 @@ export default function AdminIndieCardsPage() {
                 <select
                   value={edition}
                   onChange={(e) => setEdition(e.target.value as typeof edition)}
-                  className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100"
+                  className="w-full rounded border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-lsc-header dark:text-earth-100"
                 >
                   <option value="STANDARD">Standard</option>
                   <option value="LIMITED">Limited</option>
@@ -218,7 +218,7 @@ export default function AdminIndieCardsPage() {
             placeholder="Search by title, author, or serial..."
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1) }}
-            className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-earth-900 dark:text-earth-100"
+            className="w-full pl-9 pr-3 py-2 rounded-md border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-header dark:text-earth-100"
           />
         </div>
 
@@ -247,7 +247,7 @@ export default function AdminIndieCardsPage() {
                 </thead>
                 <tbody className="divide-y divide-earth-100 dark:divide-earth-700">
                   {data.cards.map((card) => (
-                    <tr key={card.id} className="text-earth-900 dark:text-earth-100">
+                    <tr key={card.id} className="text-lsc-header dark:text-earth-100">
                       <td className="py-2 pr-2">
                         <div className="w-10 h-14 bg-earth-100 dark:bg-earth-700 rounded overflow-hidden flex items-center justify-center shrink-0">
                           {card.cached_cover_url ? (
@@ -344,14 +344,14 @@ export default function AdminIndieCardsPage() {
       {confirmDeleteId !== null && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white dark:bg-earth-800 rounded-xl p-6 max-w-sm w-full mx-4 shadow-xl">
-            <h3 className="text-lg font-semibold text-earth-900 dark:text-earth-100 mb-2">Delete Card?</h3>
+            <h3 className="text-lg font-semibold text-lsc-header dark:text-earth-100 mb-2">Delete Card?</h3>
             <p className="text-sm text-earth-500 mb-6">
               This will permanently delete card #{confirmDeleteId}. This action cannot be undone.
             </p>
             <div className="flex gap-3">
               <button
                 onClick={() => setConfirmDeleteId(null)}
-                className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm text-earth-900 dark:text-earth-100"
+                className="flex-1 px-4 py-2 border border-earth-300 dark:border-earth-600 rounded-lg text-sm text-lsc-header dark:text-earth-100"
               >
                 Cancel
               </button>

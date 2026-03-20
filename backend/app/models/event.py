@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Column, DateTime, Integer, String, Text
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import relationship
 from app.models.mixins import TimestampMixin
@@ -53,3 +53,7 @@ class Event(Base, TimestampMixin):
 
     # AMA session link (1:1, only when event_type == "ama")
     ama_session = relationship("AmaSession", back_populates="event", uselist=False, lazy="selectin")
+
+    # Indie author link (engagement platform)
+    indie_author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="SET NULL"), nullable=True)
+    indie_author = relationship("IndieAuthor", foreign_keys=[indie_author_id])

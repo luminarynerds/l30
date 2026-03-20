@@ -4,7 +4,7 @@
  */
 import { useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   BookOpen,
   Users,
@@ -13,6 +13,8 @@ import {
   AlertCircle,
   ExternalLink,
   ShieldCheck,
+  UserPlus,
+  UserCheck,
   Code,
   Globe,
   BookMarked,
@@ -22,6 +24,7 @@ import {
 import toast from 'react-hot-toast'
 import { ShareButton } from '@/components/ShareButton'
 import { clsx } from '@/utils/helpers'
+import { useAuth } from '@/contexts/AuthContext'
 import {
   getPublicAuthorDetail,
   getPublicAuthorBooks,
@@ -29,6 +32,14 @@ import {
   type BookCard,
   type ContentRating,
 } from '@/api/indie-api'
+import {
+  followAuthor,
+  unfollowAuthor,
+  getFollowStatus,
+  getFollowerCount,
+  getAuthorUpdates,
+} from '@/api/domains/content/indie-engagement-api'
+import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
 
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
@@ -117,6 +128,8 @@ function BookCard({ book }: { book: BookCard }): React.ReactElement {
 
 export default function IndieAuthorProfilePage(): React.ReactElement {
   const { slug } = useParams<{ slug: string }>()
+  const { user } = useAuth()
+  const queryClient = useQueryClient()
 
   const { data: author, isLoading, error } = useQuery({
     queryKey: ['indie-author', slug],
@@ -128,6 +141,33 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
     queryKey: ['indie-author-books', slug],
     queryFn: () => getPublicAuthorBooks(slug!),
     enabled: !!slug,
+  })
+
+  // Engagement queries
+  const { data: followStatus } = useQuery({
+    queryKey: ['follow-status', author?.id],
+    queryFn: () => getFollowStatus(author!.id),
+    enabled: !!author && !!user,
+  })
+  const { data: followerCount } = useQuery({
+    queryKey: ['follower-count', author?.id],
+    queryFn: () => getFollowerCount(author!.id),
+    enabled: !!author,
+  })
+  const { data: authorUpdates } = useQuery({
+    queryKey: ['author-updates', author?.id],
+    queryFn: () => getAuthorUpdates(author!.id),
+    enabled: !!author,
+  })
+
+  const followMutation = useMutation({
+    mutationFn: () =>
+      followStatus?.following ? unfollowAuthor(author!.id) : followAuthor(author!.id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['follow-status', author?.id] })
+      queryClient.invalidateQueries({ queryKey: ['follower-count', author?.id] })
+    },
+    onError: () => toast.error('Could not update follow'),
   })
 
   // Set page title
@@ -220,12 +260,42 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                   <Users className="w-4 h-4" />
                   {author.total_borrows} total borrows
                 </span>
+                {followerCount && followerCount.count > 0 && (
+                  <span className="flex items-center gap-1">
+                    <UserPlus className="w-4 h-4" />
+                    {followerCount.count} {followerCount.count === 1 ? 'follower' : 'followers'}
+                  </span>
+                )}
                 {author.verified && (
                   <span className="flex items-center gap-1">
                     <ShieldCheck className="w-4 h-4 text-earth-500" />
                     Verified Author
                   </span>
                 )}
+              </div>
+
+              {/* Follow button */}
+              <div className="flex justify-center md:justify-start mb-4">
+                <button
+                  onClick={() => {
+                    if (!user) { toast.error('Sign in to follow authors'); return }
+                    followMutation.mutate()
+                  }}
+                  disabled={followMutation.isPending}
+                  className={clsx(
+                    'flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors',
+                    followStatus?.following
+                      ? 'bg-lsc-orange/10 text-lsc-orange border border-lsc-orange/30 hover:bg-lsc-orange/20'
+                      : 'bg-lsc-orange text-white hover:bg-lsc-orange/90'
+                  )}
+                  aria-label={followStatus?.following ? 'Unfollow author' : 'Follow author'}
+                >
+                  {followStatus?.following ? (
+                    <><UserCheck className="w-4 h-4" /> Following</>
+                  ) : (
+                    <><UserPlus className="w-4 h-4" /> Follow</>
+                  )}
+                </button>
               </div>
 
               {/* Bio */}
@@ -320,6 +390,20 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
             </div>
           )}
         </section>
+
+        {/* Recent Updates */}
+        {authorUpdates && authorUpdates.length > 0 && (
+          <section>
+            <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
+              Recent Updates
+            </h2>
+            <div className="space-y-4">
+              {authorUpdates.slice(0, 5).map((update) => (
+                <AuthorUpdateCard key={update.id} update={update} showAuthor={false} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
   )
 }

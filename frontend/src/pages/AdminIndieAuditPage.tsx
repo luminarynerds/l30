@@ -56,7 +56,7 @@ export default function AdminIndieAuditPage() {
           <select
             value={actionFilter}
             onChange={(e) => { setActionFilter(e.target.value); setPage(1) }}
-            className="px-3 py-2 text-sm border border-earth-300 dark:border-earth-600 rounded-md bg-white dark:bg-earth-800 text-earth-900 dark:text-earth-100"
+            className="px-3 py-2 text-sm border border-earth-300 dark:border-earth-600 rounded-md bg-white dark:bg-earth-800 text-lsc-header dark:text-earth-100"
           >
             <option value="">All Actions</option>
             {ACTION_OPTIONS.map((a) => (
@@ -99,7 +99,7 @@ export default function AdminIndieAuditPage() {
                           <td className="px-4 py-2 text-earth-500 whitespace-nowrap">
                             {new Date(log.created_at).toLocaleString()}
                           </td>
-                          <td className="px-4 py-2 text-earth-900 dark:text-earth-100">{log.admin_username}</td>
+                          <td className="px-4 py-2 text-lsc-header dark:text-earth-100">{log.admin_username}</td>
                           <td className="px-4 py-2">
                             <span className={`text-xs px-2 py-0.5 rounded-full ${actionInfo.color}`}>
                               {actionInfo.label}

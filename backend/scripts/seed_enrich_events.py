@@ -1015,12 +1015,12 @@ async def seed_events(session: AsyncSession, existing_event_count: int) -> list[
                     title, description, start_time, end_time, location,
                     is_virtual, audience, category, tags,
                     max_attendees, registration_required, is_published,
-                    is_featured, series_id, series_name, event_type, share_count
+                    is_featured, series_id, series_name, share_count
                 ) VALUES (
                     :title, :description, :start_time, :end_time, :location,
                     :is_virtual, :audience, :category, {tags_literal},
                     :max_attendees, :registration_required, :is_published,
-                    :is_featured, :series_id, :series_name, :event_type, 0
+                    :is_featured, :series_id, :series_name, 0
                 ) RETURNING id
             """)
             result = await session.execute(sql, {
@@ -1038,7 +1038,6 @@ async def seed_events(session: AsyncSession, existing_event_count: int) -> list[
                 "is_featured": ev.get("is_featured", False),
                 "series_id": ev.get("series_id"),
                 "series_name": ev.get("series_name"),
-                "event_type": ev.get("event_type", "standard"),
             })
             row = result.fetchone()
             if row:

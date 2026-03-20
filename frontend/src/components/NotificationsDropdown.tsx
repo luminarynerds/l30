@@ -50,6 +50,8 @@ export interface Notification {
 
 interface NotificationsDropdownProps {
   className?: string
+  /** Render only for this viewport to avoid duplicate DOM nodes and polling. */
+  variant?: 'desktop' | 'mobile'
 }
 
 function formatTimeAgo(dateString: string): string {
@@ -64,7 +66,7 @@ function formatTimeAgo(dateString: string): string {
   return date.toLocaleDateString()
 }
 
-export default function NotificationsDropdown({ className }: NotificationsDropdownProps): React.ReactElement {
+export default function NotificationsDropdown({ className, variant }: NotificationsDropdownProps): React.ReactElement {
   const [isOpen, setIsOpen] = useState(false)
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
@@ -129,12 +131,13 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
     }
   }, [])
 
-  // Initial fetch and polling for unread count
+  // Initial fetch and polling for unread count (skip for mobile variant to avoid double polling)
   useEffect(() => {
+    if (variant === 'mobile') return
     fetchUnreadCount()
     const interval = setInterval(fetchUnreadCount, 60000) // Poll every minute
     return () => clearInterval(interval)
-  }, [fetchUnreadCount])
+  }, [fetchUnreadCount, variant])
 
   // Fetch notifications when dropdown opens
   useEffect(() => {
@@ -241,7 +244,7 @@ export default function NotificationsDropdown({ className }: NotificationsDropdo
   }
 
   return (
-    <div ref={dropdownRef} className={clsx('relative', className)} onKeyDown={handleKeyDown}>
+    <div ref={dropdownRef} className={clsx('relative', variant === 'desktop' && 'hidden lg:block', variant === 'mobile' && 'lg:hidden', className)} onKeyDown={handleKeyDown}>
       <button
         ref={buttonRef}
         onClick={toggleDropdown}

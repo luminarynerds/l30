@@ -24,7 +24,7 @@ const REASONS = [
  *
  * Looks like a subtle "?" help icon in the header bar.
  */
-export default function HeaderSOSButton() {
+export default function HeaderSOSButton({ variant }: { variant?: 'desktop' | 'mobile' }) {
   const { t } = useTranslation()
   const [state, setState] = useState<State>('idle')
   const alertIdRef = useRef<number | null>(null)
@@ -110,24 +110,26 @@ export default function HeaderSOSButton() {
   // After alert sent: show "Oops" cancel button in place of the "?" icon
   if (state === 'sent' || state === 'cancelling') {
     return (
-      <button
-        onClick={handleCancel}
-        disabled={state === 'cancelling'}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium bg-red-500/20 text-red-200 hover:bg-red-500/30 transition-colors"
-        aria-label={t('components.headerSOSButton.cancelAlertFalseAlarm')}
-      >
-        {state === 'cancelling' ? (
-          <span className="w-3 h-3 border-2 border-red-300 border-t-transparent rounded-full motion-safe:animate-spin" />
-        ) : (
-          <X className="w-3 h-3" />
-        )}
-        Oops
-      </button>
+      <div className={variant === 'desktop' ? 'hidden lg:block' : variant === 'mobile' ? 'lg:hidden' : undefined}>
+        <button
+          onClick={handleCancel}
+          disabled={state === 'cancelling'}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium bg-red-500/20 text-red-200 hover:bg-red-500/30 transition-colors"
+          aria-label={t('components.headerSOSButton.cancelAlertFalseAlarm')}
+        >
+          {state === 'cancelling' ? (
+            <span className="w-3 h-3 border-2 border-red-300 border-t-transparent rounded-full motion-safe:animate-spin" />
+          ) : (
+            <X className="w-3 h-3" />
+          )}
+          Oops
+        </button>
+      </div>
     )
   }
 
   return (
-    <div className="relative">
+    <div className={`relative${variant === 'desktop' ? ' hidden lg:block' : variant === 'mobile' ? ' lg:hidden' : ''}`}>
       {/* Trigger icon — looks like a help button */}
       <button
         ref={buttonRef}

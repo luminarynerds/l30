@@ -39,7 +39,7 @@ export class ApiError extends Error {
   }
 }
 
-interface RequestOptions {
+export interface RequestOptions {
   method?: string
   params?: Record<string, any>
   body?: any
