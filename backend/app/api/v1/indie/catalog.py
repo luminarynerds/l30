@@ -25,6 +25,7 @@ from ....models.indie_author import (
 from ....schemas.indie_author import (
     IndieAuthorPublicResponse, IndieEbookPublicResponse, IndieEbookListResponse
 )
+from ....services.buy_now_service import get_buy_now_config, get_active_holds_count, compute_demand_level
 from ....services.recommendation_service import get_recommendation_service
 from ....services.trending_service import get_trending_service
 from ..dependencies import require_staff
@@ -105,8 +106,15 @@ async def browse_indie_catalog(
     result = await db.execute(query)
     ebooks = result.scalars().all()
 
-    items = [
-        IndieEbookPublicResponse(
+    config = await get_buy_now_config(db)
+
+    items = []
+    for e in ebooks:
+        holds = await get_active_holds_count(db, e.id)
+        level, progress = compute_demand_level(
+            holds, e.total_copies, config, e.buy_now_override
+        )
+        items.append(IndieEbookPublicResponse(
             id=e.id,
             title=e.title,
             description=e.description,
@@ -124,10 +132,10 @@ async def browse_indie_catalog(
             borrow_duration_days=e.borrow_duration_days,
             average_rating=e.average_rating,
             rating_count=e.rating_count,
-            total_borrows=e.total_borrows
-        )
-        for e in ebooks
-    ]
+            total_borrows=e.total_borrows,
+            demand_level=level.value,
+            demand_progress=round(progress, 3),
+        ))
 
     return IndieEbookListResponse(
         items=items,
@@ -157,6 +165,12 @@ async def get_catalog_ebook(
     if not ebook:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("EBOOK_NOT_FOUND"))
 
+    config = await get_buy_now_config(db)
+    holds = await get_active_holds_count(db, ebook.id)
+    level, progress = compute_demand_level(
+        holds, ebook.total_copies, config, ebook.buy_now_override
+    )
+
     return IndieEbookPublicResponse(
         id=ebook.id,
         title=ebook.title,
@@ -175,7 +189,9 @@ async def get_catalog_ebook(
         borrow_duration_days=ebook.borrow_duration_days,
         average_rating=ebook.average_rating,
         rating_count=ebook.rating_count,
-        total_borrows=ebook.total_borrows
+        total_borrows=ebook.total_borrows,
+        demand_level=level.value,
+        demand_progress=round(progress, 3),
     )
 
 
@@ -332,7 +348,7 @@ async def get_patron_type(
     elif pt:
         return {"patron_type": "resident_cardholder", "is_resident": True}
     else:
-        return {"patron_type": "authenticated_visitor", "is_resident": None}
+        return {"patron_type": "resident_cardholder", "is_resident": True}
 
 
 @router.get("/ebook/{ebook_id}/buy-now-status")
@@ -340,23 +356,30 @@ async def get_buy_now_status(
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
 ):
-    """
-    Return buy-now eligibility for a specific ebook.
-    Currently returns conservative defaults: buy-now is only shown when
-    all copies are checked out.
-    """
+    """Return buy-now eligibility and demand level for a specific ebook."""
     result = await db.execute(
         select(IndieEbook).where(IndieEbook.id == ebook_id)
     )
     ebook = result.scalar_one_or_none()
 
     if not ebook:
-        return {"show_buy_now": False, "price": 0, "active_holds": 0, "total_copies": 0}
+        return {
+            "show_buy_now": False, "price": 0,
+            "active_holds": 0, "total_copies": 0,
+            "demand_level": "none", "demand_progress": 0.0,
+        }
 
-    show = ebook.available_copies == 0 and ebook.total_copies > 0
+    config = await get_buy_now_config(db)
+    holds = await get_active_holds_count(db, ebook.id)
+    level, progress = compute_demand_level(
+        holds, ebook.total_copies, config, ebook.buy_now_override
+    )
+
     return {
-        "show_buy_now": show,
-        "price": 20,
-        "active_holds": 0,
+        "show_buy_now": level.value == "card_available",
+        "price": config.price,
+        "active_holds": holds,
         "total_copies": ebook.total_copies,
+        "demand_level": level.value,
+        "demand_progress": round(progress, 3),
     }
