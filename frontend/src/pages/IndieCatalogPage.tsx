@@ -23,6 +23,7 @@ import {
   CalendarClock,
   Bell,
   ShoppingCart,
+  TrendingUp,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
@@ -151,10 +152,25 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                 Waitlist
               </span>
             )}
-            {ebook.hold_count != null && ebook.hold_count > 0 && (
-              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200 rounded flex items-center gap-1">
-                <Users className="w-3 h-3" />
-                {ebook.hold_count} interested
+            {ebook.demand_level && ebook.demand_level !== 'none' && (
+              <span className={clsx(
+                'text-xs px-2 py-1 rounded flex items-center gap-1',
+                ebook.demand_level === 'card_available'
+                  ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
+                  : ebook.demand_level === 'high'
+                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200'
+                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+              )}>
+                {ebook.demand_level === 'card_available' ? (
+                  <ShoppingCart className="w-3 h-3" />
+                ) : (
+                  <TrendingUp className="w-3 h-3" />
+                )}
+                {ebook.demand_level === 'card_available'
+                  ? 'Card available'
+                  : ebook.demand_level === 'high'
+                    ? 'High demand'
+                    : 'Growing interest'}
               </span>
             )}
           </div>
@@ -628,9 +644,10 @@ export default function IndieCatalogPage(): React.ReactElement {
                 className="w-full px-3 py-2 rounded-lg border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-earth-800"
               >
                 <option value="">All Ratings</option>
-                <option value="general">All Ages</option>
-                <option value="teen">Teen (13+)</option>
-                <option value="mature">Mature (18+)</option>
+                <option value="e">All Ages (E)</option>
+                <option value="pg">Parental Guidance (PG)</option>
+                <option value="pg13">Teen (PG-13)</option>
+                <option value="r">Mature (R)</option>
               </select>
             </div>
           </div>
