@@ -2,7 +2,12 @@
 import pytest
 from unittest.mock import AsyncMock
 
-from app.services.buy_now_service import should_show_buy_now, BuyNowConfig
+from app.services.buy_now_service import (
+    should_show_buy_now,
+    BuyNowConfig,
+    DemandLevel,
+    compute_demand_level,
+)
 
 
 @pytest.mark.asyncio
@@ -43,6 +48,49 @@ async def test_buy_now_force_off():
 @pytest.mark.asyncio
 async def test_default_config():
     config = BuyNowConfig()
-    assert config.min_holds_ratio == 3
+    assert config.min_holds_ratio == 15
     assert config.min_absolute_holds == 3
+    assert config.growing_threshold == 5
+    assert config.high_threshold == 10
     assert config.enabled is True
+
+
+def test_compute_demand_level_none():
+    config = BuyNowConfig()
+    level, progress = compute_demand_level(2, 1, config)
+    assert level == DemandLevel.NONE
+    assert 0.0 <= progress <= 1.0
+
+
+def test_compute_demand_level_growing():
+    config = BuyNowConfig()
+    level, progress = compute_demand_level(6, 1, config)
+    assert level == DemandLevel.GROWING
+    assert 0.0 < progress < 1.0
+
+
+def test_compute_demand_level_high():
+    config = BuyNowConfig()
+    level, progress = compute_demand_level(12, 1, config)
+    assert level == DemandLevel.HIGH
+    assert 0.0 < progress < 1.0
+
+
+def test_compute_demand_level_card_available():
+    config = BuyNowConfig()
+    level, progress = compute_demand_level(15, 1, config)
+    assert level == DemandLevel.CARD_AVAILABLE
+    assert progress == 1.0
+
+
+def test_compute_demand_level_disabled():
+    config = BuyNowConfig(enabled=False)
+    level, progress = compute_demand_level(100, 1, config)
+    assert level == DemandLevel.NONE
+    assert progress == 0.0
+
+
+def test_compute_demand_level_zero_copies():
+    config = BuyNowConfig()
+    level, progress = compute_demand_level(20, 0, config)
+    assert level == DemandLevel.CARD_AVAILABLE
