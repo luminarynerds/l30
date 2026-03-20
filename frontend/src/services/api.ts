@@ -17,11 +17,16 @@ export {
   getMyFavorites,
   removeFavorite,
   getMyLists,
+  createList,
+  getList,
   deleteList,
+  removeFromList,
+  updateListPrivacy,
 } from '@/api/collections-api'
 export type {
   Favorite,
   ReadingList,
+  ReadingListWithItems,
 } from '@/api/collections-api'
 
 export type { Event } from '@/api/events-api'
