@@ -459,9 +459,15 @@ export async function getResources(params?: {
   if (params?.per_page) searchParams.set('per_page', String(params.per_page))
 
   const query = searchParams.toString()
-  return await fetchApi<PaginatedResponse<ResourceSummary>>(
+  const raw = await fetchApi<{ data: ResourceSummary[]; pagination: { page: number; per_page: number; total: number } }>(
     `/makerspace/resources${query ? `?${query}` : ''}`
   )
+  return {
+    items: raw.data,
+    total: raw.pagination.total,
+    page: raw.pagination.page,
+    per_page: raw.pagination.per_page,
+  }
 }
 
 export async function getResource(resourceId: number): Promise<MakerspaceResource> {

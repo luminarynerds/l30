@@ -381,7 +381,7 @@ async def set_cached(key: str, value: Any, ttl_seconds: int = 300) -> None:
             _track_cache_fallback("redis_unavailable")
             return
         serialized = json.dumps(value, default=_json_serializer)
-        await client.setex(key, ttl_seconds, serialized)
+        await client.setex(key, int(ttl_seconds), serialized)
         elapsed = time.monotonic() - t0
         _cache_metrics.record_set_latency(elapsed)
         _cache_metrics.record_ttl(key, ttl_seconds)
@@ -589,7 +589,7 @@ async def _set_stale(key: str, value: Any, stale_ttl: int) -> None:
         client = await get_redis()
         stale_key = f"{key}{_STALE_SUFFIX}"
         serialized = json.dumps(value, default=_json_serializer)
-        await client.setex(stale_key, stale_ttl, serialized)
+        await client.setex(stale_key, int(stale_ttl), serialized)
     except (redis.exceptions.RedisError, TypeError, ValueError, OSError) as e:
         logger.debug(
             f"Failed to set stale value for {key}: {str(e)}",

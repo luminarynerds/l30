@@ -96,7 +96,7 @@ class CourtListenerService:
             # Cache the results
             try:
                 if redis and courts:
-                    await redis.setex(cache_key, COURTS_CACHE_TTL, json.dumps([c.model_dump() for c in courts]))
+                    await redis.setex(cache_key, int(COURTS_CACHE_TTL), json.dumps([c.model_dump() for c in courts]))
             except Exception:
                 pass  # Redis failure is non-fatal
 
@@ -161,7 +161,7 @@ class CourtListenerService:
             # Cache the results
             try:
                 if redis and filings:
-                    await redis.setex(cache_key, CACHE_TTL, json.dumps([f.model_dump() for f in filings]))
+                    await redis.setex(cache_key, int(CACHE_TTL), json.dumps([f.model_dump() for f in filings]))
             except Exception:
                 pass  # Redis failure is non-fatal
 
@@ -224,7 +224,7 @@ class CourtListenerService:
             # Cache the results
             try:
                 if redis and filings:
-                    await redis.setex(cache_key, SEARCH_CACHE_TTL, json.dumps([f.model_dump() for f in filings]))
+                    await redis.setex(cache_key, int(SEARCH_CACHE_TTL), json.dumps([f.model_dump() for f in filings]))
             except Exception:
                 pass  # Redis failure is non-fatal
 

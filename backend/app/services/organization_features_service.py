@@ -66,7 +66,7 @@ class OrganizationFeaturesService:
                     data[col.name] = val
                 elif isinstance(val, datetime):
                     data[col.name] = val.isoformat()
-            await redis.set(_CACHE_KEY, json.dumps(data), ex=_CACHE_TTL_SECONDS)
+            await redis.set(_CACHE_KEY, json.dumps(data), ex=int(_CACHE_TTL_SECONDS))
         except Exception:
             logger.warning("Failed to set Redis cache for feature toggles", exc_info=True)
 
@@ -188,6 +188,7 @@ class OrganizationFeaturesService:
                     "Organization features table does not exist. "
                     "Returning default feature settings."
                 )
+                await db.rollback()
                 return OrganizationFeaturesService._create_default_features_instance()
             raise
 
