@@ -380,7 +380,7 @@ export default function IndieCatalogPage(): React.ReactElement {
         </div>
         <p className="text-lsc-dark/70 dark:text-lsc-cream/80 max-w-2xl mx-auto">
           Independently published eBooks available to borrow for free through the library.
-          Real authors, real stories — no waitlists on most titles.
+          Real authors, real stories. No waitlists on most titles.
         </p>
         {!user && (
           <p className="mt-2 text-sm text-lsc-orange">
@@ -504,8 +504,8 @@ export default function IndieCatalogPage(): React.ReactElement {
               Your Story Deserves a Card
             </h2>
             <p className="text-lsc-cream/80 mb-4 max-w-md">
-              List your eBook with us and get your very own collectible trading card.
-              Limited edition, serialized, and yes — they look this good.
+              Every indie author in our collection gets a limited-edition collector card.
+              Serialized, beautifully designed, and uniquely yours.
             </p>
             <Link
               to="/indie/author/register"
