@@ -6,7 +6,6 @@ import { fetchApi, isApiError } from '@/lib/api-client'
 import { getAccessToken } from '@/utils/tokenStore'
 import { API_BASE as API_ROOT } from '@/api/types'
 
-const API_BASE = `${API_ROOT}/usage-statistics`
 
 // TypeScript Interfaces
 
@@ -173,11 +172,7 @@ export async function fetchDashboard(
   })
   if (branchLocation) params.append("branch_location", branchLocation)
 
-  const response = await fetch(`${API_BASE}/dashboard?${params}`, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-  })
-  if (!response.ok) throw new Error("Failed to fetch dashboard")
-  return response.json()
+  return fetchApi<UsageStatisticsDashboard>(`/usage-statistics/dashboard?${params}`)
 }
 
 /**
@@ -196,11 +191,7 @@ export async function fetchCirculationSummary(
   })
   if (branchLocation) params.append("branch_location", branchLocation)
 
-  const response = await fetch(`${API_BASE}/circulation/summary?${params}`, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-  })
-  if (!response.ok) throw new Error("Failed to fetch circulation summary")
-  return response.json()
+  return fetchApi<CirculationStatisticsSummary>(`/usage-statistics/circulation/summary?${params}`)
 }
 
 /**
@@ -214,11 +205,7 @@ export async function fetchCollectionSummary(
   if (snapshotDate) params.append("snapshot_date", snapshotDate)
   if (branchLocation) params.append("branch_location", branchLocation)
 
-  const response = await fetch(`${API_BASE}/collection/summary?${params}`, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-  })
-  if (!response.ok) throw new Error("Failed to fetch collection summary")
-  return response.json()
+  return fetchApi<CollectionStatisticsSummary>(`/usage-statistics/collection/summary?${params}`)
 }
 
 /**
@@ -237,11 +224,7 @@ export async function fetchPatronSummary(
   })
   if (branchLocation) params.append("branch_location", branchLocation)
 
-  const response = await fetch(`${API_BASE}/patron/summary?${params}`, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-  })
-  if (!response.ok) throw new Error("Failed to fetch patron summary")
-  return response.json()
+  return fetchApi<PatronStatisticsSummary>(`/usage-statistics/patron/summary?${params}`)
 }
 
 /**
@@ -260,11 +243,7 @@ export async function fetchProgramSummary(
   })
   if (branchLocation) params.append("branch_location", branchLocation)
 
-  const response = await fetch(`${API_BASE}/program/summary?${params}`, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-  })
-  if (!response.ok) throw new Error("Failed to fetch program summary")
-  return response.json()
+  return fetchApi<ProgramStatisticsSummary>(`/usage-statistics/program/summary?${params}`)
 }
 
 /**
@@ -281,11 +260,7 @@ export async function fetchMonthOverMonthTrends(
   })
   if (branchLocation) params.append("branch_location", branchLocation)
 
-  const response = await fetch(`${API_BASE}/trends/month-over-month?${params}`, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-  })
-  if (!response.ok) throw new Error("Failed to fetch month-over-month trends")
-  return response.json()
+  return fetchApi<MonthOverMonthTrend[]>(`/usage-statistics/trends/month-over-month?${params}`)
 }
 
 /**
@@ -302,11 +277,7 @@ export async function fetchYearOverYearTrends(
   })
   if (branchLocation) params.append("branch_location", branchLocation)
 
-  const response = await fetch(`${API_BASE}/trends/year-over-year?${params}`, {
-    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-  })
-  if (!response.ok) throw new Error("Failed to fetch year-over-year trends")
-  return response.json()
+  return fetchApi<YearOverYearTrend[]>(`/usage-statistics/trends/year-over-year?${params}`)
 }
 
 /**
@@ -318,12 +289,8 @@ export async function exportStatistics(
   periodEnd: string,
   includeCharts: boolean = false
 ): Promise<StatisticalReport> {
-  const response = await fetch(`${API_BASE}/export`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
+  return fetchApi<StatisticalReport>('/usage-statistics/export', {
+    method: 'POST',
     body: JSON.stringify({
       export_format: format,
       period_start: periodStart,
@@ -331,8 +298,6 @@ export async function exportStatistics(
       include_charts: includeCharts,
     }),
   })
-  if (!response.ok) throw new Error("Failed to export statistics")
-  return response.json()
 }
 
 /**
@@ -345,14 +310,9 @@ export async function generateIMLSSurvey(
   const params = new URLSearchParams()
   if (branchLocation) params.append("branch_location", branchLocation)
 
-  const response = await fetch(`${API_BASE}/imls-survey/${fiscalYear}?${params}`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
+  return fetchApi<StatisticalReport>(`/usage-statistics/imls-survey/${fiscalYear}?${params}`, {
+    method: 'POST',
   })
-  if (!response.ok) throw new Error("Failed to generate IMLS survey")
-  return response.json()
 }
 
 /**
@@ -365,13 +325,7 @@ export async function fetchIMLSSurveyData(
   const params = new URLSearchParams()
   if (branchLocation) params.append("branch_location", branchLocation)
 
-  const response = await fetch(`${API_BASE}/imls-survey/${fiscalYear}/data?${params}`, {
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
-  })
-  if (!response.ok) throw new Error("Failed to fetch IMLS survey data")
-  return response.json()
+  return fetchApi<IMLSSurveyData>(`/usage-statistics/imls-survey/${fiscalYear}/data?${params}`)
 }
 
 /**
@@ -386,22 +340,17 @@ export async function fetchReports(
   if (reportType) params.append("report_type", reportType)
   if (status) params.append("status", status)
 
-  const response = await fetch(`${API_BASE}/reports?${params}`, {
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
-  })
-  if (!response.ok) throw new Error("Failed to fetch reports")
-  return response.json()
+  return fetchApi<StatisticalReport[]>(`/usage-statistics/reports?${params}`)
 }
 
 /**
  * Download a report file
  */
 export async function downloadReport(reportId: number): Promise<void> {
-  const response = await fetch(`${API_BASE}/reports/${reportId}/download`, {
+  const token = getAccessToken()
+  const response = await fetch(`${API_ROOT}/usage-statistics/reports/${reportId}/download`, {
     headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   })
   if (!response.ok) throw new Error("Failed to download report")

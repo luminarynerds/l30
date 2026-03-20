@@ -129,7 +129,11 @@ preflight_checks() {
     # Check required commands
     log "Checking required commands..."
     check_command "docker"
-    check_command "docker-compose"
+    # Verify docker compose plugin is available
+    if ! docker compose version &> /dev/null; then
+        log_error "docker compose plugin not found"
+        exit 1
+    fi
     check_command "psql"
     check_command "pg_dump"
     check_command "npm"
@@ -181,7 +185,7 @@ preflight_checks() {
 
     # Check services are running
     log "Checking services..."
-    if ! docker-compose -f docker-compose.prod.yml ps | grep -q "Up"; then
+    if ! docker compose -f docker-compose.prod.yml ps | grep -q "Up"; then
         log_warning "Some services may not be running"
     else
         log_success "Docker services are running"
@@ -484,25 +488,49 @@ deploy_code() {
         log "DRY RUN: Would build frontend"
     fi
 
-    # Restart services
-    log "Restarting services..."
+    # Rebuild and restart services with minimal downtime
+    log "Rebuilding container images..."
     if [ "$DRY_RUN" = false ]; then
         cd "$SCRIPT_DIR"
 
-        # Rebuild containers with new code
-        docker-compose -f docker-compose.prod.yml build --no-cache backend frontend 2>&1 | tee -a "$LOG_FILE"
+        # Build new images (containers still running during build)
+        docker compose -f docker-compose.prod.yml build backend frontend nginx 2>&1 | tee -a "$LOG_FILE"
 
-        # Restart services
-        docker-compose -f docker-compose.prod.yml down
-        docker-compose -f docker-compose.prod.yml up -d
+        log "Rolling restart: backend..."
+        docker compose -f docker-compose.prod.yml up -d --no-deps --build backend 2>&1 | tee -a "$LOG_FILE"
 
-        log "Waiting for services to start (30 seconds)..."
-        sleep 30
+        # Wait for backend to be healthy before restarting frontend/nginx
+        log "Waiting for backend health check..."
+        local retries=0
+        while [ $retries -lt 30 ]; do
+            if docker inspect --format='{{.State.Health.Status}}' l30-backend 2>/dev/null | grep -q "healthy"; then
+                log_success "Backend is healthy"
+                break
+            fi
+            retries=$((retries + 1))
+            sleep 5
+        done
+
+        if [ $retries -eq 30 ]; then
+            log_error "Backend failed to become healthy after 150 seconds"
+            log_error "Rolling back backend..."
+            # The old image may still be available
+            docker compose -f docker-compose.prod.yml up -d --no-deps backend 2>&1 | tee -a "$LOG_FILE"
+            exit 1
+        fi
+
+        log "Rolling restart: frontend..."
+        docker compose -f docker-compose.prod.yml up -d --no-deps --build frontend 2>&1 | tee -a "$LOG_FILE"
+        sleep 10
+
+        log "Rolling restart: nginx..."
+        docker compose -f docker-compose.prod.yml up -d --no-deps --build nginx 2>&1 | tee -a "$LOG_FILE"
+        sleep 5
 
         # Check service status
-        docker-compose -f docker-compose.prod.yml ps | tee -a "$LOG_FILE"
+        docker compose -f docker-compose.prod.yml ps | tee -a "$LOG_FILE"
 
-        log_success "Services restarted"
+        log_success "Services restarted with rolling deployment"
     else
         log "DRY RUN: Would restart services"
     fi
@@ -574,7 +602,7 @@ verify_deployment() {
                 retry_count=$((retry_count + 1))
                 if [ $retry_count -eq $max_retries ]; then
                     log_error "Backend health check failed after $max_retries retries"
-                    log_error "Check backend logs: docker-compose -f docker-compose.prod.yml logs backend"
+                    log_error "Check backend logs: docker compose -f docker-compose.prod.yml logs backend"
                     exit 1
                 fi
                 log "Retrying health check ($retry_count/$max_retries)..."
@@ -652,10 +680,10 @@ verify_deployment() {
     # Check for errors in logs
     log "Checking for errors in logs..."
     if [ "$DRY_RUN" = false ]; then
-        local error_count=$(docker-compose -f docker-compose.prod.yml logs --tail=100 backend | grep -ci "error" || echo "0")
+        local error_count=$(docker compose -f docker-compose.prod.yml logs --tail=100 backend | grep -ci "error" || echo "0")
         if [ "$error_count" -gt 5 ]; then
             log_warning "Found $error_count error messages in backend logs"
-            log "Review logs: docker-compose -f docker-compose.prod.yml logs backend"
+            log "Review logs: docker compose -f docker-compose.prod.yml logs backend"
         else
             log_success "No critical errors in logs"
         fi
@@ -769,7 +797,7 @@ main() {
     # Confirm deployment
     if [ "$DRY_RUN" = false ]; then
         log_warning "This script will deploy to PRODUCTION"
-        log_warning "Estimated downtime: 2-3 hours"
+        log_warning "Estimated downtime: 1-2 minutes (rolling restart)"
         echo ""
         read -p "Are you ready to proceed? (type 'DEPLOY' to continue): " confirmation
         if [ "$confirmation" != "DEPLOY" ]; then

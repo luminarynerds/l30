@@ -1,4 +1,5 @@
 import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
 import { API_BASE } from '@/api/types';
 import type {
   CostFactor,
@@ -164,9 +165,7 @@ export interface BulkImportResult {
 
 // Admin Dashboard
 export async function getMaterialCostDashboard(): Promise<CostReportSummary> {
-  return fetchApi<CostReportSummary>('/admin/material-costs/dashboard', {
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-  })
+  return fetchApi<CostReportSummary>('/admin/material-costs/dashboard')
 }
 
 // Cost Entries CRUD
@@ -186,24 +185,17 @@ export async function getAdminMaterialCosts(params?: {
 
   const query = searchParams.toString()
   return fetchApi<{ items: MaterialCostEntry[]; total: number; page: number; page_size: number }>(
-    `/admin/material-costs${query ? `?${query}` : ''}`,
-    { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }
+    `/admin/material-costs${query ? `?${query}` : ''}`
   )
 }
 
 export async function getMaterialCostEntry(id: number): Promise<MaterialCostEntry> {
-  return fetchApi<MaterialCostEntry>(`/admin/material-costs/${id}`, {
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-  })
+  return fetchApi<MaterialCostEntry>(`/admin/material-costs/${id}`)
 }
 
 export async function createMaterialCostEntry(data: MaterialCostEntryCreate): Promise<MaterialCostEntry> {
   return fetchApi<MaterialCostEntry>('/admin/material-costs', {
     method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    },
     body: JSON.stringify(data)
   })
 }
@@ -211,10 +203,6 @@ export async function createMaterialCostEntry(data: MaterialCostEntryCreate): Pr
 export async function updateMaterialCostEntry(id: number, data: MaterialCostEntryUpdate): Promise<MaterialCostEntry> {
   return fetchApi<MaterialCostEntry>(`/admin/material-costs/${id}`, {
     method: 'PUT',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    },
     body: JSON.stringify(data)
   })
 }
@@ -222,35 +210,24 @@ export async function updateMaterialCostEntry(id: number, data: MaterialCostEntr
 export async function deleteMaterialCostEntry(id: number): Promise<void> {
   return fetchApi<void>(`/admin/material-costs/${id}`, {
     method: 'DELETE',
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
   })
 }
 
 export async function toggleMaterialCostStatus(id: number, isActive: boolean): Promise<MaterialCostEntry> {
   return fetchApi<MaterialCostEntry>(`/admin/material-costs/${id}/status`, {
     method: 'PATCH',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    },
     body: JSON.stringify({ is_active: isActive })
   })
 }
 
 // Categories CRUD
 export async function getMaterialCostCategories(): Promise<MaterialCostCategory[]> {
-  return fetchApi<MaterialCostCategory[]>('/admin/material-costs/categories', {
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-  })
+  return fetchApi<MaterialCostCategory[]>('/admin/material-costs/categories')
 }
 
 export async function createMaterialCostCategory(data: MaterialCostCategoryCreate): Promise<MaterialCostCategory> {
   return fetchApi<MaterialCostCategory>('/admin/material-costs/categories', {
     method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    },
     body: JSON.stringify(data)
   })
 }
@@ -258,10 +235,6 @@ export async function createMaterialCostCategory(data: MaterialCostCategoryCreat
 export async function updateMaterialCostCategory(id: number, data: Partial<MaterialCostCategoryCreate>): Promise<MaterialCostCategory> {
   return fetchApi<MaterialCostCategory>(`/admin/material-costs/categories/${id}`, {
     method: 'PUT',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    },
     body: JSON.stringify(data)
   })
 }
@@ -269,17 +242,12 @@ export async function updateMaterialCostCategory(id: number, data: Partial<Mater
 export async function deleteMaterialCostCategory(id: number): Promise<void> {
   return fetchApi<void>(`/admin/material-costs/categories/${id}`, {
     method: 'DELETE',
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
   })
 }
 
 export async function reorderCategories(categoryIds: number[]): Promise<void> {
   return fetchApi<void>('/admin/material-costs/categories/reorder', {
     method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    },
     body: JSON.stringify({ category_ids: categoryIds })
   })
 }
@@ -297,8 +265,7 @@ export async function getCostTrends(params?: {
 
   const query = searchParams.toString()
   return fetchApi<CostTrendData[]>(
-    `/admin/material-costs/reports/trends${query ? `?${query}` : ''}`,
-    { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }
+    `/admin/material-costs/reports/trends${query ? `?${query}` : ''}`
   )
 }
 
@@ -312,50 +279,35 @@ export async function generateComparisonReport(params?: {
 
   const query = searchParams.toString()
   return fetchApi<CostComparisonReport>(
-    `/admin/material-costs/reports/comparison${query ? `?${query}` : ''}`,
-    { headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` } }
+    `/admin/material-costs/reports/comparison${query ? `?${query}` : ''}`
   )
 }
 
 export async function exportCostData(format: 'csv' | 'xlsx' | 'json'): Promise<Blob> {
-  const response = await fetch(`${API_BASE}/admin/material-costs/export?format=${format}`, {
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-  })
+  const response = await fetch(`${API_BASE}/admin/material-costs/export?format=${format}`)
   if (!response.ok) throw new Error('Export failed')
   return response.blob()
 }
 
 // Data Sources & Configuration
 export async function getDataSources(): Promise<DataSourceConfig[]> {
-  return fetchApi<DataSourceConfig[]>('/admin/material-costs/data-sources', {
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-  })
+  return fetchApi<DataSourceConfig[]>('/admin/material-costs/data-sources')
 }
 
 export async function updateDataSource(id: number, data: Partial<DataSourceConfig>): Promise<DataSourceConfig> {
   return fetchApi<DataSourceConfig>(`/admin/material-costs/data-sources/${id}`, {
     method: 'PUT',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    },
     body: JSON.stringify(data)
   })
 }
 
 export async function getMethodologyConfig(): Promise<MethodologyConfig[]> {
-  return fetchApi<MethodologyConfig[]>('/admin/material-costs/methodology', {
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-  })
+  return fetchApi<MethodologyConfig[]>('/admin/material-costs/methodology')
 }
 
 export async function updateMethodologyConfig(key: string, value: string): Promise<MethodologyConfig> {
   return fetchApi<MethodologyConfig>('/admin/material-costs/methodology', {
     method: 'PUT',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    },
     body: JSON.stringify({ key, value })
   })
 }
@@ -365,9 +317,10 @@ export async function bulkImportCosts(file: File): Promise<BulkImportResult> {
   const formData = new FormData()
   formData.append('file', file)
 
+  const token = getAccessToken()
   const response = await fetch(`${API_BASE}/admin/material-costs/import`, {
     method: 'POST',
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` },
+    headers: { ...(token ? { 'Authorization': `Bearer ${token}` } : {}) },
     body: formData
   })
   if (!response.ok) throw new Error('Import failed')
@@ -381,10 +334,6 @@ export async function bulkUpdateCosts(updates: Array<{ id: number; data: Materia
 }> {
   return fetchApi('/admin/material-costs/bulk-update', {
     method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${localStorage.getItem('token')}`,
-      'Content-Type': 'application/json'
-    },
     body: JSON.stringify({ updates })
   })
 }
@@ -418,9 +367,7 @@ export async function getMaterialCostAuditLog(params?: {
   if (params?.page_size) searchParams.set('page_size', params.page_size.toString())
 
   const query = searchParams.toString()
-  return fetchApi(`/admin/material-costs/audit-log${query ? `?${query}` : ''}`, {
-    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
-  })
+  return fetchApi(`/admin/material-costs/audit-log${query ? `?${query}` : ''}`)
 }
 
 // Helper functions

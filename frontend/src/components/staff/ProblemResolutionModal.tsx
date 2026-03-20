@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import { API_BASE } from '@/api/types';
+import { fetchApi } from '@/lib/api-client'
 import {
   AlertTriangle,
   CheckCircle,
@@ -111,12 +111,8 @@ export default function ProblemResolutionModal({
 
     setActionInProgress(true)
     try {
-      const response = await fetch(`${API_BASE}/circulation/resolve-problem`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("auth_token")}`,
-        },
+      const result = await fetchApi('/circulation/resolve-problem', {
+        method: 'POST',
         body: JSON.stringify({
           problem_type: problem.problem_type,
           action_type: selectedAction.action_type,
@@ -127,13 +123,6 @@ export default function ProblemResolutionModal({
           },
         }),
       })
-
-      if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.detail || "Action failed")
-      }
-
-      const result = await response.json()
 
       if (result.success) {
         onActionExecuted(selectedAction.action_type)

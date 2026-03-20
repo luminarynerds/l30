@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { MessageSquare, Bug, Lightbulb, HelpCircle, Heart, Send, CheckCircle } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
-import { API_BASE } from '@/api/types'
+import { fetchApi } from '@/lib/api-client'
+import { getAccessToken } from '@/utils/tokenStore'
 import { useTranslation } from '@/i18n'
 
 export default function BetaFeedbackPage() {
@@ -28,13 +29,9 @@ export default function BetaFeedbackPage() {
     setSubmitting(true)
 
     try {
-      const token = localStorage.getItem('access_token')
-      const res = await fetch(`${API_BASE}/beta-feedback/`, {
+      const token = getAccessToken()
+      await fetchApi('/beta-feedback/', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
         body: JSON.stringify({
           type,
           subject,
@@ -44,11 +41,6 @@ export default function BetaFeedbackPage() {
           ...(!token && email ? { email } : {}),
         }),
       })
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        throw new Error(data.detail || 'Failed to submit feedback')
-      }
 
       setSubmitted(true)
     } catch (err: any) {
@@ -147,7 +139,7 @@ export default function BetaFeedbackPage() {
         </div>
 
         {/* Email (shown only if not logged in) */}
-        {!localStorage.getItem('access_token') && (
+        {!getAccessToken() && (
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">
               Email (optional, for follow-up)

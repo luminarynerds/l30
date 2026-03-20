@@ -30,6 +30,7 @@ import {
   UserIcon,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import { fetchApi } from '@/lib/api-client'
 
 interface ResolutionAction {
   action_type: string
@@ -181,8 +182,6 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
       }
     }
 
-    const token = localStorage.getItem('token')
-
     // Prepare request body based on action type
     let body: any = {}
 
@@ -202,21 +201,10 @@ const ProblemResolutionAlert: React.FC<ProblemResolutionAlertProps> = ({
         }
       }
 
-      const response = await fetch(endpoint, {
+      return await fetchApi(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
         body: JSON.stringify(body),
       })
-
-      if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.detail || 'Action failed')
-      }
-
-      return await response.json()
   }
 
   return (
