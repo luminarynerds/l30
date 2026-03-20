@@ -553,10 +553,10 @@ export default function HomePage(): React.ReactElement {
               {t('home.lifeline.text')}
             </p>
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5">
-              <a href="tel:211" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+              <a href="tel:211" className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
                 211
               </a>
-              <a href="tel:988" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
+              <a href="tel:988" className="inline-flex items-center justify-center min-h-[44px] text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
                 988 Crisis Line
               </a>
               <Link to="/community" className="text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-orange motion-safe:transition-colors font-medium">
