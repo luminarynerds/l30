@@ -85,7 +85,7 @@ class StaffBioCreate(BaseModel):
 
 
 class StaffBioUpdate(BaseModel):
-    """Update a staff bio"""
+    """Update a staff bio (admin)"""
 
     staff_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
     role: Optional[str] = Field(default=None, min_length=1, max_length=100)
@@ -96,6 +96,15 @@ class StaffBioUpdate(BaseModel):
     years_of_service: Optional[int] = Field(default=None, ge=0)
     is_visible: Optional[bool] = None
     sort_order: Optional[int] = Field(default=None, ge=0)
+
+
+class StaffBioSelfUpdate(BaseModel):
+    """Self-service update — staff can edit their own personality fields."""
+
+    bio: Optional[str] = Field(default=None, min_length=1)
+    photo_url: Optional[str] = Field(default=None, max_length=500)
+    fun_fact: Optional[str] = Field(default=None, max_length=500)
+    favorite_book: Optional[str] = Field(default=None, max_length=200)
 
 
 # ============================================================================
@@ -232,6 +241,71 @@ async def list_staff_bios(
 
     result = await db.execute(query)
     return result.scalars().all()
+
+
+# ============================================================================
+# Staff Self-Service Bio Endpoints (must be before /staff/{staff_id})
+# ============================================================================
+
+
+@router.get(
+    "/staff/me",
+    response_model=StaffBioResponse,
+    dependencies=[Depends(require_community_features_enabled)],
+)
+async def get_my_bio(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> StaffBioResponse:
+    """Get the current staff member's own bio."""
+    result = await db.execute(
+        select(StaffBio).where(StaffBio.user_id == current_user.id)
+    )
+    staff = result.scalar_one_or_none()
+
+    if not staff:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No bio found for your account. Ask an admin to create one and link it to your user.",
+        )
+
+    return staff
+
+
+@router.put(
+    "/staff/me",
+    response_model=StaffBioResponse,
+    dependencies=[Depends(require_community_features_enabled)],
+)
+async def update_my_bio(
+    update_data: StaffBioSelfUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> StaffBioResponse:
+    """Update your own bio — personality fields only (bio, photo, fun fact, favorite book)."""
+    result = await db.execute(
+        select(StaffBio).where(StaffBio.user_id == current_user.id)
+    )
+    staff = result.scalar_one_or_none()
+
+    if not staff:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No bio found for your account. Ask an admin to create one and link it to your user.",
+        )
+
+    for field, value in update_data.model_dump(exclude_unset=True).items():
+        setattr(staff, field, value)
+
+    await db.commit()
+    await db.refresh(staff)
+
+    return staff
+
+
+# ============================================================================
+# Public Staff Bio by ID
+# ============================================================================
 
 
 @router.get(

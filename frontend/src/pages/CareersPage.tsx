@@ -151,12 +151,12 @@ const jobListings: JobListing[] = [
     type: 'full-time',
     location: 'Main Branch - L30 Community Library',
     salary: '$52,000 - $65,000',
-    description: 'Our Makerspace, AI writing assistant, podcasting tools, indie author platform, and seed library aren\'t separate programs — they\'re all part of a creative ecosystem that helps people make things. You\'ll run this ecosystem. From a retiree self-publishing their memoir to a teenager learning to use AI for their first podcast, you\'ll help people move from consumer to creator. This role requires someone who is part teacher, part maker, and part cheerleader.',
+    description: 'Our Makerspace, AI writing assistant, podcasting tools, and indie author platform aren\'t separate programs — they\'re all part of a creative ecosystem that helps people make things. You\'ll run this ecosystem. From a retiree self-publishing their memoir to a teenager learning to use AI for their first podcast, you\'ll help people move from consumer to creator. This role requires someone who is part teacher, part maker, and part cheerleader.',
     responsibilities: [
       'Manage the Makerspace: equipment training, project support, safety protocols, and scheduling',
       'Support indie authors through our publishing platform — listings, reviews, marketplace, lending systems',
       'Lead workshops on AI-assisted writing, podcasting, and creative tools',
-      'Maintain the seed library and coordinate growing guides and community garden partnerships',
+      'Develop creative programming and coordinate community partnerships',
       'Develop maker programming for all ages — from kids\' STEM projects to adult digital literacy',
       'Curate and evaluate new creative technology tools for patron use',
       'Build partnerships with local artists, authors, and maker communities',
@@ -173,7 +173,7 @@ const jobListings: JobListing[] = [
     preferred: [
       'Experience running a makerspace, fab lab, or community workshop',
       'Background in digital media, journalism, or creative arts',
-      'Knowledge of horticulture or seed saving (for our seed library)',
+      'Experience with community-driven creative projects or collaborative workshops',
       'Experience with indie publishing platforms or author services',
     ],
     icon: Lightbulb,
@@ -310,7 +310,7 @@ export default function CareersPage(): React.ReactElement {
                     We're not your grandmother's library — though your grandmother would love it here, and she might be using our genealogy DNA tools to find a cousin she didn't know about.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed mb-4">
-                    L30 is a next-generation library platform that powers everything from AI-assisted research and semantic search to legal aid resources, indie author publishing, a seed library, Makerspace workshops, and home delivery for homebound patrons. Our team runs all of it — librarians, technologists, community navigators, makers, privacy specialists, and yes, four feline staff members.
+                    L30 is a next-generation library platform that powers everything from AI-assisted research and semantic search to legal aid resources, indie author publishing, Makerspace workshops, and home delivery for homebound patrons. Our team runs all of it — librarians, technologists, community navigators, makers, and privacy specialists.
                   </p>
                   <p className="text-earth-700 dark:text-earth-300 leading-relaxed">
                     We're hiring people who believe a library card is the most powerful tool in a community. People who can teach a teenager to evaluate AI outputs, help a retiree self-publish a memoir, guide a family through bankruptcy resources with dignity, and keep patron data safe while doing it all. If that sounds like you, keep reading.
