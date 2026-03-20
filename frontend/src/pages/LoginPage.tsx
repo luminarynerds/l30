@@ -4,6 +4,7 @@ import { Eye, EyeOff, Loader2, CreditCard, Mail, AlertCircle, Shield, BookOpen }
 import { useQuery } from '@tanstack/react-query'
 import { browseIndieCatalog } from '@/api/indie-api'
 import { useAuth } from '../contexts/AuthContext'
+import { useOrganizationFeatures } from '../contexts/OrganizationFeaturesContext'
 import { requestMagicLink } from '../api/api'
 import { validateEmail, validateEmailLogin, validateCardLogin } from '../utils/authValidation'
 import { normalizeAuthError } from '../utils/authErrors'
@@ -20,6 +21,7 @@ export default function LoginPage(): React.ReactElement {
   const navigate = useNavigate()
   const location = useLocation()
   const { login, isAuthenticated, sessionExpired, clearSessionExpired } = useAuth()
+  const { isFeatureEnabled } = useOrganizationFeatures()
   const { t } = useTranslation()
 
   // Get the intended destination from location state, default to /account
@@ -409,7 +411,7 @@ export default function LoginPage(): React.ReactElement {
         </p>
 
         {/* Indie Ebook Showcase */}
-        <IndieShowcase />
+        {isFeatureEnabled('indie_platform_enabled') && <IndieShowcase />}
       </div>
     </div>
   )
