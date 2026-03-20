@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { ChevronDown } from 'lucide-react'
 
 interface CollapsibleSectionProps {
@@ -19,6 +19,7 @@ export default function CollapsibleSection({
   badge,
 }: CollapsibleSectionProps): React.ReactElement {
   const [internalOpen, setInternalOpen] = useState(isOpen)
+  const contentId = useId()
   const isControlled = onToggle !== undefined
   const open = isControlled ? isOpen : internalOpen
 
@@ -36,6 +37,7 @@ export default function CollapsibleSection({
         onClick={handleToggle}
         className="w-full px-4 py-3 flex items-center justify-between gap-2 hover:bg-lsc-cream dark:hover:bg-earth-800/50 transition-colors text-left"
         aria-expanded={open}
+        aria-controls={contentId}
       >
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <span className="font-medium text-lsc-dark dark:text-earth-50 truncate">{title}</span>
@@ -54,7 +56,7 @@ export default function CollapsibleSection({
       </button>
 
       {open && (
-        <div className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/20">
+        <div id={contentId} className="px-4 py-3 border-t border-lsc-border dark:border-earth-700 bg-lsc-cream/30 dark:bg-earth-900/20">
           {children}
         </div>
       )}
