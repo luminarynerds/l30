@@ -8,7 +8,7 @@ import {
   Settings, ToggleRight, ShieldCheck, Monitor, Activity, Server, Database, HardDrive, Upload,
   ChevronDown, ChevronRight, X, Calendar, CreditCard, Brain, Bot,
   Palette, Lock, Mail, MessageSquare, Wallet, Search, Truck, Clock, Plug,
-  Scale, Leaf, BookMarked, Handshake, Award, Globe, Building2,
+  Scale, Leaf, BookMarked, Handshake, Award, Globe, Building2, Star,
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { useOrganizationFeatures, OrganizationFeatures } from '../../contexts/OrganizationFeaturesContext'
@@ -121,6 +121,7 @@ const MENU_CATEGORIES: MenuCategory[] = [
       { label: 'DMCA Review', path: '/staff/indie-dmca', icon: Shield },
       { label: 'Verification Queue', path: '/staff/indie-verification', icon: ShieldCheck },
       { label: 'Download Monitor', path: '/staff/indie-downloads', icon: BarChart3 },
+      { label: 'Curation', path: '/staff/indie-curation', icon: Star },
     ],
   },
   {
