@@ -8,7 +8,7 @@
     "bookRemoval": "When Someone Wants a Book Removed",
     "bookRemovalIntro": "It happens. People feel strongly about what's on our shelves, and we respect that enough to have a real process, not a rubber stamp in either direction.",
     "booksRemoved": "Books removed due to a challenge",
-    "branchComingSoon": "Branch information coming soon.",
+    "branchComingSoon": "Visit our branches page for locations and hours.",
     "builtForEveryone": "Built for Everyone",
     "builtForEveryoneSub": "Not an add-on. Not an afterthought. The foundation.",
     "communityShaped": "Community-Shaped",
@@ -72,7 +72,7 @@
     "process6": "The book stays on the shelf during review",
     "retainedOnShelf": "Retained on shelf after review",
     "seeWhatsHappening": "See What's Happening",
-    "staffComingSoon": "Staff information coming soon.",
+    "staffComingSoon": "Visit our branches page to meet the team.",
     "stat12min": "average time to resolve a \"simple\" question",
     "stat23pct": "of cardholders had ever used digital resources",
     "stat67pct": "of catalog searches ended without a checkout",
@@ -160,8 +160,8 @@
     "booksRemovedDueToA": "Books removed due to a challenge",
     "libraryBillOfRights": "Library Bill of Rights",
     "freedomToReadStatement": "Freedom to Read Statement",
-    "staffInformationComingSoon": "Staff information coming soon.",
-    "branchInformationComingSoon": "Branch information coming soon."
+    "staffInformationComingSoon": "Visit our branches page to meet the team.",
+    "branchInformationComingSoon": "Visit our branches page for locations and hours."
   },
   "aboutUs": {
     "available": "Available",

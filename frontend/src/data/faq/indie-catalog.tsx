@@ -179,7 +179,7 @@ export const indieCatalogCategory: FAQCategory = {
             <li>Priority access to popular titles</li>
             <li>Early access to new releases (Unlimited tier)</li>
           </ul>
-          <p className="mt-3 text-sm">Think of it like the difference between free Spotify and Spotify Premium: the free version works great, the paid version removes limits.</p>
+          <p className="mt-3 text-sm">Think of it like the difference between a free tier and a premium tier: the free version works great, the paid version removes limits.</p>
         </div>
       ),
     },
