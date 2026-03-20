@@ -770,6 +770,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     indie_sub_recommendations = _lazy_import('app.api.v1.indie.recommendations')
     indie_sub_review = _lazy_import('app.api.v1.indie.review')
     indie_vault = _lazy_import('app.api.v1.indie.vault')
+    indie_sub_discovery = _lazy_import('app.api.v1.indie.discovery')
+    indie_sub_discovery_collections = _lazy_import('app.api.v1.indie.discovery_collections')
+    indie_sub_discovery_search = _lazy_import('app.api.v1.indie.discovery_search')
+    indie_sub_reading_lists = _lazy_import('app.api.v1.indie.reading_lists')
     app.include_router(indie_application.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_sub_analytics.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_audiobooks.router, prefix="/api/v1", dependencies=_indie_deps)
@@ -780,6 +784,10 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(indie_sub_recommendations.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_sub_review.router, prefix="/api/v1", dependencies=_indie_deps)
     app.include_router(indie_vault.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_sub_discovery.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_sub_discovery_collections.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_sub_discovery_search.router, prefix="/api/v1", dependencies=_indie_deps)
+    app.include_router(indie_sub_reading_lists.router, prefix="/api/v1", dependencies=_indie_deps)
 
     # Legal sub-packages
     legal_calculators = _lazy_import('app.api.v1.legal.calculators')
