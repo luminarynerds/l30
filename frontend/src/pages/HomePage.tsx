@@ -365,13 +365,13 @@ export default function HomePage(): React.ReactElement {
           {/* Get Started as a New Patron */}
           <Link
             to="/get-started"
-            className="flex items-center justify-between gap-4 p-4 md:p-6 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark dark:text-lsc-cream transition-all duration-300 shadow-glow-rose group"
+            className="flex items-center justify-between gap-4 p-4 md:p-6 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-lsc-dark dark:text-white transition-all duration-300 shadow-glow-rose group"
           >
             <div className="flex items-center gap-4">
               <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
               <div>
                 <span className="font-serif text-lg md:text-xl">{t('home.quickLinks.getStarted.title')}</span>
-                <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-0.5">{t('home.quickLinks.getStarted.description')}</p>
+                <p className="text-lsc-dark/70 dark:text-white/70 text-sm mt-0.5">{t('home.quickLinks.getStarted.description')}</p>
               </div>
             </div>
             <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />
