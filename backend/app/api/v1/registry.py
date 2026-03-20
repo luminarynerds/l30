@@ -103,6 +103,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     reports = _lazy_import('app.api.v1.reports')
     patron_requests = _lazy_import('app.api.v1.patron_requests')
     metislib_ebooks = _lazy_import('app.api.v1.metislib_ebooks')
+    overflow_webhook = _lazy_import('app.api.v1.overflow_webhook')
 
     app.include_router(auth.router, prefix="/api/v1")
     app.include_router(account_security.router, prefix="/api/v1")
@@ -118,6 +119,7 @@ def register_all_routers(app: FastAPI, *, debug: bool = False) -> None:
     app.include_router(reports.router, prefix="/api/v1")
     app.include_router(patron_requests.router, prefix="/api/v1")
     app.include_router(metislib_ebooks.router, prefix="/api/v1")
+    app.include_router(overflow_webhook.router, prefix="/api/v1")
 
     # --- Events ---
     events = _lazy_import('app.api.v1.events')
