@@ -141,7 +141,7 @@ const LIBRARY_ZONES: LibraryZone[] = [
       accent: 'border-rose-500 dark:border-rose-400',
       bg: 'bg-rose-50/50 dark:bg-rose-900/10',
       iconBg: 'bg-rose-100 dark:bg-rose-900/30',
-      iconText: 'text-rose-600 dark:text-rose-400',
+      iconText: 'text-rose-700 dark:text-rose-400',
       text: 'text-rose-700 dark:text-rose-300',
     },
     gridClass: '',

@@ -107,7 +107,7 @@ export default function AdminIndieCurationPage() {
             disabled={toggleMutation.isPending}
             className={`p-2 rounded-lg transition-colors ${
               item.is_staff_pick
-                ? 'bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400'
+                ? 'bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400'
                 : 'bg-earth-100 dark:bg-earth-700 text-earth-400 hover:text-rose-500'
             }`}
             title={item.is_staff_pick ? 'Remove from Staff Picks' : 'Add to Staff Picks'}

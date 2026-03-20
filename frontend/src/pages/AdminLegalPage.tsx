@@ -1158,7 +1158,7 @@ export default function AdminLegalPage(): React.ReactElement {
             description: t('admin.adminLegal.seeWhichCourtLocationsPatrons'),
             metric: `${courtsData?.total ?? 0} courts listed`,
             icon: <MapPin className="w-5 h-5" />,
-            color: 'text-rose-600',
+            color: 'text-rose-700',
           },
         ].map(report => (
           <div key={report.title} className="bg-lsc-white dark:bg-earth-800 rounded-xl p-5 border border-lsc-border dark:border-earth-700">
