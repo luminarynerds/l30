@@ -21,10 +21,12 @@ from .metislib_errors import (
 
 logger = logging.getLogger(__name__)
 
-# Cache TTLs in seconds
-CACHE_TTL_SHORT = 300    # 5 min - catalog, trending, discovery
-CACHE_TTL_MEDIUM = 600   # 10 min - ebook detail, author, genres
-CACHE_TTL_LONG = 1800    # 30 min - sitemap
+from ..core.cache_strategies import CacheTTL
+
+# Cache TTLs - using centralized tiers from cache_strategies
+CACHE_TTL_SHORT = CacheTTL.MEDIUM    # 5 min - catalog, trending, discovery
+CACHE_TTL_MEDIUM = CacheTTL.STANDARD # 10 min - ebook detail, author, genres
+CACHE_TTL_LONG = CacheTTL.HALF_HOUR  # 30 min - sitemap
 
 MAX_RETRIES = 1
 RETRY_DELAY = 1.0

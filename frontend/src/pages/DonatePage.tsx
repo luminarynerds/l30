@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import StandardPageLayout from '@/components/StandardPageLayout'
 import { useTranslation } from '@/i18n'
+import { GIVING_EMAIL } from '@/constants/contact'
 
 interface DonationTier {
   name: string
@@ -375,11 +376,11 @@ export default function DonatePage(): React.ReactElement {
               (555) 867-5309
             </a>
             <a
-              href="mailto:giving@littleschitt.com"
+              href={`mailto:${GIVING_EMAIL}`}
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-lsc-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream font-medium rounded-xl border border-lsc-border dark:border-earth-500 hover:bg-lsc-cream dark:hover:bg-earth-600 transition-colors"
             >
               <Mail aria-hidden="true" className="w-4 h-4" />
-              giving@littleschitt.com
+              {GIVING_EMAIL}
             </a>
           </div>
         </div>

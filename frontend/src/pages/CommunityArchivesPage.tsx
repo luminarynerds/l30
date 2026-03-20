@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { Button } from '@/components/ui/Button'
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 interface PublishedSubmission {
   id: number
@@ -429,7 +430,7 @@ export default function CommunityArchivesPage(): React.ReactElement {
           Questions?
         </h3>
         <p className="text-earth-900 dark:text-earth-200">
-          Contact Patricia Williams at <strong>howdy@littleschitt.com</strong> or call the library with questions about submitting items.
+          Contact Patricia Williams at <strong>{CONTACT_EMAIL}</strong> or call the library with questions about submitting items.
         </p>
       </div>
     </div>

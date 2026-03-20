@@ -1,15 +1,12 @@
 """Ollama AI provider for local LLM inference."""
 
 import logging
-import os
 import time
 from typing import List, Optional
 
 import httpx
 
-# Load Ollama URL from environment with sensible default
-# Can be overridden by OLLAMA_BASE_URL environment variable
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+from ..core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +15,7 @@ class OllamaService:
     """Service for interacting with local Ollama instance."""
 
     def __init__(self, base_url: str = None, model: str = "llama3.2"):
-        base_url = base_url or OLLAMA_BASE_URL
+        base_url = base_url or get_settings().ollama_base_url
         self.base_url = base_url
         self.model = model
         self.timeout = 120.0  # 2 minutes for generation

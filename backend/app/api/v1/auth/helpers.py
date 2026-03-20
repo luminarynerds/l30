@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ....core.cache_strategies import CacheTTL
 from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.security import verify_token
@@ -18,7 +19,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Known Device Redis Cache Helpers
 # ---------------------------------------------------------------------------
-KNOWN_DEVICE_CACHE_TTL = 3600  # 1 hour
+KNOWN_DEVICE_CACHE_TTL = CacheTTL.LONG  # 1 hour
 
 
 def _known_device_cache_key(user_id: int, device_hash: str) -> str:

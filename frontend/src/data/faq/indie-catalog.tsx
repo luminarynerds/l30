@@ -4,6 +4,7 @@
 import { Link } from 'react-router-dom'
 import { Feather } from 'lucide-react'
 import type { FAQCategory } from './types'
+import { INDIE_EMAIL } from '@/constants/contact'
 
 export const indieCatalogCategory: FAQCategory = {
   id: 'indie-catalog',
@@ -89,7 +90,7 @@ export const indieCatalogCategory: FAQCategory = {
             </div>
           </div>
           <p className="mt-4 p-3 bg-earth-100 dark:bg-earth-800/30 rounded-lg text-earth-800 dark:text-lsc-orange-light/80 text-sm">
-            <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href="mailto:indie@littleschitt.com" className="text-lsc-orange hover:underline">indie@littleschitt.com</a> to express interest.
+            <strong>Note:</strong> Indie author registration is temporarily paused while we improve the system. Email <a href={`mailto:${INDIE_EMAIL}`} className="text-lsc-orange hover:underline">{INDIE_EMAIL}</a> to express interest.
           </p>
         </div>
       ),
@@ -110,7 +111,7 @@ export const indieCatalogCategory: FAQCategory = {
             <strong>If changes are needed:</strong> You'll receive clear feedback on exactly what to revise before resubmitting.
           </p>
           <p className="mt-4 text-sm">
-            Questions? Email <a href="mailto:indie@littleschitt.com" className="text-lsc-orange hover:underline">indie@littleschitt.com</a> or visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog page</Link>.
+            Questions? Email <a href={`mailto:${INDIE_EMAIL}`} className="text-lsc-orange hover:underline">{INDIE_EMAIL}</a> or visit our <Link to="/indie" className="text-lsc-orange hover:underline">Indie Catalog page</Link>.
           </p>
         </div>
       ),

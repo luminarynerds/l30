@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/browser"
 import { Component, ReactNode } from 'react'
 import { RefreshCw, Home, Info, Shield, BookOpen } from 'lucide-react'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 interface Props {
   children: ReactNode
@@ -73,10 +74,10 @@ function ErrorBoundaryFallbackContent({ error, onReset, onRefresh }: { error: Er
             <li className="pl-2">
               <strong>Contact us</strong> - If the problem continues, please email{' '}
               <a
-                href="mailto:howdy@littleschitt.com"
+                href={`mailto:${CONTACT_EMAIL}`}
                 className="text-lsc-orange dark:text-lsc-orange-light hover:underline font-medium"
               >
-                howdy@littleschitt.com
+                {CONTACT_EMAIL}
               </a>
             </li>
           </ol>

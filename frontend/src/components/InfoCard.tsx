@@ -2,6 +2,7 @@ import React from 'react'
 import { Clock, MapPin } from 'lucide-react'
 import { useUnifiedAccessibility } from '../features/accessibility/hooks/useUnifiedAccessibility'
 import { useTranslation } from '@/i18n/I18nContext'
+import { CONTACT_EMAIL } from '@/constants/contact'
 
 interface InfoCardProps {
   type: 'hours' | 'location'
@@ -82,7 +83,7 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
           </p>
           <p>
             <a
-              href="mailto:howdy@littleschitt.com"
+              href={`mailto:${CONTACT_EMAIL}`}
               className="text-lsc-orange dark:text-lsc-orange-light font-bold hover:underline decoration-2"
             >
               {t('home.location.email')}

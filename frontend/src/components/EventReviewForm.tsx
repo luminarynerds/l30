@@ -2,6 +2,7 @@ import { CheckCircle, X } from 'lucide-react'
 import FocusTrap from 'focus-trap-react'
 import type { Event } from '@/api/api'
 import { useTranslation } from '@/i18n/I18nContext'
+import { EVENTS_EMAIL } from '@/constants/contact'
 
 interface EventReviewFormProps {
   event: Event
@@ -67,8 +68,8 @@ export default function EventReviewForm({ event, onClose, onSuccess: _onSuccess 
               </p>
               <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mb-4">
                 {t('events.review.feedbackPrefix')}{' '}
-                <a href="mailto:events@littleschitt.com" className="text-lsc-orange hover:underline">
-                  events@littleschitt.com
+                <a href={`mailto:${EVENTS_EMAIL}`} className="text-lsc-orange hover:underline">
+                  {EVENTS_EMAIL}
                 </a>{' '}
                 {t('events.review.feedbackSuffix')}
               </p>
