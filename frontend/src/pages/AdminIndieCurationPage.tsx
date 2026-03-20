@@ -193,13 +193,13 @@ export default function AdminIndieCurationPage() {
             {/* Divider */}
             <hr className="border-earth-200 dark:border-earth-700" />
 
-            {/* All Approved Ebooks */}
+            {/* All Approved eBooks */}
             <section>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-5 h-5 text-earth-500" />
                   <h2 className="text-lg font-semibold text-earth-900 dark:text-earth-100">
-                    All Approved Ebooks
+                    All Approved eBooks
                   </h2>
                   <span className="text-xs px-2 py-0.5 bg-earth-100 dark:bg-earth-800 text-earth-600 dark:text-earth-300 rounded-full">
                     {allEbooks.length}
@@ -220,7 +220,7 @@ export default function AdminIndieCurationPage() {
                 {allEbooks.map((item) => <BookRow key={item.id} item={item} />)}
                 {allEbooks.length === 0 && (
                   <p className="text-sm text-earth-400 italic py-4 text-center">
-                    {search ? 'No matching ebooks found.' : 'No approved ebooks yet.'}
+                    {search ? 'No matching eBooks found.' : 'No approved eBooks yet.'}
                   </p>
                 )}
               </div>
