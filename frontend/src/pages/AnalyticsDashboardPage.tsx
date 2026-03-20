@@ -277,11 +277,11 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-earth-600 dark:text-earth-300">Avg Daily Checkouts</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{circulation.avg_daily_checkouts.toFixed(1)}</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{(circulation.avg_daily_checkouts ?? 0).toFixed(1)}</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-earth-600 dark:text-earth-300">Turnover Rate</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{circulation.turnover_rate.toFixed(1)}%</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{(circulation.turnover_rate ?? 0).toFixed(1)}%</span>
                       </div>
                     </div>
                   </div>
@@ -297,7 +297,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                               circulation.checkout_trend.direction === 'up' ? 'text-green-600' :
                               circulation.checkout_trend.direction === 'down' ? 'text-red-600' : 'text-earth-600 dark:text-earth-300'
                             }`}>
-                              {circulation.checkout_trend.direction === 'up' ? '↑' : circulation.checkout_trend.direction === 'down' ? '↓' : '→'} {circulation.checkout_trend.change_percentage.toFixed(1)}%
+                              {circulation.checkout_trend.direction === 'up' ? '↑' : circulation.checkout_trend.direction === 'down' ? '↓' : '→'} {(circulation.checkout_trend?.change_percentage ?? 0).toFixed(1)}%
                             </span>
                           </div>
                         </div>
@@ -310,7 +310,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                               circulation.overdue_trend.direction === 'down' ? 'text-green-600' :
                               circulation.overdue_trend.direction === 'up' ? 'text-red-600' : 'text-earth-600 dark:text-earth-300'
                             }`}>
-                              {circulation.overdue_trend.direction === 'up' ? '↑' : circulation.overdue_trend.direction === 'down' ? '↓' : '→'} {circulation.overdue_trend.change_percentage.toFixed(1)}%
+                              {circulation.overdue_trend.direction === 'up' ? '↑' : circulation.overdue_trend.direction === 'down' ? '↓' : '→'} {(circulation.overdue_trend?.change_percentage ?? 0).toFixed(1)}%
                             </span>
                           </div>
                         </div>
@@ -345,11 +345,11 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-earth-600 dark:text-earth-300">Utilization Rate</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.utilization_rate.toFixed(1)}%</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{(collectionHealth.utilization_rate ?? 0).toFixed(1)}%</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-earth-600 dark:text-earth-300">Avg Checkouts/Item</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.avg_checkouts_per_item.toFixed(1)}</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{(collectionHealth.avg_checkouts_per_item ?? 0).toFixed(1)}</span>
                       </div>
                     </div>
                   </div>
@@ -359,11 +359,11 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-earth-600 dark:text-earth-300">Active (&lt;90 days)</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.active_count} ({collectionHealth.dormancy.active_percentage.toFixed(1)}%)</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.active_count} ({(collectionHealth.dormancy?.active_percentage ?? 0).toFixed(1)}%)</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-earth-600 dark:text-earth-300">Drifting (90-180 days)</span>
-                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.drifting_count} ({collectionHealth.dormancy.drifting_percentage.toFixed(1)}%)</span>
+                        <span className="font-medium text-earth-900 dark:text-earth-100">{collectionHealth.dormancy.drifting_count} ({(collectionHealth.dormancy?.drifting_percentage ?? 0).toFixed(1)}%)</span>
                       </div>
                       <div className="flex items-center justify-between">
                         <span className="text-earth-600 dark:text-earth-300">Dormant (180+ days)</span>

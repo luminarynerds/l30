@@ -106,7 +106,7 @@ export default function AdminLessonEditorPage() {
     try {
       setLoading(true);
       const response = await api.get(`/learning/lessons/${lessonId}`);
-      const data = response.data;
+      const data = response.data || response;
 
       setLesson({
         id: data.id,

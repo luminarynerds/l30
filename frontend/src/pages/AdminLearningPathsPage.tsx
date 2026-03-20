@@ -21,7 +21,7 @@ export default function AdminLearningPathsPage() {
     try {
       setLoading(true);
       const response = await api.get("/learning-paths");
-      setPaths(response.data);
+      setPaths(response.data || response);
     } catch (_err) {
       Sentry.captureException(_err instanceof Error ? _err : new Error(String(_err)));
     } finally {

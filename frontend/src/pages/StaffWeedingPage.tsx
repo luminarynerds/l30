@@ -116,7 +116,26 @@ function DashboardTab({ summary, token, onRefresh }: { summary: WeedingSummary |
     }
   }
 
-  if (!summary) return <div className="flex justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-lsc-green" /></div>
+  if (!summary) return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold text-earth-800 dark:text-earth-100">Weeding Dashboard</h2>
+        <button
+          onClick={handleRunAnalysis}
+          disabled={analyzing}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors"
+        >
+          {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
+          Run Smart Analysis
+        </button>
+      </div>
+      <div className="text-center py-12 text-earth-400 dark:text-earth-300">
+        <BarChart3 className="h-12 w-12 mx-auto mb-3 opacity-50" />
+        <p className="font-medium mb-1">No weeding data available yet</p>
+        <p className="text-sm">Run a Smart Analysis to generate weeding candidates and dashboard metrics.</p>
+      </div>
+    </div>
+  )
 
   return (
     <div className="space-y-6">
@@ -354,7 +373,22 @@ function CandidatesTab({ token }: { token: string }) {
       ) : candidates.length === 0 ? (
         <div className="text-center py-12 text-earth-400 dark:text-earth-300">
           <Leaf className="h-12 w-12 mx-auto mb-3 opacity-50" />
-          <p>{t('staffWeeding.noWeedingCandidatesFoundRun')}</p>
+          <p className="mb-4">{t('staffWeeding.noWeedingCandidatesFoundRun')}</p>
+          <button
+            onClick={async () => {
+              try {
+                const result = await weedingApi.runAnalysis(token, { min_crew_score: 40, max_results: 200 })
+                toast.success(`Analysis complete: ${result.items.length} new candidates found`)
+                loadCandidates()
+              } catch (err: unknown) {
+                toast.error(err instanceof Error ? err.message : "Analysis failed")
+              }
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-lsc-green text-white rounded-lg hover:bg-green-700 transition-colors"
+          >
+            <Zap className="h-4 w-4" />
+            Run Analysis
+          </button>
         </div>
       ) : (
         <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">
@@ -748,13 +782,16 @@ export default function StaffWeedingPage(): React.ReactElement {
     }
   }, [authLoading, user, navigate])
 
+  const [summaryError, setSummaryError] = useState(false)
+
   const loadSummary = useCallback(async () => {
     if (!token) return
     try {
+      setSummaryError(false)
       const data = await weedingApi.getSummary(token)
       setSummary(data)
     } catch {
-      // Summary will show as loading
+      setSummaryError(true)
     }
   }, [token])
 

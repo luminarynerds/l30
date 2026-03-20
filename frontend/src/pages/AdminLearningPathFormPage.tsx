@@ -32,7 +32,7 @@ export default function AdminLearningPathFormPage() {
   const fetchPath = async () => {
     try {
       const response = await api.get(`/learning-paths/${id}`);
-      const data = response.data;
+      const data = response.data || response;
       setFormData({
         title: data.title,
         description: data.description || "",
