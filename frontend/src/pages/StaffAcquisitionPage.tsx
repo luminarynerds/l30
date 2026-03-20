@@ -131,8 +131,14 @@ export default function StaffAcquisitionPage(): React.ReactElement {
         const data = await apiFetch<{ items: SelectionItem[] }>(token, "/selection-list")
         setSelectionItems(data.items)
       } else if (activeTab === "orders") {
-        const data = await apiFetch<{ items: PurchaseOrder[] }>(token, "/purchase-orders")
-        setOrders(data.items)
+        const [ordersData, vendorsData, fundsData] = await Promise.all([
+          apiFetch<{ items: PurchaseOrder[] }>(token, "/purchase-orders"),
+          apiFetch<{ items: Vendor[] }>(token, "/vendors"),
+          apiFetch<{ items: Fund[] }>(token, "/funds"),
+        ])
+        setOrders(ordersData.items)
+        setVendors(vendorsData.items)
+        setFunds(fundsData.items)
       } else if (activeTab === "templates") {
         const [templatesData, vendorsData, fundsData] = await Promise.all([
           getOrderTemplates(),

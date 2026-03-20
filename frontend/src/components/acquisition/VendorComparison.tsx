@@ -255,7 +255,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                               : "text-lsc-dark dark:text-lsc-cream"
                           }`}
                         >
-                          {p.avg_delivery_days.toFixed(1)} days
+                          {(p.avg_delivery_days ?? 0).toFixed(1)} days
                         </td>
                       )
                     })}
@@ -276,7 +276,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                               : getRatingColor(p.fill_rate)
                           }`}
                         >
-                          {p.fill_rate.toFixed(1)}%
+                          {(p.fill_rate ?? 0).toFixed(1)}%
                         </td>
                       )
                     })}
@@ -297,7 +297,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                               : getRatingColor(p.on_time_rate)
                           }`}
                         >
-                          {p.on_time_rate.toFixed(1)}%
+                          {(p.on_time_rate ?? 0).toFixed(1)}%
                         </td>
                       )
                     })}
@@ -354,13 +354,13 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                         <div>
                           <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Avg Delivery</span>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                            {perf.avg_delivery_days.toFixed(1)} days
+                            {(perf.avg_delivery_days ?? 0).toFixed(1)} days
                           </p>
                         </div>
                         <div>
                           <span className="text-lsc-dark/50 dark:text-lsc-cream/50">Fill Rate</span>
                           <p className={`font-semibold ${getRatingColor(perf.fill_rate)}`}>
-                            {perf.fill_rate.toFixed(1)}%
+                            {(perf.fill_rate ?? 0).toFixed(1)}%
                           </p>
                         </div>
                       </div>
@@ -368,7 +368,7 @@ export default function VendorComparison({ token, vendors, formatMoney }: Props)
                         <span
                           className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full ${getRatingBadge(perf.on_time_rate)}`}
                         >
-                          On-time: {perf.on_time_rate.toFixed(0)}%
+                          On-time: {(perf.on_time_rate ?? 0).toFixed(0)}%
                         </span>
                       </div>
                     </div>
