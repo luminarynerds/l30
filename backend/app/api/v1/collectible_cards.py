@@ -10,9 +10,10 @@ from ...core.database import get_db
 from ...core.file_validation import validate_file_size, validate_file_type
 from ...services.storage_service import get_storage
 from .auth import get_current_user
+from .dependencies import require_staff
 from ...models.collectible_card import CollectibleCard, CardEdition
 from ...models.indie_author import IndieEbook, IndieAuthor
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.collectible_card_service import (
     generate_serial_number,
     get_user_cards,
@@ -21,17 +22,6 @@ from ...services.collectible_card_service import (
 )
 
 router = APIRouter(prefix="/indie/collectible-cards", tags=["collectible-cards"])
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    if current_user.role not in (
-        UserRole.STAFF,
-        UserRole.ADMIN,
-        UserRole.SUPER_ADMIN,
-        UserRole.DIRECTOR,
-    ):
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return current_user
 
 
 # ---------------------------------------------------------------------------
@@ -109,7 +99,7 @@ async def admin_list_all_cards(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     search: str = Query(None),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """List all collectible cards with optional search by title, author, or serial. Staff-only."""
@@ -146,7 +136,7 @@ async def admin_list_all_cards(
 @router.post("/admin", response_model=dict, status_code=status.HTTP_201_CREATED)
 async def admin_create_card(
     body: dict,
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new collectible card manually. Staff-only.
@@ -197,7 +187,7 @@ async def admin_create_card(
 async def admin_upload_card_art(
     card_id: int,
     file: UploadFile = File(...),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Upload card art image for a collectible card. Staff-only."""
@@ -236,7 +226,7 @@ async def admin_upload_card_art(
 async def admin_update_card(
     card_id: int,
     body: dict,
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Update card fields. Staff-only.
@@ -274,7 +264,7 @@ async def admin_update_card(
 @router.delete("/admin/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def admin_delete_card(
     card_id: int,
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a collectible card. Staff-only."""

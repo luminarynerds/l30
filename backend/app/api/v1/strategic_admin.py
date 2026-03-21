@@ -23,6 +23,7 @@ from ...models.strategic import (
 )
 from ...models.user import User
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import check_staff_access, check_admin_access
 
 router = APIRouter(prefix="/strategic", tags=["strategic-admin"])
 
@@ -136,24 +137,6 @@ class StaffGoalView(BaseModel):
 
 
 # ============================================================================
-# Helper Functions
-# ============================================================================
-
-def require_staff(current_user: User):
-    """Ensure user is staff or admin."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return current_user
-
-
-def require_admin(current_user: User):
-    """Ensure user is an admin."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
-    return current_user
-
-
-# ============================================================================
 # Goal Template Endpoints
 # ============================================================================
 
@@ -186,7 +169,7 @@ async def create_template(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new goal template (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     template = StrategicGoalTemplate(**template_data.model_dump())
     db.add(template)
@@ -203,7 +186,7 @@ async def update_template(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a goal template (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
 
@@ -223,7 +206,7 @@ async def delete_template(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a goal template (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     template = await get_or_404(db, StrategicGoalTemplate, template_id, "Template not found")
 
@@ -238,7 +221,7 @@ async def seed_default_templates(
     db: AsyncSession = Depends(get_db),
 ):
     """Seed default goal templates (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     default_templates = [
         {
@@ -414,7 +397,7 @@ async def export_plan(
     db: AsyncSession = Depends(get_db),
 ):
     """Export a strategic plan as JSON (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(
         select(StrategicPlan)
@@ -482,7 +465,7 @@ async def import_plan(
     db: AsyncSession = Depends(get_db),
 ):
     """Import a strategic plan from JSON (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Parse dates
     from dateutil.parser import parse as parse_date
@@ -569,8 +552,7 @@ async def get_staff_goals(
     current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
     """Get goals relevant to the current staff member's department."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
-        raise HTTPException(status_code=403, detail="Staff access required")
+    check_staff_access(current_user)
 
     # Get active plan
     result = await db.execute(

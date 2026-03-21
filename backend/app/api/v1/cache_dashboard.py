@@ -21,28 +21,15 @@ from ...core.cache import (
     invalidate_cache,
 )
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from .auth import get_current_user
+from .dependencies import require_admin
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/admin/cache", tags=["admin", "cache"])
 
 
-# ---------------------------------------------------------------------------
-# Auth dependency — admin only
-# ---------------------------------------------------------------------------
-
-async def require_admin(
-    current_user: User = Depends(get_current_user),
-) -> User:
-    """Dependency that requires the caller to have ADMIN or SUPER_ADMIN role."""
-    if current_user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin role required",
-        )
-    return current_user
 
 
 # ---------------------------------------------------------------------------

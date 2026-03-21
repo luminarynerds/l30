@@ -26,8 +26,7 @@ from ....schemas.common import JobResponse
 from ....services.fine_service import check_and_create_overdue_fine
 from ....services.hold_service import process_expired_holds
 from ..auth import get_current_user
-from ..dependencies import require_staff
-from .helpers import require_admin_for_jobs
+from ..dependencies import require_admin, require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +63,7 @@ async def process_expired_holds_endpoint(
 
 @router.post("/jobs/process-expired-holds")
 async def job_process_expired_holds(
-    admin_user: User = Depends(require_admin_for_jobs),
+    admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Background job endpoint to process all expired holds system-wide.
@@ -95,7 +94,7 @@ async def job_process_expired_holds(
 
 @router.post("/jobs/process-overdue-fines")
 async def job_process_overdue_fines(
-    admin_user: User = Depends(require_admin_for_jobs),
+    admin_user: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Background job endpoint to update fines for all overdue checkouts.

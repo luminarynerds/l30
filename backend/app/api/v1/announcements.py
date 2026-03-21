@@ -14,6 +14,7 @@ from ...schemas.common import PaginatedResponse, PaginationInfo
 from ...models.announcements import Announcement, AnnouncementPriority, AnnouncementStatus
 from ...models.user import User
 from .auth import get_current_user, get_optional_user
+from .dependencies import check_staff_access, check_admin_access
 
 router = APIRouter(prefix="/announcements", tags=["announcements"])
 
@@ -117,22 +118,6 @@ class AnnouncementUpdate(BaseModel):
 # ============================================================================
 
 
-def require_staff(user: User) -> User:
-    """Require staff, admin, or super admin role"""
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required"
-        )
-    return user
-
-
-def require_admin(user: User) -> User:
-    """Require admin or super admin role"""
-    if user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
-    return user
 
 
 # ============================================================================
@@ -322,7 +307,7 @@ async def create_announcement(
 
     Announcements start as drafts. Use PATCH to publish.
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     data = announcement_data.model_dump(exclude={"expires_at"})
 
@@ -360,7 +345,7 @@ async def update_announcement(
     current_user: User = Depends(get_current_user),
 ) -> AnnouncementResponse:
     """Update an announcement (staff/admin only)"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(Announcement).where(Announcement.id == announcement_id)
@@ -401,7 +386,7 @@ async def delete_announcement(
     current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete an announcement (staff/admin only)"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(Announcement).where(Announcement.id == announcement_id)
@@ -431,7 +416,7 @@ async def patch_announcement(
     - { "status": "published" } to publish a draft
     - { "status": "archived" } to archive a published announcement
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(Announcement).where(Announcement.id == announcement_id)
@@ -475,7 +460,7 @@ async def toggle_announcement(
     current_user: User = Depends(get_current_user),
 ) -> AnnouncementResponse:
     """Toggle announcement active status (admin only)"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(
         select(Announcement).where(Announcement.id == announcement_id)
@@ -500,7 +485,7 @@ async def get_announcement_stats(
     db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)
 ) -> dict:
     """Get announcement statistics (admin only)"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     now = datetime.now(timezone.utc)
 

@@ -34,7 +34,7 @@ from ...models.purchase_request import (
     PatronPurchaseRequest,
     PurchaseRequestStatus,
 )
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.purchase_request import (
     ApproveRequestBody,
     BulkActionResponse,
@@ -62,6 +62,7 @@ from ...services.purchase_request_service import (
     send_request_notification,
 )
 from ..v1.auth import get_current_user
+from .dependencies import check_staff_access
 
 logger = logging.getLogger(__name__)
 
@@ -69,10 +70,6 @@ router = APIRouter(prefix="/purchase-requests", tags=["purchase-requests"])
 
 
 # ============ Authorization Helpers ============
-
-def require_staff(user: User):
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 # ============ Patron Endpoints ============
@@ -233,7 +230,7 @@ async def staff_review_queue(
     current_user: User = Depends(get_current_user),
 ):
     """List purchase requests for staff review (review queue)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = select(PatronPurchaseRequest).options(
         selectinload(PatronPurchaseRequest.patron),
@@ -294,7 +291,7 @@ async def staff_get_request(
     current_user: User = Depends(get_current_user),
 ):
     """Get full staff view of a purchase request."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(PatronPurchaseRequest)
@@ -325,7 +322,7 @@ async def staff_approve_request(
     current_user: User = Depends(get_current_user),
 ):
     """Approve a purchase request."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     req = await get_or_404(db, PatronPurchaseRequest, request_id, "Purchase request not found")
     if req.status not in [PurchaseRequestStatus.PENDING, PurchaseRequestStatus.UNDER_REVIEW]:
@@ -357,7 +354,7 @@ async def staff_decline_request(
     current_user: User = Depends(get_current_user),
 ):
     """Decline a purchase request with a reason."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     req = await get_or_404(db, PatronPurchaseRequest, request_id, "Purchase request not found")
     if req.status not in [PurchaseRequestStatus.PENDING, PurchaseRequestStatus.UNDER_REVIEW]:
@@ -395,7 +392,7 @@ async def staff_bulk_approve(
     current_user: User = Depends(get_current_user),
 ):
     """Bulk approve multiple purchase requests."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     results = []
     succeeded = 0
@@ -441,7 +438,7 @@ async def staff_bulk_decline(
     current_user: User = Depends(get_current_user),
 ):
     """Bulk decline multiple purchase requests."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     results = []
     succeeded = 0
@@ -496,7 +493,7 @@ async def staff_link_to_order(
     current_user: User = Depends(get_current_user),
 ):
     """Link an approved request to a purchase order and mark as ordered."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     req = await get_or_404(db, PatronPurchaseRequest, request_id, "Purchase request not found")
     if req.status not in [PurchaseRequestStatus.APPROVED, PurchaseRequestStatus.ORDERED]:
@@ -534,7 +531,7 @@ async def staff_mark_received(
     current_user: User = Depends(get_current_user),
 ):
     """Mark a request as received (item arrived at library)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     req = await get_or_404(db, PatronPurchaseRequest, request_id, "Purchase request not found")
     if req.status not in [PurchaseRequestStatus.ORDERED, PurchaseRequestStatus.APPROVED]:
@@ -570,7 +567,7 @@ async def staff_fulfillment_stats(
     current_user: User = Depends(get_current_user),
 ):
     """Get purchase request fulfillment statistics."""
-    require_staff(current_user)
+    check_staff_access(current_user)
     return await get_fulfillment_stats(db)
 
 
@@ -583,7 +580,7 @@ async def list_decline_templates(
     current_user: User = Depends(get_current_user),
 ):
     """List all active decline reason templates."""
-    require_staff(current_user)
+    check_staff_access(current_user)
     result = await db.execute(
         select(DeclineReasonTemplate)
         .where(DeclineReasonTemplate.is_active == True)
@@ -599,7 +596,7 @@ async def create_decline_template(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new decline reason template."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Check for duplicate label
     existing = await db.execute(
@@ -630,7 +627,7 @@ async def update_decline_template(
     current_user: User = Depends(get_current_user),
 ):
     """Update a decline reason template."""
-    require_staff(current_user)
+    check_staff_access(current_user)
     template = await get_or_404(db, DeclineReasonTemplate, template_id, "Template not found")
 
     if body.label is not None:
@@ -652,7 +649,7 @@ async def delete_decline_template(
     current_user: User = Depends(get_current_user),
 ):
     """Delete a decline reason template."""
-    require_staff(current_user)
+    check_staff_access(current_user)
     template = await get_or_404(db, DeclineReasonTemplate, template_id, "Template not found")
     await db.delete(template)
     await db.commit()
@@ -666,7 +663,7 @@ async def add_to_selection_list(
     current_user: User = Depends(get_current_user),
 ):
     """Convert an approved purchase request into a selection list item."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(PatronPurchaseRequest).where(PatronPurchaseRequest.id == request_id)

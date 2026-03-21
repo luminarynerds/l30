@@ -14,7 +14,7 @@ from ...models.streaming import (
     StreamingContentType,
     StreamingService,
 )
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.streaming import (
     BulkStreamingAvailability,
     CatalogStreamingAvailability,
@@ -47,6 +47,7 @@ from ...services.streaming_service import (
 )
 from ...core.config import get_settings
 from .auth import get_current_user
+from .dependencies import check_staff_access, check_admin_access
 from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
@@ -64,22 +65,6 @@ async def require_streaming_enabled():
         )
 
 
-def require_staff(current_user: User) -> None:
-    """Require staff or higher role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required",
-        )
-
-
-def require_admin(current_user: User) -> None:
-    """Require admin or higher role."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin access required",
-        )
 
 
 async def get_streaming_manager(
@@ -106,7 +91,7 @@ async def get_service_configs(
     _: None = Depends(require_streaming_enabled),
 ):
     """Get all streaming service configurations. Staff and above."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     configs = await manager.get_service_configs()
 
@@ -135,7 +120,7 @@ async def create_service_config(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Create a new streaming service configuration. Admin only."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     try:
         config = await manager.create_service_config(
@@ -180,7 +165,7 @@ async def update_service_config(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Update a streaming service configuration. Admin only."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
 
     try:
@@ -234,7 +219,7 @@ async def get_budgets(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get streaming budgets with optional filtering. Staff and above."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     budgets = await manager.get_budgets(
         service_config_id=service_config_id,
@@ -251,7 +236,7 @@ async def create_budget(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Create a new streaming budget. Admin only."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
 
     try:
@@ -306,7 +291,7 @@ async def get_default_limits(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Get default streaming limits by role. Staff and above."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     from sqlalchemy import select
     from ...models.streaming import DefaultPatronStreamingLimit
@@ -338,7 +323,7 @@ async def set_default_limit(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Set default streaming limit for a user role. Admin only."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
 
     try:
@@ -374,7 +359,7 @@ async def get_patron_limits(
 ):
     """Get a patron's streaming limits. Staff can view any patron, patrons can view their own."""
     if current_user.id != patron_id:
-        require_staff(current_user)
+        check_staff_access(current_user)
 
     from sqlalchemy import select
     from sqlalchemy.orm import selectinload
@@ -412,7 +397,7 @@ async def update_patron_limit(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Update a patron's streaming limit. Staff and above."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     from sqlalchemy import select
     from sqlalchemy.orm import selectinload
@@ -629,7 +614,7 @@ async def get_user_checkouts(
 ):
     """Get a patron's streaming checkouts. Staff and above."""
     if current_user.id != patron_id:
-        require_staff(current_user)
+        check_staff_access(current_user)
 
     checkouts = await manager.get_patron_checkouts(
         user_id=patron_id,
@@ -724,7 +709,7 @@ async def link_streaming_to_catalog(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Link a streaming item to a catalog item. Staff and above."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
 
     try:
@@ -781,7 +766,7 @@ async def get_dashboard_stats(
     _: None = Depends(require_streaming_enabled),
 ):
     """Get streaming dashboard statistics. Staff and above."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     stats = await manager.get_dashboard_stats(start_date, end_date)
     return stats
@@ -797,7 +782,7 @@ async def get_collection_development_report(
     _: None = Depends(require_streaming_enabled),
 ):
     """Get collection development report. Staff and above."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     if start_date >= end_date:
         raise HTTPException(
@@ -821,7 +806,7 @@ async def job_expire_checkouts(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Background job to expire old streaming checkouts. Admin only."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     expired_count = await manager.expire_checkouts()
     await db.commit()
@@ -842,7 +827,7 @@ async def job_aggregate_stats(
     manager: StreamingServiceManager = Depends(get_streaming_manager),
 ):
     """Background job to aggregate daily usage stats. Admin only."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     await manager.aggregate_daily_stats(stat_date)
     await db.commit()
@@ -865,7 +850,7 @@ async def job_reset_monthly_limits(
 
     This should be run on the 1st of each month.
     """
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     from sqlalchemy import select, update
     from ...models.streaming import PatronStreamingLimit

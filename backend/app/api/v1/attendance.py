@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.attendance import (
     AttendanceSessionCreate,
     AttendanceSessionResponse,
@@ -37,19 +37,13 @@ from ...schemas.attendance import (
 from ...schemas.common import PaginatedResponse, PaginationInfo
 from ...services.attendance_service import AttendanceService
 from .auth import get_current_user
+from .dependencies import require_staff as require_staff_role
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/attendance", tags=["attendance"])
 
 
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
-        )
-    return current_user
 
 
 def _session_to_response(session) -> dict:

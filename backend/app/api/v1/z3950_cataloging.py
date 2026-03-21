@@ -7,21 +7,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.z3950_service import z3950_service
-from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/cataloging/z3950", tags=["cataloging", "z3950"])
 logger = logging.getLogger(__name__)
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=403, detail="Staff or admin role required for cataloging"
-        )
-    return current_user
 
 
 @router.post("/search")
@@ -31,7 +22,7 @@ async def search_z3950(
     author: str | None = Query(None, description="Author to search for"),
     source: str = Query("loc", description="Z39.50 source: 'loc' or 'oclc'"),
     max_results: int = Query(10, ge=1, le=50, description="Maximum results"),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -109,7 +100,7 @@ async def search_z3950(
 async def import_z3950_to_bibframe(
     control_number: str = Query(..., description="MARC control number to import"),
     source: str = Query("loc", description="Z39.50 source: 'loc' or 'oclc'"),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -214,7 +205,7 @@ async def import_z3950_to_bibframe(
 
 @router.get("/sources")
 async def get_z3950_sources(
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Get available Z39.50 sources and their configuration.
@@ -254,7 +245,7 @@ async def get_z3950_sources(
 async def get_z3950_record(
     control_number: str,
     source: str = Query("loc", description="Z39.50 source: 'loc' or 'oclc'"),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """

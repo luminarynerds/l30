@@ -20,7 +20,7 @@ from ...models.catalog import CatalogItem
 from ...models.inventory import ItemCopy
 from ...models.release_tracker import (AgeRating, ProfileType, ReleaseStatus,
                                        TrackerAuthor, TrackerBook, UserFollow)
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.release_tracker import (AuthorCreate, AuthorResponse,
                                         AuthorSearchResult,
                                         AuthorSearchResultItem,
@@ -43,23 +43,9 @@ from ...schemas.release_tracker import (AuthorCreate, AuthorResponse,
 from ...services.google_books_fetcher import GoogleBooksFetcher
 from ...services.release_ingestion import ReleaseIngestionService
 from .auth import get_current_user
+from .dependencies import check_staff_access, check_admin_access
 
 router = APIRouter(prefix="/releases", tags=["releases"])
-
-
-# ============ Authorization Helpers ============
-
-
-def require_staff(user: User):
-    """Require user to be staff or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-
-
-def require_admin(user: User):
-    """Require admin for certain operations"""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
 
 # ============ Author Search & Discovery ============
@@ -391,7 +377,7 @@ async def get_librarian_releases(
     Get releases for librarian acquisition view.
     Includes library status and demand scores.
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Base query for upcoming releases
     query = select(TrackerBook).options(selectinload(TrackerBook.author))
@@ -468,7 +454,7 @@ async def create_po_from_releases(
     2. If not, create CatalogItem from TrackerBook data
     3. Create/use PurchaseOrder and add items
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Find or create draft PO
     po = None
@@ -581,7 +567,7 @@ async def refresh_author(
     current_user: User = Depends(get_current_user),
 ):
     """Manually refresh an author's books from external sources"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     service = ReleaseIngestionService(db)
     stats = await service.process_author(author_id)
@@ -603,7 +589,7 @@ async def refresh_all_authors(
     This operation runs in the background as it may take several minutes
     to fetch data from external APIs for all authors.
     """
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     force = request.force if request else False
 
@@ -646,7 +632,7 @@ async def create_author(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new author to track"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     author = TrackerAuthor(**author_in.model_dump())
     db.add(author)
@@ -666,7 +652,7 @@ async def list_all_authors(
     current_user: User = Depends(get_current_user),
 ):
     """List all tracked authors (staff view)"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = select(TrackerAuthor)
 
@@ -783,7 +769,7 @@ async def get_librarian_create_po(
     - Available funds
     - Draft PO status
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Get available vendors
     from ...models.acquisition import Vendor
@@ -830,7 +816,7 @@ async def get_librarian_refresh_all(
 
     Returns metadata about tracked authors and last refresh times.
     """
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Count tracked authors
     author_count_result = await db.execute(
@@ -879,7 +865,7 @@ async def get_librarian_refresh_author_info(
 
     Returns author details and last refresh status.
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Get author details
     author = await get_or_404(db, TrackerAuthor, author_id, "Author not found")

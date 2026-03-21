@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.panic_alert import PanicAlertStatus as AlertStatus, PanicAlertSource as AlertType
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.panic_alert import (
     PanicAlertCreate, PanicAlertUpdate, PanicAlertResponse,
     PanicAlertDetailedResponse, PanicAlertListResponse,
@@ -32,31 +32,11 @@ from ...schemas.panic_alert import (
 from ...services.panic_alert_service import PanicAlertService
 from ...services.security_integration_service import SecurityIntegrationService
 from ...services.emergency_notification_service import EmergencyNotificationService
-from .auth import get_current_user
+from .dependencies import require_staff, require_admin
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/staff/panic-alerts", tags=["staff-panic-alerts"])
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff or admin role required"
-        )
-    return current_user
-
-
-async def require_admin_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires admin role."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin role required"
-        )
-    return current_user
 
 
 # =============================================================================
@@ -69,7 +49,7 @@ async def trigger_panic_alert(
     request: Request,
     alert_data: PanicAlertCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_admin_role),
+    current_user: User = Depends(require_admin),
 ) -> UnifiedPanicResponseStatus:
     """
     Trigger a new panic alert.
@@ -149,7 +129,7 @@ async def list_panic_alerts(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> PanicAlertListResponse:
     """List panic alerts (with optional filters)."""
     panic_service = PanicAlertService(db)
@@ -180,7 +160,7 @@ async def list_panic_alerts(
 async def list_active_alerts(
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> PanicAlertListResponse:
     """Get all active (non-resolved) panic alerts."""
     panic_service = PanicAlertService(db)
@@ -200,7 +180,7 @@ async def get_panic_alert(
     alert_id: int,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> PanicAlertDetailedResponse:
     """Get detailed panic alert information."""
     panic_service = PanicAlertService(db)
@@ -227,7 +207,7 @@ async def update_panic_alert(
     update_data: PanicAlertUpdate,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> PanicAlertResponse:
     """Update panic alert information."""
     panic_service = PanicAlertService(db)
@@ -263,7 +243,7 @@ async def acknowledge_alert(
     alert_id: int,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> PanicAlertResponse:
     """Acknowledge a panic alert."""
     panic_service = PanicAlertService(db)
@@ -289,7 +269,7 @@ async def resolve_alert(
     resolve_data: PanicAlertResolve,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_admin_role),
+    current_user: User = Depends(require_admin),
 ) -> PanicAlertResponse:
     """Resolve a panic alert."""
     panic_service = PanicAlertService(db)
@@ -319,7 +299,7 @@ async def assign_responder(
     responder_data: AssignResponderRequest,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_admin_role),
+    current_user: User = Depends(require_admin),
 ) -> dict:
     """Assign a responder to an alert."""
     panic_service = PanicAlertService(db)
@@ -350,7 +330,7 @@ async def get_alert_responders(
     alert_id: int,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> list:
     """Get responders assigned to an alert."""
     panic_service = PanicAlertService(db)
@@ -375,7 +355,7 @@ async def update_responder_status(
     status_data: UpdateResponderStatusRequest,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Update responder status."""
     panic_service = PanicAlertService(db)
@@ -408,7 +388,7 @@ async def get_camera_feeds(
     alert_id: int,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> CameraFeedListResponse:
     """Get active camera feeds for an alert."""
     security_service = SecurityIntegrationService(db)
@@ -440,7 +420,7 @@ async def get_alert_notifications(
     alert_id: int,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> list:
     """Get emergency notifications for an alert."""
     panic_service = PanicAlertService(db)
@@ -468,7 +448,7 @@ async def send_911_notification(
     alert_id: int,
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_admin_role),
+    current_user: User = Depends(require_admin),
 ) -> dict:
     """Manually send or resend 911 notification."""
     panic_service = PanicAlertService(db)
@@ -499,7 +479,7 @@ async def send_911_notification(
 async def get_daily_alert_stats(
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Get daily alert statistics."""
     from datetime import timedelta

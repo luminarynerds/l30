@@ -7,7 +7,6 @@ from .helpers import (
     HOLD_EXPIRY_DAYS,
     check_hold_limit,
     get_user_hold_expiry,
-    require_admin_for_jobs,
     validate_pickup_location,
 )
 
@@ -28,6 +27,5 @@ __all__ = [
     "HOLD_EXPIRY_DAYS",
     "check_hold_limit",
     "get_user_hold_expiry",
-    "require_admin_for_jobs",
     "validate_pickup_location",
 ]

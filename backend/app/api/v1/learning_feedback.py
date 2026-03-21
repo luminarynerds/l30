@@ -23,6 +23,7 @@ from ...schemas.learning import (
     CourseFeedbackResponse,
 )
 from .auth import get_current_user
+from .dependencies import check_staff_access
 
 router = APIRouter(prefix="/learning", tags=["learning-feedback"])
 
@@ -87,12 +88,6 @@ async def submit_feedback(
 # ---------------------------------------------------------------------------
 
 
-def _require_staff(user: User):
-    if user.role not in (UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff or admin access required",
-        )
 
 
 @router.get(
@@ -110,7 +105,7 @@ async def list_feedback(
     current_user: User = Depends(get_current_user),
 ):
     """List all course feedback (staff/admin only). Supports filtering."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
 
     query = select(CourseFeedback)
 
@@ -218,7 +213,7 @@ async def update_feedback(
     current_user: User = Depends(get_current_user),
 ):
     """Update feedback status / admin notes (staff/admin only)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(CourseFeedback).where(CourseFeedback.id == feedback_id)

@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...models.ama_session import AmaSession, AmaSessionStatus, QuestionModerationStatus
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.ama_service import AmaService
 from ...schemas.ama import (
     AmaSessionCreate, AmaSessionUpdate, AmaStatusUpdate,
@@ -16,20 +16,14 @@ from ...schemas.ama import (
     QuestionSubmit, QuestionModerate, QuestionAnswer, QuestionReorder,
 )
 from .auth import get_current_user
+from .dependencies import check_staff_access
 
 router = APIRouter(tags=["author-amas"])
-
-STAFF_ROLES = {UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
 
 
 # ------------------------------------------------------------------
 # Helpers
 # ------------------------------------------------------------------
-
-def _require_staff(current_user: User) -> None:
-    """Raise 403 if user is not staff."""
-    if current_user.role not in STAFF_ROLES:
-        raise HTTPException(status_code=403, detail="Staff access required")
 
 
 def _build_author_summary(session: AmaSession) -> AuthorSummary:
@@ -224,7 +218,7 @@ async def create_ama(
     current_user: User = Depends(get_current_user),
 ):
     """Create an AMA session linked to an event (staff only)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         session = await AmaService.create_ama(
             db,
@@ -251,7 +245,7 @@ async def update_ama(
     current_user: User = Depends(get_current_user),
 ):
     """Update AMA session details (staff only)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     update_fields = data.model_dump(exclude_unset=True)
     session = await AmaService.update_session(db, session_id, **update_fields)
     if not session:
@@ -269,7 +263,7 @@ async def update_ama_status(
     current_user: User = Depends(get_current_user),
 ):
     """Transition AMA session status (staff only)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         new_status = AmaSessionStatus(data.status)
         session = await AmaService.update_status(db, session_id, new_status, current_user)
@@ -287,7 +281,7 @@ async def get_pending_questions(
     current_user: User = Depends(get_current_user),
 ):
     """Get pending questions for moderation (staff only)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     questions = await AmaService.get_pending_questions(db, session_id)
     return [_build_pending_question_response(q) for q in questions]
 
@@ -300,7 +294,7 @@ async def moderate_question(
     current_user: User = Depends(get_current_user),
 ):
     """Approve or reject a question (staff only)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         action = QuestionModerationStatus(data.action)
         question = await AmaService.moderate_question(db, question_id, current_user, action, data.reason)
@@ -316,7 +310,7 @@ async def toggle_featured(
     current_user: User = Depends(get_current_user),
 ):
     """Toggle featured status on a question (staff only)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         question = await AmaService.feature_question(db, question_id)
         return _build_pending_question_response(question)
@@ -332,7 +326,7 @@ async def reorder_question(
     current_user: User = Depends(get_current_user),
 ):
     """Set display order for a question (staff only)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         question = await AmaService.reorder_question(db, question_id, data.display_order)
         return _build_pending_question_response(question)

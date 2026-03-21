@@ -18,6 +18,7 @@ from ...core.database import get_db
 from ...models.strategic import GoalStatus, PlanStatus, StrategicGoal, StrategicPlan
 from ...models.user import User
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import check_staff_access, check_admin_access
 from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/strategic", tags=["strategic-board"])
@@ -125,24 +126,6 @@ class DashboardResponse(BaseModel):
 
 
 # ============================================================================
-# Helper Functions
-# ============================================================================
-
-def require_staff(current_user: User):
-    """Ensure user is staff or admin."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return current_user
-
-
-def require_admin(current_user: User):
-    """Ensure user is an admin."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=403, detail="Admin access required")
-    return current_user
-
-
-# ============================================================================
 # Dashboard Endpoint
 # ============================================================================
 
@@ -233,7 +216,7 @@ async def get_analytics(
     db: AsyncSession = Depends(get_db),
 ):
     """Get comprehensive strategic planning analytics (staff/admin)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Get active plan with goals
     result = await db.execute(
@@ -394,7 +377,7 @@ async def get_board_report(
     db: AsyncSession = Depends(get_db),
 ):
     """Generate a formatted board report for a strategic plan (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Get plan with goals and milestones
     result = await db.execute(

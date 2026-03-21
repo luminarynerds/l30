@@ -1,7 +1,7 @@
 import logging
 from typing import List
 
-from fastapi import Depends, HTTPException, status
+from fastapi import HTTPException, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -22,7 +22,6 @@ from ....schemas.catalog import (
     SearchFacets,
 )
 from ....services.catalog_search_service import catalog_search_service
-from ..auth import get_current_user
 
 logger = logging.getLogger(__name__)
 
@@ -244,15 +243,6 @@ async def _get_catalog_item_with_images(db: AsyncSession, item_id: int) -> Catal
     if not item:
         raise HTTPException(status_code=404, detail="Item not found")
     return item
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
-        )
-    return current_user
 
 
 async def check_for_duplicates(

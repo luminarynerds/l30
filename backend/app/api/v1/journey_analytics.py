@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.rate_limit import limiter
 from ...models.journey_instrumentation import JOURNEY_TYPES
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.journey_analytics import (
     JourneyFunnelResponse,
     JourneyDropOffResponse,
@@ -28,20 +28,13 @@ from ...schemas.journey_analytics import (
 )
 from ...services.journey_analytics_service import JourneyAnalyticsService
 from .auth import get_current_user
+from .dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/analytics/journeys", tags=["journey-analytics"])
 
 
-async def require_staff(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff or admin role required",
-        )
-    return current_user
 
 
 @router.get(

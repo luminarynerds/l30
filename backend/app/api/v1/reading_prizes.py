@@ -14,9 +14,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
+from .dependencies import check_admin_access
 
 
 # ============================================================================
@@ -138,19 +139,6 @@ class RedemptionCancelRequest(BaseModel):
 
 
 # ============================================================================
-# Helper Functions
-# ============================================================================
-
-
-def require_admin(user: User):
-    """Require admin access."""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
-
-
-# ============================================================================
 # Prize Endpoints
 # ============================================================================
 
@@ -251,7 +239,7 @@ async def list_all_redemptions(
     current_user: User = Depends(get_current_user),
 ):
     """List all prize redemptions (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     return PaginatedRedemptionsResponse(items=[], total=0, limit=limit, offset=offset)
 
@@ -269,7 +257,7 @@ async def approve_redemption(
     current_user: User = Depends(get_current_user),
 ):
     """Approve a pending prize redemption (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Check if redemption exists and is pending
     raise HTTPException(
@@ -290,7 +278,7 @@ async def mark_redemption_delivered(
     current_user: User = Depends(get_current_user),
 ):
     """Mark a redemption as delivered (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND, detail="Redemption not found"
@@ -310,7 +298,7 @@ async def cancel_redemption(
     current_user: User = Depends(get_current_user),
 ):
     """Cancel a prize redemption (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND, detail="Redemption not found"

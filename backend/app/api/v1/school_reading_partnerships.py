@@ -61,14 +61,11 @@ from ...schemas.reading import (
     LibrarianConsultationSlotResponse,
 )
 from .auth import get_current_user
+from .dependencies import check_staff_access
 
 router = APIRouter(prefix="/school-partnerships", tags=["school-partnerships"])
 
 
-def require_staff(user: User):
-    """Require staff access."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def require_teacher_or_staff(user: User):
@@ -102,7 +99,7 @@ async def create_shared_reading_list(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a shared reading list for a school. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify school exists
     await get_or_404(db, OutreachPartner, school_id, "School not found")
@@ -224,7 +221,7 @@ async def remove_item_from_reading_list(
     db: AsyncSession = Depends(get_db),
 ):
     """Remove an item from a reading list. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify list item exists
     item_result = await db.execute(
@@ -257,7 +254,7 @@ async def create_school_badge(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a school-specific badge. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify school exists
     await get_or_404(db, OutreachPartner, school_id, "School not found")
@@ -398,7 +395,7 @@ async def create_school_reading_program(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a reading program for a school. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify school exists
     await get_or_404(db, OutreachPartner, school_id, "School not found")
@@ -483,7 +480,7 @@ async def get_school_program_impact_report(
     db: AsyncSession = Depends(get_db),
 ):
     """Get school-program correlation and impact metrics. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify school exists
     school = await get_or_404(db, OutreachPartner, school_id, "School not found")
@@ -601,7 +598,7 @@ async def get_school_comparison_report(
     db: AsyncSession = Depends(get_db),
 ):
     """Compare reading program engagement across all schools. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Get all schools
     schools_result = await db.execute(
@@ -964,7 +961,7 @@ async def upgrade_partnership_tier(
     db: AsyncSession = Depends(get_db),
 ):
     """Upgrade a school's partnership tier. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify valid tier
     valid_tiers = ["bronze", "silver", "gold", "platinum"]
@@ -1047,7 +1044,7 @@ async def create_family_reading_challenge(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a family reading challenge. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify program exists
     program_result = await db.execute(select(ReadingProgram).where(ReadingProgram.id == challenge_data.program_id))
@@ -1133,7 +1130,7 @@ async def create_take_home_bundle(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a take-home reading bundle for family engagement. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify school exists
     school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == bundle_data.partner_id))
@@ -1168,7 +1165,7 @@ async def distribute_take_home_bundle(
     db: AsyncSession = Depends(get_db),
 ):
     """Distribute a take-home bundle to a family. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify bundle exists
     bundle = await get_or_404(db, TakeHomeReadingBundle, bundle_id, "Bundle not found")
@@ -1208,7 +1205,7 @@ async def create_training_module(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a professional development training module. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify school exists
     school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == module_data.partner_id))
@@ -1301,7 +1298,7 @@ async def create_ambassador_certification(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a reading ambassador certification. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify school exists
     school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == cert_data.partner_id))
@@ -1356,7 +1353,7 @@ async def create_consultation_slot(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a librarian consultation slot. Staff only."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Verify school exists
     school_result = await db.execute(select(OutreachPartner).where(OutreachPartner.id == slot_data.partner_id))

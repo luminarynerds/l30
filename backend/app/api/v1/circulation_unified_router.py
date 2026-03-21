@@ -11,13 +11,13 @@ Pattern used here should replace both circulation.py and staff_circulation.py ro
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.circulation import CheckoutCreate, CheckoutResponse, HoldResponse
 from ...services.unified_circulation_service import (
     checkout_item,
@@ -26,25 +26,7 @@ from ...services.unified_circulation_service import (
     renew_checkout,
 )
 from .auth import get_current_user
-
-
-# =============================================================================
-# RBAC DEPENDENCIES
-# =============================================================================
-
-
-def require_staff(current_user: User = Depends(get_current_user)) -> User:
-    """Require staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return current_user
-
-
-def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    """Require admin role."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Admin access required")
-    return current_user
+from .dependencies import require_admin, require_staff
 
 
 # =============================================================================

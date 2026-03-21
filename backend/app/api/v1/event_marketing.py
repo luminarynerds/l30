@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.database import get_db
 from ...core.shortcuts import get_or_404
 from ...core.rate_limit import limiter
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.event_marketing import (
     ArchiveRequest,
     CalendarSubmissionRequest,
@@ -42,20 +42,10 @@ from ...schemas.event_marketing import (
     TrackingLinkResponse,
 )
 from ...services.event_marketing_service import EventMarketingService
-from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/event-marketing", tags=["event-marketing"])
 logger = logging.getLogger(__name__)
-
-
-def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff or admin role required",
-        )
-    return current_user
 
 
 # =============================================================================
@@ -69,7 +59,7 @@ async def create_campaign(
     request: Request,
     campaign: EventMarketingCampaignCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> EventMarketingCampaignResponse:
     """Create a marketing campaign for an event."""
     try:
@@ -92,7 +82,7 @@ async def list_campaigns(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """List marketing campaigns."""
     campaigns, total = await EventMarketingService.list_campaigns(
@@ -120,7 +110,7 @@ async def get_campaign(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> EventMarketingCampaignResponse:
     """Get a campaign by ID."""
     campaign = await EventMarketingService.get_campaign(db, campaign_id)
@@ -136,7 +126,7 @@ async def update_campaign(
     campaign_id: int,
     update: EventMarketingCampaignUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> EventMarketingCampaignResponse:
     """Update a campaign."""
     try:
@@ -163,7 +153,7 @@ async def distribute_campaign(
     campaign_id: int,
     dist_req: DistributeRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Distribute an event to marketing channels."""
     try:
@@ -200,7 +190,7 @@ async def get_distributions(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Get all distributions for a campaign."""
     distributions = await EventMarketingService.get_distributions(db, campaign_id)
@@ -226,7 +216,7 @@ async def submit_to_calendar(
     campaign_id: int,
     cal_req: CalendarSubmissionRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Submit an event to a community calendar."""
     try:
@@ -258,7 +248,7 @@ async def generate_flyer(
     campaign_id: int,
     flyer_req: FlyerGenerateRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> FlyerResponse:
     """Generate a print flyer with QR code."""
     try:
@@ -280,7 +270,7 @@ async def list_flyers(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Get all flyers for a campaign."""
     flyers = await EventMarketingService.get_flyers(db, campaign_id)
@@ -301,7 +291,7 @@ async def generate_graphic(
     campaign_id: int,
     graphic_req: GraphicGenerateRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> GraphicResponse:
     """Generate a shareable graphic."""
     try:
@@ -322,7 +312,7 @@ async def generate_all_graphics(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Generate graphics for all standard formats."""
     try:
@@ -346,7 +336,7 @@ async def list_graphics(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> dict:
     """Get all graphics for a campaign."""
     graphics = await EventMarketingService.get_graphics(db, campaign_id)
@@ -367,7 +357,7 @@ async def send_event_email(
     campaign_id: int,
     email_req: EventEmailRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> EventEmailResponse:
     """Send event email to interested patrons."""
     try:
@@ -402,7 +392,7 @@ async def create_tracking_link(
     campaign_id: int,
     track_req: TrackingLinkCreateRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> TrackingLinkResponse:
     """Create a tracking link for a channel."""
     try:
@@ -429,7 +419,7 @@ async def get_campaign_analytics(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> CampaignAnalytics:
     """Get campaign analytics including registration sources."""
     try:
@@ -454,7 +444,7 @@ async def archive_campaign(
     campaign_id: int,
     archive_req: ArchiveRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> EventMarketingCampaignResponse:
     """Archive an event and optionally request feedback."""
     try:
@@ -506,7 +496,7 @@ async def get_feedback_summary(
     request: Request,
     campaign_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> FeedbackSummary:
     """Get feedback summary for a campaign."""
     try:
@@ -530,7 +520,7 @@ async def get_social_media_config(
     request: Request,
     platform: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> SocialMediaConfigResponse:
     """Get social media configuration for a platform."""
     from ...models.event_marketing import SocialMediaConfig
@@ -555,7 +545,7 @@ async def update_social_media_config(
     platform: str,
     config_update: SocialMediaConfigUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> SocialMediaConfigResponse:
     """Update social media platform configuration."""
     from ...models.event_marketing import SocialMediaConfig

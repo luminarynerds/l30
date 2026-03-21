@@ -22,6 +22,7 @@ from ...services.strategic_service import (
     update_goal_progress as update_goal_progress_svc,
 )
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import check_staff_access, check_admin_access
 from app.core.datetime_utils import utc_now
 
 router = APIRouter(prefix="/strategic", tags=["strategic-goals"])
@@ -103,24 +104,6 @@ class ReorderGoalsRequest(BaseModel):
 
 
 # ============================================================================
-# Helper Functions
-# ============================================================================
-
-def require_staff(current_user: User):
-    """Ensure user is staff or admin."""
-    if current_user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-    return current_user
-
-
-def require_admin(current_user: User):
-    """Ensure user is an admin."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
-    return current_user
-
-
-# ============================================================================
 # Goal Endpoints
 # ============================================================================
 
@@ -132,7 +115,7 @@ async def create_goal(
     db: AsyncSession = Depends(get_db),
 ):
     """Add a goal to a strategic plan (staff/admin)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(select(StrategicPlan).where(StrategicPlan.id == plan_id))
     if not result.scalar_one_or_none():
@@ -198,7 +181,7 @@ async def update_goal(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a strategic goal (staff/admin)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
@@ -226,7 +209,7 @@ async def update_goal_progress_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Record a progress update for a goal (staff/admin)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
@@ -267,7 +250,7 @@ async def delete_goal(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a strategic goal (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     goal = await get_or_404(db, StrategicGoal, goal_id, "Goal not found")
 
@@ -284,7 +267,7 @@ async def reorder_goals(
     db: AsyncSession = Depends(get_db),
 ):
     """Reorder goals within a plan (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Verify plan exists
     await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
