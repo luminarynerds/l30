@@ -47,6 +47,7 @@ from .._core.indie_common import (
     get_author_profile, get_author_ebook, check_duplicate_title,
     log_author_action, log_ebook_action
 )
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +67,7 @@ async def require_verified_author(
     if author.verification_status != AuthorVerificationStatus.VERIFIED:
         raise HTTPException(
             status_code=403,
-            detail="Your author account must be verified to perform this action"
+            detail=error_detail("AUTHOR_NOT_VERIFIED")
         )
     return author
 
@@ -151,7 +152,7 @@ async def register_as_author(
         select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="You are already registered as an author")
+        raise HTTPException(status_code=400, detail=error_detail("ALREADY_REGISTERED"))
 
     author = IndieAuthor(
         user_id=current_user.id,
@@ -337,7 +338,7 @@ async def update_my_ebook(
         EbookSubmissionStatus.DRAFT,
         EbookSubmissionStatus.REVISION_REQUESTED
     ]:
-        raise HTTPException(status_code=400, detail="Cannot edit ebook in current status")
+        raise HTTPException(status_code=400, detail=error_detail("EBOOK_NOT_EDITABLE"))
 
     update_dict = update_data.model_dump(exclude_unset=True)
 
@@ -400,7 +401,7 @@ async def upload_ebook_file(
     if detected_mime is None:
         raise HTTPException(
             status_code=400,
-            detail="File type not allowed. Accepted types: PDF, EPUB, MOBI, PNG, JPEG, GIF, WebP"
+            detail=error_detail("INVALID_FILE_TYPE")
         )
 
     # Size validation by category
@@ -438,7 +439,7 @@ async def upload_ebook_file(
         if scan_result.status == ScanResult.ERROR:
             raise HTTPException(
                 status_code=503,
-                detail="Virus scanning service is unavailable. Please try again later."
+                detail=error_detail("VIRUS_SCAN_UNAVAILABLE")
             )
         elif scan_result.status == ScanResult.INFECTED:
             detail = "The uploaded file has been flagged as potentially harmful and cannot be accepted."
@@ -513,10 +514,10 @@ async def submit_ebook_for_review(
         EbookSubmissionStatus.DRAFT,
         EbookSubmissionStatus.REVISION_REQUESTED
     ]:
-        raise HTTPException(status_code=400, detail="Ebook is not in a submittable state")
+        raise HTTPException(status_code=400, detail=error_detail("EBOOK_NOT_SUBMITTABLE"))
 
     if not ebook.file_path:
-        raise HTTPException(status_code=400, detail="Please upload the ebook file before submitting")
+        raise HTTPException(status_code=400, detail=error_detail("EBOOK_FILE_REQUIRED"))
 
     ebook.submission_status = EbookSubmissionStatus.SUBMITTED
     ebook.submitted_at = datetime.now(timezone.utc)
@@ -566,7 +567,7 @@ async def unpublish_ebook(
     ebook = await get_author_ebook(ebook_id, author, db)
 
     if ebook.submission_status != EbookSubmissionStatus.APPROVED:
-        raise HTTPException(status_code=400, detail="Only published ebooks can be unpublished")
+        raise HTTPException(status_code=400, detail=error_detail("EBOOK_NOT_UNPUBLISHABLE"))
 
     ebook.submission_status = EbookSubmissionStatus.UNPUBLISHED
     ebook.lending_enabled = False
@@ -633,7 +634,7 @@ async def get_ebook_version(
     version = result.scalar_one_or_none()
 
     if not version:
-        raise HTTPException(status_code=404, detail="Version not found")
+        raise HTTPException(status_code=404, detail=error_detail("VERSION_NOT_FOUND"))
 
     return IndieEbookVersionResponse.model_validate(version)
 
@@ -653,7 +654,7 @@ async def revert_ebook_to_version(
         EbookSubmissionStatus.DRAFT,
         EbookSubmissionStatus.REVISION_REQUESTED
     ]:
-        raise HTTPException(status_code=400, detail="Cannot revert ebook in current status")
+        raise HTTPException(status_code=400, detail=error_detail("EBOOK_NOT_REVERTABLE"))
 
     result = await db.execute(
         select(IndieEbookVersion)
@@ -665,7 +666,7 @@ async def revert_ebook_to_version(
     target_version = result.scalar_one_or_none()
 
     if not target_version:
-        raise HTTPException(status_code=404, detail="Version not found")
+        raise HTTPException(status_code=404, detail=error_detail("VERSION_NOT_FOUND"))
 
     reason = revert_request.reason or f"Reverted to version {target_version.version_number}"
     all_versioned_fields = list(IndieEbookVersion.VERSIONED_FIELDS)

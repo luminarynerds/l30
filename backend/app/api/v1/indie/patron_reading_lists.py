@@ -25,6 +25,7 @@ from ....schemas.indie_engagement import (
     ReorderRequest,
 )
 from ..auth import get_current_user
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -48,9 +49,9 @@ async def _get_owned_list(
     )
     reading_list = result.scalar_one_or_none()
     if not reading_list:
-        raise HTTPException(status_code=404, detail="Reading list not found")
+        raise HTTPException(status_code=404, detail=error_detail("LIST_NOT_FOUND"))
     if reading_list.patron_id != user_id:
-        raise HTTPException(status_code=403, detail="Not your reading list")
+        raise HTTPException(status_code=403, detail=error_detail("NOT_YOUR_LIST"))
     return reading_list
 
 
@@ -250,7 +251,7 @@ async def add_item_to_list(
         select(IndieEbook.id).where(IndieEbook.id == body.ebook_id)
     )
     if not ebook_result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     # Enforce max items
     count_result = await db.execute(
@@ -347,7 +348,7 @@ async def get_shared_list(
     try:
         uuid_lib.UUID(share_token)
     except (ValueError, AttributeError):
-        raise HTTPException(status_code=404, detail="Shared list not found")
+        raise HTTPException(status_code=404, detail=error_detail("SHARED_LIST_NOT_FOUND"))
 
     result = await db.execute(
         select(PatronReadingList)
@@ -358,7 +359,7 @@ async def get_shared_list(
     )
     reading_list = result.scalar_one_or_none()
     if not reading_list:
-        raise HTTPException(status_code=404, detail="Shared list not found")
+        raise HTTPException(status_code=404, detail=error_detail("SHARED_LIST_NOT_FOUND"))
 
     # Get patron display name for public view
     from ....models.user import User as UserModel

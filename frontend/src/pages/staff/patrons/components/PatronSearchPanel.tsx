@@ -76,9 +76,9 @@ export function PatronSearchPanel({
               aria-label={t('patronSearchPanel.filterByPatronStatus')}
               className="pl-9 pr-8 py-2.5 rounded-xl border border-lsc-border dark:border-earth-700 bg-lsc-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange focus:border-transparent appearance-none cursor-pointer"
             >
-              <option value="all">All Patrons</option>
-              <option value="active">Active Only</option>
-              <option value="blocked">Blocked Only</option>
+              <option value="all">{t('patronSearchPanel.allPatrons')}</option>
+              <option value="active">{t('patronSearchPanel.activeOnly')}</option>
+              <option value="blocked">{t('patronSearchPanel.blockedOnly')}</option>
             </select>
           </div>
           <button
@@ -91,7 +91,7 @@ export function PatronSearchPanel({
             ) : (
               <Search aria-hidden="true" className="w-4 h-4" />
             )}
-            Search
+            {t('patronSearchPanel.search')}
           </button>
         </div>
       </form>

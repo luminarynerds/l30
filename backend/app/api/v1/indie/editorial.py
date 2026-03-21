@@ -25,6 +25,7 @@ from ....schemas.editorial import (
 )
 from ..auth import get_current_user
 from ..dependencies import require_staff
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -159,7 +160,7 @@ async def create_feature(
         select(EditorialFeatureType.id).where(EditorialFeatureType.id == body.feature_type_id)
     )
     if not type_result.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Invalid feature type")
+        raise HTTPException(status_code=400, detail=error_detail("INVALID_FEATURE_TYPE"))
 
     feature = EditorialFeature(
         title=body.title,
@@ -192,7 +193,7 @@ async def update_feature(
     """Update an editorial feature (staff)."""
     feature = await _load_feature(feature_id, db)
     if not feature:
-        raise HTTPException(status_code=404, detail="Feature not found")
+        raise HTTPException(status_code=404, detail=error_detail("FEATURE_NOT_FOUND"))
 
     update_data = body.model_dump(exclude_unset=True)
 
@@ -221,7 +222,7 @@ async def delete_feature(
     )
     feature = result.scalar_one_or_none()
     if not feature:
-        raise HTTPException(status_code=404, detail="Feature not found")
+        raise HTTPException(status_code=404, detail=error_detail("FEATURE_NOT_FOUND"))
 
     await db.delete(feature)
     await db.commit()
@@ -288,7 +289,7 @@ async def update_feature_type(
     )
     ft = result.scalar_one_or_none()
     if not ft:
-        raise HTTPException(status_code=404, detail="Feature type not found")
+        raise HTTPException(status_code=404, detail=error_detail("FEATURE_TYPE_NOT_FOUND"))
 
     update_data = body.model_dump(exclude_unset=True)
     for key, value in update_data.items():
@@ -311,10 +312,10 @@ async def get_feature_detail(
     """Get a single editorial feature detail (public)."""
     feature = await _load_feature(feature_id, db)
     if not feature:
-        raise HTTPException(status_code=404, detail="Feature not found")
+        raise HTTPException(status_code=404, detail=error_detail("FEATURE_NOT_FOUND"))
 
     # Only show published features to public
     if not feature.is_published:
-        raise HTTPException(status_code=404, detail="Feature not found")
+        raise HTTPException(status_code=404, detail=error_detail("FEATURE_NOT_FOUND"))
 
     return _build_feature_response(feature)

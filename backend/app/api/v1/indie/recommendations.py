@@ -15,6 +15,7 @@ from ....models.user import User
 from ....models.indie_author import IndieAuthor, IndieEbook
 from ....models.indie_features import IndieBorrowHistory, IndieAuthorFollow
 from ....schemas.indie_author import IndieEbookPublicResponse
+from .error_codes import error_detail
 
 router = APIRouter(prefix="/indie", tags=["indie-recommendations"])
 
@@ -216,7 +217,7 @@ async def get_similar_books(
     ebook = ebook_result.scalars().first()
 
     if not ebook:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(status_code=404, detail=error_detail("BOOK_NOT_FOUND"))
 
     # Find similar books (same genre or author, excluding current book)
     safe_ebook_genre = (ebook.genre or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")

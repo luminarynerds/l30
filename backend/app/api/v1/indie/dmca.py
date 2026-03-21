@@ -159,7 +159,7 @@ async def get_author_strikes(
         )
         author = author_result.scalar_one_or_none()
         if not author or author.user_id != current_user.id:
-            raise HTTPException(status_code=403, detail="Not authorized to view strike history")
+            raise HTTPException(status_code=403, detail=error_detail("DMCA_STRIKE_NOT_AUTHORIZED"))
     service = get_dmca_service()
     strikes = await service.get_author_strikes(author_id, db)
     return [DmcaStrikeResponse.model_validate(s) for s in strikes]

@@ -44,6 +44,7 @@ from ....services.watermark_service import get_watermark_service
 from ....services.indie_ebook_service import get_file_service
 from ..auth import get_current_user
 from .._core.indie_auth import require_indie_admin
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +94,7 @@ async def _validate_manuscript(manuscript: UploadFile) -> tuple[bytes, str]:
     Raises HTTPException on validation failure.
     """
     if not manuscript.filename:
-        raise HTTPException(status_code=400, detail="Manuscript filename is required")
+        raise HTTPException(status_code=400, detail=error_detail("MANUSCRIPT_FILENAME_REQUIRED"))
 
     ext = os.path.splitext(manuscript.filename)[1].lower()
     if ext not in ALLOWED_MANUSCRIPT_EXTENSIONS:
@@ -105,7 +106,7 @@ async def _validate_manuscript(manuscript: UploadFile) -> tuple[bytes, str]:
     file_bytes = await manuscript.read()
 
     if len(file_bytes) == 0:
-        raise HTTPException(status_code=400, detail="Manuscript file is empty")
+        raise HTTPException(status_code=400, detail=error_detail("MANUSCRIPT_EMPTY"))
 
     if len(file_bytes) > MAX_MANUSCRIPT_SIZE:
         raise HTTPException(
@@ -179,14 +180,14 @@ async def submit_application(
     for staff review. Authors can only submit one application.
     """
     if not agreement_accepted:
-        raise HTTPException(status_code=400, detail="You must accept the author agreement to apply")
+        raise HTTPException(status_code=400, detail=error_detail("AGREEMENT_REQUIRED"))
 
     # Check if already registered
     result = await db.execute(
         select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
     )
     if result.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="You already have an application or author profile")
+        raise HTTPException(status_code=400, detail=error_detail("APPLICATION_EXISTS"))
 
     # Validate manuscript
     file_bytes, ext = await _validate_manuscript(manuscript)
@@ -235,7 +236,7 @@ async def get_my_application_status(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="No application found")
+        raise HTTPException(status_code=404, detail=error_detail("NO_APPLICATION"))
 
     return _build_application_response(author)
 
@@ -262,12 +263,12 @@ async def resubmit_application(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="No application found")
+        raise HTTPException(status_code=404, detail=error_detail("NO_APPLICATION"))
 
     if author.application_status != AuthorApplicationStatus.DEFERRED:
         raise HTTPException(
             status_code=400,
-            detail="Resubmission is only allowed when your application has been deferred",
+            detail=error_detail("RESUBMIT_NOT_ALLOWED"),
         )
 
     # Require at least one field to change
@@ -275,7 +276,7 @@ async def resubmit_application(
     if manuscript_title is None and author_statement is None and not has_new_manuscript:
         raise HTTPException(
             status_code=400,
-            detail="Resubmission must include at least one change (statement, title, or manuscript)",
+            detail=error_detail("RESUBMIT_NO_CHANGES"),
         )
 
     # Update optional fields
@@ -409,13 +410,13 @@ async def download_manuscript(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author application not found")
+        raise HTTPException(status_code=404, detail=error_detail("APPLICATION_NOT_FOUND"))
 
     if not author.application_manuscript_path:
-        raise HTTPException(status_code=404, detail="No manuscript on file")
+        raise HTTPException(status_code=404, detail=error_detail("NO_MANUSCRIPT"))
 
     if not os.path.exists(author.application_manuscript_path):
-        raise HTTPException(status_code=404, detail="Manuscript file not found on disk")
+        raise HTTPException(status_code=404, detail=error_detail("MANUSCRIPT_FILE_MISSING"))
 
     fmt = (author.application_manuscript_format or "").lower()
     if fmt == "epub":
@@ -453,7 +454,7 @@ async def schedule_call(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author application not found")
+        raise HTTPException(status_code=404, detail=error_detail("APPLICATION_NOT_FOUND"))
 
     if author.application_status not in [
         AuthorApplicationStatus.SUBMITTED,
@@ -513,12 +514,12 @@ async def record_call_notes(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author application not found")
+        raise HTTPException(status_code=404, detail=error_detail("APPLICATION_NOT_FOUND"))
 
     if author.application_status != AuthorApplicationStatus.CALL_SCHEDULED:
         raise HTTPException(
             status_code=400,
-            detail="Call notes can only be recorded for scheduled calls",
+            detail=error_detail("CALL_NOTES_NOT_ALLOWED"),
         )
 
     author.review_call_status = "completed"
@@ -550,12 +551,12 @@ async def mark_no_show(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author application not found")
+        raise HTTPException(status_code=404, detail=error_detail("APPLICATION_NOT_FOUND"))
 
     if author.application_status != AuthorApplicationStatus.CALL_SCHEDULED:
         raise HTTPException(
             status_code=400,
-            detail="No-show can only be marked for scheduled calls",
+            detail=error_detail("NO_SHOW_NOT_ALLOWED"),
         )
 
     author.review_call_status = "no_show"
@@ -594,7 +595,7 @@ async def decide_application(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author application not found")
+        raise HTTPException(status_code=404, detail=error_detail("APPLICATION_NOT_FOUND"))
 
     if author.application_status not in [
         AuthorApplicationStatus.CALL_COMPLETED,
@@ -608,9 +609,9 @@ async def decide_application(
 
     # Enforce checklist rules server-side
     if body.decision == "approved" and not all(body.checklist.values()):
-        raise HTTPException(status_code=400, detail="All checklist items must pass to approve")
+        raise HTTPException(status_code=400, detail=error_detail("CHECKLIST_APPROVE_FAIL"))
     if body.decision == "deferred" and all(body.checklist.values()):
-        raise HTTPException(status_code=400, detail="At least one checklist item must fail to defer")
+        raise HTTPException(status_code=400, detail=error_detail("CHECKLIST_DEFER_FAIL"))
 
     now = datetime.now(timezone.utc)
     author.readiness_checklist = body.checklist

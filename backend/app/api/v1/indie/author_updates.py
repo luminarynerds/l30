@@ -35,6 +35,7 @@ from ....schemas.author_updates import (
 from ....services.indie_platform_settings_service import get_setting
 from ..auth import get_current_user, get_optional_user
 from ..dependencies import require_staff
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +58,7 @@ async def _require_verified_author(user: User, db: AsyncSession) -> IndieAuthor:
     if not author:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Verified indie author account required",
+            detail=error_detail("VERIFIED_AUTHOR_REQUIRED"),
         )
     return author
 
@@ -169,7 +170,7 @@ async def create_update(
     )
     update_type = type_result.scalar_one_or_none()
     if not update_type:
-        raise HTTPException(status_code=400, detail="Invalid or inactive update type")
+        raise HTTPException(status_code=400, detail=error_detail("INVALID_UPDATE_TYPE"))
 
     # Validate body length
     if len(body.body) > update_type.max_body_length:
@@ -187,7 +188,7 @@ async def create_update(
             )
         )
         if not ebook_result.scalar_one_or_none():
-            raise HTTPException(status_code=400, detail="Linked ebook not found or not yours")
+            raise HTTPException(status_code=400, detail=error_detail("LINKED_EBOOK_NOT_FOUND"))
 
     # Validate linked event exists
     if body.linked_event_id:
@@ -195,7 +196,7 @@ async def create_update(
             select(Event.id).where(Event.id == body.linked_event_id)
         )
         if not event_result.scalar_one_or_none():
-            raise HTTPException(status_code=400, detail="Linked event not found")
+            raise HTTPException(status_code=400, detail=error_detail("LINKED_EVENT_NOT_FOUND"))
 
     upd = AuthorUpdate(
         author_id=author.id,
@@ -254,10 +255,10 @@ async def edit_update(
 
     upd = await _load_update_with_relations(update_id, db)
     if not upd or upd.author_id != author.id:
-        raise HTTPException(status_code=404, detail="Update not found")
+        raise HTTPException(status_code=404, detail=error_detail("UPDATE_NOT_FOUND"))
 
     if not upd.is_draft and upd.staff_approved:
-        raise HTTPException(status_code=400, detail="Cannot edit a published, approved update")
+        raise HTTPException(status_code=400, detail=error_detail("UPDATE_NOT_EDITABLE"))
 
     if body.update_type_id is not None:
         upd.update_type_id = body.update_type_id
@@ -299,7 +300,7 @@ async def delete_update(
     )
     upd = result.scalar_one_or_none()
     if not upd:
-        raise HTTPException(status_code=404, detail="Update not found")
+        raise HTTPException(status_code=404, detail=error_detail("UPDATE_NOT_FOUND"))
 
     await db.delete(upd)
     await db.commit()
@@ -317,10 +318,10 @@ async def publish_update(
 
     upd = await _load_update_with_relations(update_id, db)
     if not upd or upd.author_id != author.id:
-        raise HTTPException(status_code=404, detail="Update not found")
+        raise HTTPException(status_code=404, detail=error_detail("UPDATE_NOT_FOUND"))
 
     if not upd.is_draft:
-        raise HTTPException(status_code=400, detail="Update is already published or pending")
+        raise HTTPException(status_code=400, detail=error_detail("UPDATE_ALREADY_PUBLISHED"))
 
     # Check trust-level auto-approval
     trust_settings = await get_setting(db, "trust_level_auto_approve_updates")
@@ -407,7 +408,7 @@ async def react_to_update(
         )
     )
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Update not found or not published")
+        raise HTTPException(status_code=404, detail=error_detail("UPDATE_NOT_PUBLISHED"))
 
     stmt = (
         pg_insert(UpdateReaction)
@@ -552,10 +553,10 @@ async def approve_update(
     """Staff approves a pending update."""
     upd = await _load_update_with_relations(update_id, db)
     if not upd:
-        raise HTTPException(status_code=404, detail="Update not found")
+        raise HTTPException(status_code=404, detail=error_detail("UPDATE_NOT_FOUND"))
 
     if upd.staff_approved:
-        raise HTTPException(status_code=400, detail="Update is already approved")
+        raise HTTPException(status_code=400, detail=error_detail("UPDATE_ALREADY_APPROVED"))
 
     upd.staff_approved = True
     upd.published_at = datetime.now(tz.utc)
@@ -580,7 +581,7 @@ async def reject_update(
     )
     upd = result.scalar_one_or_none()
     if not upd:
-        raise HTTPException(status_code=404, detail="Update not found")
+        raise HTTPException(status_code=404, detail=error_detail("UPDATE_NOT_FOUND"))
 
     upd.rejection_note = body.note
     upd.staff_approved = False
@@ -633,7 +634,7 @@ async def edit_update_type(
     )
     ut = result.scalar_one_or_none()
     if not ut:
-        raise HTTPException(status_code=404, detail="Update type not found")
+        raise HTTPException(status_code=404, detail=error_detail("UPDATE_TYPE_NOT_FOUND"))
 
     update_data = body.model_dump(exclude_unset=True)
     for key, value in update_data.items():

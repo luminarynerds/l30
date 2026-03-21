@@ -15,6 +15,7 @@ from ....models.indie_author import IndieAuthor
 from ....models.indie_engagement import PatronAuthorFollow
 from ....schemas.indie_engagement import FollowResponse, FollowedAuthorsResponse
 from ..auth import get_current_user, get_optional_user
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +36,7 @@ async def follow_author(
     )
     author = result.first()
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
 
     # Insert or ignore duplicate
     stmt = (

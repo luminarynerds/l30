@@ -26,6 +26,7 @@ from ....schemas.indie_reading_list import (
 )
 from ....services.privacy_audit import PrivacyAuditLogger
 from ..auth import get_current_user
+from .error_codes import error_detail
 
 router = APIRouter(prefix="/indie/reading-lists", tags=["indie-reading-lists"])
 
@@ -107,7 +108,7 @@ async def get_indie_list(
     )
     reading_list = result.scalar_one_or_none()
     if not reading_list:
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=404, detail=error_detail("LIST_NOT_FOUND"))
     reading_list.item_count = len(reading_list.items)
     return reading_list
 
@@ -135,7 +136,7 @@ async def update_indie_list(
     )
     reading_list = result.scalar_one_or_none()
     if not reading_list:
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=404, detail=error_detail("LIST_NOT_FOUND"))
 
     # Track old privacy value for audit logging
     old_is_public = reading_list.is_public
@@ -184,7 +185,7 @@ async def delete_indie_list(
     )
     reading_list = result.scalar_one_or_none()
     if not reading_list:
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=404, detail=error_detail("LIST_NOT_FOUND"))
 
     await db.delete(reading_list)
     await db.commit()
@@ -218,7 +219,7 @@ async def add_to_indie_list(
         )
     )
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=404, detail=error_detail("LIST_NOT_FOUND"))
 
     # Check ebook exists
     await get_or_404(db, IndieEbook, data.ebook_id, "Ebook not found")
@@ -231,7 +232,7 @@ async def add_to_indie_list(
         )
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Ebook already in list")
+        raise HTTPException(status_code=400, detail=error_detail("EBOOK_IN_LIST"))
 
     list_item = IndieReadingListItem(
         list_id=list_id,
@@ -274,7 +275,7 @@ async def remove_from_indie_list(
         )
     )
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="List not found")
+        raise HTTPException(status_code=404, detail=error_detail("LIST_NOT_FOUND"))
 
     # Find and delete the item
     result = await db.execute(
@@ -285,7 +286,7 @@ async def remove_from_indie_list(
     )
     list_item = result.scalar_one_or_none()
     if not list_item:
-        raise HTTPException(status_code=404, detail="Ebook not in list")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_IN_LIST"))
 
     await db.delete(list_item)
     await db.commit()

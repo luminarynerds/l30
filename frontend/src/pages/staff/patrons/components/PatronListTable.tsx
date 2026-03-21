@@ -17,6 +17,7 @@ import type { Patron } from "../../../../api/api"
 import type { PatronDetail } from "../types"
 import { BulkOperationsPanel, type BulkAction, type BulkOperationResult } from "../../../../components/staff"
 import type { PatronSortField, SortDirection } from "@/api/staff-api/patrons"
+import { useTranslation } from '@/i18n'
 
 interface PatronListTableProps {
   patrons: Patron[]
@@ -42,12 +43,7 @@ interface PatronListTableProps {
   onSortChange?: (field: PatronSortField) => void
 }
 
-const SORT_OPTIONS: { field: PatronSortField; label: string }[] = [
-  { field: "name", label: "Name" },
-  { field: "member_date", label: "Member Since" },
-  { field: "fines_balance", label: "Fines" },
-  { field: "checkout_count", label: "Checkouts" },
-]
+const SORT_OPTION_FIELDS: PatronSortField[] = ["name", "member_date", "fines_balance", "checkout_count"]
 
 function SortIcon({ field, activeField, direction }: { field: PatronSortField; activeField?: PatronSortField; direction?: SortDirection }) {
   if (field !== activeField) return <ArrowUpDown className="w-3.5 h-3.5 opacity-40" aria-hidden="true" />
@@ -77,7 +73,13 @@ export function PatronListTable({
   sortDirection,
   onSortChange,
 }: PatronListTableProps) {
+  const { t } = useTranslation()
   const patronListRef = useRef<HTMLDivElement>(null)
+
+  const SORT_OPTIONS: { field: PatronSortField; label: string }[] = SORT_OPTION_FIELDS.map(field => ({
+    field,
+    label: t(`patronListTable.sort.${field}`),
+  }))
 
   // Virtualization for large patron lists
   const shouldVirtualizePatrons = filteredPatrons.length > 50
@@ -96,7 +98,7 @@ export function PatronListTable({
     <div className="bg-lsc-white dark:bg-earth-800 rounded-xl shadow-sm overflow-hidden">
       <div className="p-4 border-b border-lsc-border dark:border-earth-700">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Patrons</h2>
+          <h2 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">{t('patronListTable.patrons')}</h2>
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -112,7 +114,7 @@ export function PatronListTable({
                   : "bg-lsc-cream dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream hover:bg-lsc-border dark:hover:bg-lsc-brown/80"
               }`}
             >
-              {isBulkMode ? "Exit Bulk" : "Bulk Mode"}
+              {isBulkMode ? t('patronListTable.exitBulk') : t('patronListTable.bulkMode')}
             </button>
             <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
               {activeAlertFilter !== "none" ? (
@@ -126,10 +128,10 @@ export function PatronListTable({
                         : "bg-earth-500"
                     }`}
                   />
-                  {filteredPatrons.length} filtered
+                  {t('patronListTable.countFiltered', { count: filteredPatrons.length })}
                 </span>
               ) : (
-                <>{totalPatrons} total</>
+                <>{t('patronListTable.countTotal', { count: totalPatrons })}</>
               )}
             </span>
           </div>
@@ -156,7 +158,7 @@ export function PatronListTable({
         {/* Sort Bar */}
         {onSortChange && (
           <div className="mt-3 flex items-center gap-1 flex-wrap">
-            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mr-1">Sort:</span>
+            <span className="text-xs text-lsc-dark/50 dark:text-lsc-cream/70 mr-1">{t('patronListTable.sort.label')}</span>
             {SORT_OPTIONS.map(({ field, label }) => (
               <button
                 key={field}
@@ -166,7 +168,7 @@ export function PatronListTable({
                     ? "bg-lsc-orange/10 dark:bg-lsc-orange/20 text-lsc-orange dark:text-lsc-orange-light font-medium"
                     : "text-lsc-dark/60 dark:text-lsc-cream/70 hover:bg-lsc-cream dark:hover:bg-lsc-brown/50"
                 }`}
-                aria-label={`Sort by ${label}${sortBy === field ? `, currently ${sortDirection === "asc" ? "ascending" : "descending"}` : ""}`}
+                aria-label={t('patronListTable.sort.ariaLabel', { label, direction: sortBy === field ? (sortDirection === "asc" ? t('patronListTable.sort.ascending') : t('patronListTable.sort.descending')) : '' })}
               >
                 {label}
                 <SortIcon field={field} {...(sortBy ? { activeField: sortBy } : {})} {...(sortDirection ? { direction: sortDirection } : {})} />
@@ -184,20 +186,20 @@ export function PatronListTable({
         <div className="p-8 text-center">
           <Users aria-hidden="true" className="w-12 h-12 text-lsc-border dark:text-lsc-cream/70 mx-auto mb-3" />
           <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-            {activeAlertFilter !== "none" ? "No matching at-risk patrons in current view" : "No patrons found"}
+            {activeAlertFilter !== "none" ? t('patronListTable.noMatchingAtRiskPatrons') : t('patronListTable.noPatronsFound')}
           </p>
           {activeAlertFilter !== "none" && (
             <button
               onClick={onClearAlertFilter}
               className="mt-2 text-sm text-lsc-orange dark:text-lsc-orange-light hover:underline"
             >
-              Clear filter
+              {t('patronListTable.clearFilter')}
             </button>
           )}
         </div>
       ) : shouldVirtualizePatrons ? (
         /* Virtualized patron list for large datasets */
-        <div ref={patronListRef} className="h-[400px] overflow-auto" role="list" aria-label="Patron list">
+        <div ref={patronListRef} className="h-[400px] overflow-auto" role="list" aria-label={t('patronListTable.patronList')}>
           <div
             style={{
               height: `${patronVirtualizer.getTotalSize()}px`,
@@ -238,8 +240,8 @@ export function PatronListTable({
                       className="flex-shrink-0 p-1 rounded hover:bg-lsc-cream dark:hover:bg-lsc-brown/50 transition-colors"
                       aria-label={
                         isBulkSelected(patron.id)
-                          ? "Deselect patron"
-                          : "Select patron. Hold Shift to select range"
+                          ? t('patronListTable.deselectPatron')
+                          : t('patronListTable.selectPatronShift')
                       }
                     >
                       {isBulkSelected(patron.id) ? (
@@ -256,6 +258,7 @@ export function PatronListTable({
                     onClick={() => !isBulkMode && onSelectPatron(patron)}
                     className="flex-1 flex items-center gap-3 min-w-0"
                     disabled={isBulkMode}
+                    aria-label={`Select patron ${patron.first_name} ${patron.last_name}`}
                   >
                     <div
                       className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
@@ -347,6 +350,7 @@ export function PatronListTable({
                 onClick={() => !isBulkMode && onSelectPatron(patron)}
                 className="flex-1 flex items-center gap-3 min-w-0"
                 disabled={isBulkMode}
+                aria-label={`Select patron ${patron.first_name} ${patron.last_name}`}
               >
                 <div
                   className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${

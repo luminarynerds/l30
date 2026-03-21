@@ -11,7 +11,7 @@ export { ListsSection } from './ListsSection'
 export { HistorySection } from './HistorySection'
 export { NotificationsSection } from './NotificationsSection'
 export { SecuritySection } from './SecuritySection'
-export { SettingsSection } from './SettingsSection'
+// SettingsSection: not currently used by AccountPage (uses inline settings instead)
 
 // Family account components
 export { FamilyOverview } from './FamilyOverview'
@@ -23,7 +23,7 @@ export { PendingLinksList } from './PendingLinksList'
 export { AccessibilitySettingsSection } from './AccessibilitySettingsSection'
 
 // Profile & Fines self-service components
-export { ProfileEditSection } from './ProfileEditSection'
+// ProfileEditSection: not currently used (email change handled separately)
 export { FinesReviewSection } from './FinesReviewSection'
 
 // UI components

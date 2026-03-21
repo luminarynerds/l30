@@ -89,6 +89,7 @@ export default function AccountPage(): React.ReactElement {
   const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences | null>(null)
   const [notifLoading, setNotifLoading] = useState(false)
   const [notifSaving, setNotifSaving] = useState(false)
+  const [isSavingPrivacy, setIsSavingPrivacy] = useState(false)
 
   // Security: sessions + password change
   const sessionsHook = useSessions(token)
@@ -1152,7 +1153,7 @@ export default function AccountPage(): React.ReactElement {
                             type="text"
                             value={user?.first_name || ''}
                             disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50"
+                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
                           />
                         </div>
                         <div>
@@ -1161,7 +1162,7 @@ export default function AccountPage(): React.ReactElement {
                             type="email"
                             value={user?.email || ''}
                             disabled
-                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50"
+                            className="w-full px-4 py-2 border border-sage/30 rounded-2xl bg-white/50 dark:bg-earth-800/50 text-lsc-dark/50 dark:text-lsc-cream/50"
                           />
                         </div>
                       </div>
@@ -1169,23 +1170,31 @@ export default function AccountPage(): React.ReactElement {
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
                       <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
                       <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{t('account.controlYourReadingHistoryAnd')}</p>
-                      <label className="flex items-center space-x-3 cursor-pointer">
+                      <label className={`flex items-center space-x-3 ${isSavingPrivacy ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
                         <input
                           type="checkbox"
                           checked={user?.track_reading_history || false}
+                          disabled={isSavingPrivacy}
+                          aria-label={t('account.trackMyReadingHistory')}
                           onChange={async (e) => {
+                            setIsSavingPrivacy(true)
                             try {
                               await updateProfile({ track_reading_history: e.target.checked })
                               toast.success(e.target.checked ? 'Reading history tracking enabled' : 'Reading history tracking disabled')
                             } catch (err) {
                               toast.error(t('account.failedToUpdatePrivacySettings'))
+                            } finally {
+                              setIsSavingPrivacy(false)
                             }
                           }}
-                          className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-cream0"
+                          className="w-5 h-5 text-lsc-orange border-sage/30 rounded focus:ring-lsc-cream disabled:opacity-50"
                         />
-                        <div>
-                          <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('account.trackMyReadingHistory')}</div>
-                          <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">{t('account.whenEnabledYourCheckoutHistory')}</div>
+                        <div className="flex items-center gap-2">
+                          <div>
+                            <div className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">{t('account.trackMyReadingHistory')}</div>
+                            <div className="text-xs text-lsc-dark/60 dark:text-lsc-cream/80">{t('account.whenEnabledYourCheckoutHistory')}</div>
+                          </div>
+                          {isSavingPrivacy && <Loader2 className="w-4 h-4 animate-spin text-lsc-dark/50 dark:text-lsc-cream/50" />}
                         </div>
                       </label>
                     </div>

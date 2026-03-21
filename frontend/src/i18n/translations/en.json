@@ -5509,7 +5509,24 @@
   },
   "staffPatrons": {
     "searchAndManageLibraryPatrons": "Search and manage library patrons",
-    "selectAPatronToView": "Select a patron to view details"
+    "selectAPatronToView": "Select a patron to view details",
+    "sendNotification": "Send Notification",
+    "scanCard": "Scan Card",
+    "staffAccessRequired": "Staff access required",
+    "tabs": {
+      "profile": "Profile",
+      "checkouts": "Checkouts",
+      "holds": "Holds",
+      "fines": "Fines",
+      "history": "History",
+      "communication": "Communication"
+    },
+    "bulk": {
+      "blockSelected": "Block Selected",
+      "unblockSelected": "Unblock Selected",
+      "waiveFines": "Waive Fines",
+      "exportSelected": "Export Selected"
+    }
   },
   "staffPicks": {
     "listSetAsFeatured": "List set as featured",
@@ -6113,11 +6130,69 @@
   },
   "patronProfileTab": {
     "noChangesToSave": "No changes to save",
-    "reasonEGOverdueFine": "Reason (e.g., overdue fine conversion)"
+    "reasonEGOverdueFine": "Reason (e.g., overdue fine conversion)",
+    "profileInformation": "Profile Information",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "nameLabel": "Name:",
+    "emailLabel": "Email:",
+    "phoneLabel": "Phone:",
+    "addressLabel": "Address:",
+    "libraryCardLabel": "Library Card:",
+    "emailChangesMustBeMade": "Email changes must be made by the patron from their account settings",
+    "firstNameAndLastNameRequired": "First name and last name are required",
+    "profileUpdated": "Profile updated",
+    "failedToUpdateProfile": "Failed to update profile",
+    "readingMinutes": "Reading Minutes",
+    "load": "Load",
+    "owed": "Owed",
+    "logged": "Logged",
+    "remaining": "Remaining",
+    "addMinutesOwed": "Add Minutes Owed",
+    "logReadingTime": "Log Reading Time",
+    "minutesPlaceholder1to500": "Minutes (1-500)",
+    "add": "Add",
+    "failedToAddMinutes": "Failed to add minutes",
+    "minutesReadPlaceholder1to120": "Minutes read (1-120)",
+    "noteOptional": "Note (optional)",
+    "logReading": "Log Reading",
+    "failedToLogMinutes": "Failed to log minutes",
+    "clickLoadToViewReadingMinutes": "Click \"Load\" to view reading minutes for this patron.",
+    "linkedAccounts": "Linked Accounts"
   },
   "patronSearchPanel": {
     "searchByNameEmailOr": "Search by name, email, or library card number...",
-    "filterByPatronStatus": "Filter by patron status"
+    "filterByPatronStatus": "Filter by patron status",
+    "allPatrons": "All Patrons",
+    "activeOnly": "Active Only",
+    "blockedOnly": "Blocked Only",
+    "search": "Search"
+  },
+  "patronListTable": {
+    "patrons": "Patrons",
+    "exitBulk": "Exit Bulk",
+    "bulkMode": "Bulk Mode",
+    "countFiltered": "{count} filtered",
+    "countTotal": "{count} total",
+    "noMatchingAtRiskPatrons": "No matching at-risk patrons in current view",
+    "noPatronsFound": "No patrons found",
+    "clearFilter": "Clear filter",
+    "deselectPatron": "Deselect patron",
+    "selectPatronShift": "Select patron. Hold Shift to select range",
+    "patronList": "Patron list",
+    "sort": {
+      "label": "Sort:",
+      "name": "Name",
+      "memberDate": "Member Since",
+      "finesBalance": "Fines",
+      "checkoutCount": "Checkouts"
+    }
   },
   "staffRooms": {
     "failedToSaveSettings": "Failed to save settings"
