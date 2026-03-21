@@ -35,7 +35,7 @@ from ...core.email import (
 )
 from .auth import get_current_user
 from ._core.indie_auth import require_indie_admin
-from .indie.error_codes import error_detail
+from .indie.error_codes import error_detail, PAGE_DEFAULT, PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX
 
 logger = logging.getLogger(__name__)
 
@@ -49,8 +49,8 @@ router = APIRouter(prefix="/indie", tags=["indie-review"])
 
 @router.get("/staff/review-queue", response_model=StaffReviewQueueResponse)
 async def get_staff_review_queue(
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    per_page: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
     staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):

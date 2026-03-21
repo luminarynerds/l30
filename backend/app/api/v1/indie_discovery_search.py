@@ -22,7 +22,12 @@ from ...models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
-from .indie.error_codes import error_detail
+from .indie.error_codes import (
+    error_detail,
+    PAGE_DEFAULT, PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX, FEED_SIZE_MAX,
+    MIN_FEATURED_RATINGS,
+    MIN_AI_QUALITY_SCORE,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -252,8 +257,8 @@ async def get_book_detail(
 @router.get("/book/{slug}/reviews", response_model=List[ReviewResponse])
 async def get_book_reviews(
     slug: str,
-    page: int = Query(1, ge=1),
-    per_page: int = Query(10, ge=1, le=50),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    per_page: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=FEED_SIZE_MAX),
     db: AsyncSession = Depends(get_db)
 ):
     """Get public reviews for a book"""
@@ -332,8 +337,8 @@ async def get_author_profile(
 @router.get("/author/{slug}/books", response_model=List[BookCardResponse])
 async def get_author_books(
     slug: str,
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    per_page: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
     db: AsyncSession = Depends(get_db)
 ):
     """Get all public books by an author"""
@@ -374,7 +379,7 @@ async def get_discovery_page(
     featured_result = await db.execute(
         select(IndieEbook)
         .options(selectinload(IndieEbook.author))
-        .where(base_filter, IndieEbook.rating_count >= 3)
+        .where(base_filter, IndieEbook.rating_count >= MIN_FEATURED_RATINGS)
         .order_by(desc(IndieEbook.average_rating), desc(IndieEbook.total_borrows))
         .limit(6)
     )
@@ -406,7 +411,7 @@ async def get_discovery_page(
         .options(selectinload(IndieEbook.author))
         .where(
             base_filter,
-            IndieEbook.ai_quality_score >= 85
+            IndieEbook.ai_quality_score >= MIN_AI_QUALITY_SCORE
         )
         .order_by(desc(IndieEbook.average_rating))
         .limit(6)
@@ -485,8 +490,8 @@ RELATED_GENRES = {
 @router.get("/genre/{genre}", response_model=GenrePageResponse)
 async def get_genre_page(
     genre: str,
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    per_page: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
     sort: str = Query("popular", pattern="^(popular|new|rating)$"),
     db: AsyncSession = Depends(get_db)
 ):
