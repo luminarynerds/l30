@@ -18,10 +18,11 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.tax_reporting_service import TaxReportingService
 from ...services.analytics_service import AnalyticsService
 from .auth import get_current_user
+from ._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
@@ -41,8 +42,7 @@ async def process_weekly_payouts(
     Process weekly scheduled payouts for all authors with weekly frequency.
     Admin only. Should be automated to run every Sunday.
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     result = await PayoutSchedulerService.process_weekly_payouts(db)
     return result
@@ -54,8 +54,7 @@ async def process_biweekly_payouts(
     db: AsyncSession = Depends(get_db)
 ):
     """Process biweekly scheduled payouts. Should run every other Sunday."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     result = await PayoutSchedulerService.process_biweekly_payouts(db)
     return result
@@ -67,8 +66,7 @@ async def process_monthly_payouts(
     db: AsyncSession = Depends(get_db)
 ):
     """Process monthly scheduled payouts. Should run on last day of month."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     result = await PayoutSchedulerService.process_monthly_payouts(db)
     return result
@@ -80,8 +78,7 @@ async def process_quarterly_payouts(
     db: AsyncSession = Depends(get_db)
 ):
     """Process quarterly scheduled payouts. Should run on last day of Q1/Q2/Q3/Q4."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     result = await PayoutSchedulerService.process_quarterly_payouts(db)
     return result
@@ -92,8 +89,7 @@ async def get_next_payout_dates(
     current_user: User = Depends(get_current_user)
 ):
     """Get the next scheduled payout dates for each frequency."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     dates = await PayoutSchedulerService.get_next_payout_dates()
     return {
@@ -116,8 +112,7 @@ async def get_annual_tax_summary(
     Get annual tax reporting summary for all authors.
     Includes list of authors requiring 1099-NEC forms.
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     summary = await TaxReportingService.get_tax_year_summary(db, year)
     return summary
@@ -134,8 +129,7 @@ async def get_1099_nec_data(
     Get 1099-NEC form data for a specific author.
     Returns data structured for PDF generation or filing.
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     form_data = await TaxReportingService.generate_1099_nec_data(author_id, year, db)
     return form_data
@@ -151,8 +145,7 @@ async def export_1099_csv(
     Export all 1099-NEC data as CSV for bulk filing.
     Includes all authors with earnings >= $600 for the tax year.
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     csv_data = await TaxReportingService.export_1099_csv(db, year)
 
@@ -175,8 +168,7 @@ async def get_trending_books(
     db: AsyncSession = Depends(get_db)
 ):
     """Get trending books for an author (most checkouts in recent period)."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     trending = await AnalyticsService.get_trending_books(author_id, db, days)
 
@@ -198,8 +190,7 @@ async def get_earnings_projection(
     Get projected earnings for an author based on historical trend.
     Uses simple linear regression on recent months.
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     projection = await AnalyticsService.get_earnings_projection(
         author_id, db, months_ahead
@@ -220,8 +211,7 @@ async def get_program_benchmarks(
     Get benchmarking data for the entire indie royalty program.
     Shows top performers, average metrics, growth trends.
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     from ...models.indie_author import IndieAuthor
     from sqlalchemy import select
@@ -262,8 +252,7 @@ async def export_all_authors_earnings(
     Export earnings data for all authors in a given year.
     CSV format for accounting/import into other systems.
     """
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+    check_indie_admin(current_user)
 
     from ...models.indie_author import IndieAuthor
     from datetime import datetime as dt

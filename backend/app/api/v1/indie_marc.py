@@ -27,6 +27,7 @@ from ...schemas.indie_author import (
 from ...services.marc_service import marc_service
 from .auth import get_current_user
 from ._core.indie_auth import require_indie_admin
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +56,7 @@ async def get_ebook_marc_data(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     return MARCDataResponse(
         ebook_id=ebook.id,
@@ -93,13 +94,13 @@ async def update_ebook_marc_data(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     # Only allow cataloging of approved ebooks
     if ebook.submission_status != EbookSubmissionStatus.APPROVED:
         raise HTTPException(
             status_code=400,
-            detail="Only approved ebooks can be cataloged"
+            detail=error_detail("EBOOK_NOT_APPROVED")
         )
 
     # Update fields
@@ -164,12 +165,12 @@ async def export_single_marc_record(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     if ebook.submission_status != EbookSubmissionStatus.APPROVED:
         raise HTTPException(
             status_code=400,
-            detail="Only approved ebooks can be exported"
+            detail=error_detail("EBOOK_NOT_EXPORTABLE")
         )
 
     if format == "dublin_core":
@@ -233,7 +234,7 @@ async def export_batch_marc_records(
     if not ebooks:
         raise HTTPException(
             status_code=404,
-            detail="No approved ebooks found for the given IDs"
+            detail=error_detail("NO_APPROVED_EBOOKS")
         )
 
     format = export_request.format
@@ -426,5 +427,5 @@ async def batch_update_records_with_field(
         logger.error(f"Batch update error: {e}", exc_info=True)
         raise HTTPException(
             status_code=400,
-            detail="Batch update failed"
+            detail=error_detail("BATCH_UPDATE_FAILED")
         )

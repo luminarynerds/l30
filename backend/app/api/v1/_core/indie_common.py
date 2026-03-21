@@ -23,6 +23,7 @@ from ....models.indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus,
     IndieEbookBorrow, IndieEbookWaitlist
 )
+from ..indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -92,7 +93,7 @@ async def get_verified_author(db: AsyncSession, author_id: int) -> IndieAuthor:
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
     return author
 
 
@@ -127,7 +128,7 @@ async def get_author_ebook(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
     return ebook
 
 
@@ -144,7 +145,7 @@ async def get_approved_ebook(db: AsyncSession, ebook_id: int) -> IndieEbook:
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(status_code=404, detail=error_detail("BOOK_NOT_FOUND"))
     return ebook
 
 
@@ -157,7 +158,7 @@ async def get_ebook_by_id(ebook_id: int, db: AsyncSession) -> IndieEbook:
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
     return ebook
 
 
@@ -301,7 +302,7 @@ def parse_slug_id(slug: str) -> int:
     try:
         return int(slug.split('-')[-1])
     except (ValueError, IndexError):
-        raise HTTPException(status_code=404, detail="Invalid slug format")
+        raise HTTPException(status_code=404, detail=error_detail("INVALID_SLUG"))
 
 
 # ============================================================================

@@ -19,11 +19,13 @@ from ...core.database import get_db
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.tax_compliance_service import TaxComplianceService
 from ...services.indie_royalty_service_enhanced import EnhancedRoyaltyCalculationService
 from .auth import get_current_user
+from ._core.indie_auth import check_indie_admin
 from ._core.indie_common import get_author_by_user
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +61,7 @@ async def verify_tax_id(
     if tax_id_type not in ['ssn', 'ein', 'itin', 'foreign']:
         raise HTTPException(
             status_code=400,
-            detail="Invalid tax ID type"
+            detail=error_detail("INVALID_TAX_ID_TYPE")
         )
 
     success, message = await TaxComplianceService.record_tax_id_verification(
@@ -97,7 +99,7 @@ async def sign_w9_form(
     if not author.tax_id_verified_at:
         raise HTTPException(
             status_code=400,
-            detail="Tax ID must be verified before signing W-9"
+            detail=error_detail("TAX_ID_NOT_VERIFIED")
         )
 
     success, message = await TaxComplianceService.record_w9_signing(
@@ -227,11 +229,7 @@ async def generate_1099_report(
 
     Admin only - requires STAFF role.
     """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=403,
-            detail="Only staff can generate 1099 reports"
-        )
+    check_indie_admin(current_user)
 
     report = await TaxComplianceService.generate_1099_report(tax_year, db)
 
@@ -261,11 +259,7 @@ async def enable_backup_withholding(
     """
     Manually enable backup withholding for an author (admin).
     """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=403,
-            detail="Only staff can manage withholding"
-        )
+    check_indie_admin(current_user)
 
     from ...models.indie_author import IndieAuthor
 
@@ -295,11 +289,7 @@ async def disable_backup_withholding(
     """
     Manually disable backup withholding for an author (admin).
     """
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=403,
-            detail="Only staff can manage withholding"
-        )
+    check_indie_admin(current_user)
 
     from ...models.indie_author import IndieAuthor
 

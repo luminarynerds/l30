@@ -25,6 +25,7 @@ from ...models.indie_author import (
 )
 from .auth import get_current_user
 from ._core.indie_auth import check_indie_admin
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +110,7 @@ async def verify_author(
     check_indie_admin(current_user)
     author = await db.get(IndieAuthor, author_id)
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
     author.verification_status = AuthorVerificationStatus.VERIFIED
     await db.commit()
     await log_indie_action(db, current_user.id, "INDIE_AUTHOR_VERIFIED", "indie_author", author_id, {"pen_name": author.pen_name}, target_user_id=author.user_id)
@@ -125,7 +126,7 @@ async def suspend_author(
     check_indie_admin(current_user)
     author = await db.get(IndieAuthor, author_id)
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
     author.verification_status = AuthorVerificationStatus.SUSPENDED
     await db.commit()
     await log_indie_action(db, current_user.id, "INDIE_AUTHOR_SUSPENDED", "indie_author", author_id, {"pen_name": author.pen_name}, target_user_id=author.user_id)
@@ -141,7 +142,7 @@ async def reinstate_author(
     check_indie_admin(current_user)
     author = await db.get(IndieAuthor, author_id)
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
     author.verification_status = AuthorVerificationStatus.VERIFIED
     await db.commit()
     await log_indie_action(db, current_user.id, "INDIE_AUTHOR_REINSTATED", "indie_author", author_id, {"pen_name": author.pen_name}, target_user_id=author.user_id)

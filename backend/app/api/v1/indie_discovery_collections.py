@@ -22,6 +22,7 @@ from ...models.indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
 from app.core.datetime_utils import utc_now
+from .indie.error_codes import error_detail
 
 router = APIRouter(prefix="/indie/public", tags=["indie-collections"])
 
@@ -202,7 +203,7 @@ async def get_collection(
     }
 
     if slug not in collection_filters:
-        raise HTTPException(status_code=404, detail="Collection not found")
+        raise HTTPException(status_code=404, detail=error_detail("COLLECTION_NOT_FOUND"))
 
     collection_filter = collection_filters[slug]
     meta = collection_meta[slug]
@@ -427,7 +428,7 @@ async def get_book_embed_widget(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(status_code=404, detail=error_detail("BOOK_NOT_FOUND"))
 
     bg_color = "#ffffff" if theme == "light" else "#1a1a1a"
     text_color = "#333333" if theme == "light" else "#e5e5e5"
@@ -528,7 +529,7 @@ async def get_author_embed_widget(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
 
     bg_color = "#ffffff" if theme == "light" else "#1a1a1a"
     text_color = "#333333" if theme == "light" else "#e5e5e5"

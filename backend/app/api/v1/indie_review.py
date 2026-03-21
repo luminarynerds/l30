@@ -35,6 +35,7 @@ from ...core.email import (
 )
 from .auth import get_current_user
 from ._core.indie_auth import require_indie_admin
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -128,7 +129,7 @@ async def get_ebook_for_review(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     return ebook
 
@@ -149,7 +150,7 @@ async def submit_staff_review(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     # Create review record
     review_record = EbookSubmissionReview(
@@ -256,7 +257,7 @@ async def verify_author(
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
 
     author.verification_status = verification.decision
     author.verification_notes = verification.notes

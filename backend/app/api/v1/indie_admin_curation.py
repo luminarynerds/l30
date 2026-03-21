@@ -17,6 +17,7 @@ from ...models.user import User
 from ...models.indie_author import IndieEbook, EbookSubmissionStatus, IndieAuthor
 from .auth import get_current_user
 from ._core.indie_auth import check_indie_admin
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -129,11 +130,11 @@ async def update_curation(
     result = await db.execute(select(IndieEbook).where(IndieEbook.id == ebook_id))
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     updates = body.model_dump(exclude_none=True)
     if not updates:
-        raise HTTPException(status_code=400, detail="No updates provided")
+        raise HTTPException(status_code=400, detail=error_detail("NO_UPDATES"))
 
     for key, value in updates.items():
         setattr(ebook, key, value)
@@ -161,7 +162,7 @@ async def bulk_update_curation(
         updates["is_staff_pick"] = body.is_staff_pick
 
     if not updates:
-        raise HTTPException(status_code=400, detail="No updates provided")
+        raise HTTPException(status_code=400, detail=error_detail("NO_UPDATES"))
 
     updates["curated_by_id"] = current_user.id
     updates["curated_at"] = datetime.now(timezone.utc)
