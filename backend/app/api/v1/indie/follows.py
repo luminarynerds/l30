@@ -41,7 +41,7 @@ async def follow_author(
     stmt = (
         pg_insert(PatronAuthorFollow)
         .values(patron_id=current_user.id, author_id=author_id)
-        .on_conflict_do_nothing(constraint="uq_patron_author_follows_patron_author")
+        .on_conflict_do_nothing(constraint="patron_author_follows_patron_id_author_id_key")
     )
     await db.execute(stmt)
     await db.commit()

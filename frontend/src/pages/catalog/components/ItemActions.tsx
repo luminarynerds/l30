@@ -117,7 +117,8 @@ export function ItemActions({
             >
               {lists.length === 0 ? (
                 <div className="p-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/80 text-center">
-                  No lists yet
+                  No lists yet.{' '}
+                  <a href="/account?tab=lists" className="text-lsc-orange hover:underline">Create one</a>
                 </div>
               ) : (
                 <div className="py-2">

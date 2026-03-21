@@ -45,6 +45,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
   const patronQuery = useQuery({
     queryKey: ['indie', 'patron-type'],
     queryFn: getPatronType,
+    enabled: !!user,
   })
 
   const buyNowQuery = useQuery({
@@ -74,7 +75,9 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
   })
 
   const isLoading = patronQuery.isLoading || buyNowQuery.isLoading
-  const patronType = patronQuery.data?.patron_type ?? 'anonymous'
+  const rawPatronType = user ? (patronQuery.data?.patron_type ?? 'resident_cardholder') : 'anonymous'
+  // Treat authenticated_visitor as resident_cardholder - they are logged in and should see borrow options
+  const patronType = (rawPatronType === 'authenticated_visitor' && user) ? 'resident_cardholder' : rawPatronType
   const showBuyNow = buyNowQuery.data?.show_buy_now ?? false
   const price = buyNowQuery.data?.price ?? 20
   const demandLevel = buyNowQuery.data?.demand_level ?? 'none'
@@ -228,7 +231,7 @@ export default function EbookActionPanel({ book }: EbookActionPanelProps) {
         </>
       )}
 
-      {(patronType === 'anonymous' || patronType === 'authenticated_visitor') && (
+      {(patronType === 'anonymous') && (
         <>
           {showBuyNow ? (
             <>

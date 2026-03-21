@@ -107,6 +107,9 @@ export function useBreadcrumbs(): Breadcrumb[] {
           label = 'Privacy Policy'
           break
         case 'terms':
+        case 'dmca':
+          label = 'DMCA Notice'
+          break
           label = 'Terms of Service'
           break
         case 'tech-support':
@@ -198,6 +201,13 @@ export function useBreadcrumbs(): Breadcrumb[] {
       }
       if (segment === 'genre' && pathSegments[i - 1] === 'indie') {
         continue
+      }
+
+      // For slug-based detail pages (e.g. /indie/book/my-title-42),
+      // strip the trailing numeric ID so breadcrumbs don't expose DB IDs
+      const prevSegment = i > 0 ? pathSegments[i - 1] : ''
+      if ((prevSegment === 'book' || prevSegment === 'author') && pathSegments[i - 2] === 'indie') {
+        label = decoded.replace(/-\d+$/, '').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
       }
 
       // Skip numeric IDs unless they're the last segment

@@ -1149,12 +1149,81 @@ def build_magazine_params(title, publisher, subjects, idx, issue_num):
     }
 
 
+# Default developer/designer for games based on platform or title
+GAME_AUTHORS = {
+    "Nintendo Switch": "Nintendo",
+    "Nintendo Wii": "Nintendo",
+    "PlayStation 5": None,
+    "Multiple Platforms": None,
+}
+
+GAME_TITLE_AUTHORS = {
+    "Settlers of Catan": "Klaus Teuber",
+    "Ticket to Ride": "Alan R. Moon",
+    "Wingspan": "Elizabeth Hargrave",
+    "Pandemic": "Matt Leacock",
+    "Codenames": "Vlaada Chvatil",
+    "Azul": "Michael Kiesling",
+    "Splendor": "Marc Andre",
+    "Carcassonne": "Klaus-Jurgen Wrede",
+    "7 Wonders": "Antoine Bauza",
+    "Dixit": "Jean-Louis Roubira",
+    "Scrabble": "Hasbro",
+    "Chess Set (Tournament Quality)": None,
+    "Dominion": "Donald X. Vaccarino",
+    "Betrayal at House on the Hill": "Bruce Glassco",
+    "Clue": "Hasbro",
+    "Risk": "Hasbro",
+    "Monopoly": "Hasbro",
+    "Trivial Pursuit": "Hasbro",
+    "Exploding Kittens": "Elan Lee",
+    "Jenga": "Hasbro",
+    "Connect Four": "Hasbro",
+    "Guess Who?": "Hasbro",
+    "Sorry!": "Hasbro",
+    "Battleship": "Hasbro",
+    "Candy Land": "Hasbro",
+    "Uno": "Mattel",
+    "Cranium": "Hasbro",
+    "The Game of Life": "Hasbro",
+    "Pictionary": "Mattel",
+    "Boggle": "Hasbro",
+    "Zelda: Breath of the Wild": "Nintendo",
+    "The Legend of Zelda: Tears of the Kingdom": "Nintendo",
+    "The Legend of Zelda: Breath of the Wild": "Nintendo",
+    "Mario Kart 8 Deluxe": "Nintendo",
+    "Animal Crossing: New Horizons": "Nintendo",
+    "Stardew Valley": "ConcernedApe",
+    "Overcooked! 2": "Ghost Town Games",
+    "It Takes Two": "Hazelight Studios",
+    "Minecraft": "Mojang Studios",
+    "Fortnite": "Epic Games",
+    "Among Us": "Innersloth",
+    "Just Dance 2024": "Ubisoft",
+    "Roblox": "Roblox Corporation",
+    "Pokemon Scarlet and Violet": "Game Freak",
+    "Super Smash Bros. Ultimate": "Nintendo",
+    "Splatoon 3": "Nintendo",
+    "Ring Fit Adventure": "Nintendo",
+    "Brain Age: Nintendo Switch": "Nintendo",
+    "Nintendo Switch Sports": "Nintendo",
+    "Wii Sports Resort": "Nintendo",
+    "Rock Band 4": "Harmonix",
+    "Dance Dance Revolution": "Konami",
+    "The Last of Us Part II": "Naughty Dog",
+    "Baldur's Gate 3": "Larian Studios",
+    "Elden Ring": "FromSoftware",
+}
+
+
 def build_game_params(title, platform, player_count, game_genre, description, idx):
     """Build params dict for a game item."""
     year = weighted_year()
     created = random_created_at()
+    # Derive author from title-specific map, then platform default
+    author = GAME_TITLE_AUTHORS.get(title) or GAME_AUTHORS.get(platform)
     return {
-        "title": title, "author": None, "item_type": "game",
+        "title": title, "author": author, "item_type": "game",
         "status": assign_status(idx), "isbn": None, "publisher": None,
         "publication_year": year, "description": description,
         "subjects": f"Games, {game_genre}", "page_count": None,
