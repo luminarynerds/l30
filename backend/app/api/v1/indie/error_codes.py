@@ -1,5 +1,17 @@
 """Structured error codes for the indie API endpoints."""
 
+# Pagination defaults
+PAGE_DEFAULT = 1
+PAGE_SIZE_DEFAULT = 20
+PAGE_SIZE_MAX = 100
+FEED_SIZE_MAX = 50
+
+# Quality thresholds
+MIN_FEATURED_RATINGS = 3
+MIN_HIGHLY_RATED_RATINGS = 5
+MIN_HIGHLY_RATED_SCORE = 4.0
+MIN_AI_QUALITY_SCORE = 85
+
 ERROR_CODES: dict[str, str] = {
     # Common
     "EBOOK_NOT_FOUND": "Ebook not found",
@@ -8,7 +20,7 @@ ERROR_CODES: dict[str, str] = {
     "SERVICE_UNAVAILABLE": "Indie ebook service temporarily unavailable",
 
     # Auth / access
-    "ADMIN_REQUIRED": "Admin access required for vault management",
+    "ADMIN_REQUIRED": "Admin access required",
     "STAFF_REQUIRED": "Staff access required",
     "NOT_AUTHORIZED": "Not authorized",
 
@@ -71,6 +83,49 @@ ERROR_CODES: dict[str, str] = {
     # Accessibility
     "ACCESSIBILITY_CHECK_FAILED": "Accessibility check failed",
     "ACCESSIBILITY_NOT_AVAILABLE": "Accessibility report not available",
+
+    # Discovery / Not Found
+    "INVALID_SLUG": "Invalid slug format",
+    "BOOK_NOT_FOUND": "Book not found",
+    "COLLECTION_NOT_FOUND": "Collection not found",
+    "LIST_NOT_FOUND": "Reading list not found",
+    "ITEM_NOT_FOUND": "Item not found",
+    "PAYOUT_NOT_FOUND": "Payout not found",
+    "CATALOG_ITEM_NOT_FOUND": "Catalog item not found",
+
+    # Validation
+    "INVALID_DECISION": "Invalid decision",
+    "NO_UPDATES": "No updates provided",
+    "NO_SETTINGS_TO_UPDATE": "No settings to update",
+    "ALREADY_REGISTERED": "You are already registered as an author",
+    "EBOOK_IN_LIST": "Ebook already in list",
+    "EBOOK_NOT_IN_LIST": "Ebook not in list",
+    "NO_FIELDS_TO_UPDATE": "No fields to update",
+
+    # MARC
+    "EBOOK_NOT_APPROVED": "Only approved ebooks can be cataloged",
+    "EBOOK_NOT_EXPORTABLE": "Only approved ebooks can be exported",
+    "NO_APPROVED_EBOOKS": "No approved ebooks found for the given IDs",
+    "BATCH_UPDATE_FAILED": "Batch update failed",
+
+    # Preorder
+    "PREORDER_NOT_FOUND": "No preorder entry exists for this ebook",
+    "ALREADY_HAS_CATALOG_ENTRY": "This ebook already has a catalog entry",
+    "NOT_AVAILABLE_FOR_PREORDER": "This ebook is not available for preorder holds",
+    "DUPLICATE_HOLD": "You already have a hold on this item",
+
+    # Procurement
+    "METISLIB_UNAVAILABLE": "MetisLib unavailable",
+    "PROCUREMENT_ERROR": "Error fetching data from MetisLib",
+    "INVALID_COPY_COUNT": "Copies must be between 1 and 10",
+
+    # Tax
+    "INVALID_TAX_ID_TYPE": "Invalid tax ID type",
+    "TAX_ID_NOT_VERIFIED": "Tax ID must be verified before signing W-9",
+    "STAFF_ONLY": "Only staff can perform this action",
+
+    # Author Dashboard
+    "INVALID_MIN_PAYOUT": "Minimum payout must be at least $1.00",
 }
 
 

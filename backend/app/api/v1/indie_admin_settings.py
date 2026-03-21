@@ -18,6 +18,7 @@ from ...models.user import User
 from ...models.indie_author import IndieAuthor, AuthorVerificationStatus, IndieEbook, EbookSubmissionStatus
 from .auth import get_current_user
 from ._core.indie_auth import check_indie_admin
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -148,7 +149,7 @@ async def update_platform_settings(
     check_indie_admin(current_user)
     updates = settings.model_dump(exclude_none=True)
     if not updates:
-        raise HTTPException(status_code=400, detail="No settings to update")
+        raise HTTPException(status_code=400, detail=error_detail("NO_SETTINGS_TO_UPDATE"))
 
     # Build SET clause with column whitelist to prevent injection
     ALLOWED_COLUMNS = {

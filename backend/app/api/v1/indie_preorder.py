@@ -29,6 +29,7 @@ from ...schemas.indie_author import (
 from .auth import get_current_user
 from ._core.indie_auth import require_indie_admin
 from .circulation.helpers import validate_pickup_location
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -74,13 +75,13 @@ async def create_preorder_entry(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     # Don't create duplicate catalog entries
     if ebook.catalog_item_id:
         raise HTTPException(
             status_code=400,
-            detail="This ebook already has a catalog entry"
+            detail=error_detail("ALREADY_HAS_CATALOG_ENTRY")
         )
 
     # Update cover if provided
@@ -161,12 +162,12 @@ async def update_preorder_entry(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     if not ebook.catalog_item_id:
         raise HTTPException(
             status_code=400,
-            detail="No preorder entry exists for this ebook. Create one first."
+            detail=error_detail("PREORDER_NOT_FOUND")
         )
 
     # Load catalog item
@@ -175,7 +176,7 @@ async def update_preorder_entry(
     )
     catalog_item = cat_result.scalar_one_or_none()
     if not catalog_item:
-        raise HTTPException(status_code=404, detail="Catalog item not found")
+        raise HTTPException(status_code=404, detail=error_detail("CATALOG_ITEM_NOT_FOUND"))
 
     # Update cover
     if preorder_data.cover_url:
@@ -248,12 +249,12 @@ async def place_preorder_hold(
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     if not ebook.catalog_item_id:
         raise HTTPException(
             status_code=400,
-            detail="This ebook is not available for preorder holds"
+            detail=error_detail("NOT_AVAILABLE_FOR_PREORDER")
         )
 
     # Default pickup location to user's home branch if not specified
@@ -275,7 +276,7 @@ async def place_preorder_hold(
     if any(h.user_id == current_user.id for h in existing_holds):
         raise HTTPException(
             status_code=400,
-            detail="You already have a hold on this item"
+            detail=error_detail("DUPLICATE_HOLD")
         )
 
     next_position = max((h.position for h in existing_holds), default=0) + 1

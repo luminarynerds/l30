@@ -24,6 +24,7 @@ from ...models.indie_author import (
 from ...services.indie_royalty_service import RoyaltyCalculationService
 from .auth import get_current_user
 from ._core.indie_common import get_author_by_user
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -186,7 +187,7 @@ async def update_payout_settings(
 
     if minimum_payout_amount is not None:
         if minimum_payout_amount < 1.0:
-            raise HTTPException(status_code=400, detail="Minimum payout must be at least $1.00")
+            raise HTTPException(status_code=400, detail=error_detail("INVALID_MIN_PAYOUT"))
         settings.minimum_payout_amount = minimum_payout_amount
 
     if notify_on_payout is not None:
@@ -277,7 +278,7 @@ async def get_payout_detail(
     payout = payout_result.scalar_one_or_none()
 
     if not payout:
-        raise HTTPException(status_code=404, detail="Payout not found")
+        raise HTTPException(status_code=404, detail=error_detail("PAYOUT_NOT_FOUND"))
 
     return {
         "id": payout.id,

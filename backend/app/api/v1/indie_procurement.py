@@ -14,6 +14,7 @@ from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError, MetisLibUnavailable
 from .auth import get_current_user
 from ._core.indie_auth import check_indie_admin
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -45,10 +46,10 @@ async def browse_available(
             per_page=per_page,
         )
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib unavailable")
+        raise HTTPException(status_code=503, detail=error_detail("METISLIB_UNAVAILABLE"))
     except MetisLibError as e:
         logger.error(f"Procurement catalog error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching catalog")
+        raise HTTPException(status_code=502, detail=error_detail("PROCUREMENT_ERROR"))
 
 
 @router.post("/purchase")
@@ -59,7 +60,7 @@ async def purchase_copies(
     """Purchase copies of an indie ebook. Creates order and auto-confirms."""
     check_indie_admin(current_user)
     if req.copies < 1 or req.copies > 10:
-        raise HTTPException(status_code=400, detail="Copies must be between 1 and 10")
+        raise HTTPException(status_code=400, detail=error_detail("INVALID_COPY_COUNT"))
 
     client = get_metislib_client()
     try:
@@ -81,7 +82,7 @@ async def purchase_copies(
             "purchased_by": current_user.email,
         }
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib unavailable")
+        raise HTTPException(status_code=503, detail=error_detail("METISLIB_UNAVAILABLE"))
     except MetisLibError as e:
         logger.error(f"Purchase error: {e}")
         raise HTTPException(status_code=502, detail=f"Purchase failed: {e}")
@@ -99,7 +100,7 @@ async def purchase_history(
     try:
         return await client.get_order_history(page=page, page_size=page_size)
     except MetisLibUnavailable:
-        raise HTTPException(status_code=503, detail="MetisLib unavailable")
+        raise HTTPException(status_code=503, detail=error_detail("METISLIB_UNAVAILABLE"))
     except MetisLibError as e:
         logger.error(f"History error: {e}")
-        raise HTTPException(status_code=502, detail="Error fetching history")
+        raise HTTPException(status_code=502, detail=error_detail("PROCUREMENT_ERROR"))

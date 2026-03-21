@@ -25,6 +25,7 @@ from ...models.indie_author import (
 )
 from .auth import get_current_user
 from ._core.indie_auth import check_indie_admin
+from .indie.error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -149,7 +150,7 @@ async def review_content(
     check_indie_admin(current_user)
     ebook = await db.get(IndieEbook, ebook_id)
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     status_map = {
         "approve": EbookSubmissionStatus.APPROVED,
@@ -158,7 +159,7 @@ async def review_content(
     }
     new_status = status_map.get(action.decision)
     if not new_status:
-        raise HTTPException(status_code=400, detail="Invalid decision")
+        raise HTTPException(status_code=400, detail=error_detail("INVALID_DECISION"))
 
     # Apply content rating override if provided
     if action.content_rating_override:
@@ -197,7 +198,7 @@ async def update_ebook_metadata(
     check_indie_admin(current_user)
     ebook = await db.get(IndieEbook, ebook_id)
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     changes = {}
     if update.genre is not None:
@@ -208,7 +209,7 @@ async def update_ebook_metadata(
         ebook.subjects = update.subjects
 
     if not changes:
-        raise HTTPException(status_code=400, detail="No fields to update")
+        raise HTTPException(status_code=400, detail=error_detail("NO_FIELDS_TO_UPDATE"))
 
     await db.commit()
     await log_indie_action(
