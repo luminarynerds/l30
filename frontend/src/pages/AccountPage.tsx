@@ -436,8 +436,9 @@ export default function AccountPage(): React.ReactElement {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-cream dark:bg-lsc-dark flex items-center justify-center">
+      <div className="min-h-screen bg-cream dark:bg-lsc-dark flex items-center justify-center" role="status">
         <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+        <span className="sr-only">Loading account...</span>
       </div>
     )
   }
@@ -457,10 +458,10 @@ export default function AccountPage(): React.ReactElement {
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               {mode === 'register' && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name</label>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">First Name</label>
                   <input
                     type="text"
-                    placeholder="Your name"
+                    placeholder="Your first name"
                     value={formData.first_name}
                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
                     className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
@@ -495,6 +496,7 @@ export default function AccountPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -611,7 +613,7 @@ export default function AccountPage(): React.ReactElement {
                       </p>
                     </div>
                     
-                    <div className="bg-amber/10 dark:bg-amber/20 rounded-2xl p-4">
+                    <div className="bg-amber/10 dark:bg-amber-900/20 rounded-2xl p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <Clock className="w-6 h-6 text-amber" />
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Holds</span>
@@ -680,7 +682,7 @@ export default function AccountPage(): React.ReactElement {
                     <div>
                       <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Checkouts</h3>
                       {(checkoutsLoading && indieBorrowsLoading) ? (
-                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+                        <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">Loading checkouts...</span></div>
                       ) : unifiedCheckouts.length === 0 ? (
                         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
                       ) : (
@@ -717,7 +719,7 @@ export default function AccountPage(): React.ReactElement {
                     <div>
                       <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Active Holds</h3>
                       {holdsLoading ? (
-                        <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+                        <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">Loading holds...</span></div>
                       ) : holds.length === 0 ? (
                         <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
                       ) : (
@@ -746,7 +748,7 @@ export default function AccountPage(): React.ReactElement {
                       <div>
                         <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">My Upcoming Events</h3>
                         {eventsLoading ? (
-                          <Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
+                          <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">Loading events...</span></div>
                         ) : (
                           <div className="space-y-2">
                             {myEvents.slice(0, 4).map((reg) => {
@@ -825,6 +827,7 @@ export default function AccountPage(): React.ReactElement {
                     <button
                       onClick={handleRefreshAll}
                       disabled={checkoutsLoading || indieBorrowsLoading}
+                      aria-label="Refresh checkouts"
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${(checkoutsLoading || indieBorrowsLoading) ? 'animate-spin' : ''}`} />
@@ -833,7 +836,7 @@ export default function AccountPage(): React.ReactElement {
                   </div>
 
                   {(checkoutsLoading && indieBorrowsLoading) ? (
-                    <div className="flex justify-center py-12">
+                    <div className="flex justify-center py-12" role="status">
                       <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : unifiedCheckouts.length === 0 ? (
@@ -926,7 +929,7 @@ export default function AccountPage(): React.ReactElement {
 
               {activeTab === 'ebooks' && (
                 <Suspense fallback={
-                  <div className="flex justify-center py-12">
+                  <div className="flex justify-center py-12" role="status">
                     <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
                   </div>
                 }>
@@ -941,6 +944,7 @@ export default function AccountPage(): React.ReactElement {
                     <button
                       onClick={fetchHolds}
                       disabled={holdsLoading}
+                      aria-label="Refresh holds"
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${holdsLoading ? 'animate-spin' : ''}`} />
@@ -949,7 +953,7 @@ export default function AccountPage(): React.ReactElement {
                   </div>
 
                   {holdsLoading ? (
-                    <div className="flex justify-center py-12">
+                    <div className="flex justify-center py-12" role="status">
                       <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : holds.length === 0 ? (
@@ -966,9 +970,9 @@ export default function AccountPage(): React.ReactElement {
                               <div className="flex items-start gap-3">
                                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{hold.item_title}</h3>
                                 <span className={`px-3 py-1 text-xs rounded-full font-medium ${
-                                  hold.status === 'ready' ? 'bg-green-100 text-green-800' :
-                                  hold.status === 'pending' ? 'bg-amber/20 text-amber' :
-                                  'bg-gray-100 text-gray-600'
+                                  hold.status === 'ready' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
+                                  hold.status === 'pending' ? 'bg-amber/20 dark:bg-amber-900/30 text-amber dark:text-amber-300' :
+                                  'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'
                                 }`}>
                                   {hold.status}
                                 </span>
@@ -1022,6 +1026,7 @@ export default function AccountPage(): React.ReactElement {
                     <button
                       onClick={fetchFavorites}
                       disabled={favoritesLoading}
+                      aria-label="Refresh favorites"
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${favoritesLoading ? 'animate-spin' : ''}`} />
@@ -1030,7 +1035,7 @@ export default function AccountPage(): React.ReactElement {
                   </div>
 
                   {favoritesLoading ? (
-                    <div className="flex justify-center py-12">
+                    <div className="flex justify-center py-12" role="status">
                       <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : favorites.length === 0 ? (
@@ -1104,6 +1109,7 @@ export default function AccountPage(): React.ReactElement {
                         }
                       }}
                       disabled={historyLoading}
+                      aria-label="Refresh history"
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${historyLoading ? 'animate-spin' : ''}`} />
@@ -1112,7 +1118,7 @@ export default function AccountPage(): React.ReactElement {
                   </div>
 
                   {historyLoading ? (
-                    <div className="flex justify-center py-12">
+                    <div className="flex justify-center py-12" role="status">
                       <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
                     </div>
                   ) : history.length === 0 ? (

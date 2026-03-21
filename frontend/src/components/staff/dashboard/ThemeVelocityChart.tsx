@@ -30,7 +30,7 @@ const ThemeVelocityChart: React.FC<Props> = ({ days = 90 }) => {
 
   // Transform data for chart
   const chartData = (velocity?.metrics || []).map((metric) => ({
-    theme: metric.theme.substring(0, 12), // Shorten for display
+    theme: metric.theme.length > 20 ? metric.theme.substring(0, 20) + '\u2026' : metric.theme,
     checkouts: metric.checkout_count,
     utilization: Math.round(metric.utilization_rate),
     turnover: metric.turnover_ratio,

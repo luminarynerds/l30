@@ -49,19 +49,19 @@ const OverdueManagementPanel: React.FC<Props> = ({ itemsPerPage = 20 }) => {
         <table className="w-full text-sm">
           <thead className="bg-earth-50 dark:bg-earth-700/50">
             <tr>
-              <th className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
+              <th scope="col" className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Title
               </th>
-              <th className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
+              <th scope="col" className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Patron
               </th>
-              <th className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
+              <th scope="col" className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Days Overdue
               </th>
-              <th className="text-right px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
+              <th scope="col" className="text-right px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Fine
               </th>
-              <th className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
+              <th scope="col" className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Actions
               </th>
             </tr>

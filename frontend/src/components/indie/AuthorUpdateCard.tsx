@@ -105,8 +105,9 @@ export default function AuthorUpdateCard({
                 {update.author.profile_image_url ? (
                   <img
                     src={update.author.profile_image_url}
-                    alt={`${update.author.pen_name}`}
+                    alt={`${update.author.pen_name}'s profile photo`}
                     className="w-full h-full object-cover"
+                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-sm font-bold text-lsc-orange">
@@ -154,8 +155,9 @@ export default function AuthorUpdateCard({
       {update.image_url && (
         <img
           src={update.image_url}
-          alt="Update image"
+          alt={`Image from ${update.author.pen_name}'s update`}
           className="w-full max-h-64 object-cover rounded-lg"
+          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
         />
       )}
 
@@ -171,6 +173,7 @@ export default function AuthorUpdateCard({
                 src={update.linked_ebook.cover_image_url}
                 alt={`Cover of ${update.linked_ebook.title}`}
                 className="w-full h-full object-cover"
+                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
               />
             ) : (
               <BookOpen className="w-5 h-5 text-lsc-orange/40" />

@@ -274,7 +274,7 @@ export default function CatalogResultsList({
 
       {/* Empty state: search / filters active but no results */}
       {data && filteredItems.length === 0 && (activeQuery || hasActiveFilters) && (
-        <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
+        <div role="status" className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/80">
           <BookOpen aria-hidden="true" className="w-16 h-16 mx-auto mb-4 opacity-50" />
           <p className="mb-2 text-lg font-semibold">{getEmptyStateHeadline(activeQuery, hasActiveFilters)}</p>
 

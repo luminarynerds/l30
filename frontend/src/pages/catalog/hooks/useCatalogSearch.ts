@@ -672,6 +672,7 @@ export function useCatalogSearch() {
     } else {
       setFilters(prev => ({ ...prev, [key]: '' }))
     }
+    setCurrentPage(1)
     announceToScreenReader(`${label} filter removed`)
   }
 

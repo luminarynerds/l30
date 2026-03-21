@@ -152,7 +152,11 @@ export default function IndieMyBorrowsPage() {
                     disabled={returnMutation.isPending}
                     className="flex items-center gap-1 px-3 py-1.5 text-xs border border-earth-300 dark:border-earth-600 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-750 text-earth-600 dark:text-earth-400"
                   >
-                    <RotateCcw className="h-3 w-3" /> Return
+                    {returnMutation.isPending && returnMutation.variables === b.id ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <RotateCcw className="h-3 w-3" />
+                    )} Return
                   </button>
                 </div>
               </div>
@@ -237,9 +241,13 @@ export function IndieBorrowsTab() {
               <button
                 onClick={() => returnMutation.mutate(b.id)}
                 disabled={returnMutation.isPending}
-                className="text-xs px-2 py-1 border border-earth-300 dark:border-earth-600 rounded hover:bg-earth-50 dark:hover:bg-earth-750"
+                className="text-xs px-2 py-1 border border-earth-300 dark:border-earth-600 rounded hover:bg-earth-50 dark:hover:bg-earth-750 flex items-center gap-1"
               >
-                Return
+                {returnMutation.isPending && returnMutation.variables === b.id ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <RotateCcw className="h-3 w-3" />
+                )} Return
               </button>
             </div>
           )
