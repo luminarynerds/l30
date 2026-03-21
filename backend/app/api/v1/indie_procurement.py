@@ -9,19 +9,16 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError, MetisLibUnavailable
 from .auth import get_current_user
+from ._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/indie/procurement", tags=["indie-procurement"])
 
-
-def _require_staff(user: User):
-    if user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF):
-        raise HTTPException(status_code=403, detail="Staff access required")
 
 
 class PurchaseRequest(BaseModel):
@@ -38,7 +35,7 @@ async def browse_available(
     current_user: User = Depends(get_current_user),
 ):
     """Browse indie titles available for purchase."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
     client = get_metislib_client()
     try:
         return await client.search_catalog(
@@ -60,7 +57,7 @@ async def purchase_copies(
     current_user: User = Depends(get_current_user),
 ):
     """Purchase copies of an indie ebook. Creates order and auto-confirms."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
     if req.copies < 1 or req.copies > 10:
         raise HTTPException(status_code=400, detail="Copies must be between 1 and 10")
 
@@ -97,7 +94,7 @@ async def purchase_history(
     current_user: User = Depends(get_current_user),
 ):
     """Get library's purchase history from MetisLib."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
     client = get_metislib_client()
     try:
         return await client.get_order_history(page=page, page_size=page_size)

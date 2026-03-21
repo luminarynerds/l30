@@ -18,12 +18,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...models.indie_author import (
     IndieAuthor, IndieEbook, EbookSubmissionStatus, EbookSubmissionReview,
     ContentRating, ReviewDecision,
 )
 from .auth import get_current_user
+from ._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
@@ -65,17 +66,13 @@ class ReviewAction(BaseModel):
     content_rating_override: Optional[str] = None  # Staff override for content rating
 
 
-def _require_admin(user: User):
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
-        raise HTTPException(status_code=403, detail="Admin access required")
-
 
 @router.get("/stats", response_model=ContentStatsResponse)
 async def get_content_stats(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     total = (await db.execute(select(func.count(IndieEbook.id)))).scalar() or 0
     pending = (await db.execute(
@@ -108,7 +105,7 @@ async def list_content(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     query = select(IndieEbook).join(IndieAuthor, IndieEbook.author_id == IndieAuthor.id)
     count_query = select(func.count(IndieEbook.id))
@@ -149,7 +146,7 @@ async def review_content(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
     ebook = await db.get(IndieEbook, ebook_id)
     if not ebook:
         raise HTTPException(status_code=404, detail="Ebook not found")
@@ -197,7 +194,7 @@ async def update_ebook_metadata(
     db: AsyncSession = Depends(get_db),
 ):
     """Update genre and/or subject tags on an indie ebook."""
-    _require_admin(current_user)
+    check_indie_admin(current_user)
     ebook = await db.get(IndieEbook, ebook_id)
     if not ebook:
         raise HTTPException(status_code=404, detail="Ebook not found")

@@ -8,23 +8,16 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....models.user import User, UserRole
+from ....models.user import User
 from ....schemas.watermark import WatermarkTraceResponse
 from ....services.watermark_service import get_watermark_service
 from ...v1.auth import get_current_user
-from ..indie.error_codes import error_detail
+from .._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/indie/watermark", tags=["indie-watermark"])
 
-
-def _require_admin(user: User) -> None:
-    if user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=error_detail("ADMIN_REQUIRED"),
-        )
 
 
 @router.post("/trace", response_model=WatermarkTraceResponse)
@@ -39,7 +32,7 @@ async def trace_watermark(
 
     Admin only.
     """
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     file_bytes = await file.read()
     if not file_bytes:

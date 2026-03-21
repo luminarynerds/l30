@@ -23,7 +23,7 @@ from sqlalchemy.orm import selectinload
 from datetime import datetime, timezone
 
 from ....core.database import get_db
-from ....models.user import User, UserRole
+from ....models.user import User
 from ....models.digital_access import DigitalAccessCard, CardStatus
 from ....models.indie_author import IndieEbook, EbookFormat
 from ....schemas.digital_access import (
@@ -36,25 +36,13 @@ from ....services.indie_ebook_service import get_file_service
 from ....utils.range_response import create_range_response
 from ....utils.ebook_checkout_log import log_ebook_event
 from ..auth import get_current_user
+from .._core.indie_auth import require_indie_admin
 from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/indie/vault", tags=["indie-vault"])
 
-
-# ============================================================================
-# Auth Helpers
-# ============================================================================
-
-async def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    """Require staff-level role for vault management endpoints."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
-        raise HTTPException(
-            status_code=http_status.HTTP_403_FORBIDDEN,
-            detail=error_detail("ADMIN_REQUIRED")
-        )
-    return current_user
 
 
 # ============================================================================
@@ -270,7 +258,7 @@ async def download_vault_ebook(
 @router.post("/test/orders/{order_id}/approve", response_model=OrderApproveResponse)
 async def test_approve_order(
     order_id: int,
-    current_user: User = Depends(require_admin),
+    current_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """Approve a pending order and issue a digital access card without payment.
@@ -320,7 +308,7 @@ async def admin_list_orders(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     status: str | None = Query(None, description="Filter by order status (pending, completed, failed)"),
-    current_user: User = Depends(require_admin),
+    current_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """List all digital access orders across all patrons (admin only).
@@ -345,7 +333,7 @@ async def admin_list_orders(
 
 @router.get("/admin/revenue", response_model=RevenueResponse)
 async def admin_revenue_summary(
-    current_user: User = Depends(require_admin),
+    current_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """Get aggregated revenue summary for the digital access card program (admin only).

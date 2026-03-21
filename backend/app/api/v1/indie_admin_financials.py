@@ -22,12 +22,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, text
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...models.indie_author import (
     IndieAuthor, RoyaltyTransaction, RoyaltyTransactionStatus,
     AuthorBalance, AuthorPayoutHistory,
 )
 from .auth import get_current_user
+from ._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
@@ -73,17 +74,13 @@ class TransactionListResponse(BaseModel):
     page_size: int
 
 
-def _require_admin(user: User):
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
-        raise HTTPException(status_code=403, detail="Admin access required")
-
 
 @router.get("/stats", response_model=FinancialStatsResponse)
 async def get_financial_stats(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     total_revenue = (await db.execute(
         select(func.coalesce(func.sum(RoyaltyTransaction.amount), 0))
@@ -120,7 +117,7 @@ async def get_payout_queue(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     # Single query joining balances with authors, sorted in DB
     result = await db.execute(
@@ -167,7 +164,7 @@ async def list_transactions(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     total = (await db.execute(select(func.count(RoyaltyTransaction.id)))).scalar() or 0
     offset = (page - 1) * page_size
@@ -208,7 +205,7 @@ async def export_transactions_csv(
     db: AsyncSession = Depends(get_db),
 ):
     """Export royalty transactions as CSV."""
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     query = """
         SELECT rt.created_at, ia.pen_name, ie.title, rt.amount,
@@ -259,7 +256,7 @@ async def export_author_summary_csv(
     db: AsyncSession = Depends(get_db),
 ):
     """Export author financial summary as CSV."""
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     result = await db.execute(text("""
         SELECT ia.pen_name,
@@ -298,7 +295,7 @@ async def export_financial_report(
     db: AsyncSession = Depends(get_db),
 ):
     """Generate printable HTML financial report."""
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     total_revenue = float((await db.execute(
         select(func.coalesce(func.sum(RoyaltyTransaction.amount), 0))

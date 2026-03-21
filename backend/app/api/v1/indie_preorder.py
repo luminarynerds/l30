@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...models.indie_author import (
     IndieAuthor, IndieEbook, EbookSubmissionStatus
 )
@@ -27,22 +27,13 @@ from ...schemas.indie_author import (
     PreorderPublicResponse,
 )
 from .auth import get_current_user
+from ._core.indie_auth import require_indie_admin
 from .circulation.helpers import validate_pickup_location
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/indie", tags=["indie-preorder"])
 
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-async def require_staff(user: User = Depends(get_current_user)) -> User:
-    """Require staff or admin role."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return user
 
 
 async def get_hold_count(db: AsyncSession, catalog_item_id: int) -> int:
@@ -64,7 +55,7 @@ async def get_hold_count(db: AsyncSession, catalog_item_id: int) -> int:
 async def create_preorder_entry(
     ebook_id: int,
     preorder_data: PreorderCreateRequest,
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -159,7 +150,7 @@ async def create_preorder_entry(
 async def update_preorder_entry(
     ebook_id: int,
     preorder_data: PreorderCreateRequest,
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """Update an existing preorder entry (cover image, release date, MARC)."""
@@ -381,7 +372,7 @@ async def list_preorder_ebooks(
 
 @router.get("/staff/preorders/interest")
 async def get_preorder_interest(
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """
