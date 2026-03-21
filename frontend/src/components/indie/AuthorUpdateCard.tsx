@@ -105,7 +105,7 @@ export default function AuthorUpdateCard({
                 {update.author.profile_image_url ? (
                   <img
                     src={update.author.profile_image_url}
-                    alt=""
+                    alt={`${update.author.pen_name}`}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -169,7 +169,7 @@ export default function AuthorUpdateCard({
             {update.linked_ebook.cover_image_url ? (
               <img
                 src={update.linked_ebook.cover_image_url}
-                alt=""
+                alt={`Cover of ${update.linked_ebook.title}`}
                 className="w-full h-full object-cover"
               />
             ) : (

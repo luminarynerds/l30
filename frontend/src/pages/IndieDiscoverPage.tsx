@@ -273,7 +273,7 @@ export default function IndieDiscoverPage(): React.ReactElement {
                 >
                   <div className="aspect-[2/3] bg-lsc-cream dark:bg-earth-700 overflow-hidden flex items-center justify-center">
                     {item.item.cover_url ? (
-                      <img src={item.item.cover_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+                      <img src={item.item.cover_url} alt={`Cover of ${item.item.title}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
                     ) : (
                       <BookOpen className="w-10 h-10 text-lsc-orange/30" aria-hidden="true" />
                     )}

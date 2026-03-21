@@ -22,6 +22,8 @@ from ....models.indie_author import (
     IndieAuthor, IndieEbook,
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
+from ....models.indie_features import IndieBorrowHistory
+from ....models.user import User
 
 logger = logging.getLogger(__name__)
 
@@ -259,10 +261,39 @@ async def get_book_reviews(
     per_page: int = Query(10, ge=1, le=50),
     db: AsyncSession = Depends(get_db)
 ):
-    """Get public reviews for a book"""
+    """Get public reviews for a book from borrow history ratings."""
     ebook_id = parse_slug_id(slug)
     await get_approved_ebook(db, ebook_id)
-    return []
+
+    offset = (page - 1) * per_page
+    result = await db.execute(
+        select(
+            IndieBorrowHistory.id,
+            IndieBorrowHistory.rating,
+            IndieBorrowHistory.review_text,
+            User.first_name,
+            IndieBorrowHistory.returned_at,
+        )
+        .join(User, IndieBorrowHistory.user_id == User.id)
+        .where(
+            IndieBorrowHistory.ebook_id == ebook_id,
+            IndieBorrowHistory.rating.isnot(None),
+        )
+        .order_by(IndieBorrowHistory.returned_at.desc().nullslast())
+        .offset(offset)
+        .limit(per_page)
+    )
+    rows = result.all()
+    return [
+        ReviewResponse(
+            id=r.id,
+            rating=r.rating,
+            review_text=r.review_text,
+            reviewer_name=r.first_name or "Anonymous",
+            created_at=r.returned_at or datetime.now(),
+        )
+        for r in rows
+    ]
 
 
 @router.get("/book/{slug}/recommendations", response_model=List[BookCardResponse])

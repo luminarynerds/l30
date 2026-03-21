@@ -227,7 +227,7 @@ async def get_pending_author_verifications(
     result = await db.execute(
         select(IndieAuthor)
         .where(IndieAuthor.verification_status == AuthorVerificationStatus.PENDING)
-        .order_by(IndieAuthor.created_at.asc())
+        .order_by(IndieAuthor.agreement_accepted_at.asc())
     )
     authors = result.scalars().all()
 
