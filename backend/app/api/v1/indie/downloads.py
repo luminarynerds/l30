@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ....core.database import get_db
-from ....models.user import User, UserRole
+from ....models.user import User
 from ....models.download_event import DownloadAnomaly, AnomalyStatus
 from ....schemas.download_tracking import (
     DownloadAnomalyResponse, AnomalyReviewRequest,
@@ -14,16 +14,12 @@ from ....schemas.download_tracking import (
 )
 from ....services.download_analytics_service import get_download_analytics_service
 from ..auth import get_current_user
-from .error_codes import error_detail
+from .._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/indie/downloads", tags=["indie-downloads"])
 
-
-def _require_staff(user: User):
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail=error_detail("STAFF_REQUIRED"))
 
 
 @router.get("/stats", response_model=DownloadStatsResponse)
@@ -33,7 +29,7 @@ async def get_download_stats(
     db: AsyncSession = Depends(get_db),
 ):
     """System-wide download stats (staff only)."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
     service = get_download_analytics_service()
     stats = await service.get_system_stats(db, days)
     return DownloadStatsResponse(**stats)
@@ -47,7 +43,7 @@ async def get_ebook_download_stats(
     db: AsyncSession = Depends(get_db),
 ):
     """Per-ebook download stats (staff only)."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
     service = get_download_analytics_service()
     stats = await service.get_ebook_stats(ebook_id, db, days)
     return EbookDownloadStats(**stats)
@@ -59,7 +55,7 @@ async def list_anomalies(
     db: AsyncSession = Depends(get_db),
 ):
     """List open download anomalies (staff only)."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
     service = get_download_analytics_service()
     anomalies = await service.get_open_anomalies(db)
     return [DownloadAnomalyResponse.model_validate(a) for a in anomalies]
@@ -73,7 +69,7 @@ async def review_anomaly(
     db: AsyncSession = Depends(get_db),
 ):
     """Review a download anomaly (staff only)."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
 
     from sqlalchemy import select
     result = await db.execute(select(DownloadAnomaly).where(DownloadAnomaly.id == anomaly_id))

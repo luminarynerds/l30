@@ -18,7 +18,7 @@ from sqlalchemy.orm import selectinload
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...models.indie_author import IndieEbook, EbookSubmissionStatus
 from ...schemas.indie_author import (
     MARCEnhancementRequest, MARCDataResponse, MARCExportRequest,
@@ -26,22 +26,12 @@ from ...schemas.indie_author import (
 )
 from ...services.marc_service import marc_service
 from .auth import get_current_user
-from .auth import get_current_user
+from ._core.indie_auth import require_indie_admin
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/indie", tags=["indie-marc"])
 
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-async def require_staff(user: User = Depends(get_current_user)) -> User:
-    """Require staff or admin role."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return user
 
 
 # ============================================================================
@@ -51,7 +41,7 @@ async def require_staff(user: User = Depends(get_current_user)) -> User:
 @router.get("/staff/ebooks/{ebook_id}/marc", response_model=MARCDataResponse)
 async def get_ebook_marc_data(
     ebook_id: int,
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -89,7 +79,7 @@ async def get_ebook_marc_data(
 async def update_ebook_marc_data(
     ebook_id: int,
     marc_data: MARCEnhancementRequest,
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -154,7 +144,7 @@ async def export_single_marc_record(
     request: Request,
     ebook_id: int,
     format: str = Query("marc21", pattern=r"^(marc21|marcxml|dublin_core)$"),
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -219,7 +209,7 @@ async def export_single_marc_record(
 async def export_batch_marc_records(
     request: Request,
     export_request: MARCExportRequest,
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -291,7 +281,7 @@ async def export_batch_marc_records(
 async def get_pending_cataloging(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -352,7 +342,7 @@ async def get_pending_cataloging(
 async def batch_update_marc_fields(
     request: Request,
     update_request: MARCEnhancementRequest,
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -385,7 +375,7 @@ async def batch_update_marc_fields(
 async def batch_update_records_with_field(
     request: Request,
     batch_request: "BatchMARCFieldUpdateRequest",
-    staff: User = Depends(require_staff),
+    staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """

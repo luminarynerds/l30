@@ -18,12 +18,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, or_
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...models.indie_author import (
     IndieAuthor, AuthorVerificationStatus, IndieEbook, EbookSubmissionStatus,
     RoyaltyTransaction, AuthorBalance,
 )
 from .auth import get_current_user
+from ._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
@@ -51,10 +52,6 @@ class AuthorListResponse(BaseModel):
     page_size: int
 
 
-def _require_admin(user: User):
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
-        raise HTTPException(status_code=403, detail="Admin access required")
-
 
 @router.get("", response_model=AuthorListResponse)
 async def list_authors(
@@ -65,7 +62,7 @@ async def list_authors(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     query = select(IndieAuthor)
     count_query = select(func.count(IndieAuthor.id))
@@ -109,7 +106,7 @@ async def verify_author(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
     author = await db.get(IndieAuthor, author_id)
     if not author:
         raise HTTPException(status_code=404, detail="Author not found")
@@ -125,7 +122,7 @@ async def suspend_author(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
     author = await db.get(IndieAuthor, author_id)
     if not author:
         raise HTTPException(status_code=404, detail="Author not found")
@@ -141,7 +138,7 @@ async def reinstate_author(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
     author = await db.get(IndieAuthor, author_id)
     if not author:
         raise HTTPException(status_code=404, detail="Author not found")

@@ -18,7 +18,7 @@ from sqlalchemy.orm import selectinload
 from ....core.database import get_db
 from ....core.exceptions import InternalServerError
 from ....core.error_codes import ErrorCode
-from ....models.user import User, UserRole
+from ....models.user import User
 from ....models.indie_author import (
     IndieAuthor, IndieEbook, EbookSubmissionReview,
     AuthorVerificationStatus, EbookSubmissionStatus, ReviewDecision, ReviewType
@@ -33,21 +33,12 @@ from ....core.email import (
     send_indie_author_verification_notification,
 )
 from ..auth import get_current_user
+from .._core.indie_auth import require_indie_admin
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/indie", tags=["indie-review"])
 
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-async def require_staff(user: User = Depends(get_current_user)) -> User:
-    """Require staff or admin role."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return user
 
 
 # ============================================================================
@@ -58,7 +49,7 @@ async def require_staff(user: User = Depends(get_current_user)) -> User:
 async def get_staff_review_queue(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """Get queue of ebooks awaiting staff review."""
@@ -109,7 +100,7 @@ async def get_staff_review_queue(
 @router.get("/staff/ebooks/{ebook_id}", response_model=IndieEbookResponse)
 async def get_ebook_for_review(
     ebook_id: int,
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """Get full ebook details for staff review."""
@@ -130,7 +121,7 @@ async def submit_staff_review(
     ebook_id: int,
     review: StaffReviewRequest,
     background_tasks: BackgroundTasks,
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """Submit staff review decision for an ebook."""
@@ -220,7 +211,7 @@ async def submit_staff_review(
 
 @router.get("/staff/authors/pending", response_model=list[IndieAuthorResponse])
 async def get_pending_author_verifications(
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """Get list of authors pending verification."""
@@ -239,7 +230,7 @@ async def verify_author(
     author_id: int,
     verification: IndieAuthorVerificationRequest,
     background_tasks: BackgroundTasks,
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
     """Verify or reject an author application."""

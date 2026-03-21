@@ -14,9 +14,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, text
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...models.indie_author import IndieAuthor, AuthorVerificationStatus, IndieEbook, EbookSubmissionStatus
 from .auth import get_current_user
+from ._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
@@ -53,10 +54,6 @@ class UpdateSettingsRequest(BaseModel):
     require_isbn: Optional[bool] = None
     max_active_submissions: Optional[int] = None
 
-
-def _require_admin(user: User):
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
-        raise HTTPException(status_code=403, detail="Admin access required")
 
 
 async def _get_config(db: AsyncSession) -> dict:
@@ -104,7 +101,7 @@ async def get_platform_settings(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     config = await _get_config(db)
 
@@ -148,7 +145,7 @@ async def update_platform_settings(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
     updates = settings.model_dump(exclude_none=True)
     if not updates:
         raise HTTPException(status_code=400, detail="No settings to update")

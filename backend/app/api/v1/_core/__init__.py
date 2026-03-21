@@ -1,6 +1,7 @@
 """
 Indie modules core utilities and shared components.
 """
+from .indie_auth import check_indie_admin, require_indie_admin
 from .indie_common import (
     get_author_profile,
     get_author_by_id,
@@ -23,6 +24,8 @@ from .indie_common import (
 )
 
 __all__ = [
+    "check_indie_admin",
+    "require_indie_admin",
     "get_author_profile",
     "get_author_by_id",
     "get_verified_author",

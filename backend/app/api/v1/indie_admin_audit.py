@@ -14,8 +14,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import text
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from .auth import get_current_user
+from ._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
@@ -39,10 +40,6 @@ class AuditLogResponse(BaseModel):
     page_size: int
 
 
-def _require_admin(user: User):
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
-        raise HTTPException(status_code=403, detail="Admin access required")
-
 
 @router.get("", response_model=AuditLogResponse)
 async def list_audit_logs(
@@ -54,7 +51,7 @@ async def list_audit_logs(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    _require_admin(current_user)
+    check_indie_admin(current_user)
 
     where = "WHERE al.action LIKE 'INDIE_%'"
     params: dict = {}

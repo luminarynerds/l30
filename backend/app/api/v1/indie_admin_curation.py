@@ -13,9 +13,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update, desc
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...models.indie_author import IndieEbook, EbookSubmissionStatus, IndieAuthor
 from .auth import get_current_user
+from ._core.indie_auth import check_indie_admin
 
 logger = logging.getLogger(__name__)
 
@@ -49,10 +50,6 @@ class BulkCurationUpdate(BaseModel):
     is_staff_pick: Optional[bool] = None
 
 
-def _require_staff(user: User):
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-
 
 @router.get("", response_model=dict)
 async def get_curation_dashboard(
@@ -60,7 +57,7 @@ async def get_curation_dashboard(
     db: AsyncSession = Depends(get_db),
 ):
     """Get current curation state: featured books, staff picks, and all approved ebooks."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
 
     # Featured books
     featured_result = await db.execute(
@@ -127,7 +124,7 @@ async def update_curation(
     db: AsyncSession = Depends(get_db),
 ):
     """Toggle featured/staff-pick status for an ebook."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
 
     result = await db.execute(select(IndieEbook).where(IndieEbook.id == ebook_id))
     ebook = result.scalar_one_or_none()
@@ -155,7 +152,7 @@ async def bulk_update_curation(
     db: AsyncSession = Depends(get_db),
 ):
     """Bulk update curation flags for multiple ebooks."""
-    _require_staff(current_user)
+    check_indie_admin(current_user)
 
     updates = {}
     if body.is_featured is not None:

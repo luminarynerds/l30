@@ -25,7 +25,7 @@ from sqlalchemy.orm import selectinload
 from ....core.database import get_db
 from ....core.email import send_email
 from ....core.rate_limit import limiter
-from ....models.user import User, UserRole
+from ....models.user import User
 from ....models.indie_author import (
     IndieAuthor,
     AuthorApplicationStatus,
@@ -43,6 +43,7 @@ from ....schemas.indie_author import (
 from ....services.watermark_service import get_watermark_service
 from ....services.indie_ebook_service import get_file_service
 from ..auth import get_current_user
+from .._core.indie_auth import require_indie_admin
 
 logger = logging.getLogger(__name__)
 
@@ -55,12 +56,6 @@ MAX_MANUSCRIPT_SIZE = 100 * 1024 * 1024  # 100MB
 # ============================================================================
 # Helper Functions
 # ============================================================================
-
-async def require_staff(user: User = Depends(get_current_user)) -> User:
-    """Require the current user to have a staff-level role."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return user
 
 
 def _get_applications_dir() -> str:
@@ -326,7 +321,7 @@ async def get_application_queue(
     page: int = Query(1, ge=1),
     per_page: int = Query(20, ge=1, le=100),
     status_filter: str | None = Query(None),
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -405,7 +400,7 @@ async def get_application_queue(
 @router.get("/{author_id}/manuscript")
 async def download_manuscript(
     author_id: int,
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Download the watermarked manuscript for staff review."""
@@ -442,7 +437,7 @@ async def schedule_call(
     author_id: int,
     body: StaffScheduleCallRequest,
     background_tasks: BackgroundTasks,
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -509,7 +504,7 @@ async def schedule_call(
 async def record_call_notes(
     author_id: int,
     body: StaffCallNotesRequest,
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """Record notes after a review call and mark it completed."""
@@ -542,7 +537,7 @@ async def record_call_notes(
 @router.post("/{author_id}/no-show", response_model=AuthorApplicationResponse)
 async def mark_no_show(
     author_id: int,
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -581,7 +576,7 @@ async def decide_application(
     author_id: int,
     body: StaffApplicationReviewRequest,
     background_tasks: BackgroundTasks,
-    staff_user: User = Depends(require_staff),
+    staff_user: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db),
 ):
     """
