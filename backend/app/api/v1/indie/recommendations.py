@@ -79,7 +79,7 @@ async def get_personalized_recommendations(
     )
     followed_author_ids = follow_result.scalars().all()
 
-    # Base query for approved ebooks (eager-load author for to_dict)
+    # Base query for approved ebooks (eager-load author for response)
     base_query = select(IndieEbook).options(
         selectinload(IndieEbook.author)
     ).where(

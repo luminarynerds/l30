@@ -1324,7 +1324,7 @@ export async function unfollowAuthor(authorId: number): Promise<{ message: strin
 export async function getFollowedAuthors(): Promise<IndieAuthorWithStats[]> {
   const token = getAccessToken()
   try {
-    return await fetchApi<IndieAuthorWithStats[]>('/indie/authors/followed', { ...(token ? { token } : {}) })
+    return await fetchApi<IndieAuthorWithStats[]>('/indie/followed-authors', { ...(token ? { token } : {}) })
   } catch (error: unknown) {
     if (isApiError(error)) {
       throw new Error(error.detail || 'Failed to fetch followed authors')
