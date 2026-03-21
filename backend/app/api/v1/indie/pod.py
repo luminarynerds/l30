@@ -133,7 +133,11 @@ async def get_pod_availability(
     svc: PodService = Depends(get_pod_service),
 ):
     """Get POD availability and price for a title."""
-    tc = await svc.get_pod_availability(ebook_id)
+    try:
+        tc = await svc.get_pod_availability(ebook_id)
+    except Exception:
+        # POD tables may not exist yet (feature not fully deployed)
+        tc = None
     if not tc:
         return PodAvailabilityResponse(available=False)
     return PodAvailabilityResponse(
