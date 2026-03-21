@@ -19,6 +19,30 @@ from ....schemas.indie_author import IndieEbookPublicResponse
 router = APIRouter(prefix="/indie", tags=["indie-recommendations"])
 
 
+def _ebook_to_response(e: IndieEbook) -> IndieEbookPublicResponse:
+    """Convert an IndieEbook model to a public response schema."""
+    return IndieEbookPublicResponse(
+        id=e.id,
+        title=e.title,
+        description=e.description,
+        cover_url=e.cover_url,
+        genre=e.genre,
+        subjects=e.subjects or [],
+        language=e.language,
+        word_count=e.word_count,
+        content_rating=e.content_rating,
+        content_warnings=e.content_warnings or [],
+        author_id=e.author_id,
+        author_pen_name=e.author.pen_name,
+        available_copies=e.available_copies,
+        total_copies=e.total_copies,
+        borrow_duration_days=e.borrow_duration_days,
+        average_rating=e.average_rating,
+        rating_count=e.rating_count,
+        total_borrows=e.total_borrows,
+    )
+
+
 # ============================================================================
 # Recommendation Endpoints
 # ============================================================================
@@ -92,7 +116,7 @@ async def get_personalized_recommendations(
         other_books = []
 
     books = priority_books + other_books
-    return [book.to_dict() for book in books]
+    return [_ebook_to_response(book) for book in books]
 
 
 @router.get("/trending", response_model=List[IndieEbookPublicResponse])
@@ -115,7 +139,7 @@ async def get_trending_indie_books(
         ).limit(limit)
     )
     books = result.scalars().all()
-    return [book.to_dict() for book in books]
+    return [_ebook_to_response(book) for book in books]
 
 
 @router.get("/top-rated", response_model=List[IndieEbookPublicResponse])
@@ -140,7 +164,7 @@ async def get_top_rated_indie_books(
         ).limit(limit)
     )
     books = result.scalars().all()
-    return [book.to_dict() for book in books]
+    return [_ebook_to_response(book) for book in books]
 
 
 @router.get("/by-genre/{genre}", response_model=List[IndieEbookPublicResponse])
@@ -171,7 +195,7 @@ async def get_indie_books_by_genre(
 
     result = await db.execute(query.limit(limit))
     books = result.scalars().all()
-    return [book.to_dict() for book in books]
+    return [_ebook_to_response(book) for book in books]
 
 
 @router.get("/similar-to/{ebook_id}", response_model=List[IndieEbookPublicResponse])
@@ -211,4 +235,4 @@ async def get_similar_books(
         ).limit(limit)
     )
     books = result.scalars().all()
-    return [book.to_dict() for book in books]
+    return [_ebook_to_response(book) for book in books]

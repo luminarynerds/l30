@@ -344,6 +344,11 @@ async def get_shared_list(
     db: AsyncSession = Depends(get_db),
 ):
     """Get a publicly shared reading list by its share token (no auth required)."""
+    try:
+        uuid_lib.UUID(share_token)
+    except (ValueError, AttributeError):
+        raise HTTPException(status_code=404, detail="Shared list not found")
+
     result = await db.execute(
         select(PatronReadingList)
         .where(
