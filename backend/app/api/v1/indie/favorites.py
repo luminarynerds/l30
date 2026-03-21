@@ -36,7 +36,7 @@ async def favorite_ebook(
     stmt = (
         pg_insert(PatronFavorite)
         .values(patron_id=current_user.id, ebook_id=ebook_id)
-        .on_conflict_do_nothing(constraint="uq_patron_favorites_patron_ebook")
+        .on_conflict_do_nothing(constraint="patron_favorites_patron_id_ebook_id_key")
     )
     await db.execute(stmt)
     await db.commit()

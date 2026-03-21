@@ -149,6 +149,7 @@ export default function IndieBookDetailPage(): React.ReactElement {
   const user = _user
   const queryClient = useQueryClient()
   const [showListDropdown, setShowListDropdown] = useState(false)
+  const [showEmbedModal, setShowEmbedModal] = useState(false)
   const { data: book, isLoading, error } = useQuery({
     queryKey: ['indie-book', slug],
     queryFn: () => getPublicBookDetail(slug!),
@@ -236,9 +237,14 @@ export default function IndieBookDetailPage(): React.ReactElement {
 
   const handleCopyEmbed = () => {
     if (!book) return
-    const embedCode = `<iframe src="${window.location.origin}${getBookEmbedUrl(book.id)}" width="400" height="180" frameborder="0"></iframe>`
+    setShowEmbedModal(true)
+  }
+
+  const embedCode = book ? `<iframe src="${window.location.origin}${getBookEmbedUrl(book.id)}" width="400" height="180" frameborder="0" style="border:none;border-radius:12px;" title="${book.title} by ${book.author_pen_name}"></iframe>` : ''
+
+  const handleCopyEmbedCode = () => {
     navigator.clipboard.writeText(embedCode)
-    toast.success('Embed code copied!')
+    toast.success('Embed code copied to clipboard!')
   }
 
   // Set page title
@@ -378,7 +384,10 @@ export default function IndieBookDetailPage(): React.ReactElement {
                       </button>
                     )) : (
                       <p className="px-3 py-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-                        No lists yet. Create one from your dashboard.
+                        No lists yet.{' '}
+                        <Link to="/account?tab=lists" className="text-lsc-orange hover:underline">
+                          Create one from your dashboard
+                        </Link>
                       </p>
                     )}
                   </div>
@@ -412,9 +421,9 @@ export default function IndieBookDetailPage(): React.ReactElement {
                 <div className="flex items-center gap-2">
                   <StarRating rating={Math.round(book.average_rating)} />
                   <span className="font-medium text-lsc-dark dark:text-lsc-cream">{book.average_rating.toFixed(1)}</span>
-                  <span className="text-lsc-dark/70 dark:text-lsc-cream/70">
+                  <a href="#reviews" className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-orange hover:underline cursor-pointer">
                     ({book.rating_count} reviews)
-                  </span>
+                  </a>
                 </div>
               )}
               {!settings.noFOMO && book.total_borrows > 0 && (
@@ -430,18 +439,12 @@ export default function IndieBookDetailPage(): React.ReactElement {
 
             {/* Badges */}
             <div className="flex flex-wrap gap-2">
-              {book.genre && (
-                <Link
-                  to={`/indie/genre/${encodeURIComponent(book.genre)}`}
-                  className="px-3 py-1 bg-lsc-cream dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream rounded-full text-sm hover:bg-lsc-orange/20"
-                >
-                  {formatGenre(book.genre)}
-                </Link>
-              )}
-              {book.subjects?.map((subject) => (
-                <span key={subject} className="px-3 py-1 bg-lsc-cream/50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-full text-xs">
+              {book.subjects
+                ?.filter((s) => s.toLowerCase() !== (book.genre || "").toLowerCase())
+                .map((subject) => (
+                <Link key={subject} to={`/indie/catalog?q=${encodeURIComponent(subject)}`} className="px-3 py-1 bg-lsc-cream/50 dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream rounded-full text-xs hover:bg-lsc-orange/20 hover:text-lsc-orange transition-colors">
                   {subject}
-                </span>
+                </Link>
               ))}
             </div>
 
@@ -581,16 +584,22 @@ export default function IndieBookDetailPage(): React.ReactElement {
         </div>
 
         {/* Reviews Section */}
-        {reviews && reviews.length > 0 && (
-          <section>
+        {(book.rating_count > 0 || (reviews && reviews.length > 0)) && (
+          <section id="reviews">
             <h2 className="text-2xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-4">
               Reader Reviews
             </h2>
-            <div className="grid md:grid-cols-2 gap-4">
-              {reviews.slice(0, 4).map((review) => (
-                <ReviewCard key={review.id} review={review} />
-              ))}
-            </div>
+            {reviews && reviews.length > 0 ? (
+              <div className="grid md:grid-cols-2 gap-4">
+                {reviews.slice(0, 4).map((review) => (
+                  <ReviewCard key={review.id} review={review} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-lsc-dark/60 dark:text-lsc-cream/60 italic">
+                Reviews are loading or not yet available.
+              </p>
+            )}
           </section>
         )}
 
@@ -606,6 +615,47 @@ export default function IndieBookDetailPage(): React.ReactElement {
               ))}
             </div>
           </section>
+        )}
+
+        {/* Embed Modal */}
+        {showEmbedModal && book && (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowEmbedModal(false)}>
+            <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 max-w-lg w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-serif font-bold text-lsc-dark dark:text-lsc-cream">Embed This Book</h3>
+                <button
+                  onClick={() => setShowEmbedModal(false)}
+                  className="text-lsc-dark/50 dark:text-lsc-cream/50 hover:text-lsc-dark dark:hover:text-lsc-cream"
+                  aria-label="Close embed modal"
+                >
+                  <AlertCircle className="w-5 h-5" />
+                </button>
+              </div>
+              <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
+                Copy the code below to embed a preview card for <strong>{book.title}</strong> on your website or blog.
+              </p>
+              <div className="relative">
+                <pre className="bg-lsc-cream/80 dark:bg-earth-900 rounded-lg p-3 text-xs text-lsc-dark dark:text-lsc-cream overflow-x-auto whitespace-pre-wrap break-all font-mono">
+                  {embedCode}
+                </pre>
+              </div>
+              <div className="flex gap-3 mt-4">
+                <button
+                  onClick={handleCopyEmbedCode}
+                  className="flex-1 py-2 bg-lsc-orange text-white rounded-lg font-medium hover:bg-lsc-orange/90 transition-colors flex items-center justify-center gap-2"
+                >
+                  <Code className="w-4 h-4" />
+                  Copy Code
+                </button>
+                <button
+                  onClick={() => setShowEmbedModal(false)}
+                  className="px-4 py-2 border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-800"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
   )

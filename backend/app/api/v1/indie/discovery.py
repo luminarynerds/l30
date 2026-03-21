@@ -401,6 +401,15 @@ async def get_author_profile(
     # Always check local database first - only show verified authors on public profile
     author = await get_verified_author(db, author_id)
 
+    # Calculate total_borrows from ebooks (denormalized column on author may be stale)
+    borrows_result = await db.execute(
+        select(func.coalesce(func.sum(IndieEbook.total_borrows), 0)).where(
+            IndieEbook.author_id == author.id,
+            IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+        )
+    )
+    computed_total_borrows = borrows_result.scalar() or 0
+
     return AuthorProfileResponse(
         id=author.id,
         slug=generate_slug(author.pen_name, author.id),
@@ -412,7 +421,7 @@ async def get_author_profile(
         amazon_author_url=author.amazon_author_url,
         verified=True,
         approved_books=author.approved_books,
-        total_borrows=author.total_borrows,
+        total_borrows=computed_total_borrows,
         follower_count=getattr(author, 'follower_count', 0),
         joined_at=author.agreement_accepted_at
     )
