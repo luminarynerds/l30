@@ -36,7 +36,7 @@ export default function EditorialFeatureCard({
         {feature.cover_image_url ? (
           <img
             src={feature.cover_image_url}
-            alt=""
+            alt={`${feature.title}`}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             loading="lazy"
           />

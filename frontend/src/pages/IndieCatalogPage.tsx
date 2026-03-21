@@ -39,7 +39,6 @@ import {
   type IndieEbookPublic,
   type ContentRating,
 } from '@/api/indie-api'
-import { overflowPurchase } from '@/api/domains/catalog/metislib-api'
 import FeaturedBookHero from '@/components/indie/FeaturedBookHero'
 import StaffPicksSection from '@/components/indie/StaffPicksSection'
 import NewThisWeekSection from '@/components/indie/NewThisWeekSection'
@@ -274,21 +273,14 @@ function EbookCard({ ebook, onBorrow, onJoinWaitlist, onPlaceHold, isBorrowing }
                     >
                       Join Waitlist
                     </button>
-                    <button
-                      onClick={async () => {
-                        try {
-                          const data = await overflowPurchase(ebook.id)
-                          if (data.checkout_url) window.location.href = data.checkout_url
-                        } catch {
-                          toast.error('Purchase unavailable right now')
-                        }
-                      }}
-                      aria-label={`Buy ${ebook.title}`}
+                    <Link
+                      to={`/indie/book/${generateSlug(ebook.title, ebook.id)}`}
+                      aria-label={`View ${ebook.title} details`}
                       className="px-3 py-1.5 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 flex items-center gap-1"
                     >
                       <ShoppingCart className="w-3 h-3" />
-                      Pre-order
-                    </button>
+                      Buy
+                    </Link>
                   </div>
                 )}
               </>
@@ -520,8 +512,8 @@ export default function IndieCatalogPage(): React.ReactElement {
               Your Story Deserves a Card
             </h2>
             <p className="text-lsc-cream/80 mb-4 max-w-md">
-              Every indie author in our collection gets a limited-edition collector card.
-              Serialized, beautifully designed, and uniquely yours.
+              When 15 patrons preorder a title, we print a limited-edition collector card.
+              Serialized, beautifully designed, and numbered to your library.
             </p>
             <Link
               to="/indie/author/register"
@@ -558,8 +550,8 @@ export default function IndieCatalogPage(): React.ReactElement {
 
       {/* Search */}
       <form onSubmit={handleSearch} role="search" aria-label="Search indie eBooks" className="max-w-2xl mx-auto">
-        <div className="flex gap-2">
-          <div className="relative flex-1">
+        <div className="flex gap-2 flex-wrap sm:flex-nowrap">
+          <div className="relative flex-1 min-w-0">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-lsc-dark/70 dark:text-lsc-cream/70" />
             <input
               type="text"
@@ -572,7 +564,7 @@ export default function IndieCatalogPage(): React.ReactElement {
           </div>
           <button
             type="submit"
-            className="px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90"
+            className="px-3 sm:px-6 py-3 bg-lsc-orange text-white rounded-xl hover:bg-lsc-orange/90 shrink-0"
           >
             Search
           </button>

@@ -67,7 +67,7 @@ export default function IndieEditorialDetailPage(): React.ReactElement {
       {/* Hero cover image */}
       {feature.cover_image_url && (
         <div className="relative aspect-[21/9] rounded-xl overflow-hidden bg-lsc-cream dark:bg-earth-700">
-          <img src={feature.cover_image_url} alt="" className="w-full h-full object-cover" />
+          <img src={feature.cover_image_url} alt={`${feature.title}`} className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
           <span className={clsx('absolute top-4 left-4 text-xs font-semibold text-white px-3 py-1 rounded-full', badgeColor)}>
             {feature.feature_type?.label || 'Feature'}

@@ -144,6 +144,13 @@ export default function IndieGenrePage(): React.ReactElement {
   const handlePageChange = (newPage: number) => {
     setSearchParams({ sort, page: newPage.toString() })
   }
+  // Set page title
+  useEffect(() => {
+    if (data) {
+      document.title = `${formatGenreName(data.genre)} Books | Indie eBooks`
+    }
+    return () => { document.title = 'L30 Library' }
+  }, [data])
 
   if (isLoading) {
     return (
@@ -170,13 +177,6 @@ export default function IndieGenrePage(): React.ReactElement {
     )
   }
 
-  // Set page title
-  useEffect(() => {
-    if (data) {
-      document.title = `${formatGenreName(data.genre)} Books | Indie eBooks`
-    }
-    return () => { document.title = 'L30 Library' }
-  }, [data])
 
   return (
     <div className="max-w-5xl mx-auto space-y-8">

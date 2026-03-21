@@ -4,6 +4,7 @@ import { BookOpen, Clock, Download, RotateCcw, Loader2, ExternalLink } from 'luc
 import toast from 'react-hot-toast'
 import api from '@/lib/api-client'
 import { API_BASE } from '@/api/types'
+import { generateSlug } from '@/api/domains/content/indie-api'
 import { useTranslation } from '@/i18n'
 
 interface ActiveBorrow {
@@ -93,7 +94,7 @@ export default function IndieMyBorrowsPage() {
 
                 <div className="flex-1 min-w-0">
                   <Link
-                    to={`/indie/book/${b.ebook_id}`}
+                    to={`/indie/book/${generateSlug(b.ebook_title, b.ebook_id)}`}
                     className="font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-blue truncate block"
                   >
                     {b.ebook_title}
@@ -119,12 +120,32 @@ export default function IndieMyBorrowsPage() {
 
                 <div className="flex flex-col gap-2 shrink-0">
                   {b.download_count < b.max_downloads && (
-                    <a
-                      href={`${API_BASE}/indie/lending/download/${b.access_token}`}
+                    <button
+                      onClick={async () => {
+                        try {
+                          const resp = await fetch(`${API_BASE}/indie/lending/download/${b.access_token}`, {
+                            credentials: 'include',
+                          })
+                          if (!resp.ok) {
+                            const err = await resp.json().catch(() => null)
+                            throw new Error(err?.detail || 'Download failed')
+                          }
+                          const blob = await resp.blob()
+                          const url = URL.createObjectURL(blob)
+                          const a = document.createElement('a')
+                          a.href = url
+                          a.download = `${b.ebook_title}.epub`
+                          a.click()
+                          URL.revokeObjectURL(url)
+                          toast.success('Download started')
+                        } catch (err) {
+                          toast.error(err instanceof Error ? err.message : 'Download failed')
+                        }
+                      }}
                       className="flex items-center gap-1 px-3 py-1.5 text-xs bg-lsc-blue text-white rounded-lg hover:bg-lsc-blue/90"
                     >
-                      <Download className="h-3 w-3" /> Download
-                    </a>
+                      <Download className="h-3 w-3" /> Read
+                    </button>
                   )}
                   <button
                     onClick={() => returnMutation.mutate(b.id)}
@@ -198,14 +219,14 @@ export function IndieBorrowsTab() {
           return (
             <div key={b.id} className="flex items-center gap-3 bg-white dark:bg-earth-800 rounded-lg border border-earth-200 dark:border-earth-700 p-3">
               {b.ebook_cover_url ? (
-                <img src={b.ebook_cover_url} alt="" className="w-10 h-14 object-cover rounded shrink-0" />
+                <img src={b.ebook_cover_url} alt={`Cover of ${b.ebook_title}`} className="w-10 h-14 object-cover rounded shrink-0" />
               ) : (
                 <div className="w-10 h-14 bg-earth-100 dark:bg-earth-700 rounded shrink-0 flex items-center justify-center">
                   <BookOpen className="h-4 w-4 text-earth-400" />
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <Link to={`/indie/book/${b.ebook_id}`} className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-blue truncate block">
+                <Link to={`/indie/book/${generateSlug(b.ebook_title, b.ebook_id)}`} className="text-sm font-medium text-lsc-dark dark:text-lsc-cream hover:text-lsc-blue truncate block">
                   {b.ebook_title}
                 </Link>
                 <p className="text-xs text-earth-500">{b.author_pen_name}</p>

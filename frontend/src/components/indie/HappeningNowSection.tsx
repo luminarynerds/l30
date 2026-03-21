@@ -144,7 +144,7 @@ export default function HappeningNowSection({
                   {update.author.profile_image_url ? (
                     <img
                       src={update.author.profile_image_url}
-                      alt=""
+                      alt={`${update.author.pen_name}`}
                       className="w-6 h-6 rounded-full object-cover flex-shrink-0 mt-0.5"
                     />
                   ) : (
@@ -190,7 +190,7 @@ export default function HappeningNowSection({
                     {book.cover_image_url ? (
                       <img
                         src={book.cover_image_url}
-                        alt=""
+                        alt={`Cover of ${book.title}`}
                         className="w-8 h-11 rounded object-cover flex-shrink-0"
                       />
                     ) : (

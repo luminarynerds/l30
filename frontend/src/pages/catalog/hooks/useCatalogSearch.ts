@@ -242,7 +242,7 @@ export function useCatalogSearch() {
       // "non-book" is a meta-filter: show DVDs, CDs, equipment, etc.
       // We clear item_type and set a flag for the landing panel to show non-book browse
       if (urlType === 'non-book') {
-        setFilters(prev => ({ ...prev, item_type: 'dvd' }))
+        setFilters(prev => ({ ...prev, item_type: 'non-book' }))
       } else {
         setFilters(prev => ({ ...prev, item_type: urlType }))
       }
@@ -256,8 +256,11 @@ export function useCatalogSearch() {
     }
   }, [searchParams])
 
-  // Load saved search preferences
+  // Load saved search preferences (skip if URL has explicit filters)
   useEffect(() => {
+    const hasUrlFilters = searchParams.get('type') || searchParams.get('item_type') || searchParams.get('q') || searchParams.get('is_new')
+    if (hasUrlFilters) return
+
     try {
       const saved = localStorage.getItem(SEARCH_PREFS_KEY)
       if (saved) {
@@ -408,11 +411,15 @@ export function useCatalogSearch() {
     queryKey: ['catalog-unified', activeQuery, debouncedFilters, showNewArrivals, showLargePrintOnly, currentPage, preferPagination, sortBy, sortDirection],
     queryFn: async () => {
       const isIndieFilter = debouncedFilters.item_type === 'indie_ebook'
+      const isNonBookFilter = debouncedFilters.item_type === 'non-book'
+      const NON_BOOK_FORMATS: ContentFormat[] = ['ebook', 'audiobook', 'dvd', 'bluray', 'cd', 'magazine', 'video_streaming', 'music']
       const formats = isIndieFilter
         ? ['ebook' as ContentFormat]
-        : debouncedFilters.item_type
-          ? [debouncedFilters.item_type as ContentFormat]
-          : undefined
+        : isNonBookFilter
+          ? NON_BOOK_FORMATS
+          : debouncedFilters.item_type
+            ? [debouncedFilters.item_type as ContentFormat]
+            : undefined
       const sources = isIndieFilter ? ['indie' as ContentSource] : undefined
       const availableOnly = debouncedFilters.status === 'available' ? true : undefined
       const limit = preferPagination ? 20 : 100
