@@ -177,7 +177,7 @@ async def unfollow_author(
     return {"message": "Unfollowed author"}
 
 
-@router.get("/authors/followed", response_model=List[IndieAuthorPublicWithStats])
+@router.get("/followed-authors", response_model=List[IndieAuthorPublicWithStats])
 async def get_followed_authors(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),

@@ -143,23 +143,6 @@ async def list_published_features(
     return [_build_feature_response(f) for f in features]
 
 
-@router.get("/{feature_id}", response_model=EditorialFeatureResponse)
-async def get_feature_detail(
-    feature_id: int,
-    db: AsyncSession = Depends(get_db),
-):
-    """Get a single editorial feature detail (public)."""
-    feature = await _load_feature(feature_id, db)
-    if not feature:
-        raise HTTPException(status_code=404, detail="Feature not found")
-
-    # Only show published features to public
-    if not feature.is_published:
-        raise HTTPException(status_code=404, detail="Feature not found")
-
-    return _build_feature_response(feature)
-
-
 # ============================================================================
 # Staff endpoints
 # ============================================================================
@@ -314,3 +297,24 @@ async def update_feature_type(
     await db.commit()
     await db.refresh(ft)
     return ft
+
+
+# ============================================================================
+# Dynamic path routes (MUST be last to avoid catching /types, /reorder, etc.)
+# ============================================================================
+
+@router.get("/{feature_id}", response_model=EditorialFeatureResponse)
+async def get_feature_detail(
+    feature_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a single editorial feature detail (public)."""
+    feature = await _load_feature(feature_id, db)
+    if not feature:
+        raise HTTPException(status_code=404, detail="Feature not found")
+
+    # Only show published features to public
+    if not feature.is_published:
+        raise HTTPException(status_code=404, detail="Feature not found")
+
+    return _build_feature_response(feature)
