@@ -36,9 +36,10 @@ export default function EditorialFeatureCard({
         {feature.cover_image_url ? (
           <img
             src={feature.cover_image_url}
-            alt={`${feature.title}`}
+            alt={`Cover image for ${feature.title}`}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             loading="lazy"
+            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">

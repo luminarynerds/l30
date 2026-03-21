@@ -61,7 +61,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     }
   }, [authLoading, isAuthenticated, user, activeTab])
 
-  useEffect(() => { if (!authLoading && (!user || user.role === "PATRON")) { toast.error("Staff access required"); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
+  useEffect(() => { if (!authLoading && (!user || user.role === "PATRON")) { toast.error(t('staffCirculation.staffAccessRequired')); navigate("/account") } }, [authLoading, isAuthenticated, user, navigate])
 
   const handlePatronSearch = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -70,8 +70,8 @@ export default function StaffCirculationPage(): React.ReactElement {
     try {
       const result = await searchPatrons(token, patronQuery)
       setSearchResults(result.patrons)
-      if (result.patrons.length === 0) toast("No patrons found")
-    } catch { toast.error("Search failed") } finally { setIsSearching(false) }
+      if (result.patrons.length === 0) toast(t('staffCirculation.noPatronsFound'))
+    } catch { toast.error(t('staffCirculation.searchFailed')) } finally { setIsSearching(false) }
   }
 
   const selectPatron = useCallback(async (patron: Patron) => {
@@ -98,7 +98,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     setPendingBarcode(itemBarcode)
     try {
       await staffCheckoutItem(token, selectedPatron.id, itemBarcode)
-      toast.success("Item checked out!")
+      toast.success(t('staffCirculation.itemCheckedOut'))
       setCheckoutSuccess(true)
       setTimeout(() => setCheckoutSuccess(false), 1500) // Show success for 1.5s
       setItemBarcode("")
@@ -115,7 +115,7 @@ export default function StaffCirculationPage(): React.ReactElement {
           return
         }
       }
-      toast.error(err instanceof Error ? err.message : "Checkout failed")
+      toast.error(err instanceof Error ? err.message : t('staffCirculation.checkoutFailed'))
     } finally {
       setIsCheckingOut(false)
     }
@@ -126,7 +126,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     setIsCheckingOut(true)
     try {
       await staffCheckoutItem(token!, selectedPatron.id, pendingBarcode)
-      toast.success("Item checked out!")
+      toast.success(t('staffCirculation.itemCheckedOut'))
       setCheckoutSuccess(true)
       setTimeout(() => setCheckoutSuccess(false), 1500)
       setItemBarcode("")
@@ -135,7 +135,7 @@ export default function StaffCirculationPage(): React.ReactElement {
       const checkouts = await getPatronCheckouts(token!, selectedPatron.id)
       setPatronCheckouts(checkouts)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Checkout failed")
+      toast.error(err instanceof Error ? err.message : t('staffCirculation.checkoutFailed'))
     } finally {
       setIsCheckingOut(false)
     }
@@ -148,7 +148,7 @@ export default function StaffCirculationPage(): React.ReactElement {
     setCheckinSuccess(false)
     try {
       const result = await staffCheckinItem(token, checkinBarcode)
-      toast.success(result.message || "Item checked in!")
+      toast.success(result.message || t('staffCirculation.itemCheckedIn'))
       setCheckinSuccess(true)
       setTimeout(() => setCheckinSuccess(false), 1500) // Show success for 1.5s
       setCheckinBarcode("")
@@ -156,7 +156,7 @@ export default function StaffCirculationPage(): React.ReactElement {
         const checkouts = await getPatronCheckouts(token, selectedPatron.id)
         setPatronCheckouts(checkouts)
       }
-    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : "Check-in failed") } finally { setIsCheckingIn(false) }
+    } catch (err: unknown) { toast.error(err instanceof Error ? err.message : t('staffCirculation.checkinFailed')) } finally { setIsCheckingIn(false) }
   }
 
   const formatDate = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
@@ -251,7 +251,7 @@ export default function StaffCirculationPage(): React.ReactElement {
       const checkouts = await getPatronCheckouts(token, selectedPatron.id)
       setPatronCheckouts(checkouts)
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Failed to renew items")
+      toast.error(err instanceof Error ? err.message : t('staffCirculation.failedToRenewItems'))
     } finally {
       setIsRenewingAll(false)
     }
@@ -303,11 +303,11 @@ export default function StaffCirculationPage(): React.ReactElement {
           {/* Tab Bar */}
           <div className="flex gap-1 bg-lsc-cream/50 dark:bg-earth-800/50 p-1 rounded-xl mb-4 overflow-x-auto">
             {[
-              { id: "all", label: "All", icon: Book },
-              { id: "checkout", label: "Check Out", icon: LogOut },
-              { id: "checkin", label: "Check In", icon: LogIn },
-              { id: "renew", label: "Renew", icon: RefreshCw },
-              { id: "holds", label: "Holds", icon: Bookmark },
+              { id: "all", label: t('staffCirculation.tabAll'), icon: Book },
+              { id: "checkout", label: t('staffCirculation.tabCheckOut'), icon: LogOut },
+              { id: "checkin", label: t('staffCirculation.tabCheckIn'), icon: LogIn },
+              { id: "renew", label: t('staffCirculation.tabRenew'), icon: RefreshCw },
+              { id: "holds", label: t('staffCirculation.tabHolds'), icon: Bookmark },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -357,7 +357,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                 <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 shadow-sm">
                   <div className="flex items-start justify-between mb-3 md:mb-4">
                     <h2 className="font-serif text-base md:text-lg font-semibold text-lsc-dark dark:text-lsc-cream">Selected Patron <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono bg-lsc-cream dark:bg-lsc-brown rounded hidden md:inline-block">Esc</kbd></h2>
-                    <button aria-label={t('staffCirculation.clearSelectedPatronEscape')} onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border p-1"><X aria-hidden="true" className="w-5 h-5" /></button>
+                    <button aria-label={t('staffCirculation.deselectPatron')} onClick={() => { setSelectedPatron(null); setPatronCheckouts([]) }} className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark/70 dark:text-lsc-cream/70 dark:hover:text-lsc-border p-1"><X aria-hidden="true" className="w-5 h-5" /></button>
                   </div>
                   <div className="flex items-center gap-3 md:gap-4 mb-3 md:mb-4">
                     <div className="w-12 h-12 md:w-16 md:h-16 bg-lsc-cream dark:bg-lsc-brown/30 rounded-full flex items-center justify-center flex-shrink-0"><User aria-hidden="true" className="w-6 h-6 md:w-8 md:h-8 text-lsc-orange dark:text-lsc-orange-light" /></div>
@@ -385,7 +385,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                           ) : null}
                         </div>
                       </div>
-                      <button type="submit" disabled={isCheckingOut || !selectedPatron.is_active || !isValidBarcodeFormat(itemBarcode)} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium text-sm md:text-base transition-colors">{isCheckingOut ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check Out"}</button>
+                      <button type="submit" disabled={isCheckingOut || !selectedPatron.is_active || !isValidBarcodeFormat(itemBarcode)} aria-label={t('staffCirculation.checkOutItem')} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium text-sm md:text-base transition-colors">{isCheckingOut ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('staffCirculation.tabCheckOut')}</button>
                     </form>
                     {!selectedPatron.is_active && <p className="text-sm text-red-600 dark:text-red-400 mt-2">{t('staffCirculation.thisPatronIsBlockedAnd')}</p>}
                     {/* Screen reader announcement for checkout status */}
@@ -415,7 +415,7 @@ export default function StaffCirculationPage(): React.ReactElement {
                       ) : null}
                     </div>
                   </div>
-                  <button type="submit" disabled={isCheckingIn || !isValidBarcodeFormat(checkinBarcode)} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium text-sm md:text-base transition-colors">{isCheckingIn ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : "Check In"}</button>
+                  <button type="submit" disabled={isCheckingIn || !isValidBarcodeFormat(checkinBarcode)} aria-label={t('staffCirculation.checkInItem')} className="px-3 md:px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 disabled:bg-lsc-orange/50 text-white rounded-xl font-medium text-sm md:text-base transition-colors">{isCheckingIn ? <Loader2 className="w-4 h-4 motion-safe:animate-spin" /> : t('staffCirculation.tabCheckIn')}</button>
                 </form>
                 {/* Screen reader announcement for checkin status */}
                 <div aria-live="polite" aria-atomic="true" className="sr-only">

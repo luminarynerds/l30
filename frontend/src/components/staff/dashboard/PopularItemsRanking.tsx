@@ -35,19 +35,19 @@ const PopularItemsRanking: React.FC<Props> = ({ days = 90, limit = 20 }) => {
         <table className="w-full text-sm">
           <thead className="bg-earth-50 dark:bg-earth-700/50">
             <tr>
-              <th className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300 w-8">
+              <th scope="col" className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300 w-8">
                 #
               </th>
-              <th className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
+              <th scope="col" className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Title
               </th>
-              <th className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
+              <th scope="col" className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Checkouts
               </th>
-              <th className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
+              <th scope="col" className="text-center px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Holds
               </th>
-              <th className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
+              <th scope="col" className="text-left px-4 py-3 font-semibold text-earth-700 dark:text-earth-300">
                 Themes
               </th>
             </tr>

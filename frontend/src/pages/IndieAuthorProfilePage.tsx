@@ -42,6 +42,15 @@ import {
 } from '@/api/domains/content/indie-engagement-api'
 import AuthorUpdateCard from '@/components/indie/AuthorUpdateCard'
 
+function isSafeUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    return ['http:', 'https:'].includes(parsed.protocol)
+  } catch {
+    return false
+  }
+}
+
 const CONTENT_RATING_LABELS: Record<ContentRating, { label: string; color: string }> = {
   g: { label: 'All Ages', color: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200' },
   pg: { label: 'PG', color: 'bg-earth-100 text-lsc-orange dark:bg-earth-800 dark:text-lsc-orange-light/80' },
@@ -308,7 +317,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
 
               {/* Links */}
               <div className="flex flex-wrap justify-center md:justify-start gap-3">
-                {author.website_url && (
+                {author.website_url && isSafeUrl(author.website_url) && (
                   <a
                     href={author.website_url}
                     target="_blank"
@@ -320,7 +329,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
-                {author.goodreads_url && (
+                {author.goodreads_url && isSafeUrl(author.goodreads_url) && (
                   <a
                     href={author.goodreads_url}
                     target="_blank"
@@ -331,7 +340,7 @@ export default function IndieAuthorProfilePage(): React.ReactElement {
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
-                {author.amazon_author_url && (
+                {author.amazon_author_url && isSafeUrl(author.amazon_author_url) && (
                   <a
                     href={author.amazon_author_url}
                     target="_blank"

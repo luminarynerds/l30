@@ -89,7 +89,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                         hold.status === 'ready'
                           ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300'
                           : hold.status === 'pending'
-                          ? 'bg-amber/20 text-amber'
+                          ? 'bg-amber/20 dark:bg-amber-900/30 text-amber dark:text-amber-300'
                           : 'bg-earth-100 dark:bg-earth-700 text-earth-600 dark:text-earth-300'
                       }`}
                     >
@@ -102,9 +102,9 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                   {/* Queue Position - Prominent display for pending holds */}
                   {hold.status === 'pending' && hold.position && (
                     <div className="mt-3">
-                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber/10 border-2 border-amber/30">
-                        <Users className="w-5 h-5 text-amber" />
-                        <span className="text-lg font-bold text-amber">
+                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber/10 dark:bg-amber-900/20 border-2 border-amber/30 dark:border-amber-700/30">
+                        <Users className="w-5 h-5 text-amber dark:text-amber-300" />
+                        <span className="text-lg font-bold text-amber dark:text-amber-300">
                           #{hold.position}
                         </span>
                         <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
@@ -126,7 +126,7 @@ export const HoldsSection: React.FC<HoldsSectionProps> = ({
                       <span>Placed: {formatDate(hold.created_at)}</span>
                     </div>
                     {hold.status === 'ready' && hold.expires_at && (
-                      <div className="flex items-center gap-1 text-amber font-medium">
+                      <div className="flex items-center gap-1 text-amber dark:text-amber-300 font-medium">
                         <AlertCircle className="w-4 h-4" />
                         <span>Pick up by {formatDate(hold.expires_at)}</span>
                       </div>

@@ -384,7 +384,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
             />
           </div>
           <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-4">
-            📍 <Link to="/indie/audiobooks/upload" className="text-lsc-orange hover:underline">{t('indieAuthorDashboard.uploadANewAudiobook')}</Link> to grow your collection.
+            <Link to="/indie/audiobooks/upload" className="text-lsc-orange hover:underline">{t('indieAuthorDashboard.uploadANewAudiobook')}</Link> to grow your collection.
           </p>
         </div>
       )}

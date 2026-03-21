@@ -144,8 +144,9 @@ export default function HappeningNowSection({
                   {update.author.profile_image_url ? (
                     <img
                       src={update.author.profile_image_url}
-                      alt={`${update.author.pen_name}`}
+                      alt={`${update.author.pen_name}'s profile photo`}
                       className="w-6 h-6 rounded-full object-cover flex-shrink-0 mt-0.5"
+                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                     />
                   ) : (
                     <div className="w-6 h-6 rounded-full bg-lsc-orange/20 flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -192,6 +193,7 @@ export default function HappeningNowSection({
                         src={book.cover_image_url}
                         alt={`Cover of ${book.title}`}
                         className="w-8 h-11 rounded object-cover flex-shrink-0"
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                       />
                     ) : (
                       <div className="w-8 h-11 rounded bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   BarChart3,
   BookOpen,
@@ -86,6 +86,7 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
     queryFn: () => getPopularItems({ limit: 10 }),
   })
 
+  const queryClient = useQueryClient()
   const isLoading = loadingCirculation || loadingCollection || loadingPatrons || loadingReading || loadingFines
 
   const tabs = [
@@ -117,7 +118,11 @@ export default function AnalyticsDashboardPage(): React.ReactElement {
               <option value="90d">Last 90 days</option>
               <option value="year">Last year</option>
             </select>
-            <button className="p-2 rounded-lg bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700">
+            <button
+              onClick={() => queryClient.invalidateQueries({ queryKey: ['analytics'] })}
+              aria-label="Refresh dashboard"
+              className="p-2 rounded-lg bg-white dark:bg-earth-800 border border-earth-300 dark:border-earth-500 text-earth-600 dark:text-earth-300 hover:bg-earth-100 dark:hover:bg-earth-700"
+            >
               <RefreshCw className="w-5 h-5" />
             </button>
           </div>
