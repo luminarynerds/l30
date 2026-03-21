@@ -1037,7 +1037,8 @@
       "format": "Format",
       "readingTime": "Reading Time",
       "accessSensory": "Access & Sensory",
-      "topic": "Topic"
+      "topic": "Topic",
+      "publicationYear": "Publication Year"
     },
     "filterOptions": {
       "allItems": "All items",
@@ -1058,7 +1059,9 @@
       "youngAdult": "Young Adult",
       "stemScience": "STEM & Science",
       "healthWellness": "Health & Wellness",
-      "homeGarden": "Home & Garden"
+      "homeGarden": "Home & Garden",
+      "yearFrom": "From",
+      "yearTo": "To"
     },
     "advisor": {
       "notSureWhatToRead": "Not sure what to read?",

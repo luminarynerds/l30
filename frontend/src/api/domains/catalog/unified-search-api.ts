@@ -141,6 +141,8 @@ export interface UnifiedSearchParams {
   formats?: ContentFormat[]
   available_only?: boolean
   deduplicate?: boolean
+  year_min?: number
+  year_max?: number
   limit?: number
   offset?: number
 }
@@ -199,6 +201,14 @@ export async function unifiedSearch(
     urlParams.set('offset', String(params.offset))
   }
 
+  if (params.year_min !== undefined) {
+    urlParams.set('year_min', String(params.year_min))
+  }
+
+  if (params.year_max !== undefined) {
+    urlParams.set('year_max', String(params.year_max))
+  }
+
   // Skip unified search for browse-all queries — catalog handles these better
   if (params.query === "*") {
     // fall through to catalog fallback below
@@ -221,6 +231,8 @@ export async function unifiedSearch(
     }
     if (params.formats && params.formats.length > 0) fallbackParams.set('item_type', params.formats[0]!)
     if (params.available_only) fallbackParams.set('status', 'available')
+    if (params.year_min !== undefined) fallbackParams.set('year_min', String(params.year_min))
+    if (params.year_max !== undefined) fallbackParams.set('year_max', String(params.year_max))
 
     const qs = fallbackParams.toString()
     const catalogResponse = await fetchApi<{
