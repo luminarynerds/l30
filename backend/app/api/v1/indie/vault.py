@@ -48,8 +48,8 @@ router = APIRouter(prefix="/indie/vault", tags=["indie-vault"])
 # ============================================================================
 
 async def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    """Require admin or super_admin role for vault management endpoints."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
+    """Require staff-level role for vault management endpoints."""
+    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF]:
         raise HTTPException(
             status_code=http_status.HTTP_403_FORBIDDEN,
             detail=error_detail("ADMIN_REQUIRED")

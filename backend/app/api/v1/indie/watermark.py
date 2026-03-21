@@ -20,7 +20,7 @@ router = APIRouter(prefix="/indie/watermark", tags=["indie-watermark"])
 
 
 def _require_admin(user: User) -> None:
-    if user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR):
+    if user.role not in (UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR, UserRole.STAFF):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=error_detail("ADMIN_REQUIRED"),
