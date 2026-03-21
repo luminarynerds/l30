@@ -5,6 +5,7 @@
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
+import { StaffLayout } from '../components/staff/StaffLayout'
 import {
   BookOpen,
   CheckCircle,
@@ -1045,16 +1046,8 @@ export default function StaffIndieReviewPage(): React.ReactElement {
   }
 
   return (
+    <StaffLayout title="Indie Author Reviews" subtitle="Review submitted eBooks and verify new authors. Coffee recommended.">
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          Indie Author Reviews
-        </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mt-1">
-          Review submitted eBooks and verify new authors. Coffee recommended.
-        </p>
-      </div>
 
       {/* Tabs */}
       <div className="flex gap-2 border-b border-lsc-border dark:border-earth-700">
@@ -1400,5 +1393,6 @@ export default function StaffIndieReviewPage(): React.ReactElement {
         </>
       )}
     </div>
+    </StaffLayout>
   )
 }

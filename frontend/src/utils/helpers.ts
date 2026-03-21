@@ -39,7 +39,8 @@ export function clsx(...classes: ClsxValue[]): string {
 /**
  * Format a date string to a readable format
  */
-export function formatDate(dateString: string | Date): string {
+export function formatDate(dateString: string | Date | null | undefined): string {
+  if (!dateString) return ''
   const date = typeof dateString === 'string' ? new Date(dateString) : dateString
   if (isNaN(date.getTime())) return 'Invalid date'
 
@@ -53,7 +54,8 @@ export function formatDate(dateString: string | Date): string {
 /**
  * Format a date and time string
  */
-export function formatDateTime(dateString: string | Date): string {
+export function formatDateTime(dateString: string | Date | null | undefined): string {
+  if (!dateString) return ''
   const date = typeof dateString === 'string' ? new Date(dateString) : dateString
   if (isNaN(date.getTime())) return 'Invalid date'
 
