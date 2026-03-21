@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/browser"
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -196,7 +196,8 @@ export function useCatalogSearch() {
     updateSetting: updateA11ySetting,
   } = useUnifiedAccessibility()
 
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const isInitialMount = useRef(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
   const [showNewArrivals, setShowNewArrivals] = useState(false)
@@ -234,10 +235,17 @@ export function useCatalogSearch() {
   const { activeQuery, debouncedFilters, debouncedSearchQuery } = useCatalogDebouncedFilters(searchQuery, submittedQuery, filters as any)
 
   // Read search query and filters from URL on mount
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     const urlQuery = searchParams.get('q')
     const urlType = searchParams.get('type') || searchParams.get('item_type')
     const urlIsNew = searchParams.get('is_new')
+    const urlStatus = searchParams.get('status')
+    const urlYearMin = searchParams.get('year_min')
+    const urlYearMax = searchParams.get('year_max')
+    const urlSort = searchParams.get('sort')
+    const urlSortDir = searchParams.get('sort_dir')
+
     if (urlType) {
       // "non-book" is a meta-filter: show DVDs, CDs, equipment, etc.
       // We clear item_type and set a flag for the landing panel to show non-book browse
@@ -247,18 +255,35 @@ export function useCatalogSearch() {
         setFilters(prev => ({ ...prev, item_type: urlType }))
       }
     }
+    if (urlStatus && (urlStatus === 'available' || urlStatus === 'all')) {
+      setFilters(prev => ({ ...prev, status: urlStatus }))
+    }
+    if (urlYearMin) {
+      const parsed = parseInt(urlYearMin, 10)
+      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_min: String(parsed) }))
+    }
+    if (urlYearMax) {
+      const parsed = parseInt(urlYearMax, 10)
+      if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_max: String(parsed) }))
+    }
     if (urlIsNew === 'true') {
       setShowNewArrivals(true)
+    }
+    if (urlSort && ['relevance', 'title', 'author', 'year'].includes(urlSort)) {
+      setSortBy(urlSort as CatalogSortBy)
+    }
+    if (urlSortDir && (urlSortDir === 'asc' || urlSortDir === 'desc')) {
+      setSortDirection(urlSortDir as CatalogSortDirection)
     }
     if (urlQuery) {
       setSearchQuery(urlQuery)
       setSubmittedQuery(urlQuery)
     }
-  }, [searchParams])
+  }, [])
 
   // Load saved search preferences (skip if URL has explicit filters)
   useEffect(() => {
-    const hasUrlFilters = searchParams.get('type') || searchParams.get('item_type') || searchParams.get('q') || searchParams.get('is_new')
+    const hasUrlFilters = searchParams.get('type') || searchParams.get('item_type') || searchParams.get('q') || searchParams.get('is_new') || searchParams.get('status') || searchParams.get('year_min') || searchParams.get('year_max') || searchParams.get('sort') || searchParams.get('sort_dir')
     if (hasUrlFilters) return
 
     try {
@@ -324,6 +349,28 @@ export function useCatalogSearch() {
       // Ignore errors saving preferences
     }
   }, [filters, simplifiedView, showNewArrivals, showLargePrintOnly, sortBy, sortDirection])
+
+  // Sync filters to URL so filtered searches are bookmarkable/shareable
+  useEffect(() => {
+    // Skip the first render to avoid overwriting URL params before they are read
+    if (isInitialMount.current) {
+      isInitialMount.current = false
+      return
+    }
+
+    const params = new URLSearchParams()
+    if (searchQuery) params.set('q', searchQuery)
+    if (debouncedFilters.item_type) params.set('type', debouncedFilters.item_type)
+    if (debouncedFilters.status && debouncedFilters.status !== 'all') params.set('status', debouncedFilters.status)
+    if (debouncedFilters.year_min) params.set('year_min', debouncedFilters.year_min)
+    if (debouncedFilters.year_max) params.set('year_max', debouncedFilters.year_max)
+    if (showNewArrivals) params.set('is_new', 'true')
+    if (sortBy !== 'relevance') params.set('sort', sortBy)
+    if (sortDirection !== 'desc') params.set('sort_dir', sortDirection)
+
+    setSearchParams(params, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, debouncedFilters, showNewArrivals, sortBy, sortDirection])
 
   // -----------------------------------------------------------------------
   // Keyboard shortcuts
@@ -425,11 +472,16 @@ export function useCatalogSearch() {
       const limit = preferPagination ? 20 : 100
       const offset = preferPagination ? (currentPage - 1) * 20 : 0
 
+      const yearMin = debouncedFilters.year_min ? parseInt(debouncedFilters.year_min) : undefined
+      const yearMax = debouncedFilters.year_max ? parseInt(debouncedFilters.year_max) : undefined
+
       const response = await unifiedSearch(clean({
         query: activeQuery || '*',
         formats,
         sources,
         available_only: availableOnly,
+        year_min: yearMin && !isNaN(yearMin) ? yearMin : undefined,
+        year_max: yearMax && !isNaN(yearMax) ? yearMax : undefined,
         limit,
         offset,
       }))
@@ -469,17 +521,20 @@ export function useCatalogSearch() {
 
   const items: CatalogDisplayItem[] = data?.items ?? []
 
-  // Post-filter items using client-side filter logic
-  const filteredItems = items.filter(item => {
-    if (filters.reading_time && !itemMatchesReadingTime(item.page_count, filters.reading_time)) return false
-    if (filters.topic && !itemMatchesTopic(item.subjects, filters.topic)) return false
-    if (filters.access && !itemMatchesAccess(
-      { title: item.title, item_type: item.item_type, subjects: item.subjects, page_count: item.page_count },
-      filters.access,
-      items.map(i => ({ title: i.title, item_type: i.item_type }))
-    )) return false
-    return true
-  })
+  // Post-filter items using client-side filter logic (memoized to avoid recomputing on every render)
+  const filteredItems = useMemo(() => {
+    if (!items.length) return []
+    return items.filter(item => {
+      if (filters.reading_time && !itemMatchesReadingTime(item.page_count, filters.reading_time)) return false
+      if (filters.topic && !itemMatchesTopic(item.subjects, filters.topic)) return false
+      if (filters.access && !itemMatchesAccess(
+        { title: item.title, item_type: item.item_type, subjects: item.subjects, page_count: item.page_count },
+        filters.access,
+        items.map(i => ({ title: i.title, item_type: i.item_type }))
+      )) return false
+      return true
+    })
+  }, [items, filters.reading_time, filters.topic, filters.access])
 
   const shouldVirtualize = !preferPagination && filteredItems.length > 20 && viewMode === 'list'
   const ITEM_HEIGHT = 160
