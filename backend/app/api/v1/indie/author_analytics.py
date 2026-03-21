@@ -21,6 +21,7 @@ from ....schemas.indie_analytics import (
     EventPerformance,
 )
 from ..auth import get_current_user
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +43,7 @@ async def _require_verified_author(user: User, db: AsyncSession) -> IndieAuthor:
     if not author:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Verified indie author account required",
+            detail=error_detail("VERIFIED_AUTHOR_REQUIRED"),
         )
     return author
 

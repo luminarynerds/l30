@@ -240,12 +240,12 @@ async def lulu_webhook(
     if settings.lulu_webhook_secret:
         signature = request.headers.get("x-lulu-signature", "")
         if not signature:
-            raise HTTPException(status_code=401, detail="Missing webhook signature")
+            raise HTTPException(status_code=401, detail=error_detail("MISSING_WEBHOOK_SIGNATURE"))
         expected = hmac.new(
             settings.lulu_webhook_secret.encode(), body, hashlib.sha256
         ).hexdigest()
         if not hmac.compare_digest(signature, expected):
-            raise HTTPException(status_code=401, detail="Invalid webhook signature")
+            raise HTTPException(status_code=401, detail=error_detail("INVALID_WEBHOOK_SIGNATURE"))
     else:
         logger.warning("lulu_webhook_secret not configured — processing without signature verification")
 
@@ -268,12 +268,12 @@ async def stripe_pod_webhook(
     if settings.stripe_pod_webhook_secret:
         signature = request.headers.get("stripe-signature", "")
         if not signature:
-            raise HTTPException(status_code=401, detail="Missing Stripe signature")
+            raise HTTPException(status_code=401, detail=error_detail("MISSING_STRIPE_SIGNATURE"))
         expected = hmac.new(
             settings.stripe_pod_webhook_secret.encode(), body, hashlib.sha256
         ).hexdigest()
         if not hmac.compare_digest(expected, signature):
-            raise HTTPException(status_code=401, detail="Invalid webhook signature")
+            raise HTTPException(status_code=401, detail=error_detail("INVALID_WEBHOOK_SIGNATURE"))
     else:
         logger.warning("stripe_pod_webhook_secret not configured — processing without signature verification")
 

@@ -179,7 +179,11 @@ export function MergeHistoryPanel({ patronId, token }: MergeHistoryPanelProps) {
             <div
               key={merge.id}
               className="p-3 bg-white/50 dark:bg-lsc-dark/30 rounded-lg cursor-pointer hover:bg-white/70 dark:hover:bg-lsc-dark/50 transition-colors"
-              onClick={() => viewAuditDetails(merge.id)} tabIndex={0} role="button" onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); (() => viewAuditDetails(merge.id))(); } }}
+              onClick={() => viewAuditDetails(merge.id)}
+              tabIndex={0}
+              role="button"
+              aria-label={`View merge details for ${merge.deleted_patron_name || 'Unknown Patron'} on ${new Date(merge.merged_at).toLocaleDateString()}`}
+              onKeyDown={(e: React.KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); viewAuditDetails(merge.id); } }}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">

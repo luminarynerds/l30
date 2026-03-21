@@ -32,6 +32,7 @@ from ....models.indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
 from app.core.datetime_utils import utc_now
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -185,7 +186,7 @@ def parse_slug_id(slug: str) -> int:
     try:
         return int(slug.split('-')[-1])
     except (ValueError, IndexError):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Invalid slug format")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("INVALID_SLUG"))
 
 
 async def get_approved_ebook(db: AsyncSession, ebook_id: int) -> IndieEbook:
@@ -201,7 +202,7 @@ async def get_approved_ebook(db: AsyncSession, ebook_id: int) -> IndieEbook:
     )
     ebook = result.scalar_one_or_none()
     if not ebook:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("BOOK_NOT_FOUND"))
     return ebook
 
 
@@ -215,7 +216,7 @@ async def get_verified_author(db: AsyncSession, author_id: int) -> IndieAuthor:
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Author not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("AUTHOR_NOT_FOUND"))
     return author
 
 
@@ -337,7 +338,7 @@ async def get_book_detail(
         except (MetisLibUnavailable, MetisLibError):
             pass
 
-    raise HTTPException(status_code=404, detail="Book not found")
+    raise HTTPException(status_code=404, detail=error_detail("BOOK_NOT_FOUND"))
 
 
 @router.get("/book/{slug}/recommendations")
@@ -784,7 +785,7 @@ async def get_collection(
     }
 
     if slug not in collection_filters:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Collection not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=error_detail("COLLECTION_NOT_FOUND"))
 
     collection_filter = collection_filters[slug]
     meta = collection_meta[slug]

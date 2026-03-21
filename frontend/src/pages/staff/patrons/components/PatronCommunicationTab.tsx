@@ -43,6 +43,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
   const { token } = useAuth()
   const comm = useCommunication()
   const [expandedMessageId, setExpandedMessageId] = useState<number | null>(null)
+  const [confirmDeleteNoteId, setConfirmDeleteNoteId] = useState<number | null>(null)
 
   // Load data on mount
   useEffect(() => {
@@ -237,11 +238,7 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                       <button
-                        onClick={() => {
-                          if (confirm("Delete this note?")) {
-                            comm.handleDeleteNote(token, patronId, note.id)
-                          }
-                        }}
+                        onClick={() => setConfirmDeleteNoteId(note.id)}
                         title="Delete note"
                         className="p-1.5 text-lsc-dark/40 dark:text-lsc-cream/40 hover:text-red-500 transition-colors rounded-md hover:bg-earth-100 dark:hover:bg-earth-700"
                       >
@@ -249,6 +246,28 @@ export function PatronCommunicationTab({ patronId }: PatronCommunicationTabProps
                       </button>
                     </div>
                   </div>
+                  {confirmDeleteNoteId === note.id && (
+                    <div className="flex items-center justify-between gap-3 mt-3 px-3 py-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/40 rounded-lg">
+                      <span className="text-sm text-red-700 dark:text-red-300">Delete this note?</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          onClick={() => setConfirmDeleteNoteId(null)}
+                          className="px-3 py-1 text-xs font-medium text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors rounded-md bg-lsc-white dark:bg-earth-700 border border-lsc-border dark:border-earth-600"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={() => {
+                            comm.handleDeleteNote(token, patronId, note.id)
+                            setConfirmDeleteNoteId(null)
+                          }}
+                          className="px-3 py-1 text-xs font-medium text-white bg-red-600 hover:bg-red-700 transition-colors rounded-md"
+                        >
+                          Yes, delete
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

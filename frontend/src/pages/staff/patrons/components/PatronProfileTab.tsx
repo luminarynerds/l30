@@ -22,7 +22,6 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
   // Edit form state
   const [firstName, setFirstName] = useState(patron.first_name)
   const [lastName, setLastName] = useState(patron.last_name)
-  const [email, setEmail] = useState(patron.email)
   const [phone, setPhone] = useState(patron.phone || '')
   const [address, setAddress] = useState(patron.address || '')
 
@@ -42,7 +41,6 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
   const startEditing = () => {
     setFirstName(patron.first_name)
     setLastName(patron.last_name)
-    setEmail(patron.email)
     setPhone(patron.phone || '')
     setAddress(patron.address || '')
     setIsEditing(true)
@@ -54,12 +52,15 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
 
   const handleSave = async () => {
     if (!token) return
+    if (!firstName.trim() || !lastName.trim()) {
+      toast.error(t('patronProfileTab.firstNameAndLastNameRequired'))
+      return
+    }
     setIsSaving(true)
     try {
       const body: Record<string, string> = {}
-      if (firstName !== patron.first_name) body.first_name = firstName
-      if (lastName !== patron.last_name) body.last_name = lastName
-      if (email !== patron.email) body.email = email
+      if (firstName.trim() !== patron.first_name) body.first_name = firstName.trim()
+      if (lastName.trim() !== patron.last_name) body.last_name = lastName.trim()
       if (phone !== (patron.phone || '')) body.phone = phone
       if (address !== (patron.address || '')) body.address = address
 
@@ -69,7 +70,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
         return
       }
 
-      const result = await fetchApi(`/staff/patrons/${patron.id}`, {
+      await fetchApi(`/staff/patrons/${patron.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -78,21 +79,20 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
         body: JSON.stringify(body),
       })
 
-      toast.success(result.message || 'Profile updated')
+      toast.success(t('patronProfileTab.profileUpdated'))
       setIsEditing(false)
 
       if (onPatronUpdated) {
         onPatronUpdated({
           ...patron,
-          first_name: firstName,
-          last_name: lastName,
-          email,
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
           phone: phone || null,
           address: address || null,
         })
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to update profile')
+      toast.error(err?.message || t('patronProfileTab.failedToUpdateProfile'))
     } finally {
       setIsSaving(false)
     }
@@ -139,7 +139,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       setAddMinutesValue('')
       setAddMinutesReason('')
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to add minutes')
+      toast.error(err?.message || t('patronProfileTab.failedToAddMinutes'))
     } finally {
       setIsSubmittingMinutes(false)
     }
@@ -171,7 +171,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       setLogMinutesValue('')
       setLogMinutesNote('')
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to log minutes')
+      toast.error(err?.message || t('patronProfileTab.failedToLogMinutes'))
     } finally {
       setIsSubmittingMinutes(false)
     }
@@ -183,7 +183,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
       <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream">
-            Profile Information
+            {t('patronProfileTab.profileInformation')}
           </h3>
           {!isEditing ? (
             <button
@@ -191,7 +191,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-orange hover:bg-lsc-orange/10 rounded-lg transition-colors"
             >
               <Pencil className="w-4 h-4" />
-              Edit
+              {t('patronProfileTab.edit')}
             </button>
           ) : (
             <div className="flex items-center gap-2">
@@ -201,7 +201,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-dark/5 rounded-lg transition-colors"
               >
                 <X className="w-4 h-4" />
-                Cancel
+                {t('patronProfileTab.cancel')}
               </button>
               <button
                 onClick={handleSave}
@@ -209,7 +209,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-lsc-green rounded-lg hover:bg-lsc-green/90 disabled:opacity-50 transition-colors"
               >
                 {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                Save
+                {t('patronProfileTab.save')}
               </button>
             </div>
           )}
@@ -219,7 +219,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">First Name</label>
+                <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.firstName')}</label>
                 <input
                   type="text"
                   value={firstName}
@@ -229,7 +229,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Last Name</label>
+                <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.lastName')}</label>
                 <input
                   type="text"
                   value={lastName}
@@ -240,16 +240,17 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               </div>
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Email</label>
+              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.email')}</label>
               <input
                 type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-white dark:bg-earth-800 text-lsc-dark dark:text-lsc-cream focus:ring-2 focus:ring-lsc-orange/50"
+                value={patron.email}
+                disabled
+                className="w-full px-3 py-2 text-sm border border-sage/30 rounded-lg bg-earth-100 dark:bg-earth-900 text-lsc-dark/50 dark:text-lsc-cream/50 cursor-not-allowed"
               />
+              <p className="text-xs text-lsc-dark/40 dark:text-lsc-cream/40 mt-1">{t('patronProfileTab.emailChangesMustBeMade')}</p>
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Phone</label>
+              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.phone')}</label>
               <input
                 type="tel"
                 value={phone}
@@ -259,7 +260,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">Address</label>
+              <label className="block text-xs font-medium text-lsc-dark/60 dark:text-lsc-cream/60 mb-1">{t('patronProfileTab.address')}</label>
               <textarea
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
@@ -272,24 +273,24 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
         ) : (
           <div className="space-y-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
             <p>
-              <span className="font-medium">Name:</span> {patron.first_name} {patron.last_name}
+              <span className="font-medium">{t('patronProfileTab.nameLabel')}</span> {patron.first_name} {patron.last_name}
             </p>
             <p>
-              <span className="font-medium">Email:</span> {patron.email}
+              <span className="font-medium">{t('patronProfileTab.emailLabel')}</span> {patron.email}
             </p>
             {patron.phone && (
               <p>
-                <span className="font-medium">Phone:</span> {patron.phone}
+                <span className="font-medium">{t('patronProfileTab.phoneLabel')}</span> {patron.phone}
               </p>
             )}
             {patron.address && (
               <p>
-                <span className="font-medium">Address:</span> {patron.address}
+                <span className="font-medium">{t('patronProfileTab.addressLabel')}</span> {patron.address}
               </p>
             )}
             {patron.library_card && (
               <p>
-                <span className="font-medium">Library Card:</span> {patron.library_card}
+                <span className="font-medium">{t('patronProfileTab.libraryCardLabel')}</span> {patron.library_card}
               </p>
             )}
           </div>
@@ -301,7 +302,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-serif text-lg font-semibold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
             <BookOpen className="w-5 h-5 text-lsc-orange" />
-            Reading Minutes
+            {t('patronProfileTab.readingMinutes')}
           </h3>
           {!readingMinutes && (
             <button
@@ -309,7 +310,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               disabled={isLoadingMinutes}
               className="text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
             >
-              {isLoadingMinutes ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Load'}
+              {isLoadingMinutes ? <Loader2 className="w-4 h-4 animate-spin" /> : t('patronProfileTab.load')}
             </button>
           )}
         </div>
@@ -318,15 +319,15 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
               <div className="text-center p-3 bg-white/50 dark:bg-earth-800/50 rounded-lg">
-                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Owed</div>
+                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('patronProfileTab.owed')}</div>
                 <div className="text-lg font-bold text-lsc-dark dark:text-lsc-cream">{readingMinutes.minutes_owed}</div>
               </div>
               <div className="text-center p-3 bg-white/50 dark:bg-earth-800/50 rounded-lg">
-                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Logged</div>
+                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('patronProfileTab.logged')}</div>
                 <div className="text-lg font-bold text-green-600">{readingMinutes.minutes_logged}</div>
               </div>
               <div className="text-center p-3 bg-white/50 dark:bg-earth-800/50 rounded-lg">
-                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">Remaining</div>
+                <div className="text-xs text-lsc-dark/50 dark:text-lsc-cream/50">{t('patronProfileTab.remaining')}</div>
                 <div className={`text-lg font-bold ${readingMinutes.is_clear ? 'text-green-600' : 'text-amber-600'}`}>
                   {readingMinutes.minutes_remaining}
                 </div>
@@ -338,13 +339,13 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 onClick={() => { setShowAddMinutes(!showAddMinutes); setShowLogMinutes(false) }}
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-lsc-orange border border-lsc-orange/30 rounded-lg hover:bg-lsc-orange/5"
               >
-                <Plus className="w-3 h-3" /> Add Minutes Owed
+                <Plus className="w-3 h-3" /> {t('patronProfileTab.addMinutesOwed')}
               </button>
               <button
                 onClick={() => { setShowLogMinutes(!showLogMinutes); setShowAddMinutes(false) }}
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-lsc-green border border-lsc-green/30 rounded-lg hover:bg-lsc-green/5"
               >
-                <Clock className="w-3 h-3" /> Log Reading Time
+                <Clock className="w-3 h-3" /> {t('patronProfileTab.logReadingTime')}
               </button>
             </div>
 
@@ -352,7 +353,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <div className="p-3 bg-lsc-orange/5 border border-lsc-orange/20 rounded-lg space-y-2">
                 <input
                   type="number"
-                  placeholder="Minutes (1-500)"
+                  placeholder={t('patronProfileTab.minutesPlaceholder1to500')}
                   min={1} max={500}
                   value={addMinutesValue}
                   onChange={(e) => setAddMinutesValue(e.target.value)}
@@ -372,7 +373,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-orange rounded-lg hover:bg-lsc-orange/90 disabled:opacity-50"
                 >
                   {isSubmittingMinutes ? <Loader2 className="w-3 h-3 inline animate-spin mr-1" /> : null}
-                  Add
+                  {t('patronProfileTab.add')}
                 </button>
               </div>
             )}
@@ -381,7 +382,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
               <div className="p-3 bg-lsc-green/5 border border-lsc-green/20 rounded-lg space-y-2">
                 <input
                   type="number"
-                  placeholder="Minutes read (1-120)"
+                  placeholder={t('patronProfileTab.minutesReadPlaceholder1to120')}
                   min={1} max={120}
                   value={logMinutesValue}
                   onChange={(e) => setLogMinutesValue(e.target.value)}
@@ -389,7 +390,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                 />
                 <input
                   type="text"
-                  placeholder="Note (optional)"
+                  placeholder={t('patronProfileTab.noteOptional')}
                   value={logMinutesNote}
                   onChange={(e) => setLogMinutesNote(e.target.value)}
                   maxLength={200}
@@ -401,14 +402,14 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
                   className="px-3 py-1.5 text-xs font-medium text-white bg-lsc-green rounded-lg hover:bg-lsc-green/90 disabled:opacity-50"
                 >
                   {isSubmittingMinutes ? <Loader2 className="w-3 h-3 inline animate-spin mr-1" /> : null}
-                  Log Reading
+                  {t('patronProfileTab.logReading')}
                 </button>
               </div>
             )}
           </div>
         ) : (
           <p className="text-sm text-lsc-dark/50 dark:text-lsc-cream/50">
-            Click "Load" to view reading minutes for this patron.
+            {t('patronProfileTab.clickLoadToViewReadingMinutes')}
           </p>
         )}
       </div>
@@ -420,7 +421,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
         </div>
       ) : familyData && familyData.linked_accounts?.length > 0 ? (
         <div className="bg-lsc-cream dark:bg-lsc-brown/50 rounded-xl p-6">
-          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">Linked Accounts</h4>
+          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream mb-3">{t('patronProfileTab.linkedAccounts')}</h4>
           <div className="space-y-2">
             {familyData.linked_accounts.map((account: any) => (
               <div key={account.id} className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">

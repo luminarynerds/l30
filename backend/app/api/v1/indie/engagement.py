@@ -15,6 +15,7 @@ from ....models.indie_author import IndieAuthor, IndieEbook, IndieEbookBorrow
 from ....models.indie_features import IndieAuthorFollow, IndieBorrowHistory
 from pydantic import BaseModel, Field
 from app.core.datetime_utils import utc_now
+from .error_codes import error_detail
 
 router = APIRouter(prefix="/indie", tags=["indie-engagement"])
 
@@ -78,7 +79,7 @@ async def get_follow_status(
     author = author_result.scalars().first()
 
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
 
     # Check if already following
     following = await db.execute(
@@ -112,7 +113,7 @@ async def follow_author(
     author = author_result.scalars().first()
 
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
 
     # Check if already following
     existing = await db.execute(
@@ -123,7 +124,7 @@ async def follow_author(
     )
 
     if existing.scalars().first():
-        raise HTTPException(status_code=400, detail="Already following this author")
+        raise HTTPException(status_code=400, detail=error_detail("ALREADY_FOLLOWING"))
 
     # Create follow relationship
     follow = IndieAuthorFollow(
@@ -162,7 +163,7 @@ async def unfollow_author(
     follow = result.scalars().first()
 
     if not follow:
-        raise HTTPException(status_code=404, detail="Not following this author")
+        raise HTTPException(status_code=404, detail=error_detail("NOT_FOLLOWING"))
 
     # Update author follower count (atomic SQL decrement, floor at 0)
     await db.execute(
@@ -219,7 +220,7 @@ async def get_author_profile(
     author = author_result.scalars().first()
 
     if not author:
-        raise HTTPException(status_code=404, detail="Author not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
 
     # Check if user is following
     is_followed = False
@@ -258,7 +259,7 @@ async def get_rating_info(
     book = book_result.scalars().first()
 
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(status_code=404, detail=error_detail("BOOK_NOT_FOUND"))
 
     # Check user's current rating
     rating_result = await db.execute(
@@ -299,7 +300,7 @@ async def rate_book(
     book = book_result.scalars().first()
 
     if not book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(status_code=404, detail=error_detail("BOOK_NOT_FOUND"))
 
     # Find or create borrow history entry
     history_result = await db.execute(

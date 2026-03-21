@@ -15,6 +15,7 @@ from ....models.indie_author import IndieEbook, IndieAuthor
 from ....models.indie_engagement import PatronFavorite
 from ....schemas.indie_engagement import FavoriteResponse, FavoritesListResponse
 from ..auth import get_current_user
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +32,7 @@ async def favorite_ebook(
     # Verify ebook exists
     result = await db.execute(select(IndieEbook.id).where(IndieEbook.id == ebook_id))
     if not result.scalar_one_or_none():
-        raise HTTPException(status_code=404, detail="Ebook not found")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_FOUND"))
 
     stmt = (
         pg_insert(PatronFavorite)

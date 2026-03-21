@@ -1,6 +1,10 @@
 """
 Patron Self-Service Profile Edit & Fine Review API Endpoints.
 
+NOTE: These patron self-service profile endpoints are not currently consumed
+by the frontend, which uses /auth/me instead. Kept for potential future use
+or third-party integrations.
+
 Provides endpoints for patrons to:
 - View and update their own profile (email, phone, address, preferences)
 - Email changes require re-verification for security

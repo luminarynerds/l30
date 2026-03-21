@@ -27,6 +27,7 @@ from ....models.indie_analytics import (
     ReportFormat, ReportStatus, RecommendationType
 )
 from ....services.indie_analytics_service import IndieAnalyticsService
+from .error_codes import error_detail
 
 router = APIRouter(prefix="/indie/analytics", tags=["Indie Analytics"])
 
@@ -227,7 +228,7 @@ async def get_author_or_404(user: User, db: AsyncSession) -> IndieAuthor:
     author = result.scalar_one_or_none()
 
     if not author:
-        raise HTTPException(status_code=404, detail="Indie author profile not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
 
     return author
 
@@ -244,7 +245,7 @@ async def verify_book_ownership(ebook_id: int, author_id: int, db: AsyncSession)
     ebook = result.scalar_one_or_none()
 
     if not ebook:
-        raise HTTPException(status_code=404, detail="Ebook not found or not owned by author")
+        raise HTTPException(status_code=404, detail=error_detail("EBOOK_NOT_OWNED"))
 
     return ebook
 
@@ -425,7 +426,7 @@ async def get_content_performance(
     performance = result.scalar_one_or_none()
 
     if not performance:
-        raise HTTPException(status_code=404, detail="Performance data not found")
+        raise HTTPException(status_code=404, detail=error_detail("PERFORMANCE_NOT_FOUND"))
 
     return ContentPerformanceResponse.model_validate(performance)
 
@@ -626,7 +627,7 @@ async def get_report_status(
     report = result.scalar_one_or_none()
 
     if not report:
-        raise HTTPException(status_code=404, detail="Report not found")
+        raise HTTPException(status_code=404, detail=error_detail("REPORT_NOT_FOUND"))
 
     return ReportResponse.model_validate(report)
 
@@ -653,13 +654,13 @@ async def download_report(
     report = result.scalar_one_or_none()
 
     if not report:
-        raise HTTPException(status_code=404, detail="Report not found")
+        raise HTTPException(status_code=404, detail=error_detail("REPORT_NOT_FOUND"))
 
     if report.status != ReportStatus.COMPLETED:
-        raise HTTPException(status_code=400, detail="Report not ready for download")
+        raise HTTPException(status_code=400, detail=error_detail("REPORT_NOT_READY"))
 
     if not report.file_path:
-        raise HTTPException(status_code=404, detail="Report file not found")
+        raise HTTPException(status_code=404, detail=error_detail("REPORT_FILE_MISSING"))
 
     # Increment download counter
     report.download_count += 1
@@ -748,7 +749,7 @@ async def submit_recommendation_feedback(
     recommendation = result.scalar_one_or_none()
 
     if not recommendation:
-        raise HTTPException(status_code=404, detail="Recommendation not found")
+        raise HTTPException(status_code=404, detail=error_detail("RECOMMENDATION_NOT_FOUND"))
 
     # Update feedback
     recommendation.was_helpful = feedback.was_helpful
@@ -790,7 +791,7 @@ async def dismiss_recommendation(
     recommendation = result.scalar_one_or_none()
 
     if not recommendation:
-        raise HTTPException(status_code=404, detail="Recommendation not found")
+        raise HTTPException(status_code=404, detail=error_detail("RECOMMENDATION_NOT_FOUND"))
 
     recommendation.is_dismissed = True
     recommendation.is_active = False
@@ -865,7 +866,7 @@ async def trigger_aggregation(
     """Admin: manually trigger analytics aggregation across all authors."""
     from ....models.user import UserRole
     if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Admin access required")
+        raise HTTPException(status_code=403, detail=error_detail("ADMIN_REQUIRED"))
 
     if not end_date:
         end_date = date.today()

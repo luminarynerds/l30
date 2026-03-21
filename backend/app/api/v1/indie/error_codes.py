@@ -126,6 +126,81 @@ ERROR_CODES: dict[str, str] = {
 
     # Author Dashboard
     "INVALID_MIN_PAYOUT": "Minimum payout must be at least $1.00",
+
+    # Author Applications
+    "APPLICATION_NOT_FOUND": "Author application not found",
+    "NO_APPLICATION": "No application found",
+    "MANUSCRIPT_FILENAME_REQUIRED": "Manuscript filename is required",
+    "MANUSCRIPT_EMPTY": "Manuscript file is empty",
+    "NO_MANUSCRIPT": "No manuscript on file",
+    "MANUSCRIPT_FILE_MISSING": "Manuscript file not found on disk",
+    "AGREEMENT_REQUIRED": "You must accept the author agreement to apply",
+    "APPLICATION_EXISTS": "You already have an application or author profile",
+    "RESUBMIT_NOT_ALLOWED": "Resubmission is only allowed when your application has been deferred",
+    "RESUBMIT_NO_CHANGES": "Resubmission must include at least one change (statement, title, or manuscript)",
+    "CALL_NOTES_NOT_ALLOWED": "Call notes can only be recorded for scheduled calls",
+    "NO_SHOW_NOT_ALLOWED": "No-show can only be marked for scheduled calls",
+    "CHECKLIST_APPROVE_FAIL": "All checklist items must pass to approve",
+    "CHECKLIST_DEFER_FAIL": "At least one checklist item must fail to defer",
+
+    # Content Management
+    "AUTHOR_NOT_VERIFIED": "Your author account must be verified to perform this action",
+    "VERIFIED_AUTHOR_REQUIRED": "Verified indie author account required",
+    "EBOOK_NOT_EDITABLE": "Cannot edit ebook in current status",
+    "INVALID_FILE_TYPE": "File type not allowed. Accepted types: PDF, EPUB, MOBI, PNG, JPEG, GIF, WebP",
+    "VIRUS_SCAN_UNAVAILABLE": "Virus scanning service is unavailable. Please try again later.",
+    "EBOOK_NOT_SUBMITTABLE": "Ebook is not in a submittable state",
+    "EBOOK_FILE_REQUIRED": "Please upload the ebook file before submitting",
+    "EBOOK_NOT_UNPUBLISHABLE": "Only published ebooks can be unpublished",
+    "VERSION_NOT_FOUND": "Version not found",
+    "EBOOK_NOT_REVERTABLE": "Cannot revert ebook in current status",
+    "EBOOK_NOT_OWNED": "Ebook not found or not owned by author",
+
+    # Author Updates
+    "UPDATE_NOT_FOUND": "Update not found",
+    "UPDATE_TYPE_NOT_FOUND": "Update type not found",
+    "INVALID_UPDATE_TYPE": "Invalid or inactive update type",
+    "LINKED_EBOOK_NOT_FOUND": "Linked ebook not found or not yours",
+    "LINKED_EVENT_NOT_FOUND": "Linked event not found",
+    "UPDATE_NOT_EDITABLE": "Cannot edit a published, approved update",
+    "UPDATE_ALREADY_PUBLISHED": "Update is already published or pending",
+    "UPDATE_ALREADY_APPROVED": "Update is already approved",
+    "UPDATE_NOT_PUBLISHED": "Update not found or not published",
+
+    # Analytics / Reports
+    "PERFORMANCE_NOT_FOUND": "Performance data not found",
+    "REPORT_NOT_FOUND": "Report not found",
+    "REPORT_NOT_READY": "Report not ready for download",
+    "REPORT_FILE_MISSING": "Report file not found",
+    "RECOMMENDATION_NOT_FOUND": "Recommendation not found",
+
+    # Editorial
+    "FEATURE_NOT_FOUND": "Feature not found",
+    "FEATURE_TYPE_NOT_FOUND": "Feature type not found",
+    "INVALID_FEATURE_TYPE": "Invalid feature type",
+
+    # Engagement / Social
+    "ALREADY_FOLLOWING": "Already following this author",
+    "NOT_FOLLOWING": "Not following this author",
+    "NOT_YOUR_LIST": "Not your reading list",
+    "SHARED_LIST_NOT_FOUND": "Shared list not found",
+
+    # Staff Author Lists
+    "AUTHOR_LIST_NOT_FOUND": "Author list not found",
+    "VERIFIED_AUTHOR_NOT_FOUND": "Verified author not found",
+    "AUTHOR_ALREADY_IN_LIST": "Author already in this list",
+    "AUTHOR_NOT_IN_LIST": "Author not in this list",
+    "SLUG_CONFLICT": "Slug conflict",
+    "OWN_LIST_ONLY_EDIT": "You can only edit your own lists",
+    "OWN_LIST_ONLY_DELETE": "You can only delete your own lists",
+
+    # Webhooks
+    "MISSING_WEBHOOK_SIGNATURE": "Missing webhook signature",
+    "INVALID_WEBHOOK_SIGNATURE": "Invalid webhook signature",
+    "MISSING_STRIPE_SIGNATURE": "Missing Stripe signature",
+
+    # DMCA
+    "DMCA_STRIKE_NOT_AUTHORIZED": "Not authorized to view strike history",
 }
 
 

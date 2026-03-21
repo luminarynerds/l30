@@ -31,6 +31,7 @@ interface UsePatronSearchReturn {
   updateSort: (field: PatronSortField) => void
   performSearch: (options?: { page?: number; query?: string }) => Promise<void>
   handleSearch: (e: React.FormEvent) => void
+  updatePatronInList: (patronId: number, updates: Partial<Patron>) => void
 }
 
 export function usePatronSearch(token: string | null, isAuthenticated: boolean): UsePatronSearchReturn {
@@ -126,6 +127,12 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
     setCurrentPage(1)
   }, [])
 
+  const updatePatronInList = useCallback((patronId: number, updates: Partial<Patron>) => {
+    setPatrons((prev) =>
+      prev.map((p) => (p.id === patronId ? { ...p, ...updates } : p))
+    )
+  }, [])
+
   const totalPages = useMemo(() => Math.ceil(totalPatrons / perPage), [totalPatrons, perPage])
 
   return {
@@ -146,5 +153,6 @@ export function usePatronSearch(token: string | null, isAuthenticated: boolean):
     updateSort,
     performSearch,
     handleSearch,
+    updatePatronInList,
   }
 }

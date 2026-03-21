@@ -8,8 +8,10 @@ import { CardScanModal } from "../components/staff/patrons/CardScanModal"
 import { PatronPagination } from "./staff-patrons/PatronPagination"
 import { sendPatronMessage } from "../api/domains/patron/patron-communication-api"
 import { getPatronStatistics, type PatronStatistics } from "../api/api"
+import { getPatronActivity, type PatronActivityListResponse, type PatronActivityType } from "../api/staff-api"
 import { Barcode, Bell } from "lucide-react"
 import toast from "react-hot-toast"
+import { filterPatronsByAlertStatus } from "./staff/patrons/utils/patronFilters"
 
 // Import all hooks
 import {
@@ -61,6 +63,12 @@ export default function StaffPatronsPage(): React.ReactElement {
   const [activeAlertFilter, setActiveAlertFilter] = useState<"none" | "overdue" | "fines" | "inactive">("none")
   const [isDashboardExpanded, setIsDashboardExpanded] = useState(true)
 
+  // History tab state
+  const [activityData, setActivityData] = useState<PatronActivityListResponse | null>(null)
+  const [activityLoading, setActivityLoading] = useState(false)
+  const [activityPage, setActivityPage] = useState(1)
+  const [activityTypeFilter, setActivityTypeFilter] = useState<PatronActivityType | "">("")
+
   useEffect(() => {
     if (!token) return
     setStatsLoading(true)
@@ -100,6 +108,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     sortBy,
     sortDirection,
     updateSort,
+    updatePatronInList,
   } = usePatronSearch(token, isAuthenticated)
 
   // Debounced search callback - triggers search when debounced query changes
@@ -114,9 +123,24 @@ export default function StaffPatronsPage(): React.ReactElement {
 
   const {
     selectedPatron,
+    setSelectedPatron,
     familyData,
     selectPatron,
   } = usePatronDetail(token)
+
+  // Load activity data when history tab is active
+  useEffect(() => {
+    if (!token || !selectedPatron || activeTab !== "history") return
+    setActivityLoading(true)
+    getPatronActivity(token, selectedPatron.id, {
+      activityType: activityTypeFilter || undefined,
+      page: activityPage,
+      perPage: 10,
+    })
+      .then(setActivityData)
+      .catch(() => setActivityData(null))
+      .finally(() => setActivityLoading(false))
+  }, [token, selectedPatron?.id, activeTab, activityPage, activityTypeFilter])
 
   const { handleBulkBlock, handleBulkUnblock, handleBulkWaiveFines, handleBulkExport } = useBulkOperations({
     token,
@@ -163,41 +187,37 @@ export default function StaffPatronsPage(): React.ReactElement {
 
   useEffect(() => {
     if (!authLoading && (!user || user.role === "PATRON")) {
-      toast.error("Staff access required")
+      toast.error(t('staffPatrons.staffAccessRequired'))
       navigate("/account")
     }
   }, [authLoading, isAuthenticated, user, navigate])
 
   // Filter patrons based on alert filter
-  const filteredPatrons = patrons.filter(() => {
-    if (activeAlertFilter === "none") return true
-    // Apply additional filters as needed
-    return true
-  })
+  const filteredPatrons = filterPatronsByAlertStatus(patrons, patronStats, activeAlertFilter)
 
   // Bulk actions configuration
   const bulkActions: BulkAction[] = [
     {
       id: "block",
-      label: "Block Selected",
+      label: t('staffPatrons.bulk.blockSelected'),
       variant: "danger",
       onExecute: async (ids: number[]) => await handleBulkBlock(ids),
     },
     {
       id: "unblock",
-      label: "Unblock Selected",
+      label: t('staffPatrons.bulk.unblockSelected'),
       variant: "default",
       onExecute: async (ids: number[]) => await handleBulkUnblock(ids),
     },
     {
       id: "waive_fines",
-      label: "Waive Fines",
+      label: t('staffPatrons.bulk.waiveFines'),
       variant: "warning",
       onExecute: async (ids: number[]) => await handleBulkWaiveFines(ids),
     },
     {
       id: "export",
-      label: "Export Selected",
+      label: t('staffPatrons.bulk.exportSelected'),
       variant: "default",
       onExecute: async (ids: number[]) => await handleBulkExport(ids),
     },
@@ -226,7 +246,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                   className="flex items-center gap-2 px-4 py-2.5 border border-lsc-border dark:border-earth-700 hover:bg-lsc-cream/50 dark:hover:bg-earth-800 text-lsc-dark dark:text-lsc-cream rounded-lg font-medium transition-colors"
                 >
                   <Bell className="w-5 h-5" />
-                  Send Notification
+                  {t('staffPatrons.sendNotification')}
                 </button>
               )}
               <button
@@ -234,7 +254,7 @@ export default function StaffPatronsPage(): React.ReactElement {
                 className="flex items-center gap-2 px-4 py-2.5 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
               >
                 <Barcode className="w-5 h-5" />
-                Scan Card
+                {t('staffPatrons.scanCard')}
               </button>
             </div>
           </div>
@@ -318,12 +338,12 @@ export default function StaffPatronsPage(): React.ReactElement {
                     {/* Tab Navigation */}
                     <div className="flex gap-2 mt-6 border-b border-lsc-border dark:border-earth-700">
                       {[
-                        { id: "profile", label: "Profile" },
-                        { id: "checkouts", label: "Checkouts" },
-                        { id: "holds", label: "Holds" },
-                        { id: "fines", label: "Fines" },
-                        { id: "history", label: "History" },
-                        { id: "communication", label: "Communication" },
+                        { id: "profile", label: t('staffPatrons.tabs.profile') },
+                        { id: "checkouts", label: t('staffPatrons.tabs.checkouts') },
+                        { id: "holds", label: t('staffPatrons.tabs.holds') },
+                        { id: "fines", label: t('staffPatrons.tabs.fines') },
+                        { id: "history", label: t('staffPatrons.tabs.history') },
+                        { id: "communication", label: t('staffPatrons.tabs.communication') },
                       ].map((tab) => (
                         <button
                           key={tab.id}
@@ -347,6 +367,15 @@ export default function StaffPatronsPage(): React.ReactElement {
                         patron={selectedPatron}
                         isLoadingFamily={false}
                         familyData={familyData}
+                        onPatronUpdated={(updatedPatron) => {
+                          setSelectedPatron(updatedPatron)
+                          updatePatronInList(updatedPatron.id, {
+                            first_name: updatedPatron.first_name,
+                            last_name: updatedPatron.last_name,
+                            phone: updatedPatron.phone,
+                            address: updatedPatron.address,
+                          })
+                        }}
                       />
                     )}
 
@@ -360,13 +389,13 @@ export default function StaffPatronsPage(): React.ReactElement {
 
                     {activeTab === "history" && (
                       <PatronHistoryTab
-                        activityData={null}
-                        isLoading={false}
-                        currentPage={1}
+                        activityData={activityData}
+                        isLoading={activityLoading}
+                        currentPage={activityPage}
                         perPage={10}
-                        activityTypeFilter=""
-                        onPageChange={() => {}}
-                        onActivityTypeFilterChange={() => {}}
+                        activityTypeFilter={activityTypeFilter}
+                        onPageChange={setActivityPage}
+                        onActivityTypeFilterChange={setActivityTypeFilter}
                       />
                     )}
 
@@ -381,6 +410,9 @@ export default function StaffPatronsPage(): React.ReactElement {
                       <EstateManagementPanel
                         patronId={selectedPatron.id}
                         isDeceased={!!selectedPatron.date_of_death}
+                        dateOfDeath={selectedPatron.date_of_death}
+                        estateContactName={selectedPatron.estate_contact_name}
+                        estateFollowupRequired={selectedPatron.estate_followup_required}
                       />
                     </div>
                   )}
@@ -433,12 +465,14 @@ export default function StaffPatronsPage(): React.ReactElement {
         isOpen={showCardPreviewModal}
         onClose={() => setShowCardPreviewModal(false)}
         patronName={selectedPatron ? `${selectedPatron.first_name} ${selectedPatron.last_name}` : ""}
+        libraryCardNumber={selectedPatron?.library_card}
       />
 
       <PatronAccountSettingsModal
         isOpen={showSettingsPanel}
         onClose={() => setShowSettingsPanel(false)}
         patronId={selectedPatron?.id || 0}
+        patronName={selectedPatron ? `${selectedPatron.first_name} ${selectedPatron.last_name}` : undefined}
       />
 
       <SendNotificationModal

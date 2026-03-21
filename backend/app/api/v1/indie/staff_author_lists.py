@@ -18,6 +18,7 @@ from ....models.staff_author_list import StaffAuthorList, StaffAuthorListItem
 from ....models.indie_author import IndieAuthor, AuthorVerificationStatus
 from ....models.user import User
 from ..dependencies import require_staff
+from .error_codes import error_detail
 
 router = APIRouter(prefix="/indie", tags=["indie-staff-author-lists"])
 
@@ -135,7 +136,7 @@ async def get_staff_author_list(
     result = await db.execute(query)
     author_list = result.scalar_one_or_none()
     if not author_list:
-        raise HTTPException(status_code=404, detail="Author list not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_LIST_NOT_FOUND"))
 
     items = [
         StaffAuthorListItemResponse(
@@ -206,11 +207,11 @@ async def update_staff_author_list(
     result = await db.execute(query)
     author_list = result.scalar_one_or_none()
     if not author_list:
-        raise HTTPException(status_code=404, detail="Author list not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_LIST_NOT_FOUND"))
 
     is_admin = staff_user.role in ("ADMIN", "SUPER_ADMIN")
     if author_list.created_by_id != staff_user.id and not is_admin:
-        raise HTTPException(status_code=403, detail="You can only edit your own lists")
+        raise HTTPException(status_code=403, detail=error_detail("OWN_LIST_ONLY_EDIT"))
 
     update_data = body.model_dump(exclude_unset=True)
     if "title" in update_data:
@@ -226,7 +227,7 @@ async def update_staff_author_list(
             author_list.slug = f"{_slugify(update_data['title'])}-{int(datetime.now(timezone.utc).timestamp())}"
             await db.commit()
         else:
-            raise HTTPException(status_code=409, detail="Slug conflict")
+            raise HTTPException(status_code=409, detail=error_detail("SLUG_CONFLICT"))
     await db.refresh(author_list)
     return StaffAuthorListResponse(
         id=author_list.id, title=author_list.title,
@@ -247,11 +248,11 @@ async def delete_staff_author_list(
     result = await db.execute(query)
     author_list = result.scalar_one_or_none()
     if not author_list:
-        raise HTTPException(status_code=404, detail="Author list not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_LIST_NOT_FOUND"))
 
     is_admin = staff_user.role in ("ADMIN", "SUPER_ADMIN")
     if author_list.created_by_id != staff_user.id and not is_admin:
-        raise HTTPException(status_code=403, detail="You can only delete your own lists")
+        raise HTTPException(status_code=403, detail=error_detail("OWN_LIST_ONLY_DELETE"))
 
     await db.delete(author_list)
     await db.commit()
@@ -271,7 +272,7 @@ async def add_author_to_list(
     list_result = await db.execute(list_q)
     author_list = list_result.scalar_one_or_none()
     if not author_list:
-        raise HTTPException(status_code=404, detail="Author list not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_LIST_NOT_FOUND"))
 
     author_q = select(IndieAuthor).where(
         IndieAuthor.id == body.author_id,
@@ -280,14 +281,14 @@ async def add_author_to_list(
     author_result = await db.execute(author_q)
     author = author_result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Verified author not found")
+        raise HTTPException(status_code=404, detail=error_detail("VERIFIED_AUTHOR_NOT_FOUND"))
 
     dup_q = select(StaffAuthorListItem).where(
         StaffAuthorListItem.list_id == list_id,
         StaffAuthorListItem.author_id == body.author_id,
     )
     if (await db.execute(dup_q)).scalar_one_or_none():
-        raise HTTPException(status_code=409, detail="Author already in this list")
+        raise HTTPException(status_code=409, detail=error_detail("AUTHOR_ALREADY_IN_LIST"))
 
     item = StaffAuthorListItem(
         list_id=list_id, author_id=body.author_id,
@@ -327,7 +328,7 @@ async def remove_author_from_list(
     result = await db.execute(query)
     item = result.scalar_one_or_none()
     if not item:
-        raise HTTPException(status_code=404, detail="Author not in this list")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_IN_LIST"))
 
     await db.delete(item)
     await db.commit()

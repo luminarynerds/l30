@@ -32,6 +32,7 @@ from ....schemas.indie_author import (
     AuthorDashboardStats
 )
 from ..auth import get_current_user
+from .error_codes import error_detail
 
 logger = logging.getLogger(__name__)
 
@@ -49,7 +50,7 @@ async def get_author_profile(user: User, db: AsyncSession) -> IndieAuthor:
     )
     author = result.scalar_one_or_none()
     if not author:
-        raise HTTPException(status_code=404, detail="Author profile not found")
+        raise HTTPException(status_code=404, detail=error_detail("AUTHOR_NOT_FOUND"))
     return author
 
 
@@ -98,7 +99,7 @@ async def register_as_author(
         select(IndieAuthor).where(IndieAuthor.user_id == current_user.id)
     )
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You are already registered as an author")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error_detail("ALREADY_REGISTERED"))
 
     # Create author profile
     author = IndieAuthor(

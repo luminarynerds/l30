@@ -267,7 +267,9 @@ class PatronContextCardResponse(BaseModel):
 
 
 @router.get("/statistics", response_model=PatronStatisticsResponse)
+@limiter.limit("10/minute")
 async def get_patron_statistics(
+    request: Request,
     staff_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
@@ -754,7 +756,7 @@ async def list_patrons(
                 func.lower(User.first_name).startswith(normalized_search[0].lower()),
                 func.lower(User.last_name).startswith(normalized_search[0].lower()),
             )
-        ).limit(400)
+        ).limit(50)
 
         candidate_result = await db.execute(candidate_query.options(selectinload(User.indie_author)))
         candidates = candidate_result.scalars().all()
@@ -1288,6 +1290,12 @@ async def update_patron(
     """Update patron information."""
     from datetime import datetime, timezone
     from ....models.audit_log import AuditAction, AuditLog
+
+    if patron_id == staff_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Cannot edit your own patron record through staff tools",
+        )
 
     patron = await get_or_404(db, User, patron_id, "Patron not found")
 
