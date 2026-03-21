@@ -1,33 +1,172 @@
-import { BookOpen } from "lucide-react"
+import { BookOpen, Calendar, Clock, AlertTriangle, CheckCircle2, AlertCircle } from "lucide-react"
 import type { PatronCheckout } from "../../../../api/api"
 
 interface PatronCheckoutsTabProps {
   checkouts: PatronCheckout[]
 }
 
+type DueStatus = "overdue" | "due-soon" | "normal"
+
+function getDueStatus(dueDateStr: string): DueStatus {
+  const now = new Date()
+  const due = new Date(dueDateStr)
+  const diffMs = due.getTime() - now.getTime()
+  const diffDays = diffMs / (1000 * 60 * 60 * 24)
+
+  if (diffDays < 0) return "overdue"
+  if (diffDays <= 3) return "due-soon"
+  return "normal"
+}
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })
+}
+
+function getDaysOverdue(dueDateStr: string): number {
+  const now = new Date()
+  const due = new Date(dueDateStr)
+  return Math.ceil((now.getTime() - due.getTime()) / (1000 * 60 * 60 * 24))
+}
+
+function getDaysUntilDue(dueDateStr: string): number {
+  const now = new Date()
+  const due = new Date(dueDateStr)
+  return Math.floor((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+}
+
+const statusConfig: Record<DueStatus, {
+  label: string
+  icon: typeof AlertTriangle
+  dotClass: string
+  badgeClass: string
+}> = {
+  overdue: {
+    label: "Overdue",
+    icon: AlertCircle,
+    dotClass: "bg-red-500",
+    badgeClass: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
+  },
+  "due-soon": {
+    label: "Due Soon",
+    icon: AlertTriangle,
+    dotClass: "bg-amber-500",
+    badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
+  },
+  normal: {
+    label: "On Time",
+    icon: CheckCircle2,
+    dotClass: "bg-green-500",
+    badgeClass: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+  },
+}
+
 export function PatronCheckoutsTab({ checkouts }: PatronCheckoutsTabProps) {
   if (!checkouts || checkouts.length === 0) {
     return (
-      <div className="text-center py-12 text-lsc-dark/70 dark:text-lsc-cream/70">
-        <BookOpen className="w-12 h-12 mx-auto mb-3 opacity-50" />
-        <p>No active checkouts</p>
+      <div className="text-center py-16 text-lsc-dark/60 dark:text-lsc-cream/60">
+        <BookOpen className="w-14 h-14 mx-auto mb-4 opacity-40 stroke-[1.5]" />
+        <p className="text-lg font-medium mb-1">No active checkouts</p>
+        <p className="text-sm">This patron has no items currently checked out.</p>
       </div>
     )
   }
 
+  const overdueCount = checkouts.filter((c) => getDueStatus(c.due_date) === "overdue").length
+  const dueSoonCount = checkouts.filter((c) => getDueStatus(c.due_date) === "due-soon").length
+
   return (
-    <div className="space-y-3">
-      {checkouts.map((checkout) => (
-        <div
-          key={checkout.id}
-          className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700"
-        >
-          <h4 className="font-medium text-lsc-dark dark:text-lsc-cream">{checkout.item_title}</h4>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-            Due: {new Date(checkout.due_date).toLocaleDateString()}
-          </p>
-        </div>
-      ))}
+    <div className="space-y-4">
+      {/* Summary bar */}
+      <div className="flex items-center gap-4 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
+        <span className="font-medium text-lsc-dark dark:text-lsc-cream">
+          {checkouts.length} item{checkouts.length !== 1 ? "s" : ""} checked out
+        </span>
+        {overdueCount > 0 && (
+          <span className="flex items-center gap-1 text-red-600 dark:text-red-400">
+            <span className="w-2 h-2 rounded-full bg-red-500 inline-block" />
+            {overdueCount} overdue
+          </span>
+        )}
+        {dueSoonCount > 0 && (
+          <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
+            <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+            {dueSoonCount} due soon
+          </span>
+        )}
+      </div>
+
+      {/* Checkout cards */}
+      <div className="space-y-3">
+        {checkouts.map((checkout) => {
+          const dueStatus = getDueStatus(checkout.due_date)
+          const config = statusConfig[dueStatus]
+          const StatusIcon = config.icon
+
+          return (
+            <div
+              key={checkout.id}
+              className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 border border-lsc-border dark:border-earth-700 hover:border-lsc-primary/30 dark:hover:border-lsc-primary/30 transition-colors"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  {/* Title and author */}
+                  <h4 className="font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                    {checkout.item_title || "Unknown Title"}
+                  </h4>
+                  {checkout.item_author && (
+                    <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-0.5 truncate">
+                      {checkout.item_author}
+                    </p>
+                  )}
+
+                  {/* Date details */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-lsc-dark/60 dark:text-lsc-cream/60">
+                    {checkout.checked_out_at && (
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5" />
+                        Checked out {formatDate(checkout.checked_out_at)}
+                      </span>
+                    )}
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" />
+                      Due {formatDate(checkout.due_date)}
+                    </span>
+                    {checkout.renewal_count != null && checkout.renewal_count > 0 && (
+                      <span className="text-lsc-primary dark:text-lsc-primary/80">
+                        Renewed {checkout.renewal_count}x
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Status badge */}
+                <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${config.badgeClass}`}
+                  >
+                    <StatusIcon className="w-3.5 h-3.5" />
+                    {config.label}
+                  </span>
+                  {dueStatus === "overdue" && (
+                    <span className="text-xs text-red-500 dark:text-red-400 font-medium">
+                      {getDaysOverdue(checkout.due_date)} day{getDaysOverdue(checkout.due_date) !== 1 ? "s" : ""} overdue
+                    </span>
+                  )}
+                  {dueStatus === "due-soon" && (
+                    <span className="text-xs text-amber-500 dark:text-amber-400 font-medium">
+                      {getDaysUntilDue(checkout.due_date)} day{getDaysUntilDue(checkout.due_date) !== 1 ? "s" : ""} left
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

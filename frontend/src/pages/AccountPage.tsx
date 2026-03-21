@@ -255,9 +255,9 @@ export default function AccountPage(): React.ReactElement {
     try {
       const result = await updateNotificationPreferences(token, { [field]: value })
       setNotifPrefs(result.preferences)
-      toast.success('Preference updated')
+      toast.success(t('account.preferenceUpdated'))
     } catch (err) {
-      toast.error('Failed to update preference')
+      toast.error(t('account.failedToUpdatePreference'))
     } finally {
       setNotifSaving(false)
     }
@@ -268,10 +268,10 @@ export default function AccountPage(): React.ReactElement {
     setRenewingId(checkoutId)
     try {
       await renewCheckout(token, checkoutId)
-      toast.success('Item renewed successfully')
+      toast.success(t('account.itemRenewedSuccessfully'))
       await fetchCheckouts()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to renew item')
+      toast.error(err instanceof Error ? err.message : t('account.failedToRenew'))
     } finally {
       setRenewingId(null)
     }
@@ -281,10 +281,10 @@ export default function AccountPage(): React.ReactElement {
     setReturningBorrowId(borrowId)
     try {
       await returnEbook(borrowId)
-      toast.success('Ebook returned successfully')
+      toast.success(t('account.ebookReturnedSuccessfully'))
       await fetchIndieBorrows()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to return ebook')
+      toast.error(err instanceof Error ? err.message : t('account.failedToReturnEbook'))
     } finally {
       setReturningBorrowId(null)
     }
@@ -310,7 +310,7 @@ export default function AccountPage(): React.ReactElement {
     setCancellingId(holdId)
     try {
       await cancelHold(token, holdId)
-      toast.success('Hold cancelled')
+      toast.success(t('account.holdCancelledSuccessfully'))
       await fetchHolds()
     } catch (err) {
       toast.error(t('account.failedToCancelHold2'))
@@ -324,7 +324,7 @@ export default function AccountPage(): React.ReactElement {
     setRemovingFavId(catalogItemId)
     try {
       await removeFavorite(token, catalogItemId)
-      toast.success('Removed from favorites')
+      toast.success(t('account.removedFromFavorites'))
       await fetchFavorites()
     } catch (err) {
       toast.error(t('account.failedToRemoveFavorite2'))
@@ -338,7 +338,7 @@ export default function AccountPage(): React.ReactElement {
     setDeletingListId(listId)
     try {
       await deleteList(token, listId)
-      toast.success('List deleted')
+      toast.success(t('account.listDeleted'))
       await fetchLists()
     } catch (err) {
       toast.error(t('account.failedToDeleteList'))
@@ -352,11 +352,11 @@ export default function AccountPage(): React.ReactElement {
     setCreatingList(true)
     try {
       const newList = await createList(token, name, description)
-      toast.success('List created')
+      toast.success(t('account.listCreated'))
       await fetchLists()
       return newList
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create list')
+      toast.error(err instanceof Error ? err.message : t('account.failedToCreateList'))
       return null
     } finally {
       setCreatingList(false)
@@ -368,7 +368,7 @@ export default function AccountPage(): React.ReactElement {
     try {
       return await getList(token, listId)
     } catch (err) {
-      toast.error('Failed to load list')
+      toast.error(t('account.failedToLoadList'))
       return null
     }
   }
@@ -377,10 +377,10 @@ export default function AccountPage(): React.ReactElement {
     if (!token) return false
     try {
       await removeFromList(token, listId, catalogItemId)
-      toast.success('Item removed from list')
+      toast.success(t('account.itemRemovedFromList'))
       return true
     } catch (err) {
-      toast.error('Failed to remove item')
+      toast.error(t('account.failedToRemoveItem'))
       return false
     }
   }
@@ -389,11 +389,11 @@ export default function AccountPage(): React.ReactElement {
     if (!token) return null
     try {
       const updated = await updateListPrivacy(token, listId, isPublic)
-      toast.success(isPublic ? 'List made public' : 'List made private')
+      toast.success(isPublic ? t('account.listMadePublic') : t('account.listMadePrivate'))
       setLists(prev => prev.map(l => l.id === listId ? { ...l, is_public: isPublic } : l))
       return updated
     } catch (err) {
-      toast.error('Failed to update list privacy')
+      toast.error(t('account.failedToUpdateListPrivacy'))
       return null
     }
   }
@@ -404,14 +404,14 @@ export default function AccountPage(): React.ReactElement {
     try {
       if (mode === 'login') {
         await login(formData.email, formData.password)
-        toast.success('Logged in successfully')
+        toast.success(t('account.loggedInSuccess'))
       } else {
         await register({ email: formData.email, password: formData.password, first_name: formData.first_name, last_name: formData.last_name })
-        toast.success('Account created successfully')
+        toast.success(t('account.accountCreatedSuccess'))
       }
       setFormData({ email: '', password: '', first_name: '', last_name: '' })
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Authentication failed')
+      toast.error(err instanceof Error ? err.message : t('account.authFailed'))
     } finally {
       setIsSubmitting(false)
     }
@@ -420,9 +420,9 @@ export default function AccountPage(): React.ReactElement {
   const handleLogout = async () => {
     try {
       await logout()
-      toast.success('Logged out successfully')
+      toast.success(t('account.loggedOutSuccess'))
     } catch (err) {
-      toast.error('Logout failed')
+      toast.error(t('account.logoutFailed'))
     }
   }
 
@@ -438,7 +438,7 @@ export default function AccountPage(): React.ReactElement {
     return (
       <div className="min-h-screen bg-cream dark:bg-lsc-dark flex items-center justify-center" role="status">
         <Loader2 className="w-8 h-8 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" />
-        <span className="sr-only">Loading account...</span>
+        <span className="sr-only">{t('account.loadingAccount')}</span>
       </div>
     )
   }
@@ -452,16 +452,16 @@ export default function AccountPage(): React.ReactElement {
               <User className="w-12 h-12 text-lsc-dark/70 dark:text-lsc-cream/70" />
             </div>
             <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream text-center mb-6">
-              {mode === 'login' ? 'Sign In' : 'Create Account'}
+              {mode === 'login' ? t('account.signIn') : t('account.createAccount')}
             </h2>
             
             <form onSubmit={handleAuthSubmit} className="space-y-4">
               {mode === 'register' && (
                 <div>
-                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">First Name</label>
+                  <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('account.firstName')}</label>
                   <input
                     type="text"
-                    placeholder="Your first name"
+                    placeholder={t('account.yourFirstName')}
                     value={formData.first_name}
                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
                     className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
@@ -471,10 +471,10 @@ export default function AccountPage(): React.ReactElement {
               )}
               
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Email</label>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('account.email')}</label>
                 <input
                   type="email"
-                  placeholder="your@email.com"
+                  placeholder={t('account.yourEmail')}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="w-full px-4 py-2 bg-white dark:bg-earth-900 border border-lsc-border dark:border-earth-600 rounded-2xl text-lsc-dark dark:text-lsc-cream placeholder-lsc-dark/50 dark:placeholder-lsc-cream/50 focus:outline-none focus:ring-2 focus:ring-lsc-orange"
@@ -483,7 +483,7 @@ export default function AccountPage(): React.ReactElement {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Password</label>
+                <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('account.password')}</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
@@ -496,7 +496,7 @@ export default function AccountPage(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('account.hidePassword') : t('account.showPassword')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream"
                   >
                     {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -514,12 +514,12 @@ export default function AccountPage(): React.ReactElement {
                 ) : mode === 'login' ? (
                   <>
                     <LogIn className="w-5 h-5" />
-                    Sign In
+                    {t('account.signIn')}
                   </>
                 ) : (
                   <>
                     <UserPlus className="w-5 h-5" />
-                    Create Account
+                    {t('account.createAccount')}
                   </>
                 )}
               </button>
@@ -530,7 +530,7 @@ export default function AccountPage(): React.ReactElement {
                 onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
                 className="text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream text-sm"
               >
-                {mode === 'login' ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
+                {mode === 'login' ? t('account.dontHaveAccount') : t('account.alreadyHaveAccount')}
               </button>
             </div>
           </div>
@@ -540,17 +540,17 @@ export default function AccountPage(): React.ReactElement {
   }
 
   const tabs = [
-    { id: 'overview' as const, label: 'Overview', icon: User },
-    { id: 'checkouts' as const, label: 'Checkouts', icon: Book },
-    { id: 'ebooks' as const, label: 'My eBooks', icon: BookMarked },
-    { id: 'holds' as const, label: 'Holds', icon: Clock },
-    { id: 'favorites' as const, label: 'Favorites', icon: Heart },
-    { id: 'lists' as const, label: 'Lists', icon: List },
-    { id: 'history' as const, label: 'History', icon: History },
-    { id: 'settings' as const, label: 'Settings', icon: Settings },
-    { id: 'notifications' as const, label: 'Notifications', icon: Bell },
-    { id: 'security' as const, label: 'Security', icon: Shield },
-    ...(user?.indie_author ? [{ id: 'author-dashboard' as const, label: 'Author Dashboard', icon: BookMarked }] : []),
+    { id: 'overview' as const, label: t('account.tabOverview'), icon: User },
+    { id: 'checkouts' as const, label: t('account.tabCheckouts'), icon: Book },
+    { id: 'ebooks' as const, label: t('account.tabEbooks'), icon: BookMarked },
+    { id: 'holds' as const, label: t('account.tabHolds'), icon: Clock },
+    { id: 'favorites' as const, label: t('account.tabFavorites'), icon: Heart },
+    { id: 'lists' as const, label: t('account.tabLists'), icon: List },
+    { id: 'history' as const, label: t('account.tabHistory'), icon: History },
+    { id: 'settings' as const, label: t('account.tabSettings'), icon: Settings },
+    { id: 'notifications' as const, label: t('account.tabNotifications'), icon: Bell },
+    { id: 'security' as const, label: t('account.tabSecurity'), icon: Shield },
+    ...(user?.indie_author ? [{ id: 'author-dashboard' as const, label: t('account.tabAuthorDashboard'), icon: BookMarked }] : []),
   ]
 
   return (
@@ -558,15 +558,15 @@ export default function AccountPage(): React.ReactElement {
       <div className="max-w-7xl mx-auto py-8 px-4">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">My Account</h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream mt-1">Welcome back, {user?.first_name}</p>
+            <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myAccount')}</h1>
+            <p className="text-lsc-dark/70 dark:text-lsc-cream mt-1">{t('account.welcomeBack', { name: user?.first_name ?? '' })}</p>
           </div>
           <button
             onClick={handleLogout}
             className="flex items-center gap-2 px-4 py-2 text-lsc-dark/70 dark:text-lsc-cream/70 hover:text-lsc-dark dark:hover:text-lsc-cream transition-colors"
           >
             <LogOut className="w-5 h-5" />
-            Sign Out
+            {t('account.signOut')}
           </button>
         </div>
 
@@ -600,33 +600,33 @@ export default function AccountPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-6">
               {activeTab === 'overview' && (
                 <div>
-                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Overview</h2>
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountOverview')}</h2>
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                     <div className="bg-sage/10 dark:bg-sage/20 rounded-2xl p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <Book className="w-6 h-6 text-lsc-dark/70 dark:text-lsc-cream/70" />
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Checkouts</span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.activeCheckouts')}</span>
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {checkouts.filter(c => c.status === 'active' || c.status === 'overdue').length + indieBorrows.length}
                       </p>
                     </div>
-                    
+
                     <div className="bg-amber/10 dark:bg-amber-900/20 rounded-2xl p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <Clock className="w-6 h-6 text-amber" />
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Active Holds</span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.activeHolds')}</span>
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
                         {holds.filter(h => h.status === 'pending' || h.status === 'ready').length}
                       </p>
                     </div>
-                    
+
                     <div className="bg-red-50 dark:bg-red-900/20 rounded-2xl p-4">
                       <div className="flex items-center gap-3 mb-2">
                         <DollarSign className="w-6 h-6 text-red-600 dark:text-red-400" />
-                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Outstanding Fines</span>
+                        <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.outstandingFines')}</span>
                       </div>
                       <p className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">${Number(finesSummary.total_outstanding ?? 0).toFixed(2)}</p>
                     </div>
@@ -640,8 +640,8 @@ export default function AccountPage(): React.ReactElement {
                     >
                       <BookMarked className="w-8 h-8 text-lsc-orange flex-shrink-0" />
                       <div>
-                        <p className="font-semibold text-lsc-dark dark:text-lsc-cream">My eBooks</p>
-                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">View all borrowed eBooks</p>
+                        <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('account.myEbooks')}</p>
+                        <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('account.viewAllBorrowedEbooks')}</p>
                       </div>
                       <ChevronRight className="w-5 h-5 text-lsc-orange/50 ml-auto" />
                     </button>
@@ -654,11 +654,11 @@ export default function AccountPage(): React.ReactElement {
                         <CreditCard className="w-8 h-8 text-green-600 dark:text-green-400 flex-shrink-0" />
                         <div>
                           <p className="font-semibold text-lsc-dark dark:text-lsc-cream">
-                            Indie Card
+                            {t('account.indieCard')}
                           </p>
                           <p className="text-sm text-green-600 dark:text-green-400">
-                            {subscription.status === 'active' ? 'Active' : subscription.status === 'cancelled' ? 'Cancelled' : 'Expired'}
-                            {subscription.status === 'active' && ` · Expires ${new Date(subscription.expires_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`}
+                            {subscription.status === 'active' ? t('account.accountActive') : subscription.status === 'cancelled' ? t('account.cancelled') : t('account.accountExpired')}
+                            {subscription.status === 'active' && ` · ${t('account.expires', { date: new Date(subscription.expires_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) })}`}
                           </p>
                         </div>
                         <ChevronRight className="w-5 h-5 text-green-500/50 ml-auto" />
@@ -670,8 +670,8 @@ export default function AccountPage(): React.ReactElement {
                       >
                         <CreditCard className="w-8 h-8 text-earth-400 dark:text-earth-500 flex-shrink-0" />
                         <div>
-                          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">Indie Card</p>
-                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">Access cards starting at $25</p>
+                          <p className="font-semibold text-lsc-dark dark:text-lsc-cream">{t('account.indieCard')}</p>
+                          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60">{t('account.accessCardsStartingAt')}</p>
                         </div>
                         <ChevronRight className="w-5 h-5 text-earth-400/50 ml-auto" />
                       </Link>
@@ -680,11 +680,11 @@ export default function AccountPage(): React.ReactElement {
 
                   <div className="space-y-6">
                     <div>
-                      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Recent Checkouts</h3>
+                      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.recentCheckouts')}</h3>
                       {(checkoutsLoading && indieBorrowsLoading) ? (
-                        <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">Loading checkouts...</span></div>
+                        <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">{t('account.loadingCheckouts')}</span></div>
                       ) : unifiedCheckouts.length === 0 ? (
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noActiveCheckouts')}</p>
                       ) : (
                         <div className="space-y-2">
                           {unifiedCheckouts.slice(0, 3).map(item => {
@@ -699,11 +699,11 @@ export default function AccountPage(): React.ReactElement {
                                       ? 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]'
                                       : 'bg-[#ede9fe] text-[#5b21b6] dark:bg-[#4c1d95]/50 dark:text-[#c4b5fd]'
                                   }`}>
-                                    {item.type === 'library' ? 'Book' : 'Ebook'}
+                                    {item.type === 'library' ? t('account.book') : t('account.ebook')}
                                   </span>
                                   <div>
                                     <p className="font-medium text-lsc-dark dark:text-lsc-cream">{title}</p>
-                                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">Due {formatDate(dueDate)}</p>
+                                    <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.due', { date: formatDate(dueDate) })}</p>
                                   </div>
                                 </div>
                                 {isOverdue(dueDate) && (
@@ -717,11 +717,11 @@ export default function AccountPage(): React.ReactElement {
                     </div>
 
                     <div>
-                      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">Active Holds</h3>
+                      <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.activeHolds')}</h3>
                       {holdsLoading ? (
-                        <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">Loading holds...</span></div>
+                        <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">{t('account.loadingHolds')}</span></div>
                       ) : holds.length === 0 ? (
-                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
+                        <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noActiveHolds')}</p>
                       ) : (
                         <div className="space-y-2">
                           {holds.slice(0, 3).map(hold => (
@@ -729,7 +729,7 @@ export default function AccountPage(): React.ReactElement {
                               <div>
                                 <p className="font-medium text-lsc-dark dark:text-lsc-cream">{hold.item_title}</p>
                                 <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                                  {hold.status === 'ready' ? 'Ready for pickup' : `Position: ${hold.position}`}
+                                  {hold.status === 'ready' ? t('account.readyForPickup') : t('account.position', { position: hold.position })}
                                 </p>
                               </div>
                               <span className={`px-2 py-1 text-xs rounded-full ${
@@ -746,9 +746,9 @@ export default function AccountPage(): React.ReactElement {
                     {/* My Upcoming Events */}
                     {myEvents.length > 0 && (
                       <div>
-                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">My Upcoming Events</h3>
+                        <h3 className="text-lg font-semibold text-lsc-dark dark:text-lsc-cream mb-3">{t('account.myUpcomingEvents')}</h3>
                         {eventsLoading ? (
-                          <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">Loading events...</span></div>
+                          <div role="status"><Loader2 className="w-6 h-6 animate-spin text-lsc-dark/70 dark:text-lsc-cream/70" /><span className="sr-only">{t('account.loadingEvents')}</span></div>
                         ) : (
                           <div className="space-y-2">
                             {myEvents.slice(0, 4).map((reg) => {
@@ -796,7 +796,7 @@ export default function AccountPage(): React.ReactElement {
                                         isTomorrow ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' :
                                         'bg-lsc-cream dark:bg-earth-600 text-lsc-dark/60 dark:text-lsc-cream/60'
                                       }`}>
-                                        {isToday ? 'Today' : isTomorrow ? 'Tomorrow' : `In ${diffDays} days`}
+                                        {isToday ? t('account.today') : isTomorrow ? t('account.tomorrow') : t('account.inDays', { count: diffDays })}
                                       </span>
                                     </div>
                                   </div>
@@ -811,7 +811,7 @@ export default function AccountPage(): React.ReactElement {
                             href="/events"
                             className="block text-center text-sm text-lsc-orange hover:text-lsc-orange/80 py-2"
                           >
-                            View all {myEvents.length} registered events
+                            {t('account.viewAllRegisteredEvents', { count: myEvents.length })}
                           </a>
                         )}
                       </div>
@@ -823,15 +823,15 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'checkouts' && (
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Checkouts</h2>
+                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myCheckouts')}</h2>
                     <button
                       onClick={handleRefreshAll}
                       disabled={checkoutsLoading || indieBorrowsLoading}
-                      aria-label="Refresh checkouts"
+                      aria-label={t('account.refreshCheckouts')}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${(checkoutsLoading || indieBorrowsLoading) ? 'animate-spin' : ''}`} />
-                      Refresh
+                      {t('account.refresh')}
                     </button>
                   </div>
 
@@ -842,7 +842,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : unifiedCheckouts.length === 0 ? (
                     <div className="text-center py-12">
                       <Book className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active checkouts</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noActiveCheckouts')}</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -870,23 +870,23 @@ export default function AccountPage(): React.ReactElement {
                                       ? 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]'
                                       : 'bg-[#ede9fe] text-[#5b21b6] dark:bg-[#4c1d95]/50 dark:text-[#c4b5fd]'
                                   }`}>
-                                    {isLibrary ? 'Book' : 'Ebook'}
+                                    {isLibrary ? t('account.book') : t('account.ebook')}
                                   </span>
                                 </div>
                                 <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{title}</h3>
                                 {author && (
-                                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">by {author}</p>
+                                  <p className="text-lsc-dark/70 dark:text-lsc-cream/70 text-sm mt-1">{t('account.byAuthor')} {author}</p>
                                 )}
                                 <div className="flex items-center gap-4 mt-3 text-sm">
                                   <div className="flex items-center gap-1 text-lsc-dark/70 dark:text-lsc-cream/70">
                                     <Calendar className="w-4 h-4" />
-                                    <span>{isLibrary ? 'Checked out' : 'Borrowed'}: {formatDate(checkedOutDate)}</span>
+                                    <span>{isLibrary ? t('account.checkedOut', { date: formatDate(checkedOutDate) }) : t('account.borrowed', { date: formatDate(checkedOutDate) })}</span>
                                   </div>
                                   <div className={`flex items-center gap-1 ${
                                     overdue ? 'text-red-600 font-semibold' : 'text-lsc-dark/70 dark:text-lsc-cream/70'
                                   }`}>
                                     <Clock className="w-4 h-4" />
-                                    <span>Due: {formatDate(dueDate)}</span>
+                                    <span>{t('account.dueDate', { date: formatDate(dueDate) })}</span>
                                     {overdue && <AlertCircle className="w-4 h-4 ml-1" />}
                                   </div>
                                 </div>
@@ -902,7 +902,7 @@ export default function AccountPage(): React.ReactElement {
                                   ) : (
                                     <RefreshCw className="w-4 h-4" />
                                   )}
-                                  Renew
+                                  {t('account.renew')}
                                 </button>
                               ) : (
                                 <button
@@ -915,7 +915,7 @@ export default function AccountPage(): React.ReactElement {
                                   ) : (
                                     <Book className="w-4 h-4" />
                                   )}
-                                  Return
+                                  {t('account.returnEarly')}
                                 </button>
                               )}
                             </div>
@@ -940,15 +940,15 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'holds' && (
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Holds</h2>
+                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myHolds')}</h2>
                     <button
                       onClick={fetchHolds}
                       disabled={holdsLoading}
-                      aria-label="Refresh holds"
+                      aria-label={t('account.refreshHolds')}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${holdsLoading ? 'animate-spin' : ''}`} />
-                      Refresh
+                      {t('account.refresh')}
                     </button>
                   </div>
 
@@ -959,7 +959,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : holds.length === 0 ? (
                     <div className="text-center py-12">
                       <Clock className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No active holds</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noActiveHolds')}</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -978,22 +978,22 @@ export default function AccountPage(): React.ReactElement {
                                 </span>
                               </div>
                               {hold.item_author && (
-                                <p className="text-lsc-dark/70 text-sm mt-1">by {hold.item_author}</p>
+                                <p className="text-lsc-dark/70 text-sm mt-1">{t('account.byAuthor')} {hold.item_author}</p>
                               )}
                               <div className="flex items-center gap-4 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                 <div className="flex items-center gap-1">
                                   <Calendar className="w-4 h-4" />
-                                  <span>Placed: {formatDate(hold.created_at)}</span>
+                                  <span>{t('account.placed', { date: formatDate(hold.created_at) })}</span>
                                 </div>
                                 {hold.status === 'pending' && (
                                   <div className="flex items-center gap-1">
-                                    <span>Position in queue: {hold.position}</span>
+                                    <span>{t('account.positionInQueue', { position: hold.position })}</span>
                                   </div>
                                 )}
                                 {hold.status === 'ready' && hold.expires_at && (
                                   <div className="flex items-center gap-1 text-amber font-medium">
                                     <AlertCircle className="w-4 h-4" />
-                                    <span>Expires: {formatDate(hold.expires_at)}</span>
+                                    <span>{t('account.expires', { date: formatDate(hold.expires_at) })}</span>
                                   </div>
                                 )}
                               </div>
@@ -1007,7 +1007,7 @@ export default function AccountPage(): React.ReactElement {
                                 {cancellingId === hold.id ? (
                                   <Loader2 className="w-4 h-4 animate-spin" />
                                 ) : (
-                                  'Cancel'
+                                  t('account.cancel')
                                 )}
                               </button>
                             )}
@@ -1022,15 +1022,15 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'favorites' && (
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">My Favorites</h2>
+                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{t('account.myFavorites')}</h2>
                     <button
                       onClick={fetchFavorites}
                       disabled={favoritesLoading}
-                      aria-label="Refresh favorites"
+                      aria-label={t('account.refreshFavorites')}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${favoritesLoading ? 'animate-spin' : ''}`} />
-                      Refresh
+                      {t('account.refresh')}
                     </button>
                   </div>
 
@@ -1041,7 +1041,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : favorites.length === 0 ? (
                     <div className="text-center py-12">
                       <Heart className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No favorites yet</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noFavorites')}</p>
                     </div>
                   ) : (
                     <div className="space-y-4">
@@ -1051,14 +1051,14 @@ export default function AccountPage(): React.ReactElement {
                             <div className="flex-1">
                               <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream text-lg">{favorite.catalog_item.title}</h3>
                               {favorite.catalog_item.author && (
-                                <p className="text-lsc-dark/70 text-sm mt-1">by {favorite.catalog_item.author}</p>
+                                <p className="text-lsc-dark/70 text-sm mt-1">{t('account.byAuthor')} {favorite.catalog_item.author}</p>
                               )}
                               {favorite.catalog_item.item_type && (
-                                <p className="text-lsc-dark/70 text-sm mt-1">Type: {favorite.catalog_item.item_type}</p>
+                                <p className="text-lsc-dark/70 text-sm mt-1">{t('account.type', { type: favorite.catalog_item.item_type })}</p>
                               )}
                               <div className="flex items-center gap-1 mt-3 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
                                 <Calendar className="w-4 h-4" />
-                                <span>Added: {formatDate(favorite.created_at)}</span>
+                                <span>{t('account.added', { date: formatDate(favorite.created_at) })}</span>
                               </div>
                             </div>
                             <button
@@ -1071,7 +1071,7 @@ export default function AccountPage(): React.ReactElement {
                               ) : (
                                 <>
                                   <Trash2 className="w-4 h-4" />
-                                  Remove
+                                  {t('account.remove')}
                                 </>
                               )}
                             </button>
@@ -1101,7 +1101,7 @@ export default function AccountPage(): React.ReactElement {
               {activeTab === 'history' && (
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">Checkout History</h2>
+                    <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">{t('account.checkoutHistory')}</h2>
                     <button
                       onClick={() => {
                         if (!historyLoading && activeTab === 'history') {
@@ -1109,11 +1109,11 @@ export default function AccountPage(): React.ReactElement {
                         }
                       }}
                       disabled={historyLoading}
-                      aria-label="Refresh history"
+                      aria-label={t('account.refreshHistory')}
                       className="flex items-center gap-2 px-3 py-2 text-lsc-dark/70 hover:text-lsc-dark transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-5 h-5 ${historyLoading ? 'animate-spin' : ''}`} />
-                      Refresh
+                      {t('account.refresh')}
                     </button>
                   </div>
 
@@ -1124,7 +1124,7 @@ export default function AccountPage(): React.ReactElement {
                   ) : history.length === 0 ? (
                     <div className="text-center py-12">
                       <History className="w-12 h-12 text-sage/30 mx-auto mb-3" />
-                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">No checkout history</p>
+                      <p className="text-lsc-dark/70 dark:text-lsc-cream/70">{t('account.noHistory')}</p>
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -1132,11 +1132,11 @@ export default function AccountPage(): React.ReactElement {
                         <div key={item.id} className="p-4 rounded-2xl bg-cream dark:bg-earth-800">
                           <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream">{item.item_title}</h3>
                           {item.item_author && (
-                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream mt-1">by {item.item_author}</p>
+                            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream mt-1">{t('account.byAuthor')} {item.item_author}</p>
                           )}
                           <div className="flex items-center gap-4 mt-2 text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-                            <span>Checked out: {formatDate(item.checked_out_at)}</span>
-                            {item.returned_at && <span>Returned: {formatDate(item.returned_at)}</span>}
+                            <span>{t('account.checkedOut', { date: formatDate(item.checked_out_at) })}</span>
+                            {item.returned_at && <span>{t('account.returned', { date: formatDate(item.returned_at) })}</span>}
                           </div>
                         </div>
                       ))}
@@ -1147,14 +1147,14 @@ export default function AccountPage(): React.ReactElement {
 
               {activeTab === 'settings' && (
                 <div>
-                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Account Settings</h2>
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountSettings')}</h2>
                   <div className="space-y-4">
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Profile Information</h3>
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.profileInformation')}</h3>
                       <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{t('account.updateYourAccountDetailsAnd')}</p>
                       <div className="space-y-3">
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Name</label>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('account.name')}</label>
                           <input
                             type="text"
                             value={user?.first_name || ''}
@@ -1163,7 +1163,7 @@ export default function AccountPage(): React.ReactElement {
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">Email</label>
+                          <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-1">{t('account.email')}</label>
                           <input
                             type="email"
                             value={user?.email || ''}
@@ -1174,7 +1174,7 @@ export default function AccountPage(): React.ReactElement {
                       </div>
                     </div>
                     <div className="p-4 bg-cream dark:bg-earth-800 rounded-2xl">
-                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">Privacy</h3>
+                      <h3 className="font-semibold text-lsc-dark dark:text-lsc-cream mb-2">{t('account.privacy')}</h3>
                       <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/80 mb-3">{t('account.controlYourReadingHistoryAnd')}</p>
                       <label className={`flex items-center space-x-3 ${isSavingPrivacy ? 'cursor-wait opacity-70' : 'cursor-pointer'}`}>
                         <input
@@ -1186,7 +1186,7 @@ export default function AccountPage(): React.ReactElement {
                             setIsSavingPrivacy(true)
                             try {
                               await updateProfile({ track_reading_history: e.target.checked })
-                              toast.success(e.target.checked ? 'Reading history tracking enabled' : 'Reading history tracking disabled')
+                              toast.success(e.target.checked ? t('account.readingHistoryEnabled') : t('account.readingHistoryDisabled'))
                             } catch (err) {
                               toast.error(t('account.failedToUpdatePrivacySettings'))
                             } finally {
@@ -1234,14 +1234,14 @@ export default function AccountPage(): React.ReactElement {
               )}
               {activeTab === 'author-dashboard' && user?.indie_author && (
                 <div>
-                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">Author Dashboard</h2>
-                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">Manage your indie author profile, books, and earnings.</p>
+                  <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.authorDashboard')}</h2>
+                  <p className="text-lsc-dark/60 dark:text-lsc-cream/80 mb-6">{t('account.authorDashboardDesc')}</p>
                   <Link
                     to="/indie/dashboard"
                     className="inline-flex items-center gap-2 px-6 py-3 bg-lsc-orange text-white rounded-lg hover:bg-lsc-orange/90 transition-colors"
                   >
                     <BookMarked className="w-5 h-5" />
-                    Go to Author Dashboard
+                    {t('account.goToAuthorDashboard')}
                   </Link>
                 </div>
               )}
