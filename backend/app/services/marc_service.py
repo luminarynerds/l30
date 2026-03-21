@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 from pymarc import Record, Field, Subfield, XMLWriter, MARCWriter
 
 from ..models.indie_author import IndieEbook, IndieAuthor, ContentRating
+from ..core.branding import branding
 
 _LIBRARY_CODE = os.environ.get("LIBRARY_CODE", "L30")
 _LIBRARY_NAME = os.environ.get("LIBRARY_NAME", "My Library")
@@ -519,8 +520,9 @@ class MARCRecordService:
         output = BytesIO()
         writer = MARCWriter(output)
         writer.write(record)
+        result = output.getvalue()
         writer.close()
-        return output.getvalue()
+        return result
 
     def export_marc21_batch(self, records: list[Record]) -> bytes:
         """Export multiple MARC records to a single MARC21 binary file."""
@@ -528,16 +530,18 @@ class MARCRecordService:
         writer = MARCWriter(output)
         for record in records:
             writer.write(record)
+        result = output.getvalue()
         writer.close()
-        return output.getvalue()
+        return result
 
     def export_marcxml(self, record: Record) -> str:
         """Export a single MARC record to MARCXML format."""
         output = BytesIO()
         writer = XMLWriter(output)
         writer.write(record)
+        result = output.getvalue().decode("utf-8")
         writer.close()
-        return output.getvalue().decode("utf-8")
+        return result
 
     def export_marcxml_batch(self, records: list[Record]) -> str:
         """Export multiple MARC records to MARCXML format."""
@@ -545,8 +549,9 @@ class MARCRecordService:
         writer = XMLWriter(output)
         for record in records:
             writer.write(record)
+        result = output.getvalue().decode("utf-8")
         writer.close()
-        return output.getvalue().decode("utf-8")
+        return result
 
     def export_dublin_core(self, ebook: IndieEbook, author: IndieAuthor) -> str:
         """
