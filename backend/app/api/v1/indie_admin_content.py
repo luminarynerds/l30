@@ -25,7 +25,7 @@ from ...models.indie_author import (
 )
 from .auth import get_current_user
 from ._core.indie_auth import check_indie_admin
-from .indie.error_codes import error_detail
+from .indie.error_codes import error_detail, PAGE_DEFAULT, PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX
 
 logger = logging.getLogger(__name__)
 
@@ -99,8 +99,8 @@ async def get_content_stats(
 
 @router.get("", response_model=ContentListResponse)
 async def list_content(
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    page_size: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
     status: Optional[str] = None,
     search: Optional[str] = None,
     current_user: User = Depends(get_current_user),

@@ -27,7 +27,14 @@ from ...models.indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus, ContentRating
 )
 from app.core.datetime_utils import utc_now
-from .indie.error_codes import error_detail
+from .indie.error_codes import (
+    error_detail,
+    PAGE_DEFAULT, PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX, FEED_SIZE_MAX,
+    MIN_FEATURED_RATINGS,
+    MIN_AI_QUALITY_SCORE,
+    MIN_HIGHLY_RATED_RATINGS,
+    MIN_HIGHLY_RATED_SCORE,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -460,8 +467,8 @@ async def get_author_profile(
 @router.get("/author/{slug}/books", response_model=List[BookCardResponse])
 async def get_author_books(
     slug: str,
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    per_page: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
     db: AsyncSession = Depends(get_db)
 ):
     """Get all public books by an author"""
@@ -518,7 +525,7 @@ async def get_discovery_page(
         fallback_result = await db.execute(
             select(IndieEbook)
             .options(selectinload(IndieEbook.author))
-            .where(base_filter, IndieEbook.rating_count >= 3, IndieEbook.id.notin_(already_ids))
+            .where(base_filter, IndieEbook.rating_count >= MIN_FEATURED_RATINGS, IndieEbook.id.notin_(already_ids))
             .order_by(desc(IndieEbook.average_rating), desc(IndieEbook.total_borrows))
             .limit(6 - len(featured))
         )
@@ -560,7 +567,7 @@ async def get_discovery_page(
         fallback_result = await db.execute(
             select(IndieEbook)
             .options(selectinload(IndieEbook.author))
-            .where(base_filter, IndieEbook.ai_quality_score >= 85, IndieEbook.id.notin_(already_ids))
+            .where(base_filter, IndieEbook.ai_quality_score >= MIN_AI_QUALITY_SCORE, IndieEbook.id.notin_(already_ids))
             .order_by(desc(IndieEbook.average_rating))
             .limit(6 - len(staff_picks))
         )
@@ -638,8 +645,8 @@ RELATED_GENRES = {
 @router.get("/genre/{genre}", response_model=GenrePageResponse)
 async def get_genre_page(
     genre: str,
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    per_page: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
     sort: str = Query("popular", pattern="^(popular|new|rating)$"),
     db: AsyncSession = Depends(get_db)
 ):
@@ -787,7 +794,7 @@ async def list_collections(
     # Highly Rated
     rated_result = await db.execute(
         select(func.count(IndieEbook.id))
-        .where(base_filter, IndieEbook.average_rating >= 4.0, IndieEbook.rating_count >= 5)
+        .where(base_filter, IndieEbook.average_rating >= MIN_HIGHLY_RATED_SCORE, IndieEbook.rating_count >= MIN_HIGHLY_RATED_RATINGS)
     )
     rated_count = rated_result.scalar() or 0
     if rated_count > 0:
@@ -805,8 +812,8 @@ async def list_collections(
 @router.get("/collection/{slug}", response_model=CollectionResponse)
 async def get_collection(
     slug: str,
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    per_page: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
     db: AsyncSession = Depends(get_db)
 ):
     """Get books in a collection"""
@@ -820,7 +827,7 @@ async def get_collection(
         "summer-reads": IndieEbook.genre.in_(["Romance", "Fiction", "Contemporary"]),
         "local-voices": IndieEbook.genre.in_(["Local History", "Biography", "Non-Fiction"]),
         "page-turners": IndieEbook.genre.in_(["Mystery", "Thriller", "Horror"]),
-        "highly-rated": and_(IndieEbook.average_rating >= 4.0, IndieEbook.rating_count >= 5),
+        "highly-rated": and_(IndieEbook.average_rating >= MIN_HIGHLY_RATED_SCORE, IndieEbook.rating_count >= MIN_HIGHLY_RATED_RATINGS),
     }
 
     collection_meta = {
@@ -873,7 +880,7 @@ async def get_collection(
 @router.get("/feed", response_model=List[BookCardResponse])
 async def get_discovery_feed(
     cursor: Optional[int] = Query(None, description="Last seen book ID for pagination"),
-    limit: int = Query(20, ge=1, le=50),
+    limit: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=FEED_SIZE_MAX),
     genre: Optional[str] = None,
     content_rating: Optional[ContentRating] = None,
     db: AsyncSession = Depends(get_db)
@@ -919,7 +926,7 @@ async def get_discovery_feed(
 @router.get("/feed.rss", response_class=Response)
 async def get_rss_feed(
     genre: Optional[str] = None,
-    limit: int = Query(20, ge=1, le=50),
+    limit: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=FEED_SIZE_MAX),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -981,7 +988,7 @@ async def get_rss_feed(
 @router.get("/feed.atom", response_class=Response)
 async def get_atom_feed(
     genre: Optional[str] = None,
-    limit: int = Query(20, ge=1, le=50),
+    limit: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=FEED_SIZE_MAX),
     db: AsyncSession = Depends(get_db)
 ):
     """

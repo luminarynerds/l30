@@ -23,7 +23,7 @@ from ....models.indie_author import (
     AuthorVerificationStatus, EbookSubmissionStatus,
     IndieEbookBorrow, IndieEbookWaitlist
 )
-from ..indie.error_codes import error_detail
+from ..indie.error_codes import error_detail, PAGE_SIZE_DEFAULT
 
 logger = logging.getLogger(__name__)
 
@@ -258,7 +258,7 @@ async def paginate_query(
     db: AsyncSession,
     query,
     page: int = 1,
-    per_page: int = 20
+    per_page: int = PAGE_SIZE_DEFAULT
 ) -> Tuple[List, int]:
     """
     Execute a query with pagination.

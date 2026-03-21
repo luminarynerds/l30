@@ -14,7 +14,7 @@ from ...services.metislib_client import get_metislib_client
 from ...services.metislib_errors import MetisLibError, MetisLibUnavailable
 from .auth import get_current_user
 from ._core.indie_auth import check_indie_admin
-from .indie.error_codes import error_detail
+from .indie.error_codes import error_detail, PAGE_DEFAULT, PAGE_SIZE_DEFAULT
 
 logger = logging.getLogger(__name__)
 
@@ -31,8 +31,8 @@ class PurchaseRequest(BaseModel):
 @router.get("/catalog")
 async def browse_available(
     q: Optional[str] = None,
-    page: int = 1,
-    per_page: int = 20,
+    page: int = PAGE_DEFAULT,
+    per_page: int = PAGE_SIZE_DEFAULT,
     current_user: User = Depends(get_current_user),
 ):
     """Browse indie titles available for purchase."""

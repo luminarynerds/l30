@@ -17,6 +17,7 @@ from ...core.database import get_db
 from ...models.user import User
 from .auth import get_current_user
 from ._core.indie_auth import check_indie_admin
+from .indie.error_codes import PAGE_DEFAULT, PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX
 
 logger = logging.getLogger(__name__)
 
@@ -43,8 +44,8 @@ class AuditLogResponse(BaseModel):
 
 @router.get("", response_model=AuditLogResponse)
 async def list_audit_logs(
-    page: int = Query(1, ge=1),
-    page_size: int = Query(25, ge=1, le=100),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    page_size: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
     action: Optional[str] = None,
     start_date: Optional[date] = None,
     end_date: Optional[date] = None,

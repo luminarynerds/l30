@@ -27,7 +27,7 @@ from ...schemas.indie_author import (
 from ...services.marc_service import marc_service
 from .auth import get_current_user
 from ._core.indie_auth import require_indie_admin
-from .indie.error_codes import error_detail
+from .indie.error_codes import error_detail, PAGE_DEFAULT, PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX
 
 logger = logging.getLogger(__name__)
 
@@ -280,8 +280,8 @@ async def export_batch_marc_records(
 
 @router.get("/staff/marc/pending-cataloging")
 async def get_pending_cataloging(
-    page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=100),
+    page: int = Query(PAGE_DEFAULT, ge=1),
+    per_page: int = Query(PAGE_SIZE_DEFAULT, ge=1, le=PAGE_SIZE_MAX),
     staff: User = Depends(require_indie_admin),
     db: AsyncSession = Depends(get_db)
 ):
