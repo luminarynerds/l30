@@ -1,6 +1,6 @@
 """Circulation helper/utility functions used by endpoint modules."""
 
-from fastapi import Depends, HTTPException, status
+from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -8,20 +8,9 @@ from ....core.authorization import check_fine_block, get_user_role_settings
 from ....core.database import get_db
 from ....models.circulation import Hold, HoldStatus
 from ....models.multi_branch import Branch
-from ....models.user import User, UserRole
-from ..auth import get_current_user
+from ....models.user import User
 
 HOLD_EXPIRY_DAYS = 7
-
-
-def require_admin_for_jobs(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires admin role for background job endpoints."""
-    if current_user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=403,
-            detail="Admin role required for background job endpoints",
-        )
-    return current_user
 
 
 async def get_user_hold_expiry(user, db):

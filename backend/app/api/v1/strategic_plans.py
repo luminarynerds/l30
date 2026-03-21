@@ -23,6 +23,7 @@ from ...services.strategic_service import (
     update_plan as update_plan_svc,
 )
 from .auth import get_current_user, get_current_user_optional
+from .dependencies import check_admin_access
 
 router = APIRouter(prefix="/strategic", tags=["strategic-plans"])
 
@@ -98,17 +99,6 @@ class PaginatedPlanSummary(BaseModel):
     page: int
     per_page: int
     total_pages: int
-
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-def require_admin(current_user: User):
-    """Ensure user is an admin."""
-    if current_user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
-    return current_user
 
 
 # ============================================================================
@@ -224,7 +214,7 @@ async def create_plan_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new strategic plan (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Delegate to service layer
     plan_data_dict = plan_data.model_dump()
@@ -247,7 +237,7 @@ async def update_plan_endpoint(
     db: AsyncSession = Depends(get_db),
 ):
     """Update a strategic plan (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Delegate to service layer
     plan = await update_plan_svc(plan_id, plan_data.model_dump(exclude_unset=True), db)
@@ -268,7 +258,7 @@ async def activate_plan(
     db: AsyncSession = Depends(get_db),
 ):
     """Activate a plan (deactivates any currently active plan)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Deactivate current active plan
     result = await db.execute(
@@ -294,7 +284,7 @@ async def delete_plan(
     db: AsyncSession = Depends(get_db),
 ):
     """Delete a strategic plan (admin only, cannot delete active plans)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     plan = await get_or_404(db, StrategicPlan, plan_id, "Plan not found")
 

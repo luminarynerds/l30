@@ -21,7 +21,7 @@ from ...core.database import get_db
 from ...core.exceptions import InternalServerError
 from ...core.error_codes import ErrorCode
 from ...core.shortcuts import get_or_404
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...models.content_flag import ContentFlag, FlagStatus, FlagAnalysisResult
 from ...schemas.event_review import (
     ContentFlagResponse,
@@ -34,6 +34,7 @@ from ...models.event_review import EventReview
 from ...models.event import Event
 from ...services.content_flagging_service import ContentFlaggingService
 from .auth import get_current_user
+from .dependencies import require_staff
 from app.core.datetime_utils import utc_now
 
 logger = logging.getLogger(__name__)
@@ -44,12 +45,6 @@ router = APIRouter(prefix="/admin/content-flags", tags=["content-flags"])
 # =============================================================================
 # Helper Functions
 # =============================================================================
-
-async def require_staff(user: User = Depends(get_current_user)) -> User:
-    """Require staff or admin role."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return user
 
 
 async def build_review_content(flag: ContentFlag, db: AsyncSession) -> Optional[ContentFlagReviewContent]:

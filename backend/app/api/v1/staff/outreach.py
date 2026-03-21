@@ -27,35 +27,18 @@ from ....models.outreach import (
     OutreachStatistics, PartnerStatus, VisitStatus, BulkCheckoutStatus,
     DepositStatus, InstitutionalCardStatus
 )
-from ....models.user import User, UserRole
+from ....models.user import User
 from ....schemas.outreach import (
     OutreachPartnerResponse, OutreachVisitResponse, BulkCheckoutResponse,
     OutreachDepositResponse, InstitutionalCardResponse,
     OutreachStatisticsResponse, OutreachReportResponse
 )
 from ..auth import get_current_user
+from ..dependencies import require_staff, require_admin
 
 logger = get_logger(__name__)
 
 router = APIRouter(prefix="/staff/outreach", tags=["staff-outreach"])
-
-
-# =============================================================================
-# Authorization Helpers
-# =============================================================================
-
-def require_admin(user: User = Depends(get_current_user)) -> User:
-    """Require admin access."""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
-    return user
-
-
-def require_staff(user: User = Depends(get_current_user)) -> User:
-    """Require staff access."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-    return user
 
 
 # =============================================================================

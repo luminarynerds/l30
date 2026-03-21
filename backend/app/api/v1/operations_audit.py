@@ -32,28 +32,15 @@ from ...models.operations_audit_log import (
     OperationType,
     PolicyChangeLog,
 )
-from ...models.user import User, UserRole
+from ...models.user import User
 from .auth import get_current_user
+from .dependencies import require_admin
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/admin/operations-audit", tags=["operations-audit"])
 
 
-# =============================================================================
-# Auth helper
-# =============================================================================
-
-async def require_admin(
-    current_user: User = Depends(get_current_user),
-) -> User:
-    """Only ADMIN, DIRECTOR, and SUPER_ADMIN can query operations audit logs."""
-    if current_user.role not in (UserRole.ADMIN, UserRole.DIRECTOR, UserRole.SUPER_ADMIN):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Admin access required for operations audit",
-        )
-    return current_user
 
 
 # =============================================================================

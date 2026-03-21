@@ -24,7 +24,7 @@ from ....schemas.catalog import (
     CatalogSimpleSearchResponse,
 )
 from ....services.catalog_marc_service import catalog_marc_service
-from .helpers import require_staff_role
+from ..dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +77,7 @@ async def export_catalog_marc_batch(
     location: str | None = Query(None, description="Filter by location"),
     limit: int = Query(100, ge=1, le=1000, description="Max items to export"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Export catalog items as batch MARC21 records."""
     if format not in ("binary", "marcxml"):
@@ -449,7 +449,7 @@ async def export_item_marc(
     item_id: int,
     format: str = Query("binary", description="Export format: binary, marcxml, or dc"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Export a single catalog item as MARC21 record.

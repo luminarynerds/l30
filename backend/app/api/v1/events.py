@@ -16,7 +16,7 @@ from ...core.rate_limit import limiter
 from ...models.event import Event
 from ...models.event_registration import EventRegistration, RegistrationStatus
 from ...models.event_review import EventReview, ReviewModerationStatus
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.common import PaginatedResponse, PaginationInfo
 from ...schemas.event import (
     EventCreate,
@@ -34,17 +34,9 @@ from ...schemas.event_review import (EventReviewCreate, EventReviewResponse,
                                      ReviewModerationAction, ReviewModerationQueue,
                                      EventReviewEditRequest)
 from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/events", tags=["events"])
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff or admin role required"
-        )
-    return current_user
 
 
 def normalize_email(email: str) -> str:
@@ -406,7 +398,7 @@ async def get_related_events(
 async def create_event(
     event_in: EventCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new event. Requires staff or admin role."""
     event = Event(**event_in.model_dump())
@@ -426,7 +418,7 @@ async def update_event(
     event_id: int,
     event_in: EventUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update an event. Requires staff or admin role."""
     event = await get_or_404(db, Event, event_id, "Event not found")
@@ -468,7 +460,7 @@ async def update_event(
 async def delete_event(
     event_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Delete an event. Requires staff or admin role."""
     event = await get_or_404(db, Event, event_id, "Event not found")
@@ -600,7 +592,7 @@ async def get_event_registrations(
     include_waitlist: bool = Query(False, description="Include waitlisted registrations"),
     pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get all registrations for an event. Requires staff or admin role."""
     # Check event exists
@@ -721,7 +713,7 @@ async def staff_cancel_registration(
     event_id: int,
     registration_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Cancel a registration on behalf of a patron. Requires staff or admin role."""
     # Lock the event row to prevent race conditions during waitlist promotion
@@ -999,7 +991,7 @@ async def get_moderation_queue(
     pagination: PaginationParams = Depends(),
     status_filter: str = Query("PENDING", description="Filter by status: PENDING, APPROVED, REJECTED"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Get moderation queue for staff to review pending reviews.
@@ -1063,7 +1055,7 @@ async def moderate_review(
     review_id: int,
     action: ReviewModerationAction,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Perform moderation action on a review (approve/reject/remove).
@@ -1118,7 +1110,7 @@ async def edit_review_by_staff(
     review_id: int,
     edit: EventReviewEditRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Edit a review comment as part of moderation workflow.
@@ -1154,7 +1146,7 @@ async def edit_review_by_staff(
 async def delete_review_by_staff(
     review_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Permanently delete a review. Requires staff or admin role.
@@ -1174,7 +1166,7 @@ async def delete_review_by_staff(
 @router.get("/reviews/stats", response_model=dict)
 async def get_moderation_stats(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Get moderation statistics for staff dashboard.

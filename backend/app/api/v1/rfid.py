@@ -18,7 +18,7 @@ from ...models.rfid import (
     RFIDTag, RFIDSession, RFIDSessionType, RFIDScan,
     SecurityAlert, SecurityAlertType,
 )
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.rfid import (
     RFIDReaderCreate, RFIDReaderUpdate, RFIDReaderResponse, RFIDReaderStatusUpdate,
     RFIDReaderListResponse,
@@ -44,15 +44,11 @@ from ...services.rfid_websocket import (
     create_batch_progress_event,
 )
 from .auth import get_current_user
-from .dependencies import require_staff as require_staff_role
+from .dependencies import check_admin_access, require_staff as require_staff_role
 
 router = APIRouter(prefix="/rfid", tags=["rfid"])
 
 
-def require_admin(user: User):
-    """Require admin role for reader management."""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
 
 # ============ RFID Readers ============
@@ -110,7 +106,7 @@ async def create_reader(
     current_user: User = Depends(require_staff_role),
 ):
     """Register a new RFID reader."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Check for duplicate serial number
     existing = await db.execute(
@@ -147,7 +143,7 @@ async def update_reader(
     current_user: User = Depends(require_staff_role),
 ):
     """Update RFID reader configuration."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     reader = await get_or_404(db, RFIDReader, reader_id, "Reader not found")
 
@@ -188,7 +184,7 @@ async def delete_reader(
     current_user: User = Depends(require_staff_role),
 ):
     """Deactivate an RFID reader."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     reader = await get_or_404(db, RFIDReader, reader_id, "Reader not found")
 
@@ -984,7 +980,7 @@ async def get_websocket_session_info(
     current_user: User = Depends(require_staff_role),
 ):
     """Get information about a specific WebSocket session (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     session_info = rfid_ws_manager.get_session_info(session_id)
     if not session_info:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
@@ -997,7 +993,7 @@ async def terminate_websocket_session(
     current_user: User = Depends(require_staff_role),
 ):
     """Terminate a WebSocket session (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     session_info = rfid_ws_manager.get_session_info(session_id)
     if not session_info:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Session not found")
@@ -1010,7 +1006,7 @@ async def websocket_stats(
     current_user: User = Depends(require_staff_role),
 ):
     """Get WebSocket connection statistics (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     return rfid_ws_manager.get_subscription_stats()
 
 

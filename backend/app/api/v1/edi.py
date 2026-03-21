@@ -34,7 +34,7 @@ from ...models.edi import (
     EDITransactionStatus,
     VendorEDIProfile,
 )
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.edi import (
     BatchReconciliationRequest,
     BatchReconciliationResponse,
@@ -68,22 +68,13 @@ from ...schemas.edi import (
 )
 from ...services.edi import EDIProcessor, EDIReconciliation, EDITransport
 from .auth import get_current_user
+from .dependencies import check_staff_access, check_admin_access
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/edi", tags=["edi"])
 
 
-def require_staff(user: User) -> None:
-    """Require user to be staff or higher"""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
-
-
-def require_admin(user: User) -> None:
-    """Require user to be admin for EDI configuration"""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
 
 # ============ Vendor EDI Profile Management ============
@@ -97,7 +88,7 @@ async def list_edi_profiles(
     current_user: User = Depends(get_current_user),
 ):
     """List vendor EDI profiles"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = select(VendorEDIProfile).options(selectinload(VendorEDIProfile.vendor))
 
@@ -123,7 +114,7 @@ async def get_edi_profile(
     current_user: User = Depends(get_current_user),
 ):
     """Get a specific vendor EDI profile"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(VendorEDIProfile)
@@ -145,7 +136,7 @@ async def get_vendor_edi_profile(
     current_user: User = Depends(get_current_user),
 ):
     """Get EDI profile for a vendor"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(VendorEDIProfile)
@@ -167,7 +158,7 @@ async def create_edi_profile(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new vendor EDI profile"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Check vendor exists
     await get_or_404(db, Vendor, profile_in.vendor_id, "Vendor not found")
@@ -214,7 +205,7 @@ async def update_edi_profile(
     current_user: User = Depends(get_current_user),
 ):
     """Update a vendor EDI profile"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(
         select(VendorEDIProfile)
@@ -248,7 +239,7 @@ async def delete_edi_profile(
     current_user: User = Depends(get_current_user),
 ):
     """Delete a vendor EDI profile"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     profile = await get_or_404(db, VendorEDIProfile, profile_id, "EDI profile not found")
 
@@ -317,7 +308,7 @@ async def test_connection(
     current_user: User = Depends(get_current_user),
 ):
     """Test EDI connection for a vendor"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(
         select(VendorEDIProfile)
@@ -359,7 +350,7 @@ async def send_edi_order(
     current_user: User = Depends(get_current_user),
 ):
     """Send a purchase order via EDI"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     processor = EDIProcessor(db)
     success, transaction, message = await processor.send_purchase_order(
@@ -391,7 +382,7 @@ async def list_transactions(
     current_user: User = Depends(get_current_user),
 ):
     """List EDI transactions with filters"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = (
         select(EDITransaction)
@@ -472,7 +463,7 @@ async def get_transaction(
     current_user: User = Depends(get_current_user),
 ):
     """Get transaction details including raw message"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(EDITransaction)
@@ -532,7 +523,7 @@ async def retry_transaction(
     current_user: User = Depends(get_current_user),
 ):
     """Retry a failed transaction"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     processor = EDIProcessor(db)
     success, message = await processor.retry_failed_transaction(transaction_id)
@@ -562,7 +553,7 @@ async def process_inbound_messages(
     current_user: User = Depends(get_current_user),
 ):
     """Process inbound EDI messages from vendors"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     processor = EDIProcessor(db)
     results = await processor.process_inbound_messages(request.vendor_id)
@@ -589,7 +580,7 @@ async def list_invoices(
     current_user: User = Depends(get_current_user),
 ):
     """List EDI invoices with filters"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = (
         select(EDIInvoice)
@@ -640,7 +631,7 @@ async def get_invoice(
     current_user: User = Depends(get_current_user),
 ):
     """Get invoice details including line items"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(EDIInvoice)
@@ -666,7 +657,7 @@ async def reconcile_invoice(
     current_user: User = Depends(get_current_user),
 ):
     """Reconcile invoice against purchase order"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     reconciliation = EDIReconciliation(db)
     result = await reconciliation.reconcile_invoice(invoice_id)
@@ -693,7 +684,7 @@ async def batch_reconcile(
     current_user: User = Depends(get_current_user),
 ):
     """Reconcile multiple invoices"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     reconciliation = EDIReconciliation(db)
     results = await reconciliation.batch_reconcile(
@@ -733,7 +724,7 @@ async def approve_invoice(
     current_user: User = Depends(get_current_user),
 ):
     """Approve an invoice for payment"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     reconciliation = EDIReconciliation(db)
     success, message = await reconciliation.approve_invoice(
@@ -754,7 +745,7 @@ async def dispute_invoice(
     current_user: User = Depends(get_current_user),
 ):
     """Mark an invoice as disputed"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     reconciliation = EDIReconciliation(db)
     success, message = await reconciliation.dispute_invoice(invoice_id, request.reason)
@@ -772,7 +763,7 @@ async def auto_approve_invoices(
     current_user: User = Depends(get_current_user),
 ):
     """Auto-approve invoices within tolerance"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     reconciliation = EDIReconciliation(db)
     results = await reconciliation.auto_approve_invoices(vendor_id)
@@ -885,7 +876,7 @@ async def list_order_responses(
     current_user: User = Depends(get_current_user),
 ):
     """List order responses (ORDRSP)"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = (
         select(EDIOrderResponse)
@@ -961,7 +952,7 @@ async def list_shipment_notices(
     current_user: User = Depends(get_current_user),
 ):
     """List shipment notices (DESADV)"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = (
         select(EDIShipmentNotice)
@@ -1034,7 +1025,7 @@ async def get_statistics(
     current_user: User = Depends(get_current_user),
 ):
     """Get EDI statistics"""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     processor = EDIProcessor(db)
     stats = await processor.get_statistics(vendor_id)

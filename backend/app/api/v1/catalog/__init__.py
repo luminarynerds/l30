@@ -9,7 +9,4 @@ router.include_router(search.router)
 router.include_router(images.router)
 router.include_router(browse.router)
 
-# Re-export anything other modules import from catalog
-from .helpers import require_staff_role
-
-__all__ = ["router", "browse", "crud", "search", "images", "require_staff_role"]
+__all__ = ["router", "browse", "crud", "search", "images"]

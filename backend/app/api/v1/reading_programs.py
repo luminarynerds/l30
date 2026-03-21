@@ -26,6 +26,7 @@ from ...schemas.reading import (LogEntryWithAchievementsResponse,
                                 ReadingRegistrationCreate,
                                 ReadingRegistrationResponse)
 from .auth import get_current_user
+from .dependencies import check_staff_access
 from pydantic import BaseModel, Field
 from ...services.organization_features_service import OrganizationFeaturesService
 
@@ -85,11 +86,6 @@ class SummerLaunchResponse(BaseModel):
     theme: str
     tasks: List[SummerLaunchTask]
 
-
-def require_staff(user: User):
-    """Require staff access."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 # ============================================================================
@@ -189,7 +185,7 @@ async def create_reading_program(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new reading program (staff only)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Validate dates
     if program.end_date <= program.start_date:
@@ -225,7 +221,7 @@ async def launch_summer_reading_automation(
     current_user: User = Depends(get_current_user),
 ):
     """Clone a prior program and generate an automated summer launch plan."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     if payload.end_date <= payload.start_date:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="End date must be after start date")
@@ -445,7 +441,7 @@ async def update_reading_program(
     current_user: User = Depends(get_current_user),
 ):
     """Update a reading program (staff only)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     program = await get_or_404(db, ReadingProgram, program_id, "Program not found")
 
@@ -495,7 +491,7 @@ async def delete_reading_program(
     current_user: User = Depends(get_current_user),
 ):
     """Delete a reading program (staff only)."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     program = await get_or_404(db, ReadingProgram, program_id, "Program not found")
 
@@ -547,7 +543,7 @@ async def list_registrations(
     List all registrations (staff only).
     Patrons can only see their own registrations via /registrations/my.
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Build filter conditions
     conditions = []

@@ -7,28 +7,19 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.lcsh_service import lcsh_service
-from .auth import get_current_user
+from .dependencies import require_staff
 
 router = APIRouter(prefix="/cataloging/subjects", tags=["cataloging", "lcsh"])
 logger = logging.getLogger(__name__)
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=403, detail="Staff or admin role required for cataloging"
-        )
-    return current_user
 
 
 @router.get("/autocomplete")
 async def autocomplete_subjects(
     q: str = Query(..., min_length=1, description="Search query"),
     limit: int = Query(10, ge=1, le=50, description="Maximum results"),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -59,7 +50,7 @@ async def autocomplete_subjects(
 @router.get("/validate")
 async def validate_subject(
     subject: str = Query(..., min_length=1, description="Subject heading to validate"),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -97,7 +88,7 @@ async def validate_subject(
 async def browse_subjects(
     prefix: str = Query(None, description="Browse subjects starting with prefix"),
     limit: int = Query(50, ge=1, le=100, description="Maximum results"),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
     db: AsyncSession = Depends(get_db),
 ):
     """

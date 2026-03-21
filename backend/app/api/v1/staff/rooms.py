@@ -15,7 +15,7 @@ from ....core.rate_limit import limiter
 from ....models.room import (RecurrencePattern, ReservationStatus, Room,
                             RoomEquipment, RoomReservation, RoomType,
                             RoomUsageStats)
-from ....models.user import User, UserRole
+from ....models.user import User
 from ....schemas.room import (EquipmentCreate, EquipmentResponse, EquipmentUpdate,
                              NoShowReport, PopularTimesReport,
                              ReservationApproval, ReservationCancellation,
@@ -24,21 +24,11 @@ from ....schemas.room import (EquipmentCreate, EquipmentResponse, EquipmentUpdat
                              RoomResponse, RoomUpdate, RoomUtilizationReport,
                              StaffOverrideCreate, UsageReportResponse)
 from ....services import room_service
-from ..auth import get_current_user
+from ..dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/staff/rooms", tags=["staff-rooms"])
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff or admin role required"
-        )
-    return current_user
 
 
 # ============================================================================
@@ -54,7 +44,7 @@ async def list_all_rooms(
     branch_id: int | None = Query(None),
     pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """List all rooms for staff management."""
     query = select(Room)
@@ -98,7 +88,7 @@ async def create_room(
     request: Request,
     room_in: RoomCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new room."""
     # Check for duplicate name
@@ -148,7 +138,7 @@ async def get_room_details(
     request: Request,
     room_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get detailed information about a room."""
     room = await get_or_404(db, Room, room_id, "Room not found")
@@ -163,7 +153,7 @@ async def update_room(
     room_id: int,
     room_in: RoomUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update a room."""
     room = await get_or_404(db, Room, room_id, "Room not found")
@@ -206,7 +196,7 @@ async def deactivate_room(
     request: Request,
     room_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Deactivate a room (soft delete)."""
     room = await get_or_404(db, Room, room_id, "Room not found")
@@ -248,7 +238,7 @@ async def activate_room(
     request: Request,
     room_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Reactivate a deactivated room."""
     room = await get_or_404(db, Room, room_id, "Room not found")
@@ -275,7 +265,7 @@ async def list_pending_reservations(
     room_id: int | None = Query(None),
     pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """List all pending reservations awaiting approval."""
     query = (
@@ -340,7 +330,7 @@ async def list_all_reservations(
     end_date: str | None = Query(None, description="YYYY-MM-DD"),
     pagination: PaginationParams = Depends(),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """List all reservations with filtering options."""
     query = select(RoomReservation)
@@ -422,7 +412,7 @@ async def get_reservation_details(
     request: Request,
     reservation_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get detailed information about a reservation (staff view with internal notes)."""
     reservation = await get_or_404(db, RoomReservation, reservation_id, "Reservation not found")
@@ -474,7 +464,7 @@ async def approve_reservation(
     reservation_id: int,
     approval: ReservationApproval,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Approve or reject a pending reservation."""
     result = await db.execute(
@@ -567,7 +557,7 @@ async def staff_cancel_reservation(
     cancellation: ReservationCancellation,
     cancel_future: bool = Query(False, description="Cancel future occurrences"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Cancel a reservation on behalf of the patron."""
     result = await db.execute(
@@ -632,7 +622,7 @@ async def create_override_booking(
     request: Request,
     override: StaffOverrideCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Create a staff override booking that bypasses normal availability checks.
@@ -729,7 +719,7 @@ async def staff_check_in_patron(
     request: Request,
     reservation_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Check in a patron for their reservation (staff action)."""
     result = await db.execute(
@@ -778,7 +768,7 @@ async def list_all_equipment(
     request: Request,
     include_inactive: bool = Query(False),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """List all equipment items."""
     query = select(RoomEquipment)
@@ -798,7 +788,7 @@ async def create_equipment(
     request: Request,
     equipment_in: EquipmentCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new equipment item."""
     # Check for duplicate code
@@ -828,7 +818,7 @@ async def update_equipment(
     equipment_id: int,
     equipment_in: EquipmentUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update an equipment item."""
     equipment = await get_or_404(db, RoomEquipment, equipment_id, "Equipment not found")
@@ -855,7 +845,7 @@ async def get_utilization_report(
     end_date: str = Query(..., description="End date YYYY-MM-DD"),
     room_id: int | None = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get room utilization report."""
     try:
@@ -911,7 +901,7 @@ async def get_popular_times_report(
     end_date: str = Query(..., description="End date YYYY-MM-DD"),
     room_id: int | None = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get popular booking times report."""
     try:
@@ -946,7 +936,7 @@ async def get_no_show_report(
     start_date: str = Query(..., description="Start date YYYY-MM-DD"),
     end_date: str = Query(..., description="End date YYYY-MM-DD"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get no-show pattern report."""
     try:
@@ -1054,7 +1044,7 @@ async def get_no_show_report(
 async def get_equipment__equipment_id_(
     equipment_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get /equipment/{equipment_id:int} information."""
     from app.models.equipment import Equipment

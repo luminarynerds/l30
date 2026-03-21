@@ -13,6 +13,7 @@ from ...models.community import CookieOfTheWeek, ErnieSighting, StaffBio
 from ...models.user import User
 from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user, get_optional_user
+from .dependencies import check_staff_access, check_admin_access
 
 
 async def require_community_features_enabled(db: AsyncSession = Depends(get_db)) -> None:
@@ -171,22 +172,6 @@ class CookieOfTheWeekCreate(BaseModel):
 # ============================================================================
 
 
-def require_admin(user: User) -> User:
-    """Require admin or super admin role"""
-    if user.role not in ["ADMIN", "SUPER_ADMIN"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
-    return user
-
-
-def require_staff(user: User) -> User:
-    """Require staff, admin, or super admin role"""
-    if user.role not in ["STAFF", "ADMIN", "SUPER_ADMIN", "DIRECTOR"]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required"
-        )
-    return user
 
 
 def get_next_friday(from_date: date = None) -> date:
@@ -340,7 +325,7 @@ async def create_staff_bio(
     current_user: User = Depends(get_current_user),
 ) -> StaffBioResponse:
     """Create a staff bio (admin only)"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     staff = StaffBio(**staff_data.model_dump())
 
@@ -362,7 +347,7 @@ async def get_staff_bio(
     current_user: User = Depends(get_current_user),
 ) -> StaffBioResponse:
     """Get a staff bio (admin only)"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(select(StaffBio).where(StaffBio.id == staff_id))
     staff = result.scalar_one_or_none()
@@ -387,7 +372,7 @@ async def update_staff_bio(
     current_user: User = Depends(get_current_user),
 ) -> StaffBioResponse:
     """Update a staff bio (admin only)"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(select(StaffBio).where(StaffBio.id == staff_id))
     staff = result.scalar_one_or_none()
@@ -419,7 +404,7 @@ async def delete_staff_bio(
     current_user: User = Depends(get_current_user),
 ) -> None:
     """Delete a staff bio (admin only)"""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     result = await db.execute(select(StaffBio).where(StaffBio.id == staff_id))
     staff = result.scalar_one_or_none()
@@ -496,7 +481,7 @@ async def report_ernie_sighting(
 
     Help patrons find Ernie the library cat!
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     sighting = ErnieSighting(
         **sighting_data.model_dump(),
@@ -584,7 +569,7 @@ async def set_cookie_of_week(
 
     Donna Fay usually sets this, but any staff can update it!
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     # Calculate week_of and next_friday
     week_of = get_week_of()

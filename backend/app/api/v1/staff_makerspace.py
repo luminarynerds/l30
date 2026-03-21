@@ -27,7 +27,7 @@ from ...models.makerspace import (
     CertificationStatus, IncidentSeverity, MaintenanceType, MaintenanceStatus,
     PaymentStatus
 )
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.makerspace import (
     MakerspaceResourceCreate, MakerspaceResourceUpdate, MakerspaceResourceResponse,
     CertificationTypeCreate, CertificationTypeUpdate, CertificationTypeResponse,
@@ -55,21 +55,11 @@ from ...services.makerspace_service import (
     SafetyIncidentService, MaintenanceService,
     MakerspacePaymentService, MakerspaceReportsService
 )
-from .auth import get_current_user
+from .dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/staff/makerspace", tags=["staff-makerspace"])
-
-
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff or admin role required"
-        )
-    return current_user
 
 
 # =============================================================================
@@ -86,7 +76,7 @@ async def list_all_resources(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> StaffResourceListResponse:
     """List all resources (including inactive)."""
     resources, total = await MakerspaceResourceService.get_all(
@@ -112,7 +102,7 @@ async def create_resource(
     request: Request,
     resource_data: MakerspaceResourceCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new resource."""
     resource = await MakerspaceResourceService.create(
@@ -131,7 +121,7 @@ async def update_resource(
     resource_id: int,
     resource_data: MakerspaceResourceUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update a resource."""
     resource = await MakerspaceResourceService.get_by_id(db, resource_id)
@@ -155,7 +145,7 @@ async def update_resource_status(
     status: ResourceStatus = Query(...),
     notes: str | None = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update resource status."""
     resource = await MakerspaceResourceService.get_by_id(db, resource_id)
@@ -177,7 +167,7 @@ async def create_certification_type(
     request: Request,
     cert_data: CertificationTypeCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new certification type."""
     cert_type = await CertificationService.create_certification_type(
@@ -194,7 +184,7 @@ async def update_certification_type(
     type_id: int,
     cert_data: CertificationTypeUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update a certification type."""
     cert_type = await CertificationService.get_certification_type_by_id(db, type_id)
@@ -224,7 +214,7 @@ async def list_certifications(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> StaffCertificationListResponse:
     """List all certifications with filtering."""
     from sqlalchemy import select, func
@@ -291,7 +281,7 @@ async def certify_user(
     certification_type_id: int = Query(...),
     notes: str | None = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Manually certify a user (staff action)."""
     # Check if user already has this certification
@@ -328,7 +318,7 @@ async def suspend_certification(
     certification_id: int,
     reason: str = Query(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Suspend a certification."""
     certification = await CertificationService.get_certification(db, certification_id)
@@ -350,7 +340,7 @@ async def reinstate_certification(
     certification_id: int,
     notes: str | None = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Reinstate a suspended certification."""
     certification = await CertificationService.get_certification(db, certification_id)
@@ -369,7 +359,7 @@ async def get_expiring_certifications(
     request: Request,
     days: int = Query(30, ge=1, le=90),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get certifications expiring within N days."""
     certifications = await CertificationService.check_expiring_certifications(db, days)
@@ -402,7 +392,7 @@ async def list_reservations(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> StaffReservationListResponse:
     """List all reservations with filtering."""
     reservations, total = await ReservationService.get_reservations(
@@ -440,7 +430,7 @@ async def approve_reservation(
     reservation_id: int,
     notes: str | None = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Approve a pending reservation."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
@@ -464,7 +454,7 @@ async def check_in_reservation(
     reservation_id: int,
     check_in_data: ReservationCheckIn,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Check in a patron for their reservation."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
@@ -488,7 +478,7 @@ async def check_out_reservation(
     reservation_id: int,
     check_out_data: ReservationCheckOut,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Check out a patron from their reservation."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
@@ -515,7 +505,7 @@ async def mark_no_show(
     request: Request,
     reservation_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Mark a reservation as no-show."""
     reservation = await ReservationService.get_by_id(db, reservation_id)
@@ -545,7 +535,7 @@ async def list_jobs(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> StaffJobListResponse:
     """List all jobs with filtering."""
     jobs, total = await JobQueueService.get_jobs(
@@ -580,7 +570,7 @@ async def get_job_queue(
     request: Request,
     resource_id: int | None = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get the current job queue."""
     jobs = await JobQueueService.get_queue(db, resource_id)
@@ -603,7 +593,7 @@ async def review_job(
     job_id: int,
     review: JobReview,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Review a submitted job."""
     job = await JobQueueService.get_by_id(db, job_id)
@@ -654,7 +644,7 @@ async def start_job(
     request: Request,
     job_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Start processing a job."""
     job = await JobQueueService.get_by_id(db, job_id)
@@ -676,7 +666,7 @@ async def complete_job(
     job_id: int,
     completion: JobComplete,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Mark a job as completed."""
     job = await JobQueueService.get_by_id(db, job_id)
@@ -708,7 +698,7 @@ async def mark_ready_pickup(
     request: Request,
     job_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Mark a job as ready for pickup."""
     job = await JobQueueService.get_by_id(db, job_id)
@@ -738,7 +728,7 @@ async def mark_picked_up(
     job_id: int,
     pickup: JobPickup,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Mark a job as picked up."""
     job = await JobQueueService.get_by_id(db, job_id)
@@ -760,7 +750,7 @@ async def fail_job(
     job_id: int,
     reason: str = Query(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Mark a job as failed."""
     job = await JobQueueService.get_by_id(db, job_id)
@@ -781,7 +771,7 @@ async def reorder_queue(
     request: Request,
     job_ids: list[int],
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Reorder the job queue."""
     jobs = await JobQueueService.reorder_queue(db, job_ids)
@@ -804,7 +794,7 @@ async def list_consumables(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> StaffConsumableListResponse:
     """List all consumables."""
     consumables, total = await ConsumableService.get_all(
@@ -830,7 +820,7 @@ async def list_consumables(
 async def get_low_stock(
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get all consumables at or below reorder threshold."""
     consumables = await ConsumableService.get_low_stock_items(db)
@@ -843,7 +833,7 @@ async def create_consumable(
     request: Request,
     consumable_data: ConsumableCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new consumable item."""
     consumable = await ConsumableService.create(db, data=consumable_data.model_dump())
@@ -858,7 +848,7 @@ async def update_consumable(
     consumable_id: int,
     consumable_data: ConsumableUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update a consumable item."""
     consumable = await ConsumableService.get_by_id(db, consumable_id)
@@ -879,7 +869,7 @@ async def adjust_consumable_stock(
     consumable_id: int,
     adjustment: ConsumableStockAdjustment,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Adjust consumable stock level."""
     consumable = await ConsumableService.get_by_id(db, consumable_id)
@@ -915,7 +905,7 @@ async def list_incidents(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> StaffIncidentListResponse:
     """List safety incidents."""
     incidents, total = await SafetyIncidentService.get_incidents(
@@ -949,7 +939,7 @@ async def create_incident(
     request: Request,
     incident_data: SafetyIncidentCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Report a safety incident."""
     incident = await SafetyIncidentService.create(
@@ -968,7 +958,7 @@ async def update_incident(
     incident_id: int,
     incident_data: SafetyIncidentUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update a safety incident."""
     incident = await SafetyIncidentService.get_by_id(db, incident_id)
@@ -988,7 +978,7 @@ async def resolve_incident(
     incident_id: int,
     resolution: SafetyIncidentResolve,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Resolve a safety incident."""
     incident = await SafetyIncidentService.get_by_id(db, incident_id)
@@ -1018,7 +1008,7 @@ async def list_maintenance(
     page: int = Query(1, ge=1),
     per_page: int = Query(PaginationDefaults.DEFAULT_PAGE_SIZE, ge=1, le=PaginationDefaults.MAX_PAGE_SIZE),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> StaffMaintenanceListResponse:
     """List maintenance records."""
     records, total = await MaintenanceService.get_maintenance_records(
@@ -1051,7 +1041,7 @@ async def list_maintenance(
 async def get_overdue_maintenance(
     request: Request,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get all overdue maintenance tasks."""
     records = await MaintenanceService.get_overdue(db)
@@ -1071,7 +1061,7 @@ async def get_upcoming_maintenance(
     request: Request,
     days: int = Query(7, ge=1, le=30),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get maintenance tasks scheduled within N days."""
     records = await MaintenanceService.get_upcoming(db, days)
@@ -1091,7 +1081,7 @@ async def schedule_maintenance(
     request: Request,
     maintenance_data: MaintenanceCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Schedule a maintenance task."""
     maintenance = await MaintenanceService.schedule(
@@ -1109,7 +1099,7 @@ async def start_maintenance(
     request: Request,
     maintenance_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Start a maintenance task."""
     maintenance = await MaintenanceService.get_by_id(db, maintenance_id)
@@ -1131,7 +1121,7 @@ async def complete_maintenance(
     maintenance_id: int,
     completion: MaintenanceComplete,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Complete a maintenance task."""
     maintenance = await MaintenanceService.get_by_id(db, maintenance_id)
@@ -1165,7 +1155,7 @@ async def create_payment(
     request: Request,
     payment_data: PaymentCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Record a payment."""
     payment = await MakerspacePaymentService.create_payment(
@@ -1189,7 +1179,7 @@ async def refund_payment(
     payment_id: int,
     refund_data: PaymentRefund,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Process a refund."""
     from sqlalchemy import select
@@ -1219,7 +1209,7 @@ async def get_utilization_report(
     end_date: date = Query(...),
     resource_id: int | None = Query(None),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get resource utilization report."""
     return await MakerspaceReportsService.get_resource_utilization(
@@ -1234,7 +1224,7 @@ async def get_revenue_report(
     start_date: date = Query(...),
     end_date: date = Query(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> StaffRevenueReportResponse:
     """Get revenue report."""
     report_data = await MakerspaceReportsService.get_revenue_report(db, start_date, end_date)
@@ -1249,7 +1239,7 @@ async def get_popular_equipment_report(
     end_date: date = Query(...),
     limit: int = Query(10, ge=1, le=50),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Get popular equipment report."""
     return await MakerspaceReportsService.get_popular_equipment(
@@ -1264,7 +1254,7 @@ async def get_incident_report(
     start_date: date = Query(...),
     end_date: date = Query(...),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ) -> StaffIncidentSummaryReportResponse:
     """Get incident summary report."""
     report_data = await MakerspaceReportsService.get_incident_summary(db, start_date, end_date)

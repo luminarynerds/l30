@@ -14,18 +14,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ...core.config import get_settings
 from ...core.database import get_db
 from ...models.rfid import RFIDReaderType, RFIDReaderStatus
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.rfid_simulator import rfid_simulator
-from .auth import get_current_user
-from .dependencies import require_staff as require_staff_role
+from .dependencies import check_admin_access, require_staff as require_staff_role
 
 router = APIRouter(prefix="/rfid/simulator", tags=["rfid-simulator"])
 
 
-def require_admin(user: User):
-    """Require admin role for simulator access."""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(status_code=403, detail="Admin access required")
 
 
 def require_development():
@@ -103,7 +98,7 @@ async def create_simulated_reader(
     current_user: User = Depends(require_staff_role),
 ):
     """Create a simulated RFID reader for testing."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     reader = await rfid_simulator.create_simulated_reader(
@@ -130,7 +125,7 @@ async def simulate_tag_read(
     current_user: User = Depends(require_staff_role),
 ):
     """Simulate a single RFID tag being read."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     result = await rfid_simulator.simulate_tag_read(
@@ -150,7 +145,7 @@ async def get_batch_scan_info(
     current_user: User = Depends(require_staff_role),
 ):
     """Get information about batch scan simulation."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     return {
@@ -170,7 +165,7 @@ async def simulate_batch_read(
     current_user: User = Depends(require_staff_role),
 ):
     """Simulate multiple RFID tags being read (stack of items)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     results = await rfid_simulator.simulate_batch_read(
@@ -196,7 +191,7 @@ async def simulate_security_alert(
     current_user: User = Depends(require_staff_role),
 ):
     """Simulate a security gate alert."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     result = await rfid_simulator.simulate_security_alert(
@@ -216,7 +211,7 @@ async def simulate_reader_status(
     current_user: User = Depends(require_staff_role),
 ):
     """Simulate a reader status change (online/offline/error)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     result = await rfid_simulator.simulate_reader_status_change(
@@ -235,7 +230,7 @@ async def get_auto_scan_start_info(
     current_user: User = Depends(require_staff_role),
 ):
     """Get information about starting auto scan."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     return {
@@ -255,7 +250,7 @@ async def start_auto_scan(
     current_user: User = Depends(require_staff_role),
 ):
     """Start continuous automatic scanning simulation."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     await rfid_simulator.start_auto_scan(
@@ -278,7 +273,7 @@ async def get_stop_scan_info(
     current_user: User = Depends(require_staff_role),
 ):
     """Get information about stopping auto scan for a session."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     return {
@@ -294,7 +289,7 @@ async def stop_auto_scan(
     current_user: User = Depends(require_staff_role),
 ):
     """Stop automatic scanning for a session."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     await rfid_simulator.stop_auto_scan(session_id)
@@ -306,7 +301,7 @@ async def get_stop_all_info(
     current_user: User = Depends(require_staff_role),
 ):
     """Get information about stopping all auto scans."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     return {
@@ -320,7 +315,7 @@ async def stop_all_auto_scans(
     current_user: User = Depends(require_staff_role),
 ):
     """Stop all automatic scanning tasks."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     await rfid_simulator.stop_all_auto_scans()
@@ -332,7 +327,7 @@ async def get_auto_scan_status(
     current_user: User = Depends(require_staff_role),
 ):
     """Get status of all auto-scan tasks."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     return rfid_simulator.get_auto_scan_status()
@@ -345,7 +340,7 @@ async def create_test_tags(
     current_user: User = Depends(require_staff_role),
 ):
     """Create test RFID tags linked to existing items."""
-    require_admin(current_user)
+    check_admin_access(current_user)
     require_development()
 
     tags = await rfid_simulator.create_test_tags(

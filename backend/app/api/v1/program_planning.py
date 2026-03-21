@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.program_planning import (
     ProgramTemplateCreate, ProgramTemplateUpdate, ProgramTemplateResponse,
     ProgramTemplateListResponse,
@@ -42,20 +42,13 @@ from ...schemas.program_planning import (
 )
 from ...services.program_planning_service import ProgramPlanningService
 from .auth import get_current_user
+from .dependencies import require_staff as require_staff_role
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/program-planning", tags=["program-planning"])
 
 
-async def require_staff_role(current_user: User = Depends(get_current_user)) -> User:
-    """Require staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff or admin role required",
-        )
-    return current_user
 
 
 def get_service(db: AsyncSession = Depends(get_db)) -> ProgramPlanningService:

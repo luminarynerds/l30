@@ -14,9 +14,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.database import get_db
 from ...core.rate_limit import limiter
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
+from .dependencies import check_admin_access
 
 
 # ============================================================================
@@ -142,19 +143,6 @@ class TopEntriesResponse(BaseModel):
     leaderboard_id: int
     entries: List[LeaderboardEntryResponse]
     limit: int
-
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-
-def require_admin(user: User):
-    """Require admin access."""
-    if user.role not in [UserRole.ADMIN, UserRole.SUPER_ADMIN]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required"
-        )
 
 
 # ============================================================================
@@ -286,7 +274,7 @@ async def create_leaderboard(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new leaderboard (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     # Validate dates
     if (
@@ -319,7 +307,7 @@ async def update_leaderboard(
     current_user: User = Depends(get_current_user),
 ):
     """Update a leaderboard (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND, detail="Leaderboard not found"
@@ -338,7 +326,7 @@ async def recalculate_rankings(
     current_user: User = Depends(get_current_user),
 ):
     """Recalculate rankings for a leaderboard (admin only)."""
-    require_admin(current_user)
+    check_admin_access(current_user)
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND, detail="Leaderboard not found"

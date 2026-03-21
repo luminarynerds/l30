@@ -16,33 +16,12 @@ from ....models.ebook_curation import (
     EbookCollectionItem,
     EbookFeatured,
 )
-from ....models.user import User, UserRole
-from ..auth import get_current_user
+from ....models.user import User
+from ..dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/staff/ebook-curation", tags=["staff-ebook-curation"])
-
-
-# ---------------------------------------------------------------------------
-# Auth dependency
-# ---------------------------------------------------------------------------
-
-async def require_staff_role(
-    current_user: User = Depends(get_current_user),
-) -> User:
-    """Require staff, admin, director, or super-admin role."""
-    if current_user.role not in (
-        UserRole.STAFF,
-        UserRole.ADMIN,
-        UserRole.SUPER_ADMIN,
-        UserRole.DIRECTOR,
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff access required",
-        )
-    return current_user
 
 
 # ---------------------------------------------------------------------------
@@ -139,7 +118,7 @@ class CollectionReorderItem(BaseModel):
 @router.get("/featured", response_model=list[FeaturedResponse])
 async def list_featured_ebooks(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """List all featured ebooks (staff view, includes expired)."""
     result = await db.execute(
@@ -152,7 +131,7 @@ async def list_featured_ebooks(
 async def add_featured_ebook(
     body: FeaturedCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Add an ebook to the featured list."""
     # Check duplicate
@@ -194,7 +173,7 @@ async def add_featured_ebook(
 async def remove_featured_ebook(
     featured_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Remove a featured ebook."""
     result = await db.execute(
@@ -222,7 +201,7 @@ async def update_featured_ebook(
     featured_id: int,
     body: FeaturedUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update a featured ebook's metadata."""
     result = await db.execute(
@@ -253,7 +232,7 @@ async def update_featured_ebook(
 async def reorder_featured_ebooks(
     items: list[ReorderItem],
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Bulk reorder featured ebooks."""
     for item in items:
@@ -278,7 +257,7 @@ async def reorder_featured_ebooks(
 @router.get("/collections", response_model=list[CollectionResponse])
 async def list_collections(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """List all collections (staff view, includes drafts) with item counts."""
     # Subquery for item count
@@ -318,7 +297,7 @@ async def list_collections(
 async def create_collection(
     body: CollectionCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new ebook collection."""
     collection = EbookCollection(
@@ -350,7 +329,7 @@ async def update_collection(
     collection_id: int,
     body: CollectionUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update a collection's title, description, or status."""
     result = await db.execute(
@@ -392,7 +371,7 @@ async def update_collection(
 async def delete_collection(
     collection_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Delete a collection and all its items (cascade)."""
     result = await db.execute(
@@ -419,7 +398,7 @@ async def delete_collection(
 async def list_collection_items(
     collection_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """List all ebooks in a collection."""
     # Verify collection exists
@@ -449,7 +428,7 @@ async def add_item_to_collection(
     collection_id: int,
     body: CollectionItemCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Add an ebook to a collection."""
     # Verify collection exists
@@ -503,7 +482,7 @@ async def remove_item_from_collection(
     collection_id: int,
     ebook_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Remove an ebook from a collection."""
     result = await db.execute(
@@ -541,7 +520,7 @@ async def reorder_collection_items(
     collection_id: int,
     items: list[CollectionReorderItem],
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Bulk reorder ebooks within a collection."""
     # Verify collection exists

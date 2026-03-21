@@ -22,7 +22,8 @@ from ....models.knowledge_base import (
     ArticleBookmark,
     KnowledgeContentFlag,
 )
-from ..auth import get_current_user, get_current_user_optional
+from ..auth import get_current_user_optional
+from ..dependencies import require_staff
 from ....models.user import UserRole
 from ....schemas.staff_knowledge import (
     StaffKnowledgeArticleCreate,
@@ -52,17 +53,6 @@ from ....schemas.staff_knowledge import (
 )
 
 router = APIRouter(prefix="/staff-knowledge", tags=["Staff Knowledge Base"])
-
-
-# Helper dependency
-async def require_staff(current_user: User = Depends(get_current_user)) -> User:
-    """Dependency that requires the user to have staff or admin role."""
-    if current_user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Staff or admin role required"
-        )
-    return current_user
 
 
 # ==================== Staff Knowledge Articles ====================

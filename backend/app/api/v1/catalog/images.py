@@ -23,7 +23,7 @@ from ....schemas.catalog import (
     CoverStatsResponse,
 )
 from ....services.storage_service import get_storage
-from .helpers import require_staff_role
+from ..dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ async def fetch_cover_for_item(
     request: Request,
     item_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Fetch and update cover image for a single catalog item.
@@ -81,7 +81,7 @@ async def populate_covers_batch(
     limit: int = Query(50, ge=1, le=200, description="Max items to process"),
     overwrite: bool = Query(False, description="Overwrite existing covers"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Batch populate cover images for catalog items.
@@ -244,7 +244,7 @@ async def upload_catalog_image(
     is_primary: bool = Query(False, description="Set as primary image"),
     caption: str | None = Query(None, max_length=255, description="Image caption"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Upload an image for a catalog item.
@@ -348,7 +348,7 @@ async def update_catalog_image(
     is_primary: bool | None = Query(None, description="Set as primary image"),
     caption: str | None = Query(None, max_length=255, description="Image caption"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update image metadata (primary status, caption). Staff-only."""
     result = await db.execute(
@@ -394,7 +394,7 @@ async def reorder_catalog_images(
     item_id: int,
     reorder_request: CatalogImageReorderRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Reorder images for a catalog item. Staff-only."""
     await get_or_404(db, CatalogItem, item_id, "Item not found")
@@ -421,7 +421,7 @@ async def delete_catalog_image(
     item_id: int,
     image_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Delete an image from a catalog item. Staff-only."""
     result = await db.execute(

@@ -31,21 +31,11 @@ from ...schemas.review_response import (
     IndieEbookReviewResponseUpdate
 )
 from .auth import get_current_user
+from .dependencies import require_staff
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/review-responses", tags=["review-responses"])
-
-
-# ============================================================================
-# Helper Functions
-# ============================================================================
-
-async def require_staff(user: User = Depends(get_current_user)) -> User:
-    """Require staff or admin role."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=403, detail="Staff access required")
-    return user
 
 
 # ============================================================================

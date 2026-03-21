@@ -22,11 +22,12 @@ from ...core.shortcuts import get_or_404
 from ...models.gamification import Achievement, UserAchievement
 from ...models.reading import (ReadingExport, ReadingLog, ReadingLogStatus,
                                ReadingStats)
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.reading import (ReadingBalanceResponse, ReadingLogCreate,
                                 ReadingLogResponse, ReadingLogReview)
 from ...services.organization_features_service import OrganizationFeaturesService
 from .auth import get_current_user
+from .dependencies import check_staff_access
 
 
 async def require_gamification_enabled(db: AsyncSession = Depends(get_db)) -> None:
@@ -129,12 +130,6 @@ READING_BADGES = [
         "category": "reading",
     },
 ]
-
-
-def require_staff(user: User):
-    """Require staff or admin role."""
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 async def ensure_badges_exist(db: AsyncSession):
@@ -657,7 +652,7 @@ async def get_pending_logs(
     current_user: User = Depends(get_current_user),
 ):
     """Get all pending reading logs for staff review."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = (
         select(ReadingLog)
@@ -688,7 +683,7 @@ async def review_reading_log(
     current_user: User = Depends(get_current_user),
 ):
     """Approve or reject a reading log. Awards XP and checks badges on approval."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     log = await get_or_404(db, ReadingLog, log_id, "Reading log not found")
 
@@ -738,7 +733,7 @@ async def get_program_stats(
     current_user: User = Depends(get_current_user),
 ):
     """Get Read to Reduce program statistics for staff."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     pending_result = await db.execute(
         select(func.count(ReadingLog.id)).where(

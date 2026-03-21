@@ -22,7 +22,7 @@ from ...models.catalog import CatalogItem, CatalogingStatus
 from ...models.donation import DonationRecord, DonationStatus
 from ...models.inventory import AcquisitionSource, ItemCopy
 from ...models.lifecycle import LifecycleEventType
-from ...models.user import User, UserRole
+from ...models.user import User
 from ...schemas.donation import (
     DonationCreate,
     DonationProcessRequest,
@@ -31,6 +31,7 @@ from ...schemas.donation import (
     DonationUpdate,
 )
 from .auth import get_current_user
+from .dependencies import check_staff_access
 from .lifecycle import create_lifecycle_event
 
 logger = logging.getLogger(__name__)
@@ -39,10 +40,6 @@ router = APIRouter(prefix="/donations", tags=["donations"])
 
 
 # ============ Authorization ============
-
-def require_staff(user: User):
-    if user.role not in [UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR]:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def _generate_barcode() -> str:
@@ -108,7 +105,7 @@ async def donation_stats(
     current_user: User = Depends(get_current_user),
 ):
     """Get donation counts grouped by status."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(DonationRecord.status, func.count(DonationRecord.id))
@@ -137,7 +134,7 @@ async def list_donations(
     current_user: User = Depends(get_current_user),
 ):
     """List all donations with optional filters."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     query = select(DonationRecord).options(*_load_options())
 
@@ -165,7 +162,7 @@ async def create_donation(
     current_user: User = Depends(get_current_user),
 ):
     """Log a new incoming donation."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     donation = DonationRecord(
         donor_name=body.donor_name,
@@ -203,7 +200,7 @@ async def get_donation(
     current_user: User = Depends(get_current_user),
 ):
     """Get a single donation with full details."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(DonationRecord)
@@ -225,7 +222,7 @@ async def update_donation(
     current_user: User = Depends(get_current_user),
 ):
     """Update donation details. Only allowed for PENDING or UNDER_REVIEW donations."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(DonationRecord)
@@ -263,7 +260,7 @@ async def review_donation(
     current_user: User = Depends(get_current_user),
 ):
     """Accept or decline a donation."""
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(DonationRecord)
@@ -316,7 +313,7 @@ async def process_donation(
     Creates a CatalogItem (if requested) and an ItemCopy with
     acquisition_source=DONATION, then fires a RECEIVED lifecycle event.
     """
-    require_staff(current_user)
+    check_staff_access(current_user)
 
     result = await db.execute(
         select(DonationRecord)

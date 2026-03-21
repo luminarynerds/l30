@@ -21,10 +21,10 @@ from ....schemas.catalog import (
     DuplicateCheckRequest,
     DuplicateCheckResponse,
 )
+from ..dependencies import require_staff
 from .helpers import (
     _get_catalog_item_with_images,
     check_for_duplicates,
-    require_staff_role,
 )
 
 logger = logging.getLogger(__name__)
@@ -38,7 +38,7 @@ async def check_catalog_duplicates(
     request: Request,
     check_request: DuplicateCheckRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Check for potential duplicate catalog items before creating/updating.
@@ -89,7 +89,7 @@ async def bulk_update_catalog_items(
     request: Request,
     bulk_request: BulkUpdateRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """
     Bulk update multiple catalog items.
@@ -170,7 +170,7 @@ async def bulk_update_catalog_items(
 async def create_catalog_item(
     item_in: CatalogItemCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Create a new catalog item. Requires staff or admin role."""
     item = CatalogItem(**item_in.model_dump())
@@ -197,7 +197,7 @@ async def update_catalog_item(
     item_id: int,
     item_in: CatalogItemUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Update a catalog item. Requires staff or admin role."""
     item = await _get_catalog_item_with_images(db, item_id)
@@ -220,7 +220,7 @@ async def update_catalog_item(
 async def delete_catalog_item(
     item_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_staff_role),
+    current_user: User = Depends(require_staff),
 ):
     """Delete a catalog item. Requires staff or admin role."""
     item = await get_or_404(db, CatalogItem, item_id, "Item not found")

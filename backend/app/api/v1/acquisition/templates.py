@@ -37,18 +37,15 @@ from ....schemas.acquisition import (
     TemplateItemBase,
 )
 from ..auth import get_current_user
+from ..dependencies import check_staff_access
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/acquisition", tags=["acquisition-templates"])
 
-STAFF_ROLES = {UserRole.STAFF, UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
 ADMIN_ROLES = {UserRole.ADMIN, UserRole.SUPER_ADMIN, UserRole.DIRECTOR}
 
 
-def _require_staff(user: User) -> None:
-    if user.role not in STAFF_ROLES:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
 
 
 def _is_admin(user: User) -> bool:
@@ -109,7 +106,7 @@ async def list_templates(
     current_user: User = Depends(get_current_user),
 ):
     """List order templates (own + shared)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         result = await db.execute(
             select(OrderTemplate)
@@ -142,7 +139,7 @@ async def get_template(
     current_user: User = Depends(get_current_user),
 ):
     """Get a single order template."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         result = await db.execute(
             select(OrderTemplate)
@@ -176,7 +173,7 @@ async def create_template(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new order template."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         template = OrderTemplate(
             name=payload.name,
@@ -219,7 +216,7 @@ async def update_template(
     current_user: User = Depends(get_current_user),
 ):
     """Update an order template (own only, unless admin)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         result = await db.execute(
             select(OrderTemplate).where(OrderTemplate.id == template_id)
@@ -276,7 +273,7 @@ async def delete_template(
     current_user: User = Depends(get_current_user),
 ):
     """Delete an order template (own only, unless admin)."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         result = await db.execute(
             select(OrderTemplate).where(OrderTemplate.id == template_id)
@@ -313,7 +310,7 @@ async def create_po_from_template(
     current_user: User = Depends(get_current_user),
 ):
     """Create a new Purchase Order from a template."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         # 1. Load template
         result = await db.execute(
@@ -407,7 +404,7 @@ async def save_po_as_template(
     current_user: User = Depends(get_current_user),
 ):
     """Save an existing PO as a reusable template."""
-    _require_staff(current_user)
+    check_staff_access(current_user)
     try:
         # 1. Load PO with items
         result = await db.execute(
