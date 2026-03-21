@@ -69,7 +69,7 @@ export function PatronProfileTab({ patron, isLoadingFamily, familyData, onPatron
         return
       }
 
-      const result = await fetchApi(`/staff/patrons/${patron.id}/profile`, {
+      const result = await fetchApi(`/staff/patrons/${patron.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
