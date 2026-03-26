@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search, BookOpen, Library, Calendar, Megaphone } from 'lucide-react'
+import { Search, BookOpen, Library, Calendar, Megaphone, User } from 'lucide-react'
 import { siteSearch, type SiteSearchResponse } from '@/api/site-search-api'
 import { searchStaticSiteIndex } from '@/utils/site-search-index'
 
@@ -45,6 +45,14 @@ export default function SiteSearchPage(): React.ReactElement {
       .catch(() => setError('Unable to search the full site right now. Please try again.'))
       .finally(() => setLoading(false))
   }, [query, page])
+
+  const entityLabel: Record<string, string> = {
+    catalog: 'Catalog',
+    ebook: 'eBook',
+    event: 'Event',
+    announcement: 'Announcement',
+    indie_author: 'Indie Author',
+  }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -104,13 +112,14 @@ export default function SiteSearchPage(): React.ReactElement {
                      item.entity_type === 'catalog' ? <BookOpen className="w-4 h-4" aria-hidden="true" /> :
                      item.entity_type === 'event' ? <Calendar className="w-4 h-4" aria-hidden="true" /> :
                      item.entity_type === 'announcement' ? <Megaphone className="w-4 h-4" aria-hidden="true" /> :
+                     item.entity_type === 'indie_author' ? <User className="w-4 h-4" aria-hidden="true" /> :
                      <Search className="w-4 h-4" aria-hidden="true" />}
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="text-base font-semibold text-lsc-brown dark:text-lsc-cream">{item.title}</h2>
                       <span className="text-xs uppercase tracking-wide px-2 py-0.5 rounded bg-lsc-orange/10 text-lsc-orange">
-                        {item.entity_type}
+                        {entityLabel[item.entity_type] ?? item.entity_type}
                       </span>
                     </div>
                     {item.snippet && (
