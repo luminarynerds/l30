@@ -1,6 +1,7 @@
 """Site-wide search service - aggregates results across multiple catalogs."""
 
 import logging
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Optional
@@ -12,6 +13,7 @@ from ..core.config import get_settings
 from ..models.announcements import Announcement, AnnouncementStatus
 from ..models.catalog import CatalogItem, CatalogingStatus
 from ..models.event import Event
+from ..models.indie_author import IndieAuthor, AuthorVerificationStatus, IndieEbook, EbookSubmissionStatus
 
 logger = logging.getLogger(__name__)
 
@@ -90,15 +92,39 @@ class SiteSearchService:
 
         catalog_results = await self._search_catalog(search_term, query, limit=per_page * 2)
         ebook_results = await self._search_ebooks(query, limit=per_page)
+        indie_author_results = await self._search_indie_authors(search_term, query, limit=per_page)
+        indie_ebook_results = await self._search_indie_ebooks(search_term, query, limit=per_page)
         events_results = await self._search_events(search_term, query, limit=per_page)
         announcement_results = await self._search_announcements(search_term, query, limit=per_page)
 
-        merged = [*catalog_results, *ebook_results, *events_results, *announcement_results]
-        merged.sort(key=lambda item: item.score, reverse=True)
+        merged = [
+            *catalog_results,
+            *ebook_results,
+            *indie_author_results,
+            *indie_ebook_results,
+            *events_results,
+            *announcement_results,
+        ]
 
-        total = len(merged)
+        # Dedup ebooks by title — same title can appear from both L30 local and MetisLib network
+        seen_ebook_titles: dict[str, SiteSearchResult] = {}
+        deduped: list[SiteSearchResult] = []
+        for item in merged:
+            if item.entity_type == "ebook":
+                key = (item.title or "").lower()
+                if key in seen_ebook_titles:
+                    if item.score > seen_ebook_titles[key].score:
+                        seen_ebook_titles[key] = item
+                else:
+                    seen_ebook_titles[key] = item
+            else:
+                deduped.append(item)
+        deduped.extend(seen_ebook_titles.values())
+        deduped.sort(key=lambda item: item.score, reverse=True)
+
+        total = len(deduped)
         offset = (page - 1) * per_page
-        paginated = merged[offset: offset + per_page]
+        paginated = deduped[offset: offset + per_page]
 
         return SiteSearchResponse(
             query=query,
@@ -176,6 +202,70 @@ class SiteSearchService:
                     snippet=_truncate(snippet),
                     url=f"/ebooks/{item.get('id')}",
                     score=0.75 + _score_text(query, title, desc),
+                    source="ebooks",
+                )
+            )
+        return results
+
+    async def _search_indie_authors(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
+        stmt = (
+            select(IndieAuthor.id, IndieAuthor.pen_name, IndieAuthor.bio)
+            .where(
+                and_(
+                    IndieAuthor.verification_status == AuthorVerificationStatus.VERIFIED,
+                    or_(
+                        IndieAuthor.pen_name.ilike(search_term),
+                        IndieAuthor.bio.ilike(search_term),
+                    )
+                )
+            )
+            .limit(limit)
+        )
+        rows = (await self.db.execute(stmt)).all()
+        results: list[SiteSearchResult] = []
+        for row in rows:
+            slug = re.sub(r'[^a-z0-9]+', '-', (row.pen_name or '').lower()).strip('-')[:50]
+            results.append(
+                SiteSearchResult(
+                    id=f"indie_author:{row.id}",
+                    entity_type="indie_author",
+                    title=row.pen_name,
+                    snippet=_truncate(row.bio),
+                    url=f"/indie/author/{slug}-{row.id}",
+                    score=0.85 + _score_text(query, row.pen_name, row.bio),
+                    source="indie_authors",
+                )
+            )
+        return results
+
+    async def _search_indie_ebooks(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
+        stmt = (
+            select(IndieEbook.id, IndieEbook.title, IndieEbook.description, IndieAuthor.pen_name)
+            .join(IndieAuthor, IndieEbook.author_id == IndieAuthor.id)
+            .where(
+                and_(
+                    IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
+                    or_(
+                        IndieEbook.title.ilike(search_term),
+                        IndieEbook.description.ilike(search_term),
+                        IndieAuthor.pen_name.ilike(search_term),
+                    )
+                )
+            )
+            .limit(limit)
+        )
+        rows = (await self.db.execute(stmt)).all()
+        results: list[SiteSearchResult] = []
+        for row in rows:
+            slug = re.sub(r'[^a-z0-9]+', '-', (row.title or '').lower()).strip('-')[:50]
+            results.append(
+                SiteSearchResult(
+                    id=f"indie_ebook:{row.id}",
+                    entity_type="ebook",
+                    title=row.title,
+                    snippet=_truncate(row.description),
+                    url=f"/indie/book/{slug}-{row.id}",
+                    score=0.72 + _score_text(query, row.title, row.description),
                     source="ebooks",
                 )
             )
