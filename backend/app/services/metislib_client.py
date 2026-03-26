@@ -152,7 +152,7 @@ class MetisLibClient:
 
         if redis:
             try:
-                await redis.setex(cache_key, ttl, json.dumps(data, default=str))
+                await redis.setex(cache_key, int(ttl), json.dumps(data, default=str))
             except Exception:
                 logger.debug("MetisLib Redis cache write failed", exc_info=True)
 
