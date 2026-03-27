@@ -55,21 +55,28 @@ async def run_data_retention_jobs() -> None:
     4. Processes scheduled account deletions
     5. Anonymizes old checkout records
     """
-    logger.info("Starting daily data retention jobs")
+    async with JobExecutionContext(
+        job_id="daily_data_retention",
+        job_name="Daily Data Retention Cleanup",
+        severity=JobSeverity.MEDIUM,
+    ) as ctx:
+        logger.info("Starting daily data retention jobs")
 
-    try:
         async with AsyncSessionLocal() as db:
             from .data_retention_service import run_all_retention_jobs
 
             results = await run_all_retention_jobs(db)
 
+        for key, value in results.items():
+            if isinstance(value, int):
+                ctx.add_metric(key, value)
+        total = sum(v for v in results.values() if isinstance(v, int))
+        ctx.items_processed = total
+        ctx.items_succeeded = total
         logger.info(
             "Data retention jobs completed",
             extra=results,
         )
-    except Exception as e:
-        logger.error(f"Error running data retention jobs: {e}", exc_info=True)
-        raise
 
 
 async def _send_overdue_notification_email(

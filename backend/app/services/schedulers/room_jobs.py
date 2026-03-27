@@ -53,23 +53,26 @@ async def process_room_no_shows() -> None:
     2. Marks them as no-show
     3. Releases the room for other patrons
     """
-    logger.info("Starting room no-show processing")
-    no_shows_processed = 0
+    async with JobExecutionContext(
+        job_id="room_no_show_processing",
+        job_name="Room No-Show Processing",
+        severity=JobSeverity.LOW,
+    ) as ctx:
+        logger.info("Starting room no-show processing")
 
-    try:
         async with AsyncSessionLocal() as db:
             from ..room_service import process_no_shows
 
             no_shows_processed = await process_no_shows(db)
             await db.commit()
 
+        ctx.add_metric("no_shows_processed", no_shows_processed)
+        ctx.items_processed = no_shows_processed
+        ctx.items_succeeded = no_shows_processed
         logger.info(
             "Room no-show processing completed",
             extra={"no_shows_processed": no_shows_processed},
         )
-    except Exception as e:
-        logger.error(f"Error processing room no-shows: {e}", exc_info=True)
-        raise
 
 
 async def complete_room_reservations() -> None:

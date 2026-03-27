@@ -228,9 +228,13 @@ async def send_daily_operational_alerts() -> None:
     - Items in transit for 7+ days
     - Overdue items by days overdue (1, 7, 14, 30 days)
     """
-    logger.info("Starting daily operational alerts generation")
+    async with JobExecutionContext(
+        job_id="daily_operational_alerts",
+        job_name="Daily Operational Alerts for Staff",
+        severity=JobSeverity.LOW,
+    ) as ctx:
+        logger.info("Starting daily operational alerts generation")
 
-    try:
         async with AsyncSessionLocal() as db:
             from .daily_alerts_service import DailyAlertsService
             from ...core.email import send_email
@@ -289,6 +293,10 @@ async def send_daily_operational_alerts() -> None:
                     )
 
             await db.commit()
+            ctx.add_metric("staff_notified", alert_count)
+            ctx.add_metric("total_alerts", dashboard.total_alerts)
+            ctx.items_processed = alert_count
+            ctx.items_succeeded = alert_count
             logger.info(
                 f"Generated daily operational alerts for {alert_count} staff members",
                 extra={
@@ -296,11 +304,6 @@ async def send_daily_operational_alerts() -> None:
                     "total_alerts": dashboard.total_alerts,
                 },
             )
-
-    except Exception as e:
-        logger.error(
-            f"Error in daily operational alerts generation: {e}", exc_info=True
-        )
 
 
 def _render_daily_alerts_email(user: User, dashboard) -> str:
@@ -1009,13 +1012,21 @@ async def check_certificate_expiration() -> None:
     Certificate monitoring helps prevent outages due to expired certificates.
     Alerts are logged and can be picked up by Prometheus via log metrics.
     """
-    logger.info("Starting certificate expiration check")
+    async with JobExecutionContext(
+        job_id="certificate_expiration_check",
+        job_name="SSL Certificate Expiration Check",
+        severity=JobSeverity.HIGH,
+    ) as ctx:
+        logger.info("Starting certificate expiration check")
 
-    try:
         from .certificate_monitor_service import run_certificate_check
 
         summary = await run_certificate_check()
 
+        for key in ("total_checked", "valid", "warning", "critical", "expired", "errors"):
+            ctx.add_metric(key, summary.get(key, 0))
+        ctx.items_processed = summary.get("total_checked", 0)
+        ctx.items_succeeded = summary.get("valid", 0)
         logger.info(
             "Certificate expiration check completed",
             extra={
@@ -1027,9 +1038,6 @@ async def check_certificate_expiration() -> None:
                 "errors": summary["errors"],
             },
         )
-    except Exception as e:
-        logger.error(f"Error checking certificate expiration: {e}", exc_info=True)
-        raise
 
 
 async def update_database_subscription_statuses() -> None:
@@ -1040,10 +1048,15 @@ async def update_database_subscription_statuses() -> None:
     2. Marks soon-to-expire subscriptions as EXPIRING_SOON
     3. Marks trial subscriptions appropriately
     """
-    logger.info("Starting database subscription status update job")
-    updated = 0
+    async with JobExecutionContext(
+        job_id="database_subscription_status_update",
+        job_name="Database Subscription Status Update",
+        severity=JobSeverity.MEDIUM,
+    ) as ctx:
+        logger.info("Starting database subscription status update job")
+        updated = 0
+        total = 0
 
-    try:
         async with AsyncSessionLocal() as db:
             from ...models.database_subscription import (
                 DatabaseSubscription,
@@ -1055,6 +1068,7 @@ async def update_database_subscription_statuses() -> None:
             # Get all subscriptions
             result = await db.execute(select(DatabaseSubscription))
             subscriptions = result.scalars().all()
+            total = len(subscriptions)
 
             for sub in subscriptions:
                 old_status = sub.status
@@ -1080,10 +1094,11 @@ async def update_database_subscription_statuses() -> None:
 
             await db.commit()
 
+        ctx.add_metric("subscriptions_updated", updated)
+        ctx.add_metric("subscriptions_total", total)
+        ctx.items_processed = total
+        ctx.items_succeeded = total
         logger.info(
             "Database subscription status update completed",
             extra={"subscriptions_updated": updated},
         )
-    except Exception as e:
-        logger.error(f"Error updating subscription statuses: {e}", exc_info=True)
-        raise
