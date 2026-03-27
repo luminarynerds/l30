@@ -64,6 +64,7 @@ from .maintenance_jobs import (
 )
 from .job_heartbeat import check_job_heartbeats
 from .notification_retry_job import process_failed_notification_retries
+from .notification_queue_job import process_notification_queue
 from .retention_jobs import (
     run_data_retention_jobs,
 )
@@ -561,6 +562,16 @@ def init_scheduler() -> None:
         misfire_grace_time=300,
     )
 
+    # Notification queue processor - every 2 minutes
+    scheduler.add_job(
+        process_notification_queue,
+        CronTrigger(minute="*/2"),
+        id="notification_queue_processor",
+        name="Notification Queue Processor",
+        replace_existing=True,
+        misfire_grace_time=120,
+    )
+
     # === BAN TRACKER JOBS ===
 
     # PEN America data sync nightly at 3 AM UTC
@@ -610,6 +621,13 @@ def init_scheduler() -> None:
         },
     )
 
+    # Run startup catch-up check for daily jobs
+    # This triggers any daily jobs that missed their scheduled run during downtime
+    import asyncio
+    from .startup_catchup import check_and_catchup_daily_jobs, trigger_daily_job
+
+    asyncio.create_task(_run_startup_catchup(scheduler))
+
 
 def shutdown_scheduler() -> None:
     """Gracefully shutdown the background job scheduler."""
@@ -624,3 +642,39 @@ def shutdown_scheduler() -> None:
 def get_scheduler() -> Optional[AsyncIOScheduler]:
     """Get the current scheduler instance (for testing/monitoring)."""
     return scheduler
+
+
+async def _run_startup_catchup(sched: AsyncIOScheduler) -> None:
+    """
+    Run startup catch-up check and trigger overdue daily jobs.
+
+    This is called asynchronously after the scheduler starts to avoid
+    blocking the startup process.
+    """
+    from .startup_catchup import check_and_catchup_daily_jobs, trigger_daily_job
+
+    try:
+        logger.info("Running startup catch-up check for daily jobs...")
+        result = await check_and_catchup_daily_jobs()
+
+        if result["triggered_jobs"]:
+            logger.info(
+                f"Triggering {len(result['triggered_jobs'])} overdue daily job(s) on startup",
+                extra={
+                    "triggered_jobs": result["triggered_jobs"],
+                    "skipped_jobs": result["skipped_jobs"],
+                },
+            )
+            for job_id in result["triggered_jobs"]:
+                await trigger_daily_job(sched, job_id)
+        else:
+            logger.info(
+                "No overdue daily jobs to catch up on startup",
+                extra={"skipped_jobs": result["skipped_jobs"]},
+            )
+
+    except Exception as e:
+        logger.error(
+            "Failed to run startup catch-up check: {e}",
+            exc_info=True,
+        )
