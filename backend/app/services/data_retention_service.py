@@ -511,31 +511,33 @@ async def run_all_retention_jobs(db: AsyncSession) -> dict:
         "inactive_accounts_flagged": 0,
     }
 
-    try:
-        results["refresh_tokens_deleted"] = await cleanup_expired_refresh_tokens(db)
-        results["password_history_cleaned"] = await cleanup_excess_password_history(db)
-        results["consent_tokens_cleared"] = await cleanup_expired_consent_tokens(db)
-        results["email_blocks_cleaned"] = await cleanup_expired_email_blocks(db)
-        results["scheduled_deletions_processed"] = await process_scheduled_deletions(db)
-        results["checkouts_anonymized"] = await anonymize_old_checkouts(db)
-        results["inactive_accounts_flagged"] = await flag_inactive_accounts(db)
+    jobs = [
+        ("refresh_tokens_deleted", cleanup_expired_refresh_tokens),
+        ("password_history_cleaned", cleanup_excess_password_history),
+        ("consent_tokens_cleared", cleanup_expired_consent_tokens),
+        ("email_blocks_cleaned", cleanup_expired_email_blocks),
+        ("scheduled_deletions_processed", process_scheduled_deletions),
+        ("checkouts_anonymized", anonymize_old_checkouts),
+        ("inactive_accounts_flagged", flag_inactive_accounts),
+    ]
 
-        await db.commit()
-        logger.info(f"Data retention jobs completed: {results}")
-
-        # #12: Emit per-type deletion counters for monitoring
+    for key, func in jobs:
         try:
-            from ..core.metrics import increment
-            for key, count in results.items():
-                if count > 0:
-                    increment("data_retention_records_deleted", {"type": key}, count)
-        except Exception:
-            logger.debug("Failed to emit data retention deletion metrics")
-            pass
+            results[key] = await func(db)
+            await db.commit()
+        except Exception as e:
+            await db.rollback()
+            logger.warning(f"Retention job '{key}' failed (skipping): {e}")
 
-    except Exception as e:
-        await db.rollback()
-        logger.error(f"Data retention jobs failed: {e}")
-        raise
+    logger.info(f"Data retention jobs completed: {results}")
+
+    # #12: Emit per-type deletion counters for monitoring
+    try:
+        from ..core.metrics import increment
+        for key, count in results.items():
+            if count > 0:
+                increment("data_retention_records_deleted", {"type": key}, count)
+    except Exception:
+        logger.debug("Failed to emit data retention deletion metrics")
 
     return results
