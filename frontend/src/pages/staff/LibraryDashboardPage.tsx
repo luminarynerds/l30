@@ -94,7 +94,7 @@ const LibraryDashboardPage: React.FC = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-earth-50 to-earth-100 dark:from-earth-900 dark:to-earth-800 p-8">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 flex items-start gap-4">
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 flex items-start gap-4">
             <AlertCircle className="h-6 w-6 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="font-semibold text-red-900 dark:text-red-100">
@@ -129,7 +129,7 @@ const LibraryDashboardPage: React.FC = () => {
             <div className="relative">
               <button
                 onClick={() => setCustomizeOpen(!customizeOpen)}
-                className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 dark:bg-earth-700 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-lg font-medium transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 dark:bg-earth-700 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-xl font-medium transition-colors"
                 aria-label="Customize dashboard"
                 aria-expanded={customizeOpen}
               >
@@ -143,7 +143,7 @@ const LibraryDashboardPage: React.FC = () => {
                     className="fixed inset-0 z-30"
                     onClick={() => setCustomizeOpen(false)}
                   />
-                  <div className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-lg shadow-xl border border-earth-200 dark:border-earth-700 z-40 p-4">
+                  <div className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-xl shadow-xl border border-earth-200 dark:border-earth-700 z-40 p-4">
                     <h3 className="text-sm font-semibold text-earth-900 dark:text-white mb-3">
                       Show/Hide Tiles
                     </h3>
@@ -154,7 +154,7 @@ const LibraryDashboardPage: React.FC = () => {
                           <button
                             key={tile.id}
                             onClick={() => isHidden ? showTile(tile.id as TileId) : hideTile(tile.id as TileId)}
-                            className="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+                            className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
                           >
                             <span className="text-sm text-earth-700 dark:text-earth-200">
                               {tile.label}
@@ -183,7 +183,7 @@ const LibraryDashboardPage: React.FC = () => {
             </div>
 
             {/* Live indicator */}
-            <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
+            <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl">
               <Activity
                 className={`h-4 w-4 ${
                   isConnected
@@ -199,7 +199,7 @@ const LibraryDashboardPage: React.FC = () => {
             {/* Refresh button */}
             <button
               onClick={handleManualRefresh}
-              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-lsc-orange hover:bg-lsc-orange/90 text-white rounded-xl font-medium transition-colors"
               aria-label="Refresh dashboard"
             >
               <RefreshCw className="h-4 w-4" />
@@ -209,7 +209,7 @@ const LibraryDashboardPage: React.FC = () => {
             {/* Export button */}
             <button
               onClick={handleExport}
-              className="flex items-center gap-2 px-4 py-2 bg-earth-600 hover:bg-earth-700 dark:bg-earth-700 dark:hover:bg-earth-600 text-white rounded-lg font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-earth-600 hover:bg-earth-700 dark:bg-earth-700 dark:hover:bg-earth-600 text-white rounded-xl font-medium transition-colors"
               aria-label="Export dashboard data"
             >
               <Download className="h-4 w-4" />
