@@ -8,9 +8,9 @@ import {
   FileText, DollarSign, Truck, Star, Flag, MessageSquare,
   Printer, Scale, Lock, Database, Mail, Phone, Globe, Tag,
   ClipboardList, Layers, Music, Video, Heart, Award, MapPin,
-  Briefcase, Cpu, Eye, Filter, Hash, Home, Key, Link,
-  List, Monitor, PenTool, Sliders, Smile, Table, Terminal,
-  UserCheck, UserPlus, Zap, Calendar, BarChart2, Mic
+  Briefcase, Cpu, Eye, Filter, Home, Key, Link,
+  List, Monitor, PenTool, Sliders, Terminal,
+  UserCheck, UserPlus, Zap, Calendar, BarChart2
 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 
@@ -21,9 +21,9 @@ const ICON_MAP: Record<string, React.ElementType> = {
   FileText, DollarSign, Truck, Star, Flag, MessageSquare,
   Printer, Scale, Lock, Database, Mail, Phone, Globe, Tag,
   ClipboardList, Layers, Music, Video, Heart, Award, MapPin,
-  Briefcase, Cpu, Eye, Filter, Hash, Home, Key, Link,
-  List, Monitor, PenTool, Sliders, Smile, Table, Terminal,
-  UserCheck, UserPlus, Zap, Calendar, BarChart2, Mic,
+  Briefcase, Cpu, Eye, Filter, Home, Key, Link,
+  List, Monitor, PenTool, Sliders, Terminal,
+  UserCheck, UserPlus, Zap, Calendar, BarChart2, Search,
 }
 
 interface CommandItem {
