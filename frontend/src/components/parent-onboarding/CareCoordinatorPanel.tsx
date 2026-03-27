@@ -90,7 +90,7 @@ export default function CareCoordinatorPanel({ assignmentId }: CareCoordinatorPa
 
   const risk = RISK_STYLES[assignment.risk_level]
   const isOverdue =
-    assignment.next_check_in_due && new Date(assignment.next_check_in_due) < new Date()
+    !!(assignment.next_check_in_due && new Date(assignment.next_check_in_due) < new Date())
 
   return (
     <div className="bg-white dark:bg-earth-800 rounded-xl border border-earth-200 dark:border-earth-700 overflow-hidden">

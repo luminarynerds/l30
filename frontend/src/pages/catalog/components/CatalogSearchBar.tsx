@@ -124,6 +124,7 @@ export default function CatalogSearchBar({
             }}
             maxLength={1000}
             placeholder={t('catalog.searchPlaceholder')}
+            role="combobox"
             aria-label={t('catalog.searchAriaLabel')}
             aria-autocomplete="list"
             aria-controls="catalog-suggestions"

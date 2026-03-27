@@ -98,10 +98,10 @@ export default function ChildcarePage() {
       data: {
         child_name: childName,
         child_age: Number(childAge),
-        special_needs: specialNeeds || undefined,
+        ...(specialNeeds && { special_needs: specialNeeds }),
         emergency_contact_name: emergencyContactName,
         emergency_contact_phone: emergencyContactPhone,
-        allergies: allergies || undefined,
+        ...(allergies && { allergies }),
       },
     })
   }

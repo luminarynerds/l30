@@ -336,9 +336,9 @@ export default function AskLibrarianPage() {
                           <Sparkles className="w-3 h-3" />
                           AI Assistant
                         </span>
-                        {agent.specialty && (
+                        {agent.specialties?.length > 0 && (
                           <p className="text-xs text-lsc-orange dark:text-lsc-orange-light font-medium mb-2">
-                            Best for: {agent.specialty}
+                            Best for: {agent.specialties.join(', ')}
                           </p>
                         )}
                         <div className="flex-1">

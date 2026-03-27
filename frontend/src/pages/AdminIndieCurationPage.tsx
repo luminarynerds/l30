@@ -28,7 +28,7 @@ interface CurationData {
 }
 
 export default function AdminIndieCurationPage() {
-  const { t } = useTranslation()
+  const { t: _t } = useTranslation()
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')
 

@@ -232,7 +232,9 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
   const { ref: counterRef, displayValue } = useAnimatedCounter(stats.checkouts_today)
   const open = isLibraryOpen()
   const hours = getTodayHours()
-  const pct = Math.min(Math.round((stats.reading_challenge.current / stats.reading_challenge.goal) * 100), 100)
+  const pct = stats.reading_challenge?.goal
+    ? Math.min(Math.round((stats.reading_challenge.current / stats.reading_challenge.goal) * 100), 100)
+    : 0
 
   if (isLoading) {
     return (
@@ -336,6 +338,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
           ))}
 
           {/* Popular this week */}
+          {stats.popular_item && (
           <div className="rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6 hover:border-lsc-orange/30 transition-all duration-300">
             <div className="flex items-center gap-2 mb-3">
               <BookOpen className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
@@ -353,8 +356,10 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
               {stats.popular_item.holds} {t('home.communityPulse.holds') ?? 'holds'}
             </span>
           </div>
+          )}
 
           {/* Reading challenge — spans full width of right column */}
+          {stats.reading_challenge && (
           <div className="sm:col-span-2 rounded-2xl border border-earth-200 dark:border-earth-700/30 bg-white dark:bg-earth-800/20 p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
@@ -383,6 +388,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
               </div>
             </div>
           </div>
+          )}
 
         </div>
       </div>

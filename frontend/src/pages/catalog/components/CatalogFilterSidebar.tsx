@@ -63,9 +63,9 @@ function FilterGroup({
 }) {
   return (
     <div className="mb-5">
-      <h3 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
+      <h2 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
         {title}
-      </h3>
+      </h2>
       {values.map((facet) => {
         const isActive = activeValue === facet.value
         return (
@@ -111,9 +111,9 @@ function CheckboxGroup({
 }) {
   return (
     <div className="mb-5">
-      <h3 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
+      <h2 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
         {title}
-      </h3>
+      </h2>
       {options.map((opt) => {
         const isActive = activeValue === opt.value
         return (
@@ -183,9 +183,9 @@ function FilterContent({
     <>
       {/* Availability radio group */}
       <div className="mb-5">
-        <h3 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
+        <h2 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
           {t('catalog.filterGroups.availability')}
-        </h3>
+        </h2>
         <label className="flex items-center gap-[10px] py-[7px] text-sm text-lsc-dark dark:text-lsc-cream cursor-pointer">
           <input
             type="radio"
@@ -246,9 +246,9 @@ function FilterContent({
 
       {/* Publication Year */}
       <div className="mb-5">
-        <h3 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
+        <h2 className="text-[12px] font-bold text-lsc-dark/70 dark:text-lsc-cream/60 uppercase tracking-[0.06em] pb-2 mb-[6px] border-b border-lsc-border dark:border-earth-700">
           {t('catalog.filterGroups.publicationYear', 'Publication Year')}
-        </h3>
+        </h2>
         <div className="flex items-center gap-2">
           <input
             type="number"

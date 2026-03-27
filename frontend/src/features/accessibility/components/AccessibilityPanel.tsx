@@ -136,7 +136,7 @@ export default function AccessibilityPanel(props: AccessibilityPanelProps) {
       <div className="p-4 space-y-6">
         {/* Language Selection */}
         <LanguageSection
-          currentLanguage={props.language}
+          currentLanguage={props.language as import("../../../i18n/translations").Language}
           onLanguageChange={props.onLanguageChange}
           label={props.labels.language}
         />

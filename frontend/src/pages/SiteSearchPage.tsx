@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search, BookOpen, Library, Calendar, Megaphone, User, Navigation } from "lucide-react"
+import { Search, BookOpen, Library, Calendar, Megaphone, User } from "lucide-react"
 import { siteSearch, type SiteSearchResponse } from '@/api/site-search-api'
 import { searchStaticSiteIndex } from '@/utils/site-search-index'
 

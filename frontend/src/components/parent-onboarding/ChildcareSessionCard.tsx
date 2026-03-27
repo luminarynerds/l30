@@ -21,7 +21,7 @@ function formatDate(iso: string): string {
 }
 
 function formatTime(time: string): string {
-  const [h, m] = time.split(':')
+  const [h = '0', m = '00'] = time.split(':')
   const hour = parseInt(h, 10)
   const suffix = hour >= 12 ? 'PM' : 'AM'
   const display = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour

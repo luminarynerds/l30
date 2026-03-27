@@ -28,7 +28,7 @@ const PURPOSE_OPTIONS: { value: HomeVisitPurpose; label: string }[] = [
 const INPUT_CLASSES =
   'w-full rounded-lg border border-earth-300 dark:border-earth-600 bg-white dark:bg-earth-700 px-3 py-2 text-sm text-earth-900 dark:text-earth-100 focus:ring-2 focus:ring-lsc-orange focus:border-transparent'
 
-export default function HomeVisitScheduler({ patronId, onSchedule }: HomeVisitSchedulerProps) {
+export default function HomeVisitScheduler({ patronId: _patronId, onSchedule }: HomeVisitSchedulerProps) {
   const [form, setForm] = useState<HomeVisitFormData>({
     scheduledDate: '',
     scheduledTime: '',
