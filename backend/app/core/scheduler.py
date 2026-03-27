@@ -16,6 +16,7 @@ from ..services.ebook_card_tasks import (
     send_monthly_digest,
 )
 from ..core.database import AsyncSessionLocal
+from ..middleware.rate_limit_middleware import _in_memory_fallback, WINDOW_SECONDS
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,28 @@ async def _expire_and_notify_cards():
 
 async def _send_monthly_digest():
     await _run_with_db(send_monthly_digest)
+
+
+async def _cleanup_rate_limiter_memory():
+    """Clean up stale entries from in-memory rate limiter.
+
+    Runs every 5 minutes to evict entries not accessed recently,
+    preventing unbounded memory growth during Redis outages.
+    """
+    try:
+        evicted = _in_memory_fallback.cleanup_stale(WINDOW_SECONDS)
+        stats = _in_memory_fallback.get_stats()
+        if evicted > 0:
+            logger.info(
+                "Rate limiter memory cleanup completed",
+                extra={
+                    "evicted_entries": evicted,
+                    "remaining_entries": stats["tracked_ips"],
+                    "capacity_usage_percent": stats["occupancy_percent"],
+                },
+            )
+    except Exception as e:
+        logger.error("Rate limiter cleanup failed: %s", e, exc_info=True)
 
 
 def init_scheduler() -> AsyncIOScheduler:
@@ -73,7 +96,18 @@ def init_scheduler() -> AsyncIOScheduler:
         replace_existing=True,
     )
 
-    logger.info("Scheduler initialized with 3 jobs")
+    # Clean up stale rate limiter entries every 5 minutes
+    # (avoids memory growth during Redis outages)
+    scheduler.add_job(
+        _cleanup_rate_limiter_memory,
+        CronTrigger(minute="*/5"),  # Every 5 minutes
+        id="cleanup_rate_limiter_memory",
+        name="Clean Up Rate Limiter Memory",
+        replace_existing=True,
+        misfire_grace_time=30,  # Allow 30 sec grace if missed
+    )
+
+    logger.info("Scheduler initialized with 4 jobs")
     return scheduler
 
 
