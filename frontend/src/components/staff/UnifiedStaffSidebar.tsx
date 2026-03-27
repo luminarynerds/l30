@@ -6,7 +6,7 @@ import {
   Heart, BookOpen, Home, ListChecks, PenTool, ClipboardCheck,
   GraduationCap, Target, ScrollText, Sparkles, BarChart3, FileText,
   Settings, ToggleRight, ShieldCheck, Monitor, Activity, Server, Database, HardDrive, Upload,
-  ChevronDown, ChevronRight, X, Calendar, CreditCard, Brain, Bot,
+  ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, X, Calendar, CreditCard, Brain, Bot,
   Palette, Lock, Mail, MessageSquare, Wallet, Search, Truck, Clock, Plug,
   Scale, Leaf, BookMarked, Handshake, Award, Globe, Building2, Star,
 } from 'lucide-react'
@@ -254,6 +254,8 @@ interface UnifiedStaffSidebarProps {
   isOpen?: boolean
   onClose?: () => void
   isMobile?: boolean
+  collapsed?: boolean
+  onToggleCollapse?: () => void
 }
 
 // ---------------------------------------------------------------------------
@@ -264,6 +266,8 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   isOpen = true,
   onClose,
   isMobile = false,
+  collapsed = false,
+  onToggleCollapse,
 }) => {
   const location = useLocation()
   const { user } = useAuth()
@@ -368,23 +372,27 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
   return (
     <aside
       className={clsx(
-        'bg-lsc-white dark:bg-earth-800 overflow-y-auto',
+        'bg-lsc-white dark:bg-earth-800 overflow-y-auto transition-all duration-200 flex flex-col',
         isMobile
           ? 'fixed inset-0 top-0 z-50 w-72 shadow-xl'
-          : 'w-64 flex-shrink-0 hidden lg:block',
+          : collapsed
+            ? 'w-16 flex-shrink-0 hidden lg:block'
+            : 'w-64 flex-shrink-0 hidden lg:block',
       )}
     >
       {/* Sidebar header */}
       <div className="p-4 bg-earth-900 dark:bg-earth-950 text-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/10 dark:bg-white/10 rounded-xl flex items-center justify-center">
+            <div className="w-10 h-10 bg-white/10 dark:bg-white/10 rounded-xl flex items-center justify-center flex-shrink-0">
               <Shield aria-hidden="true" className="w-6 h-6 text-lsc-cream dark:text-lsc-cream" />
             </div>
-            <div>
-              <p className="font-semibold">Staff Portal</p>
-              <p className="text-sm text-lsc-cream">{roleLabel}</p>
-            </div>
+            {!collapsed && (
+              <div>
+                <p className="font-semibold">Staff Portal</p>
+                <p className="text-sm text-lsc-cream">{roleLabel}</p>
+              </div>
+            )}
           </div>
           {isMobile && onClose && (
             <button
@@ -399,7 +407,7 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
       </div>
 
       {/* Navigation */}
-      <nav className="p-2">
+      <nav className="p-2 flex-1">
         {filteredCategories.map((category) => {
           const CatIcon = category.icon
           const isExpanded = expandedId === category.id
@@ -410,21 +418,28 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
               <button
                 onClick={() => toggleCategory(category.id)}
                 className={clsx(
-                  'w-full flex items-center justify-between px-3 py-2 rounded-xl transition-colors',
+                  'w-full flex items-center px-3 py-2 rounded-xl transition-colors',
+                  collapsed ? 'justify-center' : 'justify-between',
                   hasActiveItem
                     ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15'
                     : 'hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10',
                 )}
                 aria-expanded={isExpanded}
+                title={collapsed ? category.label : undefined}
               >
-                <span className="flex items-center gap-2 text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70">
+                <span className={clsx(
+                  'flex items-center text-sm font-medium text-lsc-dark/70 dark:text-lsc-cream/70',
+                  collapsed ? '' : 'gap-2',
+                )}>
                   <CatIcon className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-                  {category.label}
+                  {!collapsed && category.label}
                 </span>
-                {isExpanded ? (
-                  <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
-                ) : (
-                  <ChevronRight aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                {!collapsed && (
+                  isExpanded ? (
+                    <ChevronDown aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                  ) : (
+                    <ChevronRight aria-hidden="true" className="w-4 h-4 text-lsc-dark/50 dark:text-lsc-cream/70" />
+                  )
                 )}
               </button>
               <div
@@ -442,14 +457,16 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
                       to={item.path}
                       onClick={isMobile && onClose ? () => setTimeout(onClose, 0) : undefined}
                       className={clsx(
-                        'flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors',
+                        'flex items-center rounded-xl text-sm font-medium transition-colors',
+                        collapsed ? 'justify-center px-2 py-2' : 'gap-3 px-3 py-2',
                         active
                           ? 'bg-lsc-orange/10 dark:bg-lsc-orange/15 text-lsc-orange dark:text-lsc-cream font-semibold'
                           : 'text-lsc-dark dark:text-lsc-cream/80 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 hover:text-lsc-orange',
                       )}
+                      title={collapsed ? item.label : undefined}
                     >
                       <ItemIcon className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-                      <span className="truncate">{item.label}</span>
+                      {!collapsed && <span className="truncate">{item.label}</span>}
                     </Link>
                   )
                 })}
@@ -458,6 +475,30 @@ export const UnifiedStaffSidebar: React.FC<UnifiedStaffSidebarProps> = ({
           )
         })}
       </nav>
+
+      {/* Collapse toggle — desktop only */}
+      {!isMobile && onToggleCollapse && (
+        <div className="mt-auto p-2 border-t border-earth-200 dark:border-earth-700">
+          <button
+            onClick={onToggleCollapse}
+            className={clsx(
+              'w-full flex items-center rounded-xl px-3 py-2 text-sm font-medium text-lsc-dark/60 dark:text-lsc-cream/60 hover:bg-lsc-orange/5 dark:hover:bg-lsc-orange/10 transition-colors',
+              collapsed ? 'justify-center' : 'gap-2',
+            )}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? (
+              <ChevronsRight className="w-4 h-4" />
+            ) : (
+              <>
+                <ChevronsLeft className="w-4 h-4" />
+                <span>Collapse</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
     </aside>
   )
 }

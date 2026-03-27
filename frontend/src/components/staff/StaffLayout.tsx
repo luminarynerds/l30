@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Menu, X, Loader2 } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
+import { usePreferences } from '../../contexts/PreferencesContext'
 import { UnifiedStaffSidebar } from './UnifiedStaffSidebar'
 
 interface StaffLayoutProps {
@@ -19,6 +20,13 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
   loading = false,
 }) => {
   const { user, isLoading: authLoading } = useAuth()
+  const { preferences, updatePreferences } = usePreferences()
+  const sidebarCollapsed = preferences.sidebar_collapsed ?? false
+
+  const toggleSidebarCollapse = async () => {
+    await updatePreferences({ sidebar_collapsed: !sidebarCollapsed })
+  }
+
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   if (authLoading) {
@@ -45,8 +53,15 @@ export const StaffLayout: React.FC<StaffLayoutProps> = ({
       )}
 
       {/* Desktop sidebar - fixed left */}
-      <div className="hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto">
-        <UnifiedStaffSidebar />
+      <div
+        className={`hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:self-start lg:max-h-screen lg:overflow-y-auto transition-all duration-200 ${
+          sidebarCollapsed ? 'lg:w-16' : 'lg:w-64'
+        }`}
+      >
+        <UnifiedStaffSidebar
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={toggleSidebarCollapse}
+        />
       </div>
 
       {/* Mobile sidebar - overlay */}
