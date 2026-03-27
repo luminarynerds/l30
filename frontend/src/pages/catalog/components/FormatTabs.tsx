@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { MapPin } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { clsx } from '@/utils/helpers'
 import { Button } from '@/components/ui/Button'
 import type { CatalogItem } from '@/api/api'
@@ -78,6 +79,14 @@ export function FormatTabs({
     },
     [formats.length]
   )
+
+  const handlePlaceHoldOrWaitlist = useCallback(() => {
+    if (!isLoggedIn) {
+      toast.error('Sign in to place a hold or join the waitlist')
+      return
+    }
+    onPlaceHold()
+  }, [isLoggedIn, onPlaceHold])
 
   const activeFormat = formats[activeTab] ?? formats[0]
   if (!activeFormat) return <></>
@@ -164,8 +173,7 @@ export function FormatTabs({
             <Button
               variant={action.variant}
               size="lg"
-              onClick={onPlaceHold}
-              disabled={!isLoggedIn}
+              onClick={handlePlaceHoldOrWaitlist}
             >
               {action.label}
             </Button>

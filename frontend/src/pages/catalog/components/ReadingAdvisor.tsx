@@ -20,7 +20,7 @@ const CATALOG_ITEMS = [
   { id: 13, title: 'The Magic Fish', author: 'Trung Le Nguyen', type: 'book', pages: 224, mood: ['Gentle', 'Hopeful'] },
   { id: 14, title: 'Everything Everywhere All at Once', author: 'Daniel Kwan', type: 'dvd', pages: null, mood: ['Mind-bending', 'Funny'] },
   { id: 15, title: 'Autism in Love', author: null, type: 'dvd', pages: null, mood: ['Calm', 'Personal'] },
-  { id: 16, title: 'The Strangest Thing', author: 'Mona Awad', type: 'book', pages: null, mood: ['Mind-bending'] },
+  { id: 16, title: 'The Strangest Thing', author: 'Tessa McWatt', type: 'book', pages: null, mood: ['Mind-bending'] },
   { id: 17, title: 'A Kind of Spark', author: 'Elle McNicoll', type: 'book', pages: 240, mood: ['Gentle', 'Hopeful'] },
   { id: 18, title: 'The Poet X', author: 'Elizabeth Acevedo', type: 'book', pages: 357, mood: ['Intense', 'Hopeful'] },
   { id: 19, title: 'The Pull of the Stars', author: 'Emma Donoghue', type: 'book', pages: 304, mood: ['Intense', 'Dark'] },

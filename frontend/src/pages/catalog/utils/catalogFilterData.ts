@@ -4,6 +4,8 @@ export const FORMAT_FACETS = [
   { value: 'ebook', count: 8 },
   { value: 'audiobook', count: 2 },
   { value: 'dvd', count: 2 },
+  { value: 'cd', count: 0 },
+  { value: 'magazine', count: 0 },
   { value: 'game', count: 1 },
   { value: 'kit', count: 4 },
   { value: 'equipment', count: 4 },

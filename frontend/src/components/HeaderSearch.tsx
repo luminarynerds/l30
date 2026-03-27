@@ -628,6 +628,9 @@ export default function HeaderSearch({ className, variant }: HeaderSearchProps):
                         { value: 'dvd', label: 'DVDs' },
                         { value: 'cd', label: 'CDs' },
                         { value: 'magazine', label: 'Magazines' },
+                        { value: 'game', label: 'Games' },
+                        { value: 'kit', label: 'Kits' },
+                        { value: 'equipment', label: 'Equipment' },
                       ].map((facet) => (
                         <button
                           key={facet.value ?? 'all'}

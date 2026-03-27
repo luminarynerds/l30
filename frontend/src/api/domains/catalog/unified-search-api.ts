@@ -145,6 +145,8 @@ export interface UnifiedSearchParams {
   year_max?: number
   limit?: number
   offset?: number
+  sort_by?: string
+  sort_direction?: string
 }
 
 /**
@@ -224,7 +226,7 @@ export async function unifiedSearch(
   // Fallback to /catalog endpoint
     const fallbackParams = new URLSearchParams()
     if (params.query && params.query !== '*') fallbackParams.set('q', params.query)
-    if (params.limit !== undefined) fallbackParams.set('limit', String(params.limit))
+    if (params.limit !== undefined) fallbackParams.set('per_page', String(params.limit))
     if (params.offset !== undefined) {
       const page = Math.floor((params.offset) / (params.limit || 20)) + 1
       fallbackParams.set('page', String(page))
@@ -233,6 +235,8 @@ export async function unifiedSearch(
     if (params.available_only) fallbackParams.set('status', 'available')
     if (params.year_min !== undefined) fallbackParams.set('year_min', String(params.year_min))
     if (params.year_max !== undefined) fallbackParams.set('year_max', String(params.year_max))
+    if (params.sort_by !== undefined) fallbackParams.set('sort_by', params.sort_by)
+    if (params.sort_direction !== undefined) fallbackParams.set('sort_direction', params.sort_direction)
 
     const qs = fallbackParams.toString()
     const catalogResponse = await fetchApi<{
@@ -241,7 +245,7 @@ export async function unifiedSearch(
       page: number
       per_page: number
       pages: number
-    }>(`/catalog${qs ? `?${qs}` : ''}`)
+    }>(`/catalog/${qs ? `?${qs}` : ''}`)
 
     const results: UnifiedSearchResult[] = catalogResponse.items.map((item) => ({
       id: String(item.id),

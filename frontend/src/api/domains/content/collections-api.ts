@@ -51,7 +51,21 @@ export async function addFavorite(token: string, catalogItemId: number): Promise
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to add favorite')
+      // Provide specific error messages based on status code
+      const apiError = error as any
+      let message = error.detail || 'Failed to add favorite'
+
+      if (apiError.status === 400 && message.includes('Already')) {
+        message = 'This item is already in your favorites'
+      } else if (apiError.status === 404) {
+        message = 'Item not found in catalog'
+      } else if (apiError.status >= 500) {
+        message = 'Server error while adding favorite. Please try again.'
+      } else if (!message || message === 'Unknown error') {
+        message = 'Failed to add favorite. Please try again.'
+      }
+
+      throw new Error(message)
     }
     throw error
   }
@@ -66,7 +80,18 @@ export async function removeFavorite(token: string, catalogItemId: number): Prom
     })
   } catch (error: unknown) {
     if (isApiError(error)) {
-      throw new Error(error.detail || 'Failed to remove favorite')
+      const apiError = error as any
+      let message = error.detail || 'Failed to remove favorite'
+
+      if (apiError.status === 404) {
+        message = 'This item is not in your favorites'
+      } else if (apiError.status >= 500) {
+        message = 'Server error while removing favorite. Please try again.'
+      } else if (!message || message === 'Unknown error') {
+        message = 'Failed to remove favorite. Please try again.'
+      }
+
+      throw new Error(message)
     }
     throw error
   }
