@@ -42,7 +42,7 @@ from ....models.fine import Fine, FineStatus
 from ....models.user import User, UserRole
 from ....schemas.circulation import CheckoutResponse, HoldResponse
 from ....schemas.fine import FineResponse
-from ....schemas.user import UserResponse, UserUpdate
+from ....schemas.user import UserResponse
 from ....services.bulk_operations_service import (
     bulk_block_patrons as svc_bulk_block,
     bulk_send_notification as svc_bulk_notify,
@@ -511,26 +511,6 @@ async def get_patron_detail(
         total_fines_owed=total_owed,
     )
 
-
-@router.put("/patrons/{patron_id}", response_model=UserResponse)
-@limiter.limit("30/minute")
-async def update_patron(
-    request: Request,
-    patron_id: int,
-    patron_update: UserUpdate,
-    staff_user: User = Depends(require_staff),
-    db: AsyncSession = Depends(get_db),
-):
-    """Update patron information."""
-    patron = await get_or_404(db, User, patron_id, "Patron not found")
-
-    update_data = patron_update.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(patron, field, value)
-
-    await db.commit()
-    await db.refresh(patron)
-    return patron
 
 
 @router.post("/patrons/{patron_id}/block", response_model=UserResponse)
