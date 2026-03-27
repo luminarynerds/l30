@@ -1325,7 +1325,14 @@ async def update_patron(
         db.add(audit_log)
 
     await db.commit()
-    await db.refresh(patron)
+
+    # Re-fetch with indie_author relationship to avoid MissingGreenlet
+    # error during UserResponse serialization
+    from sqlalchemy import select as sa_select
+    result = await db.execute(
+        sa_select(User).where(User.id == patron_id).options(selectinload(User.indie_author))
+    )
+    patron = result.scalar_one()
     return patron
 
 
