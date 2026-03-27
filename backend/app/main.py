@@ -68,16 +68,56 @@ register_all_routers(app, debug=settings.debug)
 
 @app.on_event("startup")
 async def startup_event():
-    """Log application startup."""
+    """Log application startup and validate security configuration."""
     logger.info("L30 Library API starting up", extra={
         "version": settings.app_version,
         "environment": settings.environment,
         "debug": settings.debug,
     })
+
+    # Validate and log PII encryption configuration
+    _validate_pii_encryption_startup()
+
     try:
         init_scheduler()
     except Exception as e:
         logger.error(f"Failed to start scheduler: {e}")
+
+
+def _validate_pii_encryption_startup() -> None:
+    """
+    Validate PII encryption configuration at startup.
+
+    Logs current encryption status and any warnings about key rotation.
+    """
+    from .core.encryption import get_decryption_health
+
+    try:
+        health = get_decryption_health()
+        encryption_status = "ENABLED" if health.get("encryption_enabled") else "DISABLED"
+
+        logger.info(
+            f"PII encryption: {encryption_status}",
+            extra={
+                "encryption_enabled": health.get("encryption_enabled", False),
+                "previous_key_configured": health.get("previous_key_configured", False),
+                "fallback_decryptions": health.get("fallback_decryptions", 0),
+                "failed_decryptions": health.get("failed_decryptions", 0),
+            }
+        )
+
+        # Log warning if key rotation is in progress
+        if health.get("previous_key_configured"):
+            logger.warning(
+                "PII encryption key rotation detected. "
+                "Please run the re-encryption migration to update all records: "
+                "python scripts/reencrypt_pii.py",
+                extra={
+                    "fallback_count": health.get("fallback_decryptions", 0),
+                }
+            )
+    except Exception as e:
+        logger.error(f"Failed to validate PII encryption configuration: {e}", exc_info=True)
 
 
 @app.on_event("shutdown")
