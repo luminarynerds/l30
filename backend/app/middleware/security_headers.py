@@ -107,28 +107,20 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         # Content Security Policy - enforcing mode
         # SECURITY: CSP helps prevent XSS attacks by controlling resource loading
         #
-        # UNSAFE-INLINE SCRIPT ACCEPTANCE (H2):
-        # This CSP allows 'unsafe-inline' for scripts to support the existing frontend framework.
-        # This is an ACCEPTED RISK for the following reasons:
-        # 1. The frontend is tightly integrated with Tailwind CSS which requires inline styles
-        # 2. Refactoring to use nonces would require substantial frontend changes across all components
-        # 3. The risk is mitigated by:
-        #    - No user-generated content is rendered as script (content is sanitized at the API layer)
-        #    - X-XSS-Protection header provides legacy browser protection
-        #    - Frame-ancestors set to 'self' prevents clickjacking-based XSS delivery
-        #    - HTTPOnly cookies prevent JavaScript access to sensitive tokens
-        #    - CSRF tokens required for state-changing operations
+        # STRICT EXTERNAL-ONLY SCRIPT-SRC:
+        # All scripts are loaded from external files (no inline scripts in index.html).
+        # The theme-init.js was extracted from inline to support this strict policy.
+        # 'unsafe-inline' is NOT needed for script-src since all scripts are external.
         #
-        # FUTURE REMEDIATION (H7):
-        # To eliminate unsafe-inline for scripts:
-        # 1. Migrate frontend to use Content Security Policy nonces on inline <script> tags
-        # 2. Generate unique nonces on each request and pass via template context
-        # 3. Update all inline script blocks to include nonce attribute
-        # 4. Set script-src to 'self' and remove 'unsafe-inline'
-        # This work is tracked for future implementation.
+        # STYLE-SRC USES UNSAFE-INLINE:
+        # Tailwind CSS requires inline styles for its utility class system.
+        # Style injection is far lower risk than script injection (standard practice).
+        #
+        # NOTE: This CSP applies to API responses only. Frontend HTML served by nginx
+        # has its own CSP set in frontend/nginx.conf.
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
-            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; "  # See documentation above - accepted risk
+            "script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://analytics.littleschitt.com; "
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
             "img-src 'self' data: https:; "
             "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; "
