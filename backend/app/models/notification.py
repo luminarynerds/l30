@@ -65,6 +65,9 @@ class NotificationType(str, Enum):
     FINE_PAYMENT_CONFIRMATION = "fine_payment_confirmation"
     EVENT_REGISTRATION_CONFIRMATION = "event_registration_confirmation"
 
+    # Staff operational alerts
+    STAFF_DAILY_ALERT = "staff_daily_alert"
+
 
 class NotificationStatus(str, Enum):
     """Status of a notification in the queue"""
