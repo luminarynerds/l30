@@ -255,7 +255,7 @@ eod_security_checks
 ## eod_sessions  # needed by scheduler EOD auto-logout job
 eod_statistics
 eod_tasks
-eod_templates
+## eod_templates  # undeferred: required by eod_sessions FK
 equipment
 equipment_agreements
 equipment_alerts
@@ -894,7 +894,7 @@ take_home_reading_bundles
 task_batch_suggestions
 teacher_training_modules
 ## tech_assistance_bookings  # needed by scheduler tech booking reminders
-tech_assistance_staff
+## tech_assistance_staff  # undeferred: required by tech_assistance_bookings FK
 tech_classes
 tech_follow_up_bookings
 tech_help_options
