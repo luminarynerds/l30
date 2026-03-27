@@ -3,7 +3,8 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import api from "../api/api";
-import { Save } from "lucide-react";
+import { Save, Route } from "lucide-react";
+import { AdminShell } from '../components/shells';
 
 export default function AdminLearningPathFormPage() {
   const { id } = useParams<{ id?: string }>();
@@ -72,11 +73,11 @@ export default function AdminLearningPathFormPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-8">
-        {isEdit ? "Edit" : "Create"} Learning Path
-      </h1>
-
+    <AdminShell
+      title={`${isEdit ? "Edit" : "Create"} Learning Path`}
+      icon={<Route className="w-8 h-8" />}
+      maxWidth="max-w-3xl"
+    >
       <form onSubmit={handleSubmit} className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-8 space-y-6 border border-lsc-border dark:border-earth-700">
         <div>
           <label className="block text-sm font-medium text-lsc-dark dark:text-lsc-cream mb-2">Title *</label>
@@ -192,6 +193,6 @@ export default function AdminLearningPathFormPage() {
           </button>
         </div>
       </form>
-    </div>
+    </AdminShell>
   );
 }

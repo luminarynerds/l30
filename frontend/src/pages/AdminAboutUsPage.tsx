@@ -1,8 +1,9 @@
 import { useState } from "react"
 import { useAuth } from "../contexts/AuthContext"
-import { Cookie, Cat } from "lucide-react"
+import { Cookie, Cat, Info } from "lucide-react"
 import toast from "react-hot-toast"
 import { useTranslation } from '@/i18n'
+import { AdminShell } from '../components/shells'
 
 interface CookieForm {
   flavor: string
@@ -103,10 +104,12 @@ export default function AdminAboutUsPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-8">
-      <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">Manage About Us</h1>
-      <p className="text-lsc-dark/70 dark:text-lsc-cream/80 mb-8">{t('admin.adminAboutUs.updateCookiesErnieSightingsAnd')}</p>
-
+    <AdminShell
+      title="Manage About Us"
+      subtitle={t('admin.adminAboutUs.updateCookiesErnieSightingsAnd')}
+      icon={<Info className="w-7 h-7 text-lsc-orange" />}
+      maxWidth="max-w-2xl"
+    >
       {/* Tabs */}
       <div className="flex gap-4 mb-8 border-b border-earth-200 dark:border-earth-700">
         <button
@@ -236,6 +239,6 @@ export default function AdminAboutUsPage() {
           </form>
         </div>
       )}
-    </div>
+    </AdminShell>
   )
 }

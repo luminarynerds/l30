@@ -34,6 +34,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
+import { AdminShell } from '../components/shells'
 import { useAuth } from '../contexts/AuthContext'
 import {
   getMaterialCostDashboard,
@@ -78,18 +79,11 @@ export default function AdminMaterialCostsPage(): React.ReactElement {
   ]
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-earth-900 dark:text-white flex items-center gap-3">
-          <DollarSign className="h-8 w-8 text-amber-600" />
-          Material Cost Administration
-        </h1>
-        <p className="mt-2 text-earth-600 dark:text-earth-300">
-          Manage material cost data for the public transparency tool.
-        </p>
-      </div>
-
+    <AdminShell
+      title="Material Cost Administration"
+      subtitle="Manage material cost data for the public transparency tool."
+      icon={<DollarSign className="h-8 w-8 text-amber-600" />}
+    >
       {/* Tabs */}
       <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
         <nav className="flex gap-4">
@@ -131,7 +125,7 @@ export default function AdminMaterialCostsPage(): React.ReactElement {
 
       {/* Reports Tab */}
       {activeTab === 'reports' && <ReportsTab />}
-    </div>
+    </AdminShell>
   )
 }
 

@@ -5,6 +5,7 @@ import {
   ChevronDown, ChevronUp, RefreshCw, Shield, Database,
   TrendingUp, Users, FileText, Zap,
 } from 'lucide-react'
+import { AdminShell } from '../components/shells'
 import {
   getTrainingStats, getPipelineStats, getReviewQueue,
   approveExample, rejectExample, overrideExample,
@@ -532,23 +533,19 @@ export default function AdminTrainingPipelinePage() {
   ]
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-2">
-            <Brain className="w-7 h-7 text-lsc-orange" /> Training Pipeline
-          </h1>
-          <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/60 mt-1">
-            Manage AI training data: review, score, and export for fine-tuning
-          </p>
-        </div>
+    <AdminShell
+      title="Training Pipeline"
+      subtitle="Manage AI training data: review, score, and export for fine-tuning"
+      icon={<Brain className="w-7 h-7 text-lsc-orange" />}
+      actions={
         <button onClick={loadDashboard} disabled={loading}
           className="px-3 py-2 text-sm border border-lsc-border dark:border-earth-700 rounded-lg text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream/50 dark:hover:bg-earth-700/50 flex items-center gap-2">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
         </button>
-      </div>
-
+      }
+      maxWidth="max-w-6xl"
+    >
+      <div className="space-y-6">
       {/* Tabs */}
       <div className="flex gap-1 bg-lsc-cream/50 dark:bg-earth-900/50 rounded-xl p-1">
         {tabs.map(t => (
@@ -570,6 +567,7 @@ export default function AdminTrainingPipelinePage() {
       {tab === 'dashboard' && <DashboardTab training={training} pipeline={pipeline} readiness={readiness} loading={loading} />}
       {tab === 'review' && <ReviewQueueTab onRefresh={loadDashboard} />}
       {tab === 'settings' && <SettingsTab />}
-    </div>
+      </div>
+    </AdminShell>
   )
 }

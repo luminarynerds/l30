@@ -43,6 +43,7 @@ import {
 } from '@/api/legal-api'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import { AdminShell } from '../components/shells'
 
 type AdminTab =
   | 'overview'
@@ -1204,27 +1205,11 @@ export default function AdminLegalPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-lsc-cream dark:bg-lsc-dark">
-      {/* Header */}
-      <div className="bg-lsc-white dark:bg-earth-800 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center gap-4">
-            <div className="p-3 bg-lsc-cream dark:bg-earth-800/30 rounded-xl">
-              <Scale className="w-7 h-7 text-lsc-orange dark:text-lsc-orange-light" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-serif font-bold text-lsc-dark dark:text-earth-50">
-                Legal Resource Admin
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/80 text-sm mt-0.5">
-                Manage clinics, providers, forms, guides, and legal aid services
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 py-6">
+    <AdminShell
+      title="Legal Resource Admin"
+      subtitle="Manage clinics, providers, forms, guides, and legal aid services"
+      icon={<Scale className="w-8 h-8 text-lsc-orange dark:text-lsc-orange-light" />}
+    >
         <div className="flex gap-6">
           {/* Sidebar Nav */}
           <nav className="hidden md:flex flex-col w-48 flex-shrink-0 gap-1">
@@ -1269,9 +1254,7 @@ export default function AdminLegalPage(): React.ReactElement {
             {TAB_CONTENT[activeTab]}
           </div>
         </div>
-      </div>
 
-      {/* Modals */}
       {showClinicModal && (
         <ClinicFormModal
           onClose={() => setShowClinicModal(false)}
@@ -1288,6 +1271,6 @@ export default function AdminLegalPage(): React.ReactElement {
           saving={createGuideMutation.isPending}
         />
       )}
-    </div>
+    </AdminShell>
   )
 }

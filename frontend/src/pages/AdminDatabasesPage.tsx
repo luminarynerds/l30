@@ -31,6 +31,7 @@ import {
 import toast from 'react-hot-toast'
 
 import { useAuth } from '../contexts/AuthContext'
+import { AdminShell } from '../components/shells'
 import {
   getDashboard,
   getSubscriptions,
@@ -118,19 +119,11 @@ export default function AdminDatabasesPage(): React.ReactElement {
   ]
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-earth-900 dark:text-white flex items-center gap-3">
-          <Database className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />
-          Database Management
-        </h1>
-        <p className="mt-2 text-earth-600 dark:text-earth-300">
-          Manage database subscriptions, vendors, and proxy configuration.
-        </p>
-      </div>
-
-      {/* Tabs */}
+    <AdminShell
+      title="Database Management"
+      subtitle="Manage database subscriptions, vendors, and proxy configuration."
+      icon={<Database className="h-8 w-8 text-lsc-orange dark:text-lsc-orange-light" />}
+    >
       <div className="border-b border-earth-200 dark:border-earth-700 mb-6">
         <nav className="flex gap-4">
           {tabs.map((tab) => (
@@ -184,7 +177,7 @@ export default function AdminDatabasesPage(): React.ReactElement {
           isAdmin={isAdmin}
         />
       )}
-    </div>
+    </AdminShell>
   )
 }
 

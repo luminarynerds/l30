@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from '@/i18n';
 import toast from "react-hot-toast";
 import api from "../api/api";
-import { BookOpen, ArrowRight, Loader2 } from "lucide-react";
+import { BookOpen, ArrowRight, Loader2, LayoutTemplate } from "lucide-react";
+import { AdminShell } from '../components/shells';
 import {
   COURSE_TEMPLATES,
   LESSON_TYPE_ICONS,
@@ -78,14 +79,12 @@ export default function AdminCourseTemplatesPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-6xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Course Templates</h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-          Start with a pre-built structure and customize to your needs
-        </p>
-      </div>
-
+    <AdminShell
+      title="Course Templates"
+      subtitle="Start with a pre-built structure and customize to your needs"
+      icon={<LayoutTemplate className="w-8 h-8" />}
+      maxWidth="max-w-6xl"
+    >
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {COURSE_TEMPLATES.map((template) => (
           <div
@@ -156,7 +155,6 @@ export default function AdminCourseTemplatesPage() {
         ))}
       </div>
 
-      {/* Create from Template Modal */}
       {selectedTemplate && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-lsc-white dark:bg-earth-800 rounded-lg shadow-lg max-w-md w-full p-6">
@@ -220,6 +218,6 @@ export default function AdminCourseTemplatesPage() {
           </div>
         </div>
       )}
-    </div>
+    </AdminShell>
   );
 }

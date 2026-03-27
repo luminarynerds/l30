@@ -5,11 +5,12 @@ import toast from "react-hot-toast";
 import DOMPurify from "dompurify";
 import api from "../api/api";
 import {
-  Save, ArrowLeft, Loader2, Plus, Trash2, Eye, EyeOff,
+  Save, ArrowLeft, Plus, Trash2, Eye, EyeOff,
   FileText, Video, HelpCircle, Beaker, FlaskConical,
   GripVertical, Check, X
 } from "lucide-react";
 import { useTranslation } from '@/i18n'
+import { AdminShell } from '../components/shells';
 
 type LessonType = 'article' | 'video' | 'quiz' | 'sandbox' | 'lab';
 
@@ -283,32 +284,19 @@ export default function AdminLessonEditorPage() {
     ));
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 motion-safe:animate-spin text-lsc-orange" />
-      </div>
-    );
-  }
-
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-8">
+    <AdminShell
+      title={isNew ? "Create Lesson" : "Edit Lesson"}
+      subtitle={LESSON_TYPE_CONFIG[lesson.lesson_type].description}
+      icon={
         <button
           onClick={() => navigate(`/admin/courses/${courseId}/edit`)}
           className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
         >
           <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
         </button>
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-            {isNew ? "Create Lesson" : "Edit Lesson"}
-          </h1>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            {LESSON_TYPE_CONFIG[lesson.lesson_type].description}
-          </p>
-        </div>
+      }
+      actions={
         <button
           onClick={() => setPreviewMode(!previewMode)}
           className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
@@ -320,8 +308,10 @@ export default function AdminLessonEditorPage() {
           {previewMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           {previewMode ? 'Edit' : 'Preview'}
         </button>
-      </div>
-
+      }
+      loading={loading}
+      maxWidth="max-w-4xl"
+    >
       <form onSubmit={handleSave} className="space-y-6">
         {/* Basic Info */}
         <div className="bg-lsc-white dark:bg-earth-800 shadow-md rounded-lg p-6 border border-lsc-border dark:border-earth-700 space-y-4">
@@ -699,6 +689,6 @@ export default function AdminLessonEditorPage() {
           </button>
         </div>
       </form>
-    </div>
+    </AdminShell>
   );
 }

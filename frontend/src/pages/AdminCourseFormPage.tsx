@@ -20,6 +20,7 @@ import {
   AlertTriangle,
   Check,
   Link2,
+  BookOpen,
 } from 'lucide-react';
 import api from '../api/api';
 import AccessibleFormField, {
@@ -30,6 +31,7 @@ import AccessibleFormField, {
 } from '../components/admin/AccessibleFormField';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { useTranslation } from '@/i18n'
+import { AdminShell } from '@/components/shells'
 
 // Available course for prerequisite selection
 interface AvailableCourse {
@@ -491,56 +493,27 @@ export default function AdminCourseFormPage() {
   // Filter out deleted items for display
   const visibleModules = modules.filter((m) => !m.isDeleted);
 
-  if (loading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div
-          className="flex flex-col items-center justify-center py-16"
-          role="status"
-          aria-live="polite"
-          aria-busy="true"
-        >
-          <Loader2
-            className="w-10 h-10 motion-safe:animate-spin text-lsc-orange"
-            aria-hidden="true"
-          />
-          <span className="mt-4 text-lsc-dark/70 dark:text-lsc-cream/70">Loading course...</span>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      {/* Back navigation */}
-      <nav className="mb-6">
+    <AdminShell
+      title={isEdit ? 'Edit Course' : 'Create Course'}
+      subtitle={isEdit
+        ? 'Update course details, modules, and lessons.'
+        : 'Fill in the details below to create a new course.'}
+      icon={<BookOpen className="w-7 h-7 text-lsc-orange" />}
+      actions={
         <button
           type="button"
           onClick={() => navigate('/staff/admin/courses')}
-          className="
-            inline-flex items-center gap-2 text-lsc-orange
-            hover:underline focus:outline-none focus:underline
-            min-h-[44px] px-2
-          "
+          className="inline-flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg p-2 transition-colors"
           aria-label={t('admin.adminCourseForm.goBackToCoursesList')}
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Back to Courses
         </button>
-      </nav>
-
-      {/* Page header */}
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">
-          {isEdit ? 'Edit Course' : 'Create Course'}
-        </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
-          {isEdit
-            ? 'Update course details, modules, and lessons.'
-            : 'Fill in the details below to create a new course.'}
-        </p>
-      </header>
-
+      }
+      loading={loading}
+      maxWidth="max-w-4xl"
+    >
       <form onSubmit={handleSubmit} noValidate>
         {/* Course Details Section */}
         <section
@@ -1373,6 +1346,6 @@ export default function AdminCourseFormPage() {
         }}
         onCancel={() => setDeleteLessonConfirm(null)}
       />
-    </div>
+    </AdminShell>
   );
 }

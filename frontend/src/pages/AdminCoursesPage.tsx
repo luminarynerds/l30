@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import api from '../api/api';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { AdminShell } from '../components/shells';
 import { useTranslation } from '@/i18n'
 
 // Types for course data
@@ -148,18 +149,11 @@ export default function AdminCoursesPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Page header with title and create button */}
-      <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-            <GraduationCap className="w-8 h-8" aria-hidden="true" />
-            Manage Courses
-          </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
-            Create, edit, and organize learning content for your patrons.
-          </p>
-        </div>
+    <AdminShell
+      title="Manage Courses"
+      subtitle="Create, edit, and organize learning content for your patrons."
+      icon={<GraduationCap className="w-8 h-8" aria-hidden="true" />}
+      actions={
         <Link
           to="/staff/admin/courses/new"
           className="
@@ -175,9 +169,8 @@ export default function AdminCoursesPage() {
           <Plus className="w-5 h-5" aria-hidden="true" />
           Create Course
         </Link>
-      </header>
-
-      {/* Loading state with accessible spinner */}
+      }
+    >
       {loading ? (
         <div
           className="flex flex-col items-center justify-center py-16"
@@ -396,7 +389,6 @@ export default function AdminCoursesPage() {
         </div>
       )}
 
-      {/* Delete confirmation dialog */}
       <ConfirmDialog
         isOpen={!!deleteConfirm}
         title="Delete Course?"
@@ -410,6 +402,6 @@ export default function AdminCoursesPage() {
         }}
         onCancel={() => setDeleteConfirm(null)}
       />
-    </div>
+    </AdminShell>
   );
 }
