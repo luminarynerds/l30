@@ -45,6 +45,13 @@ interface PatronListTableProps {
 
 const SORT_OPTION_FIELDS: PatronSortField[] = ["name", "member_date", "fines_balance", "checkout_count"]
 
+const SORT_FIELD_I18N_KEY: Record<PatronSortField, string> = {
+  name: "name",
+  member_date: "memberDate",
+  fines_balance: "finesBalance",
+  checkout_count: "checkoutCount",
+}
+
 function SortIcon({ field, activeField, direction }: { field: PatronSortField; activeField?: PatronSortField; direction?: SortDirection }) {
   if (field !== activeField) return <ArrowUpDown className="w-3.5 h-3.5 opacity-40" aria-hidden="true" />
   if (direction === "asc") return <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -78,7 +85,7 @@ export function PatronListTable({
 
   const SORT_OPTIONS: { field: PatronSortField; label: string }[] = SORT_OPTION_FIELDS.map(field => ({
     field,
-    label: t(`patronListTable.sort.${field}`),
+    label: t(`patronListTable.sort.${SORT_FIELD_I18N_KEY[field]}`),
   }))
 
   // Virtualization for large patron lists
