@@ -5,7 +5,7 @@ Patron engagement (follows, favorites, reading lists), author updates/reactions,
 editorial content, and platform settings for the indie ebook platform.
 """
 from sqlalchemy import (
-    Column, Integer, String, Text, Boolean, DateTime, ForeignKey, UniqueConstraint
+    Column, Integer, String, Text, Boolean, DateTime, ForeignKey, UniqueConstraint, text
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import relationship
@@ -200,8 +200,8 @@ class EditorialFeature(Base):
     cover_image_url = Column(String(500), nullable=True)
     linked_author_id = Column(Integer, ForeignKey("indie_authors.id", ondelete="SET NULL"), nullable=True)
     metislib_author_id = Column(String(255), nullable=True)
-    linked_ebook_ids = Column(JSONB, default=list, server_default="'[]'::jsonb")
-    metislib_content_ids = Column(JSONB, default=list, server_default="'[]'::jsonb")
+    linked_ebook_ids = Column(JSONB, default=list, server_default=text("'[]'::jsonb"))
+    metislib_content_ids = Column(JSONB, default=list, server_default=text("'[]'::jsonb"))
     is_published = Column(Boolean, nullable=False, default=False)
     published_at = Column(DateTime(timezone=True), nullable=True)
     display_priority = Column(Integer, nullable=False, default=0)

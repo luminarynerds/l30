@@ -6,6 +6,7 @@ This bypasses SQLAlchemy's metadata.create_all() which has caching issues,
 and instead generates SQL and executes it directly.
 """
 import asyncio
+import re
 import sys
 import os
 from pathlib import Path
@@ -99,6 +100,47 @@ async def extract_sql_from_models():
     return enum_stmts, table_stmts, index_stmts, alter_stmts
 
 
+def _patch_create_table_sql(sql: str, available_tables: set) -> str:
+    """Fix known DDL issues before executing CREATE TABLE statements.
+
+    1. Normalize triple-quoted server defaults produced by the mock engine
+       (e.g. '''[]''::jsonb'  →  '[]'::jsonb).
+    2. Strip inline FOREIGN KEY constraints referencing tables that will not
+       be created in this run (permanently deferred), so the CREATE TABLE can
+       succeed.  The FK is silently dropped; the column remains as a bare
+       integer.  This mirrors what 'use_alter=True' would do if the model
+       were updated.
+    """
+    # Fix 1: triple-quoted string defaults produced by the mock engine.
+    # When server_default is a raw string containing single-quotes (e.g.
+    # "'[]'::jsonb"), the mock engine wraps it in an extra layer of quotes,
+    # yielding e.g.:  DEFAULT '''[]''::jsonb'
+    # which Postgres rejects.  We strip the outer extra-quoting layer so
+    # Postgres receives the intended:  DEFAULT '[]'::jsonb
+    # Pattern: DEFAULT ''' <content> '' <optional_cast> '
+    sql = re.sub(r"DEFAULT '''(.*?)''((?:::\w+)?)'", r"DEFAULT '\1'\2", sql)
+
+    # Fix 2: strip FK lines that reference tables not in available_tables.
+    # Match lines like:
+    #   FOREIGN KEY(col) REFERENCES other_table (id)[ ON DELETE ...]
+    # but NOT FK lines for tables we know about.
+    # We operate line-by-line so we can remove only the offending lines.
+    lines = sql.split("\n")
+    cleaned = []
+    for line in lines:
+        m = re.search(r"FOREIGN KEY\([^)]+\)\s+REFERENCES\s+(\w+)\s*\(", line)
+        if m:
+            ref_table = m.group(1)
+            if ref_table not in available_tables:
+                # Strip the trailing comma from the previous line if present
+                if cleaned and cleaned[-1].rstrip().endswith(","):
+                    cleaned[-1] = cleaned[-1].rstrip()[:-1] + "\n"
+                print(f"  ⚙  Stripping unresolvable FK → {ref_table}")
+                continue  # skip this FK line
+        cleaned.append(line)
+    return "\n".join(cleaned)
+
+
 async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=None):
     """Execute DDL incrementally — only creates what's missing."""
     import asyncpg
@@ -127,6 +169,10 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=No
 
     print(f"  Found {len(existing_names)} tables, {len(missing)} missing. Creating...")
 
+    # Tables that will exist after this run = already existing + about to be created
+    # Used by _patch_create_table_sql to strip FKs to permanently-deferred tables.
+    available_tables = existing_names | model_names
+
     # 1. Create enums (idempotent)
     for sql in enum_stmts:
         try:
@@ -135,7 +181,7 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=No
             pass
 
     # 2. Create missing tables (multi-pass for FK ordering)
-    remaining = [(name, sql) for name, sql in table_stmts if name in missing]
+    remaining = [(name, _patch_create_table_sql(sql, available_tables)) for name, sql in table_stmts if name in missing]
     created = 0
     unresolved_errors = {}
     for pass_num in range(4):
@@ -186,6 +232,8 @@ async def execute_sql_async(enum_stmts, table_stmts, index_stmts, alter_stmts=No
     print(f"\n✅ Schema sync complete: {created} tables created, {idx_created} indexes added ({final_count} total tables)")
     if failed:
         print(f"   ({failed} tables could not be created due to FK or other issues)")
+        for tbl, err in unresolved_errors.items():
+            print(f"   ❌ {tbl}: {err}")
 
     return failed == 0 or created > 0
 

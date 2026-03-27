@@ -56,7 +56,9 @@ class OverflowPurchase(Base):
     metislib_access_id = Column(Integer, nullable=True)
 
     # Linked royalty transaction
-    royalty_transaction_id = Column(Integer, ForeignKey("royalty_transactions.id", ondelete="SET NULL"), nullable=True)
+    # use_alter=True defers the FK as an ALTER TABLE so this table can be created
+    # even when royalty_transactions is in the deferred list.
+    royalty_transaction_id = Column(Integer, ForeignKey("royalty_transactions.id", ondelete="SET NULL", use_alter=True, name="fk_overflow_purchases_royalty_transaction_id"), nullable=True)
 
     # Timestamps
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
