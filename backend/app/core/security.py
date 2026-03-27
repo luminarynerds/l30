@@ -414,6 +414,10 @@ def create_access_token(
         - type: "access" to indicate this is an access token
         - role: user role (if provided)
         - staff_role: staff specialization (if provided)
+
+    Signing Key Selection:
+        - Uses JWT_SECRET_KEY if configured (primary key for key rotation)
+        - Falls back to SECRET_KEY for backwards compatibility
     """
     if expires_delta:
         expire = datetime.now(timezone.utc) + expires_delta
@@ -457,7 +461,9 @@ def create_access_token(
     # Include any additional claims
     to_encode.update(kwargs)
 
-    return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
+    # Use primary JWT key if configured, otherwise fall back to secret_key
+    signing_key = settings.jwt_secret_key or settings.secret_key
+    return jwt.encode(to_encode, signing_key, algorithm=settings.algorithm)
 
 
 def create_refresh_token() -> str:
@@ -517,16 +523,35 @@ def decode_token(token: str) -> str | None:
     Use verify_token() for comprehensive validation.
 
     SECURITY: Enforces expiry validation to prevent accepting expired tokens.
+    Supports key rotation by trying primary key first, then previous key.
     """
     try:
         payload = jwt.decode(
             token,
-            settings.secret_key,
+            settings.jwt_secret_key or settings.secret_key,
             algorithms=[settings.algorithm],
             options={"verify_exp": True},
         )
         return payload.get("sub")
-    except JWTError:
+    except (jwt.InvalidSignatureError, JWTError):
+        # If primary key fails and previous key is configured, try it
+        if settings.jwt_secret_key_previous:
+            try:
+                payload = jwt.decode(
+                    token,
+                    settings.jwt_secret_key_previous,
+                    algorithms=[settings.algorithm],
+                    options={"verify_exp": True},
+                )
+                user_id = payload.get("sub")
+                if user_id:
+                    logger.info(
+                        "Token verified with previous key during rotation — user %s should refresh soon",
+                        user_id
+                    )
+                return user_id
+            except JWTError:
+                return None
         return None
 
 
@@ -535,7 +560,7 @@ def verify_token(token: str, check_revocation: bool = True) -> dict[str, Any]:
 
     This function performs strict validation of JWT tokens including:
     - Token format and structure verification
-    - Signature validation with the correct key
+    - Signature validation with the correct key (tries primary, then previous key)
     - Token expiry verification (exp claim)
     - Required claims validation (sub, email)
     - Algorithm allowlisting (HS256 only, rejects "none" algorithm)
@@ -560,6 +585,7 @@ def verify_token(token: str, check_revocation: bool = True) -> dict[str, Any]:
         - Rejects "none" algorithm and unsigned tokens
         - Does not accept tokens without expiry
         - Checks token revocation when check_revocation=True
+        - Supports JWT key rotation: tries primary key first, then previous key
 
     Example:
         >>> payload = verify_token(access_token)
@@ -579,23 +605,55 @@ def verify_token(token: str, check_revocation: bool = True) -> dict[str, Any]:
     if check_revocation and is_token_revoked(token):
         raise JWTError("Token has been revoked (logged out)")
 
-    # Decode with strict algorithm validation
-    # Only allow HS256 to prevent algorithm confusion attacks (allowlist approach)
-    try:
-        payload = jwt.decode(
-            token,
-            settings.secret_key,
-            algorithms=[settings.algorithm],  # Only accept configured algorithm (HS256 allowlist)
-            options={
-                "verify_exp": True
-            },  # SECURITY: Explicitly enforce expiry validation
-        )
-    except jwt.ExpiredSignatureError:
-        # Re-raise expired signature errors explicitly
-        raise
-    except JWTError as e:
-        # Catch any JWT errors (invalid signature, malformed, decode errors, algorithm errors, etc.)
-        raise JWTError(f"Token validation failed: {str(e)}")
+    # Build list of keys to try for verification (primary first, then previous)
+    keys_to_try = [settings.jwt_secret_key or settings.secret_key]
+    if settings.jwt_secret_key_previous:
+        keys_to_try.append(settings.jwt_secret_key_previous)
+
+    payload = None
+    last_error = None
+    used_previous_key = False
+
+    # Try each key in order
+    for key_index, key in enumerate(keys_to_try):
+        try:
+            payload = jwt.decode(
+                token,
+                key,
+                algorithms=[settings.algorithm],  # Only accept configured algorithm (HS256 allowlist)
+                options={
+                    "verify_exp": True
+                },  # SECURITY: Explicitly enforce expiry validation
+            )
+            used_previous_key = (key_index > 0)
+            break  # Success, stop trying keys
+        except jwt.ExpiredSignatureError:
+            # Re-raise expired signature errors immediately — don't try other keys
+            raise
+        except jwt.InvalidSignatureError as e:
+            # Signature invalid with this key, try next if available
+            last_error = e
+            continue
+        except JWTError as e:
+            # Other JWT errors, try next key
+            last_error = e
+            continue
+
+    # If all keys failed, raise error
+    if payload is None:
+        error_msg = "Token signature invalid against all configured keys"
+        if last_error:
+            error_msg = f"Token validation failed: {str(last_error)}"
+        raise JWTError(error_msg)
+
+    # Log when token is verified with previous key during rotation
+    if used_previous_key:
+        user_id = payload.get("sub")
+        if user_id:
+            logger.info(
+                "Token verified with previous key — user %s should refresh soon",
+                user_id
+            )
 
     # Verify required claims exist
     if "sub" not in payload:
