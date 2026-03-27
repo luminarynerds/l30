@@ -160,8 +160,12 @@ services:
       - METISLIB_LIBRARY_ID=${METISLIB_LIBRARY_ID:-lsc}
       - METISLIB_TIMEOUT_SECONDS=${METISLIB_TIMEOUT_SECONDS:-10}
       - METISLIB_PATRON_HASH_SECRET=${METISLIB_PATRON_HASH_SECRET}
+      - AUDIT_LOG_ENABLED=${AUDIT_LOG_ENABLED:-true}
+      - AUDIT_LOG_PATH=${AUDIT_LOG_PATH:-/var/log/l30/audit.log}
+      - AUDIT_LOG_SIGNING_KEY=${AUDIT_LOG_SIGNING_KEY}
     volumes:
       - l30_uploads:/app/uploads
+      - l30_audit_logs:/var/log/l30
       - ./backend/scripts:/app/scripts:ro
     depends_on:
       database:
@@ -294,6 +298,9 @@ volumes:
     driver: local
   l30_uploads:
     name: l30_uploads
+    driver: local
+  l30_audit_logs:
+    name: l30_audit_logs
     driver: local
 
 networks:
