@@ -7,6 +7,7 @@ import {
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
 import { apiClient } from '@/lib/api-client'
+import { AdminShell } from '@/components/shells'
 import type {
   AmaSessionListItem,
   AmaQuestionResponse,
@@ -842,28 +843,23 @@ export default function AdminAmaPage(): React.ReactElement {
   ]
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Author AMAs
-          </h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 text-sm">
-            Create and manage author Ask Me Anything sessions.
-          </p>
-        </div>
-        {activeTab === 'sessions' && (
+    <AdminShell
+      title="Author AMAs"
+      subtitle="Create and manage author Ask Me Anything sessions."
+      icon={<MessageCircle className="w-7 h-7 text-lsc-orange" />}
+      actions={
+        activeTab === 'sessions' ? (
           <button
             onClick={() => setShowCreateForm(true)}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors flex items-center gap-2 self-start sm:self-auto"
+            className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             New AMA
           </button>
-        )}
-      </div>
-
+        ) : undefined
+      }
+    >
+      <div className="space-y-6">
       {/* Stats */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Total Sessions" value={totalSessions} icon={MessageCircle} />
@@ -935,6 +931,7 @@ export default function AdminAmaPage(): React.ReactElement {
           isSaving={isSaving}
         />
       )}
-    </div>
+      </div>
+    </AdminShell>
   )
 }

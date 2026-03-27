@@ -9,6 +9,7 @@ import {
   type ReadingProgram,
   type ReadingProgramCreateData,
 } from '@/api/api'
+import { AdminShell } from '../components/shells'
 import { useAuth } from '@/contexts/AuthContext'
 import AdminProgramForm from '@/components/AdminProgramForm'
 import toast from 'react-hot-toast'
@@ -108,15 +109,11 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
 
   if (!showForm && !editingProgram) {
     return (
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-              Manage Reading Programs
-            </h1>
-            <p className="text-lsc-dark/70 dark:text-lsc-cream/80">{t('admin.adminReadingPrograms.createEditAndManageLibrary')}</p>
-          </div>
+      <AdminShell
+        title="Manage Reading Programs"
+        subtitle={t('admin.adminReadingPrograms.createEditAndManageLibrary')}
+        icon={<BookOpen className="w-7 h-7 text-lsc-orange" />}
+        actions={
           <button
             onClick={() => {
               setEditingProgram(null)
@@ -127,8 +124,8 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             <Plus className="w-5 h-5" />
             Create Program
           </button>
-        </div>
-
+        }
+      >
         {/* Loading state */}
         {isLoading ? (
           <div className="flex justify-center py-12">
@@ -224,16 +221,15 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
             </div>
           </div>
         )}
-      </div>
+      </AdminShell>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-          {editingProgram ? 'Edit Program' : 'Create Program'}
-        </h1>
+    <AdminShell
+      title={editingProgram ? 'Edit Program' : 'Create Program'}
+      icon={<BookOpen className="w-7 h-7 text-lsc-orange" />}
+      actions={
         <button
           onClick={() => {
             setShowForm(false)
@@ -244,8 +240,8 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
         >
           <X className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
         </button>
-      </div>
-
+      }
+    >
       <div className="bg-lsc-white dark:bg-earth-800 rounded-xl p-6 border border-lsc-border dark:border-earth-700">
         <AdminProgramForm
           {...(editingProgram && { program: editingProgram })}
@@ -257,7 +253,7 @@ export default function AdminReadingProgramsPage(): React.ReactElement {
           isLoading={createMutation.isPending || updateMutation.isPending}
         />
       </div>
-    </div>
+    </AdminShell>
   )
 }
 

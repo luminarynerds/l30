@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Globe,
 } from "lucide-react";
+import { AdminShell } from '../components/shells';
 
 interface SettingsItem {
   label: string;
@@ -147,40 +148,29 @@ export default function AdminSettingsHubPage() {
   const filteredItems = filteredCategories.reduce((sum, c) => sum + c.items.length, 0);
 
   return (
-    <>
-    <div className="bg-gradient-to-r from-lsc-orange/10 to-lsc-orange/5 dark:from-earth-800 dark:to-earth-700 border-b border-lsc-border dark:border-earth-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-                Settings Hub
-              </h1>
-              <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-1">
-                {totalItems} settings across {SETTINGS_CATEGORIES.length} categories
-              </p>
-            </div>
-          </div>
-
-          {/* Search */}
-          <div className="mt-4 relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
-            <input
-              type="text"
-              placeholder="Search settings..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
-            />
-            {searchQuery && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
-                {filteredItems} result{filteredItems !== 1 ? "s" : ""}
-              </span>
-            )}
-          </div>
-        </div>
+    <AdminShell
+      title="Settings Hub"
+      subtitle={`${totalItems} settings across ${SETTINGS_CATEGORIES.length} categories`}
+      icon={<Settings className="w-7 h-7 text-lsc-orange" />}
+    >
+      {/* Search */}
+      <div className="mb-6 relative max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-lsc-dark/40 dark:text-lsc-cream/40" />
+        <input
+          type="text"
+          placeholder="Search settings..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full pl-10 pr-4 py-2 rounded-lg border border-lsc-border dark:border-earth-600 bg-white dark:bg-earth-700 text-lsc-dark dark:text-lsc-cream placeholder:text-lsc-dark/40 dark:placeholder:text-lsc-cream/40 focus:outline-none focus:ring-2 focus:ring-lsc-orange/50"
+        />
+        {searchQuery && (
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-lsc-dark/50 dark:text-lsc-cream/50">
+            {filteredItems} result{filteredItems !== 1 ? "s" : ""}
+          </span>
+        )}
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div>
         {filteredCategories.length === 0 ? (
           <div className="text-center py-12">
             <Search className="w-12 h-12 mx-auto text-lsc-dark/20 dark:text-lsc-cream/20" />
@@ -242,6 +232,6 @@ export default function AdminSettingsHubPage() {
           </div>
         )}
       </div>
-    </>
+    </AdminShell>
   );
 }

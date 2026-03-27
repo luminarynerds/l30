@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import api from '../api/api';
 import toast from 'react-hot-toast';
 import { Settings, Save, RefreshCw, BookOpen, DollarSign, Clock, Users, Bell, Layers } from 'lucide-react';
+import { AdminShell } from '../components/shells';
 import { API_BASE } from '@/api/types'
 import { useTranslation } from '@/i18n'
 
@@ -148,24 +149,14 @@ export default function AdminSiteSettingsPage() {
     }
   };
 
-  if (loading || !settings) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <RefreshCw className="w-8 h-8 motion-safe:animate-spin text-yellow-600" />
-      </div>
-    );
-  }
-
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <Settings className="w-8 h-8 text-yellow-600" />
-          <h1 className="text-3xl font-bold text-earth-900 dark:text-white">
-            Site Settings
-          </h1>
-        </div>
-        {systems.length > 1 && (
+    <AdminShell
+      title="Site Settings"
+      subtitle="Circulation policies, fines, holds, and system-wide defaults"
+      icon={<Settings className="w-8 h-8 text-yellow-600" />}
+      loading={loading || !settings}
+      actions={
+        systems.length > 1 ? (
           <select
             value={selectedSystemId || ''}
             onChange={(e) => setSelectedSystemId(parseInt(e.target.value))}
@@ -177,9 +168,11 @@ export default function AdminSiteSettingsPage() {
               </option>
             ))}
           </select>
-        )}
-      </div>
-
+        ) : undefined
+      }
+      maxWidth="max-w-5xl"
+    >
+      {settings && <div className="space-y-6">
       <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
         <p className="text-sm text-yellow-800 dark:text-yellow-200">
           These settings control circulation policies, fines, holds, and other system-wide defaults.
@@ -713,6 +706,7 @@ export default function AdminSiteSettingsPage() {
           {saving ? 'Saving...' : 'Save Settings'}
         </button>
       </div>
-    </div>
+      </div>}
+    </AdminShell>
   );
 }

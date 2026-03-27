@@ -7,8 +7,8 @@ import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { API_BASE } from '@/api/types';
 import {
-  Loader2,
   TrendingUp,
+  TrendingDown,
   Users,
   Music,
   Award,
@@ -17,6 +17,7 @@ import {
   Heart,
   Calendar,
 } from 'lucide-react'
+import { AdminShell } from '@/components/shells'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 // Placeholder API functions
@@ -69,7 +70,7 @@ function StatCard({ icon, label, value, subtext, trend }: {
         </div>
         {trend && (
           <div className={`text-sm font-semibold ${trend.isPositive ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-            {trend.isPositive ? '↑' : '↓'} {Math.abs(trend.value)}%
+            {trend.isPositive ? <TrendingUp className="w-3 h-3 inline" /> : <TrendingDown className="w-3 h-3 inline" />} {Math.abs(trend.value)}%
           </div>
         )}
       </div>
@@ -93,26 +94,14 @@ export default function AdminAudiobooksPage() {
 
   const isLoading = statsLoading || audiobooksLoading
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="w-8 h-8 animate-spin text-lsc-orange" />
-      </div>
-    )
-  }
-
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-          Audiobook Management
-        </h1>
-        <p className="text-lsc-dark/60 dark:text-lsc-cream/70">
-          Monitor performance, manage content, and review statistics
-        </p>
-      </div>
-
+    <AdminShell
+      title="Audiobook Management"
+      subtitle="Monitor performance, manage content, and review statistics"
+      icon={<Music className="w-7 h-7 text-lsc-orange" />}
+      loading={isLoading}
+    >
+      <div className="space-y-8">
       {/* Statistics Grid */}
       {stats && (
         <>
@@ -299,6 +288,7 @@ export default function AdminAudiobooksPage() {
           </div>
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </AdminShell>
   )
 }

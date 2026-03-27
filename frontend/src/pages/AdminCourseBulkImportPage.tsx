@@ -7,6 +7,7 @@ import {
   BookOpen, FileText, AlertCircle, Download
 } from "lucide-react";
 import { useTranslation } from '@/i18n'
+import { AdminShell } from '@/components/shells'
 
 interface ImportLesson {
   title: string;
@@ -241,25 +242,21 @@ export default function AdminCourseBulkImportPage() {
   }, []);
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-8">
+    <AdminShell
+      title="Bulk Import Courses"
+      subtitle="Import multiple courses from JSON"
+      icon={<Upload className="w-7 h-7 text-lsc-orange" />}
+      actions={
         <button
           onClick={() => navigate("/staff/admin/courses")}
-          className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors"
+          className="p-2 hover:bg-lsc-cream dark:hover:bg-earth-700 rounded-lg transition-colors flex items-center gap-2 text-sm text-lsc-dark dark:text-lsc-cream"
         >
-          <ArrowLeft className="w-5 h-5 text-lsc-dark dark:text-lsc-cream" />
+          <ArrowLeft className="w-4 h-4" />
+          Back to Courses
         </button>
-        <div>
-          <h1 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream">
-            Bulk Import Courses
-          </h1>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70">
-            Import multiple courses from JSON
-          </p>
-        </div>
-      </div>
-
+      }
+      maxWidth="max-w-4xl"
+    >
       {/* Results View */}
       {results && (
         <div className="bg-lsc-white dark:bg-earth-800 rounded-lg border border-lsc-border dark:border-earth-700 p-6 mb-6">
@@ -471,6 +468,6 @@ export default function AdminCourseBulkImportPage() {
           )}
         </>
       )}
-    </div>
+    </AdminShell>
   );
 }

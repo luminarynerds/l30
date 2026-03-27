@@ -2,9 +2,10 @@ import * as Sentry from "@sentry/browser"
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { Plus, Edit, Trash2, Loader2 } from "lucide-react";
+import { Plus, Edit, Trash2, Loader2, Route } from "lucide-react";
 import api from "../api/api";
 import ConfirmDialog from "../components/ConfirmDialog";
+import { AdminShell } from '../components/shells';
 import { useTranslation } from '@/i18n'
 
 export default function AdminLearningPathsPage() {
@@ -44,9 +45,10 @@ export default function AdminLearningPathsPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream">Manage Learning Paths</h1>
+    <AdminShell
+      title="Manage Learning Paths"
+      icon={<Route className="w-8 h-8" />}
+      actions={
         <Link
           to="/staff/admin/learning-paths/new"
           className="bg-lsc-orange text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-lsc-orange/90"
@@ -54,8 +56,8 @@ export default function AdminLearningPathsPage() {
           <Plus className="w-5 h-5" />
           Create Path
         </Link>
-      </div>
-
+      }
+    >
       {loading ? (
         <div className="text-center py-12">
           <Loader2 className="w-8 h-8 motion-safe:animate-spin mx-auto text-lsc-orange" />
@@ -113,6 +115,6 @@ export default function AdminLearningPathsPage() {
         onConfirm={() => { if (deleteConfirm) handleDelete(deleteConfirm.id) }}
         onCancel={() => setDeleteConfirm(null)}
       />
-    </div>
+    </AdminShell>
   );
 }

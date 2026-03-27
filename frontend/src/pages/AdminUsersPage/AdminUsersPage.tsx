@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useAuth } from '../../contexts/AuthContext'
+import { AdminShell } from '../../components/shells'
 import {
   Shield,
   Users,
@@ -46,18 +47,11 @@ export default function AdminUsersPage(): React.ReactElement {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-lsc-cream via-lsc-cream to-earth-50 dark:from-earth-900 dark:via-earth-900 dark:to-lsc-dark py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-4xl font-bold text-lsc-dark dark:text-lsc-cream mb-2">
-            User Management
-          </h1>
-          <p className="text-lsc-dark/70 dark:text-lsc-cream/70">
-            Manage system users, roles, and access permissions
-          </p>
-        </div>
-
+    <AdminShell
+      title="User Management"
+      subtitle="Manage system users, roles, and access permissions"
+      icon={<Users className="w-7 h-7 text-lsc-orange" />}
+    >
         {/* Tabs */}
         <div className="flex gap-1 mb-6 bg-white dark:bg-earth-800 rounded-xl p-1.5 border border-earth-200 dark:border-earth-700 w-fit">
           <button
@@ -161,7 +155,6 @@ export default function AdminUsersPage(): React.ReactElement {
             onCancel={() => usersAdmin.setPasswordResetConfirm(null)}
           />
         )}
-      </div>
-    </div>
+    </AdminShell>
   )
 }

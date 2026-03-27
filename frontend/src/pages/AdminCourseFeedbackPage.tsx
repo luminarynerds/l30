@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import api from '../api/api';
 import { useTranslation } from '@/i18n'
+import { AdminShell } from '@/components/shells'
 
 interface FeedbackItem {
   id: number;
@@ -150,18 +151,11 @@ export default function AdminCourseFeedbackPage() {
   const issueCount = data?.issue_count ?? 0;
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      {/* Header */}
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-lsc-dark dark:text-lsc-cream flex items-center gap-3">
-          <MessageSquare className="w-8 h-8" aria-hidden="true" />
-          Course Feedback
-        </h1>
-        <p className="text-lsc-dark/70 dark:text-lsc-cream/70 mt-2">
-          Review and manage feedback submitted by patrons on courses and lessons.
-        </p>
-      </header>
-
+    <AdminShell
+      title="Course Feedback"
+      subtitle="Review and manage feedback submitted by patrons on courses and lessons."
+      icon={<MessageSquare className="w-7 h-7 text-lsc-orange" />}
+    >
       {/* Summary cards */}
       {data && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -410,6 +404,6 @@ export default function AdminCourseFeedbackPage() {
           )}
         </>
       )}
-    </div>
+    </AdminShell>
   );
 }
