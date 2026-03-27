@@ -247,7 +247,8 @@ async def lulu_webhook(
         if not hmac.compare_digest(signature, expected):
             raise HTTPException(status_code=401, detail=error_detail("INVALID_WEBHOOK_SIGNATURE"))
     else:
-        logger.warning("lulu_webhook_secret not configured — processing without signature verification")
+        logger.error("Webhook secret not configured — rejecting unverified request")
+        raise HTTPException(status_code=503, detail=error_detail("WEBHOOK_NOT_CONFIGURED"))
 
     import json
     payload = json.loads(body)
@@ -275,7 +276,8 @@ async def stripe_pod_webhook(
         if not hmac.compare_digest(expected, signature):
             raise HTTPException(status_code=401, detail=error_detail("INVALID_WEBHOOK_SIGNATURE"))
     else:
-        logger.warning("stripe_pod_webhook_secret not configured — processing without signature verification")
+        logger.error("Webhook secret not configured — rejecting unverified request")
+        raise HTTPException(status_code=503, detail=error_detail("WEBHOOK_NOT_CONFIGURED"))
 
     import json
     event = json.loads(body)
