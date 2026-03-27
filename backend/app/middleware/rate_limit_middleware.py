@@ -1,4 +1,4 @@
-"""Redis-backed distributed rate limiting middleware.
+"""Redis-backed distributed rate limiting middleware with fallback.
 
 Uses a sliding-window counter stored in Redis sorted sets to enforce
 per-category, per-IP rate limits.  Every incoming request is classified
@@ -24,10 +24,14 @@ On each request:
 This gives true sliding-window semantics and works correctly across
 multiple application instances sharing the same Redis.
 
-Graceful degradation
---------------------
-If Redis is unavailable the middleware logs a warning and **allows** the
-request through rather than blocking legitimate traffic.
+Fallback behavior
+-----------------
+If Redis is unavailable and fallback is enabled, the middleware switches to
+an in-memory token bucket rate limiter. The in-memory limiter applies stricter
+limits (configurable, default 50% of normal) since state isn't shared across
+workers. This prevents a Redis outage from disabling all rate limiting.
+
+If fallback is disabled, requests are allowed through (legacy behavior).
 """
 
 import logging
@@ -46,6 +50,8 @@ from ..core.rate_limit_config import (
     classify_route,
     get_rate_limit,
 )
+from ..core.in_memory_rate_limiter import InMemoryRateLimiter
+from ..core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +72,12 @@ _EXEMPT_PATHS = frozenset({
     "/openapi.json",
 })
 
+# Module-level in-memory fallback, shared across requests within a worker
+_settings = get_settings()
+_in_memory_fallback = InMemoryRateLimiter(
+    fallback_multiplier=_settings.rate_limit_fallback_multiplier
+)
+
 
 def _redis_key(category: EndpointCategory, client_ip: str) -> str:
     """Build the Redis key for a sliding-window counter."""
@@ -74,6 +86,8 @@ def _redis_key(category: EndpointCategory, client_ip: str) -> str:
 
 class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
     """Middleware that enforces per-category, per-IP rate limits via Redis.
+
+    Falls back to in-memory rate limiting if Redis is unavailable.
 
     Parameters
     ----------
@@ -90,6 +104,8 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
         super().__init__(app)
         self._get_redis = redis_getter
         self._enabled = enabled
+        self._fallback_enabled = _settings.rate_limit_fallback_enabled
+        self._last_warning_time = 0.0
 
     async def dispatch(self, request: Request, call_next) -> Response:
         if not self._enabled or self._get_redis is None:
@@ -166,23 +182,144 @@ class CategoryRateLimitMiddleware(BaseHTTPMiddleware):
             return response
 
         except (RedisError, RedisConnectionError, OSError) as exc:
-            # Redis failure – degrade gracefully and allow the request
+            # Redis failure – use in-memory fallback if enabled, else allow through
+            if self._fallback_enabled:
+                return await self._handle_with_fallback(
+                    request, call_next, category, client_ip, limit, exc
+                )
+            else:
+                # Legacy behavior: fail open (allow all requests)
+                logger.warning(
+                    "Rate limit middleware Redis error – allowing request (fallback disabled)",
+                    exc_info=True,
+                    extra={
+                        "path": path,
+                        "category": category.value,
+                        "error_type": type(exc).__name__,
+                    },
+                )
+                try:
+                    from ..core.metrics import increment
+                    increment("rate_limit_bypassed_total", {"reason": "redis_unavailable"})
+                except Exception:
+                    logger.debug("Failed to emit rate_limit_bypassed metric")
+                return await call_next(request)
+
+    # ------------------------------------------------------------------
+    # Fallback handler (in-memory rate limiting)
+    # ------------------------------------------------------------------
+
+    async def _handle_with_fallback(
+        self,
+        request: Request,
+        call_next,
+        category: EndpointCategory,
+        client_ip: str,
+        limit: int,
+        redis_exc: Exception,
+    ) -> Response:
+        """Handle rate limiting using in-memory fallback.
+
+        Uses stricter limits than Redis to account for lack of shared state
+        across workers.
+
+        Parameters
+        ----------
+        request:
+            The incoming HTTP request
+        call_next:
+            The next middleware/handler in the chain
+        category:
+            The classified endpoint category
+        client_ip:
+            The client's IP address
+        limit:
+            The per-minute limit from config
+        redis_exc:
+            The exception that triggered fallback
+
+        Returns
+        -------
+        Response
+            Either a 429 if over limit, or the processed response with
+            ``X-RateLimit-Backend: memory`` header.
+        """
+        # Log warning once per minute to avoid spam
+        now = time.time()
+        if _in_memory_fallback.warn_once(now, interval_seconds=60.0):
             logger.warning(
-                "Rate limit middleware Redis error – allowing request",
+                "Rate limit middleware switched to in-memory fallback",
                 exc_info=True,
                 extra={
-                    "path": path,
+                    "path": request.url.path,
                     "category": category.value,
-                    "error_type": type(exc).__name__,
+                    "error_type": type(redis_exc).__name__,
+                    "fallback_multiplier": _in_memory_fallback.fallback_multiplier,
                 },
             )
+
+        # Build a unique key for this category+IP
+        key = f"{category.value}:{client_ip}"
+
+        # Check if request is allowed
+        allowed, remaining = _in_memory_fallback.is_allowed(key, limit, WINDOW_SECONDS)
+
+        if not allowed:
+            # Over limit – reject with 429
+            response = JSONResponse(
+                status_code=429,
+                content={
+                    "error": {
+                        "code": "RATE_LIMIT_EXCEEDED",
+                        "message": (
+                            f"Rate limit exceeded for {category.value} endpoints. "
+                            f"Limit: {int(limit * _in_memory_fallback.fallback_multiplier)} "
+                            f"requests per minute (fallback mode)."
+                        ),
+                        "category": category.value,
+                        "limit": int(limit * _in_memory_fallback.fallback_multiplier),
+                        "window_seconds": WINDOW_SECONDS,
+                    }
+                },
+            )
+            response.headers["Retry-After"] = str(WINDOW_SECONDS)
+            response.headers["X-RateLimit-Limit"] = str(
+                int(limit * _in_memory_fallback.fallback_multiplier)
+            )
+            response.headers["X-RateLimit-Remaining"] = "0"
+            response.headers["X-RateLimit-Category"] = category.value
+            response.headers["X-RateLimit-Backend"] = "memory"
+
             try:
                 from ..core.metrics import increment
-                increment("rate_limit_bypassed_total", {"reason": "redis_unavailable"})
+                increment("rate_limit_exceeded_total", {
+                    "category": category.value,
+                    "backend": "memory",
+                })
             except Exception:
-                logger.debug("Failed to emit rate_limit_bypassed metric")
-                pass
-            return await call_next(request)
+                logger.debug("Failed to emit rate_limit_exceeded metric")
+
+            return response
+
+        # Under limit – proceed and attach headers
+        response = await call_next(request)
+        response.headers["X-RateLimit-Limit"] = str(
+            int(limit * _in_memory_fallback.fallback_multiplier)
+        )
+        response.headers["X-RateLimit-Remaining"] = str(remaining)
+        response.headers["X-RateLimit-Category"] = category.value
+        response.headers["X-RateLimit-Backend"] = "memory"
+
+        try:
+            from ..core.metrics import increment
+            increment("rate_limit_allowed_total", {
+                "category": category.value,
+                "backend": "memory",
+            })
+        except Exception:
+            logger.debug("Failed to emit rate_limit_allowed metric")
+
+        return response
 
     # ------------------------------------------------------------------
     # Helpers
