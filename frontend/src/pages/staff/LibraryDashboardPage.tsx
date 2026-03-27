@@ -5,10 +5,12 @@
  */
 
 import React, { useState } from 'react';
-import { AlertCircle, RefreshCw, Download, Activity } from 'lucide-react';
+import { AlertCircle, RefreshCw, Download, Activity, Settings, Eye, EyeOff, RotateCcw } from 'lucide-react';
 import { useDashboardWebSocket } from '@/hooks/useDashboardWebSocket';
 import { useCompleteMetrics } from '@/hooks/useDashboardMetrics';
+import { useDashboardTiles, TileId } from '@/hooks/useDashboardTiles';
 import DashboardMetrics from '@/components/staff/dashboard/DashboardMetrics';
+import DashboardSection from '@/components/staff/dashboard/DashboardSection';
 import OverdueManagementPanel from '@/components/staff/dashboard/OverdueManagementPanel';
 import PopularItemsRanking from '@/components/staff/dashboard/PopularItemsRanking';
 import ThemeVelocityChart from '@/components/staff/dashboard/ThemeVelocityChart';
@@ -34,6 +36,14 @@ const LibraryDashboardPage: React.FC = () => {
       console.log('Dashboard update:', message);
     },
   });
+
+  const { isVisible, hideTile, showTile, customizableTiles, hiddenTiles, resetToDefaults } = useDashboardTiles();
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+
+  const toggleSectionCollapse = (id: string) => {
+    setCollapsedSections((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   // Manual refresh handler
   const handleManualRefresh = async () => {
@@ -115,6 +125,63 @@ const LibraryDashboardPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Customize button */}
+            <div className="relative">
+              <button
+                onClick={() => setCustomizeOpen(!customizeOpen)}
+                className="flex items-center gap-2 px-4 py-2 bg-earth-100 hover:bg-earth-200 dark:bg-earth-700 dark:hover:bg-earth-600 text-earth-700 dark:text-earth-200 rounded-lg font-medium transition-colors"
+                aria-label="Customize dashboard"
+                aria-expanded={customizeOpen}
+              >
+                <Settings className="h-4 w-4" />
+                <span className="hidden sm:inline">Customize</span>
+              </button>
+
+              {customizeOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-30"
+                    onClick={() => setCustomizeOpen(false)}
+                  />
+                  <div className="absolute right-0 top-full mt-2 w-72 bg-white dark:bg-earth-800 rounded-lg shadow-xl border border-earth-200 dark:border-earth-700 z-40 p-4">
+                    <h3 className="text-sm font-semibold text-earth-900 dark:text-white mb-3">
+                      Show/Hide Tiles
+                    </h3>
+                    <div className="space-y-2">
+                      {customizableTiles.map((tile) => {
+                        const isHidden = hiddenTiles.includes(tile.id);
+                        return (
+                          <button
+                            key={tile.id}
+                            onClick={() => isHidden ? showTile(tile.id as TileId) : hideTile(tile.id as TileId)}
+                            className="w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-earth-50 dark:hover:bg-earth-700 transition-colors"
+                          >
+                            <span className="text-sm text-earth-700 dark:text-earth-200">
+                              {tile.label}
+                            </span>
+                            {isHidden ? (
+                              <EyeOff className="h-4 w-4 text-earth-400" />
+                            ) : (
+                              <Eye className="h-4 w-4 text-green-600 dark:text-green-400" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {hiddenTiles.length > 0 && (
+                      <button
+                        onClick={() => { resetToDefaults(); setCustomizeOpen(false); }}
+                        className="w-full flex items-center justify-center gap-2 mt-3 pt-3 border-t border-earth-200 dark:border-earth-700 text-sm text-lsc-orange hover:text-lsc-orange/80 font-medium"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        Reset to defaults
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+
             {/* Live indicator */}
             <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
               <Activity
@@ -153,7 +220,7 @@ const LibraryDashboardPage: React.FC = () => {
 
         {/* Main content grid */}
         <div className="space-y-8" key={refreshKey}>
-          {/* KPI Cards */}
+          {/* KPI Cards — always visible */}
           {metrics && (
             <DashboardMetrics
               metrics={metrics.circulation_snapshot}
@@ -162,75 +229,103 @@ const LibraryDashboardPage: React.FC = () => {
             />
           )}
 
-          {/* Two-column section */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Overdue Management */}
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
-              <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
-                <h2 className="text-xl font-bold text-earth-900 dark:text-white">
-                  Overdue Management
-                </h2>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
-                  {metrics?.overdue_count} items currently overdue
-                </p>
-              </div>
-              <OverdueManagementPanel />
-            </div>
+          {/* Two-column: Overdue + Popular */}
+          {(isVisible('overdue_mgmt') || isVisible('popular_items')) && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {isVisible('overdue_mgmt') && (
+                <DashboardSection
+                  id="overdue_mgmt"
+                  title="Overdue Management"
+                  collapsed={!!collapsedSections['overdue_mgmt']}
+                  onToggleCollapse={toggleSectionCollapse}
+                  onHide={(id) => hideTile(id as TileId)}
+                >
+                  <div className="-m-6">
+                    <div className="px-6 py-2">
+                      <p className="text-sm text-earth-600 dark:text-earth-300">
+                        {metrics?.overdue_count} items currently overdue
+                      </p>
+                    </div>
+                    <OverdueManagementPanel />
+                  </div>
+                </DashboardSection>
+              )}
 
-            {/* Popular Items */}
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
-              <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
-                <h2 className="text-xl font-bold text-earth-900 dark:text-white">
-                  Popular Items (90 days)
-                </h2>
-                <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
-                  Top borrowing titles
-                </p>
-              </div>
-              <PopularItemsRanking days={90} limit={10} />
+              {isVisible('popular_items') && (
+                <DashboardSection
+                  id="popular_items"
+                  title="Popular Items (90 days)"
+                  collapsed={!!collapsedSections['popular_items']}
+                  onToggleCollapse={toggleSectionCollapse}
+                  onHide={(id) => hideTile(id as TileId)}
+                >
+                  <div className="-m-6">
+                    <PopularItemsRanking days={90} limit={10} />
+                  </div>
+                </DashboardSection>
+              )}
             </div>
-          </div>
+          )}
 
-          {/* Theme Velocity Chart */}
-          <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
-            <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
-              <h2 className="text-xl font-bold text-earth-900 dark:text-white">
-                Theme Circulation Velocity
-              </h2>
-              <p className="text-sm text-earth-600 dark:text-earth-300 mt-1">
-                Checkout patterns by subject/theme (90 days)
-              </p>
-            </div>
-            <div className="p-6">
+          {/* Theme Velocity */}
+          {isVisible('theme_velocity') && (
+            <DashboardSection
+              id="theme_velocity"
+              title="Theme Circulation Velocity"
+              collapsed={!!collapsedSections['theme_velocity']}
+              onToggleCollapse={toggleSectionCollapse}
+              onHide={(id) => hideTile(id as TileId)}
+            >
               <ThemeVelocityChart days={90} />
-            </div>
-          </div>
+            </DashboardSection>
+          )}
 
-          {/* Bottom section */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Hold Queue */}
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
-              <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
-                <h2 className="text-xl font-bold text-earth-900 dark:text-white">
-                  Hold Queue Status
-                </h2>
-              </div>
-              <HoldQueueStatus />
-            </div>
+          {/* Two-column: Hold Queue + System Alerts */}
+          {(isVisible('hold_queue') || isVisible('system_alerts')) && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {isVisible('hold_queue') && (
+                <DashboardSection
+                  id="hold_queue"
+                  title="Hold Queue Status"
+                  collapsed={!!collapsedSections['hold_queue']}
+                  onToggleCollapse={toggleSectionCollapse}
+                  onHide={(id) => hideTile(id as TileId)}
+                >
+                  <div className="-m-6">
+                    <HoldQueueStatus />
+                  </div>
+                </DashboardSection>
+              )}
 
-            {/* System Alerts */}
-            <div className="bg-white dark:bg-earth-800 rounded-lg shadow-lg overflow-hidden">
-              <div className="border-b border-earth-200 dark:border-earth-700 px-6 py-4">
-                <h2 className="text-xl font-bold text-earth-900 dark:text-white">
-                  System Alerts
-                </h2>
-              </div>
-              <SystemAlertsPanel />
+              {isVisible('system_alerts') && (
+                <DashboardSection
+                  id="system_alerts"
+                  title="System Alerts"
+                  collapsed={!!collapsedSections['system_alerts']}
+                  onToggleCollapse={toggleSectionCollapse}
+                  onHide={(id) => hideTile(id as TileId)}
+                >
+                  <div className="-m-6">
+                    <SystemAlertsPanel />
+                  </div>
+                </DashboardSection>
+              )}
             </div>
-          </div>
+          )}
 
-          {/* Staff emotional support */}
-          <EmotionalSupportPanel />
+          {/* Staff Wellness */}
+          {isVisible('emotional_support') && (
+            <DashboardSection
+              id="emotional_support"
+              title="Staff Wellness"
+              collapsed={!!collapsedSections['emotional_support']}
+              onToggleCollapse={toggleSectionCollapse}
+              onHide={(id) => hideTile(id as TileId)}
+              transparent
+            >
+              <EmotionalSupportPanel />
+            </DashboardSection>
+          )}
 
           {/* Footer info */}
           <div className="text-center text-sm text-earth-600 dark:text-earth-300">
