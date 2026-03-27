@@ -31,6 +31,7 @@ import type {
 import { useAuth } from '../contexts/AuthContext'
 import { useTranslation } from '@/i18n'
 import { clean } from '@/lib/utils'
+import { AdminShell } from '../components/shells'
 
 // ==================== Helpers ====================
 
@@ -220,7 +221,7 @@ function AgentFormModal({ agent, onSave, onClose, isSaving }: AgentFormProps) {
           <div className="grid sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="agent-emoji" className={labelClass}>Emoji Avatar</label>
-              <input id="agent-emoji" type="text" value={form.emoji || ''} onChange={e => setField('emoji', e.target.value)} className={inputClass} placeholder="e.g. 📚" maxLength={4} />
+              <input id="agent-emoji" type="text" value={form.emoji || ''} onChange={e => setField('emoji', e.target.value)} className={inputClass} placeholder="e.g. a book icon" maxLength={4} />
             </div>
             <div>
               <label htmlFor="agent-initials" className={labelClass}>Initials</label>
@@ -1061,28 +1062,21 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
   ]
 
   return (
+    <AdminShell
+      title="Library AI Agents"
+      subtitle="Manage AI agents, knowledge base, and review conversation analytics."
+      icon={<Bot className="w-7 h-7 text-lsc-orange" />}
+      actions={activeTab === 'agents' ? (
+        <button
+          onClick={() => { setEditingAgent(null); setShowCreateForm(true) }}
+          className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors flex items-center gap-2"
+        >
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          New Agent
+        </button>
+      ) : undefined}
+    >
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-serif font-bold text-lsc-dark dark:text-lsc-cream">
-            Library AI Agents
-          </h1>
-          <p className="text-lsc-dark/60 dark:text-lsc-cream/70 mt-1 text-sm">
-            Manage AI agents, knowledge base, and review conversation analytics.
-          </p>
-        </div>
-        {activeTab === 'agents' && (
-          <button
-            onClick={() => { setEditingAgent(null); setShowCreateForm(true) }}
-            className="px-4 py-2 bg-lsc-orange text-white rounded-xl font-medium hover:bg-lsc-orange/90 transition-colors flex items-center gap-2 self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            New Agent
-          </button>
-        )}
-      </div>
-
       {/* Global messages */}
       {globalError && (
         <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
@@ -1182,5 +1176,6 @@ export default function AdminLibraryAgentsPage(): React.ReactElement {
         />
       )}
     </div>
+    </AdminShell>
   )
 }
