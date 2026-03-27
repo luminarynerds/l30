@@ -17,6 +17,42 @@ from ..models.indie_author import IndieAuthor, AuthorVerificationStatus, IndieEb
 
 logger = logging.getLogger(__name__)
 
+# Curated list of patron-facing pages for navigation search.
+# Each entry: (title, url, description, keywords)
+# Add new pages here when new public routes are created.
+_STATIC_PAGES: list[tuple[str, str, str, list[str]]] = [
+    ("Events", "/events", "Library events, workshops, classes, and programs", ["calendar", "classes", "workshops", "programs", "activities", "things to do"]),
+    ("Catalog", "/catalog", "Search and browse books, DVDs, and other library materials", ["books", "search", "browse", "borrow", "checkout", "holds", "dvd", "music"]),
+    ("Digital Resources", "/digital", "Online databases, ebooks, and digital library resources", ["online", "databases", "digital", "resources", "remote access"]),
+    ("eBooks", "/digital", "Borrow digital books and ebooks", ["ebooks", "kindle", "overdrive", "digital books", "download"]),
+    ("Streaming", "/streaming", "Stream movies, music, and video content", ["movies", "video", "music", "stream", "kanopy", "hoopla"]),
+    ("AI Tools", "/ai", "Artificial intelligence tools and resources for library patrons", ["ai", "artificial intelligence", "chatgpt", "chatbot"]),
+    ("FAQ", "/faq", "Frequently asked questions about library services", ["faq", "questions", "help", "how to", "information"]),
+    ("About", "/about/library", "About Little Schitt Creek Library", ["about", "library", "history", "mission", "hours", "location"]),
+    ("Contact", "/contact", "Contact the library, hours, and location", ["contact", "address", "phone", "email", "hours", "location", "directions"]),
+    ("Programs", "/programs", "Reading programs and challenges", ["reading programs", "summer reading", "challenges", "reading logs"]),
+    ("Room Booking", "/rooms", "Reserve a meeting room or study room", ["room", "meeting room", "study room", "reserve", "book a room", "conference"]),
+    ("Makerspace", "/makerspace", "3D printing, equipment, and makerspace workshops", ["makerspace", "3d printing", "laser", "equipment", "workshop", "make"]),
+    ("WiFi", "/wifi", "Library WiFi access and hotspot information", ["wifi", "internet", "wireless", "hotspot", "network"]),
+    ("Tech Support", "/tech", "Technology help and support for library patrons", ["tech", "technology", "computer", "help", "support", "printing", "wifi"]),
+    ("Donate", "/donate", "Donate to the library", ["donate", "donation", "support", "give", "fundraise"]),
+    ("Get a Library Card", "/card-application", "Apply for a library card", ["library card", "card", "apply", "sign up", "register", "membership"]),
+    ("Announcements", "/announcements", "Library news and announcements", ["announcements", "news", "updates", "notices"]),
+    ("Youth Services", "/youth", "Programs and resources for children and teens", ["youth", "kids", "children", "teen", "homework", "after school"]),
+    ("Book Clubs", "/book-clubs", "Library book clubs and reading groups", ["book club", "reading group", "discussion", "group"]),
+    ("Interlibrary Loan", "/interlibrary-loan", "Request books from other libraries", ["interlibrary loan", "ill", "request", "borrow from other library"]),
+    ("Careers", "/careers", "Job openings at the library", ["careers", "jobs", "employment", "hiring", "work"]),
+    ("Guides", "/guides", "How-to guides for library services", ["guides", "how to", "tutorial", "instructions", "help"]),
+    ("Indie Authors", "/indie", "Local and independent author ebooks and audiobooks", ["indie", "independent", "local authors", "self-published"]),
+    ("Genealogy", "/genealogy", "Genealogy resources and research help", ["genealogy", "family history", "ancestry", "records", "family tree"]),
+    ("Business Resources", "/business", "Resources for local businesses and entrepreneurs", ["business", "entrepreneur", "small business", "research", "economic"]),
+    ("Community Resources", "/community", "Community programs and social services", ["community", "social services", "resources", "nonprofit", "assistance"]),
+    ("Ask a Librarian", "/ask-librarian", "Get help from a librarian", ["ask", "librarian", "reference", "help", "question", "research help"]),
+    ("Privacy Policy", "/privacy", "Library privacy policy", ["privacy", "data", "policy"]),
+    ("Strategic Plan", "/strategic-plan", "Library strategic plan and goals", ["strategic plan", "goals", "mission", "future"]),
+    ("Reading Challenge", "/reading-challenge", "Reading challenges and gamification", ["reading challenge", "gamification", "badges", "achievements"]),
+    ("Learning Paths", "/learning-paths", "Structured learning paths and courses", ["learning", "courses", "education", "training", "skills"]),
+]
 
 @dataclass
 class SiteSearchResult:
@@ -96,6 +132,7 @@ class SiteSearchService:
         indie_ebook_results = await self._search_indie_ebooks(search_term, query, limit=per_page)
         events_results = await self._search_events(search_term, query, limit=per_page)
         announcement_results = await self._search_announcements(search_term, query, limit=per_page)
+        page_results = self._search_pages(query)
 
         merged = [
             *catalog_results,
@@ -104,6 +141,7 @@ class SiteSearchService:
             *indie_ebook_results,
             *events_results,
             *announcement_results,
+            *page_results,
         ]
 
         # Dedup ebooks by title — same title can appear from both L30 local and MetisLib network
@@ -134,6 +172,31 @@ class SiteSearchService:
             per_page=per_page,
             has_more=total > (offset + per_page),
         )
+
+    def _search_pages(self, query: str) -> list[SiteSearchResult]:
+        """Search the static page index for navigation results."""
+        q = query.lower()
+        results = []
+        for title, url, description, keywords in _STATIC_PAGES:
+            title_lower = title.lower()
+            desc_lower = description.lower()
+            matched = (
+                q in title_lower
+                or q in desc_lower
+                or any(q in kw for kw in keywords)
+            )
+            if matched:
+                score = 1.0 if q == title_lower else 0.9
+                results.append(SiteSearchResult(
+                    id=f"page:{url}",
+                    entity_type="page",
+                    title=title,
+                    snippet=description,
+                    url=url,
+                    score=score,
+                    source="pages",
+                ))
+        return results
 
     async def _search_catalog(self, search_term: str, query: str, *, limit: int) -> list[SiteSearchResult]:
         stmt = (
