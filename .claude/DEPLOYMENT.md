@@ -1,4 +1,4 @@
-#  LSC Deployment Guide for Claude Agents
+#  L30 Deployment Guide for Claude Agents
 
 ## Quick Deploy Commands
 
@@ -80,12 +80,12 @@ docker compose restart nginx
 ### Check Container Health
 ```bash
 docker compose ps
-docker inspect lsc-frontend --format='{{.State.Health.Status}}'
+docker inspect l30-frontend --format='{{.State.Health.Status}}'
 ```
 
 ### Database Backup
 ```bash
-docker exec lsc-database pg_dump -U lsc lsc_library > backup.sql
+docker exec l30-database pg_dump -U l30 l30_library > backup.sql
 ```
 
 ## Development vs Production
@@ -121,7 +121,7 @@ docker compose up -d
 
 ### Port Conflicts?
 ```bash
-lsof -i :8080  # Check what's using the port
+lsof -i :8081  # Check what's using the port
 docker compose down  # Stop all containers
 docker compose up -d  # Restart
 ```
@@ -132,7 +132,7 @@ docker compose up -d  # Restart
 -  SSL through system nginx
 -  Environment variables in .env.prod
 -  Never expose Docker ports to 0.0.0.0
--  Always check: `docker port lsc-nginx`
+-  Always check: `docker port l30-nginx`
 
 ---
-*For general server info, see: /root/CLAUDE_AGENT_README.md*
+*For general server info, see: /root/.claude/CLAUDE.md*
