@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from pydantic import Field
+from pydantic import Field, model_validator
 from functools import lru_cache
 
 
@@ -20,6 +20,8 @@ class Settings(BaseSettings):
 
     # Rate limiting
     rate_limit_enabled: bool = Field(default=True, alias="RATE_LIMIT_ENABLED")
+    rate_limit_fallback_enabled: bool = Field(default=True, alias="RATE_LIMIT_FALLBACK_ENABLED")
+    rate_limit_fallback_multiplier: float = Field(default=0.5, alias="RATE_LIMIT_FALLBACK_MULTIPLIER")
 
     # Redis
     redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
@@ -32,6 +34,11 @@ class Settings(BaseSettings):
     algorithm: str = Field(default="HS256", alias="ALGORITHM")
     access_token_expire_minutes: int = Field(default=15, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
     refresh_token_expire_days: int = Field(default=7, alias="REFRESH_TOKEN_EXPIRE_DAYS")
+
+    # JWT Key Rotation (OPTIONAL - for zero-downtime key rotation)
+    jwt_secret_key: str = Field(default="", alias="JWT_SECRET_KEY")  # Primary signing key (overrides secret_key if set)
+    jwt_secret_key_previous: str = Field(default="", alias="JWT_SECRET_KEY_PREVIOUS")  # Previous key for grace-period verification
+    jwt_key_rotation_grace_hours: int = Field(default=168, alias="JWT_KEY_ROTATION_GRACE_HOURS")  # 7 days
 
     # Account security
     max_login_attempts: int = Field(default=5, alias="MAX_LOGIN_ATTEMPTS")
@@ -221,9 +228,17 @@ class Settings(BaseSettings):
     dmca_strike_threshold: int = Field(default=3, alias="DMCA_STRIKE_THRESHOLD")
 
     # PII Encryption
-    pii_encryption_enabled: bool = Field(default=False, alias="PII_ENCRYPTION_ENABLED")
+    # Default is True in production (ENVIRONMENT=production) for data protection at rest
+    # Can be explicitly disabled by setting PII_ENCRYPTION_ENABLED=false
+    pii_encryption_enabled: bool = Field(default=True, alias="PII_ENCRYPTION_ENABLED")
     pii_encryption_key: str = Field(default="", alias="PII_ENCRYPTION_KEY")
     pii_encryption_key_previous: str = Field(default="", alias="PII_ENCRYPTION_KEY_PREVIOUS")
+
+    # Audit Logging
+    # Immutable audit log for security-critical events (logins, payments, permission changes)
+    audit_log_enabled: bool = Field(default=True, alias="AUDIT_LOG_ENABLED")
+    audit_log_path: str = Field(default="/var/log/l30/audit.log", alias="AUDIT_LOG_PATH")
+    audit_log_signing_key: str = Field(default="", alias="AUDIT_LOG_SIGNING_KEY")
 
     # Identity Verification
     evidence_encryption_key: str = Field(default="", alias="EVIDENCE_ENCRYPTION_KEY")
@@ -242,6 +257,51 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         extra = "ignore"
+
+    @model_validator(mode="after")
+    def validate_pii_encryption_config(self) -> "Settings":
+        """
+        Validate that PII encryption is properly configured.
+
+        If PII_ENCRYPTION_ENABLED is True but PII_ENCRYPTION_KEY is not set,
+        raise an error to prevent silent data loss or misconfiguration.
+
+        This allows graceful degradation for development environments while
+        enforcing security in production.
+        """
+        if self.pii_encryption_enabled and not self.pii_encryption_key:
+            raise ValueError(
+                "PII_ENCRYPTION_KEY must be set when PII_ENCRYPTION_ENABLED=true. "
+                "This prevents silent data loss and ensures patron data protection. "
+                "\n\nTo fix this:\n"
+                "1. Generate a key: python -c \"from cryptography.fernet import Fernet; "
+                "print(Fernet.generate_key().decode())\"\n"
+                "2. Set PII_ENCRYPTION_KEY in your environment or .env file\n"
+                "3. Or disable encryption explicitly by setting PII_ENCRYPTION_ENABLED=false "
+                "(not recommended for production)"
+            )
+
+        # Validate that previous key (if set) is a valid Fernet key
+        if self.pii_encryption_key_previous:
+            try:
+                from cryptography.fernet import Fernet
+                Fernet(self.pii_encryption_key_previous.encode())
+            except Exception as e:
+                raise ValueError(
+                    f"PII_ENCRYPTION_KEY_PREVIOUS is not a valid Fernet key: {e}"
+                )
+
+        # Validate that current key (if set) is a valid Fernet key
+        if self.pii_encryption_enabled and self.pii_encryption_key:
+            try:
+                from cryptography.fernet import Fernet
+                Fernet(self.pii_encryption_key.encode())
+            except Exception as e:
+                raise ValueError(
+                    f"PII_ENCRYPTION_KEY is not a valid Fernet key: {e}"
+                )
+
+        return self
 
     @property
     def cors_origins_list(self) -> list[str]:
