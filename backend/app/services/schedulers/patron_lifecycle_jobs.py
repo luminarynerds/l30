@@ -57,23 +57,26 @@ async def process_expired_suspensions() -> None:
     Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
     multiple scheduler instances run concurrently.
     """
-    logger.info("Starting expired suspension processing")
-    suspensions_lifted = 0
+    async with JobExecutionContext(
+        job_id="expired_suspension_processing",
+        job_name="Expired Suspension Processing",
+        severity=JobSeverity.MEDIUM,
+    ) as ctx:
+        logger.info("Starting expired suspension processing")
 
-    try:
         async with AsyncSessionLocal() as db:
             from ..suspension_service import process_expired_suspensions as lift_expired
 
             suspensions_lifted = await lift_expired(db)
             await db.commit()
 
+        ctx.add_metric("suspensions_lifted", suspensions_lifted)
+        ctx.items_processed = suspensions_lifted
+        ctx.items_succeeded = suspensions_lifted
         logger.info(
             "Expired suspension processing completed",
             extra={"suspensions_lifted": suspensions_lifted},
         )
-    except Exception as e:
-        logger.error(f"Error processing expired suspensions: {e}", exc_info=True)
-        raise
 
 
 async def send_home_delivery_reminders() -> None:
@@ -220,13 +223,17 @@ async def process_child_to_adult_transitions() -> None:
     Uses FOR UPDATE SKIP LOCKED to prevent duplicate processing when
     multiple scheduler instances run concurrently.
     """
-    logger.info("Starting child-to-adult account transition job")
-    transitions_completed = 0
-    notifications_sent = 0
-    parent_notifications_sent = 0
-    errors = 0
+    async with JobExecutionContext(
+        job_id="child_to_adult_transitions",
+        job_name="Child to Adult Account Transitions",
+        severity=JobSeverity.MEDIUM,
+    ) as ctx:
+        logger.info("Starting child-to-adult account transition job")
+        transitions_completed = 0
+        notifications_sent = 0
+        parent_notifications_sent = 0
+        errors = 0
 
-    try:
         async with AsyncSessionLocal() as db:
             from datetime import date
 
@@ -400,6 +407,13 @@ async def process_child_to_adult_transitions() -> None:
 
             await db.commit()
 
+        ctx.add_metric("transitions_completed", transitions_completed)
+        ctx.add_metric("notifications_sent", notifications_sent)
+        ctx.add_metric("parent_notifications_sent", parent_notifications_sent)
+        ctx.add_metric("errors", errors)
+        ctx.items_processed = transitions_completed + errors
+        ctx.items_succeeded = transitions_completed
+        ctx.items_failed = errors
         logger.info(
             "Child-to-adult transition job completed",
             extra={
@@ -409,12 +423,6 @@ async def process_child_to_adult_transitions() -> None:
                 "errors": errors,
             },
         )
-
-    except Exception as e:
-        logger.error(
-            f"Fatal error in child-to-adult transition job: {e}", exc_info=True
-        )
-        raise
 
 
 async def _send_account_transition_notification(

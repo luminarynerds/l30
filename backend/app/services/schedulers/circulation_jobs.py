@@ -188,13 +188,17 @@ async def expire_old_holds() -> None:
     Handles concurrency safely using FOR UPDATE SKIP LOCKED pattern to prevent
     duplicate processing when multiple scheduler instances run concurrently.
     """
-    logger.info("Starting hold expiration check")
-    holds_expired = 0
-    notifications_sent = 0
-    queue_advances = 0
-    items_released = 0
+    async with JobExecutionContext(
+        job_id="hourly_hold_expiration",
+        job_name="Hourly Hold Expiration Check",
+        severity=JobSeverity.HIGH,
+    ) as ctx:
+        logger.info("Starting hold expiration check")
+        holds_expired = 0
+        notifications_sent = 0
+        queue_advances = 0
+        items_released = 0
 
-    try:
         async with AsyncSessionLocal() as db:
             now = datetime.now(timezone.utc)
             # Threshold for notified_at fallback (for legacy NULL expires_at)
@@ -319,17 +323,29 @@ async def expire_old_holds() -> None:
                             await db.execute(item_stmt)
                             items_released += 1
 
+                    ctx.record_success()
+
                 except Exception as e:
                     logger.error(
                         f"Error processing expired hold: {e}",
                         extra={"hold_id": hold.id},
                         exc_info=True,
                     )
-                    # Continue processing other holds despite this error
+                    ctx.record_failure(
+                        error=e,
+                        entity_type="hold",
+                        entity_id=hold.id,
+                    )
                     continue
 
             await db.commit()
 
+        ctx.add_metric("holds_expired", holds_expired)
+        ctx.add_metric("queue_advances", queue_advances)
+        ctx.add_metric("items_released", items_released)
+        ctx.add_metric("notifications_sent", notifications_sent)
+        ctx.items_processed = holds_expired
+        ctx.items_succeeded = holds_expired - ctx.items_failed
         logger.info(
             "Hold expiration check completed",
             extra={
@@ -339,9 +355,6 @@ async def expire_old_holds() -> None:
                 "notifications_sent": notifications_sent,
             },
         )
-    except Exception as e:
-        logger.error(f"Error expiring holds: {e}", exc_info=True)
-        raise
 
 
 async def send_overdue_notifications() -> None:
@@ -353,10 +366,14 @@ async def send_overdue_notifications() -> None:
     3. Sends consolidated notification emails
     4. Respects the notification interval to avoid spamming
     """
-    logger.info("Starting overdue notification job")
-    notifications_sent = 0
+    async with JobExecutionContext(
+        job_id="daily_overdue_notifications",
+        job_name="Daily Overdue Notifications",
+        severity=JobSeverity.MEDIUM,
+    ) as ctx:
+        logger.info("Starting overdue notification job")
+        notifications_sent = 0
 
-    try:
         async with AsyncSessionLocal() as db:
             now = datetime.now(timezone.utc)
             notification_interval = timedelta(
@@ -402,13 +419,13 @@ async def send_overdue_notifications() -> None:
                 if success:
                     notifications_sent += 1
 
+        ctx.add_metric("notifications_sent", notifications_sent)
+        ctx.items_processed = notifications_sent
+        ctx.items_succeeded = notifications_sent
         logger.info(
             "Overdue notification job completed",
             extra={"notifications_sent": notifications_sent},
         )
-    except Exception as e:
-        logger.error(f"Error sending overdue notifications: {e}", exc_info=True)
-        raise
 
 
 async def _send_hold_expired_notification(
