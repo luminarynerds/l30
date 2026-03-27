@@ -1,4 +1,4 @@
-import { X, Settings, Wrench } from "lucide-react"
+import { X, Wrench } from "lucide-react"
 
 interface PatronAccountSettingsModalProps {
   isOpen: boolean

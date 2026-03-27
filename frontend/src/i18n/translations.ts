@@ -39,18 +39,7 @@ const loadedLanguages = new Set<Language>(['en'])
  */
 export async function loadLanguage(lang: Language): Promise<void> {
   if (loadedLanguages.has(lang)) return
-
-  const loader = languageLoaders[lang]
-  if (!loader) return
-
-  try {
-    const mod = await loader()
-    translations[lang] = mod.default
-    loadedLanguages.add(lang)
-  } catch (err) {
-    Sentry.captureException(err instanceof Error ? err : new Error(String(err)))
-    // Fallback to English silently -- getTranslation already handles this
-  }
+  // Only 'en' is supported and pre-loaded; nothing to do for unknown languages
 }
 
 /**

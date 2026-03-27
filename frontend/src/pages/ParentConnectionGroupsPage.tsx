@@ -8,7 +8,6 @@ import {
   Users,
   AlertTriangle,
   UserPlus,
-  UserMinus,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import {
@@ -55,7 +54,7 @@ export default function ParentConnectionGroupsPage() {
     queryFn: () =>
       listConnectionGroups({
         is_active: true,
-        group_type: filterType || undefined,
+        ...(filterType && { group_type: filterType }),
         limit: 50,
       }),
   })
@@ -72,7 +71,8 @@ export default function ParentConnectionGroupsPage() {
     },
   })
 
-  const leaveMutation = useMutation({
+  // TODO: wire to leave button UI
+  void useMutation({
     mutationFn: (groupId: number) => leaveConnectionGroup(groupId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['connection-groups'] })

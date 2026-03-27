@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import * as Sentry from '@sentry/browser'
@@ -152,7 +151,7 @@ export default function ParentOnboardingDashboardPage() {
           label={t('Overdue Check-ins')}
           value={dashboard.overdue_check_ins}
           icon={<AlertTriangle className="w-5 h-5 text-red-500" />}
-          color={dashboard.overdue_check_ins > 0 ? 'text-red-600 dark:text-red-400' : undefined}
+          {...(dashboard.overdue_check_ins > 0 && { color: 'text-red-600 dark:text-red-400' })}
         />
         <StatCard
           label={t('Active Childcare')}

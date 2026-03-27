@@ -379,7 +379,7 @@ function CandidatesTab({ token }: { token: string }) {
               try {
                 const result = await weedingApi.runAnalysis(token, { min_crew_score: 40, max_results: 200 })
                 toast.success(`Analysis complete: ${result.items.length} new candidates found`)
-                loadCandidates()
+                load()
               } catch (err: unknown) {
                 toast.error(err instanceof Error ? err.message : "Analysis failed")
               }
@@ -782,7 +782,7 @@ export default function StaffWeedingPage(): React.ReactElement {
     }
   }, [authLoading, user, navigate])
 
-  const [summaryError, setSummaryError] = useState(false)
+  const [_summaryError, setSummaryError] = useState(false)
 
   const loadSummary = useCallback(async () => {
     if (!token) return

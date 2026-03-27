@@ -450,7 +450,7 @@ export function UnifiedAccessibilityProvider({
   // Side effects (must be called unconditionally per Rules of Hooks)
   useSettingsPersistence(settings);
   useThemeApplication(settings);
-  useI18nSync({ language: settings.language });
+  useI18nSync({ language: settings.language as import('../../../i18n/translations').Language });
 
   // Memoize context value to prevent unnecessary re-renders
   const contextValue = useMemo<UnifiedAccessibilityContextType>(

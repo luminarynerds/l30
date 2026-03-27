@@ -126,11 +126,11 @@ export default function ParentOnboardingSessionPage() {
 
   function handleComplete() {
     completeMutation.mutate({
-      outcomes: outcomes || undefined,
-      resources_provided: resourcesProvided ? resourcesProvided.split(',').map((s) => s.trim()) : undefined,
-      referrals_made: referralsMade ? referralsMade.split(',').map((s) => s.trim()) : undefined,
-      follow_up_date: followUpDate || undefined,
-      notes: completeNotes || undefined,
+      ...(outcomes && { outcomes }),
+      ...(resourcesProvided && { resources_provided: resourcesProvided.split(',').map((s) => s.trim()) }),
+      ...(referralsMade && { referrals_made: referralsMade.split(',').map((s) => s.trim()) }),
+      ...(followUpDate && { follow_up_date: followUpDate }),
+      ...(completeNotes && { notes: completeNotes }),
     })
   }
 

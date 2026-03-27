@@ -3,9 +3,8 @@ import {
   Brain, BarChart3, ClipboardCheck, Settings, Loader,
   Check, X, AlertTriangle, Download, Play, Trash2,
   ChevronDown, ChevronUp, RefreshCw, Shield, Database,
-  TrendingUp, Users, FileText, Zap, Clock, Eye,
+  TrendingUp, Users, FileText, Zap,
 } from 'lucide-react'
-import { useAuth } from '../contexts/AuthContext'
 import {
   getTrainingStats, getPipelineStats, getReviewQueue,
   approveExample, rejectExample, overrideExample,
@@ -99,7 +98,7 @@ function DashboardTab({ training, pipeline, readiness, loading }: {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Total Examples" value={training.total_examples} icon={Database} />
         <StatCard label="Pending Review" value={training.pending_review} icon={ClipboardCheck}
-          color={training.pending_review > 0 ? 'text-amber-600 dark:text-amber-400' : undefined} />
+          {...(training.pending_review > 0 && { color: 'text-amber-600 dark:text-amber-400' })} />
         <StatCard label="Avg Quality" value={`${training.average_quality_score}`} icon={TrendingUp}
           sublabel="out of 100" />
         <StatCard label="Knowledge Entries" value={pipeline.total_entries} icon={FileText} />
@@ -125,6 +124,7 @@ function DashboardTab({ training, pipeline, readiness, loading }: {
               <tbody>
                 {domains.map(domain => {
                   const d = training.by_persona[domain]
+                  if (!d) return null
                   return (
                     <tr key={domain} className="border-b border-lsc-border/50 dark:border-earth-700/50">
                       <td className="py-2 pr-4 font-medium text-lsc-dark dark:text-lsc-cream capitalize">{domain}</td>

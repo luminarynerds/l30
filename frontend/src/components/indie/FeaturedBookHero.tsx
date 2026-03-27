@@ -47,7 +47,7 @@ function StarRating({ rating }: { rating: number }): React.ReactElement {
 
 export default function FeaturedBookHero({
   book,
-  onBookClick,
+  onBookClick: _onBookClick,
 }: FeaturedBookHeroProps): React.ReactElement {
   const { shouldHideFOMO } = useNeurodivergentUX()
   const ratingInfo = getRatingInfo(book.content_rating)

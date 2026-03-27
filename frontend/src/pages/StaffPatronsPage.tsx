@@ -133,7 +133,7 @@ export default function StaffPatronsPage(): React.ReactElement {
     if (!token || !selectedPatron || activeTab !== "history") return
     setActivityLoading(true)
     getPatronActivity(token, selectedPatron.id, {
-      activityType: activityTypeFilter || undefined,
+      ...(activityTypeFilter && { activityType: activityTypeFilter }),
       page: activityPage,
       perPage: 10,
     })
@@ -410,9 +410,9 @@ export default function StaffPatronsPage(): React.ReactElement {
                       <EstateManagementPanel
                         patronId={selectedPatron.id}
                         isDeceased={!!selectedPatron.date_of_death}
-                        dateOfDeath={selectedPatron.date_of_death}
-                        estateContactName={selectedPatron.estate_contact_name}
-                        estateFollowupRequired={selectedPatron.estate_followup_required}
+                        {...(selectedPatron.date_of_death !== undefined && { dateOfDeath: selectedPatron.date_of_death })}
+                        {...(selectedPatron.estate_contact_name !== undefined && { estateContactName: selectedPatron.estate_contact_name })}
+                        {...(selectedPatron.estate_followup_required !== undefined && { estateFollowupRequired: selectedPatron.estate_followup_required })}
                       />
                     </div>
                   )}
@@ -465,14 +465,14 @@ export default function StaffPatronsPage(): React.ReactElement {
         isOpen={showCardPreviewModal}
         onClose={() => setShowCardPreviewModal(false)}
         patronName={selectedPatron ? `${selectedPatron.first_name} ${selectedPatron.last_name}` : ""}
-        libraryCardNumber={selectedPatron?.library_card}
+        {...(selectedPatron && { libraryCardNumber: selectedPatron.library_card })}
       />
 
       <PatronAccountSettingsModal
         isOpen={showSettingsPanel}
         onClose={() => setShowSettingsPanel(false)}
         patronId={selectedPatron?.id || 0}
-        patronName={selectedPatron ? `${selectedPatron.first_name} ${selectedPatron.last_name}` : undefined}
+        {...(selectedPatron && { patronName: `${selectedPatron.first_name} ${selectedPatron.last_name}` })}
       />
 
       <SendNotificationModal

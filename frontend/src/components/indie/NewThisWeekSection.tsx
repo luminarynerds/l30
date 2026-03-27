@@ -76,7 +76,7 @@ export default function NewThisWeekSection({
   books,
   onBookClick,
 }: NewThisWeekSectionProps): React.ReactElement | null {
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLUListElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
   const { settings } = useAccessibility()

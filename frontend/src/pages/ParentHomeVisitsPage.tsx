@@ -100,7 +100,7 @@ export default function ParentHomeVisitsPage() {
   const visits = data?.visits ?? []
 
   // Separate upcoming and past visits
-  const now = new Date().toISOString().split('T')[0]
+  const now = new Date().toISOString().split('T')[0] ?? ''
   const upcomingVisits = visits.filter(
     (v: ParentHomeVisit) => v.scheduled_date >= now && v.status !== 'completed' && v.status !== 'cancelled'
   )

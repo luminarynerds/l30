@@ -6,7 +6,6 @@ import {
   Users,
   Coffee,
   ChevronDown,
-  Play,
   ArrowRight,
   Quote,
 } from 'lucide-react'
