@@ -284,6 +284,26 @@ class MetisLibClient:
         key = f"metislib:usage:{days}"
         return await self._cached_get(key, "/analytics/usage", params={"days": days})
 
+    # ---- Indie Lending (L30 → MetisLib) ----
+
+    async def borrow_indie(self, metislib_ebook_id: int, patron_hash: str) -> dict:
+        """Notify MetisLib about an indie ebook borrow."""
+        result = await self._request(
+            "POST", f"/access/indie/{metislib_ebook_id}/borrow",
+            patron_hash=patron_hash,
+        )
+        await self._invalidate(f"metislib:ebook:{metislib_ebook_id}", "metislib:trending:*")
+        return result
+
+    async def return_indie(self, metislib_borrow_id: int, patron_hash: str) -> dict:
+        """Notify MetisLib about an indie ebook return."""
+        result = await self._request(
+            "POST", f"/access/indie/{metislib_borrow_id}/return",
+            patron_hash=patron_hash,
+        )
+        await self._invalidate("metislib:ebook:*", "metislib:trending:*")
+        return result
+
     # ---- Indie Publish (L30 → MetisLib) ----
 
     async def register_or_get_author(self, pen_name: str, email: str, bio: str | None = None) -> dict:
@@ -326,7 +346,7 @@ class MetisLibClient:
         """Submit ebook metadata to MetisLib. Returns ebook data with id."""
         async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.post(
-                f"{self._base_url}/api/v1/content/submit",
+                f"{self._base_url}/content/submit",
                 json={
                     "title": title,
                     "description": description or "",
@@ -353,7 +373,7 @@ class MetisLibClient:
         """Upload ebook file to MetisLib."""
         async with httpx.AsyncClient(timeout=max(self._timeout, 30)) as client:
             response = await client.post(
-                f"{self._base_url}/api/v1/content/{metislib_ebook_id}/upload",
+                f"{self._base_url}/content/{metislib_ebook_id}/upload",
                 files={"file": (filename, file_content, "application/octet-stream")},
                 headers={"Authorization": f"Bearer {author_token}"},
             )
@@ -364,7 +384,7 @@ class MetisLibClient:
         """Submit ebook for review in MetisLib."""
         async with httpx.AsyncClient(timeout=self._timeout) as client:
             response = await client.post(
-                f"{self._base_url}/api/v1/content/{metislib_ebook_id}/submit-for-review",
+                f"{self._base_url}/content/{metislib_ebook_id}/submit-for-review",
                 headers={"Authorization": f"Bearer {author_token}"},
             )
             response.raise_for_status()

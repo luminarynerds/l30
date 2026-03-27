@@ -335,6 +335,9 @@ class IndieEbook(Base):
     average_rating = Column(Float, nullable=True)
     rating_count = Column(Integer, default=0, nullable=False)
 
+    # MetisLib cross-reference
+    metislib_ebook_id = Column(Integer, nullable=True, unique=True, index=True)
+
     # Preorder / Catalog Shelf
     is_preorder = Column(Boolean, default=False, nullable=False, index=True)
     preorder_release_date = Column(DateTime(timezone=True), nullable=True)
@@ -489,6 +492,9 @@ class IndieEbookBorrow(Base):
         nullable=False,
         index=True
     )
+
+    # MetisLib cross-reference
+    metislib_borrow_id = Column(Integer, nullable=True)
 
     # Access Control (DRM-lite)
     access_token = Column(String(64), unique=True, nullable=False, index=True)

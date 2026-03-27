@@ -289,6 +289,20 @@ class MetisLibMockClient:
             "pages": max(1, (total + page_size - 1) // page_size),
         }
 
+    async def borrow_indie(self, metislib_ebook_id: int, patron_hash: str) -> dict:
+        """Mock indie ebook borrow notification."""
+        return {
+            "borrow_id": 5001,
+            "status": "granted",
+            "access_token": "mock_token",
+            "due_at": (datetime.now(timezone.utc) + timedelta(days=21)).isoformat(),
+            "duration_days": 21,
+        }
+
+    async def return_indie(self, metislib_borrow_id: int, patron_hash: str) -> dict:
+        """Mock indie ebook return notification."""
+        return {"status": "returned"}
+
     async def get_library_usage(self, days: int = 30) -> dict:
         """Get library usage analytics."""
         return {

@@ -47,6 +47,7 @@ async def main():
             .where(
                 IndieEbook.submission_status == EbookSubmissionStatus.APPROVED,
                 IndieEbook.lending_enabled == True,
+                IndieEbook.metislib_ebook_id.is_(None),
             )
             .order_by(IndieEbook.id)
         )
@@ -123,6 +124,11 @@ async def main():
                     author_token=token,
                     metislib_ebook_id=metislib_id,
                 )
+
+                # Store MetisLib ID back on L30's record
+                if metislib_id:
+                    ebook.metislib_ebook_id = metislib_id
+                    await db.commit()
 
                 success += 1
                 logger.info("  Published ebook #%d '%s' → MetisLib #%s", ebook.id, ebook.title, metislib_id)
