@@ -92,7 +92,7 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.16",
     "globals": "^15.0.0",
-    "happy-dom": "^20.6.1",
+    "happy-dom": "^20.8.9",
     "jest-axe": "^9.0.0",
     "linkinator": "^7.5.3",
     "msw": "^2.12.13",
