@@ -82,8 +82,21 @@ class IndieLendingService:
             )
         except Exception as e:
             logger.error("Failed to create royalty transaction for borrow %s: %s", borrow.id, e)
-            # Don't fail the borrow if royalty tracking fails
-            pass
+
+        # Notify MetisLib (fire-and-forget)
+        if ebook.metislib_ebook_id:
+            try:
+                from .metislib_client import get_metislib_client
+                from ..utils.patron_hash import generate_patron_hash
+                client = get_metislib_client()
+                result = await client.borrow_indie(ebook.metislib_ebook_id, generate_patron_hash(user_id))
+                metislib_borrow_id = result.get("borrow_id")
+                if metislib_borrow_id:
+                    borrow.metislib_borrow_id = metislib_borrow_id
+                    await db.commit()
+                logger.info("Notified MetisLib of indie borrow: ebook=%d, metislib_id=%d", ebook.id, ebook.metislib_ebook_id)
+            except Exception as e:
+                logger.warning("Failed to notify MetisLib of indie borrow: %s", e)
 
         return borrow
 
@@ -118,6 +131,17 @@ class IndieLendingService:
 
         await db.commit()
         await db.refresh(borrow)
+
+        # Notify MetisLib of return (fire-and-forget)
+        if borrow.metislib_borrow_id:
+            try:
+                from .metislib_client import get_metislib_client
+                from ..utils.patron_hash import generate_patron_hash
+                client = get_metislib_client()
+                await client.return_indie(borrow.metislib_borrow_id, generate_patron_hash(borrow.user_id))
+                logger.info("Notified MetisLib of indie return: borrow=%d, metislib_borrow_id=%d", borrow.id, borrow.metislib_borrow_id)
+            except Exception as e:
+                logger.warning("Failed to notify MetisLib of indie return: %s", e)
 
         # Check waitlist — only if ebook was found
         if ebook:
