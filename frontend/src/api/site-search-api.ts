@@ -2,7 +2,7 @@ import { fetchApi } from '@/lib/api-client'
 
 export interface SiteSearchResultItem {
   id: string
-  entity_type: 'catalog' | 'event' | 'announcement' | string
+  entity_type: 'catalog' | 'ebook' | 'event' | 'announcement' | 'indie_author' | 'page' | string
   title: string
   snippet: string | null
   url: string
