@@ -85,6 +85,12 @@ export default function CatalogResultsList({
   // -----------------------------------------------------------------------
 
   const renderListItems = () => {
+    // Note: If viewMode is 'grid', this function shouldn't be called.
+    // This check is defensive to ensure we don't render list when grid is requested.
+    if (viewMode === 'grid') {
+      return renderGridItems()
+    }
+
     if (effectiveQuietMode) {
       return (
         <div className="divide-y divide-lsc-border dark:divide-earth-700 border border-lsc-border dark:border-earth-700 rounded-xl overflow-hidden">
@@ -121,7 +127,11 @@ export default function CatalogResultsList({
             }}
           >
             {virtualizer.getVirtualItems().map((virtualRow) => {
-              const item = filteredItems[virtualRow.index]!
+              const item = filteredItems[virtualRow.index]
+              if (!item) {
+                console.warn(`[Catalog Bug Guard] Missing item at virtual index ${virtualRow.index}, filtered items length: ${filteredItems.length}`)
+                return null
+              }
               return (
                 <li
                   key={`${item.source}-${item.id}`}

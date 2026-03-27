@@ -50,11 +50,23 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
   }, [onClose])
 
   const [loginData, setLoginData] = useState({
-    email: '',
+    email: process.env.NODE_ENV === 'development' ? '' : '',
     password: '',
     card: '',
     pin: '',
   })
+
+  // Ensure login form is never pre-filled with demo credentials
+  useEffect(() => {
+    if (isOpen && loginData.email) {
+      setLoginData({
+        email: '',
+        password: '',
+        card: '',
+        pin: '',
+      })
+    }
+  }, [isOpen])
 
   const [registerData, setRegisterData] = useState({
     email: '',
@@ -256,7 +268,11 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     aria-selected={loginMethod === 'email'}
                     aria-controls="login-panel-email"
                     tabIndex={loginMethod === 'email' ? 0 : -1}
-                    onClick={() => setLoginMethod('email')}
+                    onClick={() => {
+                      setLoginMethod('email')
+                      setError('')
+                      setLoginData({ email: '', password: '', card: '', pin: '' })
+                    }}
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                       loginMethod === 'email'
                         ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'
@@ -273,7 +289,11 @@ export default function AuthModals({ isOpen, onClose, initialMode = 'login' }: A
                     aria-selected={loginMethod === 'card'}
                     aria-controls="login-panel-card"
                     tabIndex={loginMethod === 'card' ? 0 : -1}
-                    onClick={() => setLoginMethod('card')}
+                    onClick={() => {
+                      setLoginMethod('card')
+                      setError('')
+                      setLoginData({ email: '', password: '', card: '', pin: '' })
+                    }}
                     className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium transition-all ${
                       loginMethod === 'card'
                         ? 'bg-white dark:bg-lsc-brown text-lsc-dark dark:text-lsc-cream shadow-sm'

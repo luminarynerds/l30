@@ -446,7 +446,7 @@ export function useCatalogSearch() {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [quietMode, searchInputRef])
 
   // -----------------------------------------------------------------------
   // Query
@@ -484,9 +484,22 @@ export function useCatalogSearch() {
         year_max: yearMax && !isNaN(yearMax) ? yearMax : undefined,
         limit,
         offset,
+        sort_by: sortBy,
+        sort_direction: sortDirection,
       }))
 
       const items: CatalogDisplayItem[] = response.results.map(toDisplayItem)
+
+      // Defensive check: ensure all items have valid IDs
+      if (process.env.NODE_ENV !== 'production') {
+        items.forEach((item, index) => {
+          if (!item.id || item.id <= 0) {
+            console.warn(
+              `[Catalog Data Guard] Invalid item ID at index ${index}: ${item.id}. Item: ${item.title}`
+            )
+          }
+        })
+      }
 
       return {
         items,

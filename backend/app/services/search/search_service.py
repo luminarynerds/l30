@@ -28,8 +28,8 @@ logger = logging.getLogger(__name__)
 
 # Minimum query length before falling back to trigram instead of FTS
 FTS_MIN_QUERY_LENGTH = 3
-# Default trigram similarity threshold
-TRIGRAM_THRESHOLD = 0.3
+# Default trigram similarity threshold (0.5 reduces false positives like "Harry" -> "Larry")
+TRIGRAM_THRESHOLD = 0.5
 # RRF constant (standard value to prevent top ranks from dominating)
 RRF_K = 60
 

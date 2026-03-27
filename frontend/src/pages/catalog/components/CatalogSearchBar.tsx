@@ -120,6 +120,10 @@ export default function CatalogSearchBar({
                 onSelectedSuggestionIndexChange(Math.max(selectedSuggestionIndex - 1, -1))
               } else if (e.key === 'Escape') {
                 onShowSuggestionsChange(false)
+              } else if (['f', 'q', '?', '/'].includes(e.key) && !e.ctrlKey && !e.metaKey) {
+                // Allow keyboard shortcuts f, q, ?, / to work even in search input
+                // Prevent them from being typed, the window handler will process them
+                e.preventDefault()
               }
             }}
             maxLength={1000}

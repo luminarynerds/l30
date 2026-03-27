@@ -121,18 +121,40 @@ export async function apiClient<T = any>(path: string, options: RequestOptions =
 
 /** Parse error body and throw ApiError */
 async function parseAndThrow(res: Response): Promise<never> {
-  let detail: string = res.statusText
+  let detail: string = res.statusText || 'Unknown error'
+
   try {
-    const errorBody = await res.json()
-    const rawDetail = errorBody.detail
-    if (typeof rawDetail === 'string') {
-      detail = rawDetail
-    } else if (Array.isArray(rawDetail)) {
-      detail = rawDetail.map((d: { msg?: string }) => d.msg || JSON.stringify(d)).join('; ')
-    } else if (rawDetail) {
-      detail = String(rawDetail)
+    // Try to parse as JSON first
+    try {
+      const errorBody = await res.json()
+      const rawDetail = errorBody.detail
+      if (typeof rawDetail === 'string') {
+        detail = rawDetail
+      } else if (Array.isArray(rawDetail)) {
+        detail = rawDetail.map((d: { msg?: string }) => d.msg || JSON.stringify(d)).join('; ')
+      } else if (rawDetail) {
+        detail = String(rawDetail)
+      }
+    } catch (parseError) {
+      // If JSON parsing fails, try to get text content
+      try {
+        const textContent = await res.text()
+        if (textContent && textContent.length > 0 && textContent.length < 500) {
+          // Use text content if it's a reasonable error message (not HTML, etc.)
+          if (!textContent.toLowerCase().includes('<!doctype') && !textContent.toLowerCase().includes('<html')) {
+            detail = textContent
+          }
+        }
+      } catch {
+        // Fall back to statusText if all else fails
+        detail = `${res.status} ${res.statusText}` || 'Request failed'
+      }
     }
-  } catch { /* ignore parse errors */ }
+  } catch {
+    // Absolute fallback
+    detail = `${res.status} ${res.statusText}` || 'Request failed'
+  }
+
   throw new ApiError(detail, res.status, detail)
 }
 
