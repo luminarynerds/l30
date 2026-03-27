@@ -12,6 +12,7 @@ from ....core.cache_strategies import CacheTTL
 from ....core.config import get_settings
 from ....core.database import get_db
 from ....core.security import verify_token
+from ....core.audit_log import audit_log_event
 from ....models.user import User
 
 logger = logging.getLogger(__name__)
@@ -118,6 +119,10 @@ def log_security_event(
 ) -> None:
     """Log security-related events with structured information.
 
+    Logs to both the standard application logger AND the immutable audit log.
+    Critical audit events are: LOGIN_SUCCESS, LOGIN_FAILED, ACCOUNT_LOCKED,
+    TOKEN_REVOKED, ROLE_CHANGED, PERMISSION_CHANGED, PAYMENT_PROCESSED, REFUND_PROCESSED
+
     Args:
         event_type: Type of security event (e.g., "LOGIN_SUCCESS", "LOGIN_FAILED", "TOKEN_VERIFICATION_FAILED")
         user_id: User ID associated with event (if applicable)
@@ -143,6 +148,32 @@ def log_security_event(
 
     log_level = getattr(logging, severity.upper(), logging.INFO)
     logger.log(log_level, f"SECURITY_EVENT: {event_type}", extra=log_data)
+
+    # Write to immutable audit log for critical security events
+    audit_events = {
+        "LOGIN_SUCCESS",
+        "LOGIN_FAILED",
+        "ACCOUNT_LOCKED",
+        "TOKEN_REVOKED",
+        "ROLE_CHANGED",
+        "PERMISSION_CHANGED",
+        "PAYMENT_PROCESSED",
+        "REFUND_PROCESSED",
+        "USER_CREATED",
+        "USER_DELETED",
+        "PASSWORD_RESET",
+        "EMAIL_CHANGED",
+    }
+
+    if event_type in audit_events:
+        audit_log_event(
+            event_type=event_type,
+            user_id=user_id,
+            email=email,
+            ip_address=ip_address,
+            severity=severity,
+            details=details,
+        )
 
 
 def add_deprecated_get_headers(response: Response, replacement_method: str = "POST") -> None:

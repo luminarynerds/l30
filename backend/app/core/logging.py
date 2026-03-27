@@ -7,6 +7,7 @@ import os
 from pythonjsonlogger import jsonlogger
 
 from .config import get_settings
+from .audit_log import init_audit_logger
 
 # Create logs directory first (before any logging setup)
 # Use /tmp/logs in containers if /app/logs is not writable
@@ -19,7 +20,7 @@ except PermissionError:
 
 
 def setup_logging() -> None:
-    """Configure structured logging with JSON formatter."""
+    """Configure structured logging with JSON formatter and audit logging."""
     settings = get_settings()
 
     # Base logging config
@@ -95,6 +96,19 @@ def setup_logging() -> None:
 
     # Apply configuration
     logging.config.dictConfig(logging_config)
+
+    # Initialize audit logger AFTER dictConfig so log messages use configured handlers
+    if settings.audit_log_enabled:
+        try:
+            signing_key = settings.audit_log_signing_key or settings.secret_key
+            init_audit_logger(signing_key, settings.audit_log_path)
+            logging.getLogger(__name__).info(
+                "Audit logging initialized", extra={"audit_log_path": settings.audit_log_path}
+            )
+        except Exception as e:
+            logging.getLogger(__name__).error(
+                f"Failed to initialize audit logging: {e}", exc_info=True
+            )
 
 
 def get_logger(name: str) -> logging.Logger:
