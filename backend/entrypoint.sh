@@ -23,6 +23,14 @@ while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
     fi
 done
 
+# Step 1b: Run Alembic migrations (idempotent — no-op when already at head)
+echo "🔄 Running Alembic migrations..."
+if alembic upgrade head 2>&1; then
+    echo "✅ Alembic migrations applied"
+else
+    echo "⚠️  Alembic migrations failed (continuing with startup...)"
+fi
+
 # Step 2: Bootstrap library system (core tables seeding - always run)
 echo "🌳 Bootstrapping library system..."
 if python -m app.seeds.cli bootstrap 2>&1 | tee /tmp/bootstrap.log; then
