@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/browser"
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../contexts/AuthContext'
 import {
   getMyCheckouts,
@@ -28,7 +29,7 @@ import {
 import {
   User, LogIn, UserPlus, LogOut, Book, Clock, DollarSign,
   Loader2, RefreshCw, AlertCircle, Settings, Bell, Shield, History,
-  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2, MapPin, CreditCard, BookMarked,
+  Calendar, ChevronRight, Eye, EyeOff, Heart, List, Trash2, MapPin, CreditCard, BookMarked, BookOpen, ClipboardList,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -36,6 +37,8 @@ import { useTranslation } from '@/i18n'
 
 const MyBooksPage = lazy(() => import('./MyBooksPage'))
 import { fetchApi } from '@/lib/api-client'
+import api from '@/lib/api-client'
+import { API_BASE } from '@/api/types'
 import { NotificationsSection } from '../components/account/NotificationsSection'
 import { ListsSection } from '../components/account/ListsSection'
 import { SecuritySection } from '../components/account/SecuritySection'
@@ -50,6 +53,28 @@ type UnifiedCheckoutItem =
 
 type AuthMode = 'login' | 'register'
 type AccountTab = 'overview' | 'checkouts' | 'ebooks' | 'holds' | 'favorites' | 'lists' | 'history' | 'settings' | 'notifications' | 'security' | 'author-dashboard'
+
+// Genre labels for personalization display
+const GENRE_LABELS: Record<string, string> = {
+  fiction: 'Fiction',
+  mystery: 'Mystery & Thriller',
+  'sci-fi': 'Sci-Fi & Fantasy',
+  romance: 'Romance',
+  biography: 'Biography & Memoir',
+  history: 'History',
+  children: "Children's",
+  art: 'Art & Design',
+  travel: 'Travel & Culture',
+  science: 'Science & Nature',
+  adventure: 'Action & Adventure',
+  music: 'Music & Film',
+}
+
+interface OnboardingStatus {
+  preferred_genres?: string[]
+  reading_goal?: string
+  home_branch_name?: string
+}
 
 export default function AccountPage(): React.ReactElement {
   const { t } = useTranslation()
@@ -94,6 +119,13 @@ export default function AccountPage(): React.ReactElement {
   // Security: sessions + password change
   const sessionsHook = useSessions(token)
   const passwordHook = usePasswordChange(token)
+
+  // Fetch personalized onboarding status for display in overview tab
+  const { data: onboardingStatus } = useQuery<OnboardingStatus>({
+    queryKey: ['onboarding-status'],
+    queryFn: () => api.get(`${API_BASE}/patrons/me/onboarding-status`),
+    enabled: isAuthenticated && !!user?.onboarding_completed_at,
+  })
 
   const [formData, setFormData] = useState({ email: '', password: '', first_name: '', last_name: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -600,6 +632,62 @@ export default function AccountPage(): React.ReactElement {
             <div className="bg-white dark:bg-earth-800 rounded-2xl shadow-md p-6">
               {activeTab === 'overview' && (
                 <div>
+                  {/* Personalized welcome + account quick actions */}
+                  {user?.onboarding_completed_at && (
+                    <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-4 md:p-6 border border-lsc-orange/20 dark:border-lsc-orange/10 mb-6">
+                      <div className="flex items-baseline justify-between mb-4">
+                        <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream">
+                          {t('home.welcome.greeting', { name: user.first_name })}
+                        </h2>
+                        <Link
+                          to="/account/preferences"
+                          className="text-xs text-sage-800 dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
+                        >
+                          {t('home.welcome.customize')} →
+                        </Link>
+                      </div>
+
+                      {/* Account quick actions + personalization grid */}
+                      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        {/* My Holds */}
+                        <button
+                          onClick={() => setActiveTab('holds')}
+                          className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+                        >
+                          <ClipboardList className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                            {t('home.welcome.myHolds')}
+                          </span>
+                        </button>
+
+                        {/* Renew Items */}
+                        <button
+                          onClick={() => setActiveTab('checkouts')}
+                          className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+                        >
+                          <RefreshCw className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                          <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
+                            {t('home.welcome.renewItems')}
+                          </span>
+                        </button>
+
+                        {/* Genre shortcuts */}
+                        {onboardingStatus?.preferred_genres?.slice(0, 2).map((genre) => (
+                          <Link
+                            key={genre}
+                            to={`/catalog?genre=${encodeURIComponent(genre)}`}
+                            className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
+                          >
+                            <BookOpen className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
+                            <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
+                              {GENRE_LABELS[genre] || genre}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
                   <h2 className="text-2xl font-bold text-lsc-dark dark:text-lsc-cream mb-6">{t('account.accountOverview')}</h2>
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">

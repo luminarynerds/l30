@@ -4,16 +4,11 @@ import { useQuery } from '@tanstack/react-query'
 import { getEvents } from '@/api/api'
 import { searchCatalog } from '@/api/catalog-api'
 import { getAnnouncements } from '@/api/announcements-api'
-import { getActiveQuickLinks, getIsOpen } from '@/api/domains/content/homepage-content-api'
-import api from '@/lib/api-client'
-import { API_BASE } from '@/api/types';
+import { getIsOpen } from '@/api/domains/content/homepage-content-api'
 import {
-  BookOpen, Calendar, Monitor,
-  CreditCard, Heart, Baby, BookMarked, Search as SearchIcon, HelpCircle,
-  Cpu, Building2, MessageCircle, Bookmark, Globe, Package, PenTool,
-  ClipboardList, RefreshCw, AlertCircle, Info, X,
-  ArrowRight, GraduationCap, Gavel, Phone, Users, Printer, Wifi, Compass,
-  MapPin, Clock, Coffee, Music, Palette, Shield, Truck, Utensils, Link as LinkIcon,
+  BookOpen, Heart, Search as SearchIcon, HelpCircle,
+  Package, AlertCircle, Info, X,
+  ArrowRight, Phone,
 } from 'lucide-react'
 import HeroSection from '../components/HeroSection'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -29,36 +24,8 @@ import { libraryCardsCategory, borrowingCategory } from '@/data/faq'
 const InfoCard = lazy(() => import('../components/InfoCard'))
 const CommunityPulse = lazy(() => import('@/components/CommunityPulse'))
 const EssentialsHomePage = lazy(() => import('@/components/EssentialsHomePage'))
+const ActionGrid = lazy(() => import('@/components/ActionGrid'))
 
-// Genre labels for personalization display
-const GENRE_LABELS: Record<string, string> = {
-  fiction: 'Fiction',
-  mystery: 'Mystery & Thriller',
-  'sci-fi': 'Sci-Fi & Fantasy',
-  romance: 'Romance',
-  biography: 'Biography & Memoir',
-  history: 'History',
-  children: "Children's",
-  art: 'Art & Design',
-  travel: 'Travel & Culture',
-  science: 'Science & Nature',
-  adventure: 'Action & Adventure',
-  music: 'Music & Film',
-}
-
-// Lucide icon name → component map for API-driven quick links
-const ICON_MAP: Record<string, React.ComponentType<any>> = {
-  'printer': Printer, 'compass': Compass, 'credit-card': CreditCard, 'wifi': Wifi,
-  'calendar': Calendar, 'heart': Heart, 'message-circle': MessageCircle,
-  'help-circle': HelpCircle, 'book-open': BookOpen, 'search': SearchIcon,
-  'phone': Phone, 'users': Users, 'baby': Baby, 'building-2': Building2,
-  'gavel': Gavel, 'graduation-cap': GraduationCap, 'globe': Globe,
-  'package': Package, 'pen-tool': PenTool, 'monitor': Monitor, 'cpu': Cpu,
-  'map-pin': MapPin, 'clock': Clock, 'coffee': Coffee, 'music': Music,
-  'palette': Palette, 'bookmark': Bookmark, 'shield': Shield, 'truck': Truck,
-  'utensils': Utensils, 'link': LinkIcon, 'book-marked': BookMarked,
-  'clipboard-list': ClipboardList, 'arrow-right': ArrowRight,
-}
 
 // Check if library is currently open based on hours (fallback when API unavailable)
 function isLibraryOpen(): boolean {
@@ -78,17 +45,12 @@ function isLibraryOpen(): boolean {
   return hour >= 9 && hour < 20
 }
 
-interface OnboardingStatus {
-  preferred_genres?: string[]
-  reading_goal?: string
-  home_branch_name?: string
-}
 
 export default function HomePage(): React.ReactElement {
   usePageTitle('')
   const navigate = useNavigate()
   const { t } = useTranslation()
-  const { user, isAuthenticated } = useAuth()
+  const { isAuthenticated } = useAuth()
   const { shouldShowPatronOnboarding } = useOnboarding()
   const { isEssentialsMode } = useEssentialsMode()
   const { isFeatureEnabled } = useOrganizationFeatures()
@@ -99,13 +61,6 @@ export default function HomePage(): React.ReactElement {
       navigate('/onboarding/welcome', { replace: true })
     }
   }, [isEssentialsMode, shouldShowPatronOnboarding, navigate])
-
-  // Fetch personalized onboarding status for authenticated patrons
-  const { data: onboardingStatus } = useQuery<OnboardingStatus>({
-    queryKey: ['onboarding-status'],
-    queryFn: () => api.get(`${API_BASE}/patrons/me/onboarding-status`),
-    enabled: !isEssentialsMode && isAuthenticated && !!user?.onboarding_completed_at,
-  })
 
   // Fetch upcoming events for homepage
   const { data: eventsData } = useQuery({
@@ -118,14 +73,6 @@ export default function HomePage(): React.ReactElement {
   const { data: recentItems } = useQuery({
     queryKey: ['catalog', { is_new: true, per_page: 3 }],
     queryFn: () => searchCatalog({ is_new: true, per_page: 3 }),
-    enabled: !isEssentialsMode,
-  })
-
-  // Fetch staff-managed quick links for "I Need Help With..." section
-  const { data: quickLinks } = useQuery({
-    queryKey: ['homepage-quick-links'],
-    queryFn: getActiveQuickLinks,
-    staleTime: 5 * 60_000,
     enabled: !isEssentialsMode,
   })
 
@@ -154,7 +101,6 @@ export default function HomePage(): React.ReactElement {
 
   // Scroll-reveal refs for Greenshift-inspired animations
   // IMPORTANT: All hooks must be called before any early return (Rules of Hooks)
-  const intentsRef = useScrollReveal<HTMLDivElement>()
   const thingsRef = useScrollReveal<HTMLDivElement>()
   const lifelineRef = useScrollReveal<HTMLElement>()
   const discoveryRef = useScrollReveal<HTMLElement>()
@@ -164,42 +110,6 @@ export default function HomePage(): React.ReactElement {
   if (isEssentialsMode) {
     return <Suspense fallback={null}><EssentialsHomePage /></Suspense>
   }
-
-  // Intent-based service groups — organized by what people are trying to do
-  const intentGroups = [
-    {
-      key: 'readDiscover',
-      titleKey: 'home.intents.readDiscover.title',
-      items: [
-        { icon: BookOpen, titleKey: 'home.quickLinks.browseCatalog.title', descKey: 'home.quickLinks.browseCatalog.description', link: '/catalog' },
-        { icon: Monitor, titleKey: 'home.quickLinks.digitalResources.title', descKey: 'home.quickLinks.digitalResources.description', link: '/digital' },
-        ...(isFeatureEnabled('reading_programs_enabled') ? [{ icon: Bookmark, titleKey: 'home.quickLinks.readingPrograms.title', descKey: 'home.quickLinks.readingPrograms.description', link: '/programs' }] : []),
-        ...(isFeatureEnabled('community_features_enabled') ? [{ icon: BookMarked, titleKey: 'home.quickLinks.bookClubs.title', descKey: 'home.quickLinks.bookClubs.description', link: '/book-clubs' }] : []),
-        ...(isFeatureEnabled('indie_platform_enabled') ? [{ icon: PenTool, titleKey: 'home.quickLinks.indieAuthors.title', descKey: 'home.quickLinks.indieAuthors.description', link: '/indie' }] : []),
-      ],
-    },
-    {
-      key: 'learnCreate',
-      titleKey: 'home.intents.learnCreate.title',
-      items: [
-        ...(isFeatureEnabled('events_enabled') ? [{ icon: Calendar, titleKey: 'home.quickLinks.eventsPrograms.title', descKey: 'home.quickLinks.eventsPrograms.description', link: '/events' }] : []),
-        ...(isFeatureEnabled('makerspace_enabled') ? [{ icon: Cpu, titleKey: 'home.quickLinks.makerspace.title', descKey: 'home.quickLinks.makerspace.description', link: '/makerspace' }] : []),
-        { icon: Baby, titleKey: 'home.quickLinks.kidsAndTeens.title', descKey: 'home.quickLinks.kidsAndTeens.description', link: '/youth' },
-        { icon: GraduationCap, titleKey: 'home.intents.learnCreate.techHelp.title', descKey: 'home.intents.learnCreate.techHelp.description', link: '/tech' },
-      ],
-    },
-    {
-      key: 'getHelp',
-      titleKey: 'home.intents.getHelp.title',
-      items: [
-        { icon: Gavel, titleKey: 'home.resourceCenters.legal.title', descKey: 'home.resourceCenters.legal.description', link: '/legal' },
-        { icon: Building2, titleKey: 'home.resourceCenters.business.title', descKey: 'home.resourceCenters.business.description', link: '/business' },
-        { icon: Globe, titleKey: 'home.resourceCenters.community.title', descKey: 'home.resourceCenters.community.description', link: '/community' },
-        { icon: MessageCircle, titleKey: 'home.quickLinks.askLibrarian.title', descKey: 'home.quickLinks.askLibrarian.description', link: '/ask-librarian' },
-        ...(isFeatureEnabled('community_features_enabled') ? [{ icon: Users, titleKey: 'home.quickLinks.parentMentors.title', descKey: 'home.quickLinks.parentMentors.description', link: '/parent-mentors' }] : []),
-      ],
-    },
-  ]
 
   const upcomingEvent = eventsData?.data?.[0]
 
@@ -286,85 +196,6 @@ export default function HomePage(): React.ReactElement {
         </Link>
       )}
 
-      {/* Personalized welcome + account quick actions for logged-in patrons */}
-      {isAuthenticated && user?.onboarding_completed_at && (
-        <section className="bg-lsc-cream/50 dark:bg-lsc-brown/20 rounded-xl p-4 md:p-6 border border-lsc-orange/20 dark:border-lsc-orange/10">
-          <div className="flex items-baseline justify-between mb-4">
-            <h2 className="font-serif font-bold text-base md:text-lg text-lsc-dark dark:text-lsc-cream">
-              {t('home.welcome.greeting', { name: user.first_name })}
-            </h2>
-            <Link
-              to="/account/preferences"
-              className="text-xs text-sage-800 dark:text-lsc-orange-light font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded px-2 py-1"
-            >
-              {t('home.welcome.customize')} →
-            </Link>
-          </div>
-
-          {/* Account quick actions + personalization grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {/* My Holds */}
-            <Link
-              to="/account?tab=holds"
-              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
-            >
-              <ClipboardList className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                {t('home.welcome.myHolds')}
-              </span>
-            </Link>
-
-            {/* Renew Items */}
-            <Link
-              to="/account?tab=checkouts"
-              className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
-            >
-              <RefreshCw className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
-              <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream">
-                {t('home.welcome.renewItems')}
-              </span>
-            </Link>
-
-            {/* Genre shortcuts */}
-            {onboardingStatus?.preferred_genres?.slice(0, 2).map((genre) => (
-              <Link
-                key={genre}
-                to={`/catalog?genre=${encodeURIComponent(genre)}`}
-                className="flex items-center gap-2 p-3 rounded-lg bg-white dark:bg-earth-800 border border-transparent hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all"
-              >
-                <BookOpen className="w-4 h-4 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
-                <span className="text-sm font-medium text-lsc-dark dark:text-lsc-cream truncate">
-                  {GENRE_LABELS[genre] || genre}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* I Need Help With... Quick Links (staff-managed via API) */}
-      {quickLinks && quickLinks.length > 0 && (
-        <section className="scroll-reveal">
-          <h2 className="font-serif text-xl md:text-2xl text-lsc-dark dark:text-lsc-cream mb-4">
-            I Need Help With...
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-            {quickLinks.map((link) => {
-              const Icon = ICON_MAP[link.icon] || LinkIcon
-              return (
-                <Link
-                  key={link.id}
-                  to={link.url}
-                  className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-lsc-orange dark:hover:border-lsc-orange/40 hover:bg-lsc-orange/5 dark:hover:bg-earth-800/70 transition-all text-sm font-medium text-lsc-dark dark:text-lsc-cream group"
-                >
-                  <Icon className="w-5 h-5 text-lsc-orange dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
-                  <span className="group-hover:text-lsc-orange dark:group-hover:text-lsc-orange-light transition-colors">{link.label}</span>
-                </Link>
-              )
-            })}
-          </div>
-        </section>
-      )}
 
       {/* Community Pulse - Live activity mosaic */}
       <Suspense fallback={null}>
@@ -407,98 +238,10 @@ export default function HomePage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Section break — editorial divider */}
-      <div className="l30-separator" aria-hidden="true" />
-
-      {/* Intent-based service discovery */}
-      <section>
-        <div className="mb-6 md:mb-10">
-          <h2 className="font-serif text-2xl md:text-3xl text-lsc-dark dark:text-lsc-cream">
-            {t('home.quickLinks.title')}
-          </h2>
-          <p className="text-sm md:text-base text-earth-600 dark:text-earth-400 mt-2">
-            {t('home.quickLinks.subtitle')}
-          </p>
-        </div>
-
-        {/* Get Started + Place a Hold — dual CTA */}
-        <div className="grid md:grid-cols-2 gap-4 mb-8">
-          {/* Get Started as a New Patron */}
-          <Link
-            to="/get-started"
-            className="flex items-center justify-between gap-4 p-4 md:p-6 rounded-2xl bg-lsc-orange/90 hover:bg-lsc-orange text-white transition-all duration-300 shadow-glow-rose group"
-          >
-            <div className="flex items-center gap-4">
-              <CreditCard className="w-6 h-6 flex-shrink-0" aria-hidden="true" />
-              <div>
-                <span className="font-serif text-lg md:text-xl">{t('home.quickLinks.getStarted.title')}</span>
-                <p className="text-white/80 text-sm mt-0.5">{t('home.quickLinks.getStarted.description')}</p>
-              </div>
-            </div>
-            <ArrowRight className="w-5 h-5 flex-shrink-0 group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true" />
-          </Link>
-
-          {/* Place a Hold */}
-          <div className="flex flex-col justify-center p-4 md:p-6 rounded-2xl bg-sage-50 dark:bg-sage-900/20 border border-sage-200 dark:border-sage-700">
-            <div className="flex items-center gap-3 mb-2">
-              <BookMarked className="w-5 h-5 text-sage-700 dark:text-lsc-orange flex-shrink-0" aria-hidden="true" />
-              <span className="font-serif text-lg text-lsc-dark dark:text-lsc-cream">{t('home.placeHold.title')}</span>
-            </div>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mb-3">
-              {t('home.placeHold.description')}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {isAuthenticated ? (
-                <>
-                  <Link to="/account?tab=holds" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-sage-100 dark:bg-sage-800/30 text-sage-800 dark:text-lsc-orange hover:bg-sage-200 dark:hover:bg-sage-800/50 transition-colors">
-                    {t('home.placeHold.myHolds')}
-                  </Link>
-                  <Link to="/catalog" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-sage-100 dark:bg-sage-800/30 text-sage-800 dark:text-lsc-orange hover:bg-sage-200 dark:hover:bg-sage-800/50 transition-colors">
-                    {t('home.placeHold.browseCatalog')}
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link to="/catalog" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-sage-100 dark:bg-sage-800/30 text-sage-800 dark:text-lsc-orange hover:bg-sage-200 dark:hover:bg-sage-800/50 transition-colors">
-                    {t('home.placeHold.browseCatalog')}
-                  </Link>
-                  <Link to="/guides/placing-holds" className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg text-sage-700 dark:text-lsc-orange-light hover:underline">
-                    {t('home.placeHold.learnHow')} →
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Grouped intent sections — scroll-reveal with staggered cards */}
-        <div ref={intentsRef} className="space-y-8 md:space-y-12">
-          {intentGroups.map((group) => (
-            <div key={group.key}>
-              <h3 className="font-mono text-xs tracking-[0.15em] uppercase text-earth-500 dark:text-earth-500 mb-4">
-                {t(group.titleKey)}
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {group.items.map((item) => (
-                  <Link
-                    key={item.titleKey}
-                    to={item.link}
-                    className="card-lift group flex flex-col p-5 rounded-xl bg-white dark:bg-earth-800/40 border border-earth-200 dark:border-earth-700/30 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-earth-50 dark:hover:bg-earth-800/70 transition-all duration-300"
-                  >
-                    <item.icon className="w-5 h-5 text-sage-700 dark:text-lsc-orange mb-3" aria-hidden="true" />
-                    <span className="font-serif text-sm md:text-base text-lsc-dark dark:text-lsc-cream group-hover:text-sage-600 dark:group-hover:text-lsc-orange transition-colors duration-300">
-                      {t(item.titleKey)}
-                    </span>
-                    <span className="text-sm text-earth-600 dark:text-earth-400 mt-1.5 line-clamp-2">
-                      {t(item.descKey)}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* What Can You Do Here? — compact action grid */}
+      <Suspense fallback={null}>
+        <ActionGrid />
+      </Suspense>
 
       {/* Quick Answers — FAQ quick-access */}
       <section className="bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-border dark:border-earth-700">
@@ -558,22 +301,6 @@ export default function HomePage(): React.ReactElement {
           </Link>
         </div>
       </section>
-
-      {/* Not sure where to start — general help */}
-      <Link
-        to="/ask-librarian"
-        className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all group scroll-reveal"
-      >
-        <MessageCircle className="w-6 h-6 text-sage-800 dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
-        <div>
-          <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors">
-            {t('home.notSure.title')}
-          </span>
-          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
-            {t('home.notSure.description')}
-          </p>
-        </div>
-      </Link>
 
       {/* Quiet lifeline — crisis resources (visually distinct from general help) */}
       <section ref={lifelineRef} className="scroll-reveal">
