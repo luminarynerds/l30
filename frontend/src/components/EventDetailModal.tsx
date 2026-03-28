@@ -1,7 +1,7 @@
 import { useId, useState, useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import FocusTrap from 'focus-trap-react'
-import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown } from 'lucide-react'
+import { X, Calendar, MapPin, Users, Download, UserPlus, Timer, Star, Sparkles, Tag, AlertTriangle, MessageSquare, Clock, ArrowRight, ExternalLink, ChevronDown, CheckCircle } from 'lucide-react'
 import { getRelatedEvents, type Event } from '@/api/api'
 import { getCategoryColorClasses, getCategoryHeaderGradient, getCategoryDisplayName } from '@/pages/events/utils/eventCategoryColors'
 import { useTranslation } from '@/i18n/I18nContext'
@@ -338,6 +338,17 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
   const calendarButtonRef = useRef<HTMLButtonElement>(null)
   const { timeLeft, isUrgent } = useCountdown(event.start_time)
 
+  // Close modal on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !showCalendarMenu && !showReviewForm) {
+        onClose()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [onClose, showCalendarMenu, showReviewForm])
+
   // Handle keyboard navigation for calendar dropdown menu
   const handleCalendarMenuKeyDown = (e: React.KeyboardEvent) => {
     const items = calendarMenuRef.current?.querySelectorAll('[role="menuitem"]') as NodeListOf<HTMLElement> | undefined
@@ -422,7 +433,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
         onClick={handleBackdropClick}
       >
-        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="bg-lsc-cream dark:bg-lsc-dark rounded-xl shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
           {/* Event Image Banner */}
           {event.image_url && !imageError ? (
             <div className="relative h-48 sm:h-64 rounded-t-2xl overflow-hidden">
@@ -437,7 +448,7 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
               {/* Close button on image */}
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 p-2 bg-black/30 hover:bg-black/50 rounded-full transition-colors"
+                className="absolute top-4 right-4 z-10 p-2 bg-black/30 hover:bg-black/50 rounded-full transition-colors"
                 aria-label={t('events.detail.close')}
               >
                 <X className="w-6 h-6 text-white" />
@@ -648,6 +659,14 @@ export default function EventDetailModal({ event, onClose, onRegister, onEventCl
                 </div>
               )}
             </div>
+
+            {/* Drop-in indicator for events without registration */}
+            {!canRegister && !isPastEvent && (
+              <div className="flex items-center gap-2 px-4 py-3 bg-green-50 dark:bg-green-900/20 rounded-xl text-green-700 dark:text-green-300">
+                <CheckCircle className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                <span className="text-sm font-medium">{t('events.dropInEvent')}</span>
+              </div>
+            )}
 
             {/* Description */}
             {event.description && (
