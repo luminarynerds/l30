@@ -7,9 +7,11 @@ import { CONTACT_EMAIL } from '@/constants/contact'
 interface InfoCardProps {
   type: 'hours' | 'location'
   isOpen?: boolean
+  opensAt?: string | null | undefined
+  closesAt?: string | null | undefined
 }
 
-const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
+const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true, opensAt, closesAt }) => {
   const { t } = useTranslation()
 
   // Access accessibility settings for reduce motion
@@ -45,12 +47,12 @@ const InfoCard: React.FC<InfoCardProps> = ({ type, isOpen = true }) => {
           {isOpen ? (
             <span className="inline-flex items-center gap-2 text-xs font-bold text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/30 px-3 py-1 rounded-full">
               <span className={`w-2 h-2 rounded-full bg-green-600 dark:bg-green-400 ${reduceMotion ? '' : 'motion-safe:animate-pulse'}`} aria-hidden="true" />
-              {t('home.hours.openNow')}
+              {closesAt ? t('home.hours.openUntil', { time: closesAt }) : t('home.hours.openNow')}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 text-xs font-bold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/30 px-3 py-1 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-red-600 dark:bg-red-400" />
-              {t('home.hours.closed')}
+            <span className="inline-flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 px-3 py-1 rounded-full">
+              <span className="w-2 h-2 rounded-full bg-amber-600 dark:bg-amber-400" />
+              {opensAt ? t('home.hours.opensAt', { time: opensAt }) : t('home.hours.closed')}
             </span>
           )}
         </div>
