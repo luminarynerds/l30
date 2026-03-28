@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { Search, IdCard, Printer, DoorOpen, Wifi, ArrowRight } from 'lucide-react'
 import { useTranslation } from '@/i18n/I18nContext'
 
@@ -90,15 +90,15 @@ const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Quick actions */}
       <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 mb-12 motion-safe:animate-hero-fade-up-2">
         {highlights.map((item) => (
-          <button
+          <Link
             key={item.label}
-            onClick={() => navigate(item.link)}
-            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-earth-800/50 border border-earth-200 dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-white dark:hover:bg-earth-800 transition-all duration-300 cursor-pointer"
+            to={item.link}
+            className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-white/80 dark:bg-earth-800/50 border border-earth-200 dark:border-earth-700/50 hover:border-sage-400 dark:hover:border-lsc-orange/40 hover:bg-white dark:hover:bg-earth-800 transition-all duration-300 no-underline"
           >
             <item.icon className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
             <span className="text-sm font-medium text-earth-700 dark:text-earth-200 group-hover:text-lsc-dark dark:group-hover:text-lsc-cream">{item.label}</span>
             <ArrowRight className="w-3 h-3 text-earth-400 dark:text-earth-500 group-hover:text-sage-600 dark:group-hover:text-lsc-orange group-hover:translate-x-0.5 transition-all duration-300" aria-hidden="true" />
-          </button>
+          </Link>
         ))}
       </div>
 

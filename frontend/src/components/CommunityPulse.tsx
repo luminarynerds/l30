@@ -20,6 +20,7 @@ import {
 import api from '@/lib/api-client'
 import { logger } from '@/utils/logger'
 import { useTranslation } from '@/i18n/I18nContext'
+import { useAuth } from '@/contexts/AuthContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { clsx } from '@/utils/helpers'
 
@@ -56,6 +57,7 @@ interface CommunityPulseData {
 
 export interface CommunityPulseProps {
   upcomingEvent?: UpcomingEvent | null
+  openStatus?: { is_open: boolean; opens_at: string | null; closes_at: string | null } | null
 }
 
 // ---------------------------------------------------------------------------
@@ -211,9 +213,10 @@ function TileSkeleton({ className }: { className?: string }) {
 // Main Component
 // ---------------------------------------------------------------------------
 
-export default function CommunityPulse({ upcomingEvent: externalEvent }: CommunityPulseProps): React.ReactElement {
+export default function CommunityPulse({ upcomingEvent: externalEvent, openStatus }: CommunityPulseProps): React.ReactElement {
   const prefersReduced = usePrefersReducedMotion()
   const { t } = useTranslation()
+  const { isAuthenticated } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const eventsEnabled = isFeatureEnabled('events_enabled')
 
@@ -230,7 +233,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
   const nextEvent = externalEvent !== undefined ? externalEvent : stats.next_event
   const countdown = useCountdown(nextEvent?.start_time)
   const { ref: counterRef, displayValue } = useAnimatedCounter(stats.checkouts_today)
-  const open = isLibraryOpen()
+  const open = openStatus?.is_open ?? isLibraryOpen()
   const hours = getTodayHours()
   const pct = stats.reading_challenge?.goal
     ? Math.min(Math.round((stats.reading_challenge.current / stats.reading_challenge.goal) * 100), 100)
@@ -269,12 +272,12 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
           {open ? (
             <span className="inline-flex items-center gap-2 text-sm text-forest-500">
               <span className={clsx('w-2 h-2 rounded-full bg-forest-500', !prefersReduced && 'motion-safe:animate-pulse')} aria-hidden="true" />
-              {t('home.hours.openNow') ?? 'Open now'}
+              {openStatus?.closes_at ? t('home.hours.openUntil', { time: openStatus.closes_at }) : (t('home.hours.openNow') ?? 'Open now')}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 text-sm text-sage-600 dark:text-lsc-orange">
-              <span className="w-2 h-2 rounded-full bg-lsc-orange" aria-hidden="true" />
-              {t('home.hours.closed') ?? 'Closed'}
+            <span className="inline-flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400">
+              <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" />
+              {openStatus?.opens_at ? t('home.hours.opensAt', { time: openStatus.opens_at }) : (t('home.hours.closed') ?? 'Closed')}
             </span>
           )}
           <span className="text-sm text-earth-500 ml-1">&middot; {hours}</span>
@@ -295,6 +298,9 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
             </div>
             <p className="mt-4 text-sm text-earth-600 dark:text-earth-400">
               {t('home.communityPulse.checkedOutToday') ?? 'items checked out today'}
+            </p>
+            <p className="mt-1 text-xs text-earth-400 dark:text-earth-500">
+              {t('home.communityPulse.libraryWide') ?? 'across the whole library'}
             </p>
           </div>
           {/* Subtle decorative gradient */}
@@ -365,7 +371,9 @@ export default function CommunityPulse({ upcomingEvent: externalEvent }: Communi
               <div className="flex items-center gap-2">
                 <Trophy className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
                 <span className="font-mono text-xs tracking-wider uppercase text-earth-500">
-                  {t('home.communityPulse.readingChallenge') ?? 'Reading Challenge'}
+                  {isAuthenticated
+                    ? (t('home.communityPulse.yourReadingChallenge') ?? 'Your Reading Challenge')
+                    : (t('home.communityPulse.readingChallenge') ?? 'Reading Challenge')}
                 </span>
               </div>
               <span className="font-mono text-sm font-medium text-sage-600 dark:text-lsc-orange">{pct}%</span>

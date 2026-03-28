@@ -368,16 +368,44 @@ export default function HomePage(): React.ReactElement {
 
       {/* Community Pulse - Live activity mosaic */}
       <Suspense fallback={null}>
-        <CommunityPulse {...(upcomingEvent ? { upcomingEvent: { id: upcomingEvent.id, title: upcomingEvent.title, start_time: upcomingEvent.start_time, ...(upcomingEvent.location != null ? { location: upcomingEvent.location } : {}) } } : {})} />
+        <CommunityPulse {...(upcomingEvent ? { upcomingEvent: { id: upcomingEvent.id, title: upcomingEvent.title, start_time: upcomingEvent.start_time, ...(upcomingEvent.location != null ? { location: upcomingEvent.location } : {}) } } : {})} openStatus={openStatus ?? null} />
       </Suspense>
 
       {/* Hours & Location - Modern Heritage Cards */}
       <Suspense fallback={null}>
         <section className="grid md:grid-cols-2 gap-6">
-          <InfoCard type="hours" isOpen={openStatus?.is_open ?? isLibraryOpen()} />
+          <InfoCard type="hours" isOpen={openStatus?.is_open ?? isLibraryOpen()} opensAt={openStatus?.opens_at} closesAt={openStatus?.closes_at} />
           <InfoCard type="location" />
         </section>
       </Suspense>
+
+      {/* Library of Things - Compact summary card (elevated for visibility) */}
+      <section ref={thingsRef} className="card-lift bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm scroll-reveal">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
+              <Package className="h-6 w-6 text-sage-800 dark:text-lsc-orange-light" aria-hidden="true" />
+            </div>
+            <div>
+              <h2 className="font-serif font-bold text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
+                {t('home.nonBookLending.title')}
+              </h2>
+              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1 max-w-2xl">
+                {t('home.nonBookLending.description')}
+              </p>
+              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
+                {t('home.nonBookLending.categories.cakePans')} · {t('home.nonBookLending.categories.tools')} · {t('home.nonBookLending.categories.games')} · {t('home.nonBookLending.categories.instruments')}
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/catalog?type=non-book"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-sage-800 dark:text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded whitespace-nowrap"
+          >
+            {t('home.nonBookLending.browseAction')} →
+          </Link>
+        </div>
+      </section>
 
       {/* Section break — editorial divider */}
       <div className="l30-separator" aria-hidden="true" />
@@ -531,25 +559,24 @@ export default function HomePage(): React.ReactElement {
         </div>
       </section>
 
-      {/* Not sure where to start + quiet lifeline */}
-      <section ref={lifelineRef} className="grid md:grid-cols-2 gap-4 scroll-reveal">
-        {/* Not sure where to start */}
-        <Link
-          to="/ask-librarian"
-          className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all group"
-        >
-          <MessageCircle className="w-6 h-6 text-sage-800 dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
-          <div>
-            <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors">
-              {t('home.notSure.title')}
-            </span>
-            <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
-              {t('home.notSure.description')}
-            </p>
-          </div>
-        </Link>
+      {/* Not sure where to start — general help */}
+      <Link
+        to="/ask-librarian"
+        className="flex items-center gap-4 p-5 rounded-xl bg-lsc-cream/50 dark:bg-lsc-brown/20 border border-lsc-border dark:border-earth-700 hover:border-lsc-orange dark:hover:border-lsc-orange motion-safe:transition-all group scroll-reveal"
+      >
+        <MessageCircle className="w-6 h-6 text-sage-800 dark:text-lsc-orange-light flex-shrink-0" aria-hidden="true" />
+        <div>
+          <span className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream group-hover:text-lsc-orange motion-safe:transition-colors">
+            {t('home.notSure.title')}
+          </span>
+          <p className="text-sm text-lsc-dark/70 dark:text-lsc-cream/70 mt-0.5">
+            {t('home.notSure.description')}
+          </p>
+        </div>
+      </Link>
 
-        {/* Quiet lifeline */}
+      {/* Quiet lifeline — crisis resources (visually distinct from general help) */}
+      <section ref={lifelineRef} className="scroll-reveal">
         <div className="flex items-center gap-4 p-5 rounded-xl bg-earth-50 dark:bg-earth-800 border border-earth-200 dark:border-earth-700">
           <Phone className="w-5 h-5 text-earth-500 dark:text-earth-400 flex-shrink-0" aria-hidden="true" />
           <div className="text-sm">
@@ -568,34 +595,6 @@ export default function HomePage(): React.ReactElement {
               </Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Library of Things - Compact summary card */}
-      <section ref={thingsRef} className="card-lift bg-lsc-white dark:bg-earth-800 rounded-xl p-4 md:p-6 border border-lsc-orange/30 dark:border-lsc-orange/20 shadow-sm scroll-reveal">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-lg bg-lsc-orange/10 dark:bg-lsc-orange/10 flex items-center justify-center flex-shrink-0">
-              <Package className="h-6 w-6 text-sage-800 dark:text-lsc-orange-light" aria-hidden="true" />
-            </div>
-            <div>
-              <h2 className="font-serif font-bold text-lg md:text-xl text-lsc-dark dark:text-lsc-cream">
-                {t('home.nonBookLending.title')}
-              </h2>
-              <p className="text-sm text-lsc-dark/80 dark:text-lsc-cream/80 mt-1 max-w-2xl">
-                {t('home.nonBookLending.description')}
-              </p>
-              <p className="text-sm text-lsc-dark/60 dark:text-lsc-cream/70 mt-2">
-                {t('home.nonBookLending.categories.cakePans')} · {t('home.nonBookLending.categories.tools')} · {t('home.nonBookLending.categories.games')} · {t('home.nonBookLending.categories.instruments')}
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/catalog?type=non-book"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-sage-800 dark:text-lsc-orange hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lsc-orange rounded whitespace-nowrap"
-          >
-            {t('home.nonBookLending.browseAction')} →
-          </Link>
         </div>
       </section>
 
