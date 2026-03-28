@@ -1927,7 +1927,6 @@
       "libraryWide": "across the whole library",
       "readingChallenge": "Reading Challenge",
       "title": "Community Pulse",
-      "yourReadingChallenge": "Your Reading Challenge",
       "todayHours": "Today's hours",
       "viewEvents": "View all events"
     },
@@ -2147,6 +2146,18 @@
       "learnHow": "Learn how holds work",
       "myHolds": "My Holds",
       "title": "Place a Hold"
+    },
+    "actionGrid": {
+      "title": "What Can You Do Here?",
+      "subtitle": "Quick links to our most popular services",
+      "browseCatalog": "Browse Catalog",
+      "digitalResources": "Digital Resources",
+      "eventsPrograms": "Events & Programs",
+      "makerspace": "Makerspace",
+      "kidsTeens": "Kids & Teens",
+      "bookClubs": "Book Clubs",
+      "getHelp": "Get Help",
+      "legalAid": "Legal Aid"
     },
     "quickAnswers": {
       "searchPlaceholder": "Search FAQs...",

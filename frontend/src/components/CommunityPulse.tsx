@@ -20,7 +20,6 @@ import {
 import api from '@/lib/api-client'
 import { logger } from '@/utils/logger'
 import { useTranslation } from '@/i18n/I18nContext'
-import { useAuth } from '@/contexts/AuthContext'
 import { useOrganizationFeatures } from '@/contexts/OrganizationFeaturesContext'
 import { clsx } from '@/utils/helpers'
 
@@ -216,7 +215,6 @@ function TileSkeleton({ className }: { className?: string }) {
 export default function CommunityPulse({ upcomingEvent: externalEvent, openStatus }: CommunityPulseProps): React.ReactElement {
   const prefersReduced = usePrefersReducedMotion()
   const { t } = useTranslation()
-  const { isAuthenticated } = useAuth()
   const { isFeatureEnabled } = useOrganizationFeatures()
   const eventsEnabled = isFeatureEnabled('events_enabled')
 
@@ -371,9 +369,7 @@ export default function CommunityPulse({ upcomingEvent: externalEvent, openStatu
               <div className="flex items-center gap-2">
                 <Trophy className="w-4 h-4 text-sage-600 dark:text-lsc-orange" aria-hidden="true" />
                 <span className="font-mono text-xs tracking-wider uppercase text-earth-500">
-                  {isAuthenticated
-                    ? (t('home.communityPulse.yourReadingChallenge') ?? 'Your Reading Challenge')
-                    : (t('home.communityPulse.readingChallenge') ?? 'Reading Challenge')}
+                  {t('home.communityPulse.readingChallenge') ?? 'Reading Challenge'}
                 </span>
               </div>
               <span className="font-mono text-sm font-medium text-sage-600 dark:text-lsc-orange">{pct}%</span>
