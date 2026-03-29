@@ -12,7 +12,7 @@ from app.services import strategic_service as svc
 from ..auth import get_current_user, get_current_user_optional
 from .common import require_admin
 
-router = APIRouter(tags=["strategic-templates"])
+router = APIRouter(prefix="/strategic", tags=["strategic-templates"])
 
 
 @router.get("/templates", response_model=List[TemplateResponse])

@@ -19,7 +19,7 @@ from app.services import strategic_service as svc
 from ..auth import get_current_user, get_current_user_optional
 from .common import require_admin
 
-router = APIRouter(tags=["strategic-plans"])
+router = APIRouter(prefix="/strategic", tags=["strategic-plans"])
 
 
 # ============ Public Endpoints ============

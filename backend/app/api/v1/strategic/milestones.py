@@ -17,7 +17,7 @@ from app.services import strategic_service as svc
 from ..auth import get_current_user, get_current_user_optional
 from .common import require_staff, require_admin
 
-router = APIRouter(tags=["strategic-milestones"])
+router = APIRouter(prefix="/strategic", tags=["strategic-milestones"])
 
 
 @router.get("/plans/{plan_id}/milestones", response_model=PaginatedMilestoneResponse)

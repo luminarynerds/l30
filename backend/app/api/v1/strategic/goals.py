@@ -19,7 +19,7 @@ from app.services import strategic_service as svc
 from ..auth import get_current_user, get_current_user_optional
 from .common import require_staff, require_admin
 
-router = APIRouter(tags=["strategic-goals"])
+router = APIRouter(prefix="/strategic", tags=["strategic-goals"])
 
 
 @router.post("/plans/{plan_id}/goals", response_model=GoalResponse)

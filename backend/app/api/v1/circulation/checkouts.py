@@ -177,16 +177,31 @@ async def return_item(
 @handle_service_errors("Failed to retrieve active checkouts")
 async def get_active_checkouts(
     pagination: PaginationParams = Depends(),
+    status: str | None = Query(None, description="Filter by status (active, overdue, returned)"),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
 ):
     """Get current user's active checkouts with pagination.
 
-    This endpoint returns only active and overdue items.
+    This endpoint returns only active and overdue items by default.
+    Pass ?status= to filter by a specific status.
     """
+    if status is not None:
+        try:
+            parsed_status = CheckoutStatus(status)
+        except ValueError:
+            valid = [s.value for s in CheckoutStatus]
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid status '{status}'. Valid values: {valid}",
+            )
+        status_filter = Checkout.status == parsed_status
+    else:
+        status_filter = Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue])
+
     base_filters = [
         Checkout.user_id == current_user.id,
-        Checkout.status.in_([CheckoutStatus.active, CheckoutStatus.overdue]),
+        status_filter,
     ]
 
     # Count query
