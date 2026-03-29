@@ -51,8 +51,7 @@ Host nginx config: `/etc/nginx/sites-available/l30` → proxies to `127.0.0.1:80
 
 ## Outstanding Issues
 
-- `/catalog?type=non-book` query param ignored (defaults to Book filter)
-- `/business?tab=career` query param ignored (defaults to Research Databases)
+(none)
 
 ## Tech Debt (non-blocking backlog)
 

@@ -354,7 +354,7 @@ export default function BusinessResourcesPage(): React.ReactElement {
     }
   }
 
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [activeTab, setActiveTab] = useState<TabId>(() => {
     const urlTab = searchParams.get('tab')
     const validTabs: TabId[] = ['databases', 'career', 'smallbiz', 'financial', 'facilities']
@@ -499,7 +499,10 @@ export default function BusinessResourcesPage(): React.ReactElement {
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  setActiveTab(tab.id)
+                  setSearchParams(tab.id === 'databases' ? {} : { tab: tab.id }, { replace: true })
+                }}
                 className={`flex items-center gap-1 sm:gap-2 px-2 sm:px-3 md:px-4 pb-3 border-b-2 transition-colors whitespace-nowrap flex-shrink-0 text-xs sm:text-sm md:text-base ${
                   activeTab === tab.id
                     ? 'border-earth-600 text-lsc-orange dark:text-lsc-orange-light'

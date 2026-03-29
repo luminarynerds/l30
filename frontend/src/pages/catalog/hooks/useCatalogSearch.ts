@@ -198,15 +198,21 @@ export function useCatalogSearch() {
 
   const [searchParams, setSearchParams] = useSearchParams()
   const isInitialMount = useRef(true)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [submittedQuery, setSubmittedQuery] = useState('')
-  const [showNewArrivals, setShowNewArrivals] = useState(false)
+  const [searchQuery, setSearchQuery] = useState(() => searchParams.get('q') || '')
+  const [submittedQuery, setSubmittedQuery] = useState(() => searchParams.get('q') || '')
+  const [showNewArrivals, setShowNewArrivals] = useState(() => searchParams.get('is_new') === 'true')
   const [showLargePrintOnly, setShowLargePrintOnly] = useState(false)
   const [simplifiedView, setSimplifiedView] = useState(accessibilitySimplifiedView)
   const [speakingItemId, setSpeakingItemId] = useState<number | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
-  const [sortBy, setSortBy] = useState<CatalogSortBy>('relevance')
-  const [sortDirection, setSortDirection] = useState<CatalogSortDirection>('desc')
+  const [sortBy, setSortBy] = useState<CatalogSortBy>(() => {
+    const urlSort = searchParams.get('sort')
+    return urlSort && ['relevance', 'title', 'author', 'year'].includes(urlSort) ? urlSort as CatalogSortBy : 'relevance'
+  })
+  const [sortDirection, setSortDirection] = useState<CatalogSortDirection>(() => {
+    const urlDir = searchParams.get('sort_dir')
+    return urlDir === 'asc' || urlDir === 'desc' ? urlDir : 'desc'
+  })
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([])
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -221,8 +227,16 @@ export function useCatalogSearch() {
   const resultsRef = useRef<HTMLDivElement>(null)
   const virtualScrollRef = useRef<HTMLElement>(null)
 
-  // Filter states
-  const [filters, setFilters] = useState<CatalogFilters>({ ...EMPTY_FILTERS })
+  // Filter states — initialized from URL params to avoid race with useQuery
+  const [filters, setFilters] = useState<CatalogFilters>(() => {
+    const urlType = searchParams.get('type') || searchParams.get('item_type')
+    const urlStatus = searchParams.get('status')
+    return {
+      ...EMPTY_FILTERS,
+      item_type: urlType || '',
+      status: urlStatus && (urlStatus === 'available' || urlStatus === 'all') ? urlStatus : '',
+    }
+  })
 
   // Determine effective settings
   const effectiveQuietMode = quietMode || noFOMO
@@ -234,30 +248,10 @@ export function useCatalogSearch() {
 
   const { activeQuery, debouncedFilters, debouncedSearchQuery } = useCatalogDebouncedFilters(searchQuery, submittedQuery, filters as any)
 
-  // Read search query and filters from URL on mount
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // URL params for year filters (not common enough to warrant useState initializers)
   useEffect(() => {
-    const urlQuery = searchParams.get('q')
-    const urlType = searchParams.get('type') || searchParams.get('item_type')
-    const urlIsNew = searchParams.get('is_new')
-    const urlStatus = searchParams.get('status')
     const urlYearMin = searchParams.get('year_min')
     const urlYearMax = searchParams.get('year_max')
-    const urlSort = searchParams.get('sort')
-    const urlSortDir = searchParams.get('sort_dir')
-
-    if (urlType) {
-      // "non-book" is a meta-filter: show DVDs, CDs, equipment, etc.
-      // We clear item_type and set a flag for the landing panel to show non-book browse
-      if (urlType === 'non-book') {
-        setFilters(prev => ({ ...prev, item_type: 'non-book' }))
-      } else {
-        setFilters(prev => ({ ...prev, item_type: urlType }))
-      }
-    }
-    if (urlStatus && (urlStatus === 'available' || urlStatus === 'all')) {
-      setFilters(prev => ({ ...prev, status: urlStatus }))
-    }
     if (urlYearMin) {
       const parsed = parseInt(urlYearMin, 10)
       if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_min: String(parsed) }))
@@ -266,19 +260,7 @@ export function useCatalogSearch() {
       const parsed = parseInt(urlYearMax, 10)
       if (!isNaN(parsed)) setFilters(prev => ({ ...prev, year_max: String(parsed) }))
     }
-    if (urlIsNew === 'true') {
-      setShowNewArrivals(true)
-    }
-    if (urlSort && ['relevance', 'title', 'author', 'year'].includes(urlSort)) {
-      setSortBy(urlSort as CatalogSortBy)
-    }
-    if (urlSortDir && (urlSortDir === 'asc' || urlSortDir === 'desc')) {
-      setSortDirection(urlSortDir as CatalogSortDirection)
-    }
-    if (urlQuery) {
-      setSearchQuery(urlQuery)
-      setSubmittedQuery(urlQuery)
-    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Load saved search preferences (skip if URL has explicit filters)
