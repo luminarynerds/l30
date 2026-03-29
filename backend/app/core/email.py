@@ -173,93 +173,117 @@ async def send_email(
             extra={"to_email": to_email, "subject": subject},
         )
 
-    if not settings.sendgrid_api_key:
+    # Resolve API key: prefer Resend, fall back to SendGrid (deprecated)
+    _api_key = settings.resend_api_key or settings.sendgrid_api_key
+    _provider = "resend" if settings.resend_api_key else "sendgrid"
+
+    if not _api_key:
         if settings.environment == "production":
             logger.error(
-                "CRITICAL: SendGrid not configured in production - emails will not be delivered",
+                "CRITICAL: No email provider configured in production",
                 extra={"to_email": to_email, "subject": subject},
             )
             return False
         logger.info(
-            "SendGrid not configured - email not sent",
+            "No email provider configured - email not sent",
             extra={"to_email": to_email, "subject": subject, "attachment": attachment_filename},
         )
         return True  # Return True in dev mode so flow continues
 
     try:
-        # Build email payload
-        payload = {
-            "personalizations": [{"to": [{"email": to_email}]}],
-            "from": {"email": settings.from_email, "name": settings.app_name},
-            "subject": subject,
-            "content": [{"type": "text/html", "value": html_content}],
-        }
-
-        # Add List-Unsubscribe headers for CAN-SPAM compliance
-        headers = {}
+        # Build headers for CAN-SPAM compliance
+        email_headers = {}
         if list_unsubscribe_header:
-            headers["List-Unsubscribe"] = list_unsubscribe_header
-            headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+            email_headers["List-Unsubscribe"] = list_unsubscribe_header
+            email_headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
         elif unsubscribe_url:
-            headers["List-Unsubscribe"] = f"<{unsubscribe_url}>"
-            headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
+            email_headers["List-Unsubscribe"] = f"<{unsubscribe_url}>"
+            email_headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click"
 
-        if headers:
-            payload["headers"] = headers
-
-        # Add categories for SendGrid analytics
-        if categories:
-            payload["categories"] = categories
-
-        # Add attachment if provided
+        # Build attachment list
+        attachments = []
         if attachment_data and attachment_filename:
             encoded = base64.b64encode(attachment_data).decode()
-            payload["attachments"] = [
-                {
-                    "content": encoded,
-                    "filename": attachment_filename,
+            attachments.append({
+                "content": encoded,
+                "filename": attachment_filename,
+                "content_type": "application/pdf",
+            })
+
+        if _provider == "resend":
+            # Resend API (https://resend.com/docs/api-reference/emails/send-email)
+            payload = {
+                "from": f"{settings.app_name} <{settings.from_email}>",
+                "to": [to_email],
+                "subject": subject,
+                "html": html_content,
+            }
+            if email_headers:
+                payload["headers"] = email_headers
+            if attachments:
+                payload["attachments"] = attachments
+            if categories:
+                payload["tags"] = [{"name": "category", "value": c} for c in categories[:5]]
+
+            api_url = "https://api.resend.com/emails"
+            auth_header = f"Bearer {_api_key}"
+        else:
+            # SendGrid API (deprecated fallback)
+            payload = {
+                "personalizations": [{"to": [{"email": to_email}]}],
+                "from": {"email": settings.from_email, "name": settings.app_name},
+                "subject": subject,
+                "content": [{"type": "text/html", "value": html_content}],
+            }
+            if email_headers:
+                payload["headers"] = email_headers
+            if categories:
+                payload["categories"] = categories
+            if attachments:
+                payload["attachments"] = [{
+                    "content": a["content"],
+                    "filename": a["filename"],
                     "type": "application/pdf",
                     "disposition": "attachment",
-                }
-            ]
+                } for a in attachments]
+
+            api_url = "https://api.sendgrid.com/v3/mail/send"
+            auth_header = f"Bearer {_api_key}"
 
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
-                "https://api.sendgrid.com/v3/mail/send",
+                api_url,
                 headers={
-                    "Authorization": f"Bearer {settings.sendgrid_api_key}",
+                    "Authorization": auth_header,
                     "Content-Type": "application/json",
                 },
                 json=payload,
             )
             sent_ok = response.status_code in (200, 201, 202)
 
-            # Validate response body for hidden errors (200 with error JSON)
-            if sent_ok and response.status_code == 200:
+            if not sent_ok:
+                error_detail = ""
                 try:
-                    body = response.json()
-                    if isinstance(body, dict) and body.get("errors"):
-                        sent_ok = False
-                        logger.error(
-                            "SendGrid returned 200 with error body",
-                            extra={
-                                "to_email": to_email,
-                                "subject": subject,
-                                "sg_errors": str(body["errors"]),
-                            },
-                        )
+                    error_detail = response.text[:500]
                 except Exception:
-                    pass  # No JSON body or parse error — treat as success
+                    pass
+                logger.error(
+                    f"{_provider} API error",
+                    extra={
+                        "to_email": to_email,
+                        "subject": subject,
+                        "status_code": response.status_code,
+                        "error": error_detail,
+                    },
+                )
 
             if sent_ok:
                 await _track_email(_template, to_email, success=True, subject=subject)
-                # --- Record successful send for safeguards ---
                 try:
                     await increment_daily_count()
                     if patron_id is not None and notification_type is not None:
                         await mark_sent(patron_id, notification_type)
                 except Exception:
-                    # Safeguard tracking must never break email delivery
                     logger.warning(
                         "Email safeguard post-send tracking failed",
                         extra={"to_email": to_email, "subject": subject},
@@ -267,7 +291,7 @@ async def send_email(
             else:
                 await _track_email(
                     _template, to_email, success=False, subject=subject,
-                    error=f"SendGrid returned {response.status_code}",
+                    error=f"{_provider} returned {response.status_code}",
                     error_type="api_error", http_status_code=response.status_code,
                 )
 
@@ -279,7 +303,7 @@ async def send_email(
         )
         await _track_email(
             _template, to_email, success=False, subject=subject,
-            error="SendGrid request timeout", error_type="timeout",
+            error=f"{_provider} request timeout", error_type="timeout",
         )
         return False
     except httpx.RequestError as e:
