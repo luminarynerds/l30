@@ -10,26 +10,20 @@ import { apiClient } from '@/lib/api-client'
 import { AdminShell } from '@/components/shells'
 import type {
   AmaSessionListItem,
-  AmaQuestionResponse,
+  AmaQuestion,
 } from '@/api/domains/content/amas-api'
 import {
   listAmaSessions,
   createAmaSession,
-  updateAmaStatus,
-  getPendingQuestions,
+  transitionAmaStatus,
+  getModerationQueue,
   moderateQuestion,
-  featureQuestion,
+  toggleFeature,
   answerQuestion,
   getAmaDetail,
 } from '@/api/domains/content/amas-api'
 
 // ==================== Types ====================
-
-interface EventOption {
-  id: number
-  title: string
-  start_time: string | null
-}
 
 interface IndieAuthorOption {
   id: number
@@ -92,15 +86,21 @@ function StatusBadge({ status }: { status: string }) {
 
 // ==================== Create AMA Modal ====================
 
+interface CreateAmaPayload {
+  title: string
+  description?: string
+  scheduled_start?: string
+  scheduled_end?: string
+  indie_author_id?: number
+  guest_author_name?: string
+  guest_author_bio?: string
+  guest_author_photo_url?: string
+  grace_period_hours?: number
+  max_questions_per_patron?: number
+}
+
 interface CreateAmaFormProps {
-  onSave: (data: {
-    event_id: number
-    indie_author_id?: number
-    guest_author_name?: string
-    guest_author_bio?: string
-    guest_author_photo_url?: string
-    grace_period_hours: number
-  }) => Promise<void>
+  onSave: (data: CreateAmaPayload) => Promise<void>
   onClose: () => void
   isSaving: boolean
 }
@@ -108,14 +108,17 @@ interface CreateAmaFormProps {
 function CreateAmaModal({ onSave, onClose, isSaving }: CreateAmaFormProps) {
   const { token } = useAuth()
   const [authorType, setAuthorType] = useState<'indie' | 'guest'>('guest')
-  const [eventId, setEventId] = useState<number | ''>('')
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [scheduledStart, setScheduledStart] = useState('')
+  const [scheduledEnd, setScheduledEnd] = useState('')
   const [indieAuthorId, setIndieAuthorId] = useState<number | ''>('')
   const [guestName, setGuestName] = useState('')
   const [guestBio, setGuestBio] = useState('')
   const [guestPhotoUrl, setGuestPhotoUrl] = useState('')
   const [gracePeriodHours, setGracePeriodHours] = useState(48)
+  const [maxQuestions, setMaxQuestions] = useState(5)
   const [error, setError] = useState<string | null>(null)
-  const [events, setEvents] = useState<EventOption[]>([])
   const [authors, setAuthors] = useState<IndieAuthorOption[]>([])
   const [loadingOptions, setLoadingOptions] = useState(true)
 
@@ -123,14 +126,10 @@ function CreateAmaModal({ onSave, onClose, isSaving }: CreateAmaFormProps) {
     if (!token) return
     const loadOptions = async () => {
       try {
-        const [eventsRes, authorsRes] = await Promise.all([
-          apiClient<{ data: EventOption[] }>('/events', { params: { per_page: 100, sort: 'start_time_desc' } }),
-          apiClient<IndieAuthorOption[]>('/indie/authors', { params: { limit: 200 } }).catch(() => [] as IndieAuthorOption[]),
-        ])
-        setEvents(eventsRes.data || [])
+        const authorsRes = await apiClient<IndieAuthorOption[]>('/indie/authors', { params: { limit: 200 } }).catch(() => [] as IndieAuthorOption[])
         setAuthors(Array.isArray(authorsRes) ? authorsRes : [])
       } catch {
-        // Non-critical, user can still type event ID
+        // Non-critical
       } finally {
         setLoadingOptions(false)
       }
@@ -140,8 +139,8 @@ function CreateAmaModal({ onSave, onClose, isSaving }: CreateAmaFormProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!eventId) {
-      setError('Please select an event.')
+    if (!title.trim()) {
+      setError('Title is required.')
       return
     }
     if (authorType === 'guest' && !guestName.trim()) {
@@ -154,17 +153,15 @@ function CreateAmaModal({ onSave, onClose, isSaving }: CreateAmaFormProps) {
     }
     setError(null)
 
-    const payload: {
-      event_id: number
-      indie_author_id?: number
-      guest_author_name?: string
-      guest_author_bio?: string
-      guest_author_photo_url?: string
-      grace_period_hours: number
-    } = {
-      event_id: Number(eventId),
+    const payload: CreateAmaPayload = {
+      title: title.trim(),
       grace_period_hours: gracePeriodHours,
+      max_questions_per_patron: maxQuestions,
     }
+    if (description.trim()) payload.description = description.trim()
+    if (scheduledStart) payload.scheduled_start = new Date(scheduledStart).toISOString()
+    if (scheduledEnd) payload.scheduled_end = new Date(scheduledEnd).toISOString()
+
     if (authorType === 'indie') {
       payload.indie_author_id = Number(indieAuthorId)
     } else {
@@ -207,30 +204,58 @@ function CreateAmaModal({ onSave, onClose, isSaving }: CreateAmaFormProps) {
             </div>
           )}
 
-          {/* Event selection */}
+          {/* Title */}
           <div>
-            <label htmlFor="ama-event" className={labelClass}>Event *</label>
-            {loadingOptions ? (
-              <div className="flex items-center gap-2 text-sm text-lsc-dark/50 dark:text-lsc-cream/60 py-2">
-                <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
-                Loading events...
-              </div>
-            ) : (
-              <select
-                id="ama-event"
-                value={eventId}
-                onChange={(e) => setEventId(e.target.value ? Number(e.target.value) : '')}
-                className={inputClass}
-                required
-              >
-                <option value="">Select an event...</option>
-                {events.map((ev) => (
-                  <option key={ev.id} value={ev.id}>
-                    {ev.title}{ev.start_time ? ` (${new Date(ev.start_time).toLocaleDateString()})` : ''}
-                  </option>
-                ))}
-              </select>
-            )}
+            <label htmlFor="ama-title" className={labelClass}>Title *</label>
+            <input
+              id="ama-title"
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className={inputClass}
+              placeholder="e.g. AMA with Jane Doe"
+              required
+            />
+          </div>
+
+          {/* Description */}
+          <div>
+            <label htmlFor="ama-description" className={labelClass}>Description</label>
+            <textarea
+              id="ama-description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+              className={inputClass}
+              placeholder="What is this AMA about?"
+            />
+          </div>
+
+          {/* Scheduled start */}
+          <div>
+            <label htmlFor="ama-start" className={labelClass}>Scheduled Start</label>
+            <input
+              id="ama-start"
+              type="datetime-local"
+              value={scheduledStart}
+              onChange={(e) => setScheduledStart(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+
+          {/* Scheduled end */}
+          <div>
+            <label htmlFor="ama-end" className={labelClass}>Scheduled End</label>
+            <input
+              id="ama-end"
+              type="datetime-local"
+              value={scheduledEnd}
+              onChange={(e) => setScheduledEnd(e.target.value)}
+              className={inputClass}
+            />
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">
+              Optional. Leave blank for open-ended sessions.
+            </p>
           </div>
 
           {/* Author type toggle */}
@@ -267,18 +292,25 @@ function CreateAmaModal({ onSave, onClose, isSaving }: CreateAmaFormProps) {
           {authorType === 'indie' ? (
             <div>
               <label htmlFor="ama-indie-author" className={labelClass}>Indie Author *</label>
-              <select
-                id="ama-indie-author"
-                value={indieAuthorId}
-                onChange={(e) => setIndieAuthorId(e.target.value ? Number(e.target.value) : '')}
-                className={inputClass}
-                required
-              >
-                <option value="">Select an author...</option>
-                {authors.map((a) => (
-                  <option key={a.id} value={a.id}>{a.pen_name}</option>
-                ))}
-              </select>
+              {loadingOptions ? (
+                <div className="flex items-center gap-2 text-sm text-lsc-dark/50 dark:text-lsc-cream/60 py-2">
+                  <Loader className="w-4 h-4 motion-safe:animate-spin" aria-hidden="true" />
+                  Loading authors...
+                </div>
+              ) : (
+                <select
+                  id="ama-indie-author"
+                  value={indieAuthorId}
+                  onChange={(e) => setIndieAuthorId(e.target.value ? Number(e.target.value) : '')}
+                  className={inputClass}
+                  required
+                >
+                  <option value="">Select an author...</option>
+                  {authors.map((a) => (
+                    <option key={a.id} value={a.id}>{a.pen_name}</option>
+                  ))}
+                </select>
+              )}
             </div>
           ) : (
             <>
@@ -335,6 +367,25 @@ function CreateAmaModal({ onSave, onClose, isSaving }: CreateAmaFormProps) {
             />
             <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">
               How long after going live the author can still answer questions before archiving.
+            </p>
+          </div>
+
+          {/* Max questions per patron */}
+          <div>
+            <label htmlFor="ama-max-questions" className={labelClass}>
+              Max Questions per Patron
+            </label>
+            <input
+              id="ama-max-questions"
+              type="number"
+              min={1}
+              max={50}
+              value={maxQuestions}
+              onChange={(e) => setMaxQuestions(Number(e.target.value))}
+              className={inputClass}
+            />
+            <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">
+              Limit how many questions each patron can submit per session.
             </p>
           </div>
 
@@ -407,27 +458,29 @@ function SessionsTab({
                 </span>
               </div>
               <h3 className="font-serif font-semibold text-lsc-dark dark:text-lsc-cream">
-                {s.event_title}
+                {s.title}
               </h3>
               <div className="flex items-center gap-2 mt-2">
-                {s.author.photo_url ? (
-                  <img src={s.author.photo_url} alt="" className="w-6 h-6 rounded-full object-cover" />
+                {(s.author.profile_image_url || s.author.guest_author_photo_url) ? (
+                  <img src={(s.author.profile_image_url || s.author.guest_author_photo_url)!} alt="" className="w-6 h-6 rounded-full object-cover" />
                 ) : (
                   <div className="w-6 h-6 rounded-full bg-lsc-cream dark:bg-lsc-brown flex items-center justify-center">
                     <Users className="w-3 h-3 text-lsc-orange" aria-hidden="true" />
                   </div>
                 )}
-                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">{s.author.name}</span>
-                {s.author.is_guest && (
+                <span className="text-sm text-lsc-dark/70 dark:text-lsc-cream/80">
+                  {s.author.pen_name || s.author.guest_author_name || 'Author'}
+                </span>
+                {s.author.guest_author_name && !s.author.indie_author_id && (
                   <span className="text-xs px-1.5 py-0.5 rounded bg-lsc-cream dark:bg-earth-700 text-lsc-dark/50 dark:text-lsc-cream/60">Guest</span>
                 )}
               </div>
               <div className="flex items-center gap-4 mt-2 text-xs text-lsc-dark/50 dark:text-lsc-cream/60">
                 <span>{s.total_questions} questions</span>
                 <span>{s.total_answered} answered</span>
-                {s.event_start_time && (
+                {s.scheduled_start && (
                   <span>
-                    {new Date(s.event_start_time).toLocaleDateString(undefined, {
+                    {new Date(s.scheduled_start).toLocaleDateString(undefined, {
                       month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
                     })}
                   </span>
@@ -474,8 +527,8 @@ function SessionsTab({
 function ModerationTab({ token }: { token: string }) {
   const [sessions, setSessions] = useState<AmaSessionListItem[]>([])
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null)
-  const [pendingQuestions, setPendingQuestions] = useState<AmaQuestionResponse[]>([])
-  const [allQuestions, setAllQuestions] = useState<AmaQuestionResponse[]>([])
+  const [pendingQuestions, setPendingQuestions] = useState<AmaQuestion[]>([])
+  const [allQuestions, setAllQuestions] = useState<AmaQuestion[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingQuestions, setIsLoadingQuestions] = useState(false)
   const [answerDrafts, setAnswerDrafts] = useState<Record<number, string>>({})
@@ -506,11 +559,11 @@ function ModerationTab({ token }: { token: string }) {
     const load = async () => {
       setIsLoadingQuestions(true)
       try {
-        const [pending, detail] = await Promise.all([
-          getPendingQuestions(token, selectedSessionId),
+        const [modQueue, detail] = await Promise.all([
+          getModerationQueue(token, selectedSessionId),
           getAmaDetail(selectedSessionId, token),
         ])
-        setPendingQuestions(pending)
+        setPendingQuestions(modQueue.items)
         setAllQuestions(detail.questions)
       } catch {
         // handled
@@ -523,24 +576,24 @@ function ModerationTab({ token }: { token: string }) {
 
   const handleModerate = async (questionId: number, action: string, reason?: string) => {
     try {
-      await moderateQuestion(token, questionId, action, reason)
+      await moderateQuestion(token, questionId, action as 'approve' | 'reject', reason)
       // Refresh
       if (selectedSessionId) {
-        const [pending, detail] = await Promise.all([
-          getPendingQuestions(token, selectedSessionId),
+        const [modQueue, detail] = await Promise.all([
+          getModerationQueue(token, selectedSessionId),
           getAmaDetail(selectedSessionId, token),
         ])
-        setPendingQuestions(pending)
+        setPendingQuestions(modQueue.items)
         setAllQuestions(detail.questions)
       }
     } catch {
-      // handled by toast in hook
+      // handled
     }
   }
 
   const handleFeatureToggle = async (questionId: number) => {
     try {
-      await featureQuestion(token, questionId)
+      await toggleFeature(token, questionId)
       if (selectedSessionId) {
         const detail = await getAmaDetail(selectedSessionId, token)
         setAllQuestions(detail.questions)
@@ -599,7 +652,7 @@ function ModerationTab({ token }: { token: string }) {
         >
           {sessions.map((s) => (
             <option key={s.id} value={s.id}>
-              {s.event_title} ({s.status})
+              {s.title} ({s.status})
             </option>
           ))}
         </select>
@@ -628,7 +681,7 @@ function ModerationTab({ token }: { token: string }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-lsc-dark dark:text-lsc-cream">{q.question_text}</p>
                       <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">
-                        {q.asked_by_name || 'Anonymous'} -- {new Date(q.created_at).toLocaleDateString()}
+                        {q.patron_display_name || 'Anonymous'} -- {new Date(q.created_at).toLocaleDateString()}
                       </p>
                     </div>
                     <div className="flex gap-1.5 shrink-0">
@@ -636,7 +689,7 @@ function ModerationTab({ token }: { token: string }) {
                         onClick={() => handleModerate(q.id, 'approved')}
                         className="p-2 rounded-lg bg-green-100 text-green-700 hover:bg-green-200 dark:bg-green-900/30 dark:text-green-400 dark:hover:bg-green-900/50 transition-colors"
                         title="Approve"
-                        aria-label={`Approve question from ${q.asked_by_name || 'Anonymous'}`}
+                        aria-label={`Approve question from ${q.patron_display_name || 'Anonymous'}`}
                       >
                         <CheckCircle className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -644,7 +697,7 @@ function ModerationTab({ token }: { token: string }) {
                         onClick={() => handleModerate(q.id, 'rejected', 'Not appropriate')}
                         className="p-2 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50 transition-colors"
                         title="Reject"
-                        aria-label={`Reject question from ${q.asked_by_name || 'Anonymous'}`}
+                        aria-label={`Reject question from ${q.patron_display_name || 'Anonymous'}`}
                       >
                         <XCircle className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -688,7 +741,7 @@ function ModerationTab({ token }: { token: string }) {
                         )}
                         <p className="text-sm text-lsc-dark dark:text-lsc-cream">{q.question_text}</p>
                         <p className="text-xs text-lsc-dark/50 dark:text-lsc-cream/60 mt-1">
-                          {q.asked_by_name || 'Anonymous'} -- {q.upvote_count} upvotes
+                          {q.patron_display_name || 'Anonymous'} -- {q.upvote_count} upvotes
                         </p>
 
                         {q.answer_text ? (
@@ -793,14 +846,7 @@ export default function AdminAmaPage(): React.ReactElement {
     void load()
   }, [token])
 
-  const handleCreateAma = async (data: {
-    event_id: number
-    indie_author_id?: number
-    guest_author_name?: string
-    guest_author_bio?: string
-    guest_author_photo_url?: string
-    grace_period_hours: number
-  }) => {
+  const handleCreateAma = async (data: CreateAmaPayload) => {
     if (!token) return
     setIsSaving(true)
     setGlobalError(null)
@@ -810,7 +856,7 @@ export default function AdminAmaPage(): React.ReactElement {
       const result = await listAmaSessions({ limit: 50 })
       setSessions(result.items)
       setShowCreateForm(false)
-      showSuccess(`AMA session created for "${created.event_title}".`)
+      showSuccess(`AMA session "${created.title}" created.`)
     } catch (err: any) {
       setGlobalError(err?.detail || err?.message || 'Failed to create AMA session.')
     } finally {
@@ -822,7 +868,7 @@ export default function AdminAmaPage(): React.ReactElement {
     if (!token) return
     setGlobalError(null)
     try {
-      await updateAmaStatus(token, sessionId, newStatus)
+      await transitionAmaStatus(token, sessionId, newStatus as any)
       const result = await listAmaSessions({ limit: 50 })
       setSessions(result.items)
       showSuccess(`Session status updated to "${newStatus}".`)

@@ -27,9 +27,11 @@ import {
   Printer,
   Package,
   ShieldCheck,
+  MessageCircle,
 } from 'lucide-react'
 import { clsx } from '@/utils/helpers'
 import { useAuth } from '@/contexts/AuthContext'
+import AuthorAmaTab from '@/components/ama/AuthorAmaTab'
 import {
   getMyAuthorProfile,
   getAuthorDashboard,
@@ -171,6 +173,7 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
     enabled: !!profile,
   })
   const [showUpdateForm, setShowUpdateForm] = useState(false)
+  const [activeTab, setActiveTab] = useState<'overview' | 'ama'>('overview')
 
   // Not logged in
   if (!user) {
@@ -223,6 +226,11 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
   const isVerified = profile.verification_status === 'verified'
   const isPending = profile.verification_status === 'pending'
 
+  const TABS: { id: 'overview' | 'ama'; label: string; icon: React.ReactNode }[] = [
+    { id: 'overview', label: 'Overview', icon: <BookOpen className="w-4 h-4" /> },
+    { id: 'ama', label: 'AMA Sessions', icon: <MessageCircle className="w-4 h-4" /> },
+  ]
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -274,6 +282,31 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
           )}
         </div>
       </div>
+
+      {/* Tab Bar */}
+      <div className="flex gap-1 border-b border-lsc-border dark:border-earth-700">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={clsx(
+              'flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 transition-colors -mb-px',
+              activeTab === tab.id
+                ? 'border-lsc-orange text-lsc-orange'
+                : 'border-transparent text-lsc-dark/60 dark:text-lsc-cream/60 hover:text-lsc-dark dark:hover:text-lsc-cream'
+            )}
+          >
+            {tab.icon}
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* AMA Sessions Tab */}
+      {activeTab === 'ama' && <AuthorAmaTab />}
+
+      {/* Overview Tab Content */}
+      {activeTab === 'overview' && <>
 
       {/* Verification Status Banner */}
       {!isVerified && (
@@ -606,6 +639,8 @@ export default function IndieAuthorDashboardPage(): React.ReactElement {
           </div>
         </div>
       </div>
+
+      </>}
     </div>
   )
 }
