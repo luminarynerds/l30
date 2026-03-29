@@ -12,7 +12,7 @@ export interface AmaAuthorSummary {
   guest_author_photo_url: string | null
 }
 
-export type AmaSessionStatus = 'draft' | 'open' | 'closed' | 'archived'
+export type AmaSessionStatus = 'upcoming' | 'live' | 'grace_period' | 'archived'
 
 export interface AmaSessionListItem {
   id: number
