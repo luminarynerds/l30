@@ -64,7 +64,7 @@ class PanicAlertService:
                 branch_id=branch_id,
                 activation_source=alert_data.activation_source,
                 situation_notes=alert_data.situation_notes,
-                metadata=alert_data.metadata,
+                alert_metadata=alert_data.metadata,
                 status=PanicAlertStatus.ACTIVE,
             )
 
@@ -138,6 +138,7 @@ class PanicAlertService:
             response_time_seconds = (alert.acknowledged_at - alert.created_at).total_seconds()
 
         await session.commit()
+        await session.refresh(alert)
 
         # Log acknowledgment
         panic_logger.log_alert_acknowledged(
@@ -190,6 +191,7 @@ class PanicAlertService:
             resolution_time_seconds = (alert.resolved_at - alert.created_at).total_seconds()
 
         await session.commit()
+        await session.refresh(alert)
 
         # Detect false alert (quick resolution without acknowledgment)
         false_alert = False

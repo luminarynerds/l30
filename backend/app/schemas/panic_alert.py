@@ -46,13 +46,14 @@ class PanicAlertResponse(BaseModel):
     resolution_notes: Optional[str]
     resolved_at: Optional[datetime]
 
-    metadata: Optional[dict]
+    metadata: Optional[dict] = Field(None, alias="alert_metadata")
 
     created_at: datetime
     updated_at: Optional[datetime]
 
     class Config:
         from_attributes = True
+        populate_by_name = True
 
 
 class PanicAlertDetailedResponse(PanicAlertResponse):
@@ -121,11 +122,12 @@ class PanicAlertHistoryResponse(BaseModel):
     old_status: Optional[str]
     new_status: Optional[str]
     notes: Optional[str]
-    metadata: Optional[dict]
+    metadata: Optional[dict] = Field(None, alias="action_metadata")
     created_at: datetime
 
     class Config:
         from_attributes = True
+        populate_by_name = True
 
 
 class PanicAlertTimelineResponse(BaseModel):
